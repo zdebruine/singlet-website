@@ -75,6 +75,7 @@ const GpuEngine = () => {
     title: "The GPU engine",
     description: "The GPU engine that reprocesses every sample on singlet.bio: a port of STAR's alignment to NVIDIA H100 GPUs, checked against STAR read for read.",
     path: "/gpu-engine",
+    noindex: true,
   });
   return (
     <div className="min-h-screen flex flex-col bg-background">

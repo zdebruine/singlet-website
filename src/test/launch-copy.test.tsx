@@ -20,15 +20,15 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe("site notice", { timeout: 20_000 }, () => {
-  it("shows the notice with a feedback button and the campaign link, and remembers a dismissal", () => {
+  it("shows the notice with a feedback button and no internal links, and remembers a dismissal", () => {
     const { unmount } = render(<MemoryRouter><SiteNotice /></MemoryRouter>);
     expect(screen.getByRole("button", { name: "send feedback" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "campaign progress" }).getAttribute("href")).toBe("/campaign");
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: /Dismiss/ }));
-    expect(screen.queryByText(/The catalog fills as studies are reprocessed/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Studies are processed continuously/)).not.toBeInTheDocument();
     unmount();
     render(<MemoryRouter><SiteNotice /></MemoryRouter>);
-    expect(screen.queryByText(/The catalog fills as studies are reprocessed/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Studies are processed continuously/)).not.toBeInTheDocument();
   });
 
   it("still renders and dismisses when storage throws", () => {
@@ -39,9 +39,9 @@ describe("site notice", { timeout: 20_000 }, () => {
       throw new Error("blocked");
     });
     render(<MemoryRouter><SiteNotice /></MemoryRouter>);
-    expect(screen.getByText(/The catalog fills as studies are reprocessed/)).toBeInTheDocument();
+    expect(screen.getByText(/Studies are processed continuously/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Dismiss/ }));
-    expect(screen.queryByText(/The catalog fills as studies are reprocessed/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Studies are processed continuously/)).not.toBeInTheDocument();
   });
 });
 
@@ -80,7 +80,7 @@ describe("launch copy", { timeout: 20_000 }, () => {
     const txt = read("public/llms.txt");
     expect(txt).toMatch(/^# singlet\.bio/);
     expect(txt).not.toMatch(/Research Alpha|Research Beta|beta\.singlet\.bio/);
-    expect(txt).toMatch(/https:\/\/singlet\.bio\/campaign/);
+    expect(txt).not.toMatch(/\/campaign|GPU/);
     expect(txt).toMatch(/https:\/\/singlet\.bio\/mcp/);
     expect(txt).toMatch(/CC0/);
     expect(txt).not.toMatch(/<html/i);

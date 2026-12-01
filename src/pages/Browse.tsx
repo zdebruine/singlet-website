@@ -401,8 +401,7 @@ const Browse = () => {
               {state.q ? "Search results" : state.level === "gsm" ? "Browse samples" : "Browse studies"}
             </h1>
             <p className="-mt-2 mb-3 type-small text-muted-foreground">
-              The studies finished so far. Coverage grows every day;{" "}
-              <a href="/campaign" className="text-primary underline underline-offset-2">see the campaign</a>.
+              Studies are processed continuously, and more are added every day.
             </p>
             <p className="-mt-2 mb-3 type-small text-muted-foreground">
               Looking for cells rather than studies? <a href="/cells" className="text-primary underline underline-offset-2">Search cells across the atlas</a> by cell type, sex, ancestry, tissue, disease and stage.

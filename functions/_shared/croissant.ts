@@ -717,7 +717,7 @@ const ANNOTATION_ANALYSIS = [
 ];
 
 const LIMITATIONS = [
-  "Coverage is partial: the catalog fills as studies are reprocessed, and samples are published one by one as they finish.",
+  "Coverage is partial: studies are processed continuously and more are added every day.",
   "Cell type labels: levels 3 and deeper are previews.",
   "Chromosomal sex: some cells stay ambiguous, mostly in pools of both sexes or samples with few reads per cell.",
   "Genetic ancestry is computed only for human donors with enough genotype coverage; elsewhere it is missing. Mixed ancestry is reported as admixed.",
@@ -746,7 +746,7 @@ function maintenance(policy: ReleasePolicy): string[] {
   return [
     "Per-sample .s1 objects and label sidecars are immutable and content-addressed (the key contains the digest); a change writes a new object, and the study manifest (mutable) gets a new rev.",
     `Which samples and studies are served is set by the release policy; this document's version is the policy id in force (${policy.version}).`,
-    "The catalog grows as the reprocessing campaign publishes samples; progress at https://singlet.bio/campaign.",
+    "Studies are processed continuously and more are added every day; each sample is published when it is finished.",
     "Feedback from any page of https://singlet.bio; known issues at https://singlet.bio/known-issues.",
   ];
 }

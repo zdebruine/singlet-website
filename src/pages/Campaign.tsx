@@ -64,8 +64,7 @@ function PerDay({ rows }: { rows: { date: string; published: number }[] }) {
 const Campaign = () => {
   usePageMeta({
     title: "Campaign progress",
-    description: "Live progress of the reprocessing campaign: samples and studies processed, published, held and excluded.",
-    path: "/campaign",
+    noindex: true,
   });
   const [p, setP] = useState<BetaProgress | null>(null);
   const [err, setErr] = useState<string | null>(null);

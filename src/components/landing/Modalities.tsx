@@ -49,7 +49,7 @@ export const MODALITIES: Modality[] = [
   },
 ];
 
-/** The layers served, then a line on what is not offered yet. */
+/** The layers served and the per-cell labels. */
 export function ModalityGrid() {
   return (
     <div>
@@ -88,8 +88,7 @@ export function ModalityGrid() {
   );
 }
 
-/** Per-cell labels served, and what is held back until its release gate passes. */
+/** Per-cell labels served with every sample. */
 const LABEL_ROWS = [
   { title: "Per-cell labels", items: ["Cell calls", "Cell type", "Chromosomal sex", "Genetic ancestry", "Cell-cycle phase", "Donor"], muted: false },
-  { title: "Not public yet", items: ["Genotypes", "mtDNA alleles", "Ambient RNA", "Doublets"], muted: true },
 ];

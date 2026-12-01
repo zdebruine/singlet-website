@@ -10,7 +10,8 @@
     "/sitemap.xml",
     "/croissant.json",
     "/blog",
-    "/blog/*"
+    "/blog/*",
+    "/campaign"
   ],
   "exclude": []
 }
