@@ -14,7 +14,9 @@
 import { referenceMismatch } from "./catalog-refresh";
 import { safeList } from "./json";
 import { normalizeModality, sanitizeQcFlag } from "./data-quality";
-import { QC_LOW_MESSAGE, QC_RULES, qcReasons } from "./qc-rules";
+import { QC_LOW_MESSAGE, QC_RULES, effectiveReasons } from "./qc-rules";
+
+type TierRow = { gsm_id: string; qc_tier: number; median_genes: number | null; mapping_rate: number | null; qc_tier_campaign: number | null; qc_reasons: string | null };
 import { parseCharacteristics, summarizeConditions, type ConditionSummary } from "./conditions";
 import { exclusionFor, studyCompleteness, type Completeness, type Exclusion } from "./completeness";
 import { cellCountVerdict, type CellCountVerdict } from "./suspect-cells";
@@ -172,10 +174,10 @@ export async function loadStudy(db: D1Database, rawId: string): Promise<StudyDet
     .catch(() => null);
   // Per-sample verdicts for the samples QC touched (tier 1 low QC, tier 2 removed).
   const tiersPromise = db
-    .prepare(`SELECT gsm_id, qc_tier, median_genes, mapping_rate FROM sample_qc WHERE gse_id = ? AND usable = 1 AND qc_tier >= 1 AND ${served}`)
+    .prepare(`SELECT gsm_id, qc_tier, median_genes, mapping_rate, qc_tier_campaign, qc_reasons FROM sample_qc WHERE gse_id = ? AND usable = 1 AND qc_tier >= 1 AND ${served}`)
     .bind(id)
-    .all<{ gsm_id: string; qc_tier: number; median_genes: number | null; mapping_rate: number | null }>()
-    .catch(() => ({ results: [] as { gsm_id: string; qc_tier: number; median_genes: number | null; mapping_rate: number | null }[] }));
+    .all<TierRow>()
+    .catch(() => ({ results: [] as TierRow[] }));
   // Structured sample facts: properties and the cell line / disease terms with their labels.
   const factsPromise = Promise.all([
     db.prepare(`SELECT gsm_id, property, value FROM sample_property WHERE gse_id = ? AND property IN ('tissue_type', 'tumor_sample_type', 'sample_kind', 'donor_status')`).bind(id).all<{ gsm_id: string; property: string; value: string }>(),
@@ -287,7 +289,7 @@ export async function loadStudy(db: D1Database, rawId: string): Promise<StudyDet
       status_text: statusText(r.status as string, r.failure_category as string | null),
       low_qc: !!low,
       qc_message: low ? QC_LOW_MESSAGE : null,
-      qc_reasons: low ? qcReasons(low.median_genes, low.mapping_rate) : [],
+      qc_reasons: low ? effectiveReasons(low) : [],
       exclusion: exclusionFor(r.status as string, r.failure_category as string | null),
       suspect_cells: verdict === "suspect",
       cell_verdict: verdict,

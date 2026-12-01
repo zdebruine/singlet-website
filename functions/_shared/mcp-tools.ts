@@ -8,7 +8,7 @@ import { GSE_RE, bundleUrl, loadStudy, type StudyDetail } from "./study-core";
 import { downloadUrl, studyS1Map } from "./file-facts";
 import { StaleBundleError, getBundleIndex, ensureSampleQcTable, entryRange, strongEtag, withIndexRetry, MAX_INFLATE_BYTES, type ZipEntry } from "./bundle-reader";
 import { sampleServedSql, servedEntries, studyIsHuman, studyServedSql } from "./alpha";
-import { bundleIndexResponse, loadSampleQc, normalizeQc, publicQc, SAMPLE_QC_COLUMNS, s1BundleIndexResponse, type SampleQc } from "./bundle-core";
+import { bundleIndexResponse, loadSampleQc, normalizeQc, publicQc, SAMPLE_QC_COLUMNS, CAMPAIGN_QC_COLUMNS, s1BundleIndexResponse, type SampleQc } from "./bundle-core";
 import {
   buildManifestFromIds,
   buildManifestFromSearch,
@@ -21,7 +21,7 @@ import { MODALITIES, resolveModalities } from "./modalities";
 import { loadRules, organismToCommon, resolveGroup } from "./vocab";
 import { countUnmappedStudies, unclassifiedStudies, unmappedNote, type UnclassifiedStudy } from "./coverage-gaps";
 import { safeList } from "./json";
-import { QC_LOW_MESSAGE, QC_RULES, qcReasons, qcStatus } from "./qc-rules";
+import { QC_LOW_MESSAGE, QC_RULES, effectiveReasons, effectiveTier, tierStatus } from "./qc-rules";
 
 import { ACCOUNT_URL, GSM_RE, LOADERS, SITE, fmt, fmtBytes, toolError, toolResult, type ToolResult } from "./mcp-core";
 import { combineRev, fileRev, knownRev, legacyRev, unchangedBody } from "./rev";
@@ -103,8 +103,8 @@ export async function getSampleQc(ctx: SampleQcArgs, args: Record<string, unknow
     sequencing_saturation_pct: pct(s.sequencing_saturation || null),
     sequencing_saturation: s.sequencing_saturation || null,
     input_reads_capped: s.n_input_reads === 30_000_000,
-    qc_status: qcStatus(s.median_genes, s.mapping_rate),
-    qc_reasons: qcReasons(s.median_genes, s.mapping_rate),
+    qc_status: tierStatus(effectiveTier(s)),
+    qc_reasons: effectiveReasons(s),
   }));
   if (!rows.length) return toolError(`None of those GSM ids are in ${gse}'s file. Samples present: ${samples.map((s) => s.gsm_id).join(", ")}.`);
 
@@ -730,7 +730,7 @@ export async function findMatchedControls(ctx: SampleQcArgs, args: Record<string
 async function sampleQcFromD1(db: D1Database, gse: string): Promise<SampleQc[]> {
   await ensureSampleQcTable(db).catch(() => undefined);
   const rows = await db
-    .prepare(`SELECT ${SAMPLE_QC_COLUMNS.join(", ")}, matrix_bytes, usable FROM sample_qc WHERE gse_id = ? AND ${sampleServedSql("sample_qc.gsm_id")} ORDER BY gsm_id`)
+    .prepare(`SELECT ${[...SAMPLE_QC_COLUMNS, ...CAMPAIGN_QC_COLUMNS].join(", ")}, matrix_bytes, usable FROM sample_qc WHERE gse_id = ? AND ${sampleServedSql("sample_qc.gsm_id")} ORDER BY gsm_id`)
     .bind(gse)
     .all<SampleQc>()
     .catch(() => null);

@@ -9,6 +9,7 @@ import { getS1Samples, getS1State, listS1Samples, parseJsonObject, type S1State 
 import { readS1Summaries, s1MatrixBytes } from "./s1-summaries";
 import { describeMembers } from "./s1-serve";
 import { s1ManifestUrl } from "./s1-urls";
+import { campaignReasons, campaignTier } from "./qc-rules";
 import {
   StaleBundleError,
   readEntryText,
@@ -174,6 +175,11 @@ export interface SampleQc {
   matrix_bytes?: number | null;
   /** 1 = non-empty matrix and ≥ 1 called cell; 0 = no count data; null = not yet assessed. */
   usable?: number | null;
+  /** The campaign's QC verdict from summary.json (qc-rules.ts effectiveTier); null for samples shipped before it wrote one. */
+  qc_tier_campaign?: number | null;
+  /** JSON list of the campaign's plain-word reasons. */
+  qc_reasons?: string | null;
+  qc_rules_version?: string | null;
 }
 
 /** Read-side normalisation: 0 saturation / mito mean "not computed". */
@@ -220,8 +226,14 @@ export function shapeSummary(gse: string, gsm: string, s: Record<string, unknown
     singlet_version: str(s.singlet_version),
     git_sha: str(s.git_sha),
     wall_seconds: num(s.wall_seconds),
+    qc_tier_campaign: campaignTier(s.qc_tier),
+    qc_reasons: campaignTier(s.qc_tier) != null ? JSON.stringify(campaignReasons(s.qc_reasons) ?? []) : null,
+    qc_rules_version: campaignTier(s.qc_tier) != null ? str(s.qc_rules_version) : null,
   };
 }
+
+/** The campaign's QC columns of sample_qc (schema/043), written with the rest of the row and read wherever the tier is shown. */
+export const CAMPAIGN_QC_COLUMNS = ["qc_tier_campaign", "qc_reasons", "qc_rules_version"] as const;
 
 export const SAMPLE_QC_COLUMNS = [
   "gsm_id",
@@ -244,9 +256,10 @@ export const SAMPLE_QC_COLUMNS = [
 ] as const;
 
 export function upsertSampleQcStatement(db: D1Database, row: Record<string, unknown>, stamp: string): D1PreparedStatement {
-  const cols = [...SAMPLE_QC_COLUMNS, "updated_at"];
+  const written = [...SAMPLE_QC_COLUMNS, ...CAMPAIGN_QC_COLUMNS];
+  const cols = [...written, "updated_at"];
   const updates = cols.filter((c) => c !== "gsm_id").map((c) => `${c} = excluded.${c}`).join(", ");
-  const values = SAMPLE_QC_COLUMNS.map((c) => {
+  const values = written.map((c) => {
     const v = (row as Record<string, unknown>)[c];
     return v === undefined ? null : (v as string | number | null);
   });
@@ -296,12 +309,12 @@ export async function loadSampleQc(
   const served = (list: SampleQc[]) => list.filter((q) => !excluded.has(q.gsm_id));
   if (!opts.refresh) {
     const rows = await db
-      .prepare(`SELECT ${SAMPLE_QC_COLUMNS.join(", ")}, matrix_bytes, usable FROM sample_qc WHERE gse_id = ? AND ${sampleServedSql("sample_qc.gsm_id")} ORDER BY gsm_id`)
+      .prepare(`SELECT ${[...SAMPLE_QC_COLUMNS, ...CAMPAIGN_QC_COLUMNS].join(", ")}, matrix_bytes, usable FROM sample_qc WHERE gse_id = ? AND ${sampleServedSql("sample_qc.gsm_id")} ORDER BY gsm_id`)
       .bind(gse)
       .all<SampleQc>()
       .catch(() =>
         db
-          .prepare(`SELECT ${SAMPLE_QC_COLUMNS.join(", ")} FROM sample_qc WHERE gse_id = ? AND ${sampleServedSql("sample_qc.gsm_id")} ORDER BY gsm_id`)
+          .prepare(`SELECT ${[...SAMPLE_QC_COLUMNS, ...CAMPAIGN_QC_COLUMNS].join(", ")} FROM sample_qc WHERE gse_id = ? AND ${sampleServedSql("sample_qc.gsm_id")} ORDER BY gsm_id`)
           .bind(gse)
           .all<SampleQc>()
           .catch(() => null)

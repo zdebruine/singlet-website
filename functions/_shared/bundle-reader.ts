@@ -377,6 +377,8 @@ const identityKnownAbsent = (db: D1Database) => Date.now() - (identityAbsent.get
 const isNoColumn = (e: unknown) => /no such column/i.test(String(e));
 const isNoTable = (e: unknown) => /no such table/i.test(String(e));
 
+const campaignColumnsEnsured = new WeakSet<object>();
+
 export async function ensureSampleQcTable(db: D1Database): Promise<void> {
   await db
     .prepare(
@@ -390,6 +392,12 @@ export async function ensureSampleQcTable(db: D1Database): Promise<void> {
        )`
     )
     .run();
+  if (!campaignColumnsEnsured.has(db)) {
+    // schema/043 on production; each ALTER fails harmlessly with "duplicate column" once applied.
+    for (const c of ["qc_tier_campaign INTEGER", "qc_reasons TEXT", "qc_rules_version TEXT"])
+      await db.prepare(`ALTER TABLE sample_qc ADD COLUMN ${c}`).run().catch(() => undefined);
+    campaignColumnsEnsured.add(db);
+  }
   if (!indexesEnsured) {
     indexesEnsured = true;
     await db.batch([

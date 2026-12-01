@@ -57,6 +57,53 @@ export function qcReasons(medianGenes: number | null | undefined, mappingRate: n
   return out;
 }
 
+/**
+ * The campaign writes its own verdict into each sample's summary.json (`qc_tier`, `qc_reasons`, `qc_rules_version`), computed with these
+ * same thresholds (singlet-agents hpc/clipper/campaign/qc_rules.py, pinned to this file by a test) plus one more flag: fewer than 20 cells
+ * called is tier 1. The catalog keeps it in sample_qc (`qc_tier_campaign`, `qc_reasons`, `qc_rules_version`) and prefers it; a sample
+ * without it stays on the two-number rule above.
+ */
+export interface StoredQc {
+  qc_tier_campaign?: number | null;
+  qc_reasons?: string | null;
+  median_genes?: number | null;
+  mapping_rate?: number | null;
+}
+
+/** A campaign tier read from a summary or a row: 0, 1 or 2, else null. */
+export function campaignTier(v: unknown): QcTier | null {
+  const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
+  return n === 0 || n === 1 || n === 2 ? n : null;
+}
+
+/** Campaign reasons as stored (a JSON list of strings), or null when absent or malformed. */
+export function campaignReasons(v: unknown): string[] | null {
+  let a: unknown = v;
+  if (typeof v === "string") {
+    try {
+      a = JSON.parse(v);
+    } catch {
+      return null;
+    }
+  }
+  return Array.isArray(a) && a.every((x) => typeof x === "string") ? (a as string[]) : null;
+}
+
+/** The tier a sample is served under: the campaign's when it wrote one, else the two-number rule. */
+export function effectiveTier(r: StoredQc): QcTier {
+  return campaignTier(r.qc_tier_campaign) ?? qcTier(r.median_genes, r.mapping_rate);
+}
+
+/** The reasons shown for that tier. */
+export function effectiveReasons(r: StoredQc): string[] {
+  if (campaignTier(r.qc_tier_campaign) != null) return campaignReasons(r.qc_reasons) ?? [];
+  return qcReasons(r.median_genes, r.mapping_rate);
+}
+
+export function tierStatus(t: QcTier): "ok" | "low_qc" | "removed" {
+  return t === 2 ? "removed" : t === 1 ? "low_qc" : "ok";
+}
+
 export const QC_RULES = {
   version: QC_RULES_VERSION,
   removed: { max_mapping_rate: QC_REMOVED_MAX_MAPPING, max_median_genes: QC_REMOVED_MAX_GENES },
