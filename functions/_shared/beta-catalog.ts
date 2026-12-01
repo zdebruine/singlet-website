@@ -5,9 +5,9 @@
  * s1_study / s1_sample rows. The pages list and search studies from the catalog tables gse, gsm and gse_meta, which s1-publish does
  * not write. This module fills gse and gsm for every published study whose rev it has not seen yet:
  *
- *   GEO metadata (titles, abstract, organism, sample fields)   from Alpha's public catalog (GET <ALPHA_API>/api/gse/<GSE>), which
- *                                                              holds the same GEO records, else from NCBI E-utilities (esummary, gds)
- *   processing fields (status, cells, medians, version, date)   from Beta's own s1_sample rows, never from Alpha
+ *   GEO metadata (titles, abstract, organism, PubMed ids)      from NCBI E-utilities (esummary, db=gds)
+ *   sample fields (title, source name, characteristics)        from GEO's own sample records (acc.cgi, SOFT text)
+ *   processing fields (status, cells, medians, version, date)   from the catalog's own s1_sample rows
  *
  * Samples GEO lists that Beta has not published yet are written as PENDING. gse_meta is left to the refresh-next crank (it fills the
  * normalized gsm columns, then recomputes the study rollup), and index-next reads sample_qc from the .s1 objects themselves.
@@ -17,13 +17,13 @@
 
 import { reserveWrites } from "./write-budget";
 
-export const ALPHA_API_DEFAULT = "https://singlet.bio";
 const RETRY_AFTER_MS = 6 * 3600 * 1000;
 const EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils";
-const UA = "singlet-beta-catalog/1 (+https://beta.singlet.bio)";
+const GEO_ACC = "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi";
+const UA = "singlet-catalog/1 (+https://singlet.bio)";
 
 export interface StudyMeta {
-  source: "alpha" | "ncbi";
+  source: "ncbi";
   title: string | null;
   abstract: string | null;
   organism: string | null;
@@ -80,46 +80,46 @@ async function getJson(url: string, timeoutMs = 15000): Promise<unknown | null> 
   return r.json();
 }
 
-/** Alpha's public study record: series fields plus every GEO sample Alpha knows. Null when Alpha has no such study. */
-export async function fromAlpha(gse: string, base = ALPHA_API_DEFAULT): Promise<StudyMeta | null> {
-  const d = (await getJson(`${base}/api/gse/${gse}`)) as { series?: Record<string, unknown>; samples?: Record<string, unknown>[]; completeness?: { geo_samples?: number } } | null;
-  if (!d?.series) return null;
-  const sr = d.series;
-  let pmids: string[] = [];
-  try {
-    const p = typeof sr.pubmed_ids === "string" ? JSON.parse(sr.pubmed_ids) : sr.pubmed_ids;
-    if (Array.isArray(p)) pmids = p.map(String);
-  } catch {
-    /* not JSON */
+/** One GEO sample record from SOFT text: `!Sample_<field> = <value>` lines; characteristics are `key: value` pairs. */
+export function parseSoftSamples(text: string): Map<string, SampleMeta> {
+  const out = new Map<string, SampleMeta>();
+  for (const block of text.split(/^\^SAMPLE = /m).slice(1)) {
+    const lines = block.split(/\r?\n/);
+    const gsm = lines[0].trim();
+    if (!/^GSM\d+$/.test(gsm)) continue;
+    const m: SampleMeta = { gsm_id: gsm, characteristics: null };
+    const ch: Record<string, string> = {};
+    for (const line of lines.slice(1)) {
+      const k = /^!Sample_([A-Za-z0-9_]+) = (.*)$/.exec(line);
+      if (!k) continue;
+      const [, field, value] = k;
+      const v = value.trim();
+      if (!v) continue;
+      if (field === "title") m.title = v;
+      else if (field === "source_name_ch1") m.source = v;
+      else if (field === "organism_ch1") m.organism = m.organism ?? v;
+      else if (field === "characteristics_ch1") {
+        const i = v.indexOf(":");
+        const key = (i > 0 ? v.slice(0, i) : "characteristics").trim();
+        const val = (i > 0 ? v.slice(i + 1) : v).trim();
+        ch[key] = ch[key] ? `${ch[key]}; ${val}` : val;
+      }
+    }
+    if (Object.keys(ch).length) m.characteristics = ch;
+    out.set(gsm, m);
   }
-  const samples: SampleMeta[] = (d.samples ?? [])
-    .filter((x) => typeof x.gsm_id === "string")
-    .map((x) => ({
-      gsm_id: String(x.gsm_id),
-      organism: s(x.organism),
-      protocol: s(x.protocol),
-      modality: s(x.modality),
-      tissue: s(x.tissue),
-      cell_type: s(x.cell_type),
-      donor_id: s(x.donor_id),
-      disease: s(x.disease),
-      sex: s(x.sex),
-      title: s(x.title),
-      source: s(x.source),
-      srr_ids: Array.isArray(x.srr_ids) ? x.srr_ids.map(String) : null,
-      characteristics: x.characteristics && typeof x.characteristics === "object" ? (x.characteristics as Record<string, unknown>) : null,
-    }));
-  const nGeo = Number(d.completeness?.geo_samples ?? sr.n_gsm_total ?? samples.length) || samples.length;
-  return {
-    source: "alpha",
-    title: s(sr.title),
-    abstract: s(sr.abstract),
-    organism: s(sr.organism),
-    pubmed_ids: pmids,
-    submitted_date: s(sr.submitted_date),
-    n_geo: nGeo,
-    samples,
-  };
+  return out;
+}
+
+/** GEO's sample records for a series (SOFT, brief view): title, source name, organism and characteristics of every sample. */
+export async function geoSoftSamples(gse: string): Promise<Map<string, SampleMeta> | null> {
+  const r = await fetch(`${GEO_ACC}?acc=${gse}&targ=gsm&form=text&view=brief`, {
+    headers: { "User-Agent": UA },
+    signal: AbortSignal.timeout(30000),
+  }).catch(() => null);
+  if (!r || !r.ok) return null;
+  const text = await r.text();
+  return text.includes("^SAMPLE") ? parseSoftSamples(text) : null;
 }
 
 /** GEO's own summary of a series (NCBI E-utilities, db=gds): title, summary, organism, PubMed ids and the sample list with titles. */
@@ -135,7 +135,12 @@ export async function fromNcbi(gse: string): Promise<StudyMeta | null> {
   const pdat = s(r.pdat);
   const samples = (Array.isArray(r.samples) ? (r.samples as { accession?: string; title?: string }[]) : [])
     .filter((x) => typeof x.accession === "string" && /^GSM\d+$/.test(x.accession))
-    .map((x) => ({ gsm_id: String(x.accession), title: s(x.title), organism: s(r.taxon) }));
+    .map((x) => ({ gsm_id: String(x.accession), title: s(x.title), organism: s(r.taxon) }) as SampleMeta);
+  const soft = await geoSoftSamples(gse).catch(() => null);
+  if (soft) {
+    for (const x of samples) Object.assign(x, soft.get(x.gsm_id) ?? {});
+    for (const [gsm, x] of soft) if (!samples.some((y) => y.gsm_id === gsm)) samples.push(x);
+  }
   return {
     source: "ncbi",
     title: s(r.title),
@@ -234,7 +239,8 @@ export async function writeStudy(db: D1Database, st: PendingStudy, meta: StudyMe
              disease = excluded.disease, sex = excluded.sex, n_cells = excluded.n_cells, mapping_rate = NULL, median_genes = excluded.median_genes,
              median_umis = excluded.median_umis, mt_pct = NULL, status = excluded.status, qc_flag = NULL, failure_category = NULL,
              failure_detail = NULL, singlet_version = excluded.singlet_version, pipeline_date = excluded.pipeline_date, title = excluded.title,
-             source = excluded.source, srr_ids = excluded.srr_ids, characteristics = excluded.characteristics, last_updated = excluded.last_updated,
+             source = COALESCE(excluded.source, gsm.source), srr_ids = COALESCE(excluded.srr_ids, gsm.srr_ids),
+             characteristics = COALESCE(excluded.characteristics, gsm.characteristics), last_updated = excluded.last_updated,
              organism_primary = NULL, tissue_group = NULL, disease_group = NULL, assay_family = NULL`,
         )
         .bind(
@@ -261,6 +267,11 @@ export async function writeStudy(db: D1Database, st: PendingStudy, meta: StudyMe
           stamp,
         ),
     );
+  }
+  // PubMed links from GEO's own record (gse_publication references publications and gse, both written above or here).
+  for (const pmid of meta.pubmed_ids.filter((p) => /^\d+$/.test(p))) {
+    stmts.push(db.prepare(`INSERT OR IGNORE INTO publications (pmid) VALUES (?)`).bind(pmid));
+    stmts.push(db.prepare(`INSERT OR IGNORE INTO gse_publication (gse_id, pmid) VALUES (?, ?)`).bind(st.gse_id, pmid));
   }
   // The study rollup is recomputed by refresh-next (missing or stale gse_meta).
   stmts.push(db.prepare(`UPDATE gse_meta SET n_usable_samples = NULL WHERE gse_id = ?`).bind(st.gse_id));
@@ -291,7 +302,7 @@ export async function recordError(db: D1Database, st: PendingStudy, error: strin
 export async function syncStudies(
   db: D1Database,
   n: number,
-  opts: { alphaApi?: string; only?: string[] } = {},
+  opts: { only?: string[] } = {},
 ): Promise<{ synced: { gse: string; source: string; published: number; listed: number }[]; failed: { gse: string; error: string }[]; remaining: number; statements: number }> {
   await ensureSyncTable(db);
   const { rows, remaining } = await pendingStudies(db, n, opts.only);
@@ -300,9 +311,8 @@ export async function syncStudies(
   let statements = 0;
   for (const st of rows) {
     try {
-      let meta = await fromAlpha(st.gse_id, opts.alphaApi ?? ALPHA_API_DEFAULT).catch(() => null);
-      if (!meta) meta = await fromNcbi(st.gse_id);
-      if (!meta) throw new Error("no GEO record found at Alpha or NCBI");
+      const meta = await fromNcbi(st.gse_id);
+      if (!meta) throw new Error("no GEO record found at NCBI");
       const w = await writeStudy(db, st, meta);
       statements += w.statements;
       synced.push({ gse: st.gse_id, source: meta.source, published: w.published, listed: w.listed });

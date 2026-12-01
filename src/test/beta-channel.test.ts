@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyObjectKey, isBeta } from "../../functions/_shared/channel";
+import { classifyObjectKey, isRollingChannel } from "../../functions/_shared/channel";
 import { isPrivateKey, isRestrictedPath } from "../../functions/_shared/restricted";
 import { HPC_PATH_RE } from "../../functions/_shared/hpc-dashboard";
 
@@ -7,10 +7,11 @@ const D = "0123456789abcdef0123456789abcdef";
 
 describe("beta channel", () => {
   it("is on only for CHANNEL=beta", () => {
-    expect(isBeta({ CHANNEL: "beta" })).toBe(true);
-    expect(isBeta({ CHANNEL: " Beta " })).toBe(true);
-    expect(isBeta({})).toBe(false);
-    expect(isBeta({ CHANNEL: "alpha" })).toBe(false);
+    expect(isRollingChannel({ CHANNEL: "beta" })).toBe(true);
+    expect(isRollingChannel({ CHANNEL: " Beta " })).toBe(true);
+    expect(isRollingChannel({})).toBe(false);
+    expect(isRollingChannel({ CHANNEL: "alpha" })).toBe(false);
+    expect(isRollingChannel({ CHANNEL: "production" })).toBe(true);
   });
 
   it("accepts only content-addressed s1 objects and cells tables", () => {

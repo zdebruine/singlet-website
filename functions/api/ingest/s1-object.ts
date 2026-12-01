@@ -15,7 +15,7 @@
  * Idempotent: an object that already exists with the same SHA-256 is left alone (`unchanged: true`); one with a different SHA-256 under a
  * content-addressed key cannot happen (the key holds the digest). No D1 writes.
  */
-import { classifyObjectKey, isBeta } from "../../_shared/channel";
+import { classifyObjectKey, isRollingChannel } from "../../_shared/channel";
 import { serverError } from "../../_shared/errors";
 import { checkIngestToken } from "../../_shared/ingest-auth";
 
@@ -31,7 +31,7 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 async function gate(request: Request, env: Env): Promise<Response | { key: string; digest: string | null; kind: string }> {
-  if (!isBeta(env)) return json({ error: "Rolling ingest is enabled only on the beta channel" }, 403);
+  if (!isRollingChannel(env)) return json({ error: "Rolling ingest is enabled only on the production channel (CHANNEL=production)" }, 403);
   const auth = await checkIngestToken(request, env);
   if (!auth.ok) return json({ error: auth.error }, 401);
   if (!env.SINGLET_DATA) return json({ error: "SINGLET_DATA binding missing" }, 503);

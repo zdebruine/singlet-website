@@ -10,7 +10,7 @@
  * and when a hold is released.
  */
 import { serverError } from "../../_shared/errors";
-import { isBeta } from "../../_shared/channel";
+import { isRollingChannel } from "../../_shared/channel";
 import { checkIngestToken } from "../../_shared/ingest-auth";
 import { DesignError, STUDY_RE, applyStatus, parseStatus } from "../../_shared/design-catalog";
 
@@ -23,7 +23,7 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
-  if (!isBeta(env)) return json({ error: "Status ingest is enabled only on the beta channel" }, 403);
+  if (!isRollingChannel(env)) return json({ error: "Status ingest is enabled only on the production channel (CHANNEL=production)" }, 403);
   const auth = await checkIngestToken(request, env);
   if (!auth.ok) return json({ error: auth.error }, 401);
   let body: unknown;

@@ -18,7 +18,7 @@
  * D1 cost per publish (measured: 5 samples replacing a 3-sample rev wrote 21): 3 rows per sample of the new rev, 1 per sample of the rev it replaces, about 3 for the study, migration and queue
  * rows. A publish after every sample of an n-sample study therefore writes about 4n rows each time; publish once per job or every k samples.
  */
-import { isBeta } from "../../_shared/channel";
+import { isRollingChannel } from "../../_shared/channel";
 import { serverError } from "../../_shared/errors";
 import { sha256Hex } from "../../_shared/hash";
 import { checkIngestToken } from "../../_shared/ingest-auth";
@@ -37,7 +37,7 @@ const json = (body: unknown, status = 200) =>
 const LABEL_KEY_RE = /s1\/a\/GSM\d+\/[0-9a-f]{32}\.parquet/g;
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
-  if (!isBeta(env)) return json({ error: "Rolling ingest is enabled only on the beta channel" }, 403);
+  if (!isRollingChannel(env)) return json({ error: "Rolling ingest is enabled only on the production channel (CHANNEL=production)" }, 403);
   const auth = await checkIngestToken(request, env);
   if (!auth.ok) return json({ error: auth.error }, 401);
   const bucket = env.SINGLET_DATA;

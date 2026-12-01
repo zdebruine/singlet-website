@@ -9,10 +9,10 @@
  *       removes one object, only when the catalog no longer references it: a sample key that no s1_sample row names, a label key whose
  *       GSM has no s1_sample row. Packs and cell tables are never deleted here.
  *
- * Nothing here can reach the production bucket or database: the route answers 403 unless CHANNEL=beta, and the Beta Pages project is the only one
- * with CHANNEL=beta and its own bindings (docs/BETA-CHANNEL.md).
+ * Nothing here can reach the production bucket or database: the route answers 403 unless CHANNEL names the rolling channel (production, or beta during the transition), and only those projects
+ * bind the rolling catalog.
  */
-import { classifyObjectKey, isBeta } from "../../_shared/channel";
+import { classifyObjectKey, isRollingChannel } from "../../_shared/channel";
 import { serverError } from "../../_shared/errors";
 import { checkIngestToken } from "../../_shared/ingest-auth";
 import { GSE_RE } from "../../_shared/s1-catalog";
@@ -28,7 +28,7 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 export const onRequestDelete: PagesFunction<Env> = async ({ request, env }) => {
-  if (!isBeta(env)) return json({ error: "Delete is enabled only on the beta channel" }, 403);
+  if (!isRollingChannel(env)) return json({ error: "Delete is enabled only on the production channel (CHANNEL=production)" }, 403);
   const auth = await checkIngestToken(request, env);
   if (!auth.ok) return json({ error: auth.error }, 401);
   if (!env.SINGLET_DATA) return json({ error: "SINGLET_DATA binding missing" }, 503);

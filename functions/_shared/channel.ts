@@ -1,12 +1,12 @@
 /**
- * Release channels. One codebase serves singlet.bio (Research Alpha) and beta.singlet.bio (Research Beta); what differs is configuration only:
- * the Pages project, its D1 database and R2 bucket bindings, the data Worker, and the `CHANNEL` and `S1_ORIGIN` variables
- * (wrangler.toml for Alpha, wrangler.beta.toml for Beta; docs/BETA-CHANNEL.md).
+ * Release channel. singlet.bio is the one production channel (CHANNEL=production, wrangler.toml). The former beta.singlet.bio project
+ * (wrangler.beta.toml, CHANNEL=beta) binds the same database and bucket and only receives the campaign's uploads until the shippers
+ * post to singlet.bio; its pages redirect (workers/beta-proxy).
  *
  * `alpha_exclusions` / `alpha_withheld` are D1 tables, so each channel has its own lists by virtue of having its own database.
  *
- * Rolling ingest (api/ingest/s1-object, s1-publish) writes objects to the bucket bound as SINGLET_DATA. It answers only on the beta channel, so
- * a misdirected call can never write into the production bucket.
+ * Rolling ingest (api/ingest/s1-object, s1-publish) writes objects to the bucket bound as SINGLET_DATA. It answers only when CHANNEL names
+ * the rolling channel.
  */
 import { SAMPLE_KEY_RE } from "./s1-catalog";
 import { isPrivateKey } from "./restricted";
@@ -22,7 +22,12 @@ export function configureSiteOrigin(env: ChannelEnv) {
   SITE_ORIGIN = (env.CHANNEL ?? "").trim().toLowerCase() === "beta" ? "https://beta.singlet.bio" : "https://singlet.bio";
 }
 
-export const isBeta = (env: ChannelEnv) => (env.CHANNEL ?? "").trim().toLowerCase() === "beta";
+/**
+ * Whether this deployment serves the rolling catalog (campaign ingest, curated designs). One production channel: CHANNEL=production on
+ * singlet.bio. CHANNEL=beta is still accepted while beta.singlet.bio forwards the campaign's uploads (D-180 transition); any other value,
+ * or none, keeps ingest closed so a misconfigured project never writes.
+ */
+export const isRollingChannel = (env: ChannelEnv) => ["production", "beta"].includes((env.CHANNEL ?? "").trim().toLowerCase());
 
 export type ObjectClass =
   | { ok: true; kind: "sample" | "label" | "pack" | "cells" | "design" | "cidx" | "refindex"; digest: string | null }

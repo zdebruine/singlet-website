@@ -7,7 +7,7 @@
 import { serverError } from "../../../_shared/errors";
 import { corsOk, corsErr, handleOptions } from "../../../_shared/cors";
 import { cachedJson } from "../../../_shared/cache";
-import { isBeta } from "../../../_shared/channel";
+import { isRollingChannel } from "../../../_shared/channel";
 import { STUDY_RE } from "../../../_shared/design-catalog";
 import { designView } from "../../../_shared/design-view";
 
@@ -45,7 +45,7 @@ export async function loadDesignView(env: Env, id: string) {
 export const onRequestGet: PagesFunction<Env> = async ({ env, params, request, waitUntil }) => {
   const id = ((params.id as string) ?? "").toUpperCase();
   if (!STUDY_RE.test(id)) return corsErr("Invalid study id", 400);
-  if (!isBeta(env)) return corsErr("Curated designs are served on the beta channel only", 404);
+  if (!isRollingChannel(env)) return corsErr("Curated designs are not served by this deployment", 404);
   return cachedJson(
     request,
     waitUntil,

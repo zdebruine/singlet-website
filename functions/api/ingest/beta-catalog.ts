@@ -8,7 +8,7 @@
  * sample_qc has one (applyEngineProtocol), keeping the inherited label in gsm.protocol_source_label.
  */
 import { applyEngineProtocol, syncStudies } from "../../_shared/beta-catalog";
-import { isBeta } from "../../_shared/channel";
+import { isRollingChannel } from "../../_shared/channel";
 import { serverError } from "../../_shared/errors";
 import { checkIngestToken } from "../../_shared/ingest-auth";
 
@@ -16,7 +16,6 @@ interface Env {
   DB: D1Database;
   CHANNEL?: string;
   INGEST_TOKEN_SHA256?: string;
-  ALPHA_API?: string;
   D1_DAILY_WRITE_ROWS?: string;
 }
 
@@ -24,7 +23,7 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
-  if (!isBeta(env)) return json({ error: "The Beta catalog sync runs only on the beta channel" }, 403);
+  if (!isRollingChannel(env)) return json({ error: "The catalog sync runs only on the production channel (CHANNEL=production)" }, 403);
   const auth = await checkIngestToken(request, env);
   if (!auth.ok) return json({ error: auth.error }, 401);
   const url = new URL(request.url);
@@ -32,7 +31,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const only = [...new Set(url.searchParams.getAll("gse").flatMap((v) => v.split(",")))].filter((g) => /^GSE\d+$/.test(g));
   try {
     const started = Date.now();
-    const r = await syncStudies(env.DB, n, { alphaApi: env.ALPHA_API, only: only.length ? only : undefined });
+    const r = await syncStudies(env.DB, n, { only: only.length ? only : undefined });
     const protocol = await applyEngineProtocol(env.DB, env);          // chemistry from the engine's call, the inherited label kept
     return json({ ...r, protocol, ms: Date.now() - started });
   } catch (e) {

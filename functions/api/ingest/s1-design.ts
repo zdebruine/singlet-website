@@ -2,14 +2,14 @@
  * POST /api/ingest/s1-design — record a curated study design (factors, levels, units, contrasts) in the catalog and publish its sidecar.
  * GET  /api/ingest/s1-design?gse=… — what the catalog holds for one study.
  *
- * Beta only (CHANNEL=beta), `X-Ingest-Token` as the other ingest routes. Body (JSON, at most 8 MiB):
+ * Rolling channel only (CHANNEL=production, or beta during the transition), `X-Ingest-Token` as the other ingest routes. Body (JSON, at most 8 MiB):
  *   { "study": "GSE…" | "SRP…", "record": <singlet-design-catalog-0.1 record> }
  * Writes s1/d/<study>.design.json to the data bucket, then replaces the study's rows in one D1 batch (schema/042_design_catalog.sql),
  * so no reader sees half a study. Reposting an unchanged record (same rev) writes nothing. Tier is candidate, unresolved or confirmed as
  * the record says; the endpoint never raises a tier. 503 with a clear message when schema/042 has not been applied.
  */
 import { serverError } from "../../_shared/errors";
-import { isBeta } from "../../_shared/channel";
+import { isRollingChannel } from "../../_shared/channel";
 import { checkIngestToken } from "../../_shared/ingest-auth";
 import { sha256Hex } from "../../_shared/hash";
 import { DesignError, MAX_RECORD_BYTES, STUDY_RE, designStatements, parseDesign } from "../../_shared/design-catalog";
@@ -24,7 +24,7 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
-  if (!isBeta(env)) return json({ error: "Design ingest is enabled only on the beta channel" }, 403);
+  if (!isRollingChannel(env)) return json({ error: "Design ingest is enabled only on the production channel (CHANNEL=production)" }, 403);
   const auth = await checkIngestToken(request, env);
   if (!auth.ok) return json({ error: auth.error }, 401);
   const declared = Number(request.headers.get("Content-Length") ?? "0");

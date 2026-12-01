@@ -549,14 +549,23 @@ export const PENDING_NOT_RETIRED_SQL = `${PENDING_SQL}
     AND NOT EXISTS (SELECT 1 FROM s1_migration vm WHERE vm.gse_id = m.gse_id AND ${legacyRetiredSql("vm")})`;
 
 /**
+ * A study the campaign publishes sample by sample gets a new rev for each pass. It is read again when its current rev has a sample
+ * without a sample_qc row and its summaries were last read before that rev was written, so each rev is read at most once.
+ */
+const S1_REREAD_SQL = `OR (COALESCE((SELECT s.indexed_at FROM summaries_indexed s WHERE s.gse_id = vs.gse_id), '') < vs.updated_at
+          AND EXISTS (SELECT 1 FROM s1_sample ss WHERE ss.gse_id = vs.gse_id AND ss.rev = vs.rev
+                        AND NOT EXISTS (SELECT 1 FROM sample_qc q WHERE q.gsm_id = ss.gsm_id)))`;
+
+/**
  * Studies served from s1 that have no QC rows yet and whose legacy file is gone (retired) or never existed (no bundle_manifest): the
  * s1 analogue of PENDING_SQL. Same park rules.
  */
 export const PENDING_S1_SQL = `FROM s1_study vs JOIN s1_migration vm ON vm.gse_id = vs.gse_id
   WHERE vm.status IN ('verified', 'retired')
     AND (${legacyRetiredSql("vm")} OR NOT EXISTS (SELECT 1 FROM bundle_manifest m WHERE m.gse_id = vs.gse_id))
-    AND NOT EXISTS (SELECT 1 FROM sample_qc q WHERE q.gse_id = vs.gse_id)
-    AND NOT EXISTS (SELECT 1 FROM summaries_indexed s WHERE s.gse_id = vs.gse_id)
+    AND ((NOT EXISTS (SELECT 1 FROM sample_qc q WHERE q.gse_id = vs.gse_id)
+          AND NOT EXISTS (SELECT 1 FROM summaries_indexed s WHERE s.gse_id = vs.gse_id))
+         ${S1_REREAD_SQL})
     AND NOT EXISTS (SELECT 1 FROM bundle_index_failure f WHERE f.gse_id = vs.gse_id AND ${PARK_HOLDS})`;
 
 const SUMMARY_RE = /^samples\/GSM\d+\/summary\.json$/;
