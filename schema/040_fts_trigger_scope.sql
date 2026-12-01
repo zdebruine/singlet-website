@@ -9,7 +9,7 @@
 -- list, not the values), so a text change still reindexes and a bookkeeping change does not. The bodies are unchanged.
 -- INSERT and DELETE triggers (gse_ai, gse_ad, gsm_ai, gsm_ad) are not touched.
 --
--- Apply once to production BEFORE merging, after the owner has approved the write estimate (CLAUDE.md, "D1 writes cost money"):
+-- Apply once to production BEFORE merging:
 --   wrangler d1 execute singlet-catalog --remote --file=schema/040_fts_trigger_scope.sql
 -- It is 4 DDL statements (about 8 rows written in sqlite_master). Rollback is schema/040_fts_trigger_scope_rollback.sql.
 

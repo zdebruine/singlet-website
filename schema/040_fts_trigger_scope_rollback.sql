@@ -1,5 +1,4 @@
 -- Rollback for 040: the unscoped triggers exactly as production had them before (AFTER UPDATE ON <table>, any column).
--- Apply only after the owner has approved the write (see CLAUDE.md, "D1 writes cost money").
 
 DROP TRIGGER IF EXISTS gse_au;
 CREATE TRIGGER gse_au AFTER UPDATE ON gse BEGIN

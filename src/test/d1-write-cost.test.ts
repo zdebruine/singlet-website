@@ -53,7 +53,7 @@ describe("daily write budget", () => {
     expect(await reserveWrites(db as never, env, 600, day)).toMatchObject({ ok: true, used: 600 });
     const refused = await reserveWrites(db as never, env, 600, day);
     expect(refused.ok).toBe(false);
-    if (!refused.ok) expect(refused.message).toMatch(/costs? money.*approve it in Claude/s);
+    if (!refused.ok) expect(refused.message).toMatch(/costs? money.*Do not retry in a loop/s);
     // a refused call reserves nothing, and the next UTC day starts empty
     expect(await reserveWrites(db as never, env, 400, day)).toMatchObject({ ok: true, used: 1000 });
     expect(await reserveWrites(db as never, env, 900, new Date("2026-10-28T00:00:01Z"))).toMatchObject({ ok: true, used: 900 });

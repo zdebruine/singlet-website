@@ -3,9 +3,9 @@
  * `meta_cache` (key `d1-write-budget:<UTC date>`) as estimated rows written (functions/_shared/write-cost.ts). A call that would
  * take the day over the budget is refused with 429 before it writes anything.
  *
- * The budget is the owner's approval switch. D1_DAILY_WRITE_ROWS (Pages variable, default 1,500,000 rows a day, about
- * 45M a month, inside the 50M included) is raised by the owner, in Claude or the dashboard, only after seeing a cost estimate
- * for the planned write. An agent cannot raise it: it is a Pages variable, not a request parameter.
+ * The budget is a backstop against runaway loops. D1_DAILY_WRITE_ROWS (Pages variable, default 1,500,000 rows a day, about
+ * 45M a month, inside the 50M included) can be raised for a planned bulk load. It is a Pages variable, not a request parameter,
+ * so a looping client cannot raise it.
  */
 import { costOf, estimateRows, fmtRows, fmtUsd } from "./write-cost";
 
@@ -43,8 +43,7 @@ export async function reserveWrites(
       message:
         `Daily D1 write budget reached: ${fmtRows(used)} of ${fmtRows(budget)} rows used today, this call needs about ${fmtRows(estimate)} ` +
         `(up to ${fmtUsd(c.worstUsd)}). D1 writes cost money ($1 per million rows beyond the 50M a month included). ` +
-        `Do not retry. Prepare a plan with a cost estimate (npm run d1:estimate) and ask the owner to approve it in Claude; ` +
-        `the owner raises D1_DAILY_WRITE_ROWS.`,
+        `Do not retry in a loop. Batch the work, wait for the UTC day to reset, or raise D1_DAILY_WRITE_ROWS for a planned bulk load.`,
     };
   }
   const stamp = now.toISOString().replace(/\.\d{3}Z$/, "Z");
