@@ -12,6 +12,8 @@
 interface Env {
   DB: D1Database;
   HPC_DASHBOARD?: R2Bucket;
+  /** singlet.bio binds the campaign feed bucket separately; the former Beta project had it as HPC_DASHBOARD. */
+  CAMPAIGN_FEED?: R2Bucket;
 }
 
 const PUBLIC_FEED = "beta/campaign-public.json";
@@ -39,7 +41,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
           .first<Record<string, number | string>>()
           .catch(() => null),
       ),
-    env.HPC_DASHBOARD?.get(PUBLIC_FEED)
+    (env.CAMPAIGN_FEED ?? env.HPC_DASHBOARD)?.get(PUBLIC_FEED)
       .then((o) => (o ? o.json() : null))
       .catch(() => null) ?? Promise.resolve(null),
     Promise.resolve(ALPHA_FINAL),

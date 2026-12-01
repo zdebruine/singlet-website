@@ -8,14 +8,14 @@ pages_build_output_dir = "dist"
 # database_id is the real production D1 UUID (non-secret).
 [[d1_databases]]
 binding = "DB"
-database_name = "singlet-catalog"
-database_id = "fb42f359-92a0-452c-91e4-f630f627c4c7"
+database_name = "singlet-beta-catalog"   # D-180: the catalog the campaign publishes into (internal name kept; a rename buys nothing)
+database_id = "75e54649-de1c-47c6-a242-718e2885748f"
 
 # ── R2 Bucket ─────────────────────────────────────────────────────────────────
 # Binding name "SINGLET_DATA"; bucket served publicly at https://data.singlet.bio
 [[r2_buckets]]
 binding = "SINGLET_DATA"
-bucket_name = "singlet-data"
+bucket_name = "singlet-beta-data"   # D-180: served at data.singlet.bio by workers/data
 
 # Private, account-owned .singlet files. Objects are never publicly exposed;
 # Pages Functions authorize every read and issue one-hour signed loader URLs.
@@ -36,6 +36,11 @@ bucket_name = "singlet-hpc-dashboard"
 binding = "BLOG"
 bucket_name = "singlet-blog"
 
+# The campaign's public summary (beta/campaign-public.json), posted by the cluster through the ingest routes; /api/beta/progress reads it.
+[[r2_buckets]]
+binding = "CAMPAIGN_FEED"
+bucket_name = "singlet-beta-dashboard"
+
 # ── Environment variables (non-secret) ───────────────────────────────────────
 # NOTE: VITE_R2_PUBLIC_URL is a Vite *build-time* var (baked into the static
 # bundle), NOT a Worker runtime var, so it does NOT belong here. Its committed
@@ -44,6 +49,9 @@ bucket_name = "singlet-blog"
 # VITE_R2_PUBLIC_URL as a Cloudflare Pages *build* environment variable.
 [vars]
 ENVIRONMENT = "production"
+# One production channel (functions/_shared/channel.ts): rolling ingest and curated designs answer here.
+CHANNEL = "production"
+S1_ORIGIN = "https://data.singlet.bio"
 
 # Public client id of the GitHub OAuth app (not secret). The matching
 # GITHUB_CLIENT_SECRET — and GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET — are set
