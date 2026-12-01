@@ -2,9 +2,8 @@
 
 > An open atlas of public single-cell RNA-seq studies from GEO, reprocessed from raw reads with one pipeline. Data is in the .s1 format: one immutable object per sample (pz2-coded count matrices, a per-cell table, QC and provenance) plus a study manifest, with per-cell labels for cell type, chromosomal sex and genetic ancestry.
 
-Status: the catalog fills as studies are reprocessed from every read in SRA with a GPU engine; each sample is published as it finishes. Send feedback from any page of https://singlet.bio.
+Status: every study is reprocessed from all of its reads in SRA. Studies are processed continuously and more are added every day. Send feedback from any page of https://singlet.bio.
 
-- Campaign progress: https://singlet.bio/campaign
 - Known issues: https://singlet.bio/known-issues
 - Benchmarks against the authors' own results: https://singlet.bio/benchmarking
 

@@ -30,12 +30,8 @@ const ISSUES: Issue[] = [
   {
     id: "coverage",
     title: "Coverage: the catalog is still filling",
-    effect: "Not every GEO study or sample is here yet. Samples are published one by one as the campaign finishes them.",
-    action: (
-      <>
-        The <L to="/campaign">campaign page</L> shows what is in so far.
-      </>
-    ),
+    effect: "Not every GEO study or sample is here yet. Studies are processed continuously and more are added every day.",
+    action: <>Search or browse to see what is in so far.</>,
     details: (
       <p>
         Samples under the low-QC cut-off (under 20% of reads mapped, or a median under 30 genes per cell) are kept but left out of

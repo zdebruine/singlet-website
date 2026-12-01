@@ -8,9 +8,6 @@ const LINKS: { label: string; to?: string; href?: string; reload?: boolean }[] =
   { label: "MCP", to: "/docs/mcp" },
   { label: "Blog", to: "/blog/", reload: true },
   { label: "About", to: "/about" },
-  { label: "Benchmarks", to: "/benchmarking" },
-  { label: "Known issues", to: "/known-issues" },
-  { label: "Campaign", to: "/campaign" },
   { label: "Cite", to: "/about#cite" },
   { label: "GitHub", href: GITHUB_REPO },
 ];

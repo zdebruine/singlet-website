@@ -15,7 +15,6 @@ import { QcFunnel, sampleFunnel } from "@/components/landing/QcFunnel";
 import { QueryParse } from "@/components/landing/QueryParse";
 import { MODALITIES } from "@/components/landing/Modalities";
 import { EXAMPLE_GSE, GITHUB_ISSUES } from "@/lib/install-snippets";
-import { ENGINE } from "@/lib/channel";
 
 const CHANGELOG_URL = "https://github.com/zdebruine/singlet-website/blob/main/CHANGELOG.md";
 
@@ -71,7 +70,7 @@ function Fold({ id, title, children }: { id: string; title: string; children: Re
 const About = () => {
   usePageMeta({
     title: "About singlet",
-    description: "Every study on singlet.bio is reprocessed from all of its raw reads with the GPU engine. Follow a sample from GEO to your notebook: protocol detection, alignment, extra layers, QC, one file per sample and plain-English search.",
+    description: "Every study on singlet.bio is reprocessed from all of its raw reads with one pipeline. Follow a sample from GEO to your notebook: protocol detection, alignment, extra layers, QC, one file per sample and plain-English search.",
     path: "/about",
   });
   const { hash } = useLocation();
@@ -165,8 +164,7 @@ const About = () => {
                     human-mouse reference for mixed-species studies. The build is in every study manifest and on every cell you load.
                   </p>
                   <p>
-                    The <Link to="/gpu-engine" className="text-primary hover:underline">GPU engine</Link> ({ENGINE}) does the alignment and
-                    counting. Gene counts come split into spliced, unspliced and ambiguous, with exon, intron and multimapping-read counts
+                    Reads are aligned with a splice-aware aligner and counted per gene. Gene counts come split into spliced, unspliced and ambiguous, with exon, intron and multimapping-read counts
                     alongside.
                   </p>
                 </>
@@ -194,7 +192,6 @@ const About = () => {
               }
               detail={
                 <>
-                  <p>Genotypes, mitochondrial alleles, and ambient-RNA and doublet scores stay out of the public files until their release gates pass.</p>
                   <p>Genotypes and mitochondrial variants are never released.</p>
                 </>
               }
@@ -267,8 +264,7 @@ const About = () => {
                 </li>
                 <li>
                   Every change to what the site publishes is in the public{" "}
-                  <a href={CHANGELOG_URL} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">changelog</a>; open
-                  problems are on <Link to="/known-issues" className="text-primary underline underline-offset-2">Known issues</Link>.
+                  <a href={CHANGELOG_URL} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">changelog</a>.
                 </li>
                 <li>An advisory board with external members is being formed to guide the release policy.</li>
                 <li>Genotypes and mitochondrial variants are never released.</li>

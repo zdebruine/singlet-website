@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { X } from "lucide-react";
 import { FeedbackButton } from "@/components/FeedbackDialog";
 
-const DISMISS_KEY = "singlet.siteNotice.dismissed.v1";
+const DISMISS_KEY = "singlet.siteNotice.dismissed.v2";
 
 function readDismissed(): boolean {
   try {
@@ -13,7 +12,7 @@ function readDismissed(): boolean {
   }
 }
 
-/** One slim line above the header: the catalog fills as studies are reprocessed. Dismissible per browser. */
+/** One slim line above the header: studies are added every day. Dismissible per browser. */
 export function SiteNotice() {
   const [hidden, setHidden] = useState(readDismissed);
   if (hidden) return null;
@@ -31,18 +30,10 @@ export function SiteNotice() {
     <div className="site-notice" role="region" aria-label="Site notice">
       <div className="container-site flex items-center gap-3 py-1.5 text-[12.5px]">
         <p className="flex-1 min-w-0">
-          <span className="text-muted-foreground">The catalog fills as studies are reprocessed, and samples appear as they finish. </span>
-          <Link to="/campaign" className="font-medium text-primary hover:underline underline-offset-2">
-            campaign progress
-          </Link>
-          <span className="text-muted-foreground" aria-hidden="true"> · </span>
+          <span className="text-muted-foreground">Studies are processed continuously, and more are added every day. </span>
           <FeedbackButton category="idea" className="font-medium text-primary hover:underline underline-offset-2">
             send feedback
           </FeedbackButton>
-          <span className="text-muted-foreground" aria-hidden="true"> · </span>
-          <Link to="/known-issues" className="text-muted-foreground hover:text-foreground underline underline-offset-2">
-            known issues
-          </Link>
         </p>
         <button type="button" onClick={dismiss} className="shrink-0 p-0.5 rounded text-muted-foreground hover:text-foreground" aria-label="Dismiss the notice">
           <X size={14} />

@@ -12,14 +12,12 @@ import { cn } from "@/lib/utils";
 const NAV: { to: string; label: string; title?: string; wide?: boolean; reload?: boolean }[] = [
   { to: "/browse", label: "Browse" },
   { to: "/docs", label: "Docs" },
-  { to: "/benchmarking", label: "Benchmarks", wide: true },
   { to: "/blog/", label: "Blog", reload: true },
   { to: "/about", label: "About" },
-  { to: "/campaign", label: "Campaign", title: "Live progress of the reprocessing campaign" },
 ];
 
 /**
- * A plain white bar: logo on the left, the links, the search and the account on the right. Benchmarks drops out of the
+ * A plain white bar: logo on the left, the links, the search and the account on the right. A link marked `wide` drops out of the
  * bar below lg so the search keeps its room; the footer links it.
  * Exactly one search input per page: the header search is hidden on pages that render their own
  * (home hero, /browse sticky bar, 404 page).

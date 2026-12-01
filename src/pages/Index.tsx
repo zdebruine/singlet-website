@@ -11,13 +11,12 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { fmtCompact, fmtInt } from "@/lib/catalog-display";
 import { EXAMPLE_QUERIES } from "@/lib/search-routing";
 import { cn } from "@/lib/utils";
-import { ENGINE } from "@/lib/channel";
 import { FORMAT_NOTE, FormatSizeChart, H5AD_PAIRED, HBars } from "@/components/landing/charts";
 import { QcFunnel, sampleFunnel } from "@/components/landing/QcFunnel";
 import { GetStarted } from "@/components/landing/GetStarted";
 import { ModalityGrid } from "@/components/landing/Modalities";
 import { QueryParse } from "@/components/landing/QueryParse";
-import { Ctas, PIPELINE_FACTS, PipelineTable, RigorFooter, SpeedMeasured, ZoomStrip } from "@/components/landing/Highlights";
+import { Ctas, PipelineTable, RigorFooter, ZoomStrip } from "@/components/landing/Highlights";
 
 // One message per browser view. Each screen fills the visible window (below the header) up to a cap, so a large
 // monitor does not stretch it, and stacks naturally on a phone. Plan: docs/LANDING.md.
@@ -55,8 +54,8 @@ const JUMPS = [
   { href: "#layers", label: "Layers" },
   { href: "#qc", label: "Quality control" },
   { href: "#speed", label: "Speed" },
-  { href: "#access", label: "Search" },
-  { href: "#rigor", label: "Rigor" },
+  { href: "#search", label: "Search" },
+  { href: "#pipeline", label: "Pipeline" },
 ];
 
 /** Hero buttons that open the matching tab of the Get started screen. */
@@ -95,8 +94,8 @@ const Index = () => {
             <Logo variant="lockup" theme="auto" height={52} link={false} />
             {/* What the resource is, in one line; the count is the live number of downloadable studies. */}
             <p className="mt-5 max-w-[620px] text-[15px] text-muted-foreground tabular">
-              {stats ? `${fmtInt(stats.studies_with_files)} public` : "Public"} GEO single-cell studies so far, reprocessed from every read
-              in SRA with a GPU engine. CC0, free to download.
+              {stats ? `${fmtInt(stats.studies_with_files)} public` : "Public"} GEO single-cell studies, reprocessed from every read in
+              SRA with one pipeline. CC0, free to download.
             </p>
             <div className="mt-8 w-full max-w-[680px]">
               <SearchBox variant="hero" placeholder={`Try "${EXAMPLE_QUERIES[0]}"`} />
@@ -117,8 +116,7 @@ const Index = () => {
               ))}
             </div>
             <p className="mt-6 max-w-[620px] text-[13.5px] text-muted-foreground">
-              The catalog fills as studies are reprocessed. Each sample appears here when it finishes, so coverage grows every day. See the{" "}
-              <Link to="/campaign" className="text-primary underline underline-offset-2">live campaign page</Link>.
+              Studies are processed continuously, and more are added every day.
             </p>
             <Ctas className="mt-3 flex flex-wrap items-center justify-center gap-3" />
             <nav aria-label="On this page" className="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[13.5px] text-muted-foreground">
@@ -198,12 +196,11 @@ const Index = () => {
           <Title sub="Fetch a whole study, one sample, or just the cells you need.">Fast because of how it is stored.</Title>
           <div className="mt-12">
             <ZoomStrip />
-            <SpeedMeasured />
           </div>
         </Screen>
 
         {/* 8 · It is open */}
-        <Screen id="access" label="Accessibility">
+        <Screen id="search" label="Search">
           <Title sub="Ask the way you would ask a colleague. You see the filters it becomes, and can change them.">Search in plain English.</Title>
           <div className="mt-12 max-w-[520px] mx-auto">
             <QueryParse />
@@ -215,13 +212,13 @@ const Index = () => {
           </ul>
         </Screen>
 
-        {/* 9 · Rigor: what the pipeline does to every sample */}
-        <Screen id="rigor" label="Rigor">
-          <Title sub={`Every sample is reprocessed with ${ENGINE}, whose aligner is checked against a ground-truth gate.`}>
-            Measured, and shown as measured.
+        {/* 9 · Pipeline: what happens to every sample, from reads to labels */}
+        <Screen id="pipeline" label="Pipeline">
+          <Title sub="Every sample goes from raw reads to labelled cells through the same steps, and each file records how it was made.">
+            One pipeline for every sample.
           </Title>
           <div className="mt-12 max-w-[880px] mx-auto">
-            <PipelineTable rows={PIPELINE_FACTS.slice(0, 5)} />
+            <PipelineTable />
             <p className="mt-6 text-center text-[14px] text-muted-foreground"><RigorFooter /></p>
             <Ctas className="mt-8 flex flex-wrap items-center justify-center gap-3" />
           </div>

@@ -120,7 +120,7 @@ describe("/known-issues", () => {
   it("covers each issue with what to do, and states inclusion criteria only", () => {
     const { container } = renderPage(<KnownIssues />);
     const text = container.textContent ?? "";
-    for (const s of [/campaign page/, /not clonotypes/, /the file is the\s+truth/, /transit amplifying cell/, /one page of cells per link/]) {
+    for (const s of [/more are added every day/, /not clonotypes/, /the file is the\s+truth/, /transit amplifying cell/, /one page of cells per link/]) {
       expect(text).toMatch(s);
     }
     expect(screen.getAllByText("What to do").length).toBeGreaterThanOrEqual(4);
@@ -139,8 +139,16 @@ describe("pipeline facts", () => {
 });
 
 describe("release gates", () => {
-  it("labels the .s1 pilot numbers as pilot measurements", () => {
-    expect(read("src/components/landing/Highlights.tsx")).toMatch(/Measured on pilot and test sets, not yet atlas-wide/);
+  it("keeps internal processing details off the pages reachable from home", () => {
+    const files = [
+      "src/pages/Index.tsx", "src/components/landing/Highlights.tsx", "src/components/landing/Modalities.tsx", "src/components/landing/charts.tsx",
+      "src/components/Navbar.tsx", "src/components/Footer.tsx", "src/components/SiteNotice.tsx", "src/pages/About.tsx", "src/pages/Browse.tsx",
+      "src/components/browse/EmptyState.tsx",
+    ];
+    for (const f of files) {
+      const t = read(f).replace(/^\s*(\/\/|\*|\/\*).*$/gm, "");
+      expect(t, f).not.toMatch(/GPU|campaign|ground-truth|singlet 1\.\d|previous files|pilot|SinglePress|Not public yet|known-issues|gpu-engine|ENGINE/);
+    }
   });
 
   it("shows annotations only with the .s1 format", () => {
@@ -159,12 +167,17 @@ describe("release gates", () => {
 describe("site wiring", () => {
   it("routes, redirects, sitemap and llms.txt list the pages", () => {
     const app = read("src/App.tsx");
-    for (const p of ["/known-issues", "/campaign", "/benchmarking"]) {
+    for (const p of ["/known-issues", "/benchmarking"]) {
       expect(app).toContain(`path="${p}"`);
       expect(read("functions/sitemap.xml.ts")).toContain(`path: "${p}"`);
       expect(read("public/llms.txt")).toContain(`https://singlet.bio${p}`);
     }
+    // Private and unlisted pages: the campaign opens only behind its token; neither is in the sitemap.
+    expect(app).toContain('path="/campaign/:token"');
+    expect(app).not.toContain('path="/campaign"');
+    expect(read("functions/campaign/index.ts")).toMatch(/status: 404/);
     expect(app).toContain('path="/gpu-engine"');
+    for (const p of ["/campaign", "/gpu-engine"]) expect(read("functions/sitemap.xml.ts")).not.toContain(`path: "${p}"`);
     expect(read("public/_redirects")).toMatch(/^\/benchmarks\s+\/benchmarking\s+301$/m);
     expect(read("public/_redirects")).toMatch(/^\/validation\s+\/benchmarking\s+301$/m);
     expect(read("src/pages/Privacy.tsx")).toMatch(/id="feedback"/);
@@ -173,12 +186,11 @@ describe("site wiring", () => {
   it("sends the old release pages to their nearest page", () => {
     const app = read("src/App.tsx");
     expect(app).toMatch(/path="\/beta" element=\{<Navigate to="\/" replace \/>\}/);
-    expect(app).toMatch(/path="\/beta\/campaign" element=\{<Navigate to="\/campaign" replace \/>\}/);
-    expect(app).toMatch(/path="\/beta\/gpu-engine" element=\{<Navigate to="\/gpu-engine" replace \/>\}/);
+    expect(app).not.toMatch(/path="\/beta\/(campaign|gpu-engine)"/);
     const redirects = read("public/_redirects");
     expect(redirects).toMatch(/^\/beta\s+\/\s+301$/m);
-    expect(redirects).toMatch(/^\/beta\/campaign\s+\/campaign\s+301$/m);
-    expect(redirects).toMatch(/^\/beta\/gpu-engine\s+\/gpu-engine\s+301$/m);
+    expect(redirects).toMatch(/^\/beta\/\*\s+\/\s+301$/m);
+    expect(redirects).not.toMatch(/\/campaign|\/gpu-engine/);
     // The redirects come before the SPA fallback, which must stay last.
     expect(redirects.trim().split("\n").pop()).toMatch(/^\/\*\s+\/index\.html\s+200$/);
   });

@@ -10,8 +10,6 @@
 /atlas-docs      /docs                                                      301
 /hpc-dashboard   /                                                          302
 /beta            /                                                          301
-/beta/campaign   /campaign                                                  301
-/beta/gpu-engine /gpu-engine                                                301
 /beta/*          /                                                          301
 
 /data/*  /data/:splat  200

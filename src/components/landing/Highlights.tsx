@@ -3,18 +3,17 @@ import { Link } from "react-router-dom";
 import { FeedbackButton } from "@/components/FeedbackDialog";
 import { cn } from "@/lib/utils";
 
-// Home page pieces: measured speed of the .s1 format, the zoom strip, the rigor links and the calls to action.
+// Home page pieces: the pipeline table, the zoom strip, the pipeline links and the call to action.
 
-/** What the pipeline does to every sample, one short row per topic, as measured on the campaign's own output. */
+/** The pipeline, step by step, as it runs on every sample. */
 export const PIPELINE_FACTS: { id: string; topic: string; what: string }[] = [
-  { id: "reads", topic: "Reads", what: "Every read of every run, at full quality" },
-  { id: "engine", topic: "Engine", what: "GPU engine with an aligner configuration checked against a ground-truth gate" },
-  { id: "counting", topic: "Counting", what: "Spliced, unspliced and ambiguous counts, plus exon, intron and multimapping-read counts" },
-  { id: "cell-calling", topic: "Cell calling", what: "EmptyDrops-style test with an FDR for every barcode" },
-  { id: "annotations", topic: "Labels", what: "Cell type, sex, ancestry and cell-cycle phase, per-cell read QC and donor demultiplexing of pooled samples" },
-  { id: "modalities", topic: "Layers", what: "Gene counts, splice junctions, V(D)J usage, poly(A) sites and transposable elements" },
-  { id: "qc", topic: "Sample QC", what: "Read QC, saturation curves, rRNA report and microbial read summaries" },
-  { id: "delivery", topic: "Delivery", what: "Each sample published as soon as it finishes" },
+  { id: "reads", topic: "Reads", what: "Every read of every sequencing run deposited for the sample" },
+  { id: "alignment", topic: "Alignment", what: "Spliced alignment to the reference genome of the species, with GENCODE gene annotation" },
+  { id: "counting", topic: "Counting", what: "Spliced, unspliced and ambiguous counts per gene, each molecule counted once" },
+  { id: "cell-calling", topic: "Cell calling", what: "Cells separated from empty droplets by a statistical test with a false discovery rate for every barcode" },
+  { id: "labels", topic: "Labels", what: "Cell type, chromosomal sex, genetic ancestry, cell-cycle phase and donor of pooled samples" },
+  { id: "qc", topic: "Quality control", what: "Read, mapping and cell metrics for every sample, with low-quality samples flagged" },
+  { id: "provenance", topic: "Provenance", what: "Source runs, reference, annotation and software recorded in every file, with study metadata from GEO" },
 ];
 
 /** Topic and what the pipeline does, one row each. */
@@ -39,39 +38,9 @@ const A = ({ to, children }: { to: string; children: ReactNode }) => (
   </Link>
 );
 
-/** Measured on pilot and test sets (Singlet-Bio/singlet docs/s1-performance.md), not atlas-wide. */
-export const SPEED_MEASURED = [
-  { value: "4.0×", label: "smaller than the previous files", detail: "58 samples from 45 studies" },
-  { value: "89×", label: "fewer bytes to fetch one sample", detail: "2.1 MB instead of the whole 187 MB study" },
-  { value: "4.3 s", label: "to load a 14-sample study into Python", detail: "over the internet, cold cache; about 6× faster than before" },
-];
-
-/** The .s1 format's pilot numbers. */
-export function SpeedMeasured() {
-  return (
-    <div className="max-w-[960px] mx-auto mt-6">
-      <ul className="grid gap-3 sm:grid-cols-3">
-        {SPEED_MEASURED.map((m) => (
-          <li key={m.label} className="surface p-4 text-left">
-            <p className="text-[24px] leading-none font-semibold tabular text-foreground">{m.value}</p>
-            <p className="mt-2 text-[13px] text-foreground">{m.label}</p>
-            <p className="mt-1 text-[12px] text-muted-foreground">{m.detail}</p>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-3 text-center text-[12.5px] text-muted-foreground">
-        Measured on pilot and test sets, not yet atlas-wide.{" "}
-        <a href="https://github.com/Singlet-Bio/singlet/blob/main/docs/s1-performance.md" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">
-          How it was measured
-        </a>
-      </p>
-    </div>
-  );
-}
-
 /**
- * How much you fetch at each zoom level, from a real study (GSE138867, measured in the .s1 pilot): its manifest, one of its
- * eight sample objects (7.9–10.4 MB), and the chunks that hold just the cells a cell filter selects.
+ * How much you fetch at each zoom level, from a real study (GSE138867): its manifest, one of its eight sample objects
+ * (7.9–10.4 MB), and the chunks that hold just the cells a cell filter selects.
  */
 const ZOOM = [
   { size: "70 KB", what: "Study manifest", how: "Lists every sample and the byte range of each part", w: "100%" },
@@ -109,22 +78,17 @@ export function ZoomStrip() {
 export function RigorFooter() {
   return (
     <>
-      <A to="/benchmarking">Benchmarks</A>
+      <A to="/about">How each sample is processed</A>
       <span className="mx-2" aria-hidden="true">·</span>
-      <A to="/known-issues">Known issues</A>
-      <span className="mx-2" aria-hidden="true">·</span>
-      <A to="/gpu-engine">The GPU engine</A>
+      <A to="/docs">Documentation</A>
     </>
   );
 }
 
-/** The two calls to action: campaign progress and feedback. */
+/** The call to action under the hero and the pipeline: feedback. */
 export function Ctas({ className }: { className?: string }) {
   return (
     <div className={className ?? "flex flex-wrap items-center justify-center gap-3"}>
-      <Link to="/campaign" className="btn-primary">
-        Campaign progress
-      </Link>
       <FeedbackButton category="idea" className="btn-secondary">
         Send feedback
       </FeedbackButton>

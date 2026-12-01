@@ -65,8 +65,7 @@ export function EmptyState({ level, suggestions, hasFilters, onApply, onClear, o
       )}
 
       <p className="mt-4 text-[13px] text-muted-foreground max-w-[520px] mx-auto">
-        Each sample is published as it finishes, so a study you expect may not be here yet.{" "}
-        <a href="/campaign" className="text-primary underline underline-offset-2">Campaign progress</a>
+        Studies are processed continuously and more are added every day, so a study you expect may not be here yet.
       </p>
 
       <div className="mt-5 flex flex-wrap justify-center gap-2">

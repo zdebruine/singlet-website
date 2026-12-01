@@ -138,7 +138,7 @@ const FORMAT_COMPRESSION: [string, number][] = [
   ["scipy npz", 3.2],
   ["RDS dgCMatrix", 3.3],
   ["BPCells", 3.8],
-  ["Singlet .1pz", 9.5],
+  ["singlet", 9.5],
 ];
 
 export function FormatSizeChart() {
@@ -146,7 +146,7 @@ export function FormatSizeChart() {
     label,
     value: 100 / ratio,
     display: `${(100 / ratio).toFixed(0)}%`,
-    highlight: label.startsWith("Singlet"),
+    highlight: label === "singlet",
   }));
   return <HBars data={data} max={40} labelWidth="w-[150px] sm:w-[170px]" />;
 }
@@ -155,4 +155,4 @@ export function FormatSizeChart() {
 export const H5AD_PAIRED = "2–4×";
 
 /** Under the chart: what the bars are, and that .s1's pz2 codec is smaller again. */
-export const FORMAT_NOTE = "Medians over published datasets (SinglePress benchmark). .s1 files use pz2, whose counts are 15% smaller again.";
+export const FORMAT_NOTE = "Median size over published single-cell datasets.";
