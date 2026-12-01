@@ -115,3 +115,32 @@ its 1,416 withheld studies is published yet, so the comparison is by mechanism.
 
 Open: (1) reads_available in provenance (W3); (2) the empty-matrix gate goes live with the switch; strand, Visium and cell calls are
 engine behaviour with manifest evidence, not publish checks.
+
+## Step 7. Domain switch (2026-12-01 02:00-02:50)
+
+| what | how | check |
+|---|---|---|
+| data.singlet.bio | six zone routes removed (`v2/*`, `s1/*`, four data-guard routes) and the R2 custom domain taken off `singlet-data`; `workers/data` now owns the hostname as a Workers custom domain over `singlet-beta-data` and `singlet-beta-catalog` | ref index, cell index, manifest 200; 206 range read on a sample object |
+| singlet.bio, www | PR #129 merged: the `singlet` Pages project binds `singlet-beta-catalog`, `singlet-beta-data` and the campaign feed, with `CHANNEL=production`; www already 301s to the apex | `/api/stats` 1,538 series, 1,533 downloadable studies |
+| beta.singlet.bio | `beta-singlet-proxy`: GET/HEAD outside `/api/ingest/` 301 to singlet.bio; ingest and every other method still forwarded to the old Pages project (same database and bucket), so the shippers need no change | `/search` 301; `POST /api/ingest/hpc` reaches Pages (401 without a token) |
+| beta-data.singlet.bio | `singlet-data-beta` now runs the same redirector: 301 (GET/HEAD) or 308 to data.singlet.bio | 301 to the same key |
+| cohort index | Alpha served `search-index/v1/` straight from its bucket. The nightly build (`search-index.yml`) was run by hand into the new bucket, and `workers/data` now serves the dictionary and versioned binaries | `/api/cohort/resolve` and `/api/cohort/manifest` 200 |
+| retired | `singlet-data-guard` script deleted (no routes left); `alpha-singlet-proxy` was already gone and alpha.singlet.bio does not resolve | |
+
+Smoke on singlet.bio (`scripts/smoke.sh`): 58 passed, 0 failed. By hand with an existing API key: account page and usage 200, MCP lists 25 tools,
+`search_datasets` and `search_cells` answer, `export_cells` returns a working link (a 1 MB zip in the 10x layout), study page 200, OAuth
+metadata (in the smoke script). Words Alpha and Beta: none on the home page.
+
+`singlet-data` holds only `reference/v1/` now (the lifecycle rules emptied every other prefix; Alpha's last search index expires within a
+day). It stays until the reference tars are settled (step 2 open item); nothing serves them meanwhile.
+
+D1 rows written in steps 4-7: platform copy 20,207; flag and parks about 1k; contrasts about 37k; cell-index label facts capped at 600k
+(first daily pass). Well under $1 in total.
+
+Open:
+1. Reference tars (49 GB) in `singlet-data`: copy to `singlet-beta-data` from Clipper (needs an R2 key with write access) or drop them; then delete the bucket.
+2. `reads_available` missing from manifest provenance (W3).
+3. The shippers and the catalog cron still call beta.singlet.bio, which forwards ingest. Moving them to singlet.bio needs the ingest token
+   digest to match the `singlet` project's `INGEST_TOKEN_SHA256` (W3).
+4. Sample QC backfill: 1,295 samples left at 02:30, read by the 10-minute cron; the per-study rollup follows each study once it is fully read.
+5. `sample_status.object_url` still names beta-data.singlet.bio (about 7.5k rows); the 301 covers it.

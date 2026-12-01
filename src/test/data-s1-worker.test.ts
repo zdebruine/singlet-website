@@ -214,6 +214,13 @@ describe("classify", () => {
     expect(ok("/store/m/GSE100001.json")).toBeNull();
   });
 
+  it("serves the cohort bit index: the dictionary and versioned binaries only", () => {
+    expect(ok("/search-index/v1/index.json")).toMatchObject({ key: "search-index/v1/index.json", cacheControl: "public, max-age=300" });
+    expect(ok("/search-index/v1/index.20261201-7f382b79.sbix")).toMatchObject({ cacheControl: "public, max-age=31536000, immutable" });
+    expect(ok("/search-index/v1/other.json")).toBeNull();
+    expect(ok("/search-index/v2/index.json")).toBeNull();
+  });
+
   it.each([
     "/",
     "/s1",
@@ -234,7 +241,6 @@ describe("classify", () => {
     "/s1/m/GSM1.json",
     "/s1/cells/GSE1.json",
     "/data/GSE138867/GSE138867.singlet",
-    "/search-index/v1/index.json",
     `/s1/s/GSM1/../GSM2/${HEX}.s1`,
     `/s1/s/GSM1/%2e%2e/GSM2/${HEX}.s1`,
     `/s1/s%2fGSM1/${HEX}.s1`,

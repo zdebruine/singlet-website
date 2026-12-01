@@ -1,7 +1,7 @@
 name: Search index
 
 # Nightly rebuild of the cohort bit index (docs/COHORT-QUERY.md section 1), published to the data bucket
-# (singlet-data, search-index/v1/). /api/cohort/resolve and /api/cohort/manifest read it through data.singlet.bio and
+# (singlet-beta-data since D-180, search-index/v1/). /api/cohort/resolve and /api/cohort/manifest read it through data.singlet.bio and
 # pick up a new version within about five minutes. scripts/search-index/publish.sh does the work through the site's
 # ingest API only: it pages GET /api/ingest/export (samples, studies, sample_attr), builds, then POSTs the binary and
 # index.json to /api/ingest/search-index. Runs after the 3-hourly catalog crank, so the night's QC and usable flags are in.

@@ -115,6 +115,9 @@ const KEY_PATTERNS: { re: RegExp; contentType: string; cacheControl: string }[] 
   { re: /^\/(?:s1|v2)\/cidx\/current\.json$/, contentType: JSON_TYPE, cacheControl: CACHE_CONTROL_POINTER },
   // per-cell label sidecars, content-addressed, referenced from the study manifest
   { re: /^\/(?:s1|v2)\/a\/GSM\d{1,12}\/[0-9a-f]{32}\.parquet$/, contentType: OCTET, cacheControl: CACHE_CONTROL_IMMUTABLE },
+  // cohort bit index read by /api/cohort/* (functions/_shared/cohort-index.ts): the dictionary and its versioned binaries
+  { re: /^\/search-index\/v1\/index\.json$/, contentType: JSON_TYPE, cacheControl: CACHE_CONTROL_SHORT },
+  { re: /^\/search-index\/v1\/index\.\d{8}-[0-9a-f]{8}\.sbix$/, contentType: OCTET, cacheControl: CACHE_CONTROL_IMMUTABLE },
 ];
 
 /** Raw request-target pieces that never appear in a valid key, tested before URL normalisation hides them. */
