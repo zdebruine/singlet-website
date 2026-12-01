@@ -72,6 +72,12 @@ export const MODALITIES: Modality[] = [
   M("nonhost_summary", "json", "Non-host", ["nonhost/nonhost_summary.json", "nonhost_summary.json"],
     "Non-host classification summary: reads classified, top taxa, database.",
     `b.read("nonhost_summary", gsm)`, `singlet_read(path, gsm, "nonhost_summary")`),
+  M("nonhost_feature_counts", "matrix", "Non-host", ["nonhost/nonhost_feature_counts.1pz"],
+    "UMI counts per cell per viral gene (cells × features). Present only when a confirmed species has a feature table; summary.json says which kingdoms are covered.",
+    `b.read("nonhost_feature_counts", gsm)`, `singlet_read(path, gsm, "nonhost_feature_counts")`),
+  M("nonhost_features", "table", "Non-host", ["nonhost/nonhost_features.tsv"],
+    "One row per non-host feature: feature_index, feature_name (V<species>|<protein_id>), species, kingdom, contig, start, end, strand, product, source, feature_ref_version, n_umis, n_cells. Present with the feature counts.",
+    `b.read("nonhost_features", gsm)`, `singlet_read(path, gsm, "nonhost_features")`),
   // ── Immune repertoire ─────────────────────────────────────────────────────
   M("vdj_gene_usage", "matrix", "Immune", ["vdj_gene_usage.1pz"],
     "TR/IG gene expression (not clonotypes): per-cell reads on T- and B-cell receptor gene segments.",

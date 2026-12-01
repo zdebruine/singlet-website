@@ -50,6 +50,21 @@ describe("modality registry", () => {
   });
 });
 
+describe("non-host feature members", () => {
+  it("are offered, in the non-host group, and only when their files are present", () => {
+    expect(MODALITY_BY_NAME.get("nonhost_feature_counts")?.kind).toBe("matrix");
+    expect(MODALITY_BY_NAME.get("nonhost_features")?.kind).toBe("table");
+    expect(resolveModalities(["nonhost/nonhost_summary.json"]).map((f) => f.modality.name)).toEqual(["nonhost_summary"]);
+    expect(resolveModalities(["nonhost/nonhost_feature_counts.1pz", "nonhost/nonhost_features.tsv"]).map((f) => f.modality.name)).toEqual([
+      "nonhost_feature_counts",
+      "nonhost_features",
+    ]);
+  });
+  it("lists no raw non-host read-sequence file", () => {
+    for (const m of MODALITIES) for (const member of m.members) expect(member, m.name).not.toMatch(/nonhost.*(reads?|fastq|\.fa(sta)?|\.fq)/i);
+  });
+});
+
 describe("resolveModalities", () => {
   it("matches an older, flat bundle layout", () => {
     const found = resolveModalities([
