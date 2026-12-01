@@ -73,9 +73,10 @@ publisher (`publish_study_v3.py` / `cf_bundle_v3.py`) or `reconcile_publish.sbat
 11. **Check the other buckets** (`singlet-restricted`, `singlet-user-data`, `singlet-hpc-dashboard`, `hpcbench-assets`, `cuvaio-files`,
     `morgan-vineyard-media`): their sizes were not visible. Everything stays in the one existing Cloudflare account (owner decision, 2026-10-27).
 
-### Owner rule: no D1 writes without approval
-12. **An agent must show a cost estimate and get the owner's approval in Claude before any write to production D1.** Implemented in the
-    singlet-website PR (guard in `scripts/`, rule in `AGENTS.md`/`CLAUDE.md`).
+### Owner rule: guard loops, not routine writes (revised 2026-11-30)
+12. **Agents run Cloudflare work, D1 writes included, without asking the owner.** The guard is against runaway loops: a Claude Code hook
+    on the owner's machine denies more than 10 Cloudflare calls a minute, and `/api/ingest` keeps its daily row budget. This replaced the
+    earlier rule that every production write needed the owner's approval.
 
 ## 5. Projection
 

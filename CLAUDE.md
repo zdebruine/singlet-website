@@ -49,26 +49,21 @@ either back.
 - D1 limits: never `json_each` over all of `bundle_index` (chunk by `gse_id`); ≤ 100 bound parameters per
   statement; watch the daily read budget.
 
-## D1 writes cost money: stay inside the budget, ask only for expensive writes
+## D1 writes cost money: guard against loops
 D1 bills rows written, not statements: the row, every secondary index it touches and any full-text index rows (`gsm` is about 30 rows
 per write). Workers Paid includes 50M rows a month, then $1.00 per million. The Sep 27 - Oct 26 2026 cycle wrote 419M rows into a
 430 MB database and cost $370 of a $429.74 bill (`docs/CLOUDFLARE_COST_PLAN.md`). Everything else on the account was inside its free allowance.
-- **Do not ask the owner for routine Cloudflare work** (owner, 2026-11-23 and 2026-11-25: stop asking for Cloudflare permission except for
-  expensive operations). Small, bounded D1 writes, R2 uploads, Pages and Worker deploys, ingest calls and catalog posts proceed without a
-  question in chat. Estimate first (`npm run d1:estimate -- file.sql`, or `-- --rows gsm=118000 --passes 3`) and log what was written.
-- **Ask first, in the Claude conversation, only for an expensive operation:** a single write estimated above $1 worst case, anything that
-  would push the rolling 24-hour total above $5, a loop or recurring job that writes D1 (cron, self-resubmitting Slurm job, per-study
-  publisher run over many studies), DROP, creating or deleting a database, bucket or Worker, or anything else likely to cost more than
-  about $1. Put the plan in front of the owner (what is written, rows per table, passes, the estimate and the dollar figure) and wait for a yes.
-- A Claude Code hook (`d1-write-approval.mjs`) enforces the same budget and stops a call only in those cases; approving its prompt is the
-  owner's answer. Never work around it: no `--local` or dry-run flag to dodge the check, no splitting a write into small ones, no moving
-  the write into a script the hook cannot see.
+- **Never ask the owner for Cloudflare work** (owner, 2026-11-30). D1 reads and writes, R2 uploads, Pages and Worker deploys, ingest
+  calls and catalog posts go ahead without a question in chat. For a large load, size it first (`npm run d1:estimate -- file.sql`, or
+  `-- --rows gsm=118000 --passes 3`) and batch it into few calls.
+- The guard is against runaway loops. A hook on the owner's machine denies more than 10 Cloudflare calls a minute; when it fires, wait and
+  batch. Any script, loop or recurring job that calls Cloudflare carries its own cap at the same rate or lower.
 - **A loop is many writes.** Anything that runs repeatedly (cron, a self-resubmitting Slurm job, a per-study publisher) is estimated as
   rows per pass x passes, and must write only what changed: compare against D1 first (reads are nearly free: 25 billion included) and use
   `UPDATE ... WHERE col IS NOT ?` or `ON CONFLICT DO UPDATE ... WHERE <col> IS NOT excluded.<col>`. A publisher must not rewrite the whole
   catalog for one study.
-- `/api/ingest/*` enforces a daily budget (`D1_DAILY_WRITE_ROWS`, default 1.5M estimated rows; 429 when spent). It is a Pages variable only
-  the owner changes, after approving an estimate. Do not retry a 429 or look for another path to D1.
+- `/api/ingest/*` enforces a daily budget (`D1_DAILY_WRITE_ROWS`, default 1.5M estimated rows; 429 when spent) as a backstop against
+  loops. Do not retry a 429 in a loop; batch the work, wait for the UTC reset, or raise the Pages variable for a planned bulk load.
 - The `gse_au` / `gsm_au` full-text triggers fire only when an indexed text column is in the SET clause (schema/040). Do not add columns
   to those triggers or write an unscoped `AFTER UPDATE` trigger on `gse` / `gsm`.
 - Reads (`SELECT`, `--local`, `d1 time-travel info`, dashboards) are free to run. The monthly bill is on Cloudflare → Billing → Billable usage;

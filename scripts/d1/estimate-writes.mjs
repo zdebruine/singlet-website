@@ -8,7 +8,7 @@
 //
 // Prints estimated D1 rows written and the cost in dollars. D1 Workers Paid: first 50M rows a month included, $1.00 per
 // million after. The figure is an estimate (functions/_shared/write-cost.ts); the dashboard and `meta.rows_written` are exact.
-// Used by the Claude Code hook scripts/hooks/d1-write-approval.mjs, which shows this to the owner before any production write.
+// Run it before a large load to size the write and batch it into few calls.
 import { readFileSync } from "node:fs";
 import { amplification, costOf, estimateRows, estimateSql, fmtRows, fmtUsd } from "../../functions/_shared/write-cost.ts";
 

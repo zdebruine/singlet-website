@@ -5,7 +5,7 @@
  * (Workers Paid: first 50 million a month included, then $1.00 per million). The Sep 27 - Oct 26 2026 cycle wrote 419M rows
  * into a 430 MB database: $370 of a $429.74 bill. See docs/CLOUDFLARE_COST_PLAN.md.
  *
- * No dependencies and only erasable TypeScript, so scripts/hooks/d1-write-approval.mjs imports it under
+ * No dependencies and only erasable TypeScript, so scripts/d1/estimate-writes.mjs imports it under
  * `node --experimental-strip-types`, and the Pages Functions import it normally.
  */
 
@@ -153,7 +153,7 @@ export function estimateRows(table: string, n: number): number {
 
 export interface Cost {
   rows: number;
-  /** $ if the monthly 50M included rows are already used up (the worst case, and the number to approve) */
+  /** $ if the monthly 50M included rows are already used up (the worst case) */
   worstUsd: number;
   /** $ if the whole write fits in what is left of the month's included rows (null when unknown) */
   bestUsd: number | null;
