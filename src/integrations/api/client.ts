@@ -668,7 +668,7 @@ function normalizeStats(raw: unknown): CorpusStats {
         rules: {
           version: str(rules.version),
           removed: { max_mapping_rate: num(rm.max_mapping_rate, 0.05), max_median_genes: num(rm.max_median_genes, 10) },
-          low_qc: { min_median_genes: num(low.min_median_genes, 30), min_mapping_rate: num(low.min_mapping_rate, 0.2) },
+          low_qc: { min_median_genes: num(low.min_median_genes, 30), min_mapping_rate: num(low.min_mapping_rate, 0.2), min_cells_called: num(low.min_cells_called, 20) },
         },
       };
     })(),

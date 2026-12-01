@@ -34,7 +34,7 @@ const ISSUES: Issue[] = [
     action: <>Search or browse to see what is in so far.</>,
     details: (
       <p>
-        Samples under the low-QC cut-off (under 20% of reads mapped, or a median under 30 genes per cell) are kept but left out of
+        Samples under the low-QC cut-off (under 20% of reads mapped, a median under 30 genes per cell, or fewer than 20 cells called) are kept but left out of
         counts and search unless you ask for them. Libraries outside transcriptomics, such as antibody, hashtag or chromatin
         libraries, are set aside with a recorded reason.
       </p>
