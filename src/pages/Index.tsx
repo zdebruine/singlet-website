@@ -6,18 +6,18 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Logo } from "@/components/Logo";
 import { SearchBox } from "@/components/SearchBox";
-import { AlphaTag } from "@/components/AlphaBanner";
 import { apiClient } from "@/integrations/api/client";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { fmtCompact, fmtInt } from "@/lib/catalog-display";
 import { EXAMPLE_QUERIES } from "@/lib/search-routing";
 import { cn } from "@/lib/utils";
+import { ENGINE } from "@/lib/channel";
 import { FORMAT_NOTE, FormatSizeChart, H5AD_PAIRED, HBars } from "@/components/landing/charts";
 import { QcFunnel, sampleFunnel } from "@/components/landing/QcFunnel";
 import { GetStarted } from "@/components/landing/GetStarted";
 import { ModalityGrid } from "@/components/landing/Modalities";
 import { QueryParse } from "@/components/landing/QueryParse";
-import { AlphaBetaTable, AlphaCtas, ALPHA_TO_BETA, RigorFooter, SpeedMeasured, ZoomStrip } from "@/components/landing/AlphaBeta";
+import { Ctas, PIPELINE_FACTS, PipelineTable, RigorFooter, SpeedMeasured, ZoomStrip } from "@/components/landing/Highlights";
 
 // One message per browser view. Each screen fills the visible window (below the header) up to a cap, so a large
 // monitor does not stretch it, and stacks naturally on a phone. Plan: docs/LANDING.md.
@@ -92,14 +92,11 @@ const Index = () => {
         <section aria-label="Search" className="relative flex flex-col items-center justify-center min-h-[min(calc(100svh-3.5rem),960px)] py-16 border-b border-border">
           <div className="container-site w-full flex flex-col items-center text-center">
             <h1 className="sr-only">singlet.bio: AI-ready single-cell data</h1>
-            <span className="inline-flex items-start gap-2">
-              <Logo variant="lockup" theme="auto" height={52} link={false} />
-              <AlphaTag className="mt-0.5" />
-            </span>
+            <Logo variant="lockup" theme="auto" height={52} link={false} />
             {/* What the resource is, in one line; the count is the live number of downloadable studies. */}
             <p className="mt-5 max-w-[620px] text-[15px] text-muted-foreground tabular">
-              {stats ? `${fmtInt(stats.studies_with_files)} public` : "Public"} GEO single-cell studies, re-processed from raw reads with one
-              pipeline. CC0, free to download.
+              {stats ? `${fmtInt(stats.studies_with_files)} public` : "Public"} GEO single-cell studies so far, reprocessed from every read
+              in SRA with a GPU engine. CC0, free to download.
             </p>
             <div className="mt-8 w-full max-w-[680px]">
               <SearchBox variant="hero" placeholder={`Try "${EXAMPLE_QUERIES[0]}"`} />
@@ -119,11 +116,11 @@ const Index = () => {
                 </a>
               ))}
             </div>
-            <p className="mt-6 text-[13.5px] text-muted-foreground">
-              A research preview. Try it, tell us what you need, and{" "}
-              <Link to="/beta" className="text-primary underline underline-offset-2">see what's coming in Beta</Link>.
+            <p className="mt-6 max-w-[620px] text-[13.5px] text-muted-foreground">
+              The catalog fills as studies are reprocessed. Each sample appears here when it finishes, so coverage grows every day. See the{" "}
+              <Link to="/campaign" className="text-primary underline underline-offset-2">live campaign page</Link>.
             </p>
-            <AlphaCtas className="mt-3 flex flex-wrap items-center justify-center gap-3" />
+            <Ctas className="mt-3 flex flex-wrap items-center justify-center gap-3" />
             <nav aria-label="On this page" className="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[13.5px] text-muted-foreground">
               {JUMPS.map((j) => (
                 <a key={j.href} href={j.href} className="hover:text-foreground">
@@ -175,7 +172,7 @@ const Index = () => {
 
         {/* 4 · It holds more than counts */}
         <Screen id="layers" label="Layers">
-          <Title sub="Splicing layers in every file, plus per-cell labels.">Gene expression, plus splicing.</Title>
+          <Title sub="Splicing, poly(A) sites, transposable elements and V(D)J usage, plus per-cell labels.">Gene expression, and the layers behind it.</Title>
           <div className="mt-12">
             <ModalityGrid />
           </div>
@@ -218,13 +215,15 @@ const Index = () => {
           </ul>
         </Screen>
 
-        {/* 9 · It is honest about rigor: what Alpha is, and what Beta changes */}
+        {/* 9 · Rigor: what the pipeline does to every sample */}
         <Screen id="rigor" label="Rigor">
-          <Title sub="Alpha is a research preview. Beta re-runs every sample with a benchmarked engine.">Measured, and shown as measured.</Title>
+          <Title sub={`Every sample is reprocessed with ${ENGINE}, whose aligner is checked against a ground-truth gate.`}>
+            Measured, and shown as measured.
+          </Title>
           <div className="mt-12 max-w-[880px] mx-auto">
-            <AlphaBetaTable rows={ALPHA_TO_BETA.slice(0, 5)} />
+            <PipelineTable rows={PIPELINE_FACTS.slice(0, 5)} />
             <p className="mt-6 text-center text-[14px] text-muted-foreground"><RigorFooter /></p>
-            <AlphaCtas className="mt-8 flex flex-wrap items-center justify-center gap-3" />
+            <Ctas className="mt-8 flex flex-wrap items-center justify-center gap-3" />
           </div>
         </Screen>
 

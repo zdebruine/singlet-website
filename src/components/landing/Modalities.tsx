@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { GitBranch, Scissors, Shield } from "lucide-react";
+import { Activity, Bug, Dna, GitBranch, Scissors, Shield } from "lucide-react";
 import type { ReactNode } from "react";
 
 /** A true modality: a distinct measurement stored in the file, not a score derived from another one. */
@@ -14,11 +14,12 @@ interface Modality {
 
 const ICON = { size: 26, strokeWidth: 1.5, "aria-hidden": true } as const;
 
+/** The layers each sample carries. */
 export const MODALITIES: Modality[] = [
   {
     icon: <Scissors {...ICON} />,
-    name: "Spliced and unspliced counts",
-    what: "Exonic and intronic reads counted separately for every cell. Not yet suited to RNA velocity (see the docs).",
+    name: "Spliced, unspliced and ambiguous counts",
+    what: "Gene counts split by where the read falls, with exon, intron and multimapping-read counts alongside.",
   },
   {
     icon: <GitBranch {...ICON} />,
@@ -26,14 +27,29 @@ export const MODALITIES: Modality[] = [
     what: "Reads crossing each exon-exon junction, per cell.",
   },
   {
+    icon: <Activity {...ICON} />,
+    name: "Poly(A) sites",
+    what: "Counts at each polyadenylation site, per cell.",
+  },
+  {
+    icon: <Dna {...ICON} />,
+    name: "Transposable elements",
+    what: "Per-cell counts for transposable element families.",
+  },
+  {
     icon: <Shield {...ICON} />,
-    name: "Immune receptor genes",
-    what: "Per-cell expression of T- and B-cell receptor V, D and J gene segments. Not clonotypes.",
+    name: "V(D)J gene usage",
+    what: "Per-cell use of T- and B-cell receptor V, D and J gene segments.",
     note: "immune cells",
+  },
+  {
+    icon: <Bug {...ICON} />,
+    name: "Non-host reads",
+    what: "Per-sample summaries of microbial reads, with the rRNA report.",
   },
 ];
 
-/** The layers served in Research Alpha, then a line on what is not offered yet. */
+/** The layers served, then a line on what is not offered yet. */
 export function ModalityGrid() {
   return (
     <div>
@@ -72,8 +88,8 @@ export function ModalityGrid() {
   );
 }
 
-/** Per-cell labels served in Alpha, and what Alpha does not offer. */
+/** Per-cell labels served, and what is held back until its release gate passes. */
 const LABEL_ROWS = [
-  { title: "Per-cell labels", items: ["Cell type", "Chromosomal sex", "Genetic ancestry"], muted: false },
-  { title: "Not in Alpha", items: ["Genotypes", "mtDNA alleles", "Ambient RNA", "Doublets"], muted: true },
+  { title: "Per-cell labels", items: ["Cell calls", "Cell type", "Chromosomal sex", "Genetic ancestry", "Cell-cycle phase", "Donor"], muted: false },
+  { title: "Not public yet", items: ["Genotypes", "mtDNA alleles", "Ambient RNA", "Doublets"], muted: true },
 ];

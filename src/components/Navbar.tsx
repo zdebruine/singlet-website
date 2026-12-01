@@ -4,7 +4,7 @@ import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { SearchBox } from "@/components/SearchBox";
 import { AccountMenu } from "@/components/auth/AccountMenu";
-import { AlphaBanner, AlphaTag } from "@/components/AlphaBanner";
+import { SiteNotice } from "@/components/SiteNotice";
 import { cn } from "@/lib/utils";
 
 /** Public navigation. "Your data" lives in the account menu, not here. */
@@ -15,13 +15,12 @@ const NAV: { to: string; label: string; title?: string; wide?: boolean; reload?:
   { to: "/benchmarking", label: "Benchmarks", wide: true },
   { to: "/blog/", label: "Blog", reload: true },
   { to: "/about", label: "About" },
-  { to: "/beta", label: "Beta", title: "See what's coming in Beta", wide: true },
+  { to: "/campaign", label: "Campaign", title: "Live progress of the reprocessing campaign" },
 ];
 
 /**
- * A plain white bar: logo on the left, the links, the search, "Join the Beta" (wide screens and the mobile menu) and the
- * account on the right. Benchmarks and Beta drop out of the bar below lg so the search keeps its room; the banner and
- * footer link both.
+ * A plain white bar: logo on the left, the links, the search and the account on the right. Benchmarks drops out of the
+ * bar below lg so the search keeps its room; the footer links it.
  * Exactly one search input per page: the header search is hidden on pages that render their own
  * (home hero, /browse sticky bar, 404 page).
  */
@@ -30,7 +29,6 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
   const [open, setOpen] = useState(false);
   const isHome = location.pathname === "/";
   const showSearch = search && !isHome && location.pathname !== "/browse";
-  const onBeta = location.pathname === "/beta";
 
   useEffect(() => {
     setOpen(false);
@@ -40,13 +38,10 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
 
   return (
     <header className={cn("site-navbar sticky top-0 z-40 bg-background", !isHome && "border-b border-border")}>
-      <AlphaBanner />
+      <SiteNotice />
       <nav className="container-site h-14 flex items-center gap-6" aria-label="Main">
         {!isHome && (
-          <span className="inline-flex items-center gap-1.5">
-            <Logo variant="lockup" theme="auto" height={24} />
-            <AlphaTag className="-translate-y-1.5" />
-          </span>
+          <Logo variant="lockup" theme="auto" height={24} />
         )}
 
         <div className="hidden md:flex items-center gap-5">
@@ -67,11 +62,6 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
 
         <div className="hidden md:flex items-center gap-6">
           {showSearch && <SearchBox variant="compact" className="w-56 lg:w-64 xl:w-72" />}
-          {!onBeta && (
-            <Link to="/beta#join" className="btn-primary btn-sm whitespace-nowrap hidden xl:inline-flex">
-              Join the Beta
-            </Link>
-          )}
           <AccountMenu className="navbar-account" />
         </div>
 
@@ -100,11 +90,6 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
                 {l.label}
               </Link>
             ))}
-            {!onBeta && (
-              <Link to="/beta#join" className="btn-primary btn-sm self-start">
-                Join the Beta
-              </Link>
-            )}
             <div className="border-t border-border pt-3">
               <AccountMenu className="navbar-account text-sm" variant="menu" />
             </div>

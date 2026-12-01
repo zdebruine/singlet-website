@@ -181,7 +181,7 @@ function CampaignSection({ b }: { b: Beta }) {
   const parts = Object.entries(dk.parts_gb).filter(([, v]) => v > 0);
   return (
     <section aria-label="Campaign" className="space-y-3">
-      <h2 className="text-base font-semibold text-foreground">Beta campaign</h2>
+      <h2 className="text-base font-semibold text-foreground">Campaign</h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         <Tile label="Shipped" value={fmt(s.shipped)} note={`${fmt(s.awaiting_ship)} awaiting ship, ${fmt(s.done)} done`} />
         <Tile label="In review" value={fmt(s.review)} note={`${fmt(s.review_auto)} auto, ${fmt(s.held_mux)} held (multiplexed)`} />
@@ -207,7 +207,7 @@ function CampaignSection({ b }: { b: Beta }) {
           <h3 className="text-sm font-semibold text-foreground">Queue per class and staging</h3>
           <p className="mt-2 text-muted-foreground">{classes.length ? classes.map(([k, v]) => `class ${k}: ${fmt(v)} samples in the window`).join("; ") : "No classes in the window."}</p>
           <p className="mt-2 text-muted-foreground">{parts.length ? "Staging by part: " + parts.map(([k, v]) => `${k} ${fmt(v, 1)} GB`).join(", ") : "Nothing staged."}</p>
-          <p className="mt-2 text-muted-foreground">Shipping backlog {fmt(b.shipper_backlog)}. Stored in the Beta bucket: {fmt(u.stored_gb, 2)} GB. {b.errors ? `${b.errors} coordinator errors.` : "No coordinator errors."}</p>
+          <p className="mt-2 text-muted-foreground">Shipping backlog {fmt(b.shipper_backlog)}. Stored in the data bucket: {fmt(u.stored_gb, 2)} GB. {b.errors ? `${b.errors} coordinator errors.` : "No coordinator errors."}</p>
         </div>
       </div>
     </section>
@@ -303,7 +303,7 @@ function Dashboard({ snap, points, now, range }: { snap: Snap; points: Pt[]; now
         <Tile label="Cluster cores in use" value={`${fmt(cores[0])} / ${fmt(cores[1])}`} note={`${fmt(q.cores)} are ours; ${fmt(gpus[0])} of ${fmt(gpus[1])} GPUs busy (${fmt(q.gpus)} ours)`} />
         <Tile label="Project space" value={snap.storage.pct != null ? `${fmt(snap.storage.pct, 0)}% full` : "—"} note={snap.storage.used_tb != null ? `${fmt(snap.storage.used_tb, 1)} of ${fmt(snap.storage.total_tb, 0)} TB` + (h.staging_used_gb != null ? `; staging ${fmt(h.staging_used_gb, 0)} GB` : "") : undefined}
           tone={(snap.storage.pct ?? 0) > 95 ? "bad" : (snap.storage.pct ?? 0) > 90 ? "warn" : undefined} />
-        <Tile label="Uploads and cost" value={h.uploads != null ? `${fmt(h.uploads)} samples` : "—"} note={h.uploads != null ? `${bytes(h.uploaded_bytes)} to the Beta bucket${h.cf_cost_usd != null ? `; about $${fmt(h.cf_cost_usd, 2)} Cloudflare` : ""}` : waiting} />
+        <Tile label="Uploads and cost" value={h.uploads != null ? `${fmt(h.uploads)} samples` : "—"} note={h.uploads != null ? `${bytes(h.uploaded_bytes)} to the data bucket${h.cf_cost_usd != null ? `; about $${fmt(h.cf_cost_usd, 2)} Cloudflare` : ""}` : waiting} />
       </section>
 
       {snap.campaign.beta && <CampaignSection b={snap.campaign.beta} />}
@@ -406,7 +406,7 @@ const HpcOps = () => {
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
               <h1 className="font-display text-2xl font-bold tracking-tightest text-foreground sm:text-3xl">HPC dashboard</h1>
-              <p className="mt-1 text-sm text-muted-foreground">Clipper nodes and the Beta campaign, from a snapshot every 30 minutes.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Clipper nodes and the campaign, from a snapshot every 30 minutes.</p>
             </div>
             <div className="flex gap-1" role="group" aria-label="Time range">
               {RANGES.map((r) => (

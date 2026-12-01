@@ -1,6 +1,6 @@
 # Croissant metadata
 
-singlet.bio describes the Research Alpha atlas, every study and every sample in
+singlet.bio describes the atlas, every study and every sample in
 [MLCommons Croissant 1.1](https://docs.mlcommons.org/croissant/docs/croissant-spec-1.1.html) JSON-LD, with the Responsible AI
 vocabulary (`rai:`) and PROV-O provenance (`prov:`). The documents are generated on request from D1 and the study manifest
 (`data.singlet.bio/s1/m/<GSE>.json`) by `functions/_shared/croissant.ts`; nothing is stored, and no table was added.
@@ -16,17 +16,17 @@ vocabulary (`rai:`) and PROV-O provenance (`prov:`). The documents are generated
 | `GET /api/croissant/<GSE>/samples.csv` | The study's `samples` record set | 300 s |
 | `GET /api/croissant/features/<exon pack id>.csv` | The genes of a reference and the matrix rows each owns | 1 day |
 
-Documents are served as `application/ld+json`. A withheld, unknown or not-downloadable study (Research Alpha exclusions,
+Documents are served as `application/ld+json`. A withheld, unknown or not-downloadable study (exclusions and withheld studies,
 `DOWNLOADABLE_SQL`), a study not in the .s1 format, and a sample the study does not serve answer 404. Only samples that are part
 of the atlas and passed QC (`sample_qc.usable = 1`, `qc_tier` 0: the samples every headline counts) are described; excluded and
 low-QC samples are never named. Study pages link their document with `<link rel="describedby" type="application/ld+json">`.
 
 ## Dataset-level fields
 
-- `version`: the Research Alpha release-policy id in force, read from D1 (the newest `policy_version` in `alpha_withheld` and
+- `version`: the release-policy id in force, read from D1 (the newest `policy_version` in `alpha_withheld` and
   the last row of `alpha_exclusions`; the loader stamps every row with the policy file's `version`), e.g. `alpha-2026-10-27e`.
 - `license`: CC0 1.0. The pipeline (`prov:wasAssociatedWith`, `sc:SoftwareSourceCode`) is MIT.
-- `citeAs`: the GEO series (title, accession, linked publications with DOI) and "Singlet Research Alpha (October 2026)".
+- `citeAs`: the GEO series (title, accession, linked publications with DOI) and "singlet.bio".
 - `datePublished` / `dateModified`: `s1_study.created_at` / the latest of `s1_study.updated_at` and the manifest's `created_at`
   (atlas: the earliest and latest over all studies and the policy load time).
 - `prov:wasDerivedFrom`: the GEO series and the SRA run used per sample; `prov:wasGeneratedBy`: alignment and counting

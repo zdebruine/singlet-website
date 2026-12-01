@@ -144,14 +144,8 @@
     color: var(--primary);
   }
 
-  /* Release label: the "alpha" pill next to the wordmark and the slim notice above the header */
-  .alpha-tag {
-    @apply inline-flex items-center rounded-full px-1.5 h-[17px] text-[10px] font-semibold uppercase tracking-wider leading-none whitespace-nowrap select-none cursor-default;
-    background: color-mix(in srgb, var(--primary) 8%, transparent);
-    border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
-    color: var(--primary);
-  }
-  .alpha-banner {
+  /* The slim notice above the header */
+  .site-notice {
     background: color-mix(in srgb, var(--primary) 6%, var(--background, transparent));
     border-bottom: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
   }

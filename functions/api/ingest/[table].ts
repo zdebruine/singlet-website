@@ -74,6 +74,7 @@ import { checkIngestToken } from "../../_shared/ingest-auth";
 import { estimateIngest, reserveWrites } from "../../_shared/write-budget";
 import { getS1State, isLegacyAlive, legacyRetiredSql, s1Available } from "../../_shared/s1-catalog";
 import { readS1Summaries } from "../../_shared/s1-summaries";
+import { configureS1 } from "../../_shared/s1-urls";
 
 const MAX_ROWS = 2000;
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
@@ -91,6 +92,7 @@ const ALLOWED_ORIGIN_RE = /^https:\/\/(singlet\.bio|[a-z0-9-]+\.singlet-4gc\.pag
 interface Env {
   DB: D1Database;
   INGEST_TOKEN_SHA256?: string;
+  S1_ORIGIN?: string;
   /** Daily cap on estimated D1 rows written through this endpoint (default 1.5M); raise it for a planned bulk load. */
   D1_DAILY_WRITE_ROWS?: string;
 }
@@ -275,6 +277,7 @@ export const onRequestOptions: PagesFunction<Env> = async ({ request }) =>
   new Response(null, { status: 204, headers: cors(request.headers.get("Origin")) });
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env, params }) => {
+  configureS1(env); // sample objects of this channel (Beta: beta-data.singlet.bio)
   const origin = request.headers.get("Origin");
   const started = Date.now();
 
@@ -546,14 +549,23 @@ export const PENDING_NOT_RETIRED_SQL = `${PENDING_SQL}
     AND NOT EXISTS (SELECT 1 FROM s1_migration vm WHERE vm.gse_id = m.gse_id AND ${legacyRetiredSql("vm")})`;
 
 /**
+ * A study the campaign publishes sample by sample gets a new rev for each pass. It is read again when its current rev has a sample
+ * without a sample_qc row and its summaries were last read before that rev was written, so each rev is read at most once.
+ */
+const S1_REREAD_SQL = `OR (COALESCE((SELECT s.indexed_at FROM summaries_indexed s WHERE s.gse_id = vs.gse_id), '') < vs.updated_at
+          AND EXISTS (SELECT 1 FROM s1_sample ss WHERE ss.gse_id = vs.gse_id AND ss.rev = vs.rev
+                        AND NOT EXISTS (SELECT 1 FROM sample_qc q WHERE q.gsm_id = ss.gsm_id)))`;
+
+/**
  * Studies served from s1 that have no QC rows yet and whose legacy file is gone (retired) or never existed (no bundle_manifest): the
  * s1 analogue of PENDING_SQL. Same park rules.
  */
 export const PENDING_S1_SQL = `FROM s1_study vs JOIN s1_migration vm ON vm.gse_id = vs.gse_id
   WHERE vm.status IN ('verified', 'retired')
     AND (${legacyRetiredSql("vm")} OR NOT EXISTS (SELECT 1 FROM bundle_manifest m WHERE m.gse_id = vs.gse_id))
-    AND NOT EXISTS (SELECT 1 FROM sample_qc q WHERE q.gse_id = vs.gse_id)
-    AND NOT EXISTS (SELECT 1 FROM summaries_indexed s WHERE s.gse_id = vs.gse_id)
+    AND ((NOT EXISTS (SELECT 1 FROM sample_qc q WHERE q.gse_id = vs.gse_id)
+          AND NOT EXISTS (SELECT 1 FROM summaries_indexed s WHERE s.gse_id = vs.gse_id))
+         ${S1_REREAD_SQL})
     AND NOT EXISTS (SELECT 1 FROM bundle_index_failure f WHERE f.gse_id = vs.gse_id AND ${PARK_HOLDS})`;
 
 const SUMMARY_RE = /^samples\/GSM\d+\/summary\.json$/;
@@ -574,6 +586,7 @@ async function parkStudy(db: D1Database, gse: string, reason: string): Promise<v
 }
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env, params }) => {
+  configureS1(env);
   const origin = request.headers.get("Origin");
   const route = String(params.table ?? "");
   const auth = await checkIngestToken(request, env);

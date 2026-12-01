@@ -16,7 +16,8 @@ workers_dev = false
 # and point clients (website Pages variable S1_ORIGIN, Python/R loaders) at https://ds1.singlet.bio/s1/.
 # The /v2/* route stays on the old deployed script `singlet-data-v2` until the cleanup that retires it; this Worker already
 # serves both /s1/* and /v2/* (R2 key = path) so that route can be moved here later.
-routes = [{ pattern = "data.singlet.bio/s1/*", zone_name = "singlet.bio" }]
+# D-180: the Worker is the origin of the whole host (Workers Custom Domain; the R2 custom domain on singlet-data was removed first).
+routes = [{ pattern = "data.singlet.bio", custom_domain = true }]
 
 # Cell index: big gathers are split across invocations of this Worker (each has its own 6 concurrent R2 reads). Needs the secret
 # `npx wrangler secret put CIDX_INTERNAL_SECRET`; without it the binding is unused.
@@ -24,13 +25,21 @@ services = [{ binding = "SELF", service = "singlet-data" }]
 
 # CPU per request. POST /s1/cidx/export decodes pz2 matrices in the isolate (src/pz2.ts): an export at its caps (10,000 cells, 64 MiB
 # of sample objects) takes tens of CPU seconds, over the 30 s default. Every other route stays far below. Billed per CPU ms used.
+# The release policy: Alpha's withheld studies and excluded samples do not apply to the new catalog (src/policy.ts imports
+# ../policy/alpha-policy.json; the bundle gets policy/beta-policy.json in its place).
+[alias]
+"../policy/alpha-policy.json" = "./policy/beta-policy.json"
+
+[vars]
+CACHE_ORIGIN = "https://data.singlet.bio"
+
 [limits]
 cpu_ms = 120000
 
 # Read-only: the Worker only calls get() and head().
 [[r2_buckets]]
 binding = "DATA"
-bucket_name = "singlet-data"
+bucket_name = "singlet-beta-data"
 
 [observability]
 enabled = true
@@ -41,8 +50,8 @@ enabled = true
 # API keys are checked read-only (SELECT on api_keys by hash); the Worker never writes to D1.
 [[d1_databases]]
 binding = "DB"
-database_name = "singlet-catalog"
-database_id = "fb42f359-92a0-452c-91e4-f630f627c4c7"
+database_name = "singlet-beta-catalog"
+database_id = "75e54649-de1c-47c6-a242-718e2885748f"
 
 # Requests per minute per subject (per Cloudflare location, approximate). namespace_id must be unique in the account.
 [[ratelimits]]

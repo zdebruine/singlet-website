@@ -122,7 +122,7 @@ const Browse = () => {
 
   usePageMeta({
     title: state.q ? `${state.raw || state.q} — search` : "Browse studies",
-    description: "Search reprocessed public scRNA-seq studies from GEO by organism, tissue, disease, assay, cell type, or in plain English.",
+    description: "Search the public scRNA-seq studies reprocessed so far, by organism, tissue, disease, assay, cell type, or in plain English.",
     path: "/browse",
     noindex: !!state.q || hasExplicitFilters(state),
   });
@@ -400,6 +400,10 @@ const Browse = () => {
             <h1 className="mb-3 text-[20px] font-semibold tracking-tight text-foreground">
               {state.q ? "Search results" : state.level === "gsm" ? "Browse samples" : "Browse studies"}
             </h1>
+            <p className="-mt-2 mb-3 type-small text-muted-foreground">
+              The studies finished so far. Coverage grows every day;{" "}
+              <a href="/campaign" className="text-primary underline underline-offset-2">see the campaign</a>.
+            </p>
             <p className="-mt-2 mb-3 type-small text-muted-foreground">
               Looking for cells rather than studies? <a href="/cells" className="text-primary underline underline-offset-2">Search cells across the atlas</a> by cell type, sex, ancestry, tissue, disease and stage.
             </p>

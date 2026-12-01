@@ -3,7 +3,7 @@ import Footer from "@/components/Footer";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
 const Privacy = () => {
-  usePageMeta({ title: "Privacy", description: "What singlet.bio stores when you browse, search, sign in, create an API key, use the MCP server, send feedback or join the Beta list, and where AI processing happens.", path: "/privacy" });
+  usePageMeta({ title: "Privacy", description: "What singlet.bio stores when you browse, search, sign in, create an API key, use the MCP server or send feedback, and where AI processing happens.", path: "/privacy" });
   return (
   <div className="min-h-screen bg-background">
     <Navbar />
@@ -162,13 +162,12 @@ const Privacy = () => {
             </p>
           </section>
 
-          <section id="beta" className="scroll-mt-20">
-            <h2 className="font-display text-lg font-bold text-foreground mb-3">7. Feedback and the Beta List</h2>
+          <section id="feedback" className="scroll-mt-20">
+            <h2 className="font-display text-lg font-bold text-foreground mb-3">7. Feedback and the Sign-up List</h2>
             <p className="text-sm leading-relaxed mb-2">
               The feedback form stores your message, the category you pick, the path of the page you sent it from (never its query
-              string), your browser type (user agent), and an email address only if you give one. The Beta sign-up form on{" "}
-              <span className="font-mono">/beta</span> stores your email address and, only if you fill them in, your name,
-              institution, role and what you would use Singlet for, plus whether you opted in to updates. Neither stores your
+              string), your browser type (user agent), and an email address only if you give one. An earlier sign-up form stored your email address and, only if you filled
+              them in, your name, institution, role and what you would use Singlet for, plus whether you opted in to updates. Neither stores your
               network address. For both:
             </p>
             <ul className="list-disc list-inside text-sm space-y-1">
@@ -178,7 +177,7 @@ const Privacy = () => {
                 hash of your network address, or your account.
               </li>
               <li>
-                We use a Beta sign-up only to tell you when Beta opens and, if you opted in, to send occasional updates before then.
+                We use a sign-up only to tell you about the reprocessed catalog and, if you opted in, to send occasional updates.
                 We never sell or share it.
               </li>
               <li>To remove an entry, ask through the contact in section 12; we delete it.</li>

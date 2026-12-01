@@ -23,10 +23,11 @@ export const R_INSTALL_STANDALONE = `install.packages(c("remotes", "BiocManager"
 
 export const GITHUB_REPO = "https://github.com/Singlet-Bio/singlet";
 export const GITHUB_ISSUES = "https://github.com/Singlet-Bio/singlet/issues";
+/** Data host in snippets and download links. */
 export const DATA_BASE = "https://data.singlet.bio";
 
-/** The flagship example study used across the site (8/8 usable samples, ~193 MB). */
-export const EXAMPLE_GSE = "GSE138867";
+/** The example study used across the site: one the current catalog serves (GSE292829: 8/8 usable samples, ~161 MB). */
+export const EXAMPLE_GSE = "GSE292829";
 
 /** Python: load one study (install is a separate bash block — never mix pip into Python). */
 export function pySnippet(gse = EXAMPLE_GSE): string {

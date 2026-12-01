@@ -1,0 +1,8 @@
+# beta-data.singlet.bio after the D-180 cutover: redirects to data.singlet.bio (same code as beta.singlet.bio, see index.js).
+# Replaces the data Worker that served the Beta bucket here; data.singlet.bio now serves that bucket (workers/data).
+name = "singlet-data-beta"
+main = "index.js"
+compatibility_date = "2026-10-01"
+account_id = "2f8a8cc95b6bc0be84ac611fe2e5c3c2"
+workers_dev = false
+routes = [{ pattern = "beta-data.singlet.bio", custom_domain = true }]

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/components/auth/AuthProvider", () => ({ useAuth: () => ({ user: null }) }));
 
-import { AlphaBanner, AlphaTag } from "@/components/AlphaBanner";
+import { SiteNotice } from "@/components/SiteNotice";
 import { DownloadPanel } from "@/components/DownloadPanel";
 
 const read = (p: string) => readFileSync(p, "utf8");
@@ -19,21 +19,16 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-describe("Research Alpha label", { timeout: 20_000 }, () => {
-  it("names the release for assistive technology", () => {
-    render(<AlphaTag />);
-    expect(screen.getByText("Research Alpha preview")).toBeInTheDocument();
-    expect(screen.getByTitle("Research Alpha preview")).toBeInTheDocument();
-  });
-
-  it("shows the banner with a feedback button, and remembers a dismissal", () => {
-    const { unmount } = render(<MemoryRouter><AlphaBanner /></MemoryRouter>);
+describe("site notice", { timeout: 20_000 }, () => {
+  it("shows the notice with a feedback button and the campaign link, and remembers a dismissal", () => {
+    const { unmount } = render(<MemoryRouter><SiteNotice /></MemoryRouter>);
     expect(screen.getByRole("button", { name: "send feedback" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "campaign progress" }).getAttribute("href")).toBe("/campaign");
     fireEvent.click(screen.getByRole("button", { name: /Dismiss/ }));
-    expect(screen.queryByText(/Beta begins in Q1 2027/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/The catalog fills as studies are reprocessed/)).not.toBeInTheDocument();
     unmount();
-    render(<MemoryRouter><AlphaBanner /></MemoryRouter>);
-    expect(screen.queryByText(/help us shape Beta/)).not.toBeInTheDocument();
+    render(<MemoryRouter><SiteNotice /></MemoryRouter>);
+    expect(screen.queryByText(/The catalog fills as studies are reprocessed/)).not.toBeInTheDocument();
   });
 
   it("still renders and dismisses when storage throws", () => {
@@ -43,25 +38,25 @@ describe("Research Alpha label", { timeout: 20_000 }, () => {
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new Error("blocked");
     });
-    render(<MemoryRouter><AlphaBanner /></MemoryRouter>);
-    expect(screen.getByText(/Beta begins in Q1 2027; the full re-run continues through 2027/)).toBeInTheDocument();
+    render(<MemoryRouter><SiteNotice /></MemoryRouter>);
+    expect(screen.getByText(/The catalog fills as studies are reprocessed/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Dismiss/ }));
-    expect(screen.queryByText(/help us shape Beta/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/The catalog fills as studies are reprocessed/)).not.toBeInTheDocument();
   });
 });
 
 describe("launch copy", { timeout: 20_000 }, () => {
-  it("makes no claim the Alpha data cannot back on the home and About pages", () => {
+  it("makes no claim the data cannot back on the home and About pages", () => {
     const pages = read("src/pages/Index.tsx") + read("src/pages/About.tsx") + read("src/components/landing/Modalities.tsx");
     for (const claim of [/Only high-quality samples/, /Every modality, one file/, /in every study file/, /four modalities/, /3,198 datasets/, /ready for RNA velocity/, /Mitochondrial variants/]) {
       expect(pages).not.toMatch(claim);
     }
   });
 
-  it("cites one defined release", () => {
+  it("cites singlet.bio with no release label", () => {
     const text = read("src/pages/About.tsx") + read("src/pages/DataLicense.tsx");
-    expect(text).not.toMatch(/Release 2026-Q3|release <singlet_version>/);
-    expect(text).toMatch(/Singlet Research Alpha \(October 2026\)/);
+    expect(text).not.toMatch(/Release 2026-Q3|release <singlet_version>|Research Alpha|Research Beta/);
+    expect(text).toMatch(/Singlet Bio\. singlet\.bio\. https:\/\/singlet\.bio/);
   });
 
   it("documents the MCP field the server returns, and that tool calls need an account", () => {
@@ -84,7 +79,8 @@ describe("launch copy", { timeout: 20_000 }, () => {
   it("ships a static llms.txt", () => {
     const txt = read("public/llms.txt");
     expect(txt).toMatch(/^# singlet\.bio/);
-    expect(txt).toMatch(/Research Alpha/);
+    expect(txt).not.toMatch(/Research Alpha|Research Beta|beta\.singlet\.bio/);
+    expect(txt).toMatch(/https:\/\/singlet\.bio\/campaign/);
     expect(txt).toMatch(/https:\/\/singlet\.bio\/mcp/);
     expect(txt).toMatch(/CC0/);
     expect(txt).not.toMatch(/<html/i);

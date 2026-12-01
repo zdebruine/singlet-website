@@ -53,6 +53,7 @@ import { getCohort, saveCohort, ProductError, type ProductCtx } from "./_shared/
 import { dietEnabled, diet, withDataText } from "./_shared/mcp-core";
 import { s1ToolsVisible } from "./_shared/s1-gate";
 import { findCells, resolveFeatures, sliceCells, s1DownloadUrl } from "./_shared/mcp-s1";
+import { DESIGN_TOOLS, designText, designToolsVisible, findContrasts, getContrast, getDesign, getSampleStatus, studyDesignSummary } from "./_shared/mcp-design";
 import { CELL_TOOLS, cellFieldsTool, cellsPageTool, exportCellsTool, searchCellsTool } from "./_shared/cells/mcp";
 import { combineRev, fileRev, knownRev, unchangedBody } from "./_shared/rev";
 import { getS1State, isLegacyAlive } from "./_shared/s1-catalog";
@@ -86,11 +87,11 @@ const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"] as const;
 const LATEST_PROTOCOL = PROTOCOL_VERSIONS[0];
 const MAX_SAMPLES_IN_STUDY = 60;
 
-const INSTRUCTIONS_BASE = `singlet.bio is an open atlas of public single-cell RNA-seq studies from GEO, reprocessed from raw reads with one pipeline (Research Alpha). Coverage is partial: studies whose deposited reads cannot be processed are left out, and get_study reports completeness for each study. Data is CC0 in the .s1 format: one immutable object per sample (pz2-coded count matrices, a per-cell table, per-sample QC and provenance) plus a study manifest at data.singlet.bio/s1/m/<GSE>.json.
+const INSTRUCTIONS_BASE = `singlet.bio is an open atlas of public single-cell RNA-seq studies from GEO, reprocessed from raw reads with one pipeline. Coverage is partial and grows as studies are reprocessed: studies whose deposited reads cannot be processed are left out, and get_study reports completeness for each study. Data is CC0 in the .s1 format: one immutable object per sample (pz2-coded count matrices, a per-cell table, per-sample QC and provenance) plus a study manifest at data.singlet.bio/s1/m/<GSE>.json.
 
 Recommended order: search_datasets → assess_study or get_study → get_sample_qc → get_modalities (what is in the file beyond gene counts) → get_download_url (whole study) or get_partial_download (one sample's matrix, by HTTP range) → export_manifest for a cohort. compare_studies and find_matched_controls help pick controls.
 
-What Alpha serves per sample: gene counts (spliced and unspliced), splice junctions and exon inclusion computed from them, cell calls and per-cell QC, and per-cell labels — Cell Ontology cell type (per-study accuracy: compartment 0.84, lineage 0.75, cell type 0.43, subtype 0.32; the last two are previews), chromosomal sex (98.1% of samples agree with GEO) and genetic ancestry (HANCESTRO; human donors with enough covered sites). The labels are public cell metadata: search_datasets and export_manifest filter studies by cell_type_label, sex_genetic and ancestry_genetic. Sample facts follow public conventions and come only from each sample's own GEO fields: tissue_type (CELLxGENE: tissue, organoid, primary cell culture, cell line), cell_line (Cellosaurus), tumor_sample_type (GDC: tumor, primary tumor, metastatic, recurrent tumor, adjacent normal), disease (MONDO, or PATO:0000461 normal for an explicitly healthy donor) and donor_status; search_datasets, export_manifest and search_cells filter on them. Genotypes, mitochondrial allele data, ambient-RNA and doublet calls are not offered. Call get_modalities before telling a user a modality is available.
+What each sample carries: gene counts (spliced and unspliced), splice junctions and exon inclusion computed from them, cell calls and per-cell QC, and per-cell labels — Cell Ontology cell type (levels below lineage are previews), chromosomal sex and genetic ancestry (HANCESTRO; human donors with enough covered sites). Some samples carry further layers; get_modalities lists what each holds. The labels are public cell metadata: search_datasets and export_manifest filter studies by cell_type_label, sex_genetic and ancestry_genetic. Sample facts follow public conventions and come only from each sample's own GEO fields: tissue_type (CELLxGENE: tissue, organoid, primary cell culture, cell line), cell_line (Cellosaurus), tumor_sample_type (GDC: tumor, primary tumor, metastatic, recurrent tumor, adjacent normal), disease (MONDO, or PATO:0000461 normal for an explicitly healthy donor) and donor_status; search_datasets, export_manifest and search_cells filter on them. Genotypes, mitochondrial allele data, ambient-RNA and doublet calls are not offered. Call get_modalities before telling a user a modality is available.
 
 Every number and every "why" string is computed, not generated — quote them, don't paraphrase. Catalog cell counts can differ from the file's own QC; the file is the truth. {{access}}`;
 
@@ -108,7 +109,7 @@ const DIET_INSTRUCTIONS = `Results hold their data in structuredContent with a s
 export function instructions(s1: boolean, diet: boolean, pub = false): string {
   const extra = [s1 ? S1_INSTRUCTIONS : null, REV_INSTRUCTIONS, diet ? DIET_INSTRUCTIONS : null].filter(Boolean).join(" ");
   const base = INSTRUCTIONS_BASE.replace("{{access}}", pub ? ACCESS_PUBLIC : ACCESS_ACCOUNT);
-  return (pub ? `${PUBLIC_HEAD}\n\n` : "") + base.replace("\n\nWhat Alpha serves per sample:", `\n\n${extra}\n\nWhat Alpha serves per sample:`);
+  return (pub ? `${PUBLIC_HEAD}\n\n` : "") + base.replace("\n\nWhat each sample carries:", `\n\n${extra}\n\nWhat each sample carries:`);
 }
 
 // ── JSON-RPC plumbing ───────────────────────────────────────────────────────
@@ -238,7 +239,7 @@ const TOOLS = [
     name: "get_modalities",
     title: "What data types the study has",
     description:
-      "What a study's file actually supports beyond gene counts: splice junctions and PSI, genotype-free donor demultiplexing, non-host (microbial/viral) abundance, V(D)J segment usage, cell-cycle scores and per-sample QC. Genotypes, mitochondrial allele data, ambient-RNA and doublet calls are not offered in Research Alpha. Returns each modality present, how many samples have it, and the exact Python and R one-liners that read it — plus how to build a conventional combined counts matrix with spliced/unspliced layers. Older bundles predate some outputs, so always check here before promising a user a modality. Not metered.",
+      "What a study's file actually supports beyond gene counts: splice junctions and PSI, genotype-free donor demultiplexing, non-host (microbial/viral) abundance, V(D)J segment usage, cell-cycle scores and per-sample QC. Genotypes, mitochondrial allele data, ambient-RNA and doublet calls are not offered. Returns each modality present, how many samples have it, and the exact Python and R one-liners that read it — plus how to build a conventional combined counts matrix with spliced/unspliced layers. Older bundles predate some outputs, so always check here before promising a user a modality. Not metered.",
     inputSchema: {
       type: "object",
       properties: {
@@ -531,17 +532,17 @@ const S1_PROPS: Record<string, Record<string, unknown>> = {
   },
 };
 
-const ALL_TOOL_NAMES = new Set([...TOOLS, ...NEW_TOOLS].map((t) => t.name));
+const ALL_TOOL_NAMES = new Set([...TOOLS, ...NEW_TOOLS, ...DESIGN_TOOLS].map((t) => t.name));
 /** /mcp/public serves only the tools that read (readOnlyHint): every tool but save_cohort. */
-export const PUBLIC_TOOL_NAMES: ReadonlySet<string> = new Set([...TOOLS, ...NEW_TOOLS].filter((t) => t.annotations.readOnlyHint).map((t) => t.name));
+export const PUBLIC_TOOL_NAMES: ReadonlySet<string> = new Set([...TOOLS, ...NEW_TOOLS, ...DESIGN_TOOLS].filter((t) => t.annotations.readOnlyHint).map((t) => t.name));
 
 /**
  * The tools as advertised. The original fourteen always, each with `known_rev` where it applies; `verbose` only when the response diet is on
  * (MCP_DIET=1); the s1 tools and the s1-only inputs only once some study is served from s1 (or S1_TOOLS=1, see _shared/s1-gate).
  * The public endpoint lists the same definitions, read-only ones only.
  */
-function toolList(opts: { s1: boolean; diet: boolean; pub?: boolean }) {
-  return (opts.s1 ? [...TOOLS, ...NEW_TOOLS] : TOOLS).filter((t) => !opts.pub || PUBLIC_TOOL_NAMES.has(t.name)).map((t) => {
+function toolList(opts: { s1: boolean; diet: boolean; pub?: boolean; design?: boolean }) {
+  return [...(opts.s1 ? [...TOOLS, ...NEW_TOOLS] : TOOLS), ...(opts.design ? DESIGN_TOOLS : [])].filter((t) => !opts.pub || PUBLIC_TOOL_NAMES.has(t.name)).map((t) => {
     const extra = { ...(REV_PROPS[t.name] ?? {}), ...(opts.s1 ? (S1_PROPS[t.name] ?? {}) : {}), ...(opts.diet ? { verbose: VERBOSE_PROP } : {}) };
     return Object.keys(extra).length ? { ...t, inputSchema: { ...t.inputSchema, properties: { ...t.inputSchema.properties, ...extra } } } : t;
   });
@@ -1058,7 +1059,11 @@ async function getStudy(env: Env, args: Record<string, unknown>) {
     geo_url: `https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${d.series.id}`,
     ...LOADERS(d.series.id),
   };
-  return toolResult(studyText(d), structured);
+  // The curated design and sample status, when the design tables exist and hold this study (absent on Alpha).
+  const extra = await studyDesignSummary(env.DB, id);
+  const designLines = designText(extra.design, extra.status_counts);
+  return toolResult(designLines ? `${studyText(d)}
+${designLines}` : studyText(d), extra.design || extra.status_counts ? { ...structured, design: extra.design, status_counts: extra.status_counts } : structured);
 }
 
 /** Content-Length of a public object (one HEAD), or null when it cannot be read. */
@@ -1266,6 +1271,14 @@ async function runTool(ctx: CallContext, name: string, args: Record<string, unkn
         return { result: withQuota(await cellsPageTool(ctx.env, ctx.request, ctx.identity, ctx.waitUntil, args), meta) };
       case "export_cells":
         return { result: withQuota(await exportCellsTool(ctx.env, ctx.identity, ctx.waitUntil, args), meta) };
+      case "get_design":
+        return { result: withQuota(await getDesign(ctx.env.DB, args), meta) };
+      case "find_contrasts":
+        return { result: withQuota(await findContrasts(ctx.env.DB, args), meta) };
+      case "get_contrast":
+        return { result: withQuota(await getContrast(ctx.env.DB, args), meta) };
+      case "get_sample_status":
+        return { result: withQuota(await getSampleStatus(ctx.env.DB, args), meta) };
       case "get_cohort": {
         // Every tool here already needs a key; a link cohort additionally opens with its share token.
         return { result: await productTool(ctx, meta, (p) => getCohort(p, uid, { id: args.id, token: args.token })) };
@@ -1312,7 +1325,7 @@ async function handleMessage(ctx: CallContext, msg: JsonRpcRequest): Promise<unk
     case "ping":
       return rpcResult(id, {});
     case "tools/list":
-      return rpcResult(id, { tools: toolList({ s1: await s1ToolsVisible(ctx.env), diet: dietEnabled(ctx.env), pub: ctx.pub }) });
+      return rpcResult(id, { tools: toolList({ s1: await s1ToolsVisible(ctx.env), diet: dietEnabled(ctx.env), pub: ctx.pub, design: await designToolsVisible(ctx.env) }) });
     case "tools/call": {
       const r = await callTool(ctx, params);
       if ("error" in r && r.error) return { ...r.error, id };
@@ -1451,7 +1464,7 @@ export function mcpGetHandler(opts: { pub: boolean }): PagesFunction<Env> {
         endpoint: opts.pub ? `${SITE}/mcp/public` : `${SITE}/mcp`,
         access: opts.pub ? "no account; read-only tools; vocabulary-only search; limited per network address" : "free account (sign-in or API key) for initialize and tools/call",
         protocol_versions: PROTOCOL_VERSIONS,
-        tools: toolList({ s1: await s1ToolsVisible(env), diet: false, pub: opts.pub }).map((t) => t.name),
+        tools: toolList({ s1: await s1ToolsVisible(env), diet: false, pub: opts.pub, design: await designToolsVisible(env) }).map((t) => t.name),
         docs: `${SITE}/docs/mcp`,
         note: "POST JSON-RPC 2.0 messages to this URL. Server-initiated streams are not offered.",
       },

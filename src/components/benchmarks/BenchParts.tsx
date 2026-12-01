@@ -327,13 +327,13 @@ export function BackLink() {
   );
 }
 
-/** Shown on every Beta benchmark page: these results measure the re-run engine, not today's files. */
-export function BetaBanner() {
+/** Shown on every capability benchmark page: these results measure an engine build on benchmark reads. */
+export function EngineBanner() {
   return (
     <p className="mb-6 rounded border border-border bg-secondary px-3 py-2 text-[13px] text-muted-foreground">
-      <span className="font-medium text-foreground">Beta preview.</span> These results measure Singlet 1.0.0, the engine for the Beta
-      re-run, not the Alpha files you can download today. They are shown as measured, including where Singlet does not yet match the
-      other tools. <Link to="/benchmarking#alpha" className="text-primary underline underline-offset-2">Alpha measurements</Link>
+      <span className="font-medium text-foreground">Engine benchmark.</span> These results measure Singlet 1.0.0, a development build of
+      the engine, on benchmark reads. They are shown as measured, including where Singlet does not yet match the other tools.{" "}
+      <Link to="/benchmarking#files" className="text-primary underline underline-offset-2">Measurements of the files</Link>
     </p>
   );
 }

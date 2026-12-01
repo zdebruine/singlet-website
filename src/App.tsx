@@ -22,8 +22,8 @@ import Terms from "./pages/Terms.tsx";
 import Privacy from "./pages/Privacy.tsx";
 import SplicePatternSpec from "./pages/SplicePatternSpec.tsx";
 import KnownIssues from "./pages/KnownIssues.tsx";
-import Beta from "./pages/Beta.tsx";
-import BetaGpuEngine from "./pages/BetaGpuEngine.tsx";
+import GpuEngine from "./pages/GpuEngine.tsx";
+import Campaign from "./pages/Campaign.tsx";
 import Benchmarking from "./pages/Benchmarking.tsx";
 import BenchmarkDetail from "./pages/BenchmarkDetail.tsx";
 import AuthCallback from "./pages/AuthCallback.tsx";
@@ -111,8 +111,8 @@ const App = () => (
               <Route path="/about" element={<About />} />
               <Route path="/brand" element={<Brand />} />
               <Route path="/known-issues" element={<KnownIssues />} />
-              <Route path="/beta" element={<Beta />} />
-              <Route path="/beta/gpu-engine" element={<BetaGpuEngine />} />
+              <Route path="/gpu-engine" element={<GpuEngine />} />
+              <Route path="/campaign" element={<Campaign />} />
               <Route path="/benchmarking" element={<Benchmarking />} />
               <Route path="/benchmarking/:capability" element={<BenchmarkDetail />} />
 
@@ -161,6 +161,10 @@ const App = () => (
               <Route path="/target-explorer" element={<Navigate to="/" replace />} />
               <Route path="/gene-programs" element={<Navigate to="/" replace />} />
               <Route path="/dev-progress" element={<Navigate to="/" replace />} />
+              <Route path="/beta" element={<Navigate to="/" replace />} />
+              <Route path="/beta/campaign" element={<Navigate to="/campaign" replace />} />
+              <Route path="/beta/gpu-engine" element={<Navigate to="/gpu-engine" replace />} />
+              <Route path="/beta/*" element={<Navigate to="/" replace />} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>

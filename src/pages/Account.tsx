@@ -9,6 +9,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { apiClient, isApiError, type AccountUsage } from "@/integrations/api/client";
 import type { ApiKeySummary } from "@/integrations/api/types";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { SITE_BASE } from "@/lib/channel";
 import { cn } from "@/lib/utils";
 
 
@@ -221,7 +222,7 @@ const Account = () => {
   const activeCount = useMemo(() => (keys ?? []).filter((k) => keyState(k) === "active").length, [keys]);
 
   const curl = revealed
-    ? `curl -H "Authorization: Bearer ${revealed.secret}" \\\n  "https://singlet.bio/api/nl-search?q=microglia+in+the+aging+mouse+brain"`
+    ? `curl -H "Authorization: Bearer ${revealed.secret}" \\\n  "${SITE_BASE}/api/nl-search?q=microglia+in+the+aging+mouse+brain"`
     : null;
 
   return (
@@ -289,7 +290,7 @@ const Account = () => {
                   Admin
                 </h2>
                 <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
-                  <Link to="/HPC-dashboard" className="text-primary hover:underline">HPC dashboard</Link>: Clipper node use and the Beta campaign, updated every 30 minutes.{" "}
+                  <Link to="/HPC-dashboard" className="text-primary hover:underline">HPC dashboard</Link>: Clipper node use and the reprocessing campaign, updated every 30 minutes.{" "}
                   <Link to="/admin/analytics" className="text-primary hover:underline">Site analytics</Link>
                 </p>
               </section>
