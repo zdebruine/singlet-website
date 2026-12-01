@@ -6,6 +6,10 @@ import Footer from "@/components/Footer";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { cn } from "@/lib/utils";
+import { ThroughputChart, StageCeilings } from "@/components/hpc/Throughput";
+import { CampaignProgress, SetAside } from "@/components/hpc/CampaignDetail";
+import { bestSteadyState, type Ceilings } from "@/lib/hpc-ceilings";
+import { BETA_PROGRESS_PATH, parseProgress, type BetaProgress } from "@/lib/beta-progress";
 
 // Owner-only HPC dashboard at /HPC-dashboard. Data: GET /api/admin/hpc (functions/api/admin/hpc.ts), posted every 30 minutes by the
 // Clipper collector (singlet-agents hpc/clipper/dashboard). The snapshot format is functions/_shared/hpc-ops.ts.
@@ -26,7 +30,11 @@ interface Snap {
   queue: { ours: { running: number; pending: number; cores: number; gpus: number; by_kind: Record<string, { r: number; p: number }> }; all: { running: number; pending: number } };
   storage: { used_tb?: number; total_tb?: number; pct?: number };
   campaign: { present: boolean; age_s?: number | null; headline?: Head; beta?: Beta };
+  totals?: { samples?: number; pairs?: number; cells?: number; pairs_24h?: number; samples_24h?: number };
+  stages?: Record<string, { m1h?: number; m6h?: number }>;
+  ceilings?: Ceilings | null;
 }
+interface Catalog { samples: number; cells: number; tiers: { ok: number; low_qc: number; removed: number } }
 type N = number | null | undefined;
 interface Beta {
   samples: Record<string, number>;
@@ -44,7 +52,7 @@ type Range = "24h" | "7d" | "all";
 type State =
   | { kind: "loading" }
   | { kind: "error"; status: number; message: string }
-  | { kind: "ok"; latest: Snap | null; points: Pt[]; now: number };
+  | { kind: "ok"; latest: Snap | null; points: Pt[]; now: number; catalog: Catalog | null };
 
 const RANGES: { id: Range; label: string }[] = [
   { id: "24h", label: "24 h" },
@@ -265,7 +273,7 @@ function HealthStrip({ points }: { points: Pt[] }) {
   );
 }
 
-function Dashboard({ snap, points, now, range }: { snap: Snap; points: Pt[]; now: number; range: Range }) {
+function Dashboard({ snap, points, now, range, catalog, progress }: { snap: Snap; points: Pt[]; now: number; range: Range; catalog: Catalog | null; progress: BetaProgress | null }) {
   const h: Head = snap.campaign.present ? snap.campaign.headline ?? {} : {};
   const camp = snap.campaign.present;
   const ageMs = now - Date.parse(snap.generated_at);
@@ -283,6 +291,12 @@ function Dashboard({ snap, points, now, range }: { snap: Snap; points: Pt[]; now
   const waiting = "Waiting for the campaign runner's telemetry.";
   const q = snap.queue.ours;
   const jobs = Object.entries(q.by_kind);
+  const best = bestSteadyState(snap.ceilings);
+  const pairs1h = h.pairs_per_s != null ? h.pairs_per_s / 1e6 : null;
+  const ofBest = best && pairs1h != null ? (100 * pairs1h) / best.low : null;
+  const tp = snap.totals ?? {};
+  const cells = catalog?.cells ?? progress?.published?.cells ?? null;
+  const nSamples = catalog?.samples ?? progress?.published?.samples ?? null;
 
   return (
     <div className="space-y-6">
@@ -293,7 +307,23 @@ function Dashboard({ snap, points, now, range }: { snap: Snap; points: Pt[]; now
         {camp ? ` Campaign telemetry ${snap.campaign.age_s != null ? `${Math.round(snap.campaign.age_s / 60)} min old` : "present"}.` : " No campaign telemetry yet."}
       </div>
 
-      <section aria-label="Now" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <section aria-label="Totals" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Tile label="Cells processed" value={cells != null ? fmt(cells) : "—"} note="called cells in the catalog" />
+        <Tile label="Samples" value={nSamples != null ? fmt(nSamples) : "—"} note={catalog ? `${fmt(catalog.tiers.ok)} ok, ${fmt(catalog.tiers.low_qc)} low QC, ${fmt(catalog.tiers.removed)} removed` : undefined} />
+        <Tile label="Read pairs" value={tp.pairs != null ? `${fmt(tp.pairs / 1e12, 2)} T` : "—"} note={tp.pairs_24h != null ? `${fmt(tp.pairs_24h / 1e9, 0)} G in the last 24 h` : undefined} />
+        <Tile label="Of the best possible" value={ofBest != null ? `${fmt(ofBest, 0)}%` : "—"} note={best && pairs1h != null ? `${fmt(pairs1h, 2)} of ${fmt(best.low, 1)} M pairs/s, last hour` : "needs the ceiling table"}
+          tone={ofBest != null && ofBest < 50 ? "warn" : undefined} />
+      </section>
+
+      <ThroughputChart data={data} best={best} updatedAt={snap.ceilings?.updated_at} />
+      <StageCeilings ceilings={snap.ceilings ?? null} best={best} stages={snap.stages} downloadGbps1h={snap.campaign.beta?.download.mbit_s_1h != null ? snap.campaign.beta.download.mbit_s_1h / 1000 : null} />
+
+      {progress && <CampaignProgress p={progress} now={now} />}
+      {progress && <SetAside p={progress} />}
+
+      {snap.campaign.beta && <CampaignSection b={snap.campaign.beta} />}
+
+      <section aria-label="Right now" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         <Tile label="Bottleneck" value={bn ? (bn.includes("down") ? "Download" : bn.includes("comp") || bn.includes("gpu") || bn.includes("cpu") ? "Compute" : h.bottleneck!) : "—"} note={bn ? undefined : waiting} />
         <Tile label="Pairs per second" value={h.pairs_per_s != null ? fmt(h.pairs_per_s, h.pairs_per_s < 100 ? 1 : 0) : "—"} note={h.pairs_per_s != null ? "read pairs aligned, campaign-wide" : waiting} />
         <Tile label="Download vs target" value={dl != null ? `${fmt(dl, 1)} Gbps` : "—"} note={dl != null && target ? `${fmt(dlPct, 0)}% of the ${fmt(target, 1)} Gbps target (80% of the link)` : waiting}
@@ -306,7 +336,6 @@ function Dashboard({ snap, points, now, range }: { snap: Snap; points: Pt[]; now
         <Tile label="Uploads and cost" value={h.uploads != null ? `${fmt(h.uploads)} samples` : "—"} note={h.uploads != null ? `${bytes(h.uploaded_bytes)} to the data bucket${h.cf_cost_usd != null ? `; about $${fmt(h.cf_cost_usd, 2)} Cloudflare` : ""}` : waiting} />
       </section>
 
-      {snap.campaign.beta && <CampaignSection b={snap.campaign.beta} />}
 
       <section aria-label="Nodes">
         <h2 className="mb-2 text-base font-semibold text-foreground">Nodes</h2>
@@ -338,27 +367,11 @@ function Dashboard({ snap, points, now, range }: { snap: Snap; points: Pt[]; now
         <p className="text-[11px] text-muted-foreground">Bar: cores in use. Dot: node state (teal busy, grey idle, red down or draining). Violet pips: GPUs in use.</p>
       </section>
 
-      <section aria-label="Our jobs">
-        <h2 className="mb-2 text-base font-semibold text-foreground">Our jobs</h2>
-        <div className="rounded-lg border border-border">
-          <div className="border-b border-border p-3 text-[13px] text-muted-foreground">
-            {q.running} running and {q.pending} pending of ours. Everyone: {snap.queue.all.running} running, {snap.queue.all.pending} pending.
-          </div>
-          {jobs.length === 0 ? <p className="p-3 text-[13px] text-muted-foreground">No jobs queued.</p> : (
-            <table className="w-full text-[13px]">
-              <thead><tr className="text-left text-[11px] uppercase tracking-wide text-muted-foreground"><th className="p-2 font-medium">Kind (job name)</th><th className="p-2 text-right font-medium">Running</th><th className="p-2 text-right font-medium">Pending</th></tr></thead>
-              <tbody>{jobs.map(([k, v]) => <tr key={k} className="border-t border-border"><td className="p-2 font-mono">{k}</td><td className="p-2 text-right tabular-nums">{v.r}</td><td className="p-2 text-right tabular-nums">{v.p}</td></tr>)}</tbody>
-            </table>
-          )}
-        </div>
-      </section>
-
       <section aria-label="History" className="space-y-3">
         <h2 className="text-base font-semibold text-foreground">History ({range === "24h" ? "last 24 hours" : range === "7d" ? "last 7 days" : "everything kept"})</h2>
         <HealthStrip points={points} />
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <Chart title="Download bandwidth against target" unit="Gbps" data={data} lines={[{ key: "download_gbps", name: "Measured" }, { key: "download_target_gbps", name: "Target" }]} empty={`No bandwidth data yet. ${waiting}`} />
-          <Chart title="Pairs processed per second" unit="pairs/s" data={data} lines={[{ key: "pairs_per_s", name: "Pairs/s" }]} empty={`No throughput data yet. ${waiting}`} />
           <Chart title="Utilization by node kind" unit="% in use" data={data} domainMax={100}
             lines={kinds.map((k) => ({ key: "u_" + k, name: KIND_LABEL[k] ?? k }))} empty="No utilization history yet." />
           <Chart title="Queue" unit="jobs" data={data} lines={[{ key: "q_run", name: "Our running" }, { key: "q_pend", name: "Our pending" }, { key: "q_all_pend", name: "All pending" }]} empty="No queue history yet." />
@@ -366,6 +379,18 @@ function Dashboard({ snap, points, now, range }: { snap: Snap; points: Pt[]; now
           <Chart title="Disk" unit="% / GB" data={data} lines={[{ key: "disk_pct", name: "Project space %" }, { key: "staging_used_gb", name: "Staging GB" }, { key: "disk_free_gb", name: "Free GB" }]} empty="No disk history yet." />
         </div>
       </section>
+      <details className="rounded-lg border border-border">
+        <summary className="cursor-pointer p-3 text-sm font-semibold text-foreground">Active jobs ({q.running} running, {q.pending} pending of ours)</summary>
+        <div className="border-t border-border">
+          <div className="p-3 text-[13px] text-muted-foreground">Everyone on Clipper: {snap.queue.all.running} running, {snap.queue.all.pending} pending.</div>
+          {jobs.length === 0 ? <p className="p-3 text-[13px] text-muted-foreground">No jobs queued.</p> : (
+            <table className="w-full text-[13px]">
+              <thead><tr className="text-left text-[11px] uppercase tracking-wide text-muted-foreground"><th className="p-2 font-medium">Kind (job name)</th><th className="p-2 text-right font-medium">Running</th><th className="p-2 text-right font-medium">Pending</th></tr></thead>
+              <tbody>{jobs.map(([k, v]) => <tr key={k} className="border-t border-border"><td className="p-2 font-mono">{k}</td><td className="p-2 text-right tabular-nums">{v.r}</td><td className="p-2 text-right tabular-nums">{v.p}</td></tr>)}</tbody>
+            </table>
+          )}
+        </div>
+      </details>
     </div>
   );
 }
@@ -375,6 +400,7 @@ const HpcOps = () => {
   const { user, loading, openSignIn } = useAuth();
   const [range, setRange] = useState<Range>("24h");
   const [state, setState] = useState<State>({ kind: "loading" });
+  const [progress, setProgress] = useState<BetaProgress | null>(null);
 
   const load = useCallback((signal: AbortSignal, quiet: boolean) => {
     if (!quiet) setState({ kind: "loading" });
@@ -383,12 +409,21 @@ const HpcOps = () => {
         const body = await res.json().catch(() => ({}));
         if (signal.aborted) return;
         if (!res.ok) setState({ kind: "error", status: res.status, message: body.message ?? `Request failed (${res.status}).` });
-        else setState({ kind: "ok", latest: body.latest as Snap | null, points: (body.points ?? []) as Pt[], now: Date.parse(body.now) || Date.now() });
+        else setState({ kind: "ok", latest: body.latest as Snap | null, points: (body.points ?? []) as Pt[], now: Date.parse(body.now) || Date.now(), catalog: (body.catalog ?? null) as Catalog | null });
       })
       .catch(() => {
         if (!signal.aborted && !quiet) setState({ kind: "error", status: 0, message: "Could not reach the server." });
       });
   }, [range]);
+
+  useEffect(() => {
+    if (loading || !user) return;
+    let live = true;
+    const get = () => fetch(BETA_PROGRESS_PATH, { cache: "no-store" }).then((x) => x.json()).then((j) => { if (live) setProgress(parseProgress(j)); }).catch(() => undefined);
+    void get();
+    const id = window.setInterval(get, 5 * 60_000);
+    return () => { live = false; window.clearInterval(id); };
+  }, [user, loading]);
 
   useEffect(() => {
     if (loading || !user) return;
@@ -427,7 +462,7 @@ const HpcOps = () => {
           ) : !state.latest ? (
             <div className="rounded-lg border border-border p-6 text-sm text-muted-foreground">No snapshot has arrived yet. The collector job on Clipper posts the first one within 30 minutes of starting.</div>
           ) : (
-            <Dashboard snap={state.latest} points={state.points} now={state.now} range={range} />
+            <Dashboard snap={state.latest} points={state.points} now={state.now} range={range} catalog={state.catalog} progress={progress} />
           )}
         </div>
       </section>
