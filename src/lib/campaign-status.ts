@@ -1,4 +1,4 @@
-// Beta campaign status feed: the JSON the cluster publishes to /api/hpc/beta/campaign-status.json
+// Campaign status feed: the JSON the cluster publishes to /api/hpc/beta/campaign-status.json
 // (schema "campaign-status/1", Singlet-Bio/singlet-agents hpc/clipper/campaign/monitor.py). Counts and ids only.
 
 export const CAMPAIGN_STATUS_PATH = "/api/hpc/beta/campaign-status.json";

@@ -5,7 +5,7 @@ Status 2026-10-28: live on singlet.bio (zdebruine/singlet-website#88), measured 
 
 ## What it answers
 
-"Female CD8 T cells from lung cancer" over the whole Research Alpha atlas (46,649 QC-passed samples, 221,164,736 called cells
+"Female CD8 T cells from lung cancer" over the whole atlas as it stood on 2026-10-28 (46,649 QC-passed samples, 221,164,736 called cells
 of 6,977 studies): how many cells, in which studies and samples, how they split by every other facet, which descendant terms
 contributed, and the byte ranges of exactly those cells in the per-sample `.s1` objects.
 
@@ -71,7 +71,7 @@ Forms:
 - **Exact boolean evaluation.** Every leaf becomes a mask over cell-type / sex / ancestry codes or over samples; AND narrows a sorted
   row list (sample filters first), OR evaluates each member on the rows not yet taken, NOT is a sorted difference.
 - **Served basis = the site's headline basis.** Studies on `DOWNLOADABLE_SQL`, `sample_qc.usable` with `qc_tier = 0` (tier 1 with
-  `include_low_qc`), Alpha exclusions and withheld studies removed. With no filter the engine returns the headline numbers exactly
+  `include_low_qc`), excluded samples and withheld studies removed. With no filter the engine returns the headline numbers exactly
   (221,164,736 cells, 46,649 samples on the snapshot of 2026-10-28; `/api/stats` says 221,161,455 / 46,649).
 - **Edge caching.** `/api/cells` GETs are cached for 5 minutes in the colo's Cache API, keyed by the canonical filter (keys and
   OR / AND members sorted), flags and paging, so the same question asked two ways shares one entry. `/api/cells/fields` is cached
@@ -221,12 +221,12 @@ Per-cell fields count cells with a call (cell type: any CL term; sex: female or 
 
 ## Label quality (read before quoting a count)
 
-- Cell types are the `.s1` labeller's forced calls on the Cell Ontology, validated per study at four depths: compartment 0.84,
-  lineage 0.75, cell type 0.43, subtype 0.32. Counts at cell-type and subtype depth (CD8 alpha-beta T cell, effector memory CD8)
+- Cell types are the `.s1` labeller's forced calls on the Cell Ontology, validated per study at four depths (compartment,
+  lineage, cell type, subtype). Counts at cell-type and subtype depth (CD8 alpha-beta T cell, effector memory CD8)
   are previews; lineage-level terms (T cell, B cell, myeloid cell) are the reliable ones. The calibrated cell-type model and its
-  public benchmark against CellTypist, scANVI, Seurat mapping and SingleR (Singlet-Bio/singlet#32, #44) are research-beta work, not
-  merged; Alpha serves the forced labels.
-- Chromosomal sex agrees with GEO's recorded sex for 98.1% of samples; cells without enough XIST / chrY signal are `unknown`.
+  public benchmark against CellTypist, scANVI, Seurat mapping and SingleR (Singlet-Bio/singlet#32, #44) are in development, not
+  merged; the forced labels are what is served.
+- Chromosomal sex is checked against GEO's recorded sex; cells without enough XIST / chrY signal are `unknown`.
 - Genetic ancestry is called only for human donors with enough covered sites: it covers a small part of the atlas (see coverage),
   so an ancestry filter answers for that part only. Genotypes are never stored or served.
 - Tissue, disease, stage, recorded sex and ancestry are GEO text mapped to ontologies; a sample whose record does not say is

@@ -30,7 +30,7 @@ const RESERVED = new Set(["where", "q", "include_low_qc", "limit", "offset", "ai
 
 export const LABEL_CAVEATS = [
   "Cell types are the .s1 labeller's calls (Cell Ontology), validated per study at four depths: compartment 0.84, lineage 0.75, cell type 0.43, subtype 0.32. Filters at cell-type and subtype depth are previews: expect many wrong calls there; lineage-level terms (T cell, B cell, myeloid cell) are the reliable ones.",
-  "The calibrated cell-type model and its public benchmark against CellTypist, scANVI, Seurat mapping and SingleR (Singlet-Bio/singlet#32, #44) are research-beta work, not merged; Alpha serves the forced labels described above.",
+  "The calibrated cell-type model and its public benchmark against CellTypist, scANVI, Seurat mapping and SingleR (Singlet-Bio/singlet#32, #44) are in development, not merged; the labels served are the forced labels described above.",
   "Chromosomal sex is called per cell from XIST and chrY expression; at sample level it agrees with GEO's recorded sex for 98.1% of samples. A cell without enough signal is 'unknown' and a mixed call 'ambiguous'.",
   "Genetic ancestry is called only for human donors with enough covered sites, so most cells have none: an ancestry filter covers a small part of the atlas. Genotypes are never stored or served.",
   "Tissue, disease and developmental stage are sample facts mapped from GEO text to UBERON / MONDO / HsapDv-MmusDv: a cell inherits its sample's terms, and samples whose GEO record does not say are 'not recorded'.",
@@ -228,7 +228,7 @@ export async function cellSearchResponse(env: AppEnv, identity: Identity, waitUn
       index_created_at: inputs.idx.created_at,
       facts_built_at: inputs.facts.built_at,
       release_policy: inputs.facts.policy,
-      served: "QC-passed samples of downloadable studies, Research Alpha exclusions applied (include_low_qc adds low-QC samples)",
+      served: "QC-passed samples of downloadable studies, exclusions applied (include_low_qc adds low-QC samples)",
     },
     caveats: LABEL_CAVEATS,
     timing: { total_ms: Date.now() - t0, eval_ms: evalMs, inputs_ms: Math.max(inputs.ms.index, inputs.ms.facts), index_cold: inputs.cold.index, facts_source: inputs.cold.facts },

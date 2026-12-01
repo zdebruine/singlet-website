@@ -744,19 +744,6 @@ export const apiClient = {
       await accountPost("/api/feedback", input);
     },
   },
-  beta: {
-    async signup(input: {
-      email: string;
-      name?: string;
-      institution?: string;
-      role?: string;
-      interests?: string;
-      updates: boolean;
-      website?: string;
-    }) {
-      await accountPost("/api/beta-signup", input);
-    },
-  },
   product: {
     async dashboard(): Promise<ProductDashboard> {
       return (await productPost({ action: "dashboard" })) as ProductDashboard;
@@ -999,7 +986,7 @@ export const apiClient = {
     return normalizeGseDetail(await get<unknown>(`/api/gse/${encodeURIComponent(id)}`));
   },
 
-  /** GET /api/gse/:id/design — the curated study design (beta channel only; null when the study has none). */
+  /** GET /api/gse/:id/design — the curated study design (null when the study has none). */
   async gseDesign(id: string, signal?: AbortSignal): Promise<StudyDesignView | null> {
     try {
       return await get<StudyDesignView>(`/api/gse/${encodeURIComponent(id)}/design`, undefined, signal);
@@ -1116,7 +1103,7 @@ export function normalizeRelated(raw: unknown): RelatedResponse {
 
 /** Public download URL for a study's legacy single bundle. It is a dead link once the study is retired: use studyFileUrl. */
 export function bundleUrl(gseId: string): string {
-  return `${(import.meta.env?.VITE_DATA_BASE as string | undefined) || "https://data.singlet.bio"}/data/${gseId}/${gseId}.singlet`;
+  return `https://data.singlet.bio/data/${gseId}/${gseId}.singlet`;
 }
 
 /** True when the study's single .singlet file is gone and its files are the per-sample objects listed in a manifest. */

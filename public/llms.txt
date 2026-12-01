@@ -2,16 +2,16 @@
 
 > An open atlas of public single-cell RNA-seq studies from GEO, reprocessed from raw reads with one pipeline. Data is in the .s1 format: one immutable object per sample (pz2-coded count matrices, a per-cell table, QC and provenance) plus a study manifest, with per-cell labels for cell type, chromosomal sex and genetic ancestry.
 
-Status: Research Alpha (October 2026), a feedback-oriented research preview. Coverage is partial and some known issues are not fixed yet. Beta begins in Q1 2027; the full re-run continues through 2027. Send feedback from any page of https://singlet.bio.
+Status: the catalog fills as studies are reprocessed from every read in SRA with a GPU engine; each sample is published as it finishes. Send feedback from any page of https://singlet.bio.
 
-- Known issues in the Alpha files, and what Beta changes: https://singlet.bio/known-issues
-- What's coming in Beta, and the Beta sign-up: https://singlet.bio/beta
-- Benchmarks of the Alpha files against the authors' own results: https://singlet.bio/benchmarking
+- Campaign progress: https://singlet.bio/campaign
+- Known issues: https://singlet.bio/known-issues
+- Benchmarks against the authors' own results: https://singlet.bio/benchmarking
 
-What Alpha serves: transcriptomics only (gene expression, spliced and unspliced counts, splice junctions and exon inclusion from them, cell calls and per-cell QC) and per-cell labels:
-- cell type (Cell Ontology, every level of the call): per-study accuracy compartment 0.84, lineage 0.75, cell type 0.43, subtype 0.32 (the last two are previews);
-- chromosomal sex (human, mouse; XIST against chrY): 98.1% of samples agree with GEO;
-- genetic ancestry (HANCESTRO continental group, human donors with enough covered sites): validated on 1000 Genomes simulations and 22 self-reported donors.
+What each sample carries: transcriptomics only (gene expression, spliced, unspliced and ambiguous counts, splice junctions and exon inclusion from them, cell calls and per-cell QC) and per-cell labels:
+- cell type (Cell Ontology, every level of the call; levels below lineage are previews);
+- chromosomal sex (human, mouse; XIST against chrY);
+- genetic ancestry (HANCESTRO continental group, human donors with enough covered sites).
 The labels are public, searchable cell metadata; raw genotype inputs stay private. Mitochondrial allele data, genotypes, ambient-RNA and doublet calls are not offered. Samples below the QC cut-off are flagged and left out of counts and search by default.
 
 ## Data
@@ -35,4 +35,4 @@ The labels are public, searchable cell metadata; raw genotype inputs stay privat
 
 - Data: CC0 1.0 (public domain dedication). https://singlet.bio/data-license
 - Code (website, catalog API, MCP server, singlet clients): MIT.
-- Cite the original GEO study and "Singlet Research Alpha (October 2026)".
+- Cite the original GEO study and singlet.bio (https://singlet.bio), with the date you accessed the data.

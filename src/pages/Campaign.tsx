@@ -7,7 +7,7 @@ const ReadyQueue = lazy(() => import("@/components/campaign/ReadyQueue"));
 const ProjectionTable = lazy(() => import("@/components/campaign/ProjectionTable"));
 import { BETA_PROGRESS_PATH, groupReasons, parseProgress, share, since, type BetaProgress } from "@/lib/beta-progress";
 
-// Public, live view of the Research Beta campaign. Published counts come straight from Beta's catalog; the processing counts come
+// Public, live view of the reprocessing campaign. Published counts come straight from the catalog; the processing counts come
 // from the cluster's public summary, posted every 15 minutes. The owner's HPC dashboard keeps the cluster detail.
 
 const nf = (n: number | null | undefined) => (n == null ? "–" : n.toLocaleString("en-US"));
@@ -22,18 +22,18 @@ function Tile({ label, value, hint }: { label: string; value: string; hint?: str
   );
 }
 
-function Meter({ label, beta, alpha }: { label: string; beta: number; alpha: number }) {
-  const p = share(beta, alpha);
+function Meter({ label, value, target }: { label: string; value: number; target: number }) {
+  const p = share(value, target);
   return (
     <div>
       <div className="flex justify-between gap-3 text-[14px]">
         <span className="text-foreground">{label}</span>
         <span className="text-right tabular-nums text-muted-foreground">
-          {nf(beta)} of {nf(alpha)} ({p < 1 && p > 0 ? p.toFixed(1) : Math.round(p)}%)
+          {nf(value)} of {nf(target)} ({p < 1 && p > 0 ? p.toFixed(1) : Math.round(p)}%)
         </span>
       </div>
-      <div className="mt-1.5 h-2.5 rounded bg-muted" role="img" aria-label={`${label}: ${nf(beta)} of ${nf(alpha)}`}>
-        <div className="h-2.5 rounded bg-primary" style={{ width: `${Math.max(p, beta > 0 ? 0.6 : 0)}%` }} />
+      <div className="mt-1.5 h-2.5 rounded bg-muted" role="img" aria-label={`${label}: ${nf(value)} of ${nf(target)}`}>
+        <div className="h-2.5 rounded bg-primary" style={{ width: `${Math.max(p, value > 0 ? 0.6 : 0)}%` }} />
       </div>
     </div>
   );
@@ -63,8 +63,8 @@ function PerDay({ rows }: { rows: { date: string; published: number }[] }) {
 
 const Campaign = () => {
   usePageMeta({
-    title: "Research Beta campaign",
-    description: "Live progress of the Research Beta reprocessing campaign: samples and studies processed, published, held and excluded.",
+    title: "Campaign progress",
+    description: "Live progress of the reprocessing campaign: samples and studies processed, published, held and excluded.",
     path: "/campaign",
   });
   const [p, setP] = useState<BetaProgress | null>(null);
@@ -99,7 +99,8 @@ const Campaign = () => {
 
   const pub = p?.published;
   const c = p?.campaign;
-  const alpha = p?.alpha;
+  // The API names the coverage target `alpha`: the size of the previous catalog, a fixed number.
+  const target = p?.alpha;
   const excluded = c ? groupReasons(c.excluded_reasons) : [];
   const held = c ? groupReasons(c.held_reasons) : [];
 
@@ -107,11 +108,10 @@ const Campaign = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
       <main className="mx-auto max-w-4xl px-4 pb-20 pt-24 sm:px-6">
-        <p className="text-[13px] font-medium uppercase tracking-wide text-primary">Research Beta</p>
-        <h1 className="mt-1 text-3xl font-semibold text-foreground">Campaign progress</h1>
+        <h1 className="text-3xl font-semibold text-foreground">Campaign progress</h1>
         <p className="mt-3 max-w-2xl text-[15.5px] leading-relaxed text-muted-foreground">
-          Beta reprocesses public single-cell RNA-seq from the raw reads with the new GPU engine. Each sample appears on this site
-          within about half an hour of finishing, and the counts below update on their own.
+          singlet.bio reprocesses public single-cell RNA-seq from the raw reads with a GPU engine, and the catalog fills as studies
+          finish. Each sample appears on this site within about half an hour of finishing, and the counts below update on their own.
         </p>
         {err && <p className="mt-4 rounded-md border border-border bg-muted/40 p-3 text-[14px] text-foreground">{err}</p>}
 
@@ -127,14 +127,14 @@ const Campaign = () => {
           </p>
         </Section>
 
-        {alpha && pub && (
+        {target && pub && (
           <Section
-            title="Progress toward Alpha's coverage"
-            note="Beta replaces Alpha once it serves at least what Alpha serves. Alpha stays online, read-only, after the switch."
+            title="Progress toward the coverage target"
+            note={`The target is the size of the previous catalog: ${nf(target.studies)} studies.`}
           >
             <div className="space-y-5">
-              <Meter label="Studies" beta={pub.studies} alpha={alpha.studies} />
-              <Meter label="Samples" beta={pub.samples} alpha={alpha.samples} />
+              <Meter label="Studies" value={pub.studies} target={target.studies} />
+              <Meter label="Samples" value={pub.samples} target={target.samples} />
             </div>
           </Section>
         )}
@@ -147,7 +147,7 @@ const Campaign = () => {
             <>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <Tile label="Processed" value={nf(c.samples.processed)} hint="samples finished by the engine" />
-                <Tile label="Uploaded to Beta" value={nf(c.samples.published)} hint={`in ${nf(c.studies.published)} studies`} />
+                <Tile label="Uploaded" value={nf(c.samples.published)} hint={`in ${nf(c.studies.published)} studies`} />
                 <Tile label="Held privately" value={nf(c.samples.held)} hint="kept off the public site" />
                 <Tile label="Excluded" value={nf(c.samples.excluded)} hint="set aside with a recorded reason" />
               </div>

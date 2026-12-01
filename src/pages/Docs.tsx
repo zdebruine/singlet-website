@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 import { CodeBlock } from "@/components/CodeBlock";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { cn } from "@/lib/utils";
-import { IS_BETA, SITE_BASE } from "@/lib/channel";
+import { SITE_BASE } from "@/lib/channel";
 import { BUILD_DEPS, EXAMPLE_GSE, GITHUB_ISSUES, GITHUB_REPO, DATA_BASE, PY_INSTALL, R_INSTALL_STANDALONE, pyInstallExtra } from "@/lib/install-snippets";
 
 const SECTIONS = [
@@ -60,23 +60,11 @@ function useSelectedSection(): SectionId {
 const SelectedSection = createContext<SectionId>("install");
 
 /**
- * What Research Alpha serves for each sample, with the name the loaders read it by. Only these: the private layers (genotype,
- * mtDNA alleles) and the unreliable ones (ambient RNA, doublets, per-cell non-host calls, the legacy 0/1 PSI) are not written to the
- * .s1 objects. The labels' accuracy is Singlet-Bio/singlet docs/cell_annotation.md.
+ * What each sample carries, with the name the loaders read it by. Layers without a loader name are listed per sample by
+ * get_modalities. The private layers (genotype, mtDNA alleles) and the unreliable ones (ambient RNA, doublets) are not written
+ * to the public .s1 objects.
  */
 const MODALITIES: [string, string, string][] = [
-  ["Gene counts: spliced + unspliced, and each as a layer", "counts, spliced, unspliced", "Default of load()"],
-  ["Splice junctions", "splice_junctions", "Reads per junction and cell"],
-  ["Exon inclusion (percent spliced in)", "psi", "Computed from the junctions when read"],
-  ["Cell calls and per-cell QC", "cells table", "Called (knee filter), UMIs and genes, exon and intron"],
-  ["Per-sample QC and provenance", "manifest", "Reads used and available, strand fraction, library type, release policy"],
-  ["Cell type (Cell Ontology, with every level of the call)", "label sidecar, cell index", "Per-study accuracy by depth: compartment 0.84, lineage 0.75, cell type 0.43, subtype 0.32. The last two are previews"],
-  ["Chromosomal sex (human, mouse)", "label sidecar, cell index", "XIST against chrY: 98.1% of samples agree with GEO (153 of 156 called)"],
-  ["Genetic ancestry (human donors with enough covered sites)", "label sidecar, cell index", "Continental group (HANCESTRO) at q ≥ 0.8, else admixed. Validated on 1000 Genomes simulations and 22 self-reported donors (no call contradicted the report)"],
-];
-
-/** What Research Beta serves for each sample. Layers beyond Alpha's are listed per sample by get_modalities. */
-const BETA_MODALITIES: [string, string, string][] = [
   ["Gene counts: spliced, unspliced and ambiguous, each as a layer", "counts, spliced, unspliced", "Default of load(); get_modalities lists the ambiguous layer"],
   ["Exon, intron and multimapping-read counts", "get_modalities", "Per cell"],
   ["Splice junctions", "splice_junctions", "Reads per junction and cell"],
@@ -388,7 +376,7 @@ studies = pd.read_csv(url, sep="\\t", storage_options={"User-Agent": "singlet-do
                 <Mono>sex_chrom</Mono> / <Mono>sex_score</Mono>, <Mono>ancestry_hancestro</Mono> / <Mono>ancestry_prob</Mono>, joined to
                 the matrix by <Mono>col</Mono>. Raw genotype inputs are never written to a public file.
               </p>
-              <h3 id="modalities" className="scroll-mt-24">{IS_BETA ? "What Beta serves" : "What Alpha serves"}</h3>
+              <h3 id="modalities" className="scroll-mt-24">What each sample carries</h3>
               <p>
                 <Mono>load()</Mono> returns the gene-level counts. Ask for other members by name with <Mono>modalities=</Mono>; the
                 labels are read from the sidecar or across studies from the atlas cell index.
@@ -420,7 +408,7 @@ cells = atlas.find_cells(cell_type="CL:0000084", ancestry="European")`}
                   </tr>
                 </thead>
                 <tbody>
-                  {(IS_BETA ? BETA_MODALITIES : MODALITIES).map(([what, name, note]) => (
+                  {MODALITIES.map(([what, name, note]) => (
                     <tr key={what}>
                       <td>{what}</td>
                       <td><Mono>{name}</Mono></td>
@@ -434,12 +422,10 @@ cells = atlas.find_cells(cell_type="CL:0000084", ancestry="European")`}
                 <Mono>ancestry_genetic</Mono> filter <Mono>/api/search</Mono> and the MCP tools, and <Mono>find_cells</Mono> filters
                 single cells by them. From an assistant, <Mono>get_modalities</Mono> lists what each sample holds.
               </p>
-              {IS_BETA && (
-                <p className="text-sm text-muted-foreground">
-                  Genotypes, mitochondrial alleles, and ambient-RNA and doublet scores stay out of the public files until their release
-                  gates pass.
-                </p>
-              )}
+              <p className="text-sm text-muted-foreground">
+                Genotypes, mitochondrial alleles, and ambient-RNA and doublet scores stay out of the public files until their release
+                gates pass.
+              </p>
             </Section>
 
             {/* ── Download just part of a study ── */}
@@ -523,7 +509,7 @@ python load_studies.py`}
                 The atlas, every study and every sample are described in{" "}
                 <a href="https://docs.mlcommons.org/croissant/" className="text-primary underline underline-offset-2">MLCommons Croissant 1.1</a>{" "}
                 JSON-LD, with the Responsible AI fields (collection, preprocessing, annotation, biases, limitations, sensitive
-                information, maintenance). The document's <Mono>version</Mono> is the Research {IS_BETA ? "Beta" : "Alpha"} release policy in force.
+                information, maintenance). The document's <Mono>version</Mono> is the release policy in force.
               </p>
               <table>
                 <thead>
@@ -572,21 +558,9 @@ cells = mlc.Dataset("${SITE_BASE}/api/croissant/${GSE}/${GSM}").records("cells")
                 <li><Mono>created_at</Mono> — when the study's objects were written, in its manifest (returned as <Mono>created_at</Mono> by <Mono>/api/bundle/:gse/index</Mono> and as <Mono>packed_at</Mono> by <Mono>/api/gse/:id</Mono>), and shown as "Packed" on the study page. The manifest's <Mono>rev</Mono> changes whenever any sample object or study file does.</li>
               </ul>
               <p>
-                {IS_BETA ? (
-                  <>
-                    Beta files record the pipeline release in their manifest, and every read of every run is used, with no cap on input
-                    (see <Link to="/about#processing">What a study goes through</Link>). Before merging studies, check that they
-                    share a reference build and pipeline version.
-                  </>
-                ) : (
-                  <>
-                    The pipeline version is not the same for every file. Published files record <Mono>2.0.0</Mono> (about
-                    half), <Mono>1.0.0</Mono>, or no version at all (mostly mouse files, packed by a build that did not record it),
-                    and input was capped at 30,000,000 reads per sample (see{" "}
-                    <Link to="/about#processing">What a study goes through</Link>). Before merging studies, check that they
-                    share a reference build and pipeline version.
-                  </>
-                )} The atlas data is <Mono>CC0</Mono>{" "}
+                Every file records the pipeline release in its manifest, and every read of every run is used, with no cap on input
+                (see <Link to="/about#processing">What a study goes through</Link>). Before merging studies, check that they share a
+                reference build and pipeline version. The atlas data is <Mono>CC0</Mono>{" "}
                 (public domain, no attribution required); the pipeline, packages and site code are <Mono>MIT</Mono> licensed.
                 Details on the <Link to="/data-license">license page</Link>.
               </p>
@@ -698,7 +672,7 @@ BiocManager::install(c("SingleCellExperiment", "SummarizedExperiment", "S4Vector
               <p>
                 <Mono>singlet_study()</Mono> reads a study's manifest, <Mono>singlet_study_modalities()</Mono> says what each sample
                 holds, and <Mono>singlet_cells()</Mono> fetches only the chunks of the cells you ask for. Matrices come back
-                features × cells, the Bioconductor orientation. See <a href="#modalities" className="text-primary hover:underline">{IS_BETA ? "What Beta serves" : "What Alpha serves"}</a>{" "}
+                features × cells, the Bioconductor orientation. See <a href="#modalities" className="text-primary hover:underline">What each sample carries</a>{" "}
                 for the full list.
               </p>
               <CodeBlock

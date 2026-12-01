@@ -5,7 +5,7 @@ import { commitUrl } from "@/lib/benchmarks";
 import { loadAlphaPanel, loadScbc, type AlphaResult, type AlphaSource, type ScbcDoc } from "@/lib/alpha-benchmarks";
 import { FigureChart, figureSupported, MetricTable } from "@/components/benchmarks/BenchParts";
 
-/** One number with its label: the stat tile used across the Alpha panels. */
+/** One number with its label: the stat tile used across the file panels. */
 export function Stat({ value, label, detail }: { value: string; label: string; detail?: string }) {
   return (
     <div className="surface p-4">
@@ -47,7 +47,7 @@ const Yes = () => <Check className="h-4 w-4 text-primary" aria-label="yes" />;
 const No = () => <Minus className="h-4 w-4 text-muted-foreground" aria-label="no" />;
 const mark = (v: boolean | string) => (typeof v === "string" ? <span>{v}</span> : v ? <Yes /> : <No />);
 
-/** The scBaseCount and Cell Ranger comparison, measured on the Alpha files. */
+/** The scBaseCount and Cell Ranger comparison, measured on the previous pipeline's files. */
 export function ScbcPanels({ doc }: { doc: ScbcDoc }) {
   const { coverage: cov, depth_matched: dm } = doc;
   const gap = dm.rows.map((r) => r.noise_floor - r.depth_matched);
@@ -64,7 +64,7 @@ export function ScbcPanels({ doc }: { doc: ScbcDoc }) {
             <thead>
               <tr className="border-b border-border text-left text-[12px] uppercase tracking-wider text-muted-foreground">
                 <th className="py-2 pr-4 font-medium">Protocol or property</th>
-                <th className="py-2 pr-4 font-medium">Singlet Alpha</th>
+                <th className="py-2 pr-4 font-medium">Singlet</th>
                 <th className="py-2 font-medium">scBaseCount</th>
               </tr>
             </thead>
@@ -199,7 +199,7 @@ function AlphaResultView({ result }: { result: AlphaResult }) {
   );
 }
 
-/** One Alpha measurement panel: "Benchmark running" until at least one of its files is published. */
+/** One file measurement panel: "Benchmark running" until at least one of its files is published. */
 export function AlphaPendingPanel({ id, name, what, files, note, omitHeadline }: { id: string; name: string; what: string; files: readonly string[]; note?: ReactNode; omitHeadline?: RegExp }) {
   const { data, isLoading } = useQuery({ queryKey: ["alpha-benchmark", ...files], queryFn: ({ signal }) => loadAlphaPanel(files, signal), staleTime: 5 * 60_000 });
   if (isLoading) return <div className="h-32 rounded bg-secondary animate-pulse" aria-hidden="true" />;
@@ -223,13 +223,13 @@ export function AlphaPendingPanel({ id, name, what, files, note, omitHeadline }:
 export function ScbcSection() {
   const { data, isLoading } = useQuery({ queryKey: ["alpha-benchmark", "scbasecount"], queryFn: ({ signal }) => loadScbc(signal), staleTime: 5 * 60_000 });
   if (isLoading) return <div className="mt-8 h-64 rounded bg-secondary animate-pulse" aria-hidden="true" />;
-  if (!data) return <div className="mt-8"><Running name="Alpha against scBaseCount and Cell Ranger" what="Coverage, cell recovery, depth and gene-profile agreement on shared samples." /></div>;
+  if (!data) return <div className="mt-8"><Running name="Singlet against scBaseCount and Cell Ranger" what="Coverage, cell recovery, depth and gene-profile agreement on shared samples." /></div>;
   return <ScbcPanels doc={data} />;
 }
 
 const ANNOTATION_DOC = "https://github.com/Singlet-Bio/singlet/blob/main/docs/cell_annotation.md";
 
-/** Per-cell labels in Alpha and their measured accuracy (singlet-bio docs/cell_annotation.md). Shown once the labels are served. */
+/** Per-cell labels and their measured accuracy (singlet-bio docs/cell_annotation.md). Shown once the labels are served. */
 export function AnnotationsPanel() {
   return (
     <Panel title="Annotations" id="alpha-annotations">

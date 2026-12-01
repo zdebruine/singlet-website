@@ -1,5 +1,5 @@
 /**
- * MLCommons Croissant 1.1 metadata (JSON-LD, with the Responsible AI vocabulary `rai:`) for the Research Alpha atlas and for each
+ * MLCommons Croissant 1.1 metadata (JSON-LD, with the Responsible AI vocabulary `rai:`) for the singlet.bio atlas and for each
  * study, built from the catalog (D1) and the study manifest (data.singlet.bio/s1/m/<GSE>.json). docs/CROISSANT.md describes the
  * routes and record sets; docs/croissant/ holds rendered examples and the mlcroissant validator output.
  *
@@ -12,7 +12,7 @@
  *   GET /api/croissant/<GSE>/samples.csv         the samples record set: catalog metadata with ontology ids, QC and file links
  *   GET /api/croissant/features/<pack id>.csv    the genes of a reference (exon pack) and the matrix rows each one owns
  *
- * Research Alpha (./alpha): a study that is withheld, not downloadable (DOWNLOADABLE_SQL) or not in the .s1 format is not found, and
+ * Served set (./alpha): a study that is withheld, not downloadable (DOWNLOADABLE_SQL) or not in the .s1 format is not found, and
  * only samples that are part of the atlas and passed QC (sample_qc.usable = 1, qc_tier 0: the samples every headline counts) are
  * described. Cells are cells called in the files (sample_qc.n_cells_called). Every number comes from D1 or the manifest; the
  * copy below only restates numbers that are published elsewhere on the site (known issues, llms.txt).
@@ -28,7 +28,7 @@ import { CORS_HEADERS } from "./cors";
 
 export const CROISSANT_SPEC = "http://mlcommons.org/croissant/1.1";
 export const SITE_ORIGIN = "https://singlet.bio";
-export const RELEASE_NAME = "Singlet Research Alpha (October 2026)";
+export const RELEASE_NAME = "singlet.bio";
 export const DATA_LICENSE = "https://creativecommons.org/publicdomain/zero/1.0/";
 export const CODE_LICENSE = "https://opensource.org/licenses/MIT";
 /** encodingFormat of a .s1 sample object: an unregistered format, named by its specification (Croissant 1.1: "the most appropriate URL"). */
@@ -573,7 +573,7 @@ export const SAMPLE_COLUMNS: Column<SampleRowCtx>[] = [
   { name: "assay_family", type: "sc:Text", description: "Assay family in the catalog.", value: (r) => r.s.assay_family },
   { name: "reference_build", type: "sc:Text", description: "Genome build and annotation the reads were aligned to.", value: (r) => r.s.reference_build },
   { name: "pipeline_version", type: "sc:Text", description: "singlet pipeline version that produced the counts (sample_qc).", value: (r) => r.s.singlet_version },
-  { name: "sra_runs", type: "sc:Text", description: 'SRA runs of the sample, "|"-separated (Alpha used the first run).', value: (r) => r.s.srr_ids.join(MULTI) },
+  { name: "sra_runs", type: "sc:Text", description: 'SRA runs of the sample, "|"-separated.', value: (r) => r.s.srr_ids.join(MULTI) },
   { name: "n_input_reads", type: "sc:Integer", description: "Reads the pipeline used (at most 30 million).", value: (r) => r.s.n_input_reads },
   { name: "mapping_rate", type: "sc:Float", description: "Fraction of reads mapped.", value: (r) => r.s.mapping_rate },
   { name: "median_umi", type: "sc:Float", description: "Median UMIs per called cell (the file's own statistic).", value: (r) => r.s.median_umi },
@@ -691,18 +691,18 @@ const QC_TEXT =
 
 function policyText(policy: ReleasePolicy): string {
   return (
-    `Research Alpha release policy ${policy.version}: samples whose reads do not match the expected strand, libraries that are not gene ` +
+    `Release policy ${policy.version}: samples whose reads do not match the expected strand, libraries that are not gene ` +
     `expression (antibody, hashtag, guide, V(D)J or chromatin), samples with no called cell, and studies aligned to a genome other than ` +
     `the species GEO records are left out; a study left with no sample is withheld.`
   );
 }
 
 const PREPROCESSING = [
-  "One pipeline (singlet) for every sample: raw reads from SRA (the first sequencing run of each sample, at most its first 30 million reads); barcode and UMI layout detected from the reads; alignment and counting with STARsolo against one reference per species (human GRCh38, GENCODE v44; mouse GRCm39, vM33; rat mRatBN7.2; macaque Mmul_10; zebrafish GRCz11).",
-  "Exonic (spliced) and intronic (unspliced) molecules are counted separately for every cell, with splice junctions. In Alpha a molecule touching both an exon and an intron, a molecule in nested genes, or a multi-mapping read split across workers can be counted twice (2% to 19% per cell).",
-  "Cells were called with the STARsolo CellRanger2.2 knee filter; every barcode with at least 100 reads is stored, so cells can be called again. The cells table also carries an EmptyDrops call (called_ed) that is not the default.",
+  "One pipeline (singlet) for every sample: every read of every SRA run of the sample; barcode and UMI layout detected from the reads; alignment and counting with the GPU engine, a port of STAR's alignment, against one reference per species (human GRCh38, GENCODE v44; mouse GRCm39, vM33; rat mRatBN7.2; macaque Mmul_10; zebrafish GRCz11).",
+  "Gene counts are split into spliced, unspliced and ambiguous for every cell, with exon, intron and multimapping-read counts and splice junctions alongside.",
+  "Cells are called with an EmptyDrops-style test that gives every barcode an FDR.",
   QC_TEXT,
-  "Files were transcoded to the .s1 format (one immutable object per sample, pz2-coded matrices) and verified member by member against the files they replace.",
+  "Every sample is written as one immutable .s1 object (pz2-coded matrices) as soon as it finishes.",
 ];
 
 const ANNOTATION_PROTOCOL = [
@@ -711,21 +711,19 @@ const ANNOTATION_PROTOCOL = [
 ];
 
 const ANNOTATION_ANALYSIS = [
-  `Cell type, per-study accuracy against CELLxGENE author labels: compartment ${PUBLISHED_ACCURACY.compartment}, lineage ${PUBLISHED_ACCURACY.lineage}, cell type ${PUBLISHED_ACCURACY.cell_type}, subtype ${PUBLISHED_ACCURACY.subtype}. The score ranks calls; it is not a calibrated probability.`,
-  "Chromosomal sex: 153 of 156 called samples (98.1%) agree with the sex in GEO; the 3 disagreements were GEO errors. About 13% of human cells stay ambiguous.",
-  "Genetic ancestry: validated on donors simulated from 1000 Genomes and on 22 donors with self-reported ancestry.",
+  "Cell type: where a study's manifest records the labeller's per-study accuracy (annotations.cell_type.per_study_accuracy), the study document quotes it under rai:dataLimitations.",
+  "Chromosomal sex is checked against the sex recorded in GEO; genetic ancestry against 1000 Genomes reference panels.",
   "Measurements: https://singlet.bio/benchmarking#alpha-annotations",
 ];
 
 const LIMITATIONS = [
-  "Alpha used only the first sequencing run of each sample and at most 30 million reads (the median sample used 10% of its deposited reads). Against the authors' own Cell Ranger results on 135 samples, Alpha finds a median of 65% of their cells, with a quarter of their UMIs per cell.",
-  "Some molecules are counted twice (2% to 19% per cell); counts depend slightly on the thread count; the spliced and unspliced layers are not suited to RNA velocity.",
-  `Cell type labels: per-study accuracy compartment ${PUBLISHED_ACCURACY.compartment}, lineage ${PUBLISHED_ACCURACY.lineage}, cell type ${PUBLISHED_ACCURACY.cell_type}, subtype ${PUBLISHED_ACCURACY.subtype}; levels 3 and deeper are previews.`,
-  "Chromosomal sex agrees with GEO for 98.1% of samples; about 13% of human cells stay ambiguous, mostly in pools of both sexes or samples with few reads per cell.",
-  "Genetic ancestry is computed only for human donors with enough genotype coverage (under 1,000 samples, about 1% of cells); elsewhere it is missing. Mixed ancestry is reported as admixed.",
-  "Transcriptomics only: antibody tags (ADT), hashtags (HTO), ATAC, spatial coordinates, CRISPR guides and V(D)J clonotypes are not served. Doublet, ambient-RNA and mitochondrial allele layers are not in Alpha.",
+  "Coverage is partial: the catalog fills as studies are reprocessed, and samples are published one by one as they finish.",
+  "Cell type labels: levels 3 and deeper are previews.",
+  "Chromosomal sex: some cells stay ambiguous, mostly in pools of both sexes or samples with few reads per cell.",
+  "Genetic ancestry is computed only for human donors with enough genotype coverage; elsewhere it is missing. Mixed ancestry is reported as admixed.",
+  "Transcriptomics only: antibody tags (ADT), hashtags (HTO), ATAC, spatial coordinates, CRISPR guides and V(D)J clonotypes are not served. Doublet, ambient-RNA and mitochondrial allele layers are not offered.",
   "GEO metadata (sex, tissue, disease) is not curated and may be wrong. A cell or sample count in the catalog can differ from the QC inside a file; the file is the truth. A sample GEO lists under two series is in both studies, so atlas-wide totals count it twice.",
-  "Known issues and what Beta changes: https://singlet.bio/known-issues",
+  "Known issues: https://singlet.bio/known-issues",
 ];
 
 const SENSITIVE = [
@@ -747,8 +745,8 @@ const SOCIAL_IMPACT =
 function maintenance(policy: ReleasePolicy): string[] {
   return [
     "Per-sample .s1 objects and label sidecars are immutable and content-addressed (the key contains the digest); a change writes a new object, and the study manifest (mutable) gets a new rev.",
-    `Which samples and studies are served is set by the Research Alpha release policy; this document's version is the policy id in force (${policy.version}).`,
-    "Research Alpha (October 2026) is a feedback-oriented research preview. Beta, a full re-run with a new engine, begins in Q1 2027; the full re-run continues through 2027, and Beta will be released separately.",
+    `Which samples and studies are served is set by the release policy; this document's version is the policy id in force (${policy.version}).`,
+    "The catalog grows as the reprocessing campaign publishes samples; progress at https://singlet.bio/campaign.",
     "Feedback from any page of https://singlet.bio; known issues at https://singlet.bio/known-issues.",
   ];
 }
@@ -1011,7 +1009,7 @@ export function buildStudyCroissant(input: StudyInput, urls: CroissantUrls = cro
     single
       ? `One sample of ${gse}.`
       : input.n_geo_samples != null && input.n_geo_samples > samples.length
-        ? `${fmt(samples.length)} of the ${fmt(input.n_geo_samples)} samples GEO lists for ${gse} are in this document; the others are not in Research Alpha yet, were flagged low QC, or hold no called cell.`
+        ? `${fmt(samples.length)} of the ${fmt(input.n_geo_samples)} samples GEO lists for ${gse} are in this document; the others are not reprocessed yet, were flagged low QC, or hold no called cell.`
         : `All ${fmt(samples.length)} samples GEO lists for ${gse} are in this document.`,
     `Organism: ${organisms.join(", ") || "unknown"}; assay: ${assays.join(", ") || "unknown"}. A study is one lab's design: its tissues, donors and conditions are what the depositors chose.`,
     `Genetic ancestry is called for ${fmt(nAncestry)} of ${fmt(samples.length)} samples here; across the atlas it covers about 1% of cells.`,
@@ -1031,7 +1029,7 @@ export function buildStudyCroissant(input: StudyInput, urls: CroissantUrls = cro
     "@type": "sc:Dataset",
     "@id": docUrl,
     conformsTo: CROISSANT_SPEC,
-    name: single ? `${first.gsm} (${gse}), Singlet Research Alpha` : `${gse}, Singlet Research Alpha`,
+    name: single ? `${first.gsm} (${gse}), singlet.bio` : `${gse}, singlet.bio`,
     description,
     url: `${SITE_ORIGIN}/study/${gse}`,
     sameAs: [geoUrl(gse), ...(single ? [geoUrl(first.gsm)] : [])],
@@ -1229,13 +1227,13 @@ export function buildAtlasCroissant(input: AtlasInput, urls: CroissantUrls = cro
     "@type": "sc:Dataset",
     "@id": urls.atlas,
     conformsTo: CROISSANT_SPEC,
-    name: "Singlet Research Alpha",
+    name: "singlet.bio atlas",
     alternateName: RELEASE_NAME,
     description:
       `An open atlas of public single-cell RNA-seq studies from GEO, reprocessed from raw reads with one pipeline: ${fmt(stats.studies_with_files)} studies, ` +
       `${fmt(stats.samples_in_files)} samples that passed QC and ${fmt(stats.cells_in_files)} called cells (the /api/stats basis). One immutable .s1 object per sample ` +
       `(pz2-coded spliced and unspliced count matrices, splice junctions, a per-cell table with cell calls and QC) plus a study manifest, and per-cell labels for Cell Ontology ` +
-      `cell type, chromosomal sex and genetic ancestry. Research Alpha is a feedback-oriented research preview; coverage is partial. Data CC0 1.0; code MIT.`,
+      `cell type, chromosomal sex and genetic ancestry. Coverage is partial and grows as studies are reprocessed. Data CC0 1.0; code MIT.`,
     url: SITE_ORIGIN,
     version: policy.version,
     license: DATA_LICENSE,

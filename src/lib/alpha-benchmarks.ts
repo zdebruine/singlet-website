@@ -1,6 +1,6 @@
 /**
- * Alpha benchmarks: measurements of the files singlet.bio serves today (Research Alpha), as opposed to the Beta
- * engine results in /data/benchmarks/<capability>.json. Files live at /data/benchmarks/alpha/<id>.json.
+ * File benchmarks: measurements of the previous pipeline's files, as opposed to the engine results in
+ * /data/benchmarks/<capability>.json. Files live at /data/benchmarks/alpha/<id>.json.
  *
  * Dropping a file in fills its panel; no code change is needed. A panel accepts either
  *   - a results-contract document (schema "singlet.benchmark.capability", see src/lib/benchmarks.ts), or
@@ -25,7 +25,7 @@ export const ALPHA_STRENGTHS = [
     metric: "cell_precision",
     value: 0.9996,
     shown: "99.96%",
-    label: "of the cells Alpha calls are the authors' cells too",
+    label: "of the cells Singlet calls are the authors' cells too",
     detail: "precision against the authors' Cell Ranger calls, median of 135 samples (95% CI 99.9%–100%)",
   },
   {
@@ -50,7 +50,7 @@ export const ALPHA_STRENGTHS = [
 export const CENSUS_PANEL = {
   id: "census",
   name: "Atlas census",
-  what: "Studies, samples, cells, species and chemistry across Alpha.",
+  what: "Studies, samples, cells, species and chemistry across the catalog these measurements were made on.",
   files: ["alpha-census"],
 } as const;
 

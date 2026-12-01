@@ -1,6 +1,6 @@
 /**
  * GET /croissant.json
- * MLCommons Croissant 1.1 metadata (JSON-LD, with the RAI vocabulary) of the Research Alpha atlas: the same document as
+ * MLCommons Croissant 1.1 metadata (JSON-LD, with the RAI vocabulary) of the singlet.bio atlas: the same document as
  * /api/croissant. See ./_shared/croissant and docs/CROISSANT.md.
  */
 import { atlasDocument, type CroissantEnv } from "./_shared/croissant-routes";
