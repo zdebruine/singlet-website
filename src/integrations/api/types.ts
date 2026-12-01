@@ -313,7 +313,7 @@ export interface CorpusStats {
     low_qc_samples: number;
     low_qc_cells: number;
     studies_affected: number;
-    rules: { version: string; removed: { max_mapping_rate: number; max_median_genes: number }; low_qc: { min_median_genes: number; min_mapping_rate: number } };
+    rules: { version: string; removed: { max_mapping_rate: number; max_median_genes: number }; low_qc: { min_median_genes: number; min_mapping_rate: number; min_cells_called: number } };
   };
   /** Samples in files whose matrix is empty or that called 0 cells. */
   samples_unusable: number;

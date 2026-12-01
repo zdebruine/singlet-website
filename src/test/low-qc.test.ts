@@ -27,6 +27,14 @@ describe("qcTier", () => {
     expect(qcTier(500, null)).toBe(0);
     expect(qcTier(null, 0.01)).toBe(1); // poor mapping is still a signal on its own
   });
+  it("flags a sample with fewer than 20 cells called, in the campaign's words", () => {
+    expect(qcTier(900, 0.8, 19)).toBe(1);
+    expect(qcTier(900, 0.8, 20)).toBe(0);
+    expect(qcTier(900, 0.8, null)).toBe(0);
+    expect(qcTier(3, 0.02, 5)).toBe(2);
+    expect(qcReasons(900, 0.8, 12)).toEqual(["12 cells called (below 20)"]);
+    expect(qcStatus(900, 0.8, 12)).toBe("low_qc");
+  });
   it("labels the tiers and explains a flag", () => {
     expect(qcStatus(500, 0.8)).toBe("ok");
     expect(qcStatus(12, 0.8)).toBe("low_qc");
@@ -83,13 +91,14 @@ describe("schema/022_low_qc.sql", () => {
   });
 
   it("the SQL rule and the TypeScript rule agree on a grid of values", async () => {
-    const db = createTestD1(`CREATE TABLE q (median_genes REAL, mapping_rate REAL);`);
+    const db = createTestD1(`CREATE TABLE q (median_genes REAL, mapping_rate REAL, n_cells_called INTEGER);`);
     const genes = [0, 5, 9, 10, 11, 29, 30, 31, 500, null];
     const maps = [0, 0.02, 0.049, 0.05, 0.19, 0.2, 0.21, 0.8, null];
-    for (const g of genes) for (const m of maps) await db.prepare("INSERT INTO q VALUES (?, ?)").bind(g, m).run();
-    const rows = (await db.prepare(`SELECT median_genes AS g, mapping_rate AS m, ${qcTierSql("q")} AS t FROM q`).all<{ g: number | null; m: number | null; t: number }>()).results;
-    expect(rows).toHaveLength(genes.length * maps.length);
-    for (const r of rows) expect(r.t, `genes=${r.g} map=${r.m}`).toBe(qcTier(r.g, r.m));
+    const cells = [5, 19, 20, 5000, null];
+    for (const g of genes) for (const m of maps) for (const c of cells) await db.prepare("INSERT INTO q VALUES (?, ?, ?)").bind(g, m, c).run();
+    const rows = (await db.prepare(`SELECT median_genes AS g, mapping_rate AS m, n_cells_called AS c, ${qcTierSql("q")} AS t FROM q`).all<{ g: number | null; m: number | null; c: number | null; t: number }>()).results;
+    expect(rows).toHaveLength(genes.length * maps.length * cells.length);
+    for (const r of rows) expect(r.t, `genes=${r.g} map=${r.m} cells=${r.c}`).toBe(qcTier(r.g, r.m, r.c));
   });
 
   it("counts only samples that passed QC in n_usable_*, and keeps the low-QC ones apart", async () => {

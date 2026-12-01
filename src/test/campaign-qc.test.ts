@@ -6,7 +6,7 @@ import { applyUsableS1 } from "../../functions/_shared/catalog-refresh";
 import { campaignTier, effectiveReasons, effectiveTier, tierStatus } from "../../functions/_shared/qc-rules";
 import { createTestD1 } from "./helpers/d1-sqlite";
 
-const SUMMARY = { median_genes_per_cell: 900, mapping_rate: 0.8, n_cells_called: 12 };
+const SUMMARY = { median_genes_per_cell: 900, mapping_rate: 0.8, n_cells_called: 1200 };
 
 describe("campaign QC verdict", () => {
   it("reads qc_tier, qc_reasons and qc_rules_version from summary.json", () => {

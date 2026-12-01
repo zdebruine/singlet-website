@@ -1,13 +1,14 @@
 # Sample quality control
 
-Every sample in a published `.singlet` file gets a QC tier from two measurements the pipeline made: the **median genes
-detected per cell** (`sample_qc.median_genes`) and the **fraction of reads that map** (`sample_qc.mapping_rate`, 0 to 1).
+Every sample in a published file gets a QC tier from three measurements the pipeline made: the **median genes
+detected per cell** (`sample_qc.median_genes`), the **fraction of reads that map** (`sample_qc.mapping_rate`, 0 to 1) and the
+**cells called** (`sample_qc.n_cells_called`; fewer than 20 is not a usable single-cell sample, since rules version 2026-12-01).
 The thresholds live in one place, `functions/_shared/qc-rules.ts`.
 
 | Tier | Meaning | Rule | On the site |
 |---|---|---|---|
 | 0 | Passed | everything else | counted, searchable, downloadable |
-| 1 | Low QC | median genes < 30 **or** mapping < 20% | flagged with the reason; left out of searches, counts and bulk downloads unless the user opts in |
+| 1 | Low QC | median genes < 30 **or** mapping < 20% **or** cells called < 20 | flagged with the reason; left out of searches, counts and bulk downloads unless the user opts in |
 | 2 | Removed | mapping < 5% **and** median genes < 10 | not listed, not counted, anywhere |
 
 A sample with no measurements is never judged (tier 0). Low QC is the message "singlet's QC algorithms detected an issue with
@@ -29,8 +30,8 @@ First audit run, 2026-10-17, 60,642 usable samples (`docs/DATA-AUDIT.md`):
 ## Where it is applied
 
 - `sample_qc.qc_tier` (0, 1, 2), written by `applyUsable` in `catalog-refresh.ts` whenever a study's samples are (re)assessed.
-- The campaign writes its own verdict into each sample's `summary.json` (`qc_tier`, `qc_reasons`, `qc_rules_version`): the same two
-  numbers and thresholds plus one flag, fewer than 20 cells called is tier 1. The catalog stores it in `sample_qc.qc_tier_campaign`,
+- The campaign writes its own verdict into each sample's `summary.json` (`qc_tier`, `qc_reasons`, `qc_rules_version`) with the same
+  three numbers and thresholds (its `qc_rules.py` mirrors this file). The catalog stores it in `sample_qc.qc_tier_campaign`,
   `qc_reasons` and `qc_rules_version` (schema/043) and `applyUsable` serves that tier when present (`effectiveTier` in `qc-rules.ts`);
   study pages and `get_sample_qc` show the campaign's reasons. Samples shipped without it keep the computed tier.
 - `gse_meta.n_usable_samples` and `n_usable_cells` count **tier 0 only**; `n_lowqc_samples` and `n_lowqc_cells` count tier 1.

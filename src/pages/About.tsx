@@ -206,8 +206,8 @@ const About = () => {
               visual={stats ? (<><Caption>From GEO to approved samples</Caption><QcFunnel steps={sampleFunnel(acc)} /></>) : <Loading />}
               detail={
                 <p>
-                  The quality cut-off: at least {Math.round((low?.min_mapping_rate ?? 0.2) * 100)}% of reads map and the median cell has{" "}
-                  {low?.min_median_genes ?? 30} or more genes.
+                  The quality cut-off: at least {Math.round((low?.min_mapping_rate ?? 0.2) * 100)}% of reads map, the median cell has{" "}
+                  {low?.min_median_genes ?? 30} or more genes, and at least {low?.min_cells_called ?? 20} cells are called.
                 </p>
               }
               link={{ to: `/study/${EXAMPLE_GSE}`, label: "See QC on a study page" }}
