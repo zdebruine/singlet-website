@@ -1,0 +1,57 @@
+name: Purge Cloudflare cache
+
+# Manual only. mode=url purges the listed URLs (one per line or space-separated); mode=everything purges the whole singlet.bio zone.
+# Uses the repository secret CLOUDFLARE_API_TOKEN, which needs Zone > Cache Purge (and Zone > Zone Read to look the zone up by name).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "url or everything"
+        required: true
+        default: "url"
+        type: choice
+        options: [url, everything]
+      urls:
+        description: "URLs to purge when mode=url (space or newline separated, up to 30)"
+        required: false
+        default: "https://singlet.bio/robots.txt"
+        type: string
+      zone:
+        description: "Zone name"
+        required: false
+        default: "singlet.bio"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      MODE: ${{ inputs.mode }}
+      URLS: ${{ inputs.urls }}
+      ZONE: ${{ inputs.zone }}
+    steps:
+      - name: Purge
+        run: |
+          set -euo pipefail
+          api() { curl -sS -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" "$@"; }
+          zid=$(api "https://api.cloudflare.com/client/v4/zones?name=$ZONE" | jq -r '.result[0].id // empty')
+          if [ -z "$zid" ]; then
+            echo "Could not look up zone $ZONE: the token needs Zone > Zone > Read for it." >&2
+            api "https://api.cloudflare.com/client/v4/zones?name=$ZONE" | jq '{success, errors}' >&2
+            exit 1
+          fi
+          if [ "$MODE" = "everything" ]; then
+            body='{"purge_everything":true}'
+          else
+            body=$(printf '%s' "$URLS" | tr -s ' \n\r\t' '\n' | grep -E '^https://' | head -30 | jq -R . | jq -s '{files: .}')
+            [ "$(echo "$body" | jq '.files | length')" -gt 0 ] || { echo "No https:// URLs given." >&2; exit 1; }
+          fi
+          out=$(api -X POST "https://api.cloudflare.com/client/v4/zones/$zid/purge_cache" --data "$body")
+          echo "$out" | jq '{success, errors, messages}'
+          [ "$(echo "$out" | jq -r .success)" = "true" ] || { echo "Purge failed: the token needs Zone > Cache Purge > Purge for $ZONE." >&2; exit 1; }
+          echo "Purged ($MODE) on zone $ZONE"
