@@ -138,9 +138,24 @@ D1 rows written in steps 4-7: platform copy 20,207; flag and parks about 1k; con
 (first daily pass). Well under $1 in total.
 
 Open:
-1. Reference tars (49 GB) in `singlet-data`: copy to `singlet-beta-data` from Clipper (needs an R2 key with write access) or drop them; then delete the bucket.
+1. Settled, see below: the reference tars stay in `singlet-data`.
 2. `reads_available` missing from manifest provenance (W3).
-3. The shippers and the catalog cron still call beta.singlet.bio, which forwards ingest. Moving them to singlet.bio needs the ingest token
-   digest to match the `singlet` project's `INGEST_TOKEN_SHA256` (W3).
+3. The shippers and the catalog cron still call beta.singlet.bio, which forwards ingest unchanged (W3 asked to keep it until the old
+   project is retired). Moving them needs the owner or the orchestrator to compare the ingest token's digest with the `singlet` project's
+   `INGEST_TOKEN_SHA256`.
 4. Sample QC backfill: 1,295 samples left at 02:30, read by the 10-minute cron; the per-study rollup follows each study once it is fully read.
 5. `sample_status.object_url` still names beta-data.singlet.bio (about 7.5k rows); the 301 covers it.
+
+## Close (2026-12-01)
+
+Known leftover: R2 `singlet-data` stays, holding only `reference/v1/` (manifest and the two tars of the aligner preprint's portable
+timing bundle, 49.3 GB, about $0.75 a month). Nothing serves it; its fate is decided with that paper (orchestrator). The four lifecycle
+rules are scoped to `s1/`, `v2/`, `meta/` and `search-index/` and cannot touch `reference/`.
+
+Incident: from about 01:22 to 02:00 data.singlet.bio still pointed at `singlet-data` after the lifecycle rules had emptied `s1/`, so
+`s1/ref/index.json` and the manifests answered 404 and campaign shipping failed at publish (the packer reads the ref index there). W3
+pointed the packer at beta-data.singlet.bio meanwhile. Lesson: switch a hostname to the new bucket before deleting what the old one
+serves. `v2/ref/index.json` (the packer's fallback) is not in the new bucket and answers 404; the primary `s1/` path is enough.
+
+New in the campaign (W3): every new sample carries `qc_tier`, `qc_reasons` and `qc_rules_version` in its summary and handoff. The publish
+path and catalog do not read them yet; the site still derives the tier from median genes and mapping rate. Follow-up.
