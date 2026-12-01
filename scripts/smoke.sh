@@ -94,7 +94,7 @@ smoke_bundle_offsets() { # gse
   rm -f "$tmp"
   if [ "$magic" = "TP1Z" ]; then ok "bundle offsets $gse (exon matrix starts with TP1Z)"; else bad "bundle offsets $gse (read '${magic:-nothing}' at the matrix start, want TP1Z)"; fi
 }
-smoke_bundle_offsets GSE111113
+# GSE111113 (a re-packed Alpha bundle) left with Alpha (D-180); legacy bundles are retired everywhere.
 smoke_bundle_offsets GSE138867
 
 # A retired study is one whose single .singlet file is deleted (s1_migration.status = 'retired'). It must answer from s1 and name no legacy URL:
@@ -173,13 +173,14 @@ fi
 xfo=$(curl -s -m 30 -o /dev/null -D - "$BASE/" | tr -d '\r' | grep -i '^x-frame-options:' | head -n 1)
 if printf '%s' "$xfo" | grep -q -i -E '^x-frame-options: *DENY$'; then ok "x-frame-options on /"; else bad "x-frame-options on / (got '${xfo:-none}')"; fi
 
-# MCP: tools/list returns the original 14 tools, or 21 once a study is served from s1 (find_cells, slice_cells, resolve_features,
+# on the rolling channel. The cell tools (find_cells, slice_cells, resolve_features,
+# search_cells, get_cells_page, export_cells and list_cell_fields) are listed once a study is served from s1.
 # search_cells, get_cells_page, export_cells and list_cell_fields are listed only then).
 mcp=$(curl -s -m 30 -X POST "$BASE/mcp" -H 'content-type: application/json' \
   -H 'accept: application/json, text/event-stream' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}')
 n=$(printf '%s' "$mcp" | grep -o '"name":"[a-z_]*","title"' | wc -l | tr -d ' ')
-if [ "$n" = "14" ] || [ "$n" = "21" ]; then ok "mcp tools/list ($n)"; else bad "mcp tools/list ($n tools, want 14 or 21)"; fi
+if [ "$n" = "21" ] || [ "$n" = "25" ]; then ok "mcp tools/list ($n)"; else bad "mcp tools/list ($n tools, want 21 or 25)"; fi
 
 # Cell export (functions/_shared/cells/export.ts -> data Worker POST /s1/cidx/export): a small page of a cell search as a zip, no
 # account. Needs the data Worker with the export route deployed (workers/data/README.md).
