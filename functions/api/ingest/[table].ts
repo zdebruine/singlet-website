@@ -93,7 +93,7 @@ interface Env {
   DB: D1Database;
   INGEST_TOKEN_SHA256?: string;
   S1_ORIGIN?: string;
-  /** Daily cap on estimated D1 rows written through this endpoint (default 1.5M); the owner raises it after approving an estimate. */
+  /** Daily cap on estimated D1 rows written through this endpoint (default 1.5M); raise it for a planned bulk load. */
   D1_DAILY_WRITE_ROWS?: string;
 }
 
