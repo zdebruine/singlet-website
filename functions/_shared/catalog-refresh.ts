@@ -15,7 +15,7 @@
 import type { BundleIndex } from "./bundle-reader";
 import { getBundleIndex, readEntryText, ensureSampleQcTable } from "./bundle-reader";
 import { loadRules, toGroup, organismToScientific } from "./vocab";
-import { qcTier } from "./qc-rules";
+import { effectiveTier } from "./qc-rules";
 import { legacyRetiredSql, s1Available } from "./s1-catalog";
 import { s1MatrixBytes } from "./s1-summaries";
 import { META_DRIFT_SQL, hasFileSql, metaRollupSql } from "./alpha";
@@ -76,7 +76,7 @@ export function isUsable(matrixBytes: number | null | undefined, cellsCalled: nu
 
 /**
  * Write matrix_bytes/usable/qc_tier for every sample_qc row of one study and mark its gse_meta stale.
- * `usable` means the sample has count data; `qc_tier` is the quality verdict from qc-rules.ts.
+ * `usable` means the sample has count data; `qc_tier` is the quality verdict: the campaign's when the sample carries one, else qc-rules.ts.
  */
 export async function applyUsable(db: D1Database, gse: string, index: Pick<BundleIndex, "entries">): Promise<number> {
   return applyUsableBytes(db, gse, matrixBytesByGsm(index));
@@ -88,17 +88,18 @@ export async function applyUsableS1(db: D1Database, gse: string, rev: string): P
 }
 
 async function applyUsableBytes(db: D1Database, gse: string, bytes: Map<string, number>): Promise<number> {
+  await ensureSampleQcTable(db).catch(() => undefined); // the campaign QC columns read below
   const rows = await db
-    .prepare(`SELECT gsm_id, n_cells_called, median_genes, mapping_rate FROM sample_qc WHERE gse_id = ?`)
+    .prepare(`SELECT gsm_id, n_cells_called, median_genes, mapping_rate, qc_tier_campaign FROM sample_qc WHERE gse_id = ?`)
     .bind(gse)
-    .all<{ gsm_id: string; n_cells_called: number | null; median_genes: number | null; mapping_rate: number | null }>();
+    .all<{ gsm_id: string; n_cells_called: number | null; median_genes: number | null; mapping_rate: number | null; qc_tier_campaign: number | null }>();
   // No rows → nothing changes, so gse_meta is not marked stale either.
   if (!rows.results?.length) return 0;
   const stmts = rows.results.map((r) => {
     const b = bytes.get(r.gsm_id) ?? 0;
     return db
       .prepare(`UPDATE sample_qc SET matrix_bytes = ?, usable = ?, qc_tier = ? WHERE gsm_id = ?`)
-      .bind(b, isUsable(b, r.n_cells_called) ? 1 : 0, qcTier(r.median_genes, r.mapping_rate), r.gsm_id);
+      .bind(b, isUsable(b, r.n_cells_called) ? 1 : 0, effectiveTier(r), r.gsm_id);
   });
   stmts.push(db.prepare(`UPDATE gse_meta SET n_usable_samples = NULL WHERE gse_id = ?`).bind(gse));
   for (let i = 0; i < stmts.length; i += 100) await db.batch(stmts.slice(i, i + 100));

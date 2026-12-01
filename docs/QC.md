@@ -29,6 +29,10 @@ First audit run, 2026-10-17, 60,642 usable samples (`docs/DATA-AUDIT.md`):
 ## Where it is applied
 
 - `sample_qc.qc_tier` (0, 1, 2), written by `applyUsable` in `catalog-refresh.ts` whenever a study's samples are (re)assessed.
+- The campaign writes its own verdict into each sample's `summary.json` (`qc_tier`, `qc_reasons`, `qc_rules_version`): the same two
+  numbers and thresholds plus one flag, fewer than 20 cells called is tier 1. The catalog stores it in `sample_qc.qc_tier_campaign`,
+  `qc_reasons` and `qc_rules_version` (schema/043) and `applyUsable` serves that tier when present (`effectiveTier` in `qc-rules.ts`);
+  study pages and `get_sample_qc` show the campaign's reasons. Samples shipped without it keep the computed tier.
 - `gse_meta.n_usable_samples` and `n_usable_cells` count **tier 0 only**; `n_lowqc_samples` and `n_lowqc_cells` count tier 1.
   Everything keyed on `DOWNLOADABLE_SQL` (the headline, `/api/stats`, default searches, manifests, related studies) therefore leaves
   low-QC samples out without further code. A study with no passing sample is not downloadable by default.
