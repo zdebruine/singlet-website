@@ -311,7 +311,7 @@ export async function getModalities(ctx: SampleQcArgs, args: Record<string, unkn
   }
   lines.push("");
   lines.push(
-    "For a conventional combined counts matrix (exonic + intronic, with spliced/unspliced kept as layers) use b.raw_counts(gsm) in Python or singlet_raw_counts(path, gsm) in R — do not sum the matrices by hand, the feature axis has to be projected onto the gene axis first. Research Alpha: the spliced/unspliced split double-counts some molecules, so it is not suitable for RNA velocity (https://singlet.bio/known-issues)."
+    "For a conventional combined counts matrix (exonic + intronic, with spliced/unspliced kept as layers) use b.raw_counts(gsm) in Python or singlet_raw_counts(path, gsm) in R — do not sum the matrices by hand, the feature axis has to be projected onto the gene axis first. The spliced/unspliced split has not been benchmarked for RNA velocity yet (https://singlet.bio/benchmarking)."
   );
   if (missing.length) {
     lines.push("");
@@ -949,10 +949,10 @@ export async function assessStudy(ctx: SampleQcArgs, args: Record<string, unknow
         case "velocity":
           fit.push({
             check: "spliced / unspliced layers",
-            // Research Alpha counts some molecules in both the exon and the intron matrix, so the split is not fit for velocity.
+            // The split has not been benchmarked for velocity, so it is not offered as fit for it.
             ok: false,
             detail: hasSpliced
-              ? `The file has spliced and unspliced counts (${paths.filter((x) => /spliced|intron_counts|velocy/i.test(x)).slice(0, 3).join(", ")}), but in Research Alpha the split double-counts some molecules, so it is not suitable for RNA velocity (https://singlet.bio/known-issues).`
+              ? `The file has spliced and unspliced counts (${paths.filter((x) => /spliced|intron_counts|velocy/i.test(x)).slice(0, 3).join(", ")}), but the split has not been benchmarked for RNA velocity yet (https://singlet.bio/benchmarking).`
               : "The file ships exon counts only — RNA velocity would need reprocessing from the reads.",
           });
           break;

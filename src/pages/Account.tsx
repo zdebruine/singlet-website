@@ -9,7 +9,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { apiClient, isApiError, type AccountUsage } from "@/integrations/api/client";
 import type { ApiKeySummary } from "@/integrations/api/types";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { IS_BETA, SITE_BASE } from "@/lib/channel";
+import { SITE_BASE } from "@/lib/channel";
 import { cn } from "@/lib/utils";
 
 
@@ -111,7 +111,7 @@ function SignedOut({ openSignIn }: { openSignIn: () => void }) {
 }
 
 const Account = () => {
-  usePageMeta({ title: "Account", description: IS_BETA ? "Your Research Beta account: today's AI usage and API keys for scripts and the MCP server." : "Your singlet.bio account: today's AI usage and API keys for scripts and the MCP server.", noindex: true });
+  usePageMeta({ title: "Account", description: "Your singlet.bio account: today's AI usage and API keys for scripts and the MCP server.", noindex: true });
   const { user, loading, openSignIn, signOut, refresh } = useAuth();
   const signedIn = !!user;
 
@@ -290,7 +290,7 @@ const Account = () => {
                   Admin
                 </h2>
                 <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
-                  <Link to="/HPC-dashboard" className="text-primary hover:underline">HPC dashboard</Link>: Clipper node use and the Beta campaign, updated every 30 minutes.{" "}
+                  <Link to="/HPC-dashboard" className="text-primary hover:underline">HPC dashboard</Link>: Clipper node use and the reprocessing campaign, updated every 30 minutes.{" "}
                   <Link to="/admin/analytics" className="text-primary hover:underline">Site analytics</Link>
                 </p>
               </section>

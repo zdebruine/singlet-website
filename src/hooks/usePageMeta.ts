@@ -1,12 +1,11 @@
 import { useEffect } from "react";
-import { IS_BETA, SITE_BASE } from "@/lib/channel";
+import { SITE_BASE } from "@/lib/channel";
 
 const SITE = SITE_BASE;
-const SITE_NAME = IS_BETA ? "Research Beta" : "singlet.bio";
-const DEFAULT_TITLE = IS_BETA ? "Research Beta · singlet.bio: every read of public single-cell data" : "singlet.bio — AI-ready single-cell data, at your fingertips";
-const DEFAULT_DESC = IS_BETA
-  ? "Public scRNA-seq studies from GEO, reprocessed again from every read in SRA with the GPU engine, one .s1 file per sample, published as each finishes. Free, CC0 data."
-  : "Public scRNA-seq studies from GEO, reprocessed from raw reads, one .s1 file per sample. Free, CC0 data, no account.";
+const SITE_NAME = "singlet.bio";
+const DEFAULT_TITLE = "singlet.bio: every read of public single-cell data";
+const DEFAULT_DESC =
+  "Public scRNA-seq studies from GEO, reprocessed from every read in SRA with a GPU engine, one .s1 file per sample, published as each finishes. Free, CC0 data.";
 const DEFAULT_IMAGE = `${SITE}/og-default.png`;
 
 function setMeta(selector: string, attr: string, value: string) {

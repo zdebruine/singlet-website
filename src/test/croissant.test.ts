@@ -240,7 +240,8 @@ describe("the study document", () => {
       isPartOf: { "@id": "https://singlet.bio/croissant.json" },
     });
     expect(doc.citeAs).toContain("GEO accession GSE1");
-    expect(doc.citeAs).toContain("Singlet Research Alpha (October 2026)");
+    expect(doc.citeAs).toContain("singlet.bio");
+    expect(JSON.stringify(doc)).not.toMatch(/Research Alpha|Research Beta/);
     expect(doc.citeAs).toContain("doi:10.1000/xyz");
     for (const k of [
       "rai:dataCollection",
@@ -259,7 +260,7 @@ describe("the study document", () => {
       expect(doc[k], k).toBeTruthy();
     }
     expect(typeof doc["rai:dataReleaseMaintenancePlan"]).toBe("string");
-    expect(doc["rai:dataLimitations"].join(" ")).toContain("compartment 0.84, lineage 0.75, cell type 0.43, subtype 0.32");
+    expect(doc["rai:dataLimitations"].join(" ")).toContain("levels 3 and deeper are previews");
     expect(doc["rai:dataLimitations"][0]).toContain("level 1 (compartment) 0.842");
     expect(doc["rai:dataPreprocessingProtocol"].join(" ")).toContain("alpha-2026-10-27e");
     expect(doc["rai:personalSensitiveInformation"].join(" ")).toContain("never stored");
@@ -433,7 +434,7 @@ describe("routes", () => {
     const ok = await call(studyGet, "/api/croissant/GSE1", { id: "GSE1" }, e);
     expect(ok.status).toBe(200);
     expect(ok.headers.get("content-type")).toContain("application/ld+json");
-    expect(((await ok.json()) as Json).name).toBe("GSE1, Singlet Research Alpha");
+    expect(((await ok.json()) as Json).name).toBe("GSE1, singlet.bio");
     expect((await call(studyGet, "/api/croissant/GSE2", { id: "GSE2" }, e)).status).toBe(404);
     expect((await call(studyGet, "/api/croissant/GSE77", { id: "GSE77" }, e)).status).toBe(404);
     expect((await call(studyGet, "/api/croissant/x", { id: "x" }, e)).status).toBe(400);

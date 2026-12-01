@@ -11,10 +11,9 @@ vi.mock("recharts", async (orig) => ({ ...(await orig<typeof import("recharts")>
 
 import Benchmarking from "../pages/Benchmarking";
 import KnownIssues from "../pages/KnownIssues";
-import Beta from "../pages/Beta";
 import { ALPHA_STRENGTHS, parseAlpha, parseScbc } from "../lib/alpha-benchmarks";
 import { ANNOTATIONS_LIVE, S1_FORMAT_LIVE } from "../lib/release";
-import { ALPHA_TO_BETA } from "../components/landing/AlphaBeta";
+import { PIPELINE_FACTS } from "../components/landing/Highlights";
 import { CAPABILITIES } from "../lib/benchmark-capabilities";
 
 const read = (p: string) => fs.readFileSync(p, "utf8");
@@ -43,7 +42,7 @@ function stubFetch(files: Record<string, unknown> = {}) {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("Alpha benchmark files", () => {
+describe("benchmark files of the previous pipeline", () => {
   it("ships the scBaseCount comparison with the measured headline numbers", () => {
     const d = parseScbc(SCBC)!;
     expect(d).not.toBeNull();
@@ -85,17 +84,17 @@ describe("Alpha benchmark files", () => {
 });
 
 describe("/benchmarking", { timeout: 30_000 }, () => {
-  it("shows what Alpha does well and no failing rules, with a short known-limits note", async () => {
+  it("shows what the files do well and no failing rules, with a short known-limits note", async () => {
     stubFetch({ "/alpha/alpha-census.json": JSON.parse(read("public/data/benchmarks/alpha/alpha-census.json")) });
     const { container } = renderPage(<Benchmarking />);
     expect(screen.getByText("Cells and genes you can trust")).toBeTruthy();
     for (const s of ALPHA_STRENGTHS) expect(screen.getByText(s.shown)).toBeTruthy();
-    expect(await screen.findByText("Atlas census, as of the Alpha release")).toBeTruthy();
     expect(await screen.findByText("Gene profiles at equal depth")).toBeTruthy();
     expect(screen.getByText("Known limits")).toBeTruthy();
     const text = container.textContent ?? "";
     expect(text).not.toMatch(/Not yet passing|Why the shortfall|of 22 pages|Coverage — updated/);
     expect(text).not.toMatch(/of each sample's SRA reads used/);
+    expect(text).not.toMatch(/Alpha|Beta/);
   });
 
   it("quotes every strength exactly as its benchmark file measured it", () => {
@@ -108,65 +107,79 @@ describe("/benchmarking", { timeout: 30_000 }, () => {
   });
 });
 
-describe("Beta copy", () => {
-  it("describes Beta engine features as Beta goals, not as Alpha features", () => {
-    for (const c of CAPABILITIES) expect(c.hero, c.slug).toMatch(/Beta/);
+describe("engine benchmark copy", () => {
+  it("describes engine features as measured or as goals, with no release label", () => {
+    for (const c of CAPABILITIES) {
+      expect(c.hero, c.slug).toMatch(/engine|Goal|Being designed/);
+      expect(c.hero, c.slug).not.toMatch(/Alpha|Beta/);
+    }
   });
 });
 
 describe("/known-issues", () => {
-  it("covers each issue with what Beta changes, and states inclusion criteria only", () => {
+  it("covers each issue with what to do, and states inclusion criteria only", () => {
     const { container } = renderPage(<KnownIssues />);
     const text = container.textContent ?? "";
-    for (const s of [/first sequencing run/, /30 million reads/, /65%/, /2% to 19%/, /RNA velocity/, /CellRanger2\.2/, /at least 100 reads/, /not clonotypes/, /spots without coordinates/, /the file is the\s+truth/, /transit amplifying cell/, /one page of cells per link/]) {
+    for (const s of [/campaign page/, /not clonotypes/, /the file is the\s+truth/, /transit amplifying cell/, /one page of cells per link/]) {
       expect(text).toMatch(s);
     }
-    expect(screen.getAllByText("What Beta changes").length).toBeGreaterThanOrEqual(8);
+    expect(screen.getAllByText("What to do").length).toBeGreaterThanOrEqual(4);
+    expect(text).not.toMatch(/Alpha|Beta/);
     // Owner rule: excluded items are never listed, counted or linked.
     expect(text).not.toMatch(/GS[EM]\d+|withheld|excluded/i);
     expect(container.querySelector('a[href^="/study/"]')).toBeNull();
   });
 });
 
-describe("/beta", () => {
-  it("shows the estimate, every Alpha-to-Beta row, the sign-up form and its privacy line", () => {
-    renderPage(<Beta />);
-    for (const r of ALPHA_TO_BETA) expect(screen.getByText(r.beta)).toBeTruthy();
-    expect(screen.getByText("Beta begins in Q1 2027; the full re-run continues through 2027")).toBeTruthy();
-    expect(screen.getByRole("form", { name: "Join the Beta" })).toBeTruthy();
-    expect(screen.getByText(/never share\s+or sell it/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Privacy" }).getAttribute("href")).toBe("/privacy#beta");
+describe("pipeline facts", () => {
+  it("states one fact per topic, with no release label", () => {
+    expect(new Set(PIPELINE_FACTS.map((r) => r.id)).size).toBe(PIPELINE_FACTS.length);
+    for (const r of PIPELINE_FACTS) expect(r.what).not.toMatch(/Alpha|Beta/);
   });
 });
 
 describe("release gates", () => {
   it("labels the .s1 pilot numbers as pilot measurements", () => {
-    expect(read("src/components/landing/AlphaBeta.tsx")).toMatch(/Measured on pilot and test sets, not yet atlas-wide/);
+    expect(read("src/components/landing/Highlights.tsx")).toMatch(/Measured on pilot and test sets, not yet atlas-wide/);
   });
 
   it("shows annotations only with the .s1 format", () => {
     expect(ANNOTATIONS_LIVE).toBe(S1_FORMAT_LIVE);
     const { container } = renderPage(<KnownIssues />);
-    expect(container.textContent).toMatch(/compartment 0\.84/);
+    expect(container.textContent).toMatch(/Cell Ontology labels/);
   });
 
   it("never names the pilot study", () => {
-    for (const f of ["src/components/landing/AlphaBeta.tsx", "src/pages/Index.tsx", "src/pages/Beta.tsx", "src/pages/KnownIssues.tsx", "src/pages/Benchmarking.tsx", "src/components/benchmarks/AlphaParts.tsx"]) {
+    for (const f of ["src/components/landing/Highlights.tsx", "src/pages/Index.tsx", "src/pages/KnownIssues.tsx", "src/pages/Benchmarking.tsx", "src/components/benchmarks/AlphaParts.tsx"]) {
       expect(read(f)).not.toMatch(/GSE145370/);
     }
   });
 });
 
 describe("site wiring", () => {
-  it("routes, redirects, sitemap and llms.txt list the new pages", () => {
+  it("routes, redirects, sitemap and llms.txt list the pages", () => {
     const app = read("src/App.tsx");
-    for (const p of ["/known-issues", "/beta", "/benchmarking"]) {
+    for (const p of ["/known-issues", "/campaign", "/benchmarking"]) {
       expect(app).toContain(`path="${p}"`);
       expect(read("functions/sitemap.xml.ts")).toContain(`path: "${p}"`);
       expect(read("public/llms.txt")).toContain(`https://singlet.bio${p}`);
     }
+    expect(app).toContain('path="/gpu-engine"');
     expect(read("public/_redirects")).toMatch(/^\/benchmarks\s+\/benchmarking\s+301$/m);
     expect(read("public/_redirects")).toMatch(/^\/validation\s+\/benchmarking\s+301$/m);
-    expect(read("src/pages/Privacy.tsx")).toMatch(/id="beta"/);
+    expect(read("src/pages/Privacy.tsx")).toMatch(/id="feedback"/);
+  });
+
+  it("sends the old release pages to their nearest page", () => {
+    const app = read("src/App.tsx");
+    expect(app).toMatch(/path="\/beta" element=\{<Navigate to="\/" replace \/>\}/);
+    expect(app).toMatch(/path="\/beta\/campaign" element=\{<Navigate to="\/campaign" replace \/>\}/);
+    expect(app).toMatch(/path="\/beta\/gpu-engine" element=\{<Navigate to="\/gpu-engine" replace \/>\}/);
+    const redirects = read("public/_redirects");
+    expect(redirects).toMatch(/^\/beta\s+\/\s+301$/m);
+    expect(redirects).toMatch(/^\/beta\/campaign\s+\/campaign\s+301$/m);
+    expect(redirects).toMatch(/^\/beta\/gpu-engine\s+\/gpu-engine\s+301$/m);
+    // The redirects come before the SPA fallback, which must stay last.
+    expect(redirects.trim().split("\n").pop()).toMatch(/^\/\*\s+\/index\.html\s+200$/);
   });
 });

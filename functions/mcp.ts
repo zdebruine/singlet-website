@@ -87,11 +87,11 @@ const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"] as const;
 const LATEST_PROTOCOL = PROTOCOL_VERSIONS[0];
 const MAX_SAMPLES_IN_STUDY = 60;
 
-const INSTRUCTIONS_BASE = `singlet.bio is an open atlas of public single-cell RNA-seq studies from GEO, reprocessed from raw reads with one pipeline (Research Alpha). Coverage is partial: studies whose deposited reads cannot be processed are left out, and get_study reports completeness for each study. Data is CC0 in the .s1 format: one immutable object per sample (pz2-coded count matrices, a per-cell table, per-sample QC and provenance) plus a study manifest at data.singlet.bio/s1/m/<GSE>.json.
+const INSTRUCTIONS_BASE = `singlet.bio is an open atlas of public single-cell RNA-seq studies from GEO, reprocessed from raw reads with one pipeline. Coverage is partial and grows as studies are reprocessed: studies whose deposited reads cannot be processed are left out, and get_study reports completeness for each study. Data is CC0 in the .s1 format: one immutable object per sample (pz2-coded count matrices, a per-cell table, per-sample QC and provenance) plus a study manifest at data.singlet.bio/s1/m/<GSE>.json.
 
 Recommended order: search_datasets → assess_study or get_study → get_sample_qc → get_modalities (what is in the file beyond gene counts) → get_download_url (whole study) or get_partial_download (one sample's matrix, by HTTP range) → export_manifest for a cohort. compare_studies and find_matched_controls help pick controls.
 
-What Alpha serves per sample: gene counts (spliced and unspliced), splice junctions and exon inclusion computed from them, cell calls and per-cell QC, and per-cell labels — Cell Ontology cell type (per-study accuracy: compartment 0.84, lineage 0.75, cell type 0.43, subtype 0.32; the last two are previews), chromosomal sex (98.1% of samples agree with GEO) and genetic ancestry (HANCESTRO; human donors with enough covered sites). The labels are public cell metadata: search_datasets and export_manifest filter studies by cell_type_label, sex_genetic and ancestry_genetic. Sample facts follow public conventions and come only from each sample's own GEO fields: tissue_type (CELLxGENE: tissue, organoid, primary cell culture, cell line), cell_line (Cellosaurus), tumor_sample_type (GDC: tumor, primary tumor, metastatic, recurrent tumor, adjacent normal), disease (MONDO, or PATO:0000461 normal for an explicitly healthy donor) and donor_status; search_datasets, export_manifest and search_cells filter on them. Genotypes, mitochondrial allele data, ambient-RNA and doublet calls are not offered. Call get_modalities before telling a user a modality is available.
+What each sample carries: gene counts (spliced and unspliced), splice junctions and exon inclusion computed from them, cell calls and per-cell QC, and per-cell labels — Cell Ontology cell type (levels below lineage are previews), chromosomal sex and genetic ancestry (HANCESTRO; human donors with enough covered sites). Some samples carry further layers; get_modalities lists what each holds. The labels are public cell metadata: search_datasets and export_manifest filter studies by cell_type_label, sex_genetic and ancestry_genetic. Sample facts follow public conventions and come only from each sample's own GEO fields: tissue_type (CELLxGENE: tissue, organoid, primary cell culture, cell line), cell_line (Cellosaurus), tumor_sample_type (GDC: tumor, primary tumor, metastatic, recurrent tumor, adjacent normal), disease (MONDO, or PATO:0000461 normal for an explicitly healthy donor) and donor_status; search_datasets, export_manifest and search_cells filter on them. Genotypes, mitochondrial allele data, ambient-RNA and doublet calls are not offered. Call get_modalities before telling a user a modality is available.
 
 Every number and every "why" string is computed, not generated — quote them, don't paraphrase. Catalog cell counts can differ from the file's own QC; the file is the truth. {{access}}`;
 
@@ -109,7 +109,7 @@ const DIET_INSTRUCTIONS = `Results hold their data in structuredContent with a s
 export function instructions(s1: boolean, diet: boolean, pub = false): string {
   const extra = [s1 ? S1_INSTRUCTIONS : null, REV_INSTRUCTIONS, diet ? DIET_INSTRUCTIONS : null].filter(Boolean).join(" ");
   const base = INSTRUCTIONS_BASE.replace("{{access}}", pub ? ACCESS_PUBLIC : ACCESS_ACCOUNT);
-  return (pub ? `${PUBLIC_HEAD}\n\n` : "") + base.replace("\n\nWhat Alpha serves per sample:", `\n\n${extra}\n\nWhat Alpha serves per sample:`);
+  return (pub ? `${PUBLIC_HEAD}\n\n` : "") + base.replace("\n\nWhat each sample carries:", `\n\n${extra}\n\nWhat each sample carries:`);
 }
 
 // ── JSON-RPC plumbing ───────────────────────────────────────────────────────
@@ -239,7 +239,7 @@ const TOOLS = [
     name: "get_modalities",
     title: "What data types the study has",
     description:
-      "What a study's file actually supports beyond gene counts: splice junctions and PSI, genotype-free donor demultiplexing, non-host (microbial/viral) abundance, V(D)J segment usage, cell-cycle scores and per-sample QC. Genotypes, mitochondrial allele data, ambient-RNA and doublet calls are not offered in Research Alpha. Returns each modality present, how many samples have it, and the exact Python and R one-liners that read it — plus how to build a conventional combined counts matrix with spliced/unspliced layers. Older bundles predate some outputs, so always check here before promising a user a modality. Not metered.",
+      "What a study's file actually supports beyond gene counts: splice junctions and PSI, genotype-free donor demultiplexing, non-host (microbial/viral) abundance, V(D)J segment usage, cell-cycle scores and per-sample QC. Genotypes, mitochondrial allele data, ambient-RNA and doublet calls are not offered. Returns each modality present, how many samples have it, and the exact Python and R one-liners that read it — plus how to build a conventional combined counts matrix with spliced/unspliced layers. Older bundles predate some outputs, so always check here before promising a user a modality. Not metered.",
     inputSchema: {
       type: "object",
       properties: {

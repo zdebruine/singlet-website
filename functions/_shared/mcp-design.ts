@@ -385,7 +385,7 @@ export const DESIGN_TOOLS = [
   {
     name: "get_sample_status",
     title: "Sample processing status",
-    description: `Where samples stand in the Beta campaign (scheduled, held, running, counts_available, needs_debug). Give a study for counts and a sample list, or a sample for its row with the counts object URL once available. ${TIER_NOTE}`,
+    description: `Where samples stand in the reprocessing campaign (scheduled, held, running, counts_available, needs_debug). Give a study for counts and a sample list, or a sample for its row with the counts object URL once available. ${TIER_NOTE}`,
     inputSchema: {
       type: "object",
       properties: {

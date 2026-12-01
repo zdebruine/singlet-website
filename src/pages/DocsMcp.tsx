@@ -6,7 +6,7 @@ import { CodeBlock } from "@/components/CodeBlock";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { DATA_BASE, GITHUB_ISSUES } from "@/lib/install-snippets";
-import { IS_BETA, SITE_BASE } from "@/lib/channel";
+import { SITE_BASE } from "@/lib/channel";
 import {
   MCP_PUBLIC_URL,
   MCP_URL,
@@ -127,9 +127,7 @@ function Section({ id, title, children, collapsible }: { id: string; title: stri
 export default function DocsMcp() {
   usePageMeta({
     title: "Use singlet from Claude, Cursor or ChatGPT",
-    description: IS_BETA
-      ? "Connect an AI assistant to the Research Beta atlas: search the studies finished so far, read their QC, download one sample by byte range and export a cohort manifest. Tool calls on /mcp need a free account; downloads need none."
-      : "Connect an AI assistant to the singlet.bio atlas: search public single-cell studies, read their QC, download one sample by byte range and export a cohort manifest. Tool calls on /mcp need a free account; /mcp/public serves the read-only tools without one; downloads need none.",
+    description: "Connect an AI assistant to the singlet.bio atlas: search the studies reprocessed so far, read their QC, download one sample by byte range and export a cohort manifest. Tool calls on /mcp need a free account; downloads need none.",
     path: "/docs/mcp",
   });
 
@@ -147,9 +145,8 @@ export default function DocsMcp() {
           <Logo variant="mark" height={28} link={false} className="docs-brand-mark mb-4" />
           <h1 className="text-[36px] md:text-[42px] mb-3">Ask your AI assistant for single-cell data</h1>
           <p className="text-lg text-muted-foreground">
-            {IS_BETA
-              ? "Connect Research Beta to Claude, Cursor, ChatGPT or VS Code. It searches the studies finished so far, checks QC and writes the loading code."
-              : "Connect singlet.bio to Claude, Cursor, ChatGPT or VS Code. It searches the atlas, checks QC and writes the loading code."}
+            Connect singlet.bio to Claude, Cursor, ChatGPT or VS Code. It searches the studies reprocessed so far, checks QC and writes the
+            loading code.
           </p>
           <p className="text-sm text-muted-foreground">
             <strong className="text-foreground">Contact:</strong>{" "}
@@ -189,7 +186,7 @@ export default function DocsMcp() {
 
           <Section id="setup" title="Set it up">
             <p>
-              Hosted at <code className="code-inline">{MCP_URL}</code>. Tools need a free {IS_BETA ? "Research Beta" : "singlet.bio"} account: add the URL to your
+              Hosted at <code className="code-inline">{MCP_URL}</code>. Tools need a free singlet.bio account: add the URL to your
               client and sign in with GitHub or Google when it asks. Clients that only take a header can send a personal API key from{" "}
               <Link to="/account">your account</Link> instead. Without either, <code className="code-inline">initialize</code> and every{" "}
               <code className="code-inline">tools/call</code> answer HTTP 401 with <code className="code-inline">sign_in_required</code>, which is
@@ -208,7 +205,7 @@ export default function DocsMcp() {
               <TabsContent value="claude" className="mt-4">
                 <p className="text-sm text-muted-foreground">
                   Claude on the web, Desktop or mobile: Settings → Connectors → Add custom connector, paste the URL, then Connect and sign in
-                  to {IS_BETA ? SITE_HOST : "singlet.bio"} with GitHub or Google. No key to copy; disconnect any time from <Link to="/account#connectors">your account</Link>.
+                  to {SITE_HOST} with GitHub or Google. No key to copy; disconnect any time from <Link to="/account#connectors">your account</Link>.
                 </p>
                 <CodeBlock label="connector url" code={MCP_URL} />
               </TabsContent>

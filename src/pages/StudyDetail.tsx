@@ -20,7 +20,6 @@ import type { GseDetailResponse, GsmRow, PublicationRow } from "@/integrations/a
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { fmtCompact, fmtInt, fmtPct, isProcessed, organismLabel } from "@/lib/catalog-display";
 import { cn } from "@/lib/utils";
-import { IS_BETA } from "@/lib/channel";
 
 const GEO = (acc: string) => `https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${acc}`;
 
@@ -114,7 +113,7 @@ const StudyDetail = () => {
     return { ...rawData, samples: rawData.samples.filter((s) => isProcessed(s.status) && !s.low_qc && !empty.has(s.gsm_id)) };
   }, [rawData]);
 
-  // The curated design (beta channel only; the endpoint answers 404 on Alpha and for studies without one, which the client maps to null).
+  // The curated design (the endpoint answers 404 for studies without one, which the client maps to null).
   const { data: design } = useQuery({
     queryKey: ["study-design", gseId],
     queryFn: () => apiClient.gseDesign(gseId),
@@ -573,9 +572,7 @@ const StudyDetail = () => {
             <Link to="/about#processing" className="text-primary hover:underline">How processing works →</Link>
           </p>
           <p className="text-[12px] text-muted-foreground leading-relaxed px-0.5">
-            {IS_BETA
-              ? "This is a Research Beta file: every read of every run was used."
-              : "This is a Research Alpha file: it used at most 30M reads per sample, and some molecules are counted twice."}{" "}
+            Every read of every run was used.{" "}
             <Link to="/known-issues" className="text-primary hover:underline">Known issues →</Link>
           </p>
         </aside>

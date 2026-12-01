@@ -1,4 +1,4 @@
-// Public Research Beta progress: GET /api/beta/progress (functions/api/beta/progress.ts). Counts only.
+// Public campaign progress: GET /api/beta/progress (functions/api/beta/progress.ts). Counts only.
 // The `campaign` block is the cluster's public summary (schema "campaign-public/1", singlet-agents hpc/clipper/campaign/public_feed.py).
 
 export const BETA_PROGRESS_PATH = "/api/beta/progress";
@@ -64,8 +64,8 @@ const CODES: Record<string, string> = {
   no_usable_barcodes: "The reads carry no cell barcodes the engine can use (often stripped before upload)",
   unsupported_protocol: "Plate-based or other library type the engine does not support yet",
   bulk_library: "Bulk RNA-seq, not single-cell",
-  atac_library: "Chromatin accessibility (ATAC) library, outside Beta's transcriptomics scope",
-  feature_barcode_library: "Antibody or feature-barcode library, outside Beta's transcriptomics scope",
+  atac_library: "Chromatin accessibility (ATAC) library, outside the transcriptomics scope",
+  feature_barcode_library: "Antibody or feature-barcode library, outside the transcriptomics scope",
   reads_unavailable: "Reads not available from the archive",
   too_few_reads: "Too few usable reads",
   pooled_donors: "Pooled donors that cannot yet be told apart",
@@ -74,8 +74,8 @@ const CODES: Record<string, string> = {
 const REASONS: [RegExp, string][] = [
   [/not a barcoded library|no barcod|barcode/i, "The reads carry no cell barcodes the engine can use"],
   [/bulk/i, "Bulk RNA-seq, not single-cell"],
-  [/atac/i, "Chromatin accessibility (ATAC) library, outside Beta's transcriptomics scope"],
-  [/adt|antibody|feature barcod|hashtag/i, "Antibody or feature-barcode library, outside Beta's transcriptomics scope"],
+  [/atac/i, "Chromatin accessibility (ATAC) library, outside the transcriptomics scope"],
+  [/adt|antibody|feature barcod|hashtag/i, "Antibody or feature-barcode library, outside the transcriptomics scope"],
   [/multiplex|mux|donor/i, "Pooled donors that cannot yet be separated"],
   [/download|unavailable|sra|missing reads|no runs/i, "Reads not available from the archive"],
   [/too few|low (reads|cells|quality)|empty/i, "Too few usable reads or cells"],
