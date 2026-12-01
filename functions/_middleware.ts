@@ -44,7 +44,7 @@ export function isDataPath(pathname: string): boolean {
 }
 
 export const onRequest: PagesFunction<{ CHANNEL?: string }> = async ({ request, next, env }) => {
-  configureSiteOrigin(env);
+  configureSiteOrigin(env ?? {});
   const res = wellKnown(request) ?? (await next());
   return isDataPath(new URL(request.url).pathname) ? withSecurityHeaders(res) : res;
 };
