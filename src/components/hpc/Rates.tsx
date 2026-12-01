@@ -33,7 +33,7 @@ export function EtaChart({ h }: { h: EtaHistory | undefined }) {
     return <section className="rounded-lg border border-border p-3"><h2 className="text-base font-semibold text-foreground">Finish estimate over time</h2><p className="mt-2 text-[13px] text-muted-foreground">No estimate history yet.</p></section>;
   }
   const vals = rows.flatMap((r) => shown.map(({ i }) => r["c" + i] as number | null)).filter((v): v is number => v != null);
-  const lo = Math.min(...vals, FREEZE) - DAY, hi = Math.max(...vals, SUBMIT) + DAY;
+  const lo = Math.min(...vals, FREEZE) - DAY, hi = Math.min(Math.max(...vals, SUBMIT) + DAY, SUBMIT + 75 * DAY);   // far-out estimates run off the top instead of flattening the rest
   const span = rows[rows.length - 1].x - rows[0].x;
   return (
     <section className="rounded-lg border border-border p-3">
@@ -48,7 +48,7 @@ export function EtaChart({ h }: { h: EtaHistory | undefined }) {
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
             <XAxis dataKey="x" type="number" scale="time" domain={["dataMin", "dataMax"]} tick={{ fontSize: 10 }} stroke="var(--muted-foreground)" tickCount={4}
               tickFormatter={(x: number) => (span > 2 * DAY ? dayLabel(x) : new Date(x).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))} />
-            <YAxis type="number" domain={[lo, hi]} tick={{ fontSize: 10 }} stroke="var(--muted-foreground)" width={48} tickCount={5} tickFormatter={dayLabel} />
+            <YAxis type="number" allowDataOverflow domain={[lo, hi]} tick={{ fontSize: 10 }} stroke="var(--muted-foreground)" width={48} tickCount={5} tickFormatter={dayLabel} />
             <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", fontSize: 12 }} labelFormatter={(x: number) => `Estimated ${new Date(x).toLocaleString()}`} formatter={(v: number) => dayLabel(v)} />
             <ReferenceLine y={FREEZE} stroke="var(--foreground)" strokeDasharray="5 4" label={{ value: "data freeze Dec 10", position: "insideBottomLeft", fontSize: 10, fill: "var(--muted-foreground)" }} />
             <ReferenceLine y={SUBMIT} stroke="var(--foreground)" strokeDasharray="2 3" label={{ value: "submission Dec 17", position: "insideTopLeft", fontSize: 10, fill: "var(--muted-foreground)" }} />
