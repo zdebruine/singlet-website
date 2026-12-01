@@ -24,8 +24,8 @@ function Meter({ label, value, target }: { label: string; value: number; target:
   );
 }
 
-const Block = ({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) => (
-  <section className="rounded-lg border border-border p-3">
+const Block = ({ title, note, children, wide }: { title: string; note?: ReactNode; children: ReactNode; wide?: boolean }) => (
+  <section className={`rounded-lg border border-border p-3${wide ? " min-[700px]:col-span-2" : ""}`}>
     <h2 className="text-base font-semibold text-foreground">{title}</h2>
     {note && <p className="mt-1 text-[13px] text-muted-foreground">{note}</p>}
     <div className="mt-3">{children}</div>
@@ -49,7 +49,7 @@ function PerDay({ rows }: { rows: { date: string; published: number }[] }) {
 export function CampaignProgress({ p, now }: { p: BetaProgress; now: number }) {
   const pub = p.published, c = p.campaign, target = p.alpha;
   return (
-    <div className="space-y-3">
+    <div className="grid grid-cols-1 gap-3 min-[700px]:grid-cols-2">
       {target && pub && (
         <Block title="Progress toward the coverage target" note={`The target is the size of the previous catalog: ${nf(target.studies)} studies. Newest sample published ${since(pub.last_publish, now)}.`}>
           <div className="space-y-4">
@@ -60,7 +60,7 @@ export function CampaignProgress({ p, now }: { p: BetaProgress; now: number }) {
         </Block>
       )}
       {c && c.projection && Array.isArray(c.projection.campaigns) && c.projection.campaigns.length > 0 && (
-        <Block title="Estimated finish if the current pace holds">
+        <Block title="Estimated finish if the current pace holds" wide>
           <Suspense fallback={<div className="h-[260px]" />}><ProjectionTable projection={c.projection} nowMs={now} /></Suspense>
         </Block>
       )}
@@ -95,7 +95,7 @@ export function SetAside({ p }: { p: BetaProgress }) {
     </ul>
   );
   return (
-    <Block title="Why samples are set aside">
+    <Block title="Why samples are set aside" wide>
       <div className="grid gap-6 sm:grid-cols-2">
         {excluded.length > 0 && <div><h3 className="text-[14.5px] font-medium text-foreground">Excluded</h3>{list(excluded)}</div>}
         {held.length > 0 && (
