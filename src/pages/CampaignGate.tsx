@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import Campaign from "./Campaign.tsx";
+import { Navigate, useParams } from "react-router-dom";
 import NotFound from "./NotFound.tsx";
 
 /**
- * The campaign page is private: it opens only at /campaign/<token>/, where the token's SHA-256 matches this hash. Neither the repo nor
- * the bundle holds the token itself; any other token renders the 404 page. Plain /campaign answers 404 from functions/campaign/index.ts.
+ * The campaign page now lives in the HPC dashboard (/HPC-dashboard, admins only). An old link /campaign/<token>/ whose token's SHA-256
+ * matches this hash redirects there; any other token renders the 404 page. Neither the repo nor the bundle holds the token itself.
+ * Plain /campaign answers 404 from functions/campaign/index.ts.
  */
 const TOKEN_SHA256 = "cfd2dc00daaad95e22d441b11361736de224688774db73bf6fcb3785ec1c6125";
 
@@ -27,7 +27,7 @@ const CampaignGate = () => {
     };
   }, [token]);
   if (ok === null) return null;
-  return ok ? <Campaign /> : <NotFound />;
+  return ok ? <Navigate to="/HPC-dashboard" replace /> : <NotFound />;
 };
 
 export default CampaignGate;

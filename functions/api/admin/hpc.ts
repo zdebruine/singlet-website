@@ -10,6 +10,31 @@ import { isAnalyticsAdmin } from "./analytics";
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
+/** Samples, cells called and QC tier counts of what the catalog serves, from sample_qc (the campaign's tier when it wrote one). Memoised for 10 minutes per isolate. */
+let catalogMemo: { at: number; value: unknown } | null = null;
+async function catalogCounts(db: D1Database): Promise<unknown> {
+  if (catalogMemo && Date.now() - catalogMemo.at < 600_000) return catalogMemo.value;
+  try {
+    const { results } = await db
+      .prepare(`SELECT COALESCE(qc_tier_campaign, qc_tier, 0) AS tier, COUNT(*) AS samples, COALESCE(SUM(n_cells_called), 0) AS cells FROM sample_qc GROUP BY 1`)
+      .all<{ tier: number; samples: number; cells: number }>();
+    const tiers = { ok: 0, low_qc: 0, removed: 0 };
+    let samples = 0, cells = 0;
+    for (const r of results ?? []) {
+      samples += r.samples;
+      cells += r.cells;
+      if (r.tier === 2) tiers.removed += r.samples;
+      else if (r.tier === 1) tiers.low_qc += r.samples;
+      else tiers.ok += r.samples;
+    }
+    const value = { samples, cells, tiers };
+    catalogMemo = { at: Date.now(), value };
+    return value;
+  } catch {
+    return null;
+  }
+}
+
 export const onRequest: PagesFunction<AppEnv> = async ({ request, env, waitUntil }) => {
   if (request.method !== "GET") return json({ error: "method_not_allowed", message: "GET only." }, 405);
   const who = await requireUser(request, env, waitUntil, "Sign in to see the HPC dashboard.");
@@ -30,5 +55,5 @@ export const onRequest: PagesFunction<AppEnv> = async ({ request, env, waitUntil
     /* a damaged object reads as missing */
   }
   const now = Date.now();
-  return json({ range, now: new Date(now).toISOString(), latest, points: inRange(points, range, now) });
+  return json({ range, now: new Date(now).toISOString(), latest, points: inRange(points, range, now), catalog: await catalogCounts(env.DB) });
 };
