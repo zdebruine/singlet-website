@@ -8,6 +8,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { cn } from "@/lib/utils";
 import { ThroughputChart, StageCeilings } from "@/components/hpc/Throughput";
 import { CampaignProgress, SetAside } from "@/components/hpc/CampaignDetail";
+import { EtaChart, NodeRates, type EtaHistory, type Rates } from "@/components/hpc/Rates";
 import { bestSteadyState, type Ceilings } from "@/lib/hpc-ceilings";
 import { BETA_PROGRESS_PATH, parseProgress, type BetaProgress } from "@/lib/beta-progress";
 
@@ -33,6 +34,8 @@ interface Snap {
   totals?: { samples?: number; pairs?: number; cells?: number; pairs_24h?: number; samples_24h?: number };
   stages?: Record<string, { m1h?: number; m6h?: number }>;
   ceilings?: Ceilings | null;
+  eta_history?: EtaHistory;
+  rates?: Rates;
 }
 interface Catalog { samples: number; cells: number; tiers: { ok: number; low_qc: number; removed: number } }
 type N = number | null | undefined;
@@ -315,8 +318,12 @@ function Dashboard({ snap, points, now, range, catalog, progress }: { snap: Snap
           tone={ofBest != null && ofBest < 50 ? "warn" : undefined} />
       </section>
 
+      <div className="grid grid-cols-1 gap-3 min-[700px]:grid-cols-2">
       <ThroughputChart data={data} best={best} updatedAt={snap.ceilings?.updated_at} />
       <StageCeilings ceilings={snap.ceilings ?? null} best={best} stages={snap.stages} downloadGbps1h={snap.campaign.beta?.download.mbit_s_1h != null ? snap.campaign.beta.download.mbit_s_1h / 1000 : null} />
+      <EtaChart h={snap.eta_history} />
+      <NodeRates r={snap.rates} />
+      </div>
 
       {progress && <CampaignProgress p={progress} now={now} />}
       {progress && <SetAside p={progress} />}
@@ -370,7 +377,7 @@ function Dashboard({ snap, points, now, range, catalog, progress }: { snap: Snap
       <section aria-label="History" className="space-y-3">
         <h2 className="text-base font-semibold text-foreground">History ({range === "24h" ? "last 24 hours" : range === "7d" ? "last 7 days" : "everything kept"})</h2>
         <HealthStrip points={points} />
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 min-[700px]:grid-cols-2">
           <Chart title="Download bandwidth against target" unit="Gbps" data={data} lines={[{ key: "download_gbps", name: "Measured" }, { key: "download_target_gbps", name: "Target" }]} empty={`No bandwidth data yet. ${waiting}`} />
           <Chart title="Utilization by node kind" unit="% in use" data={data} domainMax={100}
             lines={kinds.map((k) => ({ key: "u_" + k, name: KIND_LABEL[k] ?? k }))} empty="No utilization history yet." />
