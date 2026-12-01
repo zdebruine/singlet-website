@@ -19,6 +19,7 @@
  * rows. A publish after every sample of an n-sample study therefore writes about 4n rows each time; publish once per job or every k samples.
  */
 import { isRollingChannel } from "../../_shared/channel";
+import { emptySamples } from "../../_shared/s1-gates";
 import { serverError } from "../../_shared/errors";
 import { sha256Hex } from "../../_shared/hash";
 import { checkIngestToken } from "../../_shared/ingest-auth";
@@ -68,6 +69,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     let checked = 0;
 
     if (study) {
+      // 0. Alpha lesson D3: a sample that calls no cells, or whose called cells hold no molecules (an empty matrix), is never published.
+      const empty = emptySamples(body.manifest);
+      if (empty.length) return json({ error: "Samples with no called cells or an empty count matrix; nothing written", samples: empty.slice(0, 50), n_samples: empty.length }, 422);
+
       // 1. objects first
       const problems: { key: string; problem: string }[] = [];
       const expect = study.samples.map((s) => ({ key: s.key, bytes: s.bytes, sha256: s.sha256 }));
@@ -141,3 +146,4 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     return serverError(e, "ingest s1-publish recent");
   }
 };
+

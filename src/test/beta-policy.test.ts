@@ -14,8 +14,9 @@ describe("Beta data Worker policy", () => {
     expect(alpha.withheld_studies.length).toBeGreaterThan(0);
   });
 
-  it("is swapped in by the Beta config only", () => {
-    expect(read("wrangler.beta.toml")).toMatch(/\[alias\][\s\S]*"\.\.\/policy\/alpha-policy\.json"\s*=\s*"\.\/policy\/beta-policy\.json"/);
-    expect(read("wrangler.toml")).not.toMatch(/beta-policy/);
+  it("is swapped in by both configs (D-180: data.singlet.bio serves the new catalog)", () => {
+    const alias = /\[alias\][\s\S]*"\.\.\/policy\/alpha-policy\.json"\s*=\s*"\.\/policy\/beta-policy\.json"/;
+    expect(read("wrangler.beta.toml")).toMatch(alias);
+    expect(read("wrangler.toml")).toMatch(alias);
   });
 });
