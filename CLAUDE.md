@@ -2,9 +2,16 @@
 
 singlet.bio: a catalog of re-processed public GEO single-cell RNA-seq studies. Everything runs on
 Cloudflare: Pages (React/Vite SPA in `src/`), Pages Functions (API + MCP in `functions/`), D1
-(`singlet-catalog`), R2 (`singlet-data` public files, `singlet-user-data` private uploads,
-`singlet-hpc-dashboard`), Workers AI (`AI` binding). There is no Supabase or Lovable anywhere — do not add
-either back.
+(`singlet-beta-catalog`), R2 (`singlet-beta-data` public files at data.singlet.bio via `workers/data`, `singlet-user-data` private
+uploads, `singlet-hpc-dashboard`, `singlet-beta-dashboard` campaign feed), Workers AI (`AI` binding). There is no Supabase or Lovable
+anywhere — do not add either back.
+
+Since D-180 (2026-11-30) there is one site with no versioning: the campaign publishes sample by sample into `singlet-beta-catalog` /
+`singlet-beta-data` (internal names kept), and the words Alpha and Beta stay out of everything users see. Research Alpha's catalog is
+archived in `singlet-beta-private/archive/alpha/` and its count data is deleted; `singlet-catalog` and the `alpha_*` tables are legacy.
+beta.singlet.bio and beta-data.singlet.bio redirect (`workers/beta-proxy`), forwarding the shippers' ingest calls. The cell index and
+curated designs are refreshed daily by the Clipper job `cidx-daily` (singlet-agents `hpc/clipper/campaign/annotate/`). Cutover log:
+`docs/MIGRATION_LOG.md`. Sections below that describe Alpha-only behaviour are history.
 
 ## Working rules
 - Branch + PR for every change. `main` auto-deploys to singlet.bio; PR branches get previews at
