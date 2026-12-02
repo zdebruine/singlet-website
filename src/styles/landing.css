@@ -150,6 +150,13 @@
     background: color-mix(in srgb, var(--background) 90%, transparent);
     @apply sticky top-14 z-30 border-b border-border backdrop-blur-md;
   }
+  @media (max-width: 767px) {
+    .lp-subnav > div {
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent);
+      mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent);
+      padding-right: 44px !important;
+    }
+  }
   .lp-subnav a {
     @apply relative inline-flex items-center h-11 px-3 shrink-0 text-[13.5px] text-muted-foreground whitespace-nowrap transition-colors;
   }

@@ -63,7 +63,7 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
             <Github size={18} aria-hidden="true" />
           </a>
           <AccountMenu className="navbar-account" />
-          <Link to="/#get-started" className="inline-flex items-center h-9 px-3.5 rounded-[6px] border border-[var(--border-strong)] text-foreground text-[14px] font-medium hover:border-primary transition-colors">
+          <Link to="/#get-started" className="inline-flex items-center h-9 text-[14px] font-medium text-foreground underline decoration-[var(--tile-3,var(--border-strong))] decoration-2 underline-offset-[6px] hover:decoration-primary transition-colors">
             Get started
           </Link>
         </div>

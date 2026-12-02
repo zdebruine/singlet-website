@@ -89,10 +89,16 @@ export function SectionNav() {
   const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
-    // The section crossing a line a third of the way down the window is the current one.
+    // The section crossing a line a third of the way down the window is the current one; above the first
+    // section and below the last, none is.
+    const crossing = new Set<string>();
     const io = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+        for (const e of entries) {
+          if (e.isIntersecting) crossing.add(e.target.id);
+          else crossing.delete(e.target.id);
+        }
+        setActive(SUBNAV.find(([id]) => crossing.has(id))?.[0] ?? null);
       },
       { rootMargin: "-34% 0px -65% 0px" }
     );

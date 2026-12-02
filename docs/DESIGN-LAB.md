@@ -62,9 +62,18 @@ node scripts/design-lab/score.mjs --run r5
 ```
 
 `capture.mjs` uses the Chromium that Playwright installs (`LAB_CHROMIUM=<path>` points it at another build).
-`serve-dist.mjs` serves `dist/` the way Cloudflare Pages does, for capturing a local build; timings from
-localhost flatter the page, so score performance from a deployed preview. `axe.mjs` lists every failing element
-and every tap target under 24 px; `shots.mjs` screenshots named sections.
+Before the timed load it opens `/robots.txt` on the same origin and turns the HTTP cache off, for every site:
+the timings then describe a load over an open connection in a running browser. Without that, a headless browser
+adds up to a second of process start-up on hosts that send a `Cross-Origin-Opener-Policy` header (singlet.bio
+does), which is not something a visitor waits for.
+
+Other tools: `serve-dist.mjs` serves `dist/` the way Cloudflare Pages does, for capturing a local build
+(timings from localhost flatter the page, so score performance from a deployed preview). `routes.mjs` opens
+each kind of route in a browser and fails if the wrong page is ever on screen or the console reports an error;
+run it against a preview before merging, since it is the check that catches a bad `_redirects` rule. `axe.mjs`
+lists every failing element and every tap target under 24 px. `paint.mjs` shows what delays the first paint.
+`shots.mjs` screenshots named sections. A preview deployment is captured with `sites.preview.json`, whose
+`shownAs` puts the page's intended address on the evidence sheet so the preview host does not single it out.
 
 ## Rules of the lab
 
@@ -77,12 +86,49 @@ and every tap target under 24 px; `shots.mjs` screenshots named sections.
 
 ## Results
 
-| Run | What was scored | singlet.bio | Rank | Leader |
-|---|---|---|---|---|
-| `baseline` (2026-12-02) | The live site, 25 sites, 3 judges on overlapping sets | 5.81 | 17 of 25 | Supabase 8.51 |
+| Run | What was scored | Judges | singlet.bio | Rank | Next best |
+|---|---|---|---|---|---|
+| `baseline` (2026-12-02) | The live site, in a screening of 25 sites | 3, on overlapping sets | 5.81 | 17 of 25 | Supabase 8.51 (first) |
+| `r4` (2026-12-02) | Redesign, first pass, on the branch preview | 3 | 8.53 | 1 of 10 | Supabase 8.10 |
+| `r5` (2026-12-02) | Redesign, second pass, on the branch preview | 4 | 8.67 | 1 of 10 | Supabase 8.11 |
 
-Baseline, by measure (score, rank of 25): value proposition 8.0 (2), content 7.7 (4), agent affordances 7.3 (4),
-trust 7.3 (13), first impression 6.3 (14), visual craft 6.3 (17), imagery 6.0 (15), action clarity 6.0 (10),
-navigation 6.0 (17), mobile 6.0 (15), accessibility 5.7 (12), brand 5.0 (19), performance 2.7 (24),
-machine-readable content 1.1 (24). The page was an empty shell without JavaScript, took 5.1 s to first paint
-(one 1.4 MB script), had no visible `h1`, and put five buttons of equal weight in the first view.
+All seven judges of `r4` and `r5` put singlet.bio first (in `r5`: 8.45 to 8.82, against 7.90 to 8.28 for the
+second site). The baseline came from a wider screening with other judges, so its overall score is on a
+slightly different scale; the measures below show the change.
+
+By measure, score and rank (baseline rank is of 25, `r5` of 10):
+
+| Measure | Baseline | `r5` | Leader in `r5` |
+|---|---|---|---|
+| first impression | 6.3 (14) | 9.0 (1) | singlet.bio |
+| visual craft | 6.3 (17) | 8.0 (2) | Linear 9.8 |
+| imagery | 6.0 (15) | 8.0 (3) | Linear 9.0, CELLxGENE 8.5 |
+| brand | 5.0 (19) | 6.8 (7) | Linear 9.0 |
+| value proposition | 8.0 (2) | 9.0 (1) | singlet.bio |
+| action clarity | 6.0 (10) | 8.5 (2) | Supabase 8.8 |
+| trust | 7.3 (13) | 9.0 (1) | singlet.bio |
+| content | 7.7 (4) | 7.5 (1) | singlet.bio, Supabase |
+| navigation | 6.0 (17) | 8.0 (3) | Supabase 8.8, DuckDB 8.3 |
+| mobile | 6.0 (15) | 8.3 (1) | singlet.bio |
+| accessibility | 5.7 (12) | 9.5 (1) | singlet.bio |
+| performance | 2.7 (24) | 10.0 (1) | singlet.bio |
+| machine-readable content | 1.1 (24) | 9.5 (1) | singlet.bio |
+| agent affordances | 7.3 (4) | 10.0 (1) | singlet.bio, Supabase |
+
+What changed between the baseline and `r5`, in measured facts: words of content in the HTML without JavaScript
+0 to 1,683; first paint 5.1 s to 0.31 s; page weight 1,588 KB to 345 KB; axe-core failures 16 to 0; tap targets
+under 24 px on a phone 32 to 0; a visible `h1`; structured data.
+
+After `r5` three notes from its judges were applied and checked with `routes.mjs` and `axe.mjs`, but not judged
+again: the institution named in the first view, the header's Get started as a link, and the phone section bar
+(it kept a stale highlight at the top of the page, and looked cut off at its right edge).
+
+### What still trails
+
+- **Brand (6.8, seventh).** Every judge in both rounds said the same thing: teal with IBM Plex reads as a tidy
+  system, not a memorable identity. The page now uses the logo's lit cell as punctuation and as a section
+  marker, which moved the score from 6.3 to 6.8. More than that is an identity decision (a signature colour
+  beside teal, a display typeface, a redrawn mark), and the brand page's rules forbid recolouring the lit cell.
+- **Visual craft and imagery (8.0 each).** Linear leads both with real product screens in every section. The
+  nearest equivalent here would be live screenshots of Browse and a study page.
+- **Length.** Twelve desktop screens. Judges suggested merging Method with Format, or Get started with the demo.

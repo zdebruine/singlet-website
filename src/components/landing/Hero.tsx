@@ -151,10 +151,10 @@ export function Hero({ stats }: { stats?: CorpusStats }) {
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--tile-lit)] lp-cell-live" aria-hidden="true" />
               Open atlas, updated daily
             </span>
+            <span aria-hidden="true" className="hidden sm:inline">·</span>
+            <span className="hidden sm:inline">Grand Valley State University</span>
             <span aria-hidden="true">·</span>
             <span>CC0 data</span>
-            <span aria-hidden="true" className="hidden sm:inline">·</span>
-            <span className="hidden sm:inline">no account</span>
           </p>
 
           <h1 className="mt-5 font-semibold text-foreground" style={{ fontSize: "clamp(38px, 4.9vw, 62px)", lineHeight: 1.02, letterSpacing: "-0.035em", textWrap: "balance" }}>
