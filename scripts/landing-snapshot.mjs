@@ -37,6 +37,26 @@ async function ask(q) {
 }
 const good = (a) => a && a.understood && a.cells >= MIN_CELLS;
 
+// How an answer divides: the fields the search page offers first, each as its named groups and what is left over.
+const DIVISIONS = [
+  ["cell_type", "Cell type"],
+  ["sex", "Sex"],
+  ["donor_status", "Donors"],
+  ["perturbation", "Treatment"],
+];
+const UNKNOWN = /^(unknown|not recorded|ambiguous|other \/ unspecified)$/i;
+async function divisions(q) {
+  const r = await get(`${BASE}/api/cells?q=${encodeURIComponent(q)}&ai=0`);
+  const total = r.totals?.cells ?? 0;
+  const out = [];
+  for (const [field, name] of DIVISIONS) {
+    const source = field === "cell_type" ? (r.filters?.find((f) => f.field === "cell_type")?.contributing ?? r.facets?.cell_type) : r.facets?.[field];
+    const named = (source ?? []).filter((v) => v.cells > 0 && !UNKNOWN.test(v.label ?? v.value)).slice(0, 5).map((v) => ({ label: v.label ?? v.value, cells: v.cells }));
+    if (named.length >= 2 && total > 0) out.push({ field, name, parts: named, rest: Math.max(0, total - named.reduce((n, v) => n + v.cells, 0)) });
+  }
+  return out;
+}
+
 try {
   const [stats, facets, asked, pairs] = await Promise.all([
     get(`${BASE}/api/stats`),
@@ -50,13 +70,14 @@ try {
   for (const a of asked.filter(Boolean)) console.log(`  ${JSON.stringify(a.q)}: ${a.cells} cells${good(a) ? "" : " (not shown)"}`);
   const contrasts = pairs.filter((p) => good(p.a) && good(p.b));
   for (const p of pairs) console.log(`  contrast ${p.name}: ${p.a?.cells ?? "?"} / ${p.b?.cells ?? "?"}${contrasts.includes(p) ? "" : " (not shown)"}`);
+  const lead = { ...usable[0], divisions: await divisions(usable[0].q).catch(() => []) };
   const strip = ({ understood: _u, ...rest }) => rest;
   const brief = ({ understood: _u, readings: _r, ...rest }) => rest;
   const snapshot = {
     at: new Date().toISOString(),
     stats,
     facets,
-    search: { lead: strip(usable[0]), examples: usable.slice(1, 3).map((a) => a.q), contrasts: contrasts.map((p) => ({ name: p.name, a: brief(p.a), b: brief(p.b) })) },
+    search: { lead: strip(lead), examples: usable.slice(1, 3).map((a) => a.q), contrasts: contrasts.map((p) => ({ name: p.name, a: brief(p.a), b: brief(p.b) })) },
   };
   await fs.writeFile(FILE, JSON.stringify(snapshot, null, 1) + "\n");
   console.log(`landing snapshot: ${stats.studies_with_files} studies, ${stats.cells_in_files} cells, leads with ${JSON.stringify(usable[0].q)}, ${contrasts.length} contrasts`);

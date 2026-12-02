@@ -1,17 +1,17 @@
 {
- "at": "2026-12-02T23:26:54.098Z",
+ "at": "2026-12-02T23:35:48.295Z",
  "stats": {
   "total_samples": 20057,
-  "success_samples": 8792,
+  "success_samples": 8793,
   "total_cells": 55771767,
   "species_count": 9,
   "series_count": 1666,
   "avg_mapping_rate": null,
   "avg_median_genes": 2683,
-  "success_rate": 0.43835070050356484,
+  "success_rate": 0.4384005584085357,
   "geo_samples_known": 20649,
   "ingestion_rate": 0.9713303307666231,
-  "coverage_rate": 0.42578333091190856,
+  "coverage_rate": 0.4258317594072352,
   "failure_categories": [],
   "studies_with_files": 1651,
   "files_published": 1248,
@@ -49,8 +49,8 @@
    "samples_advertised": 20649,
    "samples_not_ingested": 592,
    "samples_failed": 0,
-   "samples_other": 11265,
-   "samples_done": 8792,
+   "samples_other": 11264,
+   "samples_done": 8793,
    "done_in_files": 8807,
    "done_not_in_files": 0,
    "in_files_unusable": 1,
@@ -880,6 +880,80 @@
      "text": "blood",
      "field": "tissue",
      "label": "blood"
+    }
+   ],
+   "divisions": [
+    {
+     "field": "cell_type",
+     "name": "Cell type",
+     "parts": [
+      {
+       "label": "central memory CD4-positive, alpha-beta T cell",
+       "cells": 323129
+      },
+      {
+       "label": "naive thymus-derived CD4-positive, alpha-beta T cell",
+       "cells": 299715
+      },
+      {
+       "label": "effector CD8-positive, alpha-beta T cell",
+       "cells": 144780
+      },
+      {
+       "label": "effector memory CD8-positive, alpha-beta T cell",
+       "cells": 144011
+      },
+      {
+       "label": "naive thymus-derived CD8-positive, alpha-beta T cell",
+       "cells": 130929
+      }
+     ],
+     "rest": 395947
+    },
+    {
+     "field": "sex",
+     "name": "Sex",
+     "parts": [
+      {
+       "label": "male",
+       "cells": 892569
+      },
+      {
+       "label": "female",
+       "cells": 514689
+      }
+     ],
+     "rest": 31253
+    },
+    {
+     "field": "donor_status",
+     "name": "Donors",
+     "parts": [
+      {
+       "label": "diseased",
+       "cells": 189890
+      },
+      {
+       "label": "healthy",
+       "cells": 74731
+      }
+     ],
+     "rest": 1173890
+    },
+    {
+     "field": "perturbation",
+     "name": "Treatment",
+     "parts": [
+      {
+       "label": "treated",
+       "cells": 451842
+      },
+      {
+       "label": "control",
+       "cells": 60924
+      }
+     ],
+     "rest": 925745
     }
    ]
   },

@@ -23,6 +23,7 @@ export function SearchBox({
   autoFocus,
   onSubmitted,
   onValueChange,
+  emptyQuery,
   id,
 }: {
   variant?: "hero" | "compact";
@@ -31,6 +32,8 @@ export function SearchBox({
   className?: string;
   autoFocus?: boolean;
   onSubmitted?: (text: string) => void;
+  /** Asked when the box is submitted empty: the example the placeholder shows. */
+  emptyQuery?: string;
   /** Called with the text as it is typed (the home page answers while you type). */
   onValueChange?: (text: string) => void;
   /** Override the input id when two compact boxes could be mounted at once (desktop + open mobile menu). */
@@ -66,7 +69,7 @@ export function SearchBox({
 
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
-    const dest = searchDestination(value);
+    const dest = searchDestination(value.trim() ? value : (emptyQuery ?? ""));
     if (!dest) return;
     onSubmitted?.(value.trim());
     navigate(dest);

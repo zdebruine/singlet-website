@@ -35,18 +35,24 @@ function LiveAnswer({ typed }: { typed: string }) {
   });
 
   if (typed.trim().length < 3) {
+    // At rest: the answer to the question shown in the box, as the atlas gave it when the page was built.
     return (
-      <p className="flex flex-col items-center gap-x-2 gap-y-1.5 text-[15px] text-muted-foreground sm:flex-row sm:flex-wrap sm:justify-center">
-        <span>Try</span>
-        {[LEAD_SEARCH.q, ...MORE_SEARCHES].map((example, i) => (
-          <span key={example} className="inline-flex items-center gap-2">
-            {i > 0 && <span aria-hidden="true" className="hidden sm:inline">·</span>}
-            <Link to={searchDestination(example) ?? "/search"} className="lp-ask">
-              {example}
-            </Link>
-          </span>
-        ))}
-      </p>
+      <div className="text-[15px] text-muted-foreground tabular">
+        <p>
+          <span className="text-[17px] font-semibold text-foreground">{fmtInt(LEAD_SEARCH.cells)} cells</span> in {fmtInt(LEAD_SEARCH.studies)} studies. Press Enter to open them.
+        </p>
+        <p className="mt-3 flex flex-col items-center gap-x-2 gap-y-1.5 sm:flex-row sm:flex-wrap sm:justify-center">
+          <span>Or ask for</span>
+          {MORE_SEARCHES.map((example, i) => (
+            <span key={example} className="inline-flex items-center gap-2">
+              {i > 0 && <span aria-hidden="true" className="hidden sm:inline">·</span>}
+              <Link to={searchDestination(example) ?? "/search"} className="lp-ask">
+                {example}
+              </Link>
+            </span>
+          ))}
+        </p>
+      </div>
     );
   }
   const understood = !!data && (data.question?.readings.length ?? 0) > 0;
@@ -77,25 +83,25 @@ export function Hero({ stats }: { stats?: CorpusStats }) {
       {/* The cell field sits in the ground of the page, fading out towards the text. */}
       <CellField
         cols={72}
-        rows={12}
+        rows={9}
         size={18}
         gap={8}
         seed={11}
         focus={[0.5, 1.6]}
         reach={0.66}
         density={0.72}
-        lit={[[46, 8]]}
+        lit={[[46, 6]]}
         live={0}
         className="pointer-events-none absolute left-1/2 bottom-0 w-[1870px] max-w-none -translate-x-1/2 [mask-image:linear-gradient(to_bottom,transparent,#000_85%)]"
       />
-      <div className="container-site relative flex min-h-[min(calc(100svh-3.5rem),760px)] flex-col items-center justify-center pt-10 pb-24 text-center">
+      <div className="container-site relative flex min-h-[600px] flex-col items-center pt-[clamp(72px,13vh,132px)] pb-20 text-center">
         <h1 className="lp-h1">What cells do you need?</h1>
         <p className="lp-lede mt-4 max-w-[640px] tabular">
-          Search {stats ? fmtCompact(stats.cells_in_files) : "millions of"} quality-checked single cells from {stats ? fmtInt(stats.studies_with_files) : "public"} public studies in plain English, and download exactly the ones you ask for.
+          {`Search ${stats ? fmtCompact(stats.cells_in_files) : "millions of"} quality-checked single cells from ${stats ? fmtInt(stats.studies_with_files) : "public"} public studies in plain English, and download exactly the ones you ask for.`}
         </p>
         <div className="mt-9 w-full max-w-[720px]">
-          <SearchBox variant="hero" placeholder={LEAD_SEARCH.q} onValueChange={setTyped} />
-          <div className="mt-4 min-h-[124px] sm:min-h-[28px]">
+          <SearchBox variant="hero" placeholder={LEAD_SEARCH.q} emptyQuery={LEAD_SEARCH.q} onValueChange={setTyped} />
+          <div className="mt-5 min-h-[136px] sm:min-h-[68px]">
             <LiveAnswer typed={typed} />
           </div>
         </div>

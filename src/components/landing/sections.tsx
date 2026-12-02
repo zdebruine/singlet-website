@@ -13,7 +13,8 @@ import { fmtCompact, fmtInt } from "@/lib/catalog-display";
 import { PY_INSTALL } from "@/lib/install-snippets";
 import { MCP_URL } from "@/lib/mcp-snippets";
 import { searchDestination } from "@/lib/search-routing";
-import { CONTRASTS } from "@/lib/snapshot";
+import { tidy } from "@/integrations/api/cells";
+import { CONTRASTS, LEAD_SEARCH } from "@/lib/snapshot";
 import { cn } from "@/lib/utils";
 
 /** Whether the page says what heavy use costs. Turn off until the allowances are enforced (docs/BILLING.md). */
@@ -119,36 +120,89 @@ export function Quality({ stats }: { stats?: CorpusStats }) {
 
 // ── Scope ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+const SHADES = [
+  "var(--bar-strong)",
+  "color-mix(in srgb, var(--bar-strong) 72%, var(--band))",
+  "color-mix(in srgb, var(--bar-strong) 50%, var(--band))",
+  "color-mix(in srgb, var(--bar-strong) 32%, var(--band))",
+  "color-mix(in srgb, var(--bar-strong) 18%, var(--band))",
+];
+
+/**
+ * What comes back for the question in the search box, as the atlas answered it when the page was built: every bar
+ * is all of the matching cells, divided the way the search page lets you narrow them. The figure opens that search.
+ */
+export function AnswerFigure() {
+  const divisions = LEAD_SEARCH.divisions ?? [];
+  if (!divisions.length) return null;
+  const total = LEAD_SEARCH.cells;
+  const pct = (cells: number) => Math.max(1, Math.round((cells / total) * 100));
+  return (
+    <figure className="m-0">
+      <figcaption className="text-[16px]">
+        <Link to={searchDestination(LEAD_SEARCH.q) ?? "/search"} className="lp-ask font-medium">
+          {LEAD_SEARCH.q}
+        </Link>
+        <span className="text-muted-foreground tabular">{` is ${fmtInt(total)} cells. This is how they divide.`}</span>
+      </figcaption>
+      <dl className="mt-6 space-y-6">
+        {divisions.map((d) => (
+          <div key={d.field}>
+            <dt className="text-[14px] text-muted-foreground">{d.name}</dt>
+            <dd className="mt-2">
+              <div className="flex h-3.5 w-full overflow-hidden rounded-full bg-[var(--bar-track)]" role="img" aria-label={d.parts.map((p) => `${tidy(p.label)} ${pct(p.cells)}%`).join(", ")}>
+                {d.parts.map((p, i) => (
+                  <span key={p.label} className="lp-grow h-full border-r-2 border-[var(--band)] last:border-r-0" style={{ width: `${(p.cells / total) * 100}%`, background: SHADES[i] ?? SHADES[SHADES.length - 1] }} />
+                ))}
+              </div>
+              <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13.5px] tabular">
+                {d.parts.slice(0, 4).map((p, i) => (
+                  <li key={p.label} className="inline-flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full" style={{ background: SHADES[i] }} aria-hidden="true" />
+                    {tidy(p.label)}
+                    <span className="text-muted-foreground">{pct(p.cells)}%</span>
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </figure>
+  );
+}
+
 const WAYS = ["cell type", "tissue", "disease", "sex", "ancestry", "age", "treatment", "assay"];
 
 export function Scope({ stats }: { stats?: CorpusStats }) {
   return (
     <Section id="scope" label="Scope" band>
-      <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+      <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
         <div>
-          <h2 className="lp-h2 tabular">{stats ? `${fmtCompact(stats.cells_in_files)} cells` : "Millions of cells"}, already labelled.</h2>
+          <h2 className="lp-h2 tabular">{`${stats ? `${fmtCompact(stats.cells_in_files)} cells` : "Millions of cells"}, already labelled.`}</h2>
           <p className="lp-lede mt-4">
             Each cell carries its type, sex and ancestry, and everything its study recorded about the donor. Ask by {WAYS.slice(0, -1).join(", ")} or {WAYS[WAYS.length - 1]}, alone or together.
           </p>
+          {CONTRASTS.length > 0 && (
+            <>
+              <h3 className="lp-h3 mt-10">Both sides of a comparison, one question each</h3>
+              <ul className="mt-3">
+                {CONTRASTS.map((c, i) => (
+                  <li key={c.name} className={cn("flex flex-wrap items-baseline gap-x-3 gap-y-1 py-3 text-[15.5px] lp-hair", i > 0 && "border-t")}>
+                    <Link to={searchDestination(c.a.q) ?? "/search"} className="lp-ask">
+                      {c.a.q}
+                    </Link>
+                    <span className="text-muted-foreground">and</span>
+                    <Link to={searchDestination(c.b.q) ?? "/search"} className="lp-ask">
+                      {c.b.q}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
-        {CONTRASTS.length > 0 && (
-          <div>
-            <h3 className="lp-h3">Both sides of a comparison, one question each</h3>
-            <ul className="mt-4">
-              {CONTRASTS.map((c, i) => (
-                <li key={c.name} className={cn("flex flex-wrap items-baseline gap-x-3 gap-y-1 py-3.5 text-[16px] lp-hair", i > 0 && "border-t")}>
-                  <Link to={searchDestination(c.a.q) ?? "/search"} className="lp-ask">
-                    {c.a.q}
-                  </Link>
-                  <span className="text-muted-foreground">and</span>
-                  <Link to={searchDestination(c.b.q) ?? "/search"} className="lp-ask">
-                    {c.b.q}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <AnswerFigure />
       </div>
     </Section>
   );

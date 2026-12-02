@@ -16,11 +16,19 @@ export interface AskedQuestion {
   studies: number;
 }
 
+/** How an answer's cells divide on one field: its largest named groups, and the cells outside them. */
+export interface Division {
+  field: string;
+  name: string;
+  parts: { label: string; cells: number }[];
+  rest: number;
+}
+
 interface Snapshot {
   at: string;
   stats: unknown;
   facets: Record<string, unknown>;
-  search: { lead: AskedQuestion & { readings: { text: string; field: string; label: string }[] }; examples: string[]; contrasts: { name: string; a: AskedQuestion; b: AskedQuestion }[] };
+  search: { lead: AskedQuestion & { readings: { text: string; field: string; label: string }[]; divisions?: Division[] }; examples: string[]; contrasts: { name: string; a: AskedQuestion; b: AskedQuestion }[] };
 }
 
 export const SNAPSHOT = raw as unknown as Snapshot;
