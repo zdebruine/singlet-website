@@ -1,24 +1,25 @@
-/* Home page layer of the brand system: section bands, figure styles and the cell-grid artwork.
-   Every colour is a token with a light and a dark value, so the page follows the visitor's scheme. */
+/* The plain layer of the site's look, used by the home page and the search page: headings and text, one kind of
+   link, one kind of button, hairlines for structure. No boxes around things that do not need one, no small capitals
+   above headings. Every colour is a token with a light and a dark value. */
 
 :root,
 [data-theme="light"] {
-  --band: #f3f8f6; /* tinted section band */
-  --band-line: #dfe9e6;
-  --fig: #ffffff; /* figure card */
+  --band: #f5f8f7; /* a section set apart by its ground, not by a border */
+  --hair: #e3eae8; /* hairline */
+  --fig: #ffffff;
   --fig-line: #d8e1de;
-  --bar: #9fd6cc; /* chart bar, ordinary */
-  --bar-strong: #0b7a6e; /* chart bar, the one that carries the message */
-  --bar-track: #eaf2f0;
-  --tile: #dceee9; /* a cell of the grid artwork */
-  --tile-2: #c3e3dc;
-  --tile-3: #8ccfc3;
+  --bar: #9fd6cc;
+  --bar-strong: #0b7a6e;
+  --bar-track: #edf3f1;
+  --tile: #eef4f2; /* the cell field: barely there */
+  --tile-2: #e3eeeb;
+  --tile-3: #d2e6e1;
   --tile-lit: #0e8c7e;
-  --art-line: #0f1f1d; /* drawing stroke */
+  --art-line: #0f1f1d;
   --art-soft: #93a5a1;
   --art-fill: #eaf6f3;
   --accent-text: #0b6f64; /* teal that passes AA on paper and on the band */
-  --ink-band: #0c1716; /* dark band */
+  --ink-band: #0c1716;
   --ink-band-2: #132321;
   --ink-band-line: #24403b;
   --ink-band-text: #e6eeec;
@@ -31,16 +32,16 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --band: #111c1a;
-    --band-line: #1f302d;
+    --band: #111b19;
+    --hair: #1d2b28;
     --fig: #15201e;
     --fig-line: #263834;
     --bar: #1f5a53;
     --bar-strong: #2ebfae;
-    --bar-track: #1a2725;
-    --tile: #16302c;
-    --tile-2: #1b4640;
-    --tile-3: #23695f;
+    --bar-track: #18231f;
+    --tile: #121d1b;
+    --tile-2: #15231f;
+    --tile-3: #1a2f2a;
     --tile-lit: #2ebfae;
     --art-line: #e6eeec;
     --art-soft: #6f8480;
@@ -51,16 +52,16 @@
   }
 }
 [data-theme="dark"] {
-  --band: #111c1a;
-  --band-line: #1f302d;
+  --band: #111b19;
+  --hair: #1d2b28;
   --fig: #15201e;
   --fig-line: #263834;
   --bar: #1f5a53;
   --bar-strong: #2ebfae;
-  --bar-track: #1a2725;
-  --tile: #16302c;
-  --tile-2: #1b4640;
-  --tile-3: #23695f;
+  --bar-track: #18231f;
+  --tile: #121d1b;
+  --tile-2: #15231f;
+  --tile-3: #1a2f2a;
   --tile-lit: #2ebfae;
   --art-line: #e6eeec;
   --art-soft: #6f8480;
@@ -71,183 +72,110 @@
 }
 
 @layer components {
-  /* Section rhythm */
   .lp-section {
-    @apply scroll-mt-24 py-16 md:py-24;
+    @apply scroll-mt-20 py-16 md:py-24;
   }
   .lp-band {
     background: var(--band);
-    border-top: 1px solid var(--band-line);
-    border-bottom: 1px solid var(--band-line);
   }
-  .lp-ink {
-    background: var(--ink-band);
-    color: var(--ink-band-text);
-    /* the cell artwork takes the band's own tones */
-    --tile: #152b28;
-    --tile-2: #1b3a35;
-    --tile-3: #24544c;
-    --tile-lit: var(--ink-band-accent);
-  }
-  .lp-eyebrow {
-    @apply flex items-center gap-3 font-mono text-[12.5px] font-medium uppercase;
-    letter-spacing: 0.09em;
-    color: var(--accent-text);
-  }
-  .lp-ink .lp-eyebrow {
-    color: var(--ink-band-accent);
+  /* Type: the sizes comparable search and data sites use (docs/DESIGN-LAB.md): a 44px headline, 30px section
+     headings, 17px text. */
+  .lp-h1 {
+    @apply font-semibold;
+    font-size: clamp(32px, 4.2vw, 46px);
+    line-height: 1.1;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
   }
   .lp-h2 {
     @apply font-semibold;
-    font-size: clamp(30px, 3.6vw, 46px);
-    line-height: 1.06;
-    letter-spacing: -0.025em;
+    font-size: clamp(25px, 2.5vw, 32px);
+    line-height: 1.16;
+    letter-spacing: -0.016em;
     text-wrap: balance;
+  }
+  .lp-h3 {
+    @apply text-[18px] font-semibold leading-snug;
   }
   .lp-lede {
     @apply text-muted-foreground;
-    font-size: clamp(16.5px, 1.35vw, 19px);
-    line-height: 1.5;
+    font-size: clamp(16.5px, 1.3vw, 18px);
+    line-height: 1.55;
     text-wrap: pretty;
   }
-  .lp-ink .lp-lede {
-    color: var(--ink-band-muted);
+  .lp-text {
+    @apply text-[16px] leading-relaxed text-muted-foreground;
   }
   .lp-accent {
     color: var(--accent-text);
   }
-
-  /* The mark of the brand, one lit cell in a population, used two ways:
-     as the full stop of every headline, and as a row of cells before each section label with that section's cell lit. */
-  .lp-stop {
-    display: inline-block;
-    width: 0.2em;
-    height: 0.2em;
-    margin-left: 0.07em;
-    border-radius: 0.035em;
-    background: var(--tile-lit);
-    overflow: hidden; /* also puts the square on the text baseline */
-  }
-  .lp-stop > span {
-    font-size: 0;
-  }
-  .lp-cells {
-    @apply inline-flex items-center gap-[3px];
-  }
-  .lp-cells i {
-    display: block;
-    width: 7px;
-    height: 7px;
-    border-radius: 1.5px;
-    background: var(--tile-2);
-  }
-  .lp-cells i[data-lit] {
-    background: var(--tile-lit);
+  .lp-hair {
+    border-color: var(--hair);
   }
 
-  /* In-page navigation under the header */
-  .lp-subnav {
-    background: color-mix(in srgb, var(--background) 90%, transparent);
-    @apply sticky top-14 z-30 border-b border-border backdrop-blur-md;
-  }
-  @media (max-width: 767px) {
-    .lp-subnav > div {
-      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent);
-      mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent);
-      padding-right: 44px !important;
-    }
-  }
-  .lp-subnav a {
-    @apply relative inline-flex items-center h-11 px-3 shrink-0 text-[13.5px] text-muted-foreground whitespace-nowrap transition-colors;
-  }
-  .lp-subnav a:hover {
-    @apply text-foreground;
-  }
-  .lp-subnav a[aria-current="true"] {
-    @apply text-foreground font-medium;
-  }
-  .lp-subnav a[aria-current="true"]::after {
-    content: "";
-    @apply absolute left-3 right-3 -bottom-px h-[2px];
-    background: var(--tile-lit);
-  }
-
-  /* Figures: a bordered card with a mono caption underneath */
-  .lp-fig {
-    background: var(--fig);
-    border: 1px solid var(--fig-line);
-    border-radius: 8px;
-  }
-  .lp-figcap {
-    @apply mt-3 font-mono text-[12px] leading-[1.55] text-muted-foreground;
-    letter-spacing: 0.01em;
-  }
-  .lp-figcap b {
-    @apply font-medium text-foreground;
-  }
-
-  /* Buttons sized for the home page */
-  .lp-btn {
-    @apply inline-flex items-center justify-center gap-2 h-11 px-5 text-[15px] font-medium rounded-[6px] transition-colors select-none whitespace-nowrap;
-  }
-  .lp-btn-primary {
-    @apply lp-btn text-primary-foreground bg-primary;
-  }
-  .lp-btn-primary:hover {
-    background: var(--primary-hover);
-  }
-  .lp-btn-quiet {
-    @apply lp-btn text-foreground bg-card;
-    border: 1px solid var(--border-strong);
-  }
-  .lp-btn-quiet:hover {
-    border-color: var(--accent-text);
-  }
-  .lp-ink .lp-btn-quiet {
-    background: var(--ink-band-2);
-    color: var(--ink-band-text);
-    border-color: var(--ink-band-line);
-  }
-  .lp-ink .lp-btn-quiet:hover {
-    border-color: var(--ink-band-accent);
-  }
-  .lp-ink .lp-btn-primary {
-    background: var(--ink-band-accent);
-    color: #062522;
-  }
   .lp-link {
     @apply inline-flex items-center gap-1 min-h-6 font-medium underline-offset-4 hover:underline;
     color: var(--accent-text);
   }
-  .lp-ink .lp-link {
-    color: var(--ink-band-accent);
+  /* A question offered as something to click: reads as text, underlined like a link. */
+  .lp-ask {
+    @apply inline-flex items-center min-h-6 text-foreground underline decoration-2 underline-offset-4 transition-colors;
+    text-decoration-color: var(--tile-3);
+  }
+  .lp-ask:hover {
+    text-decoration-color: var(--tile-lit);
   }
 
-  /* Small label chips */
-  .lp-chip {
-    @apply inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[5px] text-[12.5px] whitespace-nowrap;
-    background: var(--art-fill);
+  .lp-btn {
+    @apply inline-flex items-center justify-center gap-2 h-11 px-5 text-[15px] font-medium rounded-[8px] transition-colors select-none whitespace-nowrap;
+  }
+  .lp-btn-primary {
+    @apply lp-btn text-primary-foreground bg-primary;
+  }
+  .lp-btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+  }
+  .lp-btn-primary:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  /* The quiet button is a filled ground, not an outline. */
+  .lp-btn-quiet {
+    @apply lp-btn text-foreground;
+    background: var(--bar-track);
+  }
+  .lp-btn-quiet:hover {
+    background: var(--tile-3);
+  }
+
+  /* Something chosen or offered, as a soft pill with no border. */
+  .lp-pill {
+    @apply inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[13.5px] whitespace-nowrap transition-colors;
+    background: var(--bar-track);
     color: var(--foreground);
   }
-  .lp-chip-line {
-    @apply inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[5px] text-[12.5px] whitespace-nowrap text-muted-foreground;
-    border: 1px solid var(--fig-line);
-    background: var(--fig);
+  button.lp-pill:hover,
+  a.lp-pill:hover {
+    background: var(--tile-3);
+  }
+  .lp-pill[aria-pressed="true"] {
+    background: var(--bar-strong);
+    color: var(--primary-foreground);
   }
 
-  /* Code as shown on the ink band */
-  .lp-code {
-    @apply font-mono text-[13.5px] leading-[1.7];
+  /* Code on its dark ground */
+  .lp-codeblock {
+    @apply rounded-[10px] px-4 py-3.5 font-mono text-[13.5px] leading-[1.7] overflow-x-auto;
+    background: var(--ink-band);
     color: var(--ink-band-text);
   }
-  .lp-code .k { color: var(--tok-kw); }
-  .lp-code .f { color: var(--tok-fn); }
-  .lp-code .s { color: var(--tok-str); }
-  .lp-code .c { color: var(--tok-cm); }
-  .lp-code .p { color: var(--ink-band-accent); }
+  .lp-codeblock .k { color: var(--tok-kw); }
+  .lp-codeblock .f { color: var(--tok-fn); }
+  .lp-codeblock .s { color: var(--tok-str); }
+  .lp-codeblock .c { color: var(--tok-cm); }
 }
 
-/* Cell-grid artwork: a few cells breathe; none move when motion is reduced. */
+/* The live dot beside an answer that has just arrived */
 @keyframes lp-breathe {
   0%, 100% { opacity: var(--o, 1); }
   50% { opacity: calc(var(--o, 1) * 0.35); }
@@ -256,23 +184,13 @@
   animation: lp-breathe 5.5s ease-in-out infinite;
   animation-delay: var(--d, 0s);
 }
-@keyframes lp-rise {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: none; }
-}
-.lp-rise {
-  animation: lp-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: var(--d, 0s);
-}
-@media (prefers-reduced-motion: reduce) {
-  .lp-cell-live, .lp-rise { animation: none; }
-}
-
-/* Bars grow as they scroll into view where the browser supports scroll-driven animation; elsewhere they are simply there.
-   Only the bar is scaled, never text, and nothing is faded, so contrast holds at every scroll position. */
+/* Bars grow as they scroll into view where the browser supports scroll-driven animation; elsewhere they are simply there. */
 @keyframes lp-grow-x { from { transform: scaleX(0.04); } to { transform: none; } }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .lp-grow { transform-origin: left center; animation: lp-grow-x linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-cell-live { animation: none; }
 }

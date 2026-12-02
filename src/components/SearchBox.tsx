@@ -22,6 +22,7 @@ export function SearchBox({
   className,
   autoFocus,
   onSubmitted,
+  onValueChange,
   id,
 }: {
   variant?: "hero" | "compact";
@@ -30,6 +31,8 @@ export function SearchBox({
   className?: string;
   autoFocus?: boolean;
   onSubmitted?: (text: string) => void;
+  /** Called with the text as it is typed (the home page answers while you type). */
+  onValueChange?: (text: string) => void;
   /** Override the input id when two compact boxes could be mounted at once (desktop + open mobile menu). */
   id?: string;
 }) {
@@ -37,6 +40,9 @@ export function SearchBox({
   const navigate = useNavigate();
   const [value, setValue] = useState(initialValue);
   const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    onValueChange?.(value);
+  }, [value, onValueChange]);
 
   useEffect(() => {
     const onKey = (event: globalThis.KeyboardEvent) => {
@@ -69,11 +75,11 @@ export function SearchBox({
   if (variant === "hero") {
     return (
       <form onSubmit={submit} role="search" className={cn("w-full", className)}>
-        <div className="flex items-center gap-2 bg-card rounded-[10px] border border-[var(--border-strong)] pl-4 pr-1.5 h-[60px] shadow-[0_1px_2px_rgba(15,31,29,0.06),0_10px_28px_-18px_rgba(15,31,29,0.35)] transition-[box-shadow,border-color] hover:border-[var(--accent-text,var(--primary))] focus-within:border-primary focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_22%,transparent)]">
+        <div className="flex items-center gap-2 bg-card rounded-[14px] border border-[var(--border-strong)] pl-5 pr-2 h-16 shadow-[0_1px_2px_rgba(15,31,29,0.05),0_14px_36px_-22px_rgba(15,31,29,0.4)] transition-[box-shadow,border-color] focus-within:border-primary focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_20%,transparent)]">
           <label htmlFor={inputId} className="sr-only">
-            Search the atlas
+            Describe the cells you need
           </label>
-          <Search size={19} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+          <Search size={20} className="shrink-0 text-muted-foreground" aria-hidden="true" />
           <input
             id={inputId}
             ref={inputRef}
@@ -85,7 +91,7 @@ export function SearchBox({
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={onInputKeyDown}
             placeholder={placeholder ?? SEARCH_PLACEHOLDER}
-            className="flex-1 min-w-0 bg-transparent h-full text-[16px] text-foreground placeholder:text-muted-foreground focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+            className="flex-1 min-w-0 bg-transparent h-full text-[17px] text-foreground placeholder:text-muted-foreground focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
           />
           {value && (
             <button
@@ -94,15 +100,14 @@ export function SearchBox({
                 setValue("");
                 inputRef.current?.focus();
               }}
-              className="shrink-0 grid place-items-center h-9 w-9 rounded-[6px] text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
+              className="shrink-0 grid place-items-center h-10 w-10 rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
               aria-label="Clear search"
             >
-              <X size={16} />
+              <X size={17} />
             </button>
           )}
-          <button type="submit" aria-label="Search" className="shrink-0 inline-flex items-center justify-center gap-2 h-12 min-w-12 px-3.5 sm:px-5 rounded-[7px] bg-primary text-primary-foreground text-[15px] font-medium hover:bg-[var(--primary-hover)] transition-colors">
-            <span className="hidden sm:inline">Search</span>
-            <ArrowRight size={18} aria-hidden="true" />
+          <button type="submit" aria-label="Search" className="shrink-0 grid place-items-center h-12 w-12 rounded-[10px] bg-primary text-primary-foreground hover:bg-[var(--primary-hover)] transition-colors">
+            <ArrowRight size={20} aria-hidden="true" />
           </button>
         </div>
       </form>

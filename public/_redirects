@@ -16,6 +16,7 @@
 # The app's own routes get the empty app shell (dist/spa.html, written by scripts/prerender.mjs). The target has no
 # extension on purpose: Pages answers a rule that points at "/spa.html" with a redirect to "/spa", which loops.
 /browse          /spa   200
+/search          /spa   200
 /cells           /spa   200
 /ai-search       /spa   200
 /account         /spa   200

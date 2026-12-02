@@ -39,7 +39,7 @@ interface Props {
 function Section({ title, children, hint }: { title: string; children: ReactNode; hint?: string }) {
   return (
     <section className="py-4 border-b border-border last:border-b-0">
-      <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground mb-2.5 flex items-baseline justify-between">
+      <h3 className="text-[13.5px] font-semibold capitalize text-foreground mb-2.5 flex items-baseline justify-between">
         <span>{title}</span>
         {hint && <span className="normal-case tracking-normal font-normal text-[11px]">{hint}</span>}
       </h3>

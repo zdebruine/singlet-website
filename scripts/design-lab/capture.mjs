@@ -170,6 +170,16 @@ function domFacts() {
     fonts,
     tapTargets: { count: tapTargets.length, under24px: smallTaps },
     jsonLd: document.querySelectorAll('script[type="application/ld+json"]').length,
+    // The main text field of the first view (a search or prompt box), when there is one.
+    heroInput: (() => {
+      const f = [...document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]), textarea, [contenteditable=true], [role=combobox], [role=searchbox]")]
+        .filter((el) => vis(el) && el.getBoundingClientRect().top < vh && el.getBoundingClientRect().width > 180)
+        .sort((a, b) => b.getBoundingClientRect().width * b.getBoundingClientRect().height - a.getBoundingClientRect().width * a.getBoundingClientRect().height)[0];
+      if (!f) return null;
+      const r = f.getBoundingClientRect();
+      const cs = getComputedStyle(f);
+      return { w: Math.round(r.width), h: Math.round(r.height), y: Math.round(r.top), fontPx: Math.round(parseFloat(cs.fontSize)), placeholder: (f.getAttribute("placeholder") || f.getAttribute("aria-label") || "").slice(0, 90) };
+    })(),
     renderedWords: (document.body.innerText.match(/\b[\p{L}\p{N}][\p{L}\p{N}'’.-]*\b/gu) ?? []).length,
   };
 }

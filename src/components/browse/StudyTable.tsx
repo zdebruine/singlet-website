@@ -259,7 +259,7 @@ export function StudyTable({ rows, columns, selectedIds, onToggle, onTogglePage,
                       <Link to={`/study/${r.gse_id}`} className="font-medium text-foreground hover:text-primary line-clamp-2">
                         {r.title ?? "Untitled study"}
                       </Link>
-                      {r.conditions_label && <div className="mt-0.5 text-[12px] text-warning truncate">{r.conditions_label}</div>}
+                      {r.conditions_label && <div className="mt-0.5 text-[12px] text-muted-foreground truncate">{r.conditions_label}</div>}
                       {explanation && (
                         <div className="mt-0.5 text-[12px] text-muted-foreground line-clamp-1" title={explanation}>
                           {modelWritten && <span className="ai-badge mr-1 align-[1px]">AI</span>}

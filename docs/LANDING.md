@@ -1,86 +1,93 @@
-# Landing page: who arrives, what they need, and in what order
+# The home page and the search page: who arrives, what they want, what the pages do
 
-The home page is written for someone who has never heard of singlet.bio. They arrive from a talk, a colleague's
-Slack message, a paper's methods section, a search result or an AI assistant's answer. More and more often the
-first reader is the assistant itself: a program fetching the page on someone's behalf. We assume about 15 seconds
-in the first view and 15 to 30 more for the rest of the page.
+singlet.bio is a search: describe the cells you need, get exactly those cells. The home page is that search box
+and four reasons to trust it. The search page is where the question is answered, narrowed and turned into a
+download. How the data is made lives on `/about`, not on either of these.
 
-How the page is scored against comparable sites, and how to re-run that scoring, is in `docs/DESIGN-LAB.md`.
+Direction set by the owner on 2026-12-02, after a first redesign that was judged well and read badly: "the hero
+is dizzyingly busy", "all content should point towards the value the user can get", "don't overwhelm the user
+with numbers", "avoid over-styling". How pages are scored against comparable sites is in `docs/DESIGN-LAB.md`;
+what downloads cost is in `docs/BILLING.md`.
+
+## What a visitor wants
+
+A subset of cells, now, to test an idea. In their words: a random handful of the right cells; both sides of a
+comparison that is already labelled (healthy and diseased, treated and untreated); and to ask for them in
+language instead of learning a portal. They do not want to hear about file formats, pipelines or how many
+layers a file has. They care about, in this order:
+
+1. **Speed.** How long from the question to the cells.
+2. **Quality.** That every cell passed quality control and the studies are comparable.
+3. **Scope.** That the cells they need are probably here.
+4. **Access.** That the cells arrive in the tool they already use, with nothing to learn. This one three times.
 
 ## Who arrives
 
-Six kinds of visitor, in the order the page serves them. For each: where they come from, the question in their
-head, what would make them leave, the evidence they need, and the one action the page offers them.
+| Visitor | Their question | First action |
+|---|---|---|
+| Bench scientist | "Is there data on my cell type in my disease? Can I check my gene first?" | Types the question; reads the count; compares a few genes without downloading |
+| Computational biologist | "Can I get uniformly processed cells for exactly this cohort, in AnnData?" | Types the cohort; narrows it; copies the Python lines |
+| Model builder | "Can I pull millions of labelled cells, and what does it cost?" | Reads Speed and "Free to start"; uses the Python path |
+| AI assistant or agent | "What is this, and how do I call it?" | Reads the HTML (the content is in it), `/llms.txt`, then the API or the MCP connector |
+| Lab lead, reviewer, funder | "Who runs it, how was it made, can we cite it?" | Opens About |
 
-| | Visitor | Arrives from | Their question | Leaves if | Evidence they need | First action |
-|---|---|---|---|---|---|---|
-| 1 | **Bench scientist** (grad student, postdoc, PI in biology or medicine) | A colleague's link, a talk, a web search for a tissue or disease, an assistant's answer | "Is there single-cell data on my tissue, cell type or disease? Can I check my gene before I spend money on an experiment?" | They meet pipelines, file formats, accounts or fees before an answer | Studies in their tissue, sample metadata they recognise, a sign the data is sound | Type the question in the search box |
-| 2 | **Computational biologist** (core facility, dry lab, methods developer) | A methods section, GitHub, PyPI, a forum thread | "Is this one more portal of author-processed matrices, or is it realigned? With what reference? What is in the file?" | The processing is not stated, or loading needs a new toolchain | One pipeline from raw reads, reference and annotation named, QC rules, layers in the file, licence, citation | Copy `pip install singlet` and the load line |
-| 3 | **Model builder** (foundation models, virtual-cell work, in a lab or a company) | A preprint, a dataset index, the "AI-ready" line | "Can I train on tens of millions of uniformly processed cells, stream them, and use them commercially?" | Scale, labels or licence are unclear | Cell count, uniform processing, per-cell labels, range reads, Croissant metadata, CC0 | Read the format and the API |
-| 4 | **AI assistant or agent** (Claude, ChatGPT, Cursor, a crawler) | A user's prompt, a tool directory, `llms.txt` | "What is this site, is it suitable, and how do I call it?" | The page is empty without JavaScript, or the API is not discoverable | Content in the HTML, structured data, `llms.txt`, the MCP address, documented endpoints | Fetch `/`, `/llms.txt`, then call the API or connect over MCP |
-| 5 | **Lab lead or data manager** deciding whether to adopt it | A recommendation from someone in group 1 or 2 | "Who runs this, will it last, can we cite it, what is left out?" | No institution, no governance, no known-issues list | Custody (GVSU), licence, changelog, known issues, citation text | Open About |
-| 6 | **Reviewer, funder, journalist, collaborator** | A grant, a paper, a talk | "What is it, how big, how open?" in thirty seconds | The first view does not say | The headline, four numbers, CC0 | Read the first view and leave satisfied |
+## The home page
 
-All of them are short on time, most are at public institutions with no budget for a subscription, and all are
-careful about provenance. Groups 1 and 2 are most of the human traffic; group 4 is growing fastest and is the one
-the old page served worst (it received an empty page).
+**First view.** Like a search engine's: a question as the headline ("What cells do you need?"), one sentence that
+says what is being searched, one box, and three questions to try. While the visitor types, the line under the
+box answers ("1,438,511 cells in 125 studies"), read with the built-in vocabulary so it costs nothing and comes
+back in a fraction of a second. Enter opens the search page. Nothing else is in the view: no second button, no
+product picture, no row of statistics. The field of cells behind it is ground, not figure: a few shades off the
+page colour, fading out before it reaches the text.
 
-### What each visitor must be able to do, ranked
+**Below it**, four short sections and the price, each a heading, two or three sentences and at most one figure:
 
-1. Find out whether data exists for their biology (search, or a tissue or cell-type bar).
-2. Judge whether it can be trusted (how it was processed, quality control, what is left out).
-3. Get it into their tool (Python, R, Claude).
-4. See what a file holds beyond gene counts.
-5. Learn who runs it, the licence and how to cite it.
-6. Reach it from a program (API, MCP, metadata).
+1. *Speed*: "How many cells do you want?" One question asked four ways, with how long each took, measured on
+   the live site (`scripts/cells/retrieval-bench.mjs`, dated on the page).
+2. *Quality*: "Every cell has passed quality control." Three plain statements; the link goes to About.
+3. *Scope*: how many cells, what they are labelled with, and pairs of questions that give both sides of a
+   comparison.
+4. *Access*: download, Python and R, Claude. No file format is named.
+5. *Free to start*: the three steps of `docs/BILLING.md`, in cells.
 
-## What each part of the page must do
+## The search page (`/search`)
 
-**First view, about 15 s.** Three answers, in reading order, without scrolling on a laptop:
-1. *What is it?* The headline, "AI-ready single-cell data, reprocessed from every read", and a line that names
-   GEO, raw reads and one pipeline.
-2. *What do I do?* One search box with a real example and a labelled button: the only filled button in the view.
-   Browse and the three tools sit below it as quieter choices.
-3. *Is it real?* A picture of the product made from real records (a question the atlas answers today, the
-   first study it finds with its real cell counts, the line that loads it), and four live numbers: studies,
-   samples, cells, tissue groups.
+One input holds the whole question. The answer is everything else:
 
-**Rest of the page.** One claim per section; each has a title that carries the message and one figure a
-non-specialist can read. A section nav stays under the header and marks where the reader is.
-1. *Three ways in*: a card each for bench scientists, computational biologists, and assistants and agents, with
-   that visitor's next step (search, the install line, the connector address).
-2. *It is easy*: Python, R and Claude tabs with the load line, beside what comes back for one real study.
-3. *Coverage*: studies by tissue (each bar opens Browse) and studies by the cell types found in them.
-4. *Layers*: six drawings, one per layer of a sample, and the per-cell labels.
-5. *Method*: the seven pipeline steps, then the quality-control rules and the sample funnel (what passed, never
-   what failed).
-6. *Format*: the size of one count matrix in six formats (published benchmark), and what a request fetches at
-   each level (sizes measured on the example study at build time).
-7. *Search*: the lead question becoming filters, with the number of studies it finds and the first three.
-8. *Why reprocess*: a supplementary file on GEO against the same study here.
-9. *Get started*: web app, Python, R, Claude. One tab open at a time.
-10. *Questions*: seven short answers (also published as FAQ structured data).
-11. A last call to action that returns to the search box, with CC0 / no account / Python, R and Claude.
+- **What it was read as**, as removable parts ("cell type T cell", "tissue blood"), with a small field to add a
+  condition in words ("only female", "not cancer"). Words the atlas does not record are named, not ignored.
+- **The count**, large, with samples, studies and the time it took.
+- **Narrow it down.** Filters are not a fixed rail of checkboxes: the page shows the fields on which *this*
+  answer splits (its cell subtypes, diseases, donors, treatment, sex, life stage, ...), each value with its
+  share, most useful fields first, the rest behind "more ways to narrow". One click narrows. A field with one
+  value, or only "not recorded", is not offered. As the atlas gains fields they appear here without design work
+  (`NARROW_ORDER` in `src/pages/Search.tsx`).
+- **Get these cells.** How many, optionally which genes, and one of three forms: files (a zip of standard
+  matrix files), Python (the lines the API wrote for this filter), Claude (the connector). With genes named,
+  "Compare first" shows the share of cells expressing each gene by cell type in a few seconds: the quick test
+  before a download. The panel says what is left of the free allowance.
+- **Where they come from**: the studies holding most of the cells, each linking to its page.
+- **How far to trust the labels**: the API's own caveats, behind a disclosure.
+
+`/browse` is the study catalog (search by title, accession or keyword, select, export manifests). `/cells`
+redirects to `/search`.
 
 ## Rules
-- Every number is live from `/api/stats` or `/api/facets`, is a real record or a size measured on one
-  (`src/lib/snapshot.ts`, with the date shown), or is a published benchmark that the page names. Nothing is
-  invented, including in drawings that look like data.
-- An example question is only shown if the atlas answers it now. `scripts/landing-snapshot.mjs` runs each
-  candidate against the live search at build time and keeps those that find at least 10 studies with the first
-  results in the organism and tissue asked for; the first of them leads the page. Add candidates there, in order
-  of preference. (On 2026-12-02 "microglia in the aging mouse brain" found 2 studies, neither of them mouse, and
-  "mouse embryo development" found none; the atlas was 99% human.)
-- Short, factual copy. No "best" or "revolutionary"; the numbers and the figures make the case.
-- One search input per page (the hero). Other calls to search scroll back to it.
-- One filled button in the first view. Everything else is outlined or a text link.
-- The page's content is in the HTML (`scripts/prerender.mjs`), with one visible `h1`, a clean heading outline,
-  structured data, and links a program can follow. It must read correctly with JavaScript off.
-- Artwork is inline SVG in the language of the logo (square cells, one lit), coloured from tokens so it follows
-  light and dark. No stock imagery. The lit cell is the full stop of every headline and marks each numbered
-  section in a row of cells; keep both when adding a section (`SectionHead`, `Stop` in
-  `src/components/landing/sections.tsx`).
-- Motion is quiet and never carries meaning; none with `prefers-reduced-motion`.
-- Passes axe-core WCAG 2 A/AA with no failures in light and dark, at desktop and phone width; every link and
-  button is at least 24 px on a side.
-- Works at phone width with no horizontal scroll.
+
+- **Simple.** Headings and sentences. No small capitals above headings, no numbered section markers, no box
+  around something that does not need one: a section is set apart by its ground or a hairline. One bordered
+  thing per page: the search box. One filled button per view.
+- **Type** at the sizes comparable sites use: a 44 px headline, 30 px section headings, 16 to 18 px text.
+- **Few numbers.** A number appears when it is the answer (the count, a time) and nowhere as decoration.
+- **Value, not mechanism.** Formats, pipelines, layers and reference genomes belong on `/about` and `/docs`.
+- **Nothing invented.** Every number is live, or measured on the live site and dated. The timings on the page
+  are what `retrieval-bench.mjs` recorded; re-run it rather than editing them.
+- **An example question is only shown if the atlas answers it now.** `scripts/landing-snapshot.mjs` asks each
+  candidate at build time and keeps those the vocabulary fully understands with at least 10,000 cells; contrast
+  pairs are kept only when both sides qualify. (On 2026-12-02 "microglia in the aging mouse brain" was not
+  fully understood without the model and "pediatric" not at all; the atlas was 99% human.)
+- **Colour means something.** Amber is for a warning. A study's conditions are information and are drawn like
+  any other label.
+- The page's content is in the HTML (`scripts/prerender.mjs`) and reads correctly with JavaScript off.
+- axe-core WCAG 2 A/AA: no failures in light and dark, desktop and phone; every link and button at least 24 px.
+- One search input per page.

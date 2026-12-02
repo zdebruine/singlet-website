@@ -6,13 +6,14 @@ import { chromium } from "@playwright/test";
 
 const base = (process.argv[2] ?? "http://localhost:8791").replace(/\/$/, "");
 const PATHS = [
-  ["/", /AI-ready single-cell data/],
+  ["/", /What cells do you need/],
   ["/about", /Every study, reprocessed/],
   ["/docs", /./],
+  ["/search?q=T%20cells%20in%20human%20blood", /Search cells/],
   ["/browse", /./],
   ["/study/GSE292829", /./],
   ["/no-such-page", /./],
-  ["/#get-started", /AI-ready single-cell data/],
+  ["/#access", /What cells do you need/],
 ];
 const browser = await chromium.launch(process.env.LAB_CHROMIUM ? { executablePath: process.env.LAB_CHROMIUM } : {});
 let bad = 0;

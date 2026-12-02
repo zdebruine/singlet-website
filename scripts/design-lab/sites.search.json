@@ -1,0 +1,86 @@
+[
+  {
+    "id": "google",
+    "name": "Google",
+    "url": "https://www.google.com/",
+    "kind": "search"
+  },
+  {
+    "id": "perplexity",
+    "name": "Perplexity",
+    "url": "https://www.perplexity.ai/",
+    "kind": "search"
+  },
+  {
+    "id": "elicit",
+    "name": "Elicit",
+    "url": "https://elicit.com/",
+    "kind": "search"
+  },
+  {
+    "id": "consensus",
+    "name": "Consensus",
+    "url": "https://consensus.app/",
+    "kind": "search"
+  },
+  {
+    "id": "exa",
+    "name": "Exa",
+    "url": "https://exa.ai/",
+    "kind": "search"
+  },
+  {
+    "id": "semanticscholar",
+    "name": "Semantic Scholar",
+    "url": "https://www.semanticscholar.org/",
+    "kind": "search"
+  },
+  {
+    "id": "datasetsearch",
+    "name": "Google Dataset Search",
+    "url": "https://datasetsearch.research.google.com/",
+    "kind": "search"
+  },
+  {
+    "id": "kaggle",
+    "name": "Kaggle Datasets",
+    "url": "https://www.kaggle.com/datasets",
+    "kind": "search"
+  },
+  {
+    "id": "scite",
+    "name": "scite",
+    "url": "https://scite.ai/",
+    "kind": "search"
+  },
+  {
+    "id": "undermind",
+    "name": "Undermind",
+    "url": "https://www.undermind.ai/",
+    "kind": "search"
+  },
+  {
+    "id": "synthesize",
+    "name": "Synthesize Bio",
+    "url": "https://www.synthesize.bio/",
+    "kind": "search"
+  },
+  {
+    "id": "futurehouse",
+    "name": "FutureHouse",
+    "url": "https://www.futurehouse.org/",
+    "kind": "search"
+  },
+  {
+    "id": "openevidence",
+    "name": "OpenEvidence",
+    "url": "https://www.openevidence.com/",
+    "kind": "search"
+  },
+  {
+    "id": "phind",
+    "name": "Phind",
+    "url": "https://www.phind.com/",
+    "kind": "search"
+  }
+]

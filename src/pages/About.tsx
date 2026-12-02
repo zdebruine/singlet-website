@@ -14,6 +14,7 @@ import { FORMAT_NOTE, FormatSizeChart, H5AD_PAIRED, HBars } from "@/components/l
 import { QcFunnel, sampleFunnel } from "@/components/landing/QcFunnel";
 import { QueryParse } from "@/components/landing/QueryParse";
 import { MODALITIES } from "@/components/landing/Modalities";
+import { LAYER_ART } from "@/components/landing/art";
 import { EXAMPLE_GSE, GITHUB_ISSUES } from "@/lib/install-snippets";
 
 const CHANGELOG_URL = "https://github.com/zdebruine/singlet-website/blob/main/CHANGELOG.md";
@@ -23,7 +24,7 @@ const CHANGELOG_URL = "https://github.com/zdebruine/singlet-website/blob/main/CH
 const Mono = ({ children }: { children: ReactNode }) => <code className="code-inline">{children}</code>;
 
 function Caption({ children }: { children: ReactNode }) {
-  return <p className="mb-4 text-[12.5px] font-medium text-muted-foreground uppercase tracking-wider">{children}</p>;
+  return <p className="mb-4 text-[14px] text-muted-foreground">{children}</p>;
 }
 
 function Loading() {
@@ -96,13 +97,12 @@ const About = () => {
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
       <main className="flex-1">
-        <header className="relative flex items-center min-h-[min(calc(100svh-3.5rem),880px)] py-16 border-b border-border">
+        <header className="relative flex items-center py-20 md:py-28">
           <div className="container-site text-center">
-            <p className="type-mono text-primary">About singlet</p>
-            <h1 className="mt-4 mx-auto max-w-[900px] text-[38px] md:text-[60px] leading-[1.04] font-semibold tracking-tight">
+            <h1 className="lp-h1 mx-auto max-w-[760px]">
               Every study, reprocessed from raw reads.
             </h1>
-            <p className="mt-6 mx-auto max-w-[620px] text-[18px] md:text-[20px] text-muted-foreground">
+            <p className="lp-lede mt-5 mx-auto max-w-[620px]">
               Eight steps take a GEO sample to an AI-ready file you can load in one line.
             </p>
             <p className="mt-4 text-[14px] text-muted-foreground">singlet.bio is developed at Grand Valley State University.</p>
@@ -179,9 +179,9 @@ const About = () => {
               claim="Splicing layers, poly(A) sites, transposable elements, V(D)J gene usage, and per-cell labels for cell type, sex, ancestry and cell cycle where the data allow."
               visual={
                 <ul className="space-y-4">
-                  {MODALITIES.map((m) => (
-                    <li key={m.name} className="flex gap-3">
-                      <span className="shrink-0 grid place-items-center h-10 w-10 rounded-lg bg-[var(--teal-50)] text-primary">{m.icon}</span>
+                  {MODALITIES.map((m, i) => (
+                    <li key={m.name} className="flex items-center gap-4">
+                      <span className="shrink-0 w-[96px]">{LAYER_ART[i] ?? m.icon}</span>
                       <div className="min-w-0">
                         <p className="text-[14.5px] font-semibold leading-snug">{m.name}</p>
                         <p className="text-[13px] leading-snug text-muted-foreground">{m.what}</p>
@@ -244,7 +244,7 @@ const About = () => {
               claim="One line in Python or R, or ask Claude to find, check and load it for you."
               visual={<ToolsVisual />}
               detail={<p>AnnData in Python; SingleCellExperiment or Seurat in R; sample metadata attached.</p>}
-              link={{ to: "/#get-started", label: "Get started" }}
+              link={{ to: "/search", label: "Search the cells" }}
             />
           </Railway>
 

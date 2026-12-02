@@ -142,7 +142,7 @@ describe("release gates", () => {
   it("keeps internal processing details off the pages reachable from home", () => {
     const files = [
       "src/pages/Index.tsx", "src/components/landing/Highlights.tsx", "src/components/landing/Modalities.tsx", "src/components/landing/charts.tsx",
-      "src/components/landing/Hero.tsx", "src/components/landing/sections.tsx", "src/components/landing/art.tsx", "src/components/landing/GetStarted.tsx",
+      "src/components/landing/Hero.tsx", "src/components/landing/sections.tsx", "src/components/landing/art.tsx", "src/pages/Search.tsx",
       "src/components/Navbar.tsx", "src/components/Footer.tsx", "src/components/SiteNotice.tsx", "src/pages/About.tsx", "src/pages/Browse.tsx",
       "src/components/browse/EmptyState.tsx",
     ];
@@ -199,6 +199,7 @@ describe("site wiring", () => {
     // page on any other path.
     expect(redirects).toMatch(/^\/study\/\*\s+\/spa\s+200$/m);
     expect(redirects).toMatch(/^\/browse\s+\/spa\s+200$/m);
+    expect(redirects).toMatch(/^\/search\s+\/spa\s+200$/m);
     expect(redirects).not.toMatch(/spa\.html\s+200/);
     expect(read("scripts/prerender.mjs")).toMatch(/spa\.html/);
     expect(read("index.html")).toMatch(/<script src="\/route-guard\.js"><\/script>/);

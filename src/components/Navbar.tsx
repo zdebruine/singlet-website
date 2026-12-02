@@ -11,9 +11,9 @@ import { cn } from "@/lib/utils";
 /** Public navigation. "Your data" lives in the account menu, not here. */
 /** `reload`: a page served by Functions (the blog), not a route of this app, so the link loads it in full. */
 const NAV: { to: string; label: string; title?: string; wide?: boolean; reload?: boolean }[] = [
-  { to: "/browse", label: "Browse" },
+  { to: "/search", label: "Search" },
+  { to: "/browse", label: "Studies" },
   { to: "/docs", label: "Docs" },
-  { to: "/blog/", label: "Blog", reload: true },
   { to: "/about", label: "About" },
 ];
 
@@ -27,7 +27,7 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const isHome = location.pathname === "/";
-  const showSearch = search && !isHome && location.pathname !== "/browse";
+  const showSearch = search && !isHome && location.pathname !== "/browse" && location.pathname !== "/search";
 
   useEffect(() => {
     setOpen(false);
@@ -36,8 +36,8 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
   const isActive = (to: string) => location.pathname === to || location.pathname.startsWith(to + "/");
 
   return (
-    <header className="site-navbar sticky top-0 z-40 border-b border-border bg-[color-mix(in_srgb,var(--background)_88%,transparent)] backdrop-blur-md">
-      {!isHome && <SiteNotice />}
+    <header className={cn("site-navbar sticky top-0 z-40 bg-[color-mix(in_srgb,var(--background)_88%,transparent)] backdrop-blur-md", !isHome && "border-b border-[var(--hair,var(--border))]")}>
+      {!isHome && location.pathname !== "/search" && <SiteNotice />}
       <nav className="container-site h-14 flex items-center gap-7" aria-label="Main">
         <Logo variant="lockup" theme="auto" height={24} />
 
@@ -63,9 +63,6 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
             <Github size={18} aria-hidden="true" />
           </a>
           <AccountMenu className="navbar-account" />
-          <Link to="/#get-started" className="inline-flex items-center h-9 text-[14px] font-medium text-foreground underline decoration-[var(--tile-3,var(--border-strong))] decoration-2 underline-offset-[6px] hover:decoration-primary transition-colors">
-            Get started
-          </Link>
         </div>
 
         <button

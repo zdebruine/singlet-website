@@ -18,7 +18,7 @@ const Docs = lazyRoute(() => import("./pages/Docs.tsx"));
 const DocsMcp = lazyRoute(() => import("./pages/DocsMcp.tsx"));
 const About = lazyRoute(() => import("./pages/About.tsx"));
 const Browse = lazyRoute(() => import("./pages/Browse.tsx"));
-const CellSearch = lazyRoute(() => import("./pages/CellSearch.tsx"));
+const Search = lazyRoute(() => import("./pages/Search.tsx"));
 const StudyDetail = lazyRoute(() => import("./pages/StudyDetail.tsx"));
 const SampleRedirect = lazyRoute(() => import("./pages/SampleRedirect.tsx"));
 const DataLicense = lazyRoute(() => import("./pages/DataLicense.tsx"));
@@ -69,6 +69,12 @@ function RouteBoundary({ children }: { children: ReactNode }) {
 function SeriesRedirect() {
   const { gseId } = useParams<{ gseId: string }>();
   return <Navigate to={`/study/${(gseId ?? "").toUpperCase()}`} replace />;
+}
+
+/** /cells was the first cell search; its links land on /search with the same question or filter. */
+function CellsRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={`/search${search}`} replace />;
 }
 
 /** External redirect (notebooks live on GitHub). */
@@ -138,9 +144,10 @@ export const AppRoutes = () => (
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/browse" element={<Browse />} />
-              <Route path="/cells" element={<CellSearch />} />
+              <Route path="/search" element={<Search />} />
+              <Route path="/cells" element={<CellsRedirect />} />
               <Route path="/ai-search" element={<AiSearch />} />
-              <Route path="/quickstart" element={<Navigate to="/#get-started" replace />} />
+              <Route path="/quickstart" element={<Navigate to="/#access" replace />} />
               <Route path="/study/:gse" element={<StudyDetail />} />
               <Route path="/docs" element={<Docs />} />
               <Route path="/docs/mcp" element={<DocsMcp />} />

@@ -63,13 +63,13 @@ export function StudyCard({ row, selected, onToggle, ai, why, aiWhy }: Props) {
   const evidenceClass = (status: "hit" | "partial" | "miss") => cn(
     "chip h-6 text-[11px]",
     status === "hit" && "chip-active",
-    status === "partial" && "border-warning-border bg-warning-tint text-warning",
+    status === "partial" && "border-transparent bg-secondary text-foreground/80",
     status === "miss" && "bg-transparent text-muted-foreground line-through"
   );
 
   return (
     <article
-      className={cn("surface group relative p-4 transition-colors", selected && "border-primary/60 bg-primary/[0.02]")}
+      className={cn("group relative px-1 py-5 border-b border-[var(--hair,var(--border))] transition-colors", selected && "bg-primary/[0.04]")}
       aria-labelledby={`${row.gse_id}-title`}
     >
       <div className="flex items-start gap-3">
@@ -146,7 +146,7 @@ export function StudyCard({ row, selected, onToggle, ai, why, aiWhy }: Props) {
               {conditions.map((c) => (
                 <li
                   key={c.key}
-                  className="flag h-6 font-normal max-w-full min-w-0"
+                  className="inline-flex items-center gap-1 h-6 px-2 rounded-full bg-secondary text-[12px] text-foreground/85 font-normal max-w-full min-w-0"
                   title={c.values.map((v, i) => `${v} (${c.counts[i]})`).join(" · ")}
                 >
                   <span className="font-medium shrink-0">{c.key}:</span>
