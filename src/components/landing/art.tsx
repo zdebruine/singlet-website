@@ -50,8 +50,9 @@ export function CellField({
   const w = cols * step - gap;
   const h = rows * step - gap;
   const diag = Math.hypot(cols, rows);
-  const r = +(size * 0.16).toFixed(1);
-  const inner = +(size - 2 * r).toFixed(1);
+  // Whole numbers keep the path data short.
+  const r = Math.max(1, Math.round(size * 0.16));
+  const inner = size - 2 * r;
   // Still cells are merged into one path per tone and opacity step: a rounded square is a smaller square with a
   // round-joined stroke. A field of a thousand cells stays a few kilobytes of markup.
   const groups = new Map<string, string>();
@@ -72,7 +73,7 @@ export function CellField({
         continue;
       }
       const key = `${tone}|${o}`;
-      groups.set(key, `${groups.get(key) ?? ""}M${+(x * step + r).toFixed(1)} ${+(y * step + r).toFixed(1)}h${inner}v${inner}h${-inner}z`);
+      groups.set(key, `${groups.get(key) ?? ""}M${x * step + r} ${y * step + r}h${inner}v${inner}h${-inner}z`);
     }
   }
   return (

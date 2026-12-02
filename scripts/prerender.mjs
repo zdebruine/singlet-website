@@ -5,8 +5,9 @@
 //   vite build --ssr ...            -> dist-ssr/entry-server.js
 //   node scripts/prerender.mjs      -> dist/index.html, dist/about.html, ... with content; dist/spa.html keeps the shell
 //
-// public/_redirects sends every other path to /spa.html, the shell with no page in it. A page that fails to
-// render is left to the shell and reported; the build still succeeds.
+// public/_redirects sends the app's own routes to /spa, the shell with no page in it; any other path falls back
+// to index.html, where public/route-guard.js keeps the home page hidden until the app has drawn the right page.
+// A page that fails to render is left to the shell and reported; the build still succeeds.
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -43,7 +44,10 @@ for (const route of routes) {
   try {
     const { html, meta } = await render(route);
     if (!html || html.length < 500) throw new Error(`only ${html?.length ?? 0} bytes of markup`);
-    const page = withMeta(shell.replace('<div id="root"></div>', `<div id="root" data-prerendered="${route}">${html}</div>`), meta);
+    const page = withMeta(
+      shell.replace("<html ", `<html data-page="${route}" `).replace('<div id="root"></div>', `<div id="root" data-prerendered="${route}">${html}</div>`),
+      meta
+    );
     // /about is served from about.html (no trailing slash); / from index.html.
     const file = route === "/" ? "index.html" : `${route.slice(1)}.html`;
     await fs.mkdir(path.dirname(path.join(DIST, file)), { recursive: true });

@@ -1,6 +1,7 @@
 // Design lab: serve the production build the way Cloudflare Pages does, for local captures.
 //   node scripts/design-lab/serve-dist.mjs [port]      (default 8790)
-// Static files first, /about -> about.html, anything else -> spa.html (public/_redirects), and /api/* passed to the
+// Static files first, /about -> about.html, the app's routes -> spa.html (public/_redirects), anything else ->
+// index.html, and /api/* passed to the
 // live API (read-only GETs), since Pages Functions do not run here.
 import http from "node:http";
 import fs from "node:fs";
@@ -12,14 +13,25 @@ const DIST = path.resolve("dist");
 const API = process.env.API_TARGET ?? "https://singlet.bio";
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml", ".webmanifest": "application/manifest+json" };
 
+// public/_redirects: the routes that get the empty app shell ("/study/*  /spa  200").
+const shellRules = fs
+  .readFileSync(path.join(DIST, "_redirects"), "utf8")
+  .split(/\r?\n/)
+  .map((l) => l.trim().split(/\s+/))
+  .filter((r) => r.length === 3 && r[1] === "/spa" && r[2] === "200")
+  .map((r) => r[0]);
+const isShellRoute = (p) => shellRules.some((rule) => (rule.endsWith("/*") ? p.startsWith(rule.slice(0, -1)) : p === rule));
+
 const fileFor = (urlPath) => {
   const clean = decodeURIComponent(urlPath.split("?")[0]).replace(/\/+$/, "") || "/";
+  if (isShellRoute(clean)) return path.join(DIST, "spa.html");
   const candidates = clean === "/" ? ["index.html"] : [clean.slice(1), `${clean.slice(1)}.html`, `${clean.slice(1)}/index.html`];
   for (const c of candidates) {
     const f = path.join(DIST, c);
     if (f.startsWith(DIST) && fs.existsSync(f) && fs.statSync(f).isFile()) return f;
   }
-  return path.extname(clean) ? null : path.join(DIST, "spa.html");
+  // No file: Pages falls back to index.html for a path that does not look like a file.
+  return path.extname(clean) ? null : path.join(DIST, "index.html");
 };
 
 http

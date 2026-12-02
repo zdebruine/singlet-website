@@ -21,7 +21,12 @@ async function start() {
     else createRoot(root).render(<App />);
     return;
   }
-  if (prerendered) root.replaceChildren();
+  // The HTML of another page (the fallback for a path with no file of its own): drop it, then show the app.
+  if (prerendered) {
+    root.replaceChildren();
+    delete root.dataset.prerendered;
+  }
+  document.documentElement.removeAttribute("data-shell");
   createRoot(root).render(<App />);
 }
 

@@ -6,6 +6,11 @@
 
 /* singlet.bio brand system. All visual values originate in styles/tokens.css. */
 
+/* A prerendered page served for another path stays hidden until the app replaces it (public/route-guard.js). */
+html[data-shell] #root {
+  display: none;
+}
+
 @layer base {
 
 

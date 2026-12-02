@@ -13,6 +13,26 @@
 /beta/*          /                                                          301
 
 /data/*  /data/:splat  200
-# The home page and the other prerendered pages (scripts/prerender.mjs) are files of their own and are served first.
-# Every other path gets the empty app shell.
-/*       /spa.html     200
+# The app's own routes get the empty app shell (dist/spa.html, written by scripts/prerender.mjs). The target has no
+# extension on purpose: Pages answers a rule that points at "/spa.html" with a redirect to "/spa", which loops.
+/browse          /spa   200
+/cells           /spa   200
+/ai-search       /spa   200
+/account         /spa   200
+/my-data         /spa   200
+/brand           /spa   200
+/benchmarking    /spa   200
+/benchmarking/*  /spa   200
+/study/*         /spa   200
+/sample/*        /spa   200
+/projects/*      /spa   200
+/p/*             /spa   200
+/c/*             /spa   200
+/workspaces/*    /spa   200
+/join/*          /spa   200
+/admin/*         /spa   200
+/specs/*         /spa   200
+
+# Any other path falls back to index.html (Pages' single-page-app behaviour). index.html holds the prerendered home
+# page; public/route-guard.js keeps it hidden on any other path until the app has drawn the right page.
+/*       /index.html   200
