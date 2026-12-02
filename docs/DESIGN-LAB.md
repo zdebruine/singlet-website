@@ -44,6 +44,28 @@ Allen Brain Cell Atlas, 10x Genomics, Parse Biosciences, BioTuring, LatchBio, Ta
 Hugging Face Datasets, EvolutionaryScale, scverse (each scored below the panel member of its kind), and the
 EMBL-EBI Single Cell Expression Atlas (its home page answered HTTP 500 at capture time).
 
+## The search-first reference set
+
+When the home page became a search box (2026-12-02), a second set was captured for layout and type, not for
+scoring (`scripts/design-lab/sites.search.json`, run `search`): Google, Perplexity, Consensus, Exa, Semantic
+Scholar, Google Dataset Search, Kaggle Datasets, Elicit, Undermind, FutureHouse and Synthesize Bio. (OpenEvidence,
+Phind and scite refused the capture.) What they have in common, and what the home page takes from them:
+
+- The box is the hero: 600 to 1,000 px wide, 50 to 60 px tall, 16 px text, a third of the way down the first view.
+- The headline over it is a question or a plain label, often small (24 to 28 px on Perplexity, Consensus and
+  Semantic Scholar); sites that explain themselves first use 44 to 64 px.
+- Under the box: a few things to try, as plain links. Nothing else competes in the first view.
+
+Type sizes measured on the panel and the reference set (the capture records every heading's size):
+
+| | Headline | Section headings | Text |
+|---|---:|---:|---:|
+| Search-first products | 24 to 28 px | 15 to 22 px | 14 to 16 px |
+| Data and developer products (Supabase, DuckDB, CELLxGENE, HCA, Arc) | 36 to 48 px | 28 to 36 px | 14 to 16 px |
+| Marketing-led (Linear, Lamin, Pluto) | 60 to 74 px | 30 to 48 px | 13 to 16 px |
+| singlet.bio, first redesign | 62 px | 46 px | 15 px |
+| singlet.bio now | 46 px | 32 px | 16 to 18 px |
+
 ## Running a round
 
 ```bash
@@ -91,6 +113,8 @@ lists every failing element and every tap target under 24 px. `paint.mjs` shows 
 | `baseline` (2026-12-02) | The live site, in a screening of 25 sites | 3, on overlapping sets | 5.81 | 17 of 25 | Supabase 8.51 (first) |
 | `r4` (2026-12-02) | Redesign, first pass, on the branch preview | 3 | 8.53 | 1 of 10 | Supabase 8.10 |
 | `r5` (2026-12-02) | Redesign, second pass, on the branch preview | 4 | 8.67 | 1 of 10 | Supabase 8.11 |
+| `r6` (2026-12-02) | Search-first page, first pass | 3 | 7.81 | 2 of 10 | Supabase 8.15 (first) |
+| `r7` (2026-12-02) | Search-first page, with the answer shown at rest and one data figure | 3 | 8.14 | 2 of 10 | Supabase 8.18 (first) |
 
 All seven judges of `r4` and `r5` put singlet.bio first (in `r5`: 8.45 to 8.82, against 7.90 to 8.28 for the
 second site). The baseline came from a wider screening with other judges, so its overall score is on a
@@ -130,6 +154,29 @@ old page for 1.4 MB of script, the new one for its HTML and stylesheet.
 After `r5` three notes from its judges were applied and checked with `routes.mjs` and `axe.mjs`, but not judged
 again: the institution named in the first view, the header's Get started as a link, and the phone section bar
 (it kept a stale highlight at the top of the page, and looked cut off at its right edge).
+
+### The search-first page (`r6`, `r7`)
+
+After `r5` the owner set a different direction (`docs/LANDING.md`): the home page is a search box and little
+else, with no product picture in the hero, no section markers and almost no boxes. That page was scored against
+the same panel. In `r7` it is level with the leader (8.14 against 8.18, inside the spread between judges, who
+placed it first, second and third) and it reads very differently by family:
+
+| Family | `r5`, the illustrated page | `r7`, the search-first page | Leader in `r7` |
+|---|---:|---:|---|
+| Visual design | 7.9 | 6.5 | Linear 9.1 |
+| Customer clarity | 8.5 | 8.4 | singlet.bio |
+| Usability | 8.9 | 8.8 | singlet.bio |
+| Agent readiness | 9.8 | 9.5 | singlet.bio, Supabase |
+
+It leads seven measures (value proposition 9.0, trust, content, mobile, accessibility 10, performance 10,
+machine-readable content). What it gave up is imagery (5.0, ninth), brand (6.0, ninth) and visual craft (7.0,
+seventh): every judge asked for a real screenshot of a result under the search box, which is what the owner
+moved out of the first view. Between `r6` and `r7`, showing the example's answer at rest and adding one figure
+drawn from a real answer raised imagery from 3.7 to 5.0 and the overall score from 7.81 to 8.14.
+
+The panel is a check, not the goal. Where the owner's direction and the judges disagree (a plain first view
+against an illustrated one), the page follows the owner.
 
 ### What still trails
 
