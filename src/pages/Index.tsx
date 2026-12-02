@@ -8,7 +8,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { SITE_BASE } from "@/lib/channel";
 import { Hero, StatBand } from "@/components/landing/Hero";
 import { GetStarted } from "@/components/landing/GetStarted";
-import { Compare, Coverage, Demo, FAQ, Faq, FinalCta, FormatAndSpeed, Layers, Paths, Pipeline, PlainEnglish, Section, SectionHead } from "@/components/landing/sections";
+import { Compare, Coverage, Demo, FAQ, Faq, FinalCta, FormatAndSpeed, Layers, Paths, Pipeline, PlainEnglish, Section, SectionHead, SectionNav } from "@/components/landing/sections";
 
 // The home page: who arrives and what each section must do is in docs/LANDING.md. It is prerendered at build time
 // (scripts/prerender.mjs) from the snapshot in src/lib/snapshot.ts, then refreshed with live numbers in the browser.
@@ -69,6 +69,7 @@ const Index = () => {
         {/* What it is, the one search input, and the product in one picture */}
         <Hero stats={stats} />
         <StatBand stats={stats} tissues={tissueCount || undefined} />
+        <SectionNav />
 
         {/* A next step for each kind of visitor */}
         <Paths />
@@ -96,7 +97,7 @@ const Index = () => {
 
         {/* Start */}
         <Section id="get-started" label="Get started">
-          <SectionHead center eyebrow="Get started" title="Load singlet into your workspace." lede="Pick your tool." />
+          <SectionHead n={8} center eyebrow="Get started" title="Load singlet into your workspace." lede="Pick your tool." />
           <div className="mt-10">
             <GetStarted />
           </div>

@@ -73,7 +73,7 @@
 @layer components {
   /* Section rhythm */
   .lp-section {
-    @apply scroll-mt-16 py-20 md:py-28;
+    @apply scroll-mt-24 py-16 md:py-24;
   }
   .lp-band {
     background: var(--band);
@@ -83,9 +83,14 @@
   .lp-ink {
     background: var(--ink-band);
     color: var(--ink-band-text);
+    /* the cell artwork takes the band's own tones */
+    --tile: #152b28;
+    --tile-2: #1b3a35;
+    --tile-3: #24544c;
+    --tile-lit: var(--ink-band-accent);
   }
   .lp-eyebrow {
-    @apply font-mono text-[12.5px] font-medium uppercase;
+    @apply flex items-center gap-3 font-mono text-[12.5px] font-medium uppercase;
     letter-spacing: 0.09em;
     color: var(--accent-text);
   }
@@ -112,6 +117,54 @@
     color: var(--accent-text);
   }
 
+  /* The mark of the brand, one lit cell in a population, used two ways:
+     as the full stop of every headline, and as a row of cells before each section label with that section's cell lit. */
+  .lp-stop {
+    display: inline-block;
+    width: 0.2em;
+    height: 0.2em;
+    margin-left: 0.07em;
+    border-radius: 0.035em;
+    background: var(--tile-lit);
+    overflow: hidden; /* also puts the square on the text baseline */
+  }
+  .lp-stop > span {
+    font-size: 0;
+  }
+  .lp-cells {
+    @apply inline-flex items-center gap-[3px];
+  }
+  .lp-cells i {
+    display: block;
+    width: 7px;
+    height: 7px;
+    border-radius: 1.5px;
+    background: var(--tile-2);
+  }
+  .lp-cells i[data-lit] {
+    background: var(--tile-lit);
+  }
+
+  /* In-page navigation under the header */
+  .lp-subnav {
+    background: color-mix(in srgb, var(--background) 90%, transparent);
+    @apply sticky top-14 z-30 border-b border-border backdrop-blur-md;
+  }
+  .lp-subnav a {
+    @apply relative inline-flex items-center h-11 px-3 shrink-0 text-[13.5px] text-muted-foreground whitespace-nowrap transition-colors;
+  }
+  .lp-subnav a:hover {
+    @apply text-foreground;
+  }
+  .lp-subnav a[aria-current="true"] {
+    @apply text-foreground font-medium;
+  }
+  .lp-subnav a[aria-current="true"]::after {
+    content: "";
+    @apply absolute left-3 right-3 -bottom-px h-[2px];
+    background: var(--tile-lit);
+  }
+
   /* Figures: a bordered card with a mono caption underneath */
   .lp-fig {
     background: var(--fig);
@@ -119,7 +172,7 @@
     border-radius: 8px;
   }
   .lp-figcap {
-    @apply mt-3 font-mono text-[11.5px] leading-[1.5] text-muted-foreground;
+    @apply mt-3 font-mono text-[12px] leading-[1.55] text-muted-foreground;
     letter-spacing: 0.01em;
   }
   .lp-figcap b {

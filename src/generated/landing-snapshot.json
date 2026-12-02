@@ -1,23 +1,23 @@
 {
- "at": "2026-12-02T19:11:45.463Z",
+ "at": "2026-12-02T19:37:08.214Z",
  "stats": {
-  "total_samples": 19979,
-  "success_samples": 8619,
-  "total_cells": 54564460,
+  "total_samples": 19995,
+  "success_samples": 8638,
+  "total_cells": 54705303,
   "species_count": 9,
-  "series_count": 1662,
+  "series_count": 1663,
   "avg_mapping_rate": null,
-  "avg_median_genes": 2681,
-  "success_rate": 0.4314029731217779,
-  "geo_samples_known": 20576,
-  "ingestion_rate": 0.9709856143079316,
-  "coverage_rate": 0.41888608087091755,
+  "avg_median_genes": 2682,
+  "success_rate": 0.4320080020005001,
+  "geo_samples_known": 20591,
+  "ingestion_rate": 0.971055315429071,
+  "coverage_rate": 0.4195036666504784,
   "failure_categories": [],
-  "studies_with_files": 1647,
+  "studies_with_files": 1648,
   "files_published": 1248,
   "studies_withheld": 15,
-  "samples_in_files": 8576,
-  "cells_in_files": 54564460,
+  "samples_in_files": 8597,
+  "cells_in_files": 54705303,
   "qc": {
    "removed_samples": 0,
    "low_qc_samples": 0,
@@ -39,25 +39,25 @@
   "samples_unusable": 1,
   "studies_unusable": 0,
   "accounting": {
-   "studies_tracked": 1662,
+   "studies_tracked": 1663,
    "studies_without_samples": 0,
-   "studies_with_samples": 1662,
+   "studies_with_samples": 1663,
    "studies_published": 1248,
-   "studies_downloadable": 1647,
+   "studies_downloadable": 1648,
    "studies_withheld": 15,
    "studies_awaiting_index": 0,
-   "samples_advertised": 20576,
-   "samples_not_ingested": 597,
+   "samples_advertised": 20591,
+   "samples_not_ingested": 596,
    "samples_failed": 0,
-   "samples_other": 11360,
-   "samples_done": 8619,
-   "done_in_files": 8628,
+   "samples_other": 11357,
+   "samples_done": 8638,
+   "done_in_files": 8649,
    "done_not_in_files": 0,
    "in_files_unusable": 1,
    "in_files_removed": 0,
    "in_files_low_qc": 0,
    "in_files_usable_withheld": 51,
-   "in_files_usable_downloadable": 8576
+   "in_files_usable_downloadable": 8597
   }
  },
  "facets": {
@@ -858,6 +858,343 @@
    "match_mode": {}
   },
   "dropped": []
+ },
+ "search": {
+  "lead": {
+   "q": "T cells in human blood",
+   "parts": [
+    {
+     "word": "T cells",
+     "field": "cell type",
+     "value": "t cell"
+    },
+    {
+     "word": "human",
+     "field": "organism",
+     "value": "Homo sapiens"
+    },
+    {
+     "word": "blood",
+     "field": "tissue",
+     "value": "Blood / PBMC"
+    }
+   ],
+   "totals": {
+    "studies": 105,
+    "samples": 681,
+    "cells": 4675702
+   },
+   "on_topic": 1,
+   "top": [
+    {
+     "id": "GSE146170",
+     "title": "Single-cell transcriptomic analysis of allergen-specific T cells in allergy and asthma [scRNA-Seq]",
+     "organism_label": "Human",
+     "tissue": "Blood / PBMC",
+     "n_cells": 49145,
+     "usable_samples": 18,
+     "year": 2020
+    },
+    {
+     "id": "GSE151310",
+     "title": "Single-cell transcriptomic sequencing of BCMA CAR-T cells during CAR-T therapy in refractory primary plasma cell leukemia",
+     "organism_label": "Human",
+     "tissue": "Blood / PBMC",
+     "n_cells": 223542,
+     "usable_samples": 20,
+     "year": 2020
+    },
+    {
+     "id": "GSE261140",
+     "title": "Gene regulatory basis of bystander activation in CD8+ T cells (human scRNA-seq)",
+     "organism_label": "Human",
+     "tissue": "Blood / PBMC",
+     "n_cells": 88629,
+     "usable_samples": 19,
+     "year": 2024
+    }
+   ],
+   "study": {
+    "id": "GSE146170",
+    "title": "Single-cell transcriptomic analysis of allergen-specific T cells in allergy and asthma [scRNA-Seq]",
+    "organism_label": "Human",
+    "n_cells": 49145,
+    "usable_samples": 18,
+    "bytes": 258923940,
+    "reference_build": "GRCh38-2024-A",
+    "singlet_version": "1.4.10",
+    "conditions": [
+     {
+      "key": "cell type",
+      "values": [
+       "Memory CD4 T cells, helper enriched: CD3+ CD4+ CD45RA- CD154+",
+       "Memory CD4 T cells, Treg enriched: CD3+ CD4+ CD45RA- CD154- CD137Hi",
+       "Memory CD4 T cells: CD3+ CD4+ CD45RA- CD154- CD137-"
+      ],
+      "counts": [
+       13,
+       4,
+       1
+      ]
+     },
+     {
+      "key": "disease group",
+      "values": [
+       "Asthmatic & Allergic to HDM",
+       "Asthmatic & Non Allergic to HDM",
+       "Non Asthmatic & Allergic to HDM",
+       "Non Asthmatic & Non Allergic to HDM"
+      ],
+      "counts": [
+       6,
+       4,
+       4,
+       4
+      ]
+     }
+    ],
+    "samples": [
+     {
+      "gsm_id": "GSM4367480",
+      "title": "CD4_AS_NA_CD154Pos_Batch1",
+      "n_cells": 3100,
+      "median_genes": 992.5,
+      "assay_family": "10x 3'",
+      "tissue_group": "Blood / PBMC",
+      "characteristics": {
+       "tissue": "Blood",
+       "cell type": "Memory CD4 T cells, helper enriched: CD3+ CD4+ CD45RA- CD154+",
+       "disease group": "Asthmatic & Non Allergic to HDM"
+      }
+     },
+     {
+      "gsm_id": "GSM4367481",
+      "title": "CD4_AS_NA_CD154Pos_Dup1_Batch2",
+      "n_cells": 3049,
+      "median_genes": 1449,
+      "assay_family": "10x 3'",
+      "tissue_group": "Blood / PBMC",
+      "characteristics": {
+       "tissue": "Blood",
+       "cell type": "Memory CD4 T cells, helper enriched: CD3+ CD4+ CD45RA- CD154+",
+       "disease group": "Asthmatic & Non Allergic to HDM"
+      }
+     },
+     {
+      "gsm_id": "GSM4367482",
+      "title": "CD4_AS_AL_CD154Pos_Dup1_Batch2",
+      "n_cells": 2934,
+      "median_genes": 1122.5,
+      "assay_family": "10x 3'",
+      "tissue_group": "Blood / PBMC",
+      "characteristics": {
+       "tissue": "Blood",
+       "cell type": "Memory CD4 T cells, helper enriched: CD3+ CD4+ CD45RA- CD154+",
+       "disease group": "Asthmatic & Allergic to HDM"
+      }
+     },
+     {
+      "gsm_id": "GSM4367483",
+      "title": "CD4_AS_AL_CD154Pos_Dup1_Batch1",
+      "n_cells": 3232,
+      "median_genes": 871,
+      "assay_family": "10x 3'",
+      "tissue_group": "Blood / PBMC",
+      "characteristics": {
+       "tissue": "Blood",
+       "cell type": "Memory CD4 T cells, helper enriched: CD3+ CD4+ CD45RA- CD154+",
+       "disease group": "Asthmatic & Allergic to HDM"
+      }
+     },
+     {
+      "gsm_id": "GSM4367484",
+      "title": "CD4_NA_AL_CD154Pos_Dup1_Batch2",
+      "n_cells": 2504,
+      "median_genes": 1398,
+      "assay_family": "10x 3'",
+      "tissue_group": "Blood / PBMC",
+      "characteristics": {
+       "tissue": "Blood",
+       "cell type": "Memory CD4 T cells, helper enriched: CD3+ CD4+ CD45RA- CD154+",
+       "disease group": "Non Asthmatic & Allergic to HDM"
+      }
+     },
+     {
+      "gsm_id": "GSM4367485",
+      "title": "CD4_NA_NA_CD154Pos_Dup1_Batch2",
+      "n_cells": 1708,
+      "median_genes": 1213,
+      "assay_family": "10x 3'",
+      "tissue_group": "Other",
+      "characteristics": {
+       "tissue": "Blood",
+       "cell type": "Memory CD4 T cells, helper enriched: CD3+ CD4+ CD45RA- CD154+",
+       "disease group": "Non Asthmatic & Non Allergic to HDM"
+      }
+     },
+     {
+      "gsm_id": "GSM4367486",
+      "title": "CD4_NA_NA_CD154Pos_Batch1",
+      "n_cells": 842,
+      "median_genes": 574,
+      "assay_family": "Unknown",
+      "tissue_group": "Other",
+      "characteristics": {
+       "tissue": "Blood",
+       "cell type": "Memory CD4 T cells, helper enriched: CD3+ CD4+ CD45RA- CD154+",
+       "disease group": "Non Asthmatic & Non Allergic to HDM"
+      }
+     },
+     {
+      "gsm_id": "GSM4367487",
+      "title": "CD4_AS_NA_CD137Pos_CD154Neg_Batch2",
+      "n_cells": 2805,
+      "median_genes": 1183,
+      "assay_family": "10x 3'",
+      "tissue_group": "Blood / PBMC",
+      "characteristics": {
+       "tissue": "Blood",
+       "cell type": "Memory CD4 T cells, Treg enriched: CD3+ CD4+ CD45RA- CD154- CD137Hi",
+       "disease group": "Asthmatic & Non Allergic to HDM"
+      }
+     },
+     {
+      "gsm_id": "GSM4367488",
+      "title": "CD4_AS_AL_CD137Pos_CD154Neg_Batch2",
+      "n_cells": 3634,
+      "median_genes": 986,
+      "assay_family": "10x 3'",
+      "tissue_group": "Blood / PBMC",
+      "characteristics": {
+       "tissue": "Blood",
+       "cell type": "Memory CD4 T cells, Treg enriched: CD3+ CD4+ CD45RA- CD154- CD137Hi",
+       "disease group": "Asthmatic & Allergic to HDM"
+      }
+     },
+     {
+      "gsm_id": "GSM4367489",
+      "title": "CD4_AS_AL_CD154Pos_Dup2_Batch1",
+      "n_cells": 3691,
+      "median_genes": 706,
+      "assay_family": "10x 3'",
+      "tissue_group": "Blood / PBMC",
+      "characteristics": {
+       "tissue": "Blood",
+       "cell type": "Memory CD4 T cells, helper enriched: CD3+ CD4+ CD45RA- CD154+",
+       "disease group": "Asthmatic & Allergic to HDM"
+      }
+     },
+     {
+      "gsm_id": "GSM4367490",
+      "title": "CD4_NA_AL_CD137Pos_CD154Neg_Batch2",
+      "n_cells": 3227,
+      "median_genes": 1071,
+      "assay_family": "10x 3'",
+      "tissue_group": "Blood / PBMC",
+      "characteristics": {
+       "tissue": "Blood",
+       "cell type": "Memory CD4 T cells, Treg enriched: CD3+ CD4+ CD45RA- CD154- CD137Hi",
+       "disease group": "Non Asthmatic & Allergic to HDM"
+      }
+     },
+     {
+      "gsm_id": "GSM4367491",
+      "title": "CD4_NA_AL_CD154Pos_Batch1",
+      "n_cells": 3749,
+      "median_genes": 829,
+      "assay_family": "10x 3'",
+      "tissue_group": "Blood / PBMC",
+      "characteristics": {
+       "tissue": "Blood",
+       "cell type": "Memory CD4 T cells, helper enriched: CD3+ CD4+ CD45RA- CD154+",
+       "disease group": "Non Asthmatic & Allergic to HDM"
+      }
+     },
+     {
+      "gsm_id": "GSM4367492",
+      "title": "CD4_NA_NA_CD137Pos_CD154Neg_Batch2",
+      "n_cells": 2625,
+      "median_genes": 1108,
+      "assay_family": "10x 3'",
+      "tissue_group": "Blood / PBMC",
+      "characteristics": {
+       "tissue": "Blood",
+       "cell type": "Memory CD4 T cells, Treg enriched: CD3+ CD4+ CD45RA- CD154- CD137Hi",
+       "disease group": "Non Asthmatic & Non Allergic to HDM"
+      }
+     },
+     {
+      "gsm_id": "GSM4367493",
+      "title": "CD4_AS_NA_CD154Pos_Dup2_Batch2",
+      "n_cells": 2005,
+      "median_genes": 1654,
+      "assay_family": "10x 3'",
+      "tissue_group": "Blood / PBMC",
+      "characteristics": {
+       "tissue": "Blood",
+       "cell type": "Memory CD4 T cells, helper enriched: CD3+ CD4+ CD45RA- CD154+",
+       "disease group": "Asthmatic & Non Allergic to HDM"
+      }
+     },
+     {
+      "gsm_id": "GSM4367494",
+      "title": "CD4_AS_AL_CD154Pos_Dup2_Batch2",
+      "n_cells": 2050,
+      "median_genes": 1165,
+      "assay_family": "10x 3'",
+      "tissue_group": "Other",
+      "characteristics": {
+       "tissue": "Blood",
+       "cell type": "Memory CD4 T cells, helper enriched: CD3+ CD4+ CD45RA- CD154+",
+       "disease group": "Asthmatic & Allergic to HDM"
+      }
+     },
+     {
+      "gsm_id": "GSM4367495",
+      "title": "CD4_NA_AL_CD154Pos_Dup2_Batch2",
+      "n_cells": 2745,
+      "median_genes": 1345,
+      "assay_family": "10x 3'",
+      "tissue_group": "Blood / PBMC",
+      "characteristics": {
+       "tissue": "Blood",
+       "cell type": "Memory CD4 T cells, helper enriched: CD3+ CD4+ CD45RA- CD154+",
+       "disease group": "Non Asthmatic & Allergic to HDM"
+      }
+     },
+     {
+      "gsm_id": "GSM4367496",
+      "title": "CD4_NA_NA_CD154Pos_Dup2_Batch2",
+      "n_cells": 1956,
+      "median_genes": 1493.5,
+      "assay_family": "10x 3'",
+      "tissue_group": "Blood / PBMC",
+      "characteristics": {
+       "tissue": "Blood",
+       "cell type": "Memory CD4 T cells, helper enriched: CD3+ CD4+ CD45RA- CD154+",
+       "disease group": "Non Asthmatic & Non Allergic to HDM"
+      }
+     },
+     {
+      "gsm_id": "GSM4367497",
+      "title": "CD4_AS_AL_CD154Neg_CD137Neg_Batch2",
+      "n_cells": 3289,
+      "median_genes": 1046,
+      "assay_family": "10x 3'",
+      "tissue_group": "Blood / PBMC",
+      "characteristics": {
+       "tissue": "Blood",
+       "cell type": "Memory CD4 T cells: CD3+ CD4+ CD45RA- CD154- CD137-",
+       "disease group": "Asthmatic & Allergic to HDM"
+      }
+     }
+    ]
+   }
+  },
+  "examples": [
+   "fibroblasts in human skin",
+   "macrophages in the human lung"
+  ]
  },
  "example": {
   "id": "GSE292829",

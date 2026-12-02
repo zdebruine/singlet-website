@@ -87,6 +87,15 @@ export function CellField({
   );
 }
 
+/** The full stop drawn as the lit cell of the logo. The period is still there as text, at no size, so copied or machine-read text keeps its punctuation. */
+export function StopMark() {
+  return (
+    <span className="lp-stop">
+      <span>.</span>
+    </span>
+  );
+}
+
 // ── Layer drawings: one small diagram per layer of a sample ──────────────────────────────────────────────────────────
 
 const LINE = "var(--art-line)";

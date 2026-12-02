@@ -62,7 +62,7 @@ for (const id of await fs.readdir(OUT)) {
   const abs = (x) => path.join(dir, x).replace(/\\/g, "/");
 
   const md = `# ${f.name}
-URL: ${f.url}
+URL: ${f.shownAs ?? f.url}
 
 ## Screenshots (read all three images)
 1. First view, desktop 1440x900, light scheme, exactly as it loaded:
@@ -85,6 +85,7 @@ Page length: ${d.screens?.screensTotal ?? "?"} desktop screens (${d.screens?.pag
 - Raw text, first 700 characters: ${raw.slice(0, 700) || "(empty)"}
 
 ## Measured in a rendered desktop browser
+Timings are for a load over an already-open connection with the HTTP cache off (the same for every site).
 - First contentful paint ${ms(d.timing?.fcp)}; largest contentful paint ${ms(d.timing?.lcp)}; load event ${ms(d.timing?.load)}; layout shift (CLS) ${d.cls ?? "n/a"}
 - Transferred ${d.transfer?.kb ?? "?"} KB in ${d.transfer?.requests ?? "?"} requests
 - Accessibility (axe-core, WCAG 2 A/AA): ${d.axe?.error ? "not run" : `${d.axe?.critical ?? 0} critical, ${d.axe?.serious ?? 0} serious, ${d.axe?.moderate ?? 0} moderate failing elements; ${d.axe?.contrastNodes ?? 0} low-contrast text elements; rules: ${(d.axe?.ids ?? []).join(", ") || "none"}`}

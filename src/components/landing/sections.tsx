@@ -2,7 +2,7 @@
  * The home page below the hero. One claim per section, each with one figure built from live or measured numbers
  * (docs/LANDING.md). Sections are sized by their content, on alternating bands.
  */
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUp, Check, Copy, Plus } from "lucide-react";
 import { fmtBytes, fmtInt } from "@/lib/catalog-display";
@@ -12,12 +12,12 @@ import { searchDestination } from "@/lib/search-routing";
 import { EXAMPLE_STUDY, SNAPSHOT_DATE } from "@/lib/snapshot";
 import type { CorpusStats, FacetsResponse } from "@/integrations/api/types";
 import { cn } from "@/lib/utils";
-import { CellField, GlyphJunctions, GlyphNonHost, GlyphPolyA, GlyphSpliced, GlyphTE, GlyphVDJ, IcoAgent, IcoAlign, IcoCells, IcoCode, IcoCount, IcoLabel, IcoProvenance, IcoQc, IcoReads, IcoSearch, ZoomArt } from "./art";
+import { CellField, StopMark, GlyphJunctions, GlyphNonHost, GlyphPolyA, GlyphSpliced, GlyphTE, GlyphVDJ, IcoAgent, IcoAlign, IcoCells, IcoCode, IcoCount, IcoLabel, IcoProvenance, IcoQc, IcoReads, IcoSearch, ZoomArt } from "./art";
 import { FORMAT_NOTE, FormatSizeChart, H5AD_PAIRED, HBars } from "./charts";
 import { CellsPerSample } from "./Hero";
 import { PIPELINE_FACTS } from "./Highlights";
 import { QcFunnel, sampleFunnel } from "./QcFunnel";
-import { QueryParse } from "./QueryParse";
+import { PARSE_EXAMPLE, QueryParse } from "./QueryParse";
 
 // ── Scaffolding ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -29,13 +29,95 @@ export function Section({ id, label, tone = "paper", children, className }: { id
   );
 }
 
-export function SectionHead({ eyebrow, title, lede, center, className }: { eyebrow: string; title: ReactNode; lede?: ReactNode; center?: boolean; className?: string }) {
+/** How many numbered sections the page has: the length of the row of cells before each section label. */
+const SECTIONS = 9;
+
+/** A headline whose full stop is the lit cell. */
+export function Stop({ children }: { children: string }) {
+  if (!children.endsWith(".")) return <>{children}</>;
   return (
-    <div className={cn("max-w-[720px]", center && "mx-auto text-center", className)}>
-      <p className="lp-eyebrow">{eyebrow}</p>
-      <h2 className="lp-h2 mt-3">{title}</h2>
+    <>
+      {children.slice(0, -1)}
+      <StopMark />
+    </>
+  );
+}
+
+/** The section label: a population of cells with this section's cell lit, then its name. */
+function Eyebrow({ n, children }: { n?: number; children: string }) {
+  return (
+    <p className="lp-eyebrow">
+      {n != null && (
+        <span className="lp-cells" aria-hidden="true">
+          {Array.from({ length: SECTIONS }, (_, i) => (
+            <i key={i} data-lit={i === n - 1 ? "" : undefined} />
+          ))}
+        </span>
+      )}
+      <span>{children}</span>
+    </p>
+  );
+}
+
+export function SectionHead({ n, eyebrow, title, lede, center, className }: { n?: number; eyebrow: string; title: string; lede?: ReactNode; center?: boolean; className?: string }) {
+  return (
+    <div className={cn("max-w-[720px]", center && "mx-auto text-center [&_.lp-eyebrow]:justify-center", className)}>
+      <Eyebrow n={n}>{eyebrow}</Eyebrow>
+      <h2 className="lp-h2 mt-3.5">
+        <Stop>{title}</Stop>
+      </h2>
       {lede && <p className={cn("lp-lede mt-4", center && "mx-auto")}>{lede}</p>}
     </div>
+  );
+}
+
+/** Where the page's sections are, kept under the header once the hero has scrolled away. */
+const SUBNAV = [
+  ["paths", "Ways in"],
+  ["demo", "Demo"],
+  ["coverage", "Coverage"],
+  ["layers", "Layers"],
+  ["pipeline", "Method"],
+  ["format", "Format"],
+  ["search", "Search"],
+  ["compare", "Why reprocess"],
+  ["get-started", "Get started"],
+  ["faq", "Questions"],
+] as const;
+
+export function SectionNav() {
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    // The section crossing a line a third of the way down the window is the current one.
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+      },
+      { rootMargin: "-34% 0px -65% 0px" }
+    );
+    for (const [id] of SUBNAV) {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    }
+    return () => io.disconnect();
+  }, []);
+  // Keep the current link in view when the row scrolls sideways on a phone.
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const link = active ? row.current?.querySelector<HTMLElement>(`a[href="#${active}"]`) : null;
+    if (link && row.current) row.current.scrollTo({ left: link.offsetLeft - 16, behavior: "auto" });
+  }, [active]);
+  return (
+    <nav aria-label="On this page" className="lp-subnav">
+      <div ref={row} className="container-site flex items-center gap-0.5 overflow-x-auto no-scrollbar !px-2 md:!px-5">
+        {SUBNAV.map(([id, label]) => (
+          <a key={id} href={`#${id}`} aria-current={active === id ? "true" : undefined}>
+            {label}
+          </a>
+        ))}
+      </div>
+    </nav>
   );
 }
 
@@ -147,7 +229,7 @@ function DemoCode({ tool }: { tool: DemoTool }) {
         <span className="k">import</span> singlet{"\n"}
         adata = singlet.<span className="f">load</span>(<span className="s">"{EXAMPLE_GSE}"</span>){"\n\n"}
         <span className="c"># more like it</span>{"\n"}
-        singlet.<span className="f">find</span>(<span className="s">"microglia in aging mouse brain"</span>)
+        singlet.<span className="f">find</span>(<span className="s">"{PARSE_EXAMPLE.q}"</span>)
       </pre>
     );
   if (tool === "r")
@@ -156,7 +238,7 @@ function DemoCode({ tool }: { tool: DemoTool }) {
         <span className="f">library</span>(singlet){"\n"}
         sce &lt;- singlet::<span className="f">load</span>(<span className="s">"{EXAMPLE_GSE}"</span>){"\n\n"}
         <span className="c"># more like it</span>{"\n"}
-        singlet::<span className="f">find</span>(<span className="s">"microglia in aging mouse brain"</span>)
+        singlet::<span className="f">find</span>(<span className="s">"{PARSE_EXAMPLE.q}"</span>)
       </pre>
     );
   return (
@@ -187,8 +269,8 @@ export function Demo() {
   const tab = DEMO_TABS.find((t) => t.id === tool)!;
   return (
     <Section id="demo" label="Demo" tone="ink">
-      <CellField cols={34} rows={12} size={18} gap={7} seed={3} focus={[0.92, 0.1]} reach={0.5} density={0.7} live={0} className="pointer-events-none hidden md:block absolute right-0 top-[-5rem] w-[720px] max-w-none opacity-[0.16]" />
-      <SectionHead eyebrow="See it work" title="Load any study in one line." lede="Python, R or Claude. The same study, one line." />
+      <CellField cols={34} rows={12} size={18} gap={7} seed={3} focus={[0.92, 0.1]} reach={0.5} density={0.7} live={0} className="pointer-events-none hidden md:block absolute right-0 top-[-4rem] w-[720px] max-w-none" />
+      <SectionHead n={1} eyebrow="See it work" title="Load any study in one line." lede="Python, R or Claude. The same study, one line." />
       <div className="mt-10 grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         <div className="flex flex-col rounded-[10px] border border-[var(--ink-band-line)] bg-[var(--ink-band)] overflow-hidden">
           <div role="tablist" aria-label="Choose a tool" className="flex items-center gap-1 border-b border-[var(--ink-band-line)] bg-[var(--ink-band-2)] px-2 pt-2">
@@ -265,8 +347,9 @@ export function Coverage({ stats, facets }: { stats?: CorpusStats; facets?: Face
   return (
     <Section id="coverage" label="Coverage">
       <SectionHead
+        n={2}
         eyebrow="Coverage"
-        title={<>Search {tissues.length ? fmtInt(tissues.length) : ""} tissues.</>}
+        title={`Search ${tissues.length ? fmtInt(tissues.length) : ""} tissues.`}
         lede={stats ? `${fmtInt(stats.studies_with_files)} studies, ${fmtInt(stats.samples_in_files)} samples.` : undefined}
       />
       <div className="mt-10 grid gap-6 lg:grid-cols-2">
@@ -304,12 +387,12 @@ const CELL_LABELS = ["Cell calls", "Cell type", "Chromosomal sex", "Genetic ance
 export function Layers() {
   return (
     <Section id="layers" label="Layers" tone="band">
-      <SectionHead eyebrow="Layers" title="Gene expression, and the layers behind it." lede="Splicing, poly(A) sites, transposable elements and V(D)J usage, plus per-cell labels." />
+      <SectionHead n={3} eyebrow="Layers" title="Gene expression, and the layers behind it." lede="Splicing, poly(A) sites, transposable elements and V(D)J usage, plus per-cell labels." />
       <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {LAYERS.map((l) => (
-          <li key={l.name} className="lp-fig overflow-hidden flex flex-col">
-            <div className="border-b border-[var(--fig-line)] bg-[var(--band)] px-6 pt-5 pb-3">{l.art}</div>
-            <div className="p-5 md:p-6">
+          <li key={l.name} className="lp-fig overflow-hidden flex sm:flex-col">
+            <div className="flex items-center w-[38%] shrink-0 sm:w-auto border-r sm:border-r-0 sm:border-b border-[var(--fig-line)] bg-[var(--band)] px-3 py-3 sm:px-6 sm:pt-5 sm:pb-3">{l.art}</div>
+            <div className="min-w-0 p-4 sm:p-5 md:p-6">
               <h3 className="text-[16.5px] font-semibold leading-snug">
                 {l.name}
                 {l.note && <span className="ml-2 align-middle rounded-[4px] border border-[var(--fig-line)] px-1.5 py-0.5 font-mono text-[10px] font-normal uppercase tracking-wider text-muted-foreground">{l.note}</span>}
@@ -340,7 +423,7 @@ export function Pipeline({ stats }: { stats?: CorpusStats }) {
   const low = stats?.qc.rules.low_qc;
   return (
     <Section id="pipeline" label="Pipeline">
-      <SectionHead eyebrow="Method" title="One pipeline for every sample." lede="Every sample goes from raw reads to labelled cells through the same steps, and each file records how it was made." />
+      <SectionHead n={4} eyebrow="Method" title="One pipeline for every sample." lede="Every sample goes from raw reads to labelled cells through the same steps, and each file records how it was made." />
       <ol className="mt-10 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:gap-x-0 lg:grid-cols-7">
         {PIPELINE_FACTS.map((r, i) => (
           <li key={r.id} className="relative flex gap-4 lg:block lg:pr-4">
@@ -351,7 +434,7 @@ export function Pipeline({ stats }: { stats?: CorpusStats }) {
             <div className="min-w-0">
               <p className="lg:mt-3 font-mono text-[11px] text-muted-foreground">{String(i + 1).padStart(2, "0")}</p>
               <h3 className="text-[15px] font-semibold">{r.topic}</h3>
-              <p className="mt-1 text-[13px] leading-snug text-muted-foreground">{r.what}</p>
+              <p className="mt-1 text-[13.5px] leading-snug text-muted-foreground">{r.what}</p>
             </div>
           </li>
         ))}
@@ -359,7 +442,7 @@ export function Pipeline({ stats }: { stats?: CorpusStats }) {
 
       <div id="qc" className="mt-14 scroll-mt-20 grid gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] items-center">
         <div>
-          <h3 className="text-[26px] md:text-[30px] leading-[1.1] font-semibold tracking-tight">Quality control on every sample.</h3>
+          <h3 className="text-[26px] md:text-[30px] leading-[1.1] font-semibold tracking-tight"><Stop>Quality control on every sample.</Stop></h3>
           <p className="mt-3 text-[16px] leading-relaxed text-muted-foreground">Every sample is measured. Samples below the QC cut-off are flagged and left out of counts and search by default.</p>
           <ul className="mt-5 space-y-2 text-[14.5px]">
             {[
@@ -405,7 +488,7 @@ export function FormatAndSpeed() {
   ];
   return (
     <Section id="format" label="File size and speed" tone="band">
-      <SectionHead eyebrow="Format" title={<>{H5AD_PAIRED} smaller than AnnData.</>} lede="Size of a count matrix in each format; uncompressed = 100%." />
+      <SectionHead n={5} eyebrow="Format" title={`${H5AD_PAIRED} smaller than AnnData.`} lede="Size of a count matrix in each format; uncompressed = 100%." />
       <div className="mt-10 grid gap-6 lg:grid-cols-2">
         <figure className="m-0 flex flex-col">
           <div className="lp-fig flex-1 flex flex-col p-5 md:p-7">
@@ -454,7 +537,7 @@ export function PlainEnglish() {
     <Section id="search" label="Search">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-center">
         <div>
-          <SectionHead eyebrow="Search" title="Search in plain English." lede="Ask the way you would ask a colleague. You see the filters it becomes, and can change them." />
+          <SectionHead n={6} eyebrow="Search" title="Search in plain English." lede="Ask the way you would ask a colleague. You see the filters it becomes, and can change them." />
           <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[14.5px]">
             <a href="#hero-search" onClick={focusSearch} className="lp-link">Try a search <ArrowUp size={15} aria-hidden="true" /></a>
             <Link to="/ai-search" className="lp-link">What AI Search adds <ArrowRight size={15} aria-hidden="true" /></Link>
@@ -462,9 +545,9 @@ export function PlainEnglish() {
         </div>
         <figure className="m-0">
           <div className="lp-fig p-5 md:p-7">
-            <QueryParse large />
+            <QueryParse large results />
           </div>
-          <FigCap n={6}>A real query as the built-in vocabulary reads it. Species comes only from words like "mouse".</FigCap>
+          <FigCap n={6}>A real question as the built-in vocabulary reads it, and the first studies it finds. Measured {SNAPSHOT_DATE}.</FigCap>
         </figure>
       </div>
     </Section>
@@ -490,7 +573,7 @@ const CELL_LABEL = "max-md:before:content-[attr(data-label)] max-md:before:block
 export function Compare() {
   return (
     <Section id="compare" label="What reprocessing adds" tone="band">
-      <SectionHead eyebrow="Why reprocess" title="The same study, made comparable with every other." lede="A supplementary file on GEO holds what its authors chose to share. singlet.bio starts again from the reads." />
+      <SectionHead n={7} eyebrow="Why reprocess" title="The same study, made comparable with every other." lede="A supplementary file on GEO holds what its authors chose to share. singlet.bio starts again from the reads." />
       <div className="mt-10 lp-fig overflow-hidden">
         <table className="w-full text-left text-[14.5px] border-collapse max-md:block">
           <thead className="max-md:sr-only">
@@ -536,7 +619,7 @@ export function Faq() {
   return (
     <Section id="faq" label="Questions">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
-        <SectionHead eyebrow="Questions" title="Before you download." lede={<>Something else? <a href={`${GITHUB_REPO}/issues`} target="_blank" rel="noopener noreferrer" className="lp-link">Ask on GitHub</a>.</>} />
+        <SectionHead n={9} eyebrow="Questions" title="Before you download." lede={<>Something else? <a href={`${GITHUB_REPO}/issues`} target="_blank" rel="noopener noreferrer" className="lp-link">Ask on GitHub</a>.</>} />
         <div className="border-t border-border">
           {FAQ.map((f, i) => (
             <details key={f.q} open={i === 0} className="group border-b border-border">
@@ -561,9 +644,9 @@ export function Faq() {
 export function FinalCta({ stats }: { stats?: CorpusStats }) {
   return (
     <Section id="start" label="Start" tone="ink" className="!pt-20 !pb-40 md:!pt-24 md:!pb-48">
-      <CellField cols={52} rows={7} size={20} gap={8} seed={21} focus={[0.5, 1.15]} reach={0.5} density={0.82} lit={[[26, 5]]} live={0.05} className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-[calc(100%+2.25rem)] w-[1456px] max-w-none opacity-45" />
+      <CellField cols={52} rows={7} size={20} gap={8} seed={21} focus={[0.5, 1.15]} reach={0.5} density={0.82} lit={[[26, 5]]} live={0.05} className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-[calc(100%+2.25rem)] w-[1456px] max-w-none" />
       <div className="relative mx-auto max-w-[720px] text-center">
-        <h2 className="lp-h2">Start with a question.</h2>
+        <h2 className="lp-h2"><Stop>Start with a question.</Stop></h2>
         <p className="lp-lede mt-4 mx-auto">
           {stats ? `${fmtInt(stats.studies_with_files)} studies` : "Every study"} reprocessed from raw reads, free to search, load and build on.
         </p>

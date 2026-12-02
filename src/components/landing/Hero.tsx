@@ -2,11 +2,11 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Check, Search } from "lucide-react";
 import { SearchBox } from "@/components/SearchBox";
 import { fmtBytes, fmtCompact, fmtInt } from "@/lib/catalog-display";
-import { EXAMPLE_QUERIES, searchDestination } from "@/lib/search-routing";
-import { EXAMPLE_STUDY, type ExampleStudy } from "@/lib/snapshot";
+import { searchDestination } from "@/lib/search-routing";
+import { EXAMPLE_STUDY, LEAD_SEARCH, MORE_SEARCHES, type StudyRecord } from "@/lib/snapshot";
 import type { CorpusStats } from "@/integrations/api/types";
 import { cn } from "@/lib/utils";
-import { CellField } from "./art";
+import { CellField, StopMark } from "./art";
 import { PARSE_EXAMPLE } from "./QueryParse";
 
 const TOOLS = [
@@ -16,15 +16,17 @@ const TOOLS = [
 ] as const;
 
 /** The condition a sample belongs to, when the study has one design factor (treatment, genotype…). */
-export function sampleGroup(study: ExampleStudy, characteristics: Record<string, string>): string | null {
+export function sampleGroup(study: StudyRecord, characteristics: Record<string, string>): string | null {
   const key = study.conditions[0]?.key;
   return key ? characteristics[key] ?? null : null;
 }
 
 /** Cells per sample of the example study: real values, one bar each, shaded by condition. */
-export function CellsPerSample({ study = EXAMPLE_STUDY, height = 64, onInk = false }: { study?: ExampleStudy; height?: number; onInk?: boolean }) {
+export function CellsPerSample({ study = EXAMPLE_STUDY, height = 64, onInk = false }: { study?: StudyRecord; height?: number; onInk?: boolean }) {
   const max = Math.max(1, ...study.samples.map((s) => s.n_cells));
-  const groups = [...new Set(study.samples.map((s) => sampleGroup(study, s.characteristics)).filter(Boolean))] as string[];
+  const all = [...new Set(study.samples.map((s) => sampleGroup(study, s.characteristics)).filter(Boolean))] as string[];
+  // Shade by condition only when there are two or three and their names are short enough to read in a legend.
+  const groups = all.length >= 2 && all.length <= 3 && all.every((g) => g.length <= 28) ? all : [];
   const tone = (g: string | null) => (groups.indexOf(g ?? "") <= 0 ? (onInk ? "var(--ink-band-accent)" : "var(--bar-strong)") : onInk ? "#3b7f76" : "var(--tile-3)");
   return (
     <figure className="m-0">
@@ -33,16 +35,18 @@ export function CellsPerSample({ study = EXAMPLE_STUDY, height = 64, onInk = fal
           <span key={s.gsm_id} title={`${s.gsm_id}: ${fmtInt(s.n_cells)} cells`} className="flex-1 min-w-0 rounded-t-[2px]" style={{ height: `${Math.max(6, (s.n_cells / max) * 100)}%`, background: tone(sampleGroup(study, s.characteristics)) }} />
         ))}
       </div>
-      {groups.length > 1 && (
-        <figcaption className={cn("mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px]", onInk ? "text-[var(--ink-band-muted)]" : "text-muted-foreground")}>
-          {groups.map((g) => (
+      <figcaption className={cn("mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px]", onInk ? "text-[var(--ink-band-muted)]" : "text-muted-foreground")}>
+        {groups.length > 1 ? (
+          groups.map((g) => (
             <span key={g} className="inline-flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-[1px]" style={{ background: tone(g) }} aria-hidden="true" />
               {g}
             </span>
-          ))}
-        </figcaption>
-      )}
+          ))
+        ) : (
+          <span>cells in each of {study.samples.length} samples</span>
+        )}
+      </figcaption>
     </figure>
   );
 }
@@ -56,9 +60,9 @@ function StepTag({ n, children }: { n: string; children: string }) {
   );
 }
 
-/** Ask, find, load: the product in one picture, built from a real query and a real study. */
+/** Ask, find, load: the product in one picture, built from a real question and the first study it finds. */
 function HeroVisual() {
-  const s = EXAMPLE_STUDY;
+  const s = LEAD_SEARCH.study;
   const tissue = s.samples[0]?.characteristics.tissue ?? s.samples[0]?.tissue_group;
   return (
     <div className="relative mx-auto w-full max-w-[640px] lg:max-w-none" aria-label="How singlet.bio works: ask a question, find a study, load it" role="img">
@@ -113,7 +117,7 @@ function HeroVisual() {
               ))}
             </dl>
             <div className="min-w-0 hidden sm:block">
-              <CellsPerSample height={46} />
+              <CellsPerSample study={s} height={46} />
             </div>
           </div>
         </div>
@@ -154,7 +158,11 @@ export function Hero({ stats }: { stats?: CorpusStats }) {
           </p>
 
           <h1 className="mt-5 font-semibold text-foreground" style={{ fontSize: "clamp(38px, 4.9vw, 62px)", lineHeight: 1.02, letterSpacing: "-0.035em", textWrap: "balance" }}>
-            AI-ready single-cell data, <span className="lp-accent">reprocessed from every read.</span>
+            AI-ready single-cell data,{" "}
+            <span className="lp-accent">
+              reprocessed from every read
+              <StopMark />
+            </span>
           </h1>
 
           <p className="lp-lede mt-5 max-w-[560px] tabular">
@@ -162,32 +170,36 @@ export function Hero({ stats }: { stats?: CorpusStats }) {
           </p>
 
           <div className="mt-7 max-w-[600px]">
-            <SearchBox variant="hero" placeholder={`Try "${EXAMPLE_QUERIES[0]}"`} />
-            <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[13px] text-muted-foreground">
-              <span>Examples:</span>
-              {EXAMPLE_QUERIES.slice(1, 4).map((q, i) => (
-                <Link key={q} to={searchDestination(q) ?? "/browse"} className={cn("lp-chip-line !h-[28px] hover:!text-foreground hover:!border-[var(--accent-text)] transition-colors", i === 2 && "hidden sm:inline-flex")}>
-                  {q}
-                </Link>
-              ))}
-            </p>
+            <SearchBox variant="hero" placeholder={`Try "${PARSE_EXAMPLE.q}"`} />
+            {MORE_SEARCHES.length > 0 && (
+              <p className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13.5px] text-muted-foreground">
+                <span>Or try</span>
+                {MORE_SEARCHES.map((q, i) => (
+                  <span key={q} className="inline-flex items-center gap-1.5">
+                    {i > 0 && <span aria-hidden="true">·</span>}
+                    <Link to={searchDestination(q) ?? "/browse"} className="inline-flex items-center min-h-6 text-foreground underline decoration-[var(--tile-3)] decoration-2 underline-offset-4 hover:decoration-[var(--tile-lit)]">
+                      {q}
+                    </Link>
+                  </span>
+                ))}
+              </p>
+            )}
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Link to="/browse" className="lp-btn-quiet">
-              Browse {studies} studies
+          <p className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px]">
+            <Link to="/browse" className="lp-link">
+              Browse all {studies} studies
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
-            <div className="flex items-center gap-1.5 text-[13.5px] text-muted-foreground">
-              <span className="mr-1">Load in</span>
-              {TOOLS.map((t) => (
-                <a key={t.id} href={`#get-started/${t.id}`} aria-label={`Get started with ${t.label}`} className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-[6px] border border-transparent text-foreground font-medium hover:border-[var(--fig-line)] hover:bg-[var(--fig)] transition-colors">
-                  <img src={t.logo} alt="" width={18} height={18} className="h-[18px] w-[18px] object-contain" />
-                  {t.label}
-                </a>
-              ))}
-            </div>
-          </div>
+            <a href="#get-started" className="inline-flex items-center gap-2 min-h-6 text-muted-foreground hover:text-foreground">
+              <span className="flex items-center -space-x-1" aria-hidden="true">
+                {TOOLS.map((t) => (
+                  <img key={t.id} src={t.logo} alt="" width={18} height={18} className="h-[18px] w-[18px] rounded-full bg-[var(--fig)] object-contain ring-2 ring-[var(--background)]" />
+                ))}
+              </span>
+              Load it in Python, R or Claude
+            </a>
+          </p>
         </div>
 
         <HeroVisual />

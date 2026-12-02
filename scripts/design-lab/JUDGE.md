@@ -41,7 +41,6 @@ Write one JSON file to `design-lab-out/<RUN>/judgments/<JUDGE>.json`:
 }
 ```
 
-## Final message (plain text, under 400 words)
+## Final message (plain text, under 450 words)
 1. Your ranking, best to worst, one line per site with the main reason.
-2. For each of the three lowest-scoring measures of every site in the bottom half: the one change that would
-   raise it most.
+2. For every site: its weakest measure, and the one change that would raise it most.

@@ -22,8 +22,8 @@ export interface MatrixMember {
   chunks: number | null;
 }
 
-/** One real study, as served: what the study card, the demo and the zoom figure show. */
-export interface ExampleStudy {
+/** One real study, as served: what the cards show. */
+export interface StudyRecord {
   id: string;
   title: string;
   organism_label: string;
@@ -34,6 +34,10 @@ export interface ExampleStudy {
   singlet_version: string | null;
   conditions: { key: string; values: string[]; counts: number[] }[];
   samples: ExampleSample[];
+}
+
+/** The example study of the docs, with the sizes measured in its manifest (the demo and the zoom figure). */
+export interface ExampleStudy extends StudyRecord {
   manifest: {
     bytes: number;
     n_samples: number;
@@ -45,8 +49,20 @@ export interface ExampleStudy {
   };
 }
 
+/** The example question the page leads with: one the live search answers well when the page is built. */
+export interface SearchExample {
+  q: string;
+  /** The words that become filters, as the built-in vocabulary read them. */
+  parts: { word: string; field: string; value: string }[];
+  totals: { studies: number; samples: number; cells: number };
+  top: { id: string; title: string; organism_label: string; tissue: string | null; n_cells: number; usable_samples: number | null; year: number | null }[];
+  /** The first of them, in full. */
+  study: StudyRecord;
+}
+
 interface Snapshot {
   at: string;
+  search: { lead: SearchExample; examples: string[] };
   stats: unknown;
   facets: Record<string, unknown>;
   example: ExampleStudy;
@@ -54,6 +70,9 @@ interface Snapshot {
 
 export const SNAPSHOT = raw as unknown as Snapshot;
 export const EXAMPLE_STUDY = SNAPSHOT.example;
+export const LEAD_SEARCH = SNAPSHOT.search.lead;
+/** Two more questions the atlas answers well today. */
+export const MORE_SEARCHES = SNAPSHOT.search.examples;
 /** "2 December 2026": when the snapshot's sizes were measured. */
 export const SNAPSHOT_DATE = new Date(SNAPSHOT.at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 

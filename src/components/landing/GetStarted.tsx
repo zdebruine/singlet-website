@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { CodeBlock } from "@/components/CodeBlock";
 import { BUILD_DEPS, EXAMPLE_GSE, PY_INSTALL, R_INSTALL_STANDALONE } from "@/lib/install-snippets";
 import { MCP_URL, claudeCodeConfigNoKey } from "@/lib/mcp-snippets";
+import { PARSE_EXAMPLE } from "./QueryParse";
 
 export type Tool = "web" | "python" | "r" | "claude";
 const TOOL_IDS: Tool[] = ["web", "python", "r", "claude"];
@@ -86,7 +87,7 @@ export function GetStarted() {
               <CodeBlock label="python" code={`import singlet\nadata = singlet.load("${EXAMPLE_GSE}")`} compact />
             </Step>
             <Step n={3} title="Find more">
-              <CodeBlock label="python" code={`singlet.find("microglia in aging mouse brain")`} compact wrap />
+              <CodeBlock label="python" code={`singlet.find("${PARSE_EXAMPLE.q}")`} compact wrap />
             </Step>
           </>
         )}
@@ -103,7 +104,7 @@ export function GetStarted() {
               <CodeBlock label="r" code={`library(singlet)\nsce <- singlet::load("${EXAMPLE_GSE}")`} compact />
             </Step>
             <Step n={3} title="Find more">
-              <CodeBlock label="r" code={`singlet::find("microglia in aging mouse brain")`} compact wrap />
+              <CodeBlock label="r" code={`singlet::find("${PARSE_EXAMPLE.q}")`} compact wrap />
             </Step>
           </>
         )}

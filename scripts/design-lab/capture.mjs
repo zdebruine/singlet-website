@@ -227,7 +227,8 @@ async function shootScreens(page, dir, prefix, vp, max) {
 async function captureSite(browser, site, axeSource) {
   const dir = path.join(OUT, site.id);
   await fs.mkdir(dir, { recursive: true });
-  const facts = { id: site.id, name: site.name, url: site.url, kind: site.kind, capturedAt: new Date().toISOString(), scheme: SCHEME };
+  // `shownAs`: the address the page is meant for, when a preview deployment is captured in its place.
+  const facts = { id: site.id, name: site.name, url: site.url, shownAs: site.shownAs ?? site.url, kind: site.kind, capturedAt: new Date().toISOString(), scheme: SCHEME };
 
   // 1. raw
   const raw = await rawFetch(site.url);
@@ -251,6 +252,14 @@ async function captureSite(browser, site, axeSource) {
   page.on("console", (m) => m.type() === "error" && consoleErrors.push(m.text().slice(0, 160)));
   page.on("pageerror", (e) => consoleErrors.push(`pageerror: ${String(e).slice(0, 160)}`));
   try {
+    // Open a small file of the same origin first, then measure with the HTTP cache off. The timings then describe
+    // how the page loads over an open connection in a running browser, the same for every site, and leave out
+    // the cost of starting a browser process for the origin (large and uneven in a headless browser).
+    await page.goto(new URL("/robots.txt", site.url).href, { waitUntil: "load", timeout: 20000 }).catch(() => {});
+    await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+    bytes = 0;
+    requests = 0;
+    consoleErrors.length = 0;
     const resp = await page.goto(site.url, { waitUntil: "load", timeout: 60000 });
     facts.desktop = { status: resp?.status() ?? 0, finalUrl: page.url() };
     await settle(page);
