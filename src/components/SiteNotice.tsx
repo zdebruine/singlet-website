@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { FeedbackButton } from "@/components/FeedbackDialog";
 
@@ -14,7 +14,11 @@ function readDismissed(): boolean {
 
 /** One slim line above the header: studies are added every day. Dismissible per browser. */
 export function SiteNotice() {
-  const [hidden, setHidden] = useState(readDismissed);
+  // Shown on the first render (which a prerendered page already holds); a stored dismissal hides it right after.
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    if (readDismissed()) setHidden(true);
+  }, []);
   if (hidden) return null;
 
   const dismiss = () => {

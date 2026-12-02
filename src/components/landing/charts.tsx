@@ -39,34 +39,30 @@ export interface BarDatum {
   highlight?: boolean;
 }
 
-/** Horizontal bars, scaled to `max` (default: the largest value). */
+/** Horizontal bars, scaled to `max` (default: the largest value). Drawn at full length in the HTML. */
 export function HBars({ data, max, labelWidth = "w-[180px]", className }: { data: BarDatum[]; max?: number; labelWidth?: string; className?: string }) {
-  const [ref, inView] = useInView<HTMLUListElement>();
   const top = max ?? Math.max(1, ...data.map((d) => d.value));
   return (
-    <ul ref={ref} className={cn("space-y-2", className)}>
-      {data.map((d, i) => {
+    <ul className={cn("space-y-2", className)}>
+      {data.map((d) => {
         const pct = Math.max(0.5, (d.value / top) * 100);
         const row = (
           <>
             <span className={cn("shrink-0 truncate text-[13px] text-right", labelWidth, d.highlight ? "font-semibold text-foreground" : "text-muted-foreground")}>{d.label}</span>
-            <span className="relative flex-1 h-5 min-w-0">
-              <span
-                className={cn("absolute inset-y-0 left-0 rounded-[3px] transition-[width] duration-1000 ease-out motion-reduce:transition-none", d.highlight ? "bg-primary" : "bg-[var(--teal-200)]")}
-                style={{ width: inView ? `${pct}%` : "0%", transitionDelay: `${i * 60}ms` }}
-              />
+            <span className="relative flex-1 h-5 min-w-0 rounded-[3px] bg-[var(--bar-track)]">
+              <span className={cn("lp-grow absolute inset-y-0 left-0 rounded-[3px]", d.highlight ? "bg-[var(--bar-strong)]" : "bg-[var(--bar)]")} style={{ width: `${pct}%` }} />
             </span>
-            <span className={cn("shrink-0 w-[64px] text-[12.5px] tabular", d.highlight ? "font-semibold text-foreground" : "text-muted-foreground")}>{d.display ?? fmtInt(d.value)}</span>
+            <span className={cn("shrink-0 w-[56px] text-[12.5px] tabular font-mono", d.highlight ? "font-semibold text-foreground" : "text-muted-foreground")}>{d.display ?? fmtInt(d.value)}</span>
           </>
         );
         return (
           <li key={d.label}>
             {d.href ? (
-              <Link to={d.href} className="flex items-center gap-3 rounded hover:bg-secondary/60 transition-colors" title={`Browse ${d.label}`}>
+              <Link to={d.href} className="group flex items-center gap-3 rounded-[4px] py-0.5 hover:bg-[var(--art-fill)] transition-colors" title={`Browse ${d.label}`}>
                 {row}
               </Link>
             ) : (
-              <div className="flex items-center gap-3">{row}</div>
+              <div className="flex items-center gap-3 py-0.5">{row}</div>
             )}
           </li>
         );

@@ -69,11 +69,11 @@ export function SearchBox({
   if (variant === "hero") {
     return (
       <form onSubmit={submit} role="search" className={cn("w-full", className)}>
-        <div className="flex items-center gap-2 bg-card rounded-full border border-border pl-5 pr-2 h-14 shadow-[0_1px_3px_rgba(15,31,29,0.10)] transition-shadow hover:shadow-[0_2px_10px_rgba(15,31,29,0.16)] focus-within:shadow-[0_2px_12px_rgba(15,31,29,0.20)] focus-within:border-primary/50">
+        <div className="flex items-center gap-2 bg-card rounded-[10px] border border-[var(--border-strong)] pl-4 pr-1.5 h-[60px] shadow-[0_1px_2px_rgba(15,31,29,0.06),0_10px_28px_-18px_rgba(15,31,29,0.35)] transition-[box-shadow,border-color] hover:border-[var(--accent-text,var(--primary))] focus-within:border-primary focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_22%,transparent)]">
           <label htmlFor={inputId} className="sr-only">
             Search the atlas
           </label>
-          <Search size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+          <Search size={19} className="shrink-0 text-muted-foreground" aria-hidden="true" />
           <input
             id={inputId}
             ref={inputRef}
@@ -94,18 +94,15 @@ export function SearchBox({
                 setValue("");
                 inputRef.current?.focus();
               }}
-              className="shrink-0 grid place-items-center h-9 w-9 rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
+              className="shrink-0 grid place-items-center h-9 w-9 rounded-[6px] text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
               aria-label="Clear search"
             >
               <X size={16} />
             </button>
           )}
-          <button
-            type="submit"
-            className="shrink-0 grid place-items-center h-10 w-10 rounded-full bg-primary text-primary-foreground hover:brightness-110 transition"
-            aria-label="Search"
-          >
-            <ArrowRight size={18} />
+          <button type="submit" aria-label="Search" className="shrink-0 inline-flex items-center justify-center gap-2 h-12 min-w-12 px-3.5 sm:px-5 rounded-[7px] bg-primary text-primary-foreground text-[15px] font-medium hover:bg-[var(--primary-hover)] transition-colors">
+            <span className="hidden sm:inline">Search</span>
+            <ArrowRight size={18} aria-hidden="true" />
           </button>
         </div>
       </form>

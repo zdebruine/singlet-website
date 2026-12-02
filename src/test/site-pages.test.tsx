@@ -142,6 +142,7 @@ describe("release gates", () => {
   it("keeps internal processing details off the pages reachable from home", () => {
     const files = [
       "src/pages/Index.tsx", "src/components/landing/Highlights.tsx", "src/components/landing/Modalities.tsx", "src/components/landing/charts.tsx",
+      "src/components/landing/Hero.tsx", "src/components/landing/sections.tsx", "src/components/landing/art.tsx", "src/components/landing/GetStarted.tsx",
       "src/components/Navbar.tsx", "src/components/Footer.tsx", "src/components/SiteNotice.tsx", "src/pages/About.tsx", "src/pages/Browse.tsx",
       "src/components/browse/EmptyState.tsx",
     ];
@@ -191,7 +192,10 @@ describe("site wiring", () => {
     expect(redirects).toMatch(/^\/beta\s+\/\s+301$/m);
     expect(redirects).toMatch(/^\/beta\/\*\s+\/\s+301$/m);
     expect(redirects).not.toMatch(/\/campaign|\/gpu-engine/);
-    // The redirects come before the SPA fallback, which must stay last.
-    expect(redirects.trim().split("\n").pop()).toMatch(/^\/\*\s+\/index\.html\s+200$/);
+    // The redirects come before the app-shell fallback, which must stay last. The shell is spa.html: index.html is the
+    // prerendered home page (scripts/prerender.mjs) and must not be served for other paths.
+    expect(redirects.trim().split("\n").pop()).toMatch(/^\/\*\s+\/spa\.html\s+200$/);
+    expect(read("scripts/prerender.mjs")).toMatch(/spa\.html/);
+    expect(read("package.json")).toMatch(/"build": "[^"]*scripts\/prerender\.mjs"/);
   });
 });

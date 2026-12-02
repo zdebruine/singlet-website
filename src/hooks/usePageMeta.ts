@@ -5,8 +5,18 @@ const SITE = SITE_BASE;
 const SITE_NAME = "singlet.bio";
 const DEFAULT_TITLE = "singlet.bio: every read of public single-cell data";
 const DEFAULT_DESC =
-  "Public scRNA-seq studies from GEO, reprocessed from every read in SRA with a GPU engine, one .s1 file per sample, published as each finishes. Free, CC0 data.";
+  "Public single-cell RNA-seq studies from GEO, reprocessed from every read in SRA with one pipeline. Search in plain English, load a study in one line of Python or R, or connect Claude. Free, CC0 data, no account.";
 const DEFAULT_IMAGE = `${SITE}/og-default.png`;
+
+/** What a server render reports for the page's <head> (read by scripts/prerender.mjs). */
+export interface SsrMeta {
+  title: string;
+  description: string;
+  url: string;
+  noindex: boolean;
+  jsonLd: string | null;
+  describedBy: string | null;
+}
 
 function setMeta(selector: string, attr: string, value: string) {
   let el = document.head.querySelector<HTMLMetaElement>(selector);
@@ -45,6 +55,16 @@ export function usePageMeta(opts: {
 }) {
   const { title, description, path, noindex, jsonLd, describedBy } = opts;
   const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : null;
+  if (typeof document === "undefined") {
+    (globalThis as { __SSR_META__?: SsrMeta | null }).__SSR_META__ = {
+      title: title ? `${title} · ${SITE_NAME}` : DEFAULT_TITLE,
+      description: description ?? DEFAULT_DESC,
+      url: `${SITE}${path ?? "/"}`,
+      noindex: !!noindex,
+      jsonLd: jsonLdText,
+      describedBy: describedBy ?? null,
+    };
+  }
   useEffect(() => {
     if (!describedBy) return;
     const el = document.createElement("link");

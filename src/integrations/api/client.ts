@@ -237,6 +237,7 @@ export function normalizeFacets(raw: unknown, fallbackLevel: "gse" | "gsm" = "gs
     disease_group: normalizeFacetOptions(r.disease_group),
     assay_family: normalizeFacetOptions(r.assay_family),
     cell_type: normalizeFacetOptions(r.cell_type),
+    cell_type_label: normalizeFacetOptions(r.cell_type_label),
     year: normalizeFacetOptions(r.year),
     reference_build: normalizeFacetOptions(r.reference_build),
     protocol: normalizeFacetOptions(r.protocol),
@@ -633,7 +634,7 @@ function normalizeLibraries(raw: unknown): Library[] {
 
 const libraryPost = async (body: Record<string, unknown>) => normalizeLibraries(await accountPost("/api/library", body));
 
-function normalizeStats(raw: unknown): CorpusStats {
+export function normalizeStats(raw: unknown): CorpusStats {
   const r = rec(raw);
   return {
     total_samples: num(r.total_samples),

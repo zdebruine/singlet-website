@@ -253,6 +253,8 @@ export interface FacetsResponse {
   disease_group: FacetOption[];
   assay_family: FacetOption[];
   cell_type: FacetOption[];
+  /** Studies holding cells with each Cell Ontology label (from the per-cell labels). */
+  cell_type_label?: FacetOption[];
   year: FacetOption[];
   reference_build: FacetOption[];
   protocol: FacetOption[];

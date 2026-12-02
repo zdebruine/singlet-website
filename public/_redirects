@@ -1,4 +1,4 @@
-# Edge redirects (Cloudflare Pages). First match wins; the SPA fallback is last.
+# Edge redirects (Cloudflare Pages). First match wins; the app-shell fallback is last.
 # Hash-fragment destinations (/docs#install etc.) are handled client-side in src/App.tsx.
 
 /series/*        /study/:splat                                              301
@@ -13,4 +13,6 @@
 /beta/*          /                                                          301
 
 /data/*  /data/:splat  200
-/*       /index.html   200
+# The home page and the other prerendered pages (scripts/prerender.mjs) are files of their own and are served first.
+# Every other path gets the empty app shell.
+/*       /spa.html     200

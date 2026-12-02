@@ -1,54 +1,78 @@
 # Landing page: who arrives, what they need, and in what order
 
 The home page is written for someone who has never heard of singlet.bio. They arrive from a talk, a colleague's
-Slack message, a paper's methods section, a search result or an AI assistant's answer. We assume about 15 seconds
-in the hero and 15 to 30 more for the rest of the page.
+Slack message, a paper's methods section, a search result or an AI assistant's answer. More and more often the
+first reader is the assistant itself: a program fetching the page on someone's behalf. We assume about 15 seconds
+in the first view and 15 to 30 more for the rest of the page.
+
+How the page is scored against comparable sites, and how to re-run that scoring, is in `docs/DESIGN-LAB.md`.
 
 ## Who arrives
 
-**1. Wet-lab scientist** (grad student, postdoc, PI; biology or medicine at a university, institute or hospital)
-- Knows GEO from submitting their own data. Has downloaded a supplementary matrix and could not open it, or found
-  only a processed `.rds` with no explanation of how it was made.
-- Asks questions about biology: "is there single-cell data on microglia in aging mice?", "how many human
-  kidney donors exist?", "can I check my gene in a public dataset before I spend money on an experiment?".
-- Wants: an answer in plain words, sample metadata they recognise (tissue, disease, treatment, donor), a
-  sense of whether the data is any good, and a way to hand it to the bioinformatician in their lab or open it
-  themselves. Increasingly asks ChatGPT or Claude first.
-- Does not want: pipelines, file formats, accounts, fees, a learning curve.
+Six kinds of visitor, in the order the page serves them. For each: where they come from, the question in their
+head, what would make them leave, the evidence they need, and the one action the page offers them.
 
-**2. Computational biologist / bioinformatician** (core facility, dry lab, methods developer)
-- Already knows CELLxGENE, Single Cell Portal, scBaseCount, the Human Cell Atlas, and how much work it is to
-  reprocess GEO. Sceptical by default: "is this one more portal with author-processed matrices?"
-- Wants to know, quickly: is it realigned from raw reads, with which reference and pipeline; is QC applied and
-  documented; what is in the file (counts, introns, cell calls); can it be loaded as AnnData or
-  SingleCellExperiment in one line; is there an API; what is the licence; can it be cited and reproduced.
-- Cares about scale (studies, samples, cells, species) only as evidence that the corpus is worth learning.
+| | Visitor | Arrives from | Their question | Leaves if | Evidence they need | First action |
+|---|---|---|---|---|---|---|
+| 1 | **Bench scientist** (grad student, postdoc, PI in biology or medicine) | A colleague's link, a talk, a web search for a tissue or disease, an assistant's answer | "Is there single-cell data on my tissue, cell type or disease? Can I check my gene before I spend money on an experiment?" | They meet pipelines, file formats, accounts or fees before an answer | Studies in their tissue, sample metadata they recognise, a sign the data is sound | Type the question in the search box |
+| 2 | **Computational biologist** (core facility, dry lab, methods developer) | A methods section, GitHub, PyPI, a forum thread | "Is this one more portal of author-processed matrices, or is it realigned? With what reference? What is in the file?" | The processing is not stated, or loading needs a new toolchain | One pipeline from raw reads, reference and annotation named, QC rules, layers in the file, licence, citation | Copy `pip install singlet` and the load line |
+| 3 | **Model builder** (foundation models, virtual-cell work, in a lab or a company) | A preprint, a dataset index, the "AI-ready" line | "Can I train on tens of millions of uniformly processed cells, stream them, and use them commercially?" | Scale, labels or licence are unclear | Cell count, uniform processing, per-cell labels, range reads, Croissant metadata, CC0 | Read the format and the API |
+| 4 | **AI assistant or agent** (Claude, ChatGPT, Cursor, a crawler) | A user's prompt, a tool directory, `llms.txt` | "What is this site, is it suitable, and how do I call it?" | The page is empty without JavaScript, or the API is not discoverable | Content in the HTML, structured data, `llms.txt`, the MCP address, documented endpoints | Fetch `/`, `/llms.txt`, then call the API or connect over MCP |
+| 5 | **Lab lead or data manager** deciding whether to adopt it | A recommendation from someone in group 1 or 2 | "Who runs this, will it last, can we cite it, what is left out?" | No institution, no governance, no known-issues list | Custody (GVSU), licence, changelog, known issues, citation text | Open About |
+| 6 | **Reviewer, funder, journalist, collaborator** | A grant, a paper, a talk | "What is it, how big, how open?" in thirty seconds | The first view does not say | The headline, four numbers, CC0 | Read the first view and leave satisfied |
 
-Both are at public institutions: no budget for a subscription, used to open data, careful about provenance,
-and short on time.
+All of them are short on time, most are at public institutions with no budget for a subscription, and all are
+careful about provenance. Groups 1 and 2 are most of the human traffic; group 4 is growing fastest and is the one
+the old page served worst (it received an empty page).
 
-## What each second of attention must do
+### What each visitor must be able to do, ranked
 
-**Hero, about 15 s.** Three answers, in reading order:
-1. *What is it?* "AI-ready single-cell data" and a subline that names GEO, raw reads and QC.
-2. *Is it big and real?* Live numbers next to the search: studies, samples, cells, species.
-3. *Is it easy?* A search box with a real example query, and the demo (about 33 s, three scenes with time to
-   read): Python loads a study and plots it, R lists the layers in the file, Claude finds and loads a study.
+1. Find out whether data exists for their biology (search, or a tissue or cell-type bar).
+2. Judge whether it can be trusted (how it was processed, quality control, what is left out).
+3. Get it into their tool (Python, R, Claude).
+4. See what a file holds beyond gene counts.
+5. Learn who runs it, the licence and how to cite it.
+6. Reach it from a program (API, MCP, metadata).
 
-**Rest of the page, 15 to 30 s.** Few words; each section is a title that carries the message and a chart that
-passes the "grandma test":
-1. *Coverage*: studies by tissue (each bar opens Browse) and studies by year.
-2. *Inside every file*: three big facts (splicing-resolved, mtDNA variants, human studies with ancestry), a bar
-   per layer, and a real study (GSE138867) laid out the way the site shows it.
-3. *Quality control*: one stacked bar of every sample in the published files: passed, low QC, removed.
-4. *Format*: the size of the same count matrix in H5AD, 10x HDF5, npz, RDS, BPCells and .1pz (published benchmark).
-5. *Three ways in*: the browser, Python or R, Claude. One tab open at a time.
-6. A last call to action that returns to the search box, with CC0 / MIT / no account / Python · R · Claude.
+## What each part of the page must do
+
+**First view, about 15 s.** Three answers, in reading order, without scrolling on a laptop:
+1. *What is it?* The headline, "AI-ready single-cell data, reprocessed from every read", and a line that names
+   GEO, raw reads and one pipeline.
+2. *What do I do?* One search box with a real example and a labelled button: the only filled button in the view.
+   Browse and the three tools sit below it as quieter choices.
+3. *Is it real?* A picture of the product made from real records (a real query, a real study with its real
+   cell counts, the real load line), and four live numbers: studies, samples, cells, tissue groups.
+
+**Rest of the page.** One claim per section; each has a title that carries the message and one figure a
+non-specialist can read.
+1. *Three ways in*: a card each for bench scientists, computational biologists, and assistants and agents, with
+   that visitor's next step (search, the install line, the connector address).
+2. *It is easy*: Python, R and Claude tabs with the load line, beside what comes back for one real study.
+3. *Coverage*: studies by tissue (each bar opens Browse) and studies by the cell types found in them.
+4. *Layers*: six drawings, one per layer of a sample, and the per-cell labels.
+5. *Method*: the seven pipeline steps, then the quality-control rules and the sample funnel (what passed, never
+   what failed).
+6. *Format*: the size of one count matrix in six formats (published benchmark), and what a request fetches at
+   each level (sizes measured on the example study at build time).
+7. *Search*: a real question becoming filters.
+8. *Why reprocess*: a supplementary file on GEO against the same study here.
+9. *Get started*: web app, Python, R, Claude. One tab open at a time.
+10. *Questions*: seven short answers (also published as FAQ structured data).
+11. A last call to action that returns to the search box, with CC0 / no account / Python, R and Claude.
 
 ## Rules
-- Every number is live from `/api/stats`, `/api/stats/layers` or `/api/facets`, is a real record (GSE138867), or is
-  a published benchmark that the page names. Nothing is invented.
-- Short, factual copy. No "best" or "revolutionary"; the numbers and the demo make the case.
-- One search input per page (the hero). The last call to action scrolls back to it.
-- Motion is quiet: sections fade in once as they scroll into view; none with `prefers-reduced-motion`.
+- Every number is live from `/api/stats` or `/api/facets`, is a real record or a size measured on one
+  (`src/lib/snapshot.ts`, with the date shown), or is a published benchmark that the page names. Nothing is
+  invented, including in drawings that look like data.
+- Short, factual copy. No "best" or "revolutionary"; the numbers and the figures make the case.
+- One search input per page (the hero). Other calls to search scroll back to it.
+- One filled button in the first view. Everything else is outlined or a text link.
+- The page's content is in the HTML (`scripts/prerender.mjs`), with one visible `h1`, a clean heading outline,
+  structured data, and links a program can follow. It must read correctly with JavaScript off.
+- Artwork is inline SVG in the language of the logo (square cells, one lit), coloured from tokens so it follows
+  light and dark. No stock imagery.
+- Motion is quiet and never carries meaning; none with `prefers-reduced-motion`.
+- Passes axe-core WCAG 2 A/AA with no failures in light and dark, at desktop and phone width; every link and
+  button is at least 24 px on a side.
 - Works at phone width with no horizontal scroll.

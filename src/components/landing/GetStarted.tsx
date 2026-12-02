@@ -51,8 +51,8 @@ export function GetStarted() {
             aria-selected={tool === t.id}
             onClick={() => setTool(t.id)}
             className={cn(
-              "flex flex-col items-center justify-center gap-3 h-28 rounded-lg border transition-colors",
-              tool === t.id ? "border-primary bg-[var(--teal-50)] text-foreground" : "border-border text-muted-foreground hover:text-foreground hover:border-[var(--cell)]"
+              "flex flex-col items-center justify-center gap-3 h-28 rounded-[8px] border bg-[var(--fig)] transition-colors",
+              tool === t.id ? "border-primary bg-[var(--art-fill)] text-foreground shadow-[inset_0_-3px_0_var(--bar-strong)]" : "border-[var(--fig-line)] text-muted-foreground hover:text-foreground hover:border-[var(--border-strong)]"
             )}
           >
             {t.icon}
@@ -61,7 +61,8 @@ export function GetStarted() {
         ))}
       </div>
 
-      <ol role="tabpanel" className="mt-10 grid md:grid-cols-3 gap-8 max-w-[1040px] mx-auto text-left">
+      <div role="tabpanel" aria-label={`${TOOLS.find((t) => t.id === tool)?.label} in three steps`}>
+      <ol className="mt-10 grid md:grid-cols-3 gap-8 max-w-[1040px] mx-auto text-left">
         {tool === "web" && (
           <>
             <Step n={1} title="Search">
@@ -126,6 +127,7 @@ export function GetStarted() {
           </>
         )}
       </ol>
+      </div>
     </div>
   );
 }

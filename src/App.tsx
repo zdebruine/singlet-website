@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -7,36 +7,40 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { usePageTracking } from "@/lib/analytics";
-import AiSearch from "./pages/AiSearch.tsx";
+import { lazyRoute } from "@/lib/lazy-route";
+import { seedLandingQueries } from "@/lib/snapshot";
 import Index from "./pages/Index.tsx";
-import NotFound from "./pages/NotFound.tsx";
-import Docs from "./pages/Docs.tsx";
-import DocsMcp from "./pages/DocsMcp.tsx";
-import About from "./pages/About.tsx";
-import Browse from "./pages/Browse.tsx";
-import CellSearch from "./pages/CellSearch.tsx";
-import StudyDetail from "./pages/StudyDetail.tsx";
-import SampleRedirect from "./pages/SampleRedirect.tsx";
-import DataLicense from "./pages/DataLicense.tsx";
-import Terms from "./pages/Terms.tsx";
-import Privacy from "./pages/Privacy.tsx";
-import SplicePatternSpec from "./pages/SplicePatternSpec.tsx";
-import KnownIssues from "./pages/KnownIssues.tsx";
-import GpuEngine from "./pages/GpuEngine.tsx";
-import CampaignGate from "./pages/CampaignGate.tsx";
-import Benchmarking from "./pages/Benchmarking.tsx";
-import BenchmarkDetail from "./pages/BenchmarkDetail.tsx";
-import AuthCallback from "./pages/AuthCallback.tsx";
-import Account from "./pages/Account.tsx";
-import Brand from "./pages/Brand.tsx";
-import AdminAnalytics from "./pages/AdminAnalytics.tsx";
-import HpcOps from "./pages/HpcOps.tsx";
-import ProductHub from "./pages/ProductHub.tsx";
-import ProjectDetail from "./pages/ProjectDetail.tsx";
-import PrivateStudyDetail from "./pages/PrivateStudyDetail.tsx";
-import CohortDetail from "./pages/CohortDetail.tsx";
-import WorkspaceDetail from "./pages/WorkspaceDetail.tsx";
-import JoinWorkspace from "./pages/JoinWorkspace.tsx";
+
+// Every other page is fetched when it is first opened.
+const AiSearch = lazyRoute(() => import("./pages/AiSearch.tsx"));
+const NotFound = lazyRoute(() => import("./pages/NotFound.tsx"));
+const Docs = lazyRoute(() => import("./pages/Docs.tsx"));
+const DocsMcp = lazyRoute(() => import("./pages/DocsMcp.tsx"));
+const About = lazyRoute(() => import("./pages/About.tsx"));
+const Browse = lazyRoute(() => import("./pages/Browse.tsx"));
+const CellSearch = lazyRoute(() => import("./pages/CellSearch.tsx"));
+const StudyDetail = lazyRoute(() => import("./pages/StudyDetail.tsx"));
+const SampleRedirect = lazyRoute(() => import("./pages/SampleRedirect.tsx"));
+const DataLicense = lazyRoute(() => import("./pages/DataLicense.tsx"));
+const Terms = lazyRoute(() => import("./pages/Terms.tsx"));
+const Privacy = lazyRoute(() => import("./pages/Privacy.tsx"));
+const SplicePatternSpec = lazyRoute(() => import("./pages/SplicePatternSpec.tsx"));
+const KnownIssues = lazyRoute(() => import("./pages/KnownIssues.tsx"));
+const GpuEngine = lazyRoute(() => import("./pages/GpuEngine.tsx"));
+const CampaignGate = lazyRoute(() => import("./pages/CampaignGate.tsx"));
+const Benchmarking = lazyRoute(() => import("./pages/Benchmarking.tsx"));
+const BenchmarkDetail = lazyRoute(() => import("./pages/BenchmarkDetail.tsx"));
+const AuthCallback = lazyRoute(() => import("./pages/AuthCallback.tsx"));
+const Account = lazyRoute(() => import("./pages/Account.tsx"));
+const Brand = lazyRoute(() => import("./pages/Brand.tsx"));
+const AdminAnalytics = lazyRoute(() => import("./pages/AdminAnalytics.tsx"));
+const HpcOps = lazyRoute(() => import("./pages/HpcOps.tsx"));
+const ProductHub = lazyRoute(() => import("./pages/ProductHub.tsx"));
+const ProjectDetail = lazyRoute(() => import("./pages/ProjectDetail.tsx"));
+const PrivateStudyDetail = lazyRoute(() => import("./pages/PrivateStudyDetail.tsx"));
+const CohortDetail = lazyRoute(() => import("./pages/CohortDetail.tsx"));
+const WorkspaceDetail = lazyRoute(() => import("./pages/WorkspaceDetail.tsx"));
+const JoinWorkspace = lazyRoute(() => import("./pages/JoinWorkspace.tsx"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -51,6 +55,9 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+// The home page paints from the build-time snapshot, then refetches (src/lib/snapshot.ts).
+seedLandingQueries(queryClient);
 
 /** Route-level error boundary that resets whenever the URL changes. */
 function RouteBoundary({ children }: { children: ReactNode }) {
@@ -89,16 +96,45 @@ function ScrollToTop() {
 
 const NOTEBOOKS_URL = "https://github.com/Singlet-Bio/singlet/tree/main/notebooks";
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
+/** Shown for the moment a page's code is on its way: the page ground, so nothing flashes. */
+const RouteFallback = () => <div className="min-h-screen bg-background" aria-busy="true" />;
+
+/** Providers that do not depend on the router. */
+export function AppProviders({ children }: { children: ReactNode }) {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        {children}
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+/**
+ * Pages written into the build as HTML (scripts/prerender.mjs), each with the loader that must finish before it renders.
+ * Only pages whose content does not depend on the visitor or the query string belong here.
+ */
+export const PRERENDER: Record<string, () => Promise<void>> = {
+  "/": async () => {},
+  "/about": About.preload,
+  "/docs": Docs.preload,
+  "/docs/mcp": DocsMcp.preload,
+  "/known-issues": KnownIssues.preload,
+  "/data-license": DataLicense.preload,
+  "/terms": Terms.preload,
+  "/privacy": Privacy.preload,
+};
+
+/** Everything inside the router: BrowserRouter in the browser (below), StaticRouter when prerendering (entry-server.tsx). */
+export const AppRoutes = () => (
+  <>
         <ScrollToTop />
         <PageTracking />
         <AuthProvider>
           <RouteBoundary>
+           <Suspense fallback={<RouteFallback />}>
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/browse" element={<Browse />} />
@@ -166,11 +202,18 @@ const App = () => (
 
               <Route path="*" element={<NotFound />} />
             </Routes>
+           </Suspense>
           </RouteBoundary>
         </AuthProvider>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
+  </>
+);
+
+const App = () => (
+  <AppProviders>
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
+  </AppProviders>
 );
 
 export default App;
