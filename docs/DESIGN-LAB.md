@@ -116,8 +116,16 @@ By measure, score and rank (baseline rank is of 25, `r5` of 10):
 | agent affordances | 7.3 (4) | 10.0 (1) | singlet.bio, Supabase |
 
 What changed between the baseline and `r5`, in measured facts: words of content in the HTML without JavaScript
-0 to 1,683; first paint 5.1 s to 0.31 s; page weight 1,588 KB to 345 KB; axe-core failures 16 to 0; tap targets
-under 24 px on a phone 32 to 0; a visible `h1`; structured data.
+0 to 1,683; page weight 1,588 KB to 345 KB; axe-core failures 16 to 0; tap targets under 24 px on a phone 32 to
+0; a visible `h1`; structured data.
+
+**The baseline's performance score is too low.** It was taken before the warm-up was added to the harness and
+recorded a first paint of 5.1 s for the live site, which included about a second of browser start-up and a slow
+moment on the network. Measured the same way as `r4` and `r5` (`WARM=1 node scripts/design-lab/paint.mjs`, three
+runs each, 2026-12-02), the live site painted first at 0.44 to 0.66 s and the redesign at 0.37 to 0.69 s on a
+fast connection: a small gain, not a tenfold one. With a fair performance score the baseline overall would be
+about 0.2 higher. The difference that does not depend on the connection is what the first paint waits for: the
+old page for 1.4 MB of script, the new one for its HTML and stylesheet.
 
 After `r5` three notes from its judges were applied and checked with `routes.mjs` and `axe.mjs`, but not judged
 again: the institution named in the first view, the header's Get started as a link, and the phone section bar
