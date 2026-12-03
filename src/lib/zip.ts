@@ -108,6 +108,8 @@ export function zipParts(entries: ZipEntry[]): Uint8Array[] {
     offset += 30 + name.length + e.data.length;
   }
   const centralSize = central.reduce((n, r) => n + r.length, 0);
+  // This writer has no zip64: offsets and counts are 32 and 16 bits. Past that, the file would be unreadable.
+  if (offset + centralSize > 0xfffffffe || entries.length > 0xfffe) throw new Error("These cells make a file larger than 4 GB, which cannot be packed here. Take fewer cells from each group, or use the Python or R lines.");
   const end = new DataView(new ArrayBuffer(22));
   end.setUint32(0, EOCD, true);
   end.setUint16(8, entries.length, true);

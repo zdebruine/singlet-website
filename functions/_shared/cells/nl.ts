@@ -44,7 +44,7 @@ interface Entry {
 const FIELD_ORDER = ["sex", "ancestry", "cell_type", "development_stage", "disease", "tissue", "organism", "donor_status", "tissue_type", "tumor_sample_type", "sample_kind", "perturbation", "assay"];
 
 const STOP = new Set(
-  "a an the of from in on at to for with and by as that which are is were was be all any show me find get give list cells cell samples sample studies study donors donor patients patient people individuals subjects tissue tissues derived origin ancestry descent".split(
+  "a an the of from in on at to for with and by as that which are is were was be all any show me find get give list please send fetch pull take download i need want would like just cells cell samples sample studies study donors donor patients patient people individuals subjects tissue tissues derived origin ancestry descent".split(
     " "
   )
 );
@@ -88,79 +88,119 @@ const SPELLING: [RegExp, string][] = [
 ];
 
 // ── ages in words ────────────────────────────────────────────────────────────
-// GEO records an age in whole years, so "over 70" keeps donors recorded as 70 or older and "under 18" those recorded below 18.
-const AGE_N = "(\\d{1,3})";
-const AGE_UNIT = "(?:\\s*-?\\s*(?:years?|yrs?|y\\.?o\\.?)(?:\\s*-?\\s*olds?)?(?:\\s+of\\s+age)?)";
-/** A bare number after "over" or "under" is an age unless it counts something else. */
-const NOT_A_COUNT = "(?![,.]?\\d)(?!\\s*(?:%|percent\\b|k\\b|(?:cells?|genes?|umis?|reads?|samples?|studies|study|donors?|patients?|counts?)\\b))";
+// GEO records an age in whole years, so "over 70" keeps donors recorded as 70 or older and "under 18" those recorded
+// below 18. The rules are strict on purpose: a number is an age only when the words around it say so. Anything else
+// ("over 100 macrophages", "Ki-67+", "under 6 months") is left alone, and an age that cannot be one range ("under 30
+// or over 50", "not aged 20 to 40") is taken out and reported as not used rather than guessed at.
+
+/** A number that stands on its own: not the tail of a name ("Ki-67", "COVID-19", "CD8") or of a larger number. */
+const AGE_N = "(?<![\\w.,:'’+-])(\\d{1,3})";
+/** The far end of a span ("20 to 40"). */
+const AGE_N2 = "(\\d{1,3})";
+const YEARS = "\\s*-?\\s*(?:years?|yrs?|y\\.?o\\.?)(?![\\w])(?:\\s*-?\\s*olds?\\b)?(?:\\s+of\\s+age\\b)?";
+/** After a bare number, the phrase must end: another noun ("over 50 B cells", "under 6 months") means it is not an age. */
+const PHRASE_ENDS = "(?![,.]?\\d)(?=\\s*(?:$|[,.;:)!?]|(?:and|or|but|from|in|with|who|that|which|only)\\b))";
+const IN_YEARS = `(?:${YEARS}|${PHRASE_ENDS})`;
+/** After "the age of N": anything but another unit or more digits. */
+const NOT_ANOTHER_UNIT = "(?![,.]?\\d)(?!\\s*(?:months?|mos?|weeks?|wks?|days?|hours?|hrs?)\\b)";
 const BELOW = 0.0001;
 type AgeRange = [number | null, number | null];
 const AGE_RULES: { re: RegExp; range: (a: number, b: number) => AgeRange; say: (a: number, b: number) => string }[] = [
-  { re: new RegExp(`\\b(?:between|from|aged?|ages)\\s+(?:the\\s+ages?\\s+of\\s+)?${AGE_N}\\s*(?:and|to|-|–)\\s*${AGE_N}${AGE_UNIT}?${NOT_A_COUNT}`), range: (a, b) => [a, b], say: (a, b) => `${a} to ${b}` },
-  { re: new RegExp(`\\b${AGE_N}\\s*(?:to|-|–)\\s*${AGE_N}${AGE_UNIT}`), range: (a, b) => [a, b], say: (a, b) => `${a} to ${b}` },
-  { re: new RegExp(`\\b(?:aged?\\s+)?${AGE_N}${AGE_UNIT}?\\s*(?:\\+|(?:and|or)\\s+(?:over|older|above|up)\\b)`), range: (a) => [a, null], say: (a) => `${a} and over` },
-  { re: new RegExp(`\\bat\\s+least\\s+${AGE_N}${AGE_UNIT}`), range: (a) => [a, null], say: (a) => `${a} and over` },
-  { re: new RegExp(`\\b(?:over|above|older\\s+than|more\\s+than)\\s+(?:the\\s+age\\s+of|age)\\s+${AGE_N}${AGE_UNIT}?`), range: (a) => [a, null], say: (a) => `${a} and over` },
-  { re: new RegExp(`\\b(?:over|above|older\\s+than)\\s+${AGE_N}${AGE_UNIT}?${NOT_A_COUNT}`), range: (a) => [a, null], say: (a) => `${a} and over` },
-  { re: new RegExp(`\\bmore\\s+than\\s+${AGE_N}${AGE_UNIT}`), range: (a) => [a, null], say: (a) => `${a} and over` },
-  { re: new RegExp(`\\b(?:aged?\\s+)?${AGE_N}${AGE_UNIT}?\\s*(?:and|or)\\s+(?:under|younger|below)\\b`), range: (a) => [null, a + 1 - BELOW], say: (a) => `${a} and under` },
-  { re: new RegExp(`\\b(?:under|below|younger\\s+than|less\\s+than)\\s+(?:the\\s+age\\s+of|age)\\s+${AGE_N}${AGE_UNIT}?`), range: (a) => [null, a - BELOW], say: (a) => `under ${a}` },
-  { re: new RegExp(`\\b(?:under|below|younger\\s+than)\\s+${AGE_N}${AGE_UNIT}?${NOT_A_COUNT}`), range: (a) => [null, a - BELOW], say: (a) => `under ${a}` },
-  { re: new RegExp(`\\bless\\s+than\\s+${AGE_N}${AGE_UNIT}`), range: (a) => [null, a - BELOW], say: (a) => `under ${a}` },
-  { re: new RegExp(`\\b(?:aged?)\\s+${AGE_N}${AGE_UNIT}?${NOT_A_COUNT}`), range: (a) => [a, a + 1 - BELOW], say: (a) => `${a}` },
-  { re: new RegExp(`\\b${AGE_N}\\s*-?\\s*years?\\s*-?\\s*olds?\\b`), range: (a) => [a, a + 1 - BELOW], say: (a) => `${a}` },
-];
+  [`\\b(?:between|from|aged?|ages)\\s+(?:the\\s+ages?\\s+of\\s+)?${AGE_N}\\s*(?:and|to|-|–)\\s*${AGE_N2}${IN_YEARS}`, (a: number, b: number): AgeRange => [a, b], (a: number, b: number) => `${a} to ${b}`],
+  [`${AGE_N}\\s*(?:to|-|–)\\s*${AGE_N2}${YEARS}`, (a: number, b: number): AgeRange => [a, b], (a: number, b: number) => `${a} to ${b}`],
+  [`(?:\\baged?\\s+)?${AGE_N}(?:${YEARS})?(?:\\s*\\+${PHRASE_ENDS}|\\s+(?:and|or)\\s+(?:over|older|above|up)\\b(?!\\s+\\d))`, (a: number): AgeRange => [a, null], (a: number) => `${a} and over`],
+  [`\\bat\\s+least\\s+${AGE_N}${YEARS}`, (a: number): AgeRange => [a, null], (a: number) => `${a} and over`],
+  [`\\b(?:over|above|older\\s+than|more\\s+than)\\s+(?:the\\s+age\\s+of|age)\\s+${AGE_N}(?:${YEARS}|${NOT_ANOTHER_UNIT})`, (a: number): AgeRange => [a, null], (a: number) => `${a} and over`],
+  [`\\b(?:over|above|older\\s+than)\\s+${AGE_N}${IN_YEARS}`, (a: number): AgeRange => [a, null], (a: number) => `${a} and over`],
+  [`\\bmore\\s+than\\s+${AGE_N}${YEARS}`, (a: number): AgeRange => [a, null], (a: number) => `${a} and over`],
+  [`(?:\\baged?\\s+)?${AGE_N}(?:${YEARS})?\\s+(?:and|or)\\s+(?:under|younger|below)\\b(?!\\s+\\d)`, (a: number): AgeRange => [null, a + 1 - BELOW], (a: number) => `${a} and under`],
+  [`\\b(?:under|below|younger\\s+than|less\\s+than)\\s+(?:the\\s+age\\s+of|age)\\s+${AGE_N}(?:${YEARS}|${NOT_ANOTHER_UNIT})`, (a: number): AgeRange => [null, a - BELOW], (a: number) => `under ${a}`],
+  [`\\b(?:under|below|younger\\s+than)\\s+${AGE_N}${IN_YEARS}`, (a: number): AgeRange => [null, a - BELOW], (a: number) => `under ${a}`],
+  [`\\bless\\s+than\\s+${AGE_N}${YEARS}`, (a: number): AgeRange => [null, a - BELOW], (a: number) => `under ${a}`],
+  [`\\baged?\\s+${AGE_N}${IN_YEARS}`, (a: number): AgeRange => [a, a + 1 - BELOW], (a: number) => `${a}`],
+  [`${AGE_N}\\s*-?\\s*years?\\s*-?\\s*olds?\\b`, (a: number): AgeRange => [a, a + 1 - BELOW], (a: number) => `${a}`],
+].map(([re, range, say]) => ({ re: new RegExp(re as string, "g"), range: range as (a: number, b: number) => AgeRange, say: say as (a: number, b: number) => string }));
 
-/** Take the ages out of a question: the text without them, and one age_years reading (several phrases narrow one range). */
-export function readAges(q: string): { rest: string; reading: Reading | null } {
+const NEGATION_BEFORE = /(?:^|\s)(?:not|no|non|without|excluding|except|exclude)\s+$/i;
+
+/**
+ * Take the ages out of a question: the text without them, one age_years reading (several phrases narrow one range), and
+ * the age phrases that were understood as ages but cannot be said as one range, which the caller reports as not used.
+ */
+export function readAges(q: string): { rest: string; reading: Reading | null; unused: string[] } {
   let rest = q;
   let min: number | null = null;
   let max: number | null = null;
   const texts: string[] = [];
   const said: string[] = [];
+  const unused: string[] = [];
   for (const rule of AGE_RULES) {
+    let from = 0;
     for (;;) {
+      rule.re.lastIndex = from;
       const m = rule.re.exec(rest.toLowerCase());
       if (!m) break;
       const a = Number(m[1]);
       const b = m[2] !== undefined ? Number(m[2]) : a;
-      // not an age: leave the words for the vocabulary
-      if (a > 120 || b > 120 || b < a) break;
+      // not an age: leave the words where they are and look further along
+      if (a > 120 || b > 120 || b < a) {
+        from = m.index + 1;
+        continue;
+      }
       let [lo, hi] = rule.range(a, b);
       let words = rule.say(a, b);
-      // "not over 70" is under 70 and "not under 18" is 18 and over; a negated span ("not aged 20 to 40") is left to the vocabulary
-      const before = /(?:^|\s)(not|no|non|without|excluding|except|exclude)\s+$/i.exec(rest.slice(0, m.index));
-      let start = m.index;
-      if (before) {
-        if (lo !== null && hi !== null) break;
-        if (lo !== null) [lo, hi, words] = [null, lo - BELOW, `under ${a}`];
-        else [lo, hi, words] = [Math.ceil(hi as number), null, `${Math.ceil(hi as number)} and over`];
-        start = m.index - before[0].length + (before[0].length - before[0].trimStart().length);
+      const before = NEGATION_BEFORE.exec(rest.slice(0, m.index));
+      const start = before ? m.index - before[0].trimStart().length : m.index;
+      const text = rest.slice(start, m.index + m[0].length).trim();
+      rest = `${rest.slice(0, start)} ${rest.slice(m.index + m[0].length)}`;
+      from = start;
+      if (before && lo !== null && hi !== null) {
+        // "not aged 20 to 40" is two ranges
+        unused.push(text);
+        continue;
       }
+      // "not over 70" is under 70, and "not under 18" is 18 and over
+      if (before && lo !== null) [lo, hi, words] = [null, lo - BELOW, `under ${a}`];
+      else if (before) [lo, hi, words] = [Math.ceil(hi as number), null, `${Math.ceil(hi as number)} and over`];
       if (lo !== null) min = min === null ? lo : Math.max(min, lo);
       if (hi !== null) max = max === null ? hi : Math.min(max, hi);
-      texts.push(rest.slice(start, m.index + m[0].length).trim());
+      texts.push(text);
       said.push(words);
-      rest = `${rest.slice(0, start)} ${rest.slice(m.index + m[0].length)}`;
     }
   }
-  if (!texts.length) return { rest: q, reading: null };
+  // "under 30 or over 50" leaves nothing between its bounds: two ranges, which one filter cannot hold
+  if (min !== null && max !== null && min > max) return { rest, reading: null, unused: [...unused, ...texts] };
+  if (!texts.length) return { rest, reading: null, unused };
   const def = fieldDef("age_years")!;
-  return { rest, reading: { text: texts.join(" / "), field: def.name, level: def.level, values: [], labels: [said.join(", ")], negated: false, min, max } };
+  return { rest, reading: { text: texts.join(" / "), field: def.name, level: def.level, values: [], labels: [said.join(", ")], negated: false, min, max }, unused };
 }
 
 // ── how many ────────────────────────────────────────────────────────────────
-const AMOUNT_RE = /(?<![\w.'’-])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k|m|thousand|million)?(?![\w'’%])/i;
+// A number is a wanted number of cells only where the sentence says so: with a unit ("100k"), at the very start
+// ("20,000 macrophages from the lung", "give me 5000 T cells"), or said of cells ("5,000 cells"). Other numbers
+// ("from 120 samples", "top 2,000 genes", "day 100", an accession) are left alone.
+const AMOUNT_N = "(\\d{1,3}(?:,\\d{3})+|\\d+(?:\\.\\d+)?)";
+const ALONE = "(?<![\\w.,:'’+-])";
+const LEAD_IN = "(?:please\\s+)?(?:(?:give|get|send|show|find|fetch|pull|sample|take|download)\\s+(?:me\\s+)?|i\\s+(?:need|want|would\\s+like)\\s+)?(?:(?:just|about|around|roughly|up\\s+to|at\\s+most)\\s+)?";
+const NOT_COUNTED = "(?!\\s+(?:samples?|studies|study|donors?|patients?|genes?|umis?|reads?|hours?|days?|weeks?|months?|years?)\\b)";
+const AMOUNT_RULES: RegExp[] = [
+  new RegExp(`${ALONE}${AMOUNT_N}\\s*(k|thousand|million)\\b(?!['’%+-])`, "i"),
+  new RegExp(`^\\s*${LEAD_IN}${AMOUNT_N}(?![\\w.,:'’%+-])${NOT_COUNTED}`, "i"),
+  new RegExp(`${ALONE}${AMOUNT_N}(?=\\s+(?:random\\s+|single\\s+)?cells?\\b)`, "i"),
+];
 
-/** Take a wanted number of cells out of a question: the first number of a hundred or more that is not a year. */
+/** Take a wanted number of cells out of a question, when it says one: a hundred or more, and not a year. */
 export function readAmount(q: string): { rest: string; amount: number | null } {
-  const m = AMOUNT_RE.exec(q);
-  if (!m) return { rest: q, amount: null };
-  const unit = (m[2] ?? "").toLowerCase();
-  const n = Number(m[1].replace(/,/g, "")) * (unit === "k" || unit === "thousand" ? 1e3 : unit === "m" || unit === "million" ? 1e6 : 1);
-  const year = !unit && /^\d{4}$/.test(m[1]) && n >= 1990 && n <= 2040;
-  if (!Number.isFinite(n) || n < 100 || year) return { rest: q, amount: null };
-  return { rest: `${q.slice(0, m.index)} ${q.slice(m.index + m[0].length)}`, amount: Math.round(n) };
+  for (const re of AMOUNT_RULES) {
+    const m = re.exec(q);
+    if (!m) continue;
+    const unit = (m[2] ?? "").toLowerCase();
+    const n = Number(m[1].replace(/,/g, "")) * (unit === "k" || unit === "thousand" ? 1e3 : unit === "million" ? 1e6 : 1);
+    const year = !unit && /^\d{4}$/.test(m[1]) && n >= 1990 && n <= 2040;
+    if (!Number.isFinite(n) || n < 100 || year) continue;
+    return { rest: `${q.slice(0, m.index)} ${q.slice(m.index + m[0].length)}`, amount: Math.round(n) };
+  }
+  return { rest: q, amount: null };
 }
 
 let dictMemo: { key: string; dict: Map<string, Entry[]>; maxLen: number } | null = null;
@@ -245,9 +285,7 @@ export function parseCellQuestion(q: string, idx: CellIndex, facts: SampleFacts)
   const unparsed: string[] = [];
   // ontology ids written into the question ("CL:0000084", "cl:84", "CL_0000084") name their term; the term's descendants follow from the filter itself
   const idRe = /(?<![\w:])(?:(?:cl|uberon|mondo)[:_]\d+|hancestro[:_]\d{4})(?![\w:])/gi;
-  const ages = readAges(q);
-  const wanted = readAmount(ages.rest);
-  const rest = wanted.rest.replace(idRe, (m) => {
+  const withoutIds = q.replace(idRe, (m) => {
     const id = /^hancestro/i.test(m) ? `HANCESTRO:${m.slice(10)}` : normalizeOboId(m);
     const field = id.startsWith("CL:") ? "cell_type" : id.startsWith("HANCESTRO:") ? "ancestry" : id.startsWith("UBERON:") ? "tissue" : "disease";
     const known = field === "cell_type" ? !!(idx.terms[id] ?? facts.labels[id]) : field === "ancestry" ? !!HANCESTRO_LABELS[id] : !!facts.labels[id];
@@ -257,7 +295,10 @@ export function parseCellQuestion(q: string, idx: CellIndex, facts: SampleFacts)
     } else unparsed.push(m);
     return " ";
   });
-  const toks = tokenize(rest);
+  const ages = readAges(withoutIds);
+  unparsed.push(...ages.unused);
+  const wanted = readAmount(ages.rest);
+  const toks = tokenize(wanted.rest);
   let neg = false;
   let orNext = false;
   const label = (field: string, v: string) => idx.terms[v] ?? facts.labels[v] ?? HANCESTRO_LABELS[v] ?? v;

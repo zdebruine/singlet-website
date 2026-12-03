@@ -4,6 +4,7 @@ import { checkGroups, contrastFields, exclusiveGroups, nameFor, namedSeveral, sp
 import { describeCells, plural, replyTo, whyEmpty } from "@/lib/reply";
 import { crc32, readStoredZip, safeName, zipParts } from "@/lib/zip";
 import { greetingFor, GREETINGS } from "@/lib/greetings";
+import { pythonFor, rFor } from "@/lib/cell-code";
 
 const fv = (value: string, cells: number, label?: string): FacetValue => ({ value, cells, label });
 const T = { field: "cell_type", any: ["CL:0000084"] };
@@ -97,7 +98,8 @@ describe("checking a comparison", () => {
   it("leaves the compared field alone and reports what else differs", () => {
     const covid = group("COVID-19", { and: [T, COVID] }, { assay: [fv("10x 5'", 950), fv("10x 3'", 50)], sex: [fv("female", 500), fv("male", 500)], disease: [fv("MONDO:0100096", 1000, "COVID-19")] }, ["GSE1"]);
     const healthy = group("Healthy", { and: [T, HEALTHY] }, { assay: [fv("10x 3'", 800), fv("10x 5'", 200)], sex: [fv("female", 520), fv("male", 480)], donor_status: [fv("healthy", 1000)] }, ["GSE2", "GSE3"]);
-    expect([...contrastFields([covid, healthy])].sort()).toEqual(["disease", "donor_status"]);
+    // disease, its coarse group and donor status say the same thing at different grain
+    expect([...contrastFields([covid, healthy])].sort()).toEqual(["disease", "disease_group", "donor_status"]);
     const found = checkGroups([covid, healthy]);
     expect(found.map((f) => f.kind)).toEqual(["no_shared_study", "differs"]);
     const assay = found[1];
@@ -115,6 +117,12 @@ describe("checking a comparison", () => {
     expect(found[0].fix?.clause).toEqual({ field: "study", any: ["GSE2"], not: false });
     const c = group("Male", b.where, same, ["GSE1", "GSE2"]);
     expect(checkGroups([a, c])).toEqual([]);
+  });
+  it("does not report the comparison itself under another name", () => {
+    // told apart by the coarse tissue group: the finer tissue differs too, and that is the comparison, not a confounder
+    const a = group("Blood", { and: [T, { field: "tissue_group", any: ["Blood / PBMC"] }] }, { tissue: [fv("UBERON:0000178", 1000, "blood")] }, ["GSE1"]);
+    const b = group("Lung", { and: [T, { field: "tissue_group", any: ["Lung / airway"] }] }, { tissue: [fv("UBERON:0002048", 1000, "lung")] }, ["GSE1"]);
+    expect(checkGroups([a, b])).toEqual([]);
   });
   it("does not compare a field most cells do not record", () => {
     const a = group("A", { and: [T, COVID] }, { assay: [fv("10x 5'", 100), fv("Unknown", 900)] }, ["GSE1"]);
@@ -168,6 +176,34 @@ describe("a bundle of downloads", () => {
     expect(crc32(enc.encode("123456789"))).toBe(0xcbf43926);
     expect(() => readStoredZip(new Uint8Array(40))).toThrow();
     expect(safeName("COVID-19 / over 70")).toBe("COVID-19_over_70");
+  });
+});
+
+describe("the code a visitor copies", () => {
+  const lung = { and: [T, { field: "assay", any: ["10x 3'"] }] };
+  it("asks Python for as many cells as were chosen, file by file", () => {
+    const code = pythonFor([{ name: "cells", where: lung }], 20000);
+    expect(code).toContain("adata = cells(");
+    expect(code).toContain(", 20000, ");
+    expect(code).toContain('"max_cells": min(max_cells, 10000)');
+    expect(code).toContain("X-Export-Next");
+    expect(code).toContain("r.status_code == 413");
+    // the filter is a Python literal: an apostrophe inside a value stays inside double quotes
+    expect(code).toContain(`"any":["10x 3'"]`);
+    expect(code).not.toMatch(/\.s1\b|singlet\.s1/);
+  });
+  it("keeps every group when two have the same name or none", () => {
+    const sets = [
+      { name: "Healthy", where: T },
+      { name: "Healthy", where: BLOOD },
+      { name: " ", where: COVID },
+    ];
+    const py = pythonFor(sets, 5000);
+    for (const key of ['"Healthy":', '"Healthy 2":', '"Group 3":']) expect(py).toContain(key);
+    const r = rFor(sets, 5000);
+    for (const key of ['"Healthy" =', '"Healthy 2" =', '"Group 3" =']) expect(r).toContain(key);
+    expect(r).toContain("max_cells = 5000");
+    expect(r).toContain('\\"field\\":\\"cell_type\\"');
   });
 });
 

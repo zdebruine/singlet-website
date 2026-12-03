@@ -91,6 +91,15 @@ export interface Finding {
 
 /** Sample properties that can differ between groups without being the question. Cell type is left out: it is biology. */
 const CHECKED = ["tissue", "assay", "sex", "perturbation", "donor_status", "sample_kind", "tissue_type", "organism"];
+/** Fields that describe the same thing at different grain: groups told apart by one are not reported as differing on another. */
+const FAMILIES = [
+  ["tissue", "tissue_group"],
+  ["disease", "disease_group", "donor_status"],
+  ["tissue_type", "sample_kind", "cell_line"],
+  ["assay", "chemistry"],
+  ["sex", "donor_sex"],
+  ["ancestry", "donor_ancestry"],
+];
 /** Half the cells or more must record the field, in every group, before it is compared. */
 const MIN_RECORDED = 0.5;
 /** Largest difference in share between two groups that is let pass. */
@@ -126,6 +135,7 @@ export function contrastFields(groups: { where: unknown }[]): Set<string> {
   });
   const out = new Set<string>();
   for (const m of per) for (const [k, v] of m) if (per.some((o) => o.get(k) !== v)) out.add(k.replace(/^!/, ""));
+  for (const family of FAMILIES) if (family.some((f) => out.has(f))) family.forEach((f) => out.add(f));
   return out;
 }
 

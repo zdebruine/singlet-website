@@ -21,35 +21,58 @@ const pyStr = (s: string): string => JSON.stringify(s);
 const rStr = (where: unknown): string => JSON.stringify(JSON.stringify(where));
 
 const PY_HEAD = `# pip install requests pandas scanpy
-import io, json, zipfile, requests, pandas as pd, scanpy as sc`;
+import io, json, zipfile, requests, pandas as pd, scanpy as sc, anndata as ad`;
 
+// One file carries up to 10,000 cells, so a larger request is read file by file; when the cells are spread thin across
+// many samples a file of that size is refused (413) and asked for again at half the size, as the site's own button does.
 const PY_READ = `def cells(where, max_cells, folder):
     """The cells a filter matches, as AnnData: counts in .X, what is known of each cell in .obs."""
-    r = requests.get("${EXPORT}", params={"where": json.dumps(where), "max_cells": max_cells})
-    r.raise_for_status()
-    z = zipfile.ZipFile(io.BytesIO(r.content))
-    z.extractall(folder)
-    path = f"{folder}/{z.namelist()[0].split('/')[0]}"
-    a = sc.read_10x_mtx(path)
-    a.obs = pd.read_csv(f"{path}/obs.tsv.gz", sep="\\t", index_col="cell").loc[a.obs_names]
-    return a`;
+    url = "${EXPORT}"
+    params = {"where": json.dumps(where), "max_cells": min(max_cells, 10000)}
+    parts, got = [], 0
+    while url and got < max_cells:
+        r = requests.get(url, params=params)
+        if r.status_code == 413 and params and params["max_cells"] > 250:
+            params["max_cells"] //= 2
+            continue
+        r.raise_for_status()
+        z = zipfile.ZipFile(io.BytesIO(r.content))
+        z.extractall(f"{folder}/{len(parts)}")
+        path = f"{folder}/{len(parts)}/{z.namelist()[0].split('/')[0]}"
+        a = sc.read_10x_mtx(path)
+        a.obs = pd.read_csv(f"{path}/obs.tsv.gz", sep="\\t", index_col="cell").loc[a.obs_names]
+        parts.append(a)
+        got += a.n_obs
+        url, params = r.headers.get("X-Export-Next"), None
+    return (ad.concat(parts) if len(parts) > 1 else parts[0])[:max_cells].copy()`;
 
 const PY_WRITE = `adata.write_h5ad("cells.h5ad")   # or write_loom, write_zarr, write_csvs`;
+
+/** Names as keys: none empty, none twice ("Healthy", "Healthy 2"). */
+function distinctNames(sets: NamedFilter[]): NamedFilter[] {
+  const taken = new Set<string>();
+  return sets.map((s, i) => {
+    const base = s.name.trim() || `Group ${i + 1}`;
+    let name = base;
+    for (let n = 2; taken.has(name); n++) name = `${base} ${n}`;
+    taken.add(name);
+    return { ...s, name };
+  });
+}
 
 /** One file carries up to this many cells. */
 export const FILE_CELLS = 10000;
 
 export function pythonFor(sets: NamedFilter[], maxCells: number): string {
-  const n = Math.min(maxCells, FILE_CELLS);
-  if (sets.length === 1) return `${PY_HEAD}\n\n${PY_READ}\n\nadata = cells(${py(sets[0].where)}, ${n}, "cells")\n${PY_WRITE}`;
-  const groups = sets.map((s) => `    ${pyStr(s.name)}: ${py(s.where)},`).join("\n");
-  return `${PY_HEAD}, anndata as ad\n\n${PY_READ}\n\ngroups = {\n${groups}\n}\nparts = {name: cells(where, ${n}, f"group_{i}") for i, (name, where) in enumerate(groups.items())}\nadata = ad.concat(parts, label="group", index_unique="-")   # .obs["group"] says which group a cell is in\n${PY_WRITE}`;
+  if (sets.length === 1) return `${PY_HEAD}\n\n${PY_READ}\n\nadata = cells(${py(sets[0].where)}, ${maxCells}, "cells")\n${PY_WRITE}`;
+  const groups = distinctNames(sets).map((s) => `    ${pyStr(s.name)}: ${py(s.where)},`).join("\n");
+  return `${PY_HEAD}\n\n${PY_READ}\n\ngroups = {\n${groups}\n}\nparts = {name: cells(where, ${maxCells}, f"group_{i}") for i, (name, where) in enumerate(groups.items())}\nadata = ad.concat(parts, label="group", index_unique="-")   # .obs["group"] says which group a cell is in\n${PY_WRITE}`;
 }
 
 export function rFor(sets: NamedFilter[], maxCells: number): string {
   const head = `# ${R_INSTALL}\nlibrary(singlet)`;
   if (sets.length === 1) return `${head}\n\nwhere <- ${rStr(sets[0].where)}\nsce <- singlet_fetch_cells(where, max_cells = ${maxCells})   # SingleCellExperiment; as = "seurat" for Seurat\nsaveRDS(sce, "cells.rds")`;
-  const groups = sets.map((s) => `  ${JSON.stringify(s.name)} = ${rStr(s.where)}`).join(",\n");
+  const groups = distinctNames(sets).map((s) => `  ${JSON.stringify(s.name)} = ${rStr(s.where)}`).join(",\n");
   return `${head}\n\ngroups <- list(\n${groups}\n)\ncells <- lapply(groups, singlet_fetch_cells, max_cells = ${maxCells})   # one SingleCellExperiment per group\nsaveRDS(cells, "groups.rds")`;
 }
 

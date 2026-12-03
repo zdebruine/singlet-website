@@ -213,7 +213,9 @@ const Search = () => {
   const now = thread.findIndex((t) => t.to === here);
   const earlier = asked ? (now >= 0 ? thread.slice(0, now) : thread) : [];
 
-  const go = (nextWhere: unknown, saidText: string, extra?: { amount?: number }) => navigate(hrefFor(nextWhere), { state: { said: saidText, editing: state.editing, ...extra } });
+  // How many cells were asked for ("20,000 macrophages") stays with the conversation as it is narrowed.
+  const wanted = state.amount ?? answer?.question?.amount ?? null;
+  const go = (nextWhere: unknown, saidText: string, extra?: { amount?: number }) => navigate(hrefFor(nextWhere), { state: { said: saidText, editing: state.editing, amount: wanted ?? undefined, ...extra } });
   const narrow = (field: string, v: FacetValue) => clauses && go(whereOf([...clauses.filter((c) => !(c.field === field && !c.not)), { field, any: [v.value], not: false }]), `Only ${tidy(v.label ?? v.value)}`);
   const drop = (i: number) => clauses && go(whereOf(clauses.filter((_, k) => k !== i)), `Without ${clauseText(answer, clauses[i])}`);
 
@@ -263,7 +265,6 @@ const Search = () => {
   const several = clauses && answer && answer.totals.cells > 0 ? namedSeveral(clauses) : null;
   const kept = answer ? groups.find((g) => sameWhere(g.where, answer.query.where)) : undefined;
   const editing = state.editing ? groups.find((g) => g.id === state.editing) : undefined;
-  const wanted = state.amount ?? answer?.question?.amount ?? null;
   const openGroup = (g: Group) => navigate(hrefFor(g.where), { state: { said: `Open ${g.name}`, editing: g.id } });
   const matchAll = (clause: Clause) => replaceAll(groups.map((g) => ({ ...g, where: withClause(g.where, clause) })));
 

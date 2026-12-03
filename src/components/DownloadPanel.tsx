@@ -71,7 +71,7 @@ export function DownloadPanel({ accession, bundleUrl, bundleBytes, s1 = null, st
   const curl = downloadUrl
     ? `curl -L "${downloadUrl}" -o "${accession}.singlet"`
     : manifestUrl
-      ? `curl -L "${manifestUrl}" -o "${accession}.files.json"   # the study's file list; singlet.load() reads the data`
+      ? `curl -L "${manifestUrl}" -o "${accession}.manifest.json"   # the study's file list; singlet.load() reads the data`
       : `# No bundle published yet for ${accession}`;
 
   return (

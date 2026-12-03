@@ -305,8 +305,38 @@ describe("cell search: ages and sources in words", () => {
     expect(p.readings.find((r) => r.field === "age_years")?.labels[0]).toBe("under 50");
     expect(p.readings.every((r) => !r.negated)).toBe(true);
   });
-  it("does not take a count for an age", () => {
-    for (const q of ["over 500 cells", "more than 200 genes", "over 5,000 UMIs", "under 10 samples", "T cells", "lung over time", "over 300"]) expect(range(q)).toBeNull();
+  it("does not take a count, a name or another unit for an age", () => {
+    for (const q of [
+      "over 500 cells", "more than 200 genes", "over 5,000 UMIs", "under 10 samples", "T cells", "lung over time", "over 300",
+      "Ki-67+ T cells", "COVID-19+ patients", "IL-2+ cells", "CD8+ T cells", "over 100 macrophages", "over 50 B cells from lung",
+      "infants under 6 months", "mice aged 8 weeks", "between 6 and 12 months", "UBERON:0002048 T cells", "10x 3' lung",
+    ])
+      expect(range(q), q).toBeNull();
+  });
+  it("keeps looking after a number that is not an age", () => {
+    expect(range("over 200 T cells from donors over 70")).toEqual([70, null]);
+    expect(range("over 500 cells from donors older than 65")).toEqual([65, null]);
+  });
+  it("does not guess at an age that is not one range", () => {
+    for (const q of ["lung T cells under 30 or over 50", "children under 12 or adults over 65", "T cells not aged 20 to 40"]) {
+      const r = readAges(q);
+      expect(r.reading, q).toBeNull();
+      expect(r.unused.length, q).toBeGreaterThan(0);
+    }
+    const p = parseCellQuestion("T cells from lung under 30 or over 50", idx, facts);
+    expect(p.readings.map((r) => r.field)).toEqual(["cell_type", "tissue"]);
+    expect(p.unparsed).toEqual(expect.arrayContaining(["under 30", "over 50"]));
+    // one range said twice narrows
+    expect(range("donors over 60 and under 80")?.[0]).toBe(60);
+    expect(range("donors over 60 and under 80")![1]!).toBeLessThan(80);
+  });
+  it("keeps negation with the age it belongs to", () => {
+    const a = parseCellQuestion("T cells not over 70 from lung", idx, facts);
+    expect(a.readings.map((r) => `${r.negated ? "not " : ""}${r.field}`)).toEqual(["cell_type", "tissue", "age_years"]);
+    expect(a.readings[2].max).toBeLessThan(70);
+    const b = parseCellQuestion("T cells from lung, not over 70", idx, facts);
+    expect(b.readings.map((r) => `${r.negated ? "not " : ""}${r.field}`)).toEqual(["cell_type", "tissue", "age_years"]);
+    expect(b.readings[2].labels[0]).toBe("under 70");
   });
   it("puts the age into the filter and takes its words out of the question", () => {
     const p = parseCellQuestion("T cells from adult lung in patients over the age of 50", idx, facts);
@@ -325,7 +355,20 @@ describe("cell search: ages and sources in words", () => {
     expect(readAmount("100k T cells").amount).toBe(100000);
     expect(readAmount("1.5 million neurons").amount).toBe(1500000);
     expect(readAmount("5000 cells from liver").amount).toBe(5000);
-    for (const q of ["CD8 T cells", "10x 3' lung", "T cells from 2021", "GSE138867", "50 cells", "IL-17 producing cells", "HLA-DR+ monocytes"]) expect(readAmount(q).amount).toBeNull();
+    expect(readAmount("give me 5000 T cells").amount).toBe(5000);
+    expect(readAmount("please send me about 2,000 B cells").amount).toBe(2000);
+    for (const q of [
+      "CD8 T cells", "10x 3' lung", "T cells from 2021", "GSE138867", "GSE 138867", "50 cells", "IL-17 producing cells", "HLA-DR+ monocytes",
+      "B cells from 120 samples", "top 2,000 genes in T cells", "organoids at day 100", "UBERON:0002048 T cells", "CL:0000236", "MONDO:0005015 lung",
+      "120 samples of lung", "2021 lung studies", "over 100 macrophages",
+    ])
+      expect(readAmount(q).amount, q).toBeNull();
+    // an ontology id keeps naming its term
+    const byId = parseCellQuestion("UBERON:0002048 T cells", idx, facts);
+    expect(byId.amount).toBeUndefined();
+    expect(byId.readings.map((r) => [r.field, r.values])).toEqual(expect.arrayContaining([["tissue", ["UBERON:0002048"]]]));
+    expect(byId.unparsed).toEqual([]);
+    expect(parseCellQuestion("give me 5000 T cells from lung", idx, facts).unparsed).toEqual([]);
     const p = parseCellQuestion("5,000 T cells from lung", idx, facts);
     expect(p.amount).toBe(5000);
     expect(p.unparsed).toEqual([]);
