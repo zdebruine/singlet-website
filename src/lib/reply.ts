@@ -86,7 +86,7 @@ function share(field: string, label: string, p: number): string {
 
 /** What the atlas cannot see: each field that was asked about and that most studies did not record. */
 export function notRecorded(answer: CellAnswer): string[] {
-  return (answer.unmapped ?? []).filter((u) => u.cells_share >= 0.5).map((u) => `${cap(fieldName(u.field))} is recorded for ${Math.max(1, Math.round((1 - u.cells_share) * 100))}% of the atlas.`);
+  return (answer.unmapped ?? []).filter((u) => u.cells_share >= 0.5).map((u) => `${u.field === "donor_status" ? "Donor health" : cap(fieldName(u.field))} is recorded for ${Math.max(1, Math.round((1 - u.cells_share) * 100))}% of the atlas.`);
 }
 
 /** The reply to a question that found cells. */
