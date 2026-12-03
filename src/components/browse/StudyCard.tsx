@@ -11,7 +11,7 @@ interface Props {
   row: StudyRow;
   selected: boolean;
   onToggle: (row: StudyRow) => void;
-  /** Violet label when the explanation belongs to an interpreted query. */
+  /** True when the explanation belongs to a question read in plain English. */
   ai: boolean;
   why?: string;
   /** True when `why` was written by the model (signed-in explanations), not derived from the filters. */
@@ -126,7 +126,7 @@ export function StudyCard({ row, selected, onToggle, ai, why, aiWhy }: Props) {
                   AI
                 </span>
               )}
-              <span className={cn("font-medium", ai || aiWhy ? "text-ai" : "text-muted-foreground")}>{ai || aiWhy ? "Why it matches:" : "Matches:"}</span> <span className="text-foreground/85">{explanation}</span>
+              <span className="font-medium text-foreground">{ai || aiWhy ? "Why it matches:" : "Matches:"}</span> <span className="text-foreground/85">{explanation}</span>
             </p>
           )}
 

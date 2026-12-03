@@ -256,14 +256,14 @@ export function StudyTable({ rows, columns, selectedIds, onToggle, onTogglePage,
                 {columns.map((c) =>
                   c.key === "study" ? (
                     <td key={c.key} className="align-top">
-                      <Link to={`/study/${r.gse_id}`} className="font-medium text-foreground hover:text-primary line-clamp-2">
+                      <Link to={`/study/${r.gse_id}`} className="min-h-6 font-medium text-foreground hover:text-primary line-clamp-2">
                         {r.title ?? "Untitled study"}
                       </Link>
                       {r.conditions_label && <div className="mt-0.5 text-[12px] text-muted-foreground truncate">{r.conditions_label}</div>}
                       {explanation && (
                         <div className="mt-0.5 text-[12px] text-muted-foreground line-clamp-1" title={explanation}>
                           {modelWritten && <span className="ai-badge mr-1 align-[1px]">AI</span>}
-                          <span className={cn("font-medium", ai || modelWritten ? "text-ai" : "")}>{ai || modelWritten ? "Why: " : ""}</span>
+                          <span className="font-medium text-foreground">{ai || modelWritten ? "Why: " : ""}</span>
                           {explanation}
                         </div>
                       )}

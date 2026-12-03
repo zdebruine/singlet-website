@@ -261,7 +261,7 @@ const Browse = () => {
       type="button"
       onClick={explain}
       disabled={explaining || (!!user && pendingExplain.length === 0)}
-      className="inline-flex h-8 items-center gap-1.5 text-[13.5px] font-medium text-ai hover:underline underline-offset-4 disabled:opacity-60 disabled:no-underline"
+      className="lp-link h-8 text-[14px] disabled:no-underline disabled:text-muted-foreground"
       title={user ? "One grounded sentence per study, written by the model from its metadata. Costs one AI explanation per 10 studies; repeats are free." : "Sign in (free) to get AI explanations"}
     >
       {explaining ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}

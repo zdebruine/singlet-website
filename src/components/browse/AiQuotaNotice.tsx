@@ -39,7 +39,7 @@ export function AiQuotaBadge({ className }: { className?: string }) {
     if (!left) return null;
     return (
       <span
-        className={cn("inline-flex items-center gap-1.5 text-[11px] text-muted-foreground whitespace-nowrap tabular", className)}
+        className={cn("inline-flex items-center gap-1.5 text-[13px] text-muted-foreground whitespace-nowrap tabular", className)}
         title={`Your monthly AI allowance${left.renews ? `, renews ${left.renews.slice(0, 10)}` : ""}. Repeated questions come from cache and use none. The Workbench has a free academic allowance for more AI search and analyses.`}
       >
         AI allowance: <span className={cn("font-medium", left.pct <= 10 ? "text-warning" : "text-foreground/80")}>{left.pct}% left</span>
@@ -49,10 +49,10 @@ export function AiQuotaBadge({ className }: { className?: string }) {
   }
   if (!quota) return null;
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-[11px] text-muted-foreground whitespace-nowrap tabular", className)}>
+    <span className={cn("inline-flex items-center gap-1.5 text-[13px] text-muted-foreground whitespace-nowrap tabular", className)}>
       <span title="The search box has a small free AI allowance. Repeated questions come from cache and use none.">Free AI search</span>
       <span aria-hidden="true">·</span>
-      <button type="button" onClick={() => openSignIn()} className="text-ai hover:underline underline-offset-2">
+      <button type="button" onClick={() => openSignIn()} className="min-h-6 text-[var(--accent-text)] underline underline-offset-2">
         sign in for your own allowance
       </button>
     </span>
