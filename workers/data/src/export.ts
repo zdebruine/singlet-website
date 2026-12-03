@@ -536,7 +536,7 @@ export async function exportSamples(ctx: ExportCtx, body: ExportBody, version: s
         format: "singlet-cells-export",
         format_version: 1,
         license: "CC0-1.0",
-        source: "https://singlet.bio (Research Alpha), reprocessed GEO studies",
+        source: "https://singlet.bio, reprocessed GEO studies",
         index_version: version,
         modality: body.modality ?? "counts",
         modality_members: members,
@@ -608,7 +608,7 @@ function readme(name: string, cells: number, genes: number, nnz: number, modalit
   return `singlet.bio cell export (CC0 1.0: no rights reserved)
 
 ${cells} cells x ${genes} genes, ${nnz} non-zero UMI counts (${modality === "counts" ? "spliced + unspliced" : modality}), from
-Research Alpha: public GEO studies reprocessed from raw reads with one pipeline. manifest.json lists the source samples and the query.
+singlet.bio: public GEO studies reprocessed from raw reads with one pipeline. manifest.json lists the source samples and the query.
 
 Files (10x Genomics layout, genes x cells):
   matrix.mtx.gz     MatrixMarket coordinate integer counts

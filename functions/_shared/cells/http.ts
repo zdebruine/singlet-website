@@ -29,7 +29,7 @@ export const CELLS_CACHE_TTL = 300;
 const RESERVED = new Set(["where", "q", "include_low_qc", "limit", "offset", "ai", "cursor", "page_cells", "modalities", "format", "genes", "max_cells", "modality"]);
 
 export const LABEL_CAVEATS = [
-  "Cell types are the .s1 labeller's calls (Cell Ontology), validated per study at four depths: compartment 0.84, lineage 0.75, cell type 0.43, subtype 0.32. Filters at cell-type and subtype depth are previews: expect many wrong calls there; lineage-level terms (T cell, B cell, myeloid cell) are the reliable ones.",
+  "Cell types are called by singlet's pipeline from each cell's expression (Cell Ontology), validated per study at four depths: compartment 0.84, lineage 0.75, cell type 0.43, subtype 0.32. Filters at cell-type and subtype depth are previews: expect many wrong calls there; lineage-level terms (T cell, B cell, myeloid cell) are the reliable ones.",
   "The calibrated cell-type model and its public benchmark against CellTypist, scANVI, Seurat mapping and SingleR (Singlet-Bio/singlet#32, #44) are in development, not merged; the labels served are the forced labels described above.",
   "Chromosomal sex is called per cell from XIST and chrY expression; at sample level it agrees with GEO's recorded sex for 98.1% of samples. A cell without enough signal is 'unknown' and a mixed call 'ambiguous'.",
   "Genetic ancestry is called only for human donors with enough covered sites, so most cells have none: an ancestry filter covers a small part of the atlas. Genotypes are never stored or served.",
@@ -128,7 +128,7 @@ export async function readQuestion(
   waitUntil: WaitUntil,
   p: ParsedRequest,
   inputs: Inputs
-): Promise<{ readings: Reading[]; unparsed: string[]; source: string; model?: string; note?: string; cacheable: boolean; where: Expr | null }> {
+): Promise<{ readings: Reading[]; unparsed: string[]; source: string; model?: string; note?: string; amount?: number; cacheable: boolean; where: Expr | null }> {
   const nl = parseCellQuestion(p.q!, inputs.idx, inputs.facts);
   let readings = nl.readings;
   let source = "vocabulary";
@@ -163,7 +163,7 @@ export async function readQuestion(
   const year = readings.find((r) => r.field === "year");
   const withYear: Expr | null = year ? (where ? { and: [where, parseWhere({ year: year.values[0] })!] } : parseWhere({ year: year.values[0] })) : where;
   const placed = new Set(readings.flatMap((r) => r.text.split(/[\s/,]+/)));
-  return { readings, unparsed: nl.unparsed.filter((w) => !placed.has(w)), source, model, note, cacheable, where: withYear };
+  return { readings, unparsed: nl.unparsed.filter((w) => !placed.has(w)), source, model, note, amount: nl.amount, cacheable, where: withYear };
 }
 
 export function json(status: number, body: unknown, headers: Record<string, string> = {}): Response {
@@ -208,7 +208,7 @@ export async function cellSearchResponse(env: AppEnv, identity: Identity, waitUn
   if (query.include_low_qc) params.set("include_low_qc", "1");
   const body = {
     query: { where: where ? JSON.parse(canonicalWhere(where)) : null, include_low_qc: query.include_low_qc, limit: query.limit, offset: query.offset },
-    ...(nl ? { question: { q: p.q, readings: nl.readings, unparsed: nl.unparsed, source: nl.source, ...(nl.model ? { model: nl.model } : {}), ...(nl.note ? { note: nl.note } : {}) } } : {}),
+    ...(nl ? { question: { q: p.q, readings: nl.readings, unparsed: nl.unparsed, source: nl.source, ...(nl.model ? { model: nl.model } : {}), ...(nl.note ? { note: nl.note } : {}), ...(nl.amount ? { amount: nl.amount } : {}) } } : {}),
     totals: r.totals,
     ...(rowScan ? { row_scan: rowScan } : {}),
     studies: r.studies,

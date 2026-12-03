@@ -124,7 +124,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, params, request, w
           if (entry.u > MAX_INFLATE_BYTES) return { entry, index, range: await entryRange(gse, entry, index), body: null };
           return { entry, index, range: null, body: await readEntry(gse, entry, index) };
         });
-        if (!found) return corsErr(`No entry '${path}' in ${gse}.singlet`, 404);
+        if (!found) return corsErr(`No entry '${path}' in ${gse}'s study file`, 404);
         const { entry, index, range, body } = found;
 
         if (range) {
@@ -161,7 +161,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, params, request, w
       } catch (e) {
         // The index and the file still disagree after one refresh: the file is being replaced. Not cached; retry shortly.
         if (e instanceof StaleBundleError) {
-          return corsErr(`The index of ${gse}.singlet did not match the file and was refreshed; retry in a minute.`, 409);
+          return corsErr(`The index of ${gse}'s study file did not match the file and was refreshed; retry in a minute.`, 409);
         }
         return serverError(e, `bundle entry ${gse}`, {}, 502);
       }
@@ -178,7 +178,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, params, request, w
  */
 async function s1Entry(db: D1Database, gse: string, rev: string, path: string, ttl: Record<string, string>): Promise<Response> {
   const m = /^samples\/(GSM\d+)\/(.+)$/.exec(path);
-  if (!m) return corsErr(`No entry '${path}' in ${gse}: study-level files are inside the s1 manifest (s1/m/${gse}.json).`, 404);
+  if (!m) return corsErr(`No entry '${path}' in ${gse}: study-level data is in the study's file list, which GET /api/bundle/${gse}/index names.`, 404);
   const ctx = await entryContext(db, gse);
   if (ctx.excluded.has(m[1]) || isUnofferedMember(m[2], ctx)) return corsErr(`No entry '${path}' in ${gse}`, 404);
   const sample = await getS1Sample(db, gse, m[1], rev);
@@ -199,7 +199,7 @@ async function s1Entry(db: D1Database, gse: string, rev: string, path: string, t
     note:
       d.kind === 4
         ? "Nothing is stored for this file: it is regenerated from other members by the singlet package."
-        : "The sample object is immutable, so this range never changes. Decode with the singlet package (singlet.load) or see the MCP tools get_partial_download and slice_cells.",
+        : "This range never changes. Load the data with the singlet package (singlet.load in Python, singlet::load in R) or see the MCP tools get_partial_download and slice_cells.",
   }, { headers: ttl });
 }
 

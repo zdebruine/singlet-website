@@ -71,7 +71,7 @@ export function ColumnsMenu<T>({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button type="button" className="btn-secondary btn-sm" aria-label="Show or hide columns" title="Show or hide columns">
+        <button type="button" className="lp-tool" aria-label="Show or hide columns" title="Show or hide columns">
           <Columns3 size={14} />
           <span className="hidden sm:inline">Columns</span>
         </button>

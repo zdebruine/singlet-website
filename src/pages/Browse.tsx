@@ -1,24 +1,22 @@
 /**
- * /browse — find studies.
+ * /browse — the study catalog.
  *
- * One search bar. Whatever is typed goes to /api/nl-search, which reads plain
- * English, keywords and accessions. The interpretation comes back as chips;
- * editing a chip or a rail checkbox re-runs the same search with the adjusted
- * filters (URL state) and no second model call. Filter-only views (no text)
- * list studies through /api/search. AND across filter groups, any-of within a
- * group, never loosened silently.
+ * One search box. What is typed goes to /api/nl-search, which reads plain English, keywords and accessions; the reading
+ * comes back as parts that can be taken away. Narrowing (a field opened from the "Narrow by" line) re-runs the same search
+ * with the adjusted filters (URL state) and no second model call. With no text, studies are listed through /api/search.
+ * AND across fields, any-of within a field unless "all of them" is chosen, never loosened silently. Cells across studies
+ * are /search; this page is for finding a study.
  */
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ArrowRight, ChevronRight, LayoutGrid, List, Loader2, LockKeyhole, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { Loader2, Sparkles } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { cn } from "@/lib/utils";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { fmtCompact, fmtInt, organismLabel } from "@/lib/catalog-display";
-import { searchDestination } from "@/lib/search-routing";
-import { SEARCH_PLACEHOLDER } from "@/components/SearchBox";
+import { fmtCompact, fmtInt } from "@/lib/catalog-display";
+import { SearchBox } from "@/components/SearchBox";
 import { apiClient, isApiError } from "@/integrations/api/client";
 import type { AppliedFilters, NlSearchResponse, SampleRow, SearchResponse, Sort, StudyRow } from "@/integrations/api/types";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -30,7 +28,6 @@ import {
   SORTS,
   defaultSort,
   appliedToQuery,
-  activeFilters,
   appliedToState,
   browseHref,
   hasExplicitFilters,
@@ -46,7 +43,7 @@ import {
   type BrowseState,
   type View,
 } from "@/components/browse/browse-state";
-import { FilterRail } from "@/components/browse/FilterRail";
+import { Narrow } from "@/components/browse/Narrow";
 import { ActiveFiltersRow } from "@/components/browse/ActiveFiltersRow";
 import { StudyCard, StudyCardSkeleton } from "@/components/browse/StudyCard";
 import { StudyTable, STUDY_COLUMNS } from "@/components/browse/StudyTable";
@@ -56,6 +53,7 @@ import { SelectionBar } from "@/components/browse/SelectionBar";
 import { EmptyState } from "@/components/browse/EmptyState";
 import { ExportMenu } from "@/components/browse/ExportMenu";
 import { LibrarySection } from "@/components/library/LibrarySection";
+import { useLibraries } from "@/components/library/useLibraries";
 import { AddToLibraryMenu } from "@/components/library/AddToLibraryMenu";
 import { FeedbackButton } from "@/components/FeedbackDialog";
 import { useSelection } from "@/components/browse/useSelection";
@@ -66,37 +64,13 @@ function isNl(r: Result | undefined): r is NlSearchResponse {
   return !!r && "interpreted" in r;
 }
 
-function Segmented<T extends string>({
-  value,
-  options,
-  onChange,
-  ariaLabel,
-  iconOnly,
-}: {
-  value: T;
-  options: { value: T; label: string; icon?: React.ReactNode }[];
-  onChange: (v: T) => void;
-  ariaLabel: string;
-  /** Show only the icons; the label stays as the tooltip and accessible name. */
-  iconOnly?: boolean;
-}) {
+/** A choice between a few ways of showing the list, as words: the one in force is underlined. */
+function Choice<T extends string>({ value, options, onChange, ariaLabel }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; ariaLabel: string }) {
   return (
-    <div className="inline-flex rounded border border-border overflow-hidden" role="group" aria-label={ariaLabel}>
+    <div className="inline-flex items-center gap-3.5" role="group" aria-label={ariaLabel}>
       {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          aria-pressed={value === o.value}
-          aria-label={iconOnly ? o.label : undefined}
-          title={iconOnly ? o.label : undefined}
-          onClick={() => onChange(o.value)}
-          className={cn(
-            "inline-flex items-center gap-1.5 h-8 px-2.5 text-[12.5px] font-medium transition-colors border-r border-border last:border-r-0",
-            value === o.value ? "bg-secondary text-foreground" : "bg-card text-muted-foreground hover:text-foreground"
-          )}
-        >
-          {o.icon}
-          {!iconOnly && o.label}
+        <button key={o.value} type="button" className="lp-tool" aria-pressed={value === o.value} onClick={() => onChange(o.value)}>
+          {o.label}
         </button>
       ))}
     </div>
@@ -112,42 +86,39 @@ const Browse = () => {
   const sampleCols = useColumnVisibility("singlet:cols:samples", SAMPLE_COLUMNS);
   const [mine, setMine] = useState(false);
   const { user, openSignIn } = useAuth();
+  const { signedIn, libraries } = useLibraries();
   const privateResult = useQuery({
     queryKey: ["private-studies", state.q],
     queryFn: () => apiClient.product.privateStudies(state.q),
     enabled: mine && !!user,
   });
-  const privateStudies = ((privateResult.data?.studies ?? []) as Array<Record<string, unknown>>);
+  const privateStudies = (privateResult.data?.studies ?? []) as Array<Record<string, unknown>>;
   const stateKey = serializeBrowseState(state).toString();
 
   usePageMeta({
-    title: state.q ? `${state.raw || state.q} — search` : "Browse studies",
-    description: "Search the public scRNA-seq studies reprocessed so far, by organism, tissue, disease, assay, cell type, or in plain English.",
+    title: state.q ? `${state.raw || state.q} — search` : "Studies",
+    description: "Find a public single-cell RNA-seq study by title, accession or keyword, or narrow the list by organism, tissue, disease, assay and cell type.",
     path: "/browse",
     noindex: !!state.q || hasExplicitFilters(state),
   });
 
   const go = useCallback((next: BrowseState) => navigate(browseHref(next)), [navigate]);
 
-  // ── Search input ──────────────────────────────────────────────────────────
-  const [text, setText] = useState(state.raw || state.q);
-  useEffect(() => setText(state.raw || state.q), [state.raw, state.q]);
-  const submit = (e?: FormEvent) => {
-    e?.preventDefault();
-    const t = text.trim();
+  // ── Search ────────────────────────────────────────────────────────────────
+  // The box on this page searches studies. An accession is left to the box, which opens the study or the sample.
+  const boxText = state.raw || state.q;
+  const onSearch = (raw: string) => {
+    const t = raw.trim();
     if (!t) {
       go({ ...DEFAULT_STATE, level: state.level, view: state.view });
-      return;
+      return true;
     }
-    const dest = searchDestination(t);
-    if (dest && !dest.startsWith("/browse")) {
-      navigate(dest);
-      return;
-    }
-    // A new question starts clean: the interpreter (or you, via the rail) adds filters back.
+    if (/^GS[EM]\d{3,}$/i.test(t)) return false;
+    // A new question starts clean: the reading (or the visitor, by narrowing) adds filters back.
     // A sort the visitor picked is kept; the default one follows the text (newest → best match).
     const sort = state.sort === defaultSort(state.q) ? defaultSort(t) : state.sort;
     go({ ...DEFAULT_STATE, q: t, level: state.level, view: state.view, sort });
+    return true;
   };
 
   // ── Results ───────────────────────────────────────────────────────────────
@@ -157,9 +128,7 @@ const Browse = () => {
     queryFn: async ({ signal }) => {
       // Text always goes to the one search endpoint; `interpret: false` marks
       // a search whose filters the visitor has already edited.
-      const res = state.q
-        ? await apiClient.nlSearch({ ...query, q: state.q, interpret: aiMode }, signal)
-        : await apiClient.search(query, signal);
+      const res = state.q ? await apiClient.nlSearch({ ...query, q: state.q, interpret: aiMode }, signal) : await apiClient.search(query, signal);
       // Guard against an older API deployment (or a proxy pointing at one):
       // fail into the error state instead of crashing on a missing `applied`.
       if (!res || !Array.isArray(res.data) || !res.applied || !res.level) {
@@ -206,7 +175,7 @@ const Browse = () => {
     staleTime: 300_000,
   });
 
-  // ── Filter edits (the filters become the visitor's own from here on) ─────
+  // ── Narrowing (the filters become the visitor's own from here on) ────────
   const explicitBase = useCallback((): BrowseState => {
     if (aiMode && fresh) return appliedToState(fresh.applied, state);
     return { ...state, page: 1 };
@@ -228,23 +197,14 @@ const Browse = () => {
   const onBoolean = (field: "has_pubmed" | "has_conditions", value: boolean | null) => go({ ...explicitBase(), [field]: value });
   const onRemove = (field: string, value: string) => go(withoutFilter(explicitBase(), field, value));
   const onClear = () => go({ ...DEFAULT_STATE, level: state.level, view: state.view });
-  const setLevel = (level: "gse" | "gsm") => go({ ...state, level, page: 1, view: level === "gsm" ? state.view : state.view });
+  const setLevel = (level: "gse" | "gsm") => go({ ...state, level, page: 1 });
   const setView = (view: View) => go({ ...state, view });
   const setSort = (sort: Sort) => go({ ...state, sort, page: 1 });
-  const setPage = (page: number) => {
-    go({ ...state, page });
-  };
+  const setPage = (page: number) => go({ ...state, page });
   const applySuggestion = (params: string) => go(stateFromParams(params, state));
 
   // ── Selection ─────────────────────────────────────────────────────────────
   const selection = useSelection();
-  const barRef = useRef<HTMLDivElement>(null);
-  const railRef = useRef<HTMLDivElement>(null);
-  const [railOpen, setRailOpen] = useState(false);
-  const focusRail = () => {
-    setRailOpen(true);
-    setTimeout(() => railRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
-  };
 
   const studies = (shown?.level === "gse" ? (shown.data as StudyRow[]) : []) ?? [];
   const samples = (shown?.level === "gsm" ? (shown.data as SampleRow[]) : []) ?? [];
@@ -301,204 +261,163 @@ const Browse = () => {
       type="button"
       onClick={explain}
       disabled={explaining || (!!user && pendingExplain.length === 0)}
-      className="inline-flex items-center gap-1.5 text-[12px] font-medium text-ai hover:underline underline-offset-2 disabled:opacity-60 disabled:no-underline"
+      className="lp-link h-8 text-[14px] disabled:no-underline disabled:text-muted-foreground"
       title={user ? "One grounded sentence per study, written by the model from its metadata. Costs one AI explanation per 10 studies; repeats are free." : "Sign in (free) to get AI explanations"}
     >
-      {explaining ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
+      {explaining ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
       {explaining ? "Explaining…" : !user ? "Sign in for AI explanations" : pendingExplain.length === 0 ? "Explained" : `Explain ${pendingExplain.length === studies.length ? "matches" : `${pendingExplain.length} more`}`}
     </button>
   ) : null;
 
+  const many = state.level === "gse" ? "studies" : "samples";
+  const one = state.level === "gse" ? "study" : "sample";
+  const basisNote = !totals
+    ? undefined
+    : totals.basis === "catalog"
+      ? "Catalog counts: the samples and cells recorded for the matching results, including studies with no files yet."
+      : totals.truncated
+        ? "Samples and cells are those in the published files. The search stopped at its 200 best candidates, so there are at least this many studies; narrow the list to see the rest."
+        : "Samples and cells are those in the published files, the same count as on the home page.";
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <Navbar />
+      <Navbar search={false} />
 
-      {/* Sticky search */}
-      <div className="sticky top-14 z-20 bg-background/95 backdrop-blur border-b border-border">
-        <form onSubmit={submit} role="search" className="container-site py-3 flex items-center gap-2">
-          <div className="flex-1 min-w-0 flex items-center gap-2 bg-card rounded-full border border-border pl-4 pr-1.5 h-12 shadow-[0_1px_3px_rgba(15,31,29,0.10)] transition-shadow hover:shadow-[0_2px_10px_rgba(15,31,29,0.16)] focus-within:shadow-[0_2px_12px_rgba(15,31,29,0.20)] focus-within:border-primary/50">
-            <Search size={17} className="shrink-0 text-muted-foreground" aria-hidden="true" />
-            <label htmlFor="browse-search" className="sr-only">
-              Search studies
-            </label>
-            <input
-              id="browse-search"
-              type="search"
-              autoComplete="off"
-              spellCheck={false}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder={SEARCH_PLACEHOLDER}
-              title={SEARCH_PLACEHOLDER}
-              className="flex-1 min-w-0 bg-transparent h-full text-[15px] text-foreground placeholder:text-muted-foreground focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
-            />
-            {text && (
-              <button
-                type="button"
-                onClick={() => setText("")}
-                className="shrink-0 grid place-items-center h-8 w-8 rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
-                aria-label="Clear search"
-              >
-                <X size={15} />
-              </button>
-            )}
-            <button type="submit" className="shrink-0 grid place-items-center h-9 w-9 rounded-full bg-primary text-primary-foreground hover:brightness-110 transition" aria-label="Search">
-              <ArrowRight size={17} />
-            </button>
+      <main className="flex-1">
+        <div className="container-site pt-8 pb-40 md:pt-12">
+          <h1 className="lp-h2">{state.level === "gsm" ? "Samples" : "Studies"}</h1>
+          <p className="lp-text mt-2 max-w-[760px]">
+            Public single-cell studies, processed the same way and ready to load. Looking for cells across studies instead?{" "}
+            <Link to="/search" className="lp-link">
+              Search cells
+            </Link>
+          </p>
+
+          <div className="mt-6 max-w-[820px]">
+            <SearchBox key={boxText} variant="hero" initialValue={boxText} placeholder="A title, a keyword or an accession" label="Search studies" onSearch={onSearch} />
           </div>
-          <button
-            type="button"
-            aria-pressed={mine}
-            className={cn("btn-secondary h-12 px-4 !rounded-full", mine && "!border-primary !text-primary")}
-            onClick={() => user ? setMine((v) => !v) : openSignIn()}
-            title="Search studies in your private projects"
-          >
-            <LockKeyhole size={14} /> Mine
-          </button>
-          <button
-            type="button"
-            className="btn-secondary h-12 px-4 !rounded-full lg:hidden"
-            onClick={() => setRailOpen(true)}
-            aria-expanded={railOpen}
-            aria-controls="browse-filters"
-          >
-            <SlidersHorizontal size={15} />
-            <span className="sr-only sm:not-sr-only">Filters ({activeFilters(chipsApplied, organismLabel).length})</span>
-          </button>
-        </form>
-      </div>
 
-      <main className="container-site flex-1 py-5 pb-40">
-        <div className="lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-8">
-          {/* Left rail */}
-          {railOpen && <button type="button" aria-label="Close filters" className="fixed inset-0 z-30 bg-foreground/25 lg:hidden" onClick={() => setRailOpen(false)} />}
-          <div id="browse-filters" ref={railRef} role="dialog" aria-modal={railOpen || undefined} aria-label="Search filters" className={cn("fixed inset-y-0 left-0 z-40 w-[min(88vw,340px)] overflow-y-auto bg-background px-5 pt-16 shadow-overlay transition-transform lg:static lg:z-auto lg:block lg:w-auto lg:translate-x-0 lg:overflow-visible lg:bg-transparent lg:px-0 lg:pt-0 lg:shadow-none", railOpen ? "translate-x-0" : "-translate-x-full")}>
-            <div className="mb-2 flex items-center justify-between lg:hidden"><strong className="text-[15px]">Filters</strong><button type="button" className="btn-secondary btn-sm" onClick={() => setRailOpen(false)}>Close</button></div>
-            <div className="lg:sticky lg:top-[120px] lg:max-h-[calc(100vh-136px)] lg:overflow-y-auto lg:pr-2 no-scrollbar">
-              <LibrarySection currentQuery={state.q} />
-              <FilterRail
-                facets={facets.data}
-                loading={facets.isFetching && !facets.data}
-                level={state.level}
-                current={chipsApplied}
-                onToggle={onToggle}
-                 onMode={onMode}
-                onAddCellType={onAddCellType}
-                onMinCells={onMinCells}
-                onYear={onYear}
-                onBundle={onBundle}
-                 onFileSamples={(n) => go({ ...explicitBase(), min_file_samples: n })}
-                 onFileCells={(n) => go({ ...explicitBase(), min_file_cells: n })}
-                 onFileSize={(n) => go({ ...explicitBase(), max_file_bytes: n })}
-                 onBoolean={onBoolean}
-              />
+          {quotaExceeded && nl?.quota && (
+            <div className="mt-5 max-w-[820px]">
+              <AiQuotaExceeded quota={nl.quota} message={nl.note ?? "Today's free AI searches are used up."} />
             </div>
-          </div>
+          )}
+          {readingQuery && (
+            <p className="mt-5 text-[15px] text-muted-foreground" aria-live="polite">
+              Reading your question…
+            </p>
+          )}
 
-          {/* Results */}
-          <section aria-label="Results" className="min-w-0">
-            <h1 className="mb-3 text-[20px] font-semibold tracking-tight text-foreground">
-              {state.q ? "Search results" : state.level === "gsm" ? "Browse samples" : "Browse studies"}
-            </h1>
-            <p className="-mt-2 mb-3 type-small text-muted-foreground">
-              Studies are processed continuously, and more are added every day.
+          <ActiveFiltersRow
+            applied={chipsApplied}
+            ai={showAiRow}
+            dropped={fresh?.dropped}
+            note={quotaExceeded ? undefined : (fresh?.note ?? (fresh?.any_word ? "No study mentions every word, so these match any of the words instead." : undefined))}
+            trailing={
+              aiMode && (explainButton || !quotaExceeded) ? (
+                <>
+                  {explainButton}
+                  {!quotaExceeded && <AiQuotaBadge />}
+                </>
+              ) : undefined
+            }
+            onRemove={onRemove}
+            onClear={onClear}
+            className="mt-5"
+          />
+          {explainError && (
+            <p role="alert" className="mt-3 text-[14px] text-warning">
+              {explainError}
             </p>
-            <p className="-mt-2 mb-3 type-small text-muted-foreground">
-              Looking for cells rather than studies? <a href="/cells" className="text-primary underline underline-offset-2">Search cells across the atlas</a> by cell type, sex, ancestry, tissue, disease and stage.
-            </p>
-            {mine && (
-              <section className="mb-5" aria-label="Private project results">
-                <div className="flex items-center justify-between mb-2"><h2 className="text-[13px] inline-flex items-center gap-1.5"><LockKeyhole size={13}/>Your private studies ({fmtInt(privateStudies.length)})</h2><a href="/my-data" className="type-small text-primary">Manage data</a></div>
-                {privateResult.isLoading ? <div className="surface p-4 text-muted-foreground">Searching your projects…</div> : privateStudies.length ? <div className="grid gap-2">
+          )}
+
+          <Narrow
+            className="mt-5"
+            facets={facets.data}
+            loading={facets.isFetching && !facets.data}
+            level={state.level}
+            current={chipsApplied}
+            onToggle={onToggle}
+            onMode={onMode}
+            onAddCellType={onAddCellType}
+            onMinCells={onMinCells}
+            onYear={onYear}
+            onBundle={onBundle}
+            onFileSamples={(n) => go({ ...explicitBase(), min_file_samples: n })}
+            onFileCells={(n) => go({ ...explicitBase(), min_file_cells: n })}
+            onFileSize={(n) => go({ ...explicitBase(), max_file_bytes: n })}
+            onBoolean={onBoolean}
+            library={signedIn && libraries.length > 0 ? <LibrarySection currentQuery={state.q} /> : undefined}
+            trailing={
+              user ? (
+                <button type="button" className="lp-pill" aria-pressed={mine} onClick={() => setMine((v) => !v)} title="Also search the studies in your private projects">
+                  Your private studies
+                </button>
+              ) : undefined
+            }
+          />
+
+          {mine && (
+            <section className="mt-9" aria-labelledby="private-studies">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                <h2 id="private-studies" className="lp-h3 tabular">
+                  Your private studies{privateResult.isLoading ? "" : ` (${fmtInt(privateStudies.length)})`}
+                </h2>
+                <Link to="/my-data" className="lp-link text-[14.5px]">
+                  Manage your data
+                </Link>
+              </div>
+              {privateResult.isLoading ? (
+                <p className="lp-text mt-2">Searching your projects…</p>
+              ) : privateStudies.length ? (
+                <ul className="mt-1">
                   {privateStudies.map((s) => {
                     const project = s.projects as { name?: string } | undefined;
-                    return <a key={String(s.id)} href={`/p/${String(s.project_id)}/${encodeURIComponent(String(s.study_id))}`} className="surface p-4 hover:border-primary">
-                      <span className="font-mono text-[12px] text-primary">{String(s.study_id)}</span><strong className="block mt-1">{String(s.title || "Untitled private study")}</strong>
-                      <span className="type-small text-muted-foreground">{project?.name || "Private project"} · {fmtInt(Number(s.n_samples) || 0)} samples · {fmtCompact(Number(s.n_cells) || 0)} cells</span>
-                    </a>;
+                    return (
+                      <li key={String(s.id)} className="border-b py-4 lp-hair">
+                        <a href={`/p/${String(s.project_id)}/${encodeURIComponent(String(s.study_id))}`} className="text-[17px] font-semibold underline-offset-4 hover:underline">
+                          {String(s.title || "Untitled private study")}
+                        </a>
+                        <p className="mt-1 text-[14px] text-muted-foreground tabular">
+                          <span className="font-mono text-[13px]">{String(s.study_id)}</span> · {project?.name || "Private project"} · {fmtInt(Number(s.n_samples) || 0)} samples · {fmtCompact(Number(s.n_cells) || 0)} cells
+                        </p>
+                      </li>
+                    );
                   })}
-                </div> : <div className="surface p-4 text-muted-foreground">No private studies match. Add a <code className="code-inline">.singlet</code> file from Your data.</div>}
-              </section>
-            )}
-            {quotaExceeded && nl?.quota && <AiQuotaExceeded quota={nl.quota} message={nl.note ?? "Today's free AI searches are used up."} />}
+                </ul>
+              ) : (
+                <p className="lp-text mt-2">None of your private studies match. Add a file from Your data.</p>
+              )}
+            </section>
+          )}
 
-            <ActiveFiltersRow
-              applied={chipsApplied}
-              ai={showAiRow}
-              dropped={fresh?.dropped}
-              note={
-                quotaExceeded
-                  ? undefined
-                  : (fresh?.note ?? (fresh?.any_word ? "No study mentions every word, so these match any of the words instead." : undefined))
-              }
-              trailing={
-                aiMode ? (
-                  <>
-                    {explainButton}
-                    {!quotaExceeded && <AiQuotaBadge />}
-                  </>
-                ) : undefined
-              }
-              onRemove={onRemove}
-              onAddFilter={focusRail}
-              onClear={onClear}
-              className="mb-3"
-            />
-            {explainError && (
-              <p role="alert" className="mb-3 text-[12.5px] text-warning">
-                {explainError}
-              </p>
-            )}
-
-            {/* Header */}
-            {readingQuery && <p className="mb-3 text-[13px] text-muted-foreground" aria-live="polite">Reading your query…</p>}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-3">
-              <p className="text-[15px] font-sans font-semibold tracking-normal text-foreground tabular" aria-live="polite">
+          <section aria-label="Results" className="mt-9 min-w-0">
+            {/* How many, and how to look at them */}
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-1 border-b pb-3 lp-hair">
+              <p className="text-[17px] tabular" aria-live="polite">
                 {loadingInitial ? (
-                  <span className="inline-block h-4 w-56 rounded bg-secondary animate-pulse align-middle" />
+                  <span className="inline-block h-4 w-56 animate-pulse rounded bg-[var(--bar-track)] align-middle" />
                 ) : totals ? (
                   <>
-                    {state.level === "gse" ? (
-                      <>
-                        {fmtInt(total)}{totals.truncated ? "+" : ""} {total === 1 && !totals.truncated ? "study" : "studies"}
-                        {totals.samples != null && <span className="text-muted-foreground font-normal"> · {fmtInt(totals.samples)} samples</span>}
-                      </>
-                    ) : (
-                      <>
-                        {fmtInt(total)} {total === 1 ? "sample" : "samples"}
-                        {totals.studies != null && <span className="text-muted-foreground font-normal"> · {fmtInt(totals.studies)} studies</span>}
-                      </>
-                    )}
-                    {totals.cells != null && <span className="text-muted-foreground font-normal"> · {fmtCompact(totals.cells)} cells</span>}
-                    <span className="text-muted-foreground font-normal"> match</span>
-                    {/* Say which definition the totals use. Default searches count what is in the published files,
-                        the same as the home page; a search that includes unbuilt studies counts catalog metadata. */}
-                    {(totals.samples != null || totals.cells != null) && (
-                      <>
-                        {" "}
-                        <span
-                          className="text-muted-foreground font-normal underline decoration-dotted underline-offset-2 cursor-help"
-                          title={
-                            totals.basis === "catalog"
-                              ? "These totals are catalog metadata: the samples and cells the processing database records for the matching results, including studies without a file yet."
-                              : totals.truncated
-                                ? "Samples and cells are those usable in the published files, as on the home page. The search stopped at its 200 best candidates, so the real number of matching studies is at least this many; add filters to narrow it."
-                                : "Samples and cells are those usable in the published files, the same definition as the home page."
-                          }
-                        >
-                          {totals.basis === "catalog" ? "(catalog counts)" : "(in published files)"}
-                        </span>
-                      </>
-                    )}
+                    <span className="font-semibold">
+                      {fmtInt(total)}
+                      {state.level === "gse" && totals.truncated ? "+" : ""} {total === 1 && !totals.truncated ? one : many}
+                    </span>
+                    <span className="text-muted-foreground" title={basisNote}>
+                      {state.level === "gse" && totals.samples != null && ` · ${fmtInt(totals.samples)} samples`}
+                      {state.level === "gsm" && totals.studies != null && ` · ${fmtInt(totals.studies)} studies`}
+                      {totals.cells != null && ` · ${fmtCompact(totals.cells)} cells`}
+                      {totals.basis === "catalog" && " (catalog counts)"}
+                    </span>
                   </>
                 ) : (
                   "Studies"
                 )}
               </p>
 
-              <div className="ml-auto flex flex-wrap items-center gap-2">
-                <Segmented
-                  ariaLabel="Result level"
+              <div className="ml-auto flex flex-wrap items-center gap-x-6 gap-y-1">
+                <Choice
+                  ariaLabel="List studies or samples"
                   value={state.level}
                   onChange={setLevel}
                   options={[
@@ -506,15 +425,15 @@ const Browse = () => {
                     { value: "gsm", label: "Samples" },
                   ]}
                 />
+                {state.level === "gse" && <span className="hidden h-4 w-px bg-[var(--hair)] sm:block" aria-hidden="true" />}
                 {state.level === "gse" && (
-                  <Segmented
+                  <Choice
                     ariaLabel="Layout"
-                    iconOnly
                     value={state.view}
                     onChange={setView}
                     options={[
-                      { value: "cards", label: "Cards", icon: <LayoutGrid size={13} /> },
-                      { value: "table", label: "Table", icon: <List size={13} /> },
+                      { value: "cards", label: "List" },
+                      { value: "table", label: "Table" },
                     ]}
                   />
                 )}
@@ -523,9 +442,9 @@ const Browse = () => {
                 ) : state.view === "table" ? (
                   <ColumnsMenu defs={STUDY_COLUMNS} keys={studyCols.keys} onToggle={studyCols.toggle} onReset={studyCols.reset} />
                 ) : null}
-                <label className="inline-flex items-center gap-1.5 text-[12.5px] text-muted-foreground">
-                  <span className="sr-only sm:not-sr-only">Sort</span>
-                  <select value={state.sort} onChange={(e) => setSort(e.target.value as Sort)} className="input h-8 w-auto px-2 text-[12.5px]">
+                <label className="inline-flex items-center gap-2 text-[14px] text-muted-foreground">
+                  Sort
+                  <select value={state.sort} onChange={(e) => setSort(e.target.value as Sort)} className="lp-select">
                     {/* Table column sorts aren't in the menu; show the active one so the control never lies. */}
                     {[...SORTS, ...EXTRA_SORTS.filter((s) => s.value === state.sort)].map((s) => (
                       <option key={s.value} value={s.value}>
@@ -534,113 +453,102 @@ const Browse = () => {
                     ))}
                   </select>
                 </label>
-                {state.level === "gse" && total > 0 && (
-                  <ExportMenu query={appliedQuery} total={total} accessionsHref={exportHref} />
-                )}
-                {state.level === "gse" && <AddToLibraryMenu gseIds={selection.items.map((i) => i.gse_id)} label="Library" />}
-                <button
-                  type="button"
-                  className="btn-primary btn-sm"
-                  disabled={!selection.items.length}
-                  onClick={() => barRef.current?.focus()}
-                >
-                  Load selected ({fmtInt(selection.items.length)})
-                </button>
+                {state.level === "gse" && total > 0 && <ExportMenu query={appliedQuery} total={total} accessionsHref={exportHref} />}
               </div>
             </div>
 
-            {/* Body */}
+            {/* The list */}
             {result.isError && !shown ? (
-              <div className="surface px-5 py-8 text-center">
-                <p className="text-[14px] text-foreground">The catalog did not answer.</p>
-                <p className="mt-1 text-[13px] text-muted-foreground">{(result.error as Error)?.message}</p>
-                <button type="button" onClick={() => result.refetch()} className="btn-secondary btn-sm mt-4">
+              <div className="max-w-[640px] py-8">
+                <h2 className="lp-h3">The catalog did not answer</h2>
+                <p className="lp-text mt-2">{(result.error as Error)?.message}</p>
+                <button type="button" onClick={() => result.refetch()} className="lp-btn-quiet mt-5">
                   Try again
                 </button>
               </div>
             ) : loadingInitial ? (
-              <div className="space-y-3" aria-busy="true">
+              <div aria-busy="true">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <StudyCardSkeleton key={i} />
                 ))}
               </div>
             ) : shown && shown.total === 0 ? (
-              <EmptyState
-                level={state.level}
-                suggestions={nl?.suggestions ?? []}
-                hasFilters={hasActive}
-                onApply={applySuggestion}
-                onClear={onClear}
-                onSamples={state.level === "gse" ? () => setLevel("gsm") : undefined}
-              />
+              <EmptyState level={state.level} suggestions={nl?.suggestions ?? []} hasFilters={hasActive} onApply={applySuggestion} onClear={onClear} onSamples={state.level === "gse" ? () => setLevel("gsm") : undefined} />
             ) : (
               <div className={cn("transition-opacity", refreshing && "opacity-60 pointer-events-none")} aria-busy={refreshing || undefined}>
                 {state.level === "gsm" ? (
-                  <SampleTable rows={samples} columns={sampleCols.visible} />
+                  <div className="mt-4">
+                    <SampleTable rows={samples} columns={sampleCols.visible} />
+                  </div>
                 ) : state.view === "table" ? (
-                  <StudyTable
-                    rows={studies}
-                    columns={studyCols.visible}
-                    selectedIds={selection.ids}
-                    onToggle={selection.toggle}
-                    onTogglePage={(rows, select) => (select ? selection.addMany(rows) : selection.removeMany(rows.map((r) => r.gse_id)))}
-                    sort={state.sort}
-                    onSort={setSort}
-                    ai={showAiRow}
-                    why={Object.keys(explanations).length ? { ...(nl?.why ?? {}), ...explanations } : nl?.why}
-                    aiWhyIds={explanations}
-                  />
+                  <div className="mt-4">
+                    <StudyTable
+                      rows={studies}
+                      columns={studyCols.visible}
+                      selectedIds={selection.ids}
+                      onToggle={selection.toggle}
+                      onTogglePage={(rows, select) => (select ? selection.addMany(rows) : selection.removeMany(rows.map((r) => r.gse_id)))}
+                      sort={state.sort}
+                      onSort={setSort}
+                      ai={showAiRow}
+                      why={Object.keys(explanations).length ? { ...(nl?.why ?? {}), ...explanations } : nl?.why}
+                      aiWhyIds={explanations}
+                    />
+                  </div>
                 ) : (
                   <>
                     {studies.length > 1 && (
-                      <div className="flex items-center gap-2 mb-2 text-[12.5px] text-muted-foreground">
-                        <label className="inline-flex items-center gap-2 cursor-pointer">
+                      <div className="flex flex-wrap items-center gap-x-6 gap-y-1 border-b py-2.5 text-[14px] text-muted-foreground lp-hair">
+                        <label className="inline-flex min-h-8 cursor-pointer items-center gap-3.5">
                           <input
                             type="checkbox"
-                            className="h-3.5 w-3.5 rounded-[2px]"
+                            className="h-4 w-4 rounded-[3px] accent-[var(--primary)]"
                             checked={studies.every((r) => selection.ids.has(r.gse_id))}
                             onChange={(e) => (e.target.checked ? selection.addMany(studies) : selection.removeMany(studies.map((r) => r.gse_id)))}
                           />
                           Select all on this page
                         </label>
+                        {selection.items.length > 0 ? (
+                          <AddToLibraryMenu gseIds={selection.items.map((i) => i.gse_id)} label={`Save ${fmtInt(selection.items.length)} to a library`} quiet />
+                        ) : (
+                          <span>Tick studies to load or download them together.</span>
+                        )}
                       </div>
                     )}
-                    {state.sort === "relevance" && shown?.groups && shown.groups.full > 0 && (
-                      <h2 className="mb-2 text-[13px] font-semibold text-foreground">Matches everything ({fmtInt(shown.groups.full)})</h2>
-                    )}
-                    <div className="space-y-3">
+                    {state.sort === "relevance" && shown?.groups && shown.groups.full > 0 && <h2 className="pt-6 text-[15px] font-semibold tabular">Matches everything ({fmtInt(shown.groups.full)})</h2>}
+                    <div>
                       {studies.map((r, index) => (
                         <Fragment key={r.gse_id}>
-                        {state.sort === "relevance" && shown?.groups && index === shown.groups.full && shown.groups.partial > 0 && (
-                          <div className="border-t border-border pt-4 mt-5">
-                            <h2 className="text-[13px] font-semibold text-foreground">Partial matches, best first ({fmtInt(shown.groups.partial)})</h2>
-                            <p className="mt-0.5 text-[12.5px] text-muted-foreground">
-                              {shown.groups.full === 0 ? "No study matches every term; closest first." : "These match some of the terms; closest first."}
-                            </p>
-                          </div>
-                        )}
-                        <StudyCard
-                          row={r}
-                          selected={selection.ids.has(r.gse_id)}
-                          onToggle={selection.toggle}
-                          ai={showAiRow}
-                          why={explanations[r.gse_id] ?? nl?.why?.[r.gse_id]}
-                          aiWhy={!!explanations[r.gse_id]}
-                        />
+                          {state.sort === "relevance" && shown?.groups && index === shown.groups.full && shown.groups.partial > 0 && (
+                            <div className="pt-8">
+                              <h2 className="text-[15px] font-semibold tabular">Partial matches, best first ({fmtInt(shown.groups.partial)})</h2>
+                              <p className="mt-1 text-[14px] text-muted-foreground">{shown.groups.full === 0 ? "No study matches every term; closest first." : "These match some of the terms; closest first."}</p>
+                            </div>
+                          )}
+                          <StudyCard row={r} selected={selection.ids.has(r.gse_id)} onToggle={selection.toggle} ai={showAiRow} why={explanations[r.gse_id] ?? nl?.why?.[r.gse_id]} aiWhy={!!explanations[r.gse_id]} />
                         </Fragment>
                       ))}
                     </div>
                   </>
                 )}
 
-                {/* Pagination */}
+                {/* More */}
                 {shown && (
-                  <nav className="mt-5 flex items-center justify-center gap-4 text-[13px]" aria-label="More results">
-                    <span className="text-muted-foreground tabular">Showing 1–{fmtInt(shown.data.length)} of {fmtInt(total)}</span>
-                    {canLoadMore && <button type="button" className="btn-secondary btn-sm" onClick={() => setPage(state.page + 1)}>Load 25 more <ChevronRight size={13} /></button>}
-                    <FeedbackButton category="data" prefill={state.q ? `Search "${state.q}": ` : ""} className="text-muted-foreground hover:text-foreground underline underline-offset-2">
-                      Missing a study? Tell us
-                    </FeedbackButton>
+                  <nav className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-[14.5px] text-muted-foreground" aria-label="More results">
+                    {canLoadMore && (
+                      <button type="button" className="lp-btn-quiet" onClick={() => setPage(state.page + 1)}>
+                        Show 25 more
+                      </button>
+                    )}
+                    <span className="tabular">
+                      Showing {fmtInt(shown.data.length)} of {fmtInt(total)}.
+                    </span>
+                    <span>
+                      More studies are added every day.{" "}
+                      <FeedbackButton category="data" prefill={state.q ? `Search "${state.q}": ` : ""} className="lp-link">
+                        Missing one? Tell us
+                      </FeedbackButton>
+                    </span>
                   </nav>
                 )}
               </div>
@@ -649,7 +557,7 @@ const Browse = () => {
         </div>
       </main>
 
-      <SelectionBar ref={barRef} selection={selection} />
+      <SelectionBar selection={selection} />
       <Footer />
     </div>
   );

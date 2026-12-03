@@ -30,23 +30,23 @@ beforeEach(() => {
 describe("DownloadPanel", () => {
   it("is unchanged for a study that is still one file", () => {
     panel({});
-    expect(screen.getByText("GSE1.singlet")).toBeInTheDocument();
+    expect(screen.getByText("GSE1 · study file")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Download/ })).toHaveAttribute("href", LEGACY);
-    expect(screen.queryByText(/Manifest/)).toBeNull();
+    expect(screen.queryByText(/File list/)).toBeNull();
     expect(screen.getByText(/One file per study/)).toBeInTheDocument();
   });
 
-  it("keeps the single-file download while it exists and mentions the per-sample layout", () => {
+  it("keeps the single-file download while it exists and does not name the storage layout", () => {
     panel({ s1: s1() });
     expect(screen.getByRole("link", { name: /Download/ })).toHaveAttribute("href", LEGACY);
-    expect(screen.getByText(/Also stored as one file per sample/)).toBeInTheDocument();
+    expect(screen.queryByText(/manifest|one file per sample/i)).toBeNull();
   });
 
-  it("offers the manifest once the single file is retired, with a curl line for it", () => {
+  it("offers the file list once the single file is retired, and says how to load the study", () => {
     panel({ bundleUrl: null, bundleBytes: null, s1: s1({ legacy_available: false }) });
     expect(screen.getByText("GSE1 · 12 sample files")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Manifest/ })).toHaveAttribute("href", "https://data.singlet.bio/s1/m/GSE1.json");
-    expect(screen.getByText(/Stored as one file per sample plus a manifest/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /File list/ })).toHaveAttribute("href", "https://data.singlet.bio/s1/m/GSE1.json");
+    expect(screen.getByText(/gives AnnData in Python/)).toBeInTheDocument();
     // the loaders do not change
     expect(screen.getAllByText(/singlet\.load\("GSE1"\)/).length).toBeGreaterThan(0);
   });
@@ -60,11 +60,12 @@ describe("DownloadPanel", () => {
 describe("FileTreePanel", () => {
   const base = { gse_id: "GSE1", bytes: 1000, reference_build: null, singlet_version: null, created_at: null, indexed_at: null, n_samples: 1, samples: [{ gsm_id: "GSM1", files: [{ path: "samples/GSM1/cells", bytes_compressed: 10, bytes_uncompressed: 10 }], total_bytes: 10 }], study_files: [] };
 
-  it("labels an s1 listing as sample objects", () => {
+  it("labels an s1 listing by sample, without naming the storage layout", () => {
     render(<FileTreePanel index={{ ...base, format: "singlet-s1", files_truncated: true }} isLoading={false} isError={false} />);
     expect(screen.getByText("What's in the study")).toBeInTheDocument();
-    expect(screen.getByText(/Sample objects \(1\)/)).toBeInTheDocument();
-    expect(screen.getByText(/Members are listed for the first 100 samples/)).toBeInTheDocument();
+    expect(screen.getByText(/Samples \(1\)/)).toBeInTheDocument();
+    expect(screen.getByText(/Parts are listed for the first 100 samples/)).toBeInTheDocument();
+    expect(screen.queryByText(/Sample objects|manifest/i)).toBeNull();
   });
 
   it("is unchanged for a legacy listing", () => {

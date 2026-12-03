@@ -1,0 +1,31 @@
+[
+  { "id": "singlet", "name": "singlet.bio", "url": "https://singlet.bio/", "kind": "subject" },
+
+  { "id": "cellxgene", "name": "CZ CELLxGENE Discover", "url": "https://cellxgene.cziscience.com/", "kind": "direct" },
+  { "id": "scp", "name": "Broad Single Cell Portal", "url": "https://singlecell.broadinstitute.org/single_cell", "kind": "direct" },
+  { "id": "hca", "name": "Human Cell Atlas Data Portal", "url": "https://data.humancellatlas.org/", "kind": "direct" },
+  { "id": "arc-vca", "name": "Arc Virtual Cell Atlas", "url": "https://arcinstitute.org/tools/virtualcellatlas", "kind": "direct" },
+  { "id": "ebi-scea", "name": "EMBL-EBI Single Cell Expression Atlas", "url": "https://www.ebi.ac.uk/gxa/sc/home", "kind": "direct" },
+  { "id": "tabula", "name": "Tabula Sapiens", "url": "https://tabula-sapiens.sf.czbiohub.org/", "kind": "direct" },
+  { "id": "ucsc-cells", "name": "UCSC Cell Browser", "url": "https://cells.ucsc.edu/", "kind": "direct" },
+  { "id": "disco", "name": "DISCO", "url": "https://www.immunesinglecell.org/", "kind": "direct" },
+  { "id": "czi-vcp", "name": "CZI Virtual Cells Platform", "url": "https://virtualcellmodels.cziscience.com/", "kind": "direct" },
+  { "id": "allen-abc", "name": "Allen Brain Cell Atlas", "url": "https://portal.brain-map.org/atlases-and-data/bkp/abc-atlas", "kind": "direct" },
+
+  { "id": "10x", "name": "10x Genomics", "url": "https://www.10xgenomics.com/", "kind": "commercial" },
+  { "id": "parse", "name": "Parse Biosciences", "url": "https://www.parsebiosciences.com/", "kind": "commercial" },
+  { "id": "bioturing", "name": "BioTuring", "url": "https://bioturing.com/", "kind": "commercial" },
+  { "id": "latch", "name": "LatchBio", "url": "https://latch.bio/", "kind": "commercial" },
+  { "id": "lamin", "name": "Lamin", "url": "https://lamin.ai/", "kind": "commercial" },
+  { "id": "tahoe", "name": "Tahoe Therapeutics", "url": "https://www.tahoebio.ai/", "kind": "commercial" },
+  { "id": "elucidata", "name": "Elucidata", "url": "https://www.elucidata.io/", "kind": "commercial" },
+  { "id": "pluto", "name": "Pluto Bio", "url": "https://pluto.bio/", "kind": "commercial" },
+
+  { "id": "huggingface", "name": "Hugging Face Datasets", "url": "https://huggingface.co/datasets", "kind": "exemplar" },
+  { "id": "benchling", "name": "Benchling", "url": "https://www.benchling.com/", "kind": "exemplar" },
+  { "id": "duckdb", "name": "DuckDB", "url": "https://duckdb.org/", "kind": "exemplar" },
+  { "id": "supabase", "name": "Supabase", "url": "https://supabase.com/", "kind": "exemplar" },
+  { "id": "evoscale", "name": "EvolutionaryScale", "url": "https://www.evolutionaryscale.ai/", "kind": "exemplar" },
+  { "id": "scverse", "name": "scverse", "url": "https://scverse.org/", "kind": "exemplar" },
+  { "id": "linear", "name": "Linear", "url": "https://linear.app/", "kind": "exemplar" }
+]

@@ -173,7 +173,7 @@ function header(rows: ManifestRow[], total: number): string[] {
   const bytes = rows.reduce((n, r) => n + (r.bytes ?? 0), 0);
   return [
     `# singlet.bio manifest — ${rows.length} studies (of ${total} matching)`,
-    `# data: CC0 · per GEO series, an .s1 manifest listing one object per sample · https://singlet.bio`,
+    `# data: CC0 · load a study with singlet.load("GSE…") in Python or singlet::load("GSE…") in R · https://singlet.bio`,
     `# total download size: ${(bytes / 1e9).toFixed(1)} GB`,
   ];
 }
@@ -184,7 +184,7 @@ function renderCurl(rows: ManifestRow[], total: number): string {
       .concat(
         rows.map((r) =>
           r.format === "singlet-s1" && r.download_url === r.s1_manifest_url
-            ? `curl -fL --retry 3 -C - -o "${r.gse_id}.manifest.json" "${r.download_url}"  # one object per sample, listed in this manifest`
+            ? `curl -fL --retry 3 -C - -o "${r.gse_id}.manifest.json" "${r.download_url}"  # the study's file list; singlet.load() reads the data`
             : `curl -fL --retry 3 -C - -o "${r.gse_id}.singlet" "${r.download_url}"`
         )
       )

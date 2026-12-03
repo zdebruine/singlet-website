@@ -85,9 +85,6 @@ export function AccountMenu({ className, variant = "nav" }: { className?: string
   if (!user) {
     return (
       <span className={cn("inline-flex items-center gap-4", variant === "menu" && "flex-col items-start gap-3")}>
-        <Link to="/ai-search" className={cn("text-[14px] text-muted-foreground hover:text-foreground transition-colors", className)}>
-          AI Search
-        </Link>
         <button
           type="button"
           onClick={() => openSignIn()}

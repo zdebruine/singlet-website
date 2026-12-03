@@ -25,7 +25,7 @@ export const STUDY_COLUMNS: ColumnDef<StudyRow>[] = [
     required: true,
     width: "w-[108px]",
     render: (r) => (
-      <Link to={`/study/${r.gse_id}`} className="font-mono text-primary hover:underline">
+      <Link to={`/study/${r.gse_id}`} className="inline-flex min-h-6 items-center font-mono text-primary hover:underline">
         {r.gse_id}
       </Link>
     ),
@@ -97,7 +97,7 @@ export const STUDY_COLUMNS: ColumnDef<StudyRow>[] = [
               href={`https://pubmed.ncbi.nlm.nih.gov/${id}/`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-primary hover:text-foreground"
+              className="inline-grid h-6 w-6 place-items-center text-primary hover:text-foreground"
               title={`PubMed ${id}`}
               aria-label={`PubMed ${id}`}
             >
@@ -119,7 +119,7 @@ export const STUDY_COLUMNS: ColumnDef<StudyRow>[] = [
         href={`https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${r.gse_id}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-primary hover:text-foreground"
+        className="inline-grid h-6 w-6 place-items-center text-primary hover:text-foreground"
         title="View on GEO"
         aria-label={`View ${r.gse_id} on GEO`}
       >
@@ -139,8 +139,8 @@ export const STUDY_COLUMNS: ColumnDef<StudyRow>[] = [
         <a
           href={studyFileUrl(r.gse_id, r.s1)}
           download
-          className="inline-flex text-primary hover:text-foreground"
-          title={isManifestFile(r.s1) ? "Download the manifest of this study's per-sample files" : "Download .singlet"}
+          className="inline-grid h-6 w-6 place-items-center text-primary hover:text-foreground"
+          title={isManifestFile(r.s1) ? "Download the list of this study's per-sample files" : "Download this study"}
           aria-label={`Download ${r.gse_id}`}
         >
           <Download size={14} />
@@ -189,7 +189,7 @@ function SortTh({
       <button
         type="button"
         onClick={() => onSort(sortKey)}
-        className={cn("inline-flex items-center gap-1 hover:text-foreground transition-colors", active && "text-foreground")}
+        className={cn("inline-flex min-h-6 items-center gap-1 hover:text-foreground transition-colors", active && "text-foreground")}
       >
         {label}
         <ArrowDown size={11} className={cn("transition-opacity", active ? "opacity-100" : "opacity-0")} />
@@ -203,7 +203,7 @@ export function StudyTable({ rows, columns, selectedIds, onToggle, onTogglePage,
   const someSelected = rows.some((r) => selectedIds.has(r.gse_id));
 
   return (
-    <div className="surface overflow-x-auto !rounded-none">
+    <div className="overflow-x-auto">
       <table className="data-table w-full table-fixed min-w-[760px]">
         <colgroup>
           <col className="w-9" />
@@ -256,14 +256,14 @@ export function StudyTable({ rows, columns, selectedIds, onToggle, onTogglePage,
                 {columns.map((c) =>
                   c.key === "study" ? (
                     <td key={c.key} className="align-top">
-                      <Link to={`/study/${r.gse_id}`} className="font-medium text-foreground hover:text-primary line-clamp-2">
+                      <Link to={`/study/${r.gse_id}`} className="min-h-6 font-medium text-foreground hover:text-primary line-clamp-2">
                         {r.title ?? "Untitled study"}
                       </Link>
-                      {r.conditions_label && <div className="mt-0.5 text-[12px] text-warning truncate">{r.conditions_label}</div>}
+                      {r.conditions_label && <div className="mt-0.5 text-[12px] text-muted-foreground truncate">{r.conditions_label}</div>}
                       {explanation && (
                         <div className="mt-0.5 text-[12px] text-muted-foreground line-clamp-1" title={explanation}>
                           {modelWritten && <span className="ai-badge mr-1 align-[1px]">AI</span>}
-                          <span className={cn("font-medium", ai || modelWritten ? "text-ai" : "")}>{ai || modelWritten ? "Why: " : ""}</span>
+                          <span className="font-medium text-foreground">{ai || modelWritten ? "Why: " : ""}</span>
                           {explanation}
                         </div>
                       )}

@@ -607,11 +607,11 @@ export const SAMPLE_COLUMNS: Column<SampleRowCtx>[] = [
     description: `Cell Ontology types (with their ancestors in the labeller's vocabulary) held by at least ${CELL_TYPE_MIN_SHARE * 100}% and ${CELL_TYPE_MIN_CELLS} of the sample's typed cells, "|"-separated.`,
     value: (r) => ids(r.s.cell_types_called),
   },
-  { name: "s1_url", type: "sc:URL", description: "The sample's .s1 object (immutable; HTTP Range supported).", value: (r) => `${r.urls.data}/${r.s.object.key}` },
-  { name: "s1_bytes", type: "sc:Integer", description: "Size of the .s1 object.", value: (r) => r.s.object.bytes },
-  { name: "s1_sha256", type: "sc:Text", description: "SHA-256 of the .s1 object.", value: (r) => r.s.object.sha256 },
-  { name: "labels_url", type: "sc:URL", description: "The sample's per-cell label sidecar (Parquet).", value: (r) => (r.s.sidecar?.key ? `${r.urls.data}/${r.s.sidecar.key}` : "") },
-  { name: "labels_sha256", type: "sc:Text", description: "SHA-256 of the label sidecar.", value: (r) => r.s.sidecar?.sha256 },
+  { name: "s1_url", type: "sc:URL", description: "The sample's data file (never changes in place; HTTP Range supported). Load it with singlet.load.", value: (r) => `${r.urls.data}/${r.s.object.key}` },
+  { name: "s1_bytes", type: "sc:Integer", description: "Size of the sample's data file.", value: (r) => r.s.object.bytes },
+  { name: "s1_sha256", type: "sc:Text", description: "SHA-256 of the sample's data file.", value: (r) => r.s.object.sha256 },
+  { name: "labels_url", type: "sc:URL", description: "The sample's per-cell label table (Parquet).", value: (r) => (r.s.sidecar?.key ? `${r.urls.data}/${r.s.sidecar.key}` : "") },
+  { name: "labels_sha256", type: "sc:Text", description: "SHA-256 of the label table.", value: (r) => r.s.sidecar?.sha256 },
   { name: "croissant_url", type: "sc:URL", description: "Croissant metadata for this sample alone.", value: (r) => r.urls.sample(r.gse, r.s.gsm) },
 ];
 
@@ -702,7 +702,7 @@ const PREPROCESSING = [
   "Gene counts are split into spliced, unspliced and ambiguous for every cell, with exon, intron and multimapping-read counts and splice junctions alongside.",
   "Cells are called with an EmptyDrops-style test that gives every barcode an FDR.",
   QC_TEXT,
-  "Every sample is written as one immutable .s1 object (pz2-coded matrices) as soon as it finishes.",
+  "Every sample is published as soon as it finishes.",
 ];
 
 const ANNOTATION_PROTOCOL = [
@@ -711,7 +711,7 @@ const ANNOTATION_PROTOCOL = [
 ];
 
 const ANNOTATION_ANALYSIS = [
-  "Cell type: where a study's manifest records the labeller's per-study accuracy (annotations.cell_type.per_study_accuracy), the study document quotes it under rai:dataLimitations.",
+  "Cell type: where a study's files record the labeller's per-study accuracy, the study document quotes it under rai:dataLimitations.",
   "Chromosomal sex is checked against the sex recorded in GEO; genetic ancestry against 1000 Genomes reference panels.",
   "Measurements: https://singlet.bio/benchmarking#alpha-annotations",
 ];
@@ -744,7 +744,7 @@ const SOCIAL_IMPACT =
 
 function maintenance(policy: ReleasePolicy): string[] {
   return [
-    "Per-sample .s1 objects and label sidecars are immutable and content-addressed (the key contains the digest); a change writes a new object, and the study manifest (mutable) gets a new rev.",
+    "Per-sample data files and label tables never change in place (each URL contains its digest); a change publishes a new file and gives the study a new rev.",
     `Which samples and studies are served is set by the release policy; this document's version is the policy id in force (${policy.version}).`,
     "Studies are processed continuously and more are added every day; each sample is published when it is finished.",
     "Feedback from any page of https://singlet.bio; known issues at https://singlet.bio/known-issues.",
@@ -827,7 +827,7 @@ export function buildStudyCroissant(input: StudyInput, urls: CroissantUrls = cro
       "@type": "cr:FileObject",
       "@id": "manifest",
       name: "manifest",
-      description: `Study manifest (docs/format-s1.md section 7): every sample object, its members and their byte ranges, the reference packs. Mutable; rev ${input.s1.rev} when this document was made.`,
+      description: `The study's file list: every sample's data file, the byte ranges inside it, and the reference packs. Changes with each rev; rev ${input.s1.rev} when this document was made.`,
       contentUrl: `${urls.data}/s1/m/${gse}.json`,
       encodingFormat: "application/json",
     },
@@ -856,7 +856,7 @@ export function buildStudyCroissant(input: StudyInput, urls: CroissantUrls = cro
       "@type": "cr:FileObject",
       "@id": `s1/${s.gsm}`,
       name: `${s.gsm}.s1`,
-      description: `.s1 sample object of ${s.gsm}: ${s.object.n_called ?? "?"} called cells of ${s.object.n_columns ?? "?"} stored barcodes. Immutable; HTTP Range supported; member byte ranges in the manifest.`,
+      description: `Data file of ${s.gsm}: ${s.object.n_called ?? "?"} called cells of ${s.object.n_columns ?? "?"} stored barcodes. Never changes in place; HTTP Range supported; load with singlet.load("${s.gsm}").`,
       contentUrl: `${urls.data}/${s.object.key}`,
       encodingFormat: S1_FORMAT_URL,
       ...(s.object.bytes != null ? { contentSize: `${s.object.bytes} B` } : {}),
@@ -869,7 +869,7 @@ export function buildStudyCroissant(input: StudyInput, urls: CroissantUrls = cro
       "@type": "cr:FileObject",
       "@id": `labels/${s.gsm}`,
       name: `${s.gsm}.labels.parquet`,
-      description: `Per-cell label sidecar of ${s.gsm}: one row per called cell (${side.n_rows ?? "?"} rows). Immutable.`,
+      description: `Per-cell label table of ${s.gsm}: one row per called cell (${side.n_rows ?? "?"} rows). Never changes in place.`,
       contentUrl: `${urls.data}/${side.key}`,
       encodingFormat: PARQUET,
       ...(side.bytes != null ? { contentSize: `${side.bytes} B` } : {}),
@@ -880,7 +880,7 @@ export function buildStudyCroissant(input: StudyInput, urls: CroissantUrls = cro
     "@type": "cr:FileSet",
     "@id": "sample-objects",
     name: "sample-objects",
-    description: "Every .s1 sample object of this document.",
+    description: "Every sample data file of this document.",
     containedIn: samples.map((s) => ({ "@id": `s1/${s.gsm}` })),
     encodingFormat: S1_FORMAT_URL,
     includes: "*",
@@ -890,7 +890,7 @@ export function buildStudyCroissant(input: StudyInput, urls: CroissantUrls = cro
       "@type": "cr:FileSet",
       "@id": "label-sidecars",
       name: "label-sidecars",
-      description: "Every per-cell label sidecar of this document (one Parquet file per sample).",
+      description: "Every per-cell label table of this document (one Parquet file per sample).",
       containedIn: withLabels.map((s) => ({ "@id": `labels/${s.gsm}` })),
       encodingFormat: PARQUET,
       includes: "*",
@@ -922,10 +922,10 @@ export function buildStudyCroissant(input: StudyInput, urls: CroissantUrls = cro
       "@id": rs,
       name: rs,
       description:
-        `One record per called cell, from the label sidecars (Parquet, label schema 2). col is the cell's column in its sample's matrices and cells table. ` +
+        `One record per called cell, from the label tables (Parquet, label schema 2). col is the cell's column in its sample's matrices and cells table. ` +
         (single
           ? `All cells belong to ${first.gsm}.`
-          : `Each sidecar holds one sample (its GSM is in the file's path and Parquet metadata); for records tied to a known sample, use the per-sample document (samples.croissant_url).`) +
+          : `Each label table holds one sample (its GSM is in the file's path and Parquet metadata); for records tied to a known sample, use the per-sample document (samples.croissant_url).`) +
         ` Cell type levels: ${Object.entries(levelNames)
           .map(([k, v]) => `${k} ${v}`)
           .join(", ")}; the level of a call is the number of ids in cell_type_path.`,
@@ -955,8 +955,8 @@ export function buildStudyCroissant(input: StudyInput, urls: CroissantUrls = cro
     "@id": "cell_qc",
     name: "cell_qc",
     description:
-      `One record per stored barcode (called or not): the 'cells' member (CEL2 columnar table, docs/format-s1.md section 5.3) of each .s1 object, at the byte range the manifest gives. ` +
-      `Row i is column i of the sample's matrices. Read it with the singlet Python or R package (singlet.load); mlcroissant cannot decode the .s1 container.` +
+      `One record per stored barcode (called or not): the per-cell table in each sample's data file. ` +
+      `Row i is column i of the sample's matrices. Read it with the singlet Python or R package (singlet.load); mlcroissant cannot decode the sample data files.` +
       (others.length ? ` Other columns in this study's cells tables: ${others.join(", ")}.` : ""),
     field: qc.map((c) => field("cell_qc", c.name, c.type, c.description, s1src(c.name))),
   });
@@ -969,7 +969,7 @@ export function buildStudyCroissant(input: StudyInput, urls: CroissantUrls = cro
       "@id": id,
       name: id,
       description:
-        `${what} counts, cells x features, as non-zero (col, row, count) entries: member '${member}' of each .s1 object, a pz2 matrix (docs/format-s1.md section 4) stored column- (cell-) chunked ` +
+        `${what} counts, cells x features, as non-zero (col, row, count) entries: the '${member}' matrix of each sample's data file, stored in chunks of cells ` +
         `with a chunk index, so any range of cells is one HTTP range request. Rows are ${member === "exon_counts.1pz" ? "merged exons" : "introns"} of the reference genes` +
         `${rowsPack ? ` (pack ${rowsPack}${m?.m ? `, ${fmt(m.m)} rows` : ""})` : ""}; the features record set gives each gene's rows, and summing a gene's rows gives gene-level counts. ` +
         `Read with the singlet package (modalities "${member === "exon_counts.1pz" ? "spliced" : "unspliced"}"; "counts" is spliced + unspliced).`,
@@ -1001,7 +1001,7 @@ export function buildStudyCroissant(input: StudyInput, urls: CroissantUrls = cro
     `${input.title ?? gse} (${scope}), reprocessed from raw reads in ${RELEASE_NAME}: ` +
     `${fmt(samples.length)} sample${samples.length === 1 ? "" : "s"} that passed QC, ${fmt(nCells)} called cells` +
     `${organisms.length ? `, ${organisms.join(", ")}` : ""}${builds.length ? `, reference ${builds.join(", ")}` : ""}. ` +
-    `Gene counts (spliced and unspliced), splice junctions, cell calls and per-cell QC in one .s1 object per sample, with per-cell Cell Ontology cell type, chromosomal sex and genetic ancestry labels. ` +
+    `Gene counts (spliced and unspliced), splice junctions, cell calls and per-cell QC for every sample, with per-cell Cell Ontology cell type, chromosomal sex and genetic ancestry labels. ` +
     `Data CC0 1.0; code MIT.`;
   const datePublished = input.s1.created_at ?? manifest.created_at ?? null;
   const dateModified = maxIso([input.s1.updated_at, manifest.created_at, datePublished]);
@@ -1018,7 +1018,7 @@ export function buildStudyCroissant(input: StudyInput, urls: CroissantUrls = cro
   const limitations = [...LIMITATIONS];
   if (Object.keys(acc).length) {
     limitations.unshift(
-      `Labeller accuracy recorded in this study's files (manifest annotations.cell_type.per_study_accuracy): ${Object.entries(acc)
+      `Labeller accuracy recorded in this study's files: ${Object.entries(acc)
         .map(([k, v]) => `level ${k}${lv2(levelNames, k)} ${v}`)
         .join(", ")}; levels from ${ct?.preview_from_level ?? 3} are previews.`
     );
@@ -1063,7 +1063,7 @@ export function buildStudyCroissant(input: StudyInput, urls: CroissantUrls = cro
       },
       {
         "@type": "prov:Activity",
-        "prov:label": `Transcode to .s1 and per-cell labels (singlet ${manifest.pipeline?.singlet_version ?? "?"})`,
+        "prov:label": `Packaging and per-cell labels (singlet ${manifest.pipeline?.singlet_version ?? "?"})`,
         ...(manifest.created_at ? { "prov:endedAtTime": manifest.created_at } : {}),
         "prov:wasAssociatedWith": softwareAgent(manifest.pipeline?.singlet_version, manifest.pipeline?.git_sha),
       },
@@ -1159,10 +1159,10 @@ export const STUDY_COLUMNS: Column<{ r: AtlasStudyRow; urls: CroissantUrls }>[] 
   { name: "n_cells", type: "sc:Integer", description: "Cells called in those samples.", value: (x) => x.r.n_usable_cells },
   { name: "reference_build", type: "sc:Text", description: "Genome build the reads were aligned to.", value: (x) => x.r.reference_build },
   { name: "year", type: "sc:Integer", description: "Year GEO received the series.", value: (x) => x.r.year },
-  { name: "s1_bytes", type: "sc:Integer", description: "Size of the study's sample objects.", value: (x) => x.r.bytes },
-  { name: "rev", type: "sc:Text", description: "Manifest revision (changes whenever a sample object or study file does).", value: (x) => x.r.rev },
+  { name: "s1_bytes", type: "sc:Integer", description: "Size of the study's sample data files.", value: (x) => x.r.bytes },
+  { name: "rev", type: "sc:Text", description: "Study revision (changes whenever any of the study's files does).", value: (x) => x.r.rev },
   { name: "created_at", type: "sc:Text", description: "When the study's objects were written (ISO 8601).", value: (x) => x.r.created_at },
-  { name: "manifest_url", type: "sc:URL", description: "Study manifest.", value: (x) => `${x.urls.data}/s1/m/${x.r.gse_id}.json` },
+  { name: "manifest_url", type: "sc:URL", description: "The study's file list (JSON).", value: (x) => `${x.urls.data}/s1/m/${x.r.gse_id}.json` },
   { name: "croissant_url", type: "sc:URL", description: "Croissant metadata of the study.", value: (x) => x.urls.study(x.r.gse_id) },
   { name: "study_url", type: "sc:URL", description: "Study page on singlet.bio.", value: (x) => `${x.urls.site}/study/${x.r.gse_id}` },
   { name: "geo_url", type: "sc:URL", description: "GEO record of the series.", value: (x) => geoUrl(x.r.gse_id) },
@@ -1231,9 +1231,9 @@ export function buildAtlasCroissant(input: AtlasInput, urls: CroissantUrls = cro
     alternateName: RELEASE_NAME,
     description:
       `An open atlas of public single-cell RNA-seq studies from GEO, reprocessed from raw reads with one pipeline: ${fmt(stats.studies_with_files)} studies, ` +
-      `${fmt(stats.samples_in_files)} samples that passed QC and ${fmt(stats.cells_in_files)} called cells (the /api/stats basis). One immutable .s1 object per sample ` +
-      `(pz2-coded spliced and unspliced count matrices, splice junctions, a per-cell table with cell calls and QC) plus a study manifest, and per-cell labels for Cell Ontology ` +
-      `cell type, chromosomal sex and genetic ancestry. Coverage is partial and grows as studies are reprocessed. Data CC0 1.0; code MIT.`,
+      `${fmt(stats.samples_in_files)} samples that passed QC and ${fmt(stats.cells_in_files)} called cells (the /api/stats basis). Per sample: ` +
+      `spliced and unspliced count matrices, splice junctions, a per-cell table with cell calls and QC, and per-cell labels for Cell Ontology ` +
+      `cell type, chromosomal sex and genetic ancestry. Load a study as AnnData (Python) or SingleCellExperiment or Seurat (R) with the singlet package. Coverage is partial and grows as studies are reprocessed. Data CC0 1.0; code MIT.`,
     url: SITE_ORIGIN,
     version: policy.version,
     license: DATA_LICENSE,
@@ -1262,7 +1262,7 @@ export function buildAtlasCroissant(input: AtlasInput, urls: CroissantUrls = cro
     "rai:dataCollectionRawData": "NCBI GEO series and their SRA runs (each study's document names the run used per sample).",
     "rai:dataPreprocessingProtocol": [...PREPROCESSING, policyText(policy)],
     "rai:dataAnnotationProtocol": ANNOTATION_PROTOCOL,
-    "rai:dataAnnotationPlatform": "Automated, in the pipeline (singlet-annotate); no human annotators. Model versions are in each label sidecar (model_version).",
+    "rai:dataAnnotationPlatform": "Automated, in the pipeline (singlet-annotate); no human annotators. Model versions are in each label table (model_version).",
     "rai:annotationsPerItem":
       "Per cell: one cell-type path (with a confidence per level), one chromosomal sex call, at most one ancestry call. Per sample: one value per ontology field, several where GEO lists several.",
     "rai:dataAnnotationAnalysis": ANNOTATION_ANALYSIS,
@@ -1285,7 +1285,7 @@ export function buildAtlasCroissant(input: AtlasInput, urls: CroissantUrls = cro
         "@type": "cr:FileSet",
         "@id": "study-manifests",
         name: "study-manifests",
-        description: `Every study manifest, ${urls.data}/s1/m/<GSE>.json (${fmt(studies.length)} files; studies.manifest_url lists them). Each study's own Croissant document (studies.croissant_url) describes its sample objects, label sidecars and record sets.`,
+        description: `Every study's file list (${fmt(studies.length)} files; studies.manifest_url lists them). Each study's own Croissant document (studies.croissant_url) describes its sample data files, label tables and record sets.`,
         encodingFormat: "application/json",
         includes: "s1/m/GSE*.json",
       },

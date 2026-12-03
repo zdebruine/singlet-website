@@ -11,18 +11,22 @@ interface Props {
   row: StudyRow;
   selected: boolean;
   onToggle: (row: StudyRow) => void;
-  /** Violet label when the explanation belongs to an interpreted query. */
+  /** True when the explanation belongs to a question read in plain English. */
   ai: boolean;
   why?: string;
   /** True when `why` was written by the model (signed-in explanations), not derived from the filters. */
   aiWhy?: boolean;
 }
 
+/** What a study is, in one line: organism, tissues, assay, how much of it there is, and when. */
 export function metaLine(r: StudyRow): string[] {
   const parts: string[] = [];
-  parts.push(r.organism_label || "Unknown organism");
-  if (r.tissue_groups.length) parts.push(r.tissue_groups.slice(0, 2).join(", ") + (r.tissue_groups.length > 2 ? " +" + (r.tissue_groups.length - 2) : ""));
-  if (r.assay_families.length) parts.push(r.assay_families.slice(0, 2).join(", "));
+  const named = (values: string[]) => values.filter((v) => !/^(other|unknown)\b/i.test(v));
+  const tissues = named(r.tissue_groups);
+  const assays = named(r.assay_families);
+  if (r.organism_label) parts.push(r.organism_label);
+  if (tissues.length) parts.push(tissues.slice(0, 2).join(", ") + (tissues.length > 2 ? " +" + (tissues.length - 2) : ""));
+  if (assays.length) parts.push(assays.slice(0, 2).join(", "));
   const n = r.has_bundle && r.usable_samples != null ? r.usable_samples : (r.bundle_n_samples ?? r.n_done);
   parts.push(`${fmtInt(n)} ${n === 1 ? "sample" : "samples"}`);
   parts.push(`${fmtCompact(r.file_cells ?? r.n_cells)} cells`);
@@ -30,7 +34,7 @@ export function metaLine(r: StudyRow): string[] {
   return parts;
 }
 
-function LoadSnippet({ gseId }: { gseId: string }) {
+function CopyLoadLine({ gseId }: { gseId: string }) {
   const [copied, setCopied] = useState(false);
   const code = `singlet.load("${gseId}")`;
   const copy = () => {
@@ -40,19 +44,18 @@ function LoadSnippet({ gseId }: { gseId: string }) {
     });
   };
   return (
-    <button
-      type="button"
-      onClick={copy}
-      className="relative z-10 inline-flex items-center gap-2 rounded font-mono text-[12px] h-6 px-2 bg-dark text-dark-foreground hover:brightness-110 transition"
-      aria-label={`Copy ${code}`}
-      title="Copy to clipboard"
-    >
-      <span>{code}</span>
-      {copied ? <Check size={12} className="text-primary" /> : <Copy size={12} className="text-dark-muted" />}
+    <button type="button" onClick={copy} className="lp-tool" aria-label={`Copy ${code}`} title={`Copy ${code}`}>
+      {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+      <span aria-live="polite">{copied ? "Copied" : "Load line"}</span>
     </button>
   );
 }
 
+/**
+ * One study in the list: its title, one line of what it is, the start of its abstract and the comparisons it holds. A row
+ * is set apart by a hairline, not a box. What can be done with it (copy the line that loads it, save it, download it)
+ * sits at the right and shows on hover or focus on a wide screen.
+ */
 export function StudyCard({ row, selected, onToggle, ai, why, aiWhy }: Props) {
   const conditions = row.conditions.slice(0, 3);
   const explanation = why ?? row.why;
@@ -60,72 +63,35 @@ export function StudyCard({ row, selected, onToggle, ai, why, aiWhy }: Props) {
     const order = ["organism", "tissue_group", "disease_group", "assay_family", "cell_type"];
     return order.indexOf(a.key) - order.indexOf(b.key);
   });
-  const evidenceClass = (status: "hit" | "partial" | "miss") => cn(
-    "chip h-6 text-[11px]",
-    status === "hit" && "chip-active",
-    status === "partial" && "border-warning-border bg-warning-tint text-warning",
-    status === "miss" && "bg-transparent text-muted-foreground line-through"
-  );
+  const evidenceClass = (status: "hit" | "partial" | "miss") =>
+    cn("inline-flex h-6 items-center rounded-full px-2.5 text-[12.5px]", status === "miss" ? "text-muted-foreground line-through" : "bg-[var(--bar-track)]", status === "hit" ? "text-foreground" : "text-muted-foreground");
 
   return (
-    <article
-      className={cn("surface group relative p-4 transition-colors", selected && "border-primary/60 bg-primary/[0.02]")}
-      aria-labelledby={`${row.gse_id}-title`}
-    >
-      <div className="flex items-start gap-3">
-        <input
-          type="checkbox"
-          checked={selected}
-          onChange={() => onToggle(row)}
-          aria-label={`Select ${row.gse_id}`}
-          className="mt-[3px] h-4 w-4 shrink-0 rounded-[2px]"
-        />
+    <article className={cn("group relative border-b py-5 lp-hair transition-colors", selected && "bg-[var(--band)]")} aria-labelledby={`${row.gse_id}-title`}>
+      <div className="flex items-start gap-3.5">
+        <input type="checkbox" checked={selected} onChange={() => onToggle(row)} aria-label={`Select ${row.gse_id}`} className="mt-[5px] h-4 w-4 shrink-0 rounded-[3px] accent-[var(--primary)]" />
         <div className="min-w-0 flex-1">
-          {/* Actions share the accession row (revealed on hover on desktop) so they
-              never leave an empty strip at the bottom of the card. */}
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-            <Link to={`/study/${row.gse_id}`} className="relative z-10 font-mono text-[13px] text-primary hover:underline">
-              {row.gse_id}
-            </Link>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity">
-                <LoadSnippet gseId={row.gse_id} />
-                <span className="relative z-10">
-                  <AddToLibraryMenu gseIds={[row.gse_id]} className="!h-6 !px-1.5" />
-                </span>
-                {row.has_bundle ? (
-                  <a
-                    href={studyFileUrl(row.gse_id, row.s1)}
-                    className="relative z-10 inline-flex items-center text-primary hover:text-foreground"
-                    download
-                    title={isManifestFile(row.s1) ? "Download the manifest of this study's per-sample files" : "Download .singlet"}
-                    aria-label={`Download ${row.gse_id}`}
-                  >
-                    <Download size={15} />
-                  </a>
-                ) : (
-                  <span className="text-[13px] text-muted-foreground">File pending</span>
-                )}
-              </div>
-              {row.year && <span className="font-mono text-[12px] text-muted-foreground tabular">{row.year}</span>}
-            </div>
-          </div>
-          <h3 id={`${row.gse_id}-title`} className="mt-0.5 text-[15px] font-semibold leading-snug text-foreground line-clamp-2">
-            <Link to={`/study/${row.gse_id}`} className="before:absolute before:inset-0 hover:text-primary transition-colors">
+          <h3 id={`${row.gse_id}-title`} className="text-[17px] font-semibold leading-snug text-foreground lg:pr-56">
+            <Link to={`/study/${row.gse_id}`} className="py-px underline-offset-4 hover:underline">
               {row.title ?? "Untitled study"}
             </Link>
           </h3>
-          <p className="mt-1 text-[13px] text-muted-foreground tabular">
+          <p className="mt-1 text-[14px] text-muted-foreground tabular">
+            <Link to={`/study/${row.gse_id}`} className="inline-flex min-h-6 items-center font-mono text-[13px] text-[var(--accent-text)] hover:underline">
+              {row.gse_id}
+            </Link>
             {metaLine(row).map((p, i) => (
               <span key={i}>
-                {i > 0 && <span className="mx-1.5 text-border-strong">·</span>}
+                <span className="mx-1.5" aria-hidden="true">
+                  ·
+                </span>
                 {p}
               </span>
             ))}
           </p>
 
           {(row.match.facets.length > 0 || row.match.keywords.length > 0) && (
-            <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Match evidence">
+            <ul className="mt-2.5 flex flex-wrap gap-1.5" aria-label="How it matches">
               {orderedFacets.map((facet) => (
                 <li key={`${facet.key}-${facet.label}`} title={facet.detail} className={evidenceClass(facet.status)}>
                   {facet.key === "cell_type" ? `${facet.label} · ${facet.detail}` : facet.status === "hit" ? `${facet.detail} ✓` : facet.status === "partial" ? `${facet.label} · ${facet.detail}` : facet.label}
@@ -139,40 +105,42 @@ export function StudyCard({ row, selected, onToggle, ai, why, aiWhy }: Props) {
             </ul>
           )}
 
-          {row.abstract && <p className="mt-2 text-[13px] leading-relaxed text-foreground/75 line-clamp-2">{row.abstract}</p>}
+          {row.abstract && <p className="mt-2 max-w-[860px] text-[14.5px] leading-relaxed text-foreground/80 line-clamp-2">{row.abstract}</p>}
 
           {conditions.length > 0 && (
-            <ul className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Conditions">
+            <ul className="mt-2 flex max-w-[860px] flex-wrap gap-x-4 gap-y-1 text-[13.5px] text-muted-foreground" aria-label="Conditions compared">
               {conditions.map((c) => (
-                <li
-                  key={c.key}
-                  className="flag h-6 font-normal max-w-full min-w-0"
-                  title={c.values.map((v, i) => `${v} (${c.counts[i]})`).join(" · ")}
-                >
-                  <span className="font-medium shrink-0">{c.key}:</span>
-                  <span className="truncate min-w-0 max-w-[280px]">
-                    {c.values.slice(0, 3).join(" vs ")}
-                    {c.values.length > 3 ? ` +${c.values.length - 3}` : ""}
-                  </span>
+                <li key={c.key} className="min-w-0 max-w-full truncate" title={c.values.map((v, i) => `${v} (${c.counts[i]})`).join(" · ")}>
+                  <span className="text-foreground/85">{c.key}</span> {c.values.slice(0, 3).join(" vs ")}
+                  {c.values.length > 3 ? ` +${c.values.length - 3}` : ""}
                 </li>
               ))}
-              {row.n_conditions > conditions.length && (
-                <li className="chip h-6 text-[12px] text-muted-foreground">+{row.n_conditions - conditions.length} more</li>
-              )}
+              {row.n_conditions > conditions.length && <li>+{row.n_conditions - conditions.length} more</li>}
             </ul>
           )}
 
           {explanation && (
-            <p className="mt-2.5 text-[13px] leading-snug">
+            <p className="mt-2.5 max-w-[860px] text-[14px] leading-snug">
               {aiWhy && (
                 <span className="ai-badge mr-1.5 align-[1px]" title="Written by the model from this study's metadata">
                   AI
                 </span>
               )}
-              <span className={cn("font-medium", ai || aiWhy ? "text-ai" : "text-muted-foreground")}>{ai || aiWhy ? "Why it matches:" : "Matches:"}</span>{" "}
-              <span className="text-foreground/85">{explanation}</span>
+              <span className="font-medium text-foreground">{ai || aiWhy ? "Why it matches:" : "Matches:"}</span> <span className="text-foreground/85">{explanation}</span>
             </p>
           )}
+
+          <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 transition-opacity lg:absolute lg:right-0 lg:top-[14px] lg:mt-0 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
+            <CopyLoadLine gseId={row.gse_id} />
+            <AddToLibraryMenu gseIds={[row.gse_id]} quiet />
+            {row.has_bundle ? (
+              <a href={studyFileUrl(row.gse_id, row.s1)} className="lp-tool" download title={isManifestFile(row.s1) ? "Download the list of this study's per-sample files" : "Download this study"} aria-label={`Download ${row.gse_id}`}>
+                <Download size={15} aria-hidden="true" />
+              </a>
+            ) : (
+              <span className="text-[13.5px] text-muted-foreground">Files pending</span>
+            )}
+          </div>
         </div>
       </div>
     </article>
@@ -181,14 +149,13 @@ export function StudyCard({ row, selected, onToggle, ai, why, aiWhy }: Props) {
 
 export function StudyCardSkeleton() {
   return (
-    <div className="surface p-4 animate-pulse" aria-hidden="true">
-      <div className="flex gap-3">
-        <div className="h-4 w-4 rounded-[2px] bg-secondary mt-1" />
-        <div className="flex-1 space-y-2.5">
-          <div className="h-3 w-24 rounded bg-secondary" />
-          <div className="h-4 w-3/4 rounded bg-secondary" />
-          <div className="h-3 w-1/2 rounded bg-secondary" />
-          <div className="h-3 w-full rounded bg-secondary" />
+    <div className="animate-pulse border-b py-5 lp-hair" aria-hidden="true">
+      <div className="flex gap-3.5">
+        <div className="mt-1 h-4 w-4 rounded-[3px] bg-[var(--bar-track)]" />
+        <div className="flex-1 space-y-3">
+          <div className="h-4 w-3/5 rounded bg-[var(--bar-track)]" />
+          <div className="h-3 w-2/5 rounded bg-[var(--bar-track)]" />
+          <div className="h-3 w-4/5 rounded bg-[var(--bar-track)]" />
         </div>
       </div>
     </div>

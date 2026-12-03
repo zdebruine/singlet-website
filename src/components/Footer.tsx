@@ -1,63 +1,56 @@
 import { Link } from "react-router-dom";
 import { FeedbackButton } from "@/components/FeedbackDialog";
+import { Logo } from "@/components/Logo";
 import { GITHUB_ISSUES, GITHUB_REPO } from "@/lib/install-snippets";
 
 /** `reload`: a page served by Functions (the blog), so the link loads it in full instead of routing in the app. */
 const LINKS: { label: string; to?: string; href?: string; reload?: boolean }[] = [
+  { label: "Search", to: "/search" },
+  { label: "Studies", to: "/browse" },
   { label: "Docs", to: "/docs" },
   { label: "MCP", to: "/docs/mcp" },
-  { label: "Blog", to: "/blog/", reload: true },
   { label: "About", to: "/about" },
   { label: "Cite", to: "/about#cite" },
+  { label: "Blog", to: "/blog/", reload: true },
   { label: "GitHub", href: GITHUB_REPO },
-];
-
-const LEGAL = [
   { label: "Terms", to: "/terms" },
   { label: "Privacy", to: "/privacy" },
   { label: "License", to: "/data-license" },
 ];
 
+const link = "inline-flex items-center min-h-7 text-[14px] text-muted-foreground hover:text-foreground transition-colors";
+
 const Footer = () => (
-  <footer className="mt-auto border-t border-border bg-background">
-    <div className="container-site py-7 flex flex-col md:flex-row md:items-center gap-5 md:gap-8">
-      <div className="md:flex-1 space-y-1">
-        <p className="text-[13px] text-muted-foreground">Data CC0 · Code MIT · No account to download</p>
-        {/* The support contact for the site, the API and the MCP connector (no email address exists). */}
-        <p className="text-[13px] text-muted-foreground">
-          Contact and support (site, API, MCP connector):{" "}
-          <a href={GITHUB_ISSUES} target="_blank" rel="noopener noreferrer" className="text-muted-foreground underline underline-offset-2 hover:text-foreground transition-colors">
-            GitHub Issues
-          </a>
-          {" · "}
-          <FeedbackButton className="text-muted-foreground underline underline-offset-2 hover:text-foreground transition-colors">Send feedback</FeedbackButton>
-        </p>
+  <footer className="mt-auto bg-background">
+    <div className="container-site py-12 border-t border-[var(--hair,var(--border))]">
+      <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
+        <div className="max-w-[380px]">
+          <Logo variant="lockup" theme="auto" height={24} />
+          <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">Public single-cell data, reprocessed from raw reads and searchable in plain English. Developed at Grand Valley State University. Data CC0, code MIT.</p>
+        </div>
+        <nav aria-label="Footer" className="flex max-w-[520px] flex-wrap gap-x-6 gap-y-1">
+          {LINKS.map((l) =>
+            l.href ? (
+              <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" className={link}>
+                {l.label}
+              </a>
+            ) : (
+              <Link key={l.label} to={l.to!} reloadDocument={l.reload} className={link}>
+                {l.label}
+              </Link>
+            )
+          )}
+        </nav>
       </div>
-      <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        {LINKS.map((l) =>
-          l.href ? (
-            <a
-              key={l.label}
-              href={l.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[13px] text-muted-foreground hover:text-foreground transition-colors"
-            >
-              {l.label}
-            </a>
-          ) : (
-            <Link key={l.label} to={l.to!} reloadDocument={l.reload} className="text-[13px] text-muted-foreground hover:text-foreground transition-colors">
-              {l.label}
-            </Link>
-          ),
-        )}
-        <span className="hidden md:inline text-border">|</span>
-        {LEGAL.map((l) => (
-          <Link key={l.label} to={l.to} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
-            {l.label}
-          </Link>
-        ))}
-      </nav>
+      {/* The support contact for the site, the API and the MCP connector (no email address exists). */}
+      <p className="mt-8 text-[13px] text-muted-foreground">
+        Contact and support (site, API, MCP connector):{" "}
+        <a href={GITHUB_ISSUES} target="_blank" rel="noopener noreferrer" className="inline-block py-1 underline underline-offset-2 hover:text-foreground transition-colors">
+          GitHub Issues
+        </a>
+        {" · "}
+        <FeedbackButton className="inline-block py-1 underline underline-offset-2 hover:text-foreground transition-colors">Send feedback</FeedbackButton>
+      </p>
     </div>
   </footer>
 );

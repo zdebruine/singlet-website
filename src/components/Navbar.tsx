@@ -1,23 +1,24 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { Github, Menu, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { SearchBox } from "@/components/SearchBox";
 import { AccountMenu } from "@/components/auth/AccountMenu";
 import { SiteNotice } from "@/components/SiteNotice";
+import { GITHUB_REPO } from "@/lib/install-snippets";
 import { cn } from "@/lib/utils";
 
 /** Public navigation. "Your data" lives in the account menu, not here. */
 /** `reload`: a page served by Functions (the blog), not a route of this app, so the link loads it in full. */
 const NAV: { to: string; label: string; title?: string; wide?: boolean; reload?: boolean }[] = [
-  { to: "/browse", label: "Browse" },
+  { to: "/search", label: "Search" },
+  { to: "/browse", label: "Studies" },
   { to: "/docs", label: "Docs" },
-  { to: "/blog/", label: "Blog", reload: true },
   { to: "/about", label: "About" },
 ];
 
 /**
- * A plain white bar: logo on the left, the links, the search and the account on the right. A link marked `wide` drops out of the
+ * A translucent bar: logo on the left, the links, then the search, GitHub, the account and one filled action on the right. A link marked `wide` drops out of the
  * bar below lg so the search keeps its room; the footer links it.
  * Exactly one search input per page: the header search is hidden on pages that render their own
  * (home hero, /browse sticky bar, 404 page).
@@ -26,7 +27,7 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const isHome = location.pathname === "/";
-  const showSearch = search && !isHome && location.pathname !== "/browse";
+  const showSearch = search && !isHome && location.pathname !== "/browse" && location.pathname !== "/search";
 
   useEffect(() => {
     setOpen(false);
@@ -35,12 +36,10 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
   const isActive = (to: string) => location.pathname === to || location.pathname.startsWith(to + "/");
 
   return (
-    <header className={cn("site-navbar sticky top-0 z-40 bg-background", !isHome && "border-b border-border")}>
-      <SiteNotice />
-      <nav className="container-site h-14 flex items-center gap-6" aria-label="Main">
-        {!isHome && (
-          <Logo variant="lockup" theme="auto" height={24} />
-        )}
+    <header className={cn("site-navbar sticky top-0 z-40 bg-[color-mix(in_srgb,var(--background)_88%,transparent)] backdrop-blur-md", !isHome && "border-b border-[var(--hair,var(--border))]")}>
+      {!isHome && !["/search", "/browse", "/about"].includes(location.pathname) && <SiteNotice />}
+      <nav className="container-site h-14 flex items-center gap-7" aria-label="Main">
+        <Logo variant="lockup" theme="auto" height={26} />
 
         <div className="hidden md:flex items-center gap-5">
           {NAV.map((l) => (
@@ -49,7 +48,7 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
               to={l.to}
               reloadDocument={l.reload}
               title={l.title}
-              className={cn("text-[14px] transition-colors", l.wide && "hidden lg:inline", isActive(l.to) ? "text-foreground font-medium" : "text-muted-foreground hover:text-foreground")}
+              className={cn("inline-flex items-center h-9 text-[14px] transition-colors", l.wide && "hidden lg:inline-flex", isActive(l.to) ? "text-foreground font-medium" : "text-muted-foreground hover:text-foreground")}
             >
               {l.label}
             </Link>
@@ -58,14 +57,17 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
 
         <div className="flex-1" />
 
-        <div className="hidden md:flex items-center gap-6">
+        <div className="hidden md:flex items-center gap-5">
           {showSearch && <SearchBox variant="compact" className="w-56 lg:w-64 xl:w-72" />}
+          <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer" aria-label="singlet on GitHub" className="grid place-items-center h-9 w-9 rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">
+            <Github size={18} aria-hidden="true" />
+          </a>
           <AccountMenu className="navbar-account" />
         </div>
 
         <button
           type="button"
-          className="md:hidden text-foreground p-1 rounded"
+          className="md:hidden grid place-items-center h-10 w-10 -mr-2 text-foreground rounded-[6px]"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
           aria-label={open ? "Close menu" : "Open menu"}

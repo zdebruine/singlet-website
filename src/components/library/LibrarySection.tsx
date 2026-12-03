@@ -100,8 +100,8 @@ export function LibrarySection({ currentQuery }: { currentQuery: string }) {
   const navigate = useNavigate();
   if (!signedIn || libraries.length === 0) return null;
   return (
-    <section className="py-4 border-b border-border" aria-label="Library">
-      <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground mb-2">Library</h3>
+    <section aria-label="Library">
+      <h3 className="sr-only">Library</h3>
       <ul className="space-y-0.5">
         {libraries.map((l) => (
           <Row key={l.id} lib={l} active={currentQuery.trim() !== "" && currentQuery.trim() === l.gse_ids.join(" ")} onOpen={() => navigate(libraryHref(l))} />

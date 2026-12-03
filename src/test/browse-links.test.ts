@@ -30,7 +30,7 @@ describe("the file a Browse link downloads", () => {
     const code = snippetFor("curl", ["GSE1", "GSE2"], urls);
     expect(code).toContain(`curl -O ${MANIFEST}`);
     expect(code).toContain(`curl -O ${bundleUrl("GSE2")}`);
-    expect(code).toMatch(/^# .*manifest/);
+    expect(code).toMatch(/^# .*file list/);
     expect(code).not.toContain(bundleUrl("GSE1"));
     // all single files: the old output, unchanged
     expect(snippetFor("curl", ["GSE2"], { GSE2: bundleUrl("GSE2") })).toBe(`curl -O ${bundleUrl("GSE2")}`);

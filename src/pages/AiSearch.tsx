@@ -7,6 +7,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { OAuthButtons } from "@/components/auth/SignInDialog";
 import { QueryParse } from "@/components/landing/QueryParse";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { LEAD_SEARCH } from "@/lib/snapshot";
 
 // One job: say what AI Search is and get the visitor signed in. Limits match functions/_shared/quota.ts.
 
@@ -31,10 +32,9 @@ const AiSearch = () => {
       <main className="flex-1 container-site py-12 md:py-20">
         <div className="grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] gap-12 lg:gap-20 items-start">
           <div className="min-w-0">
-            <p className="type-mono text-primary">AI Search</p>
-            <h1 className="mt-3 text-[36px] md:text-[52px] leading-[1.06] font-semibold tracking-tight">Ask for data the way you would ask a colleague.</h1>
-            <p className="mt-5 max-w-[560px] text-[18px] text-muted-foreground">
-              Type "microglia in the aging mouse brain". AI Search turns it into exact filters you can see, change and reuse.
+            <h1 className="lp-h1">Ask for data the way you would ask a colleague.</h1>
+            <p className="lp-lede mt-5 max-w-[560px]">
+              Type “{LEAD_SEARCH.q}”. The search turns it into exact filters you can see, change and reuse.
             </p>
             <ul className="mt-8 space-y-3">
               {PERKS.map((p) => (
@@ -44,24 +44,24 @@ const AiSearch = () => {
                 </li>
               ))}
             </ul>
-            <div className="mt-10 max-w-[560px] rounded-lg border border-border p-6">
+            <div className="lp-band mt-10 max-w-[560px] rounded-[12px] p-6">
               <QueryParse />
             </div>
             <p className="mt-6 text-[14px] text-muted-foreground">
               Browsing, filtering and downloading never need an account.{" "}
-              <Link to="/about#search" className="text-primary hover:underline">
-                How search works →
+              <Link to="/about#search" className="inline-flex min-h-6 items-center text-[var(--accent-text)] underline underline-offset-4">
+                How search works
               </Link>
             </p>
           </div>
 
-          <aside className="lg:sticky lg:top-24 rounded-xl border border-border p-7 md:p-8 shadow-[0_24px_60px_-34px_rgba(15,31,29,0.4)]" aria-label="Sign up or sign in">
+          <aside className="lp-band lg:sticky lg:top-24 rounded-[14px] p-7 md:p-8" aria-label="Sign up or sign in">
             <Logo variant="mark" height={36} link={false} />
             {user ? (
               <>
                 <h2 className="mt-5 text-[24px] font-semibold tracking-tight">You are signed in.</h2>
                 <p className="mt-2 text-[15px] text-muted-foreground">AI Search is on. Ask for anything.</p>
-                <Link to="/browse" className="btn-primary mt-6 inline-flex">
+                <Link to="/search" className="lp-btn-primary mt-6">
                   Start searching
                 </Link>
               </>
@@ -72,11 +72,11 @@ const AiSearch = () => {
                 <div className="mt-6">{loading ? <div className="h-24 rounded bg-secondary animate-pulse" /> : <OAuthButtons providers={providers} signInWithOAuth={signInWithOAuth} />}</div>
                 <p className="mt-6 text-[12px] leading-relaxed text-muted-foreground">
                   By continuing you accept the{" "}
-                  <Link to="/terms" className="underline underline-offset-2 hover:text-foreground">
+                  <Link to="/terms" className="py-[5px] underline underline-offset-2 hover:text-foreground">
                     Terms
                   </Link>{" "}
                   and{" "}
-                  <Link to="/privacy" className="underline underline-offset-2 hover:text-foreground">
+                  <Link to="/privacy" className="py-[5px] underline underline-offset-2 hover:text-foreground">
                     Privacy policy
                   </Link>
                   .

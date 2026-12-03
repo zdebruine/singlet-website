@@ -1,9 +1,15 @@
 @import "./styles/tokens.css";
+@import "./styles/landing.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /* singlet.bio brand system. All visual values originate in styles/tokens.css. */
+
+/* A prerendered page served for another path stays hidden until the app replaces it (public/route-guard.js). */
+html[data-shell] #root {
+  display: none;
+}
 
 @layer base {
 
@@ -231,7 +237,7 @@
     border-radius: 0;
   }
   .data-table th {
-    @apply sticky top-0 z-10 text-left text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground px-3 py-2.5 border-b border-border bg-background whitespace-nowrap;
+    @apply sticky top-0 z-10 text-left text-[12.5px] font-medium text-muted-foreground px-3 py-2.5 border-b border-border bg-background whitespace-nowrap;
   }
   .data-table td {
     @apply px-3 py-2.5 border-b border-border align-top;

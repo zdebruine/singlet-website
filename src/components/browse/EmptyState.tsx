@@ -1,4 +1,3 @@
-import { ArrowRight, SearchX } from "lucide-react";
 import { fmtInt, organismLabel } from "@/lib/catalog-display";
 import type { Suggestion } from "@/integrations/api/types";
 import { FIELD_LABEL } from "./browse-state";
@@ -29,31 +28,23 @@ function suggestionText(s: Suggestion): { verb: string; what: string } {
 export function EmptyState({ level, suggestions, hasFilters, onApply, onClear, onSamples }: Props) {
   const noun = level === "gse" ? "studies" : "samples";
   return (
-    <div className="surface px-6 py-10 text-center">
-      <SearchX size={22} className="mx-auto text-muted-foreground" aria-hidden="true" />
-      <h2 className="mt-3 text-[17px] font-semibold text-foreground font-sans">No {noun} match all of these</h2>
-      <p className="mt-1.5 text-[13.5px] text-muted-foreground max-w-[520px] mx-auto">
-        Filters combine with AND, and nothing is loosened behind your back. Pick one of these to change the question instead:
-      </p>
+    <div className="max-w-[640px] py-8">
+      <h2 className="lp-h3">No {noun} match all of that together</h2>
+      <p className="lp-text mt-2">Every part of the question has to hold, and nothing is loosened without saying so. Change one part:</p>
 
       {suggestions.length > 0 ? (
-        <ul className="mt-5 flex flex-col items-center gap-2">
+        <ul className="mt-3">
           {suggestions.map((s, i) => {
             const t = suggestionText(s);
             return (
-              <li key={i} className="w-full max-w-[520px]">
-                <button
-                  type="button"
-                  onClick={() => onApply(s.params)}
-                  className="w-full flex items-center justify-between gap-3 rounded border border-border bg-card hover:border-primary/60 hover:bg-primary/[0.03] px-3.5 h-10 text-[13.5px] text-left transition-colors"
-                >
+              <li key={i} className={i > 0 ? "border-t lp-hair" : undefined}>
+                <button type="button" onClick={() => onApply(s.params)} className="group flex w-full items-baseline justify-between gap-4 py-3 text-left text-[15.5px]">
                   <span>
                     <span className="text-muted-foreground">{t.verb} </span>
-                    <span className="font-medium text-foreground">{t.what}</span>
+                    <span className="font-medium text-foreground underline-offset-4 group-hover:underline">{t.what}</span>
                   </span>
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[12px] text-primary tabular whitespace-nowrap">
+                  <span className="whitespace-nowrap text-muted-foreground tabular">
                     {fmtInt(s.total)} {s.total === 1 ? "study" : "studies"}
-                    <ArrowRight size={12} />
                   </span>
                 </button>
               </li>
@@ -61,21 +52,19 @@ export function EmptyState({ level, suggestions, hasFilters, onApply, onClear, o
           })}
         </ul>
       ) : (
-        <p className="mt-4 text-[13px] text-muted-foreground">No single change rescues this search.</p>
+        <p className="lp-text mt-3">No single change brings any back.</p>
       )}
 
-      <p className="mt-4 text-[13px] text-muted-foreground max-w-[520px] mx-auto">
-        Studies are processed continuously and more are added every day, so a study you expect may not be here yet.
-      </p>
+      <p className="mt-4 text-[14.5px] text-muted-foreground">More studies are added every day, so one you expect may not be here yet.</p>
 
-      <div className="mt-5 flex flex-wrap justify-center gap-2">
+      <div className="mt-5 flex flex-wrap gap-3">
         {hasFilters && (
-          <button type="button" onClick={onClear} className="btn-secondary btn-sm">
-            Clear everything
+          <button type="button" onClick={onClear} className="lp-btn-quiet">
+            Start over
           </button>
         )}
         {level === "gse" && onSamples && (
-          <button type="button" onClick={onSamples} className="btn-secondary btn-sm">
+          <button type="button" onClick={onSamples} className="lp-btn-quiet">
             Look at samples instead
           </button>
         )}

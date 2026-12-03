@@ -3,6 +3,7 @@ node_modules/
 
 # Build output
 dist/
+dist-ssr/
 build/
 
 # Sphinx docs
@@ -48,3 +49,6 @@ scripts/data-audit/out/
 scripts/cells/.run-*.mjs
 .beta/
 .beta-stage/
+
+# Design lab captures (scripts/design-lab)
+design-lab-out/

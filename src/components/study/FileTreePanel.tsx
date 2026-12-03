@@ -93,7 +93,7 @@ export function FileTreePanel({ index, isLoading, isError }: FileTreePanelProps)
       <div className="surface px-2 py-2">
         {index.study_files.length > 0 && (
           <div className="mb-1.5">
-            <p className="text-[11px] uppercase tracking-wider text-muted-foreground px-1 py-1">{s1 ? "Study manifest" : "Study-level files"}</p>
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground px-1 py-1">Study-level files</p>
             <ul>
               {index.study_files.map((f) => (
                 <FileRow key={f.path} name={f.path} bytes={f.bytes_compressed} />
@@ -104,12 +104,12 @@ export function FileTreePanel({ index, isLoading, isError }: FileTreePanelProps)
         {index.samples.length > 0 && (
           <div>
             <p className="text-[11px] uppercase tracking-wider text-muted-foreground px-1 py-1">
-              {s1 ? "Sample objects" : "Samples"} ({fmtInt(index.samples.length)})
+              Samples ({fmtInt(index.samples.length)})
             </p>
             {s1 && (
               <p className="text-[12px] text-muted-foreground px-1 pb-1">
-                Each sample is one file on the data host; the manifest lists them with the byte range of every member.
-                {index.files_truncated ? " Members are listed for the first 100 samples." : ""}
+                Each sample downloads on its own, and each part of it is one byte range.
+                {index.files_truncated ? " Parts are listed for the first 100 samples." : ""}
               </p>
             )}
             <ul className={cn("divide-y divide-border/60")}>

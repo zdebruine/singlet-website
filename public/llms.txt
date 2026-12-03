@@ -1,6 +1,6 @@
 # singlet.bio
 
-> An open atlas of public single-cell RNA-seq studies from GEO, reprocessed from raw reads with one pipeline. Data is in the .s1 format: one immutable object per sample (pz2-coded count matrices, a per-cell table, QC and provenance) plus a study manifest, with per-cell labels for cell type, chromosomal sex and genetic ancestry.
+> An open atlas of public single-cell RNA-seq studies from GEO, reprocessed from raw reads with one pipeline. Each sample has count matrices, a per-cell table, QC and provenance, with per-cell labels for cell type, chromosomal sex and genetic ancestry. Load a study as AnnData in Python, as SingleCellExperiment or Seurat in R, or download its cells as 10x-style matrix files, and write any format from there.
 
 Status: every study is reprocessed from all of its reads in SRA. Studies are processed continuously and more are added every day. Send feedback from any page of https://singlet.bio.
 
@@ -16,17 +16,15 @@ The labels are public, searchable cell metadata; raw genotype inputs stay privat
 ## Data
 
 - Data is served from https://data.singlet.bio. Downloads need no account and no key.
-  - Study manifest: https://data.singlet.bio/s1/m/<GSE accession>.json (every sample object, its members and byte ranges)
-  - Sample objects: https://data.singlet.bio/s1/s/<GSM accession>/<digest>.s1 (immutable; HTTP Range supported)
-  - Per-cell label sidecars: https://data.singlet.bio/s1/a/<GSM accession>/<digest>.parquet (named in the manifest's samples[i].annotations)
   - Atlas cell index: POST https://data.singlet.bio/s1/cidx/query (count or sample cells by cell type, sex, ancestry, tissue, organism)
 - Croissant metadata (MLCommons Croissant 1.1, with the Responsible AI fields), JSON-LD: the atlas at https://singlet.bio/croissant.json, one study at https://singlet.bio/api/croissant/<GSE accession>, one sample at https://singlet.bio/api/croissant/<GSE accession>/<GSM accession>. Record sets: samples, cells, cell_qc, spliced_counts, unspliced_counts, features. `mlcroissant load` reads samples, features and (per-sample document) cells.
-- Python and R clients: https://github.com/Singlet-Bio/singlet (`singlet.load("GSE…")`, `singlet.load("GSM…")` for one sample, `singlet.cells(…)`; R `singlet::load()`, `singlet_cells()`).
+- Python and R clients: https://github.com/Singlet-Bio/singlet (`singlet.load("GSE…")` returns AnnData, `singlet.load("GSM…")` one sample, `singlet.cells(…)` only the cells you ask for; R `singlet::load()` returns a SingleCellExperiment, or Seurat with `as = "seurat"`, and `singlet_cells()`).
 - Each study page: https://singlet.bio/study/<GSE accession>
 
 ## API and MCP
 
 - Docs: https://singlet.bio/docs
+- Cell search, the main way in: describe the cells in plain English. In a browser: https://singlet.bio/search?q=… . As JSON: https://singlet.bio/api/cells?q=… (matching cells, studies and samples, how the question was read, a breakdown by every field, and Python lines that load the cells); add `where=<JSON filter>` to narrow. The cells as files: https://singlet.bio/api/cells/export (a zip of matrix.mtx.gz, features.tsv.gz, barcodes.tsv.gz and obs.tsv.gz, up to 10,000 cells a request; `format=summary&genes=…` returns per-cell-type means instead). No account needed.
 - Catalog API (JSON): https://singlet.bio/api/search, https://singlet.bio/api/nl-search?q=…, https://singlet.bio/api/gse/<GSE accession>, https://singlet.bio/api/stats. Label filters: cell_type_label (CL id or label), sex_genetic (female, male), ancestry_genetic (HANCESTRO id or label); /api/facets counts them.
 - MCP server (Streamable HTTP): https://singlet.bio/mcp. Setup: https://singlet.bio/docs/mcp. initialize and every tools/call need a free singlet.bio account: sign in when the client asks, or send a personal API key from https://singlet.bio/account. Without one the server answers HTTP 401 (sign_in_required).
 
