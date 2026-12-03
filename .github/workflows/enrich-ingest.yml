@@ -6,8 +6,21 @@ name: Enrich ingest
 # Idempotent: the ingest upserts on the table keys, so a re-run overwrites rather than duplicates.
 # The run directory (sample_attr.jsonl, study_card.jsonl, reports) is kept as an artifact.
 
+# Inputs: `studies` limits the run to the listed GSE ids (comma separated; empty = every downloadable study), and `tables`
+# picks what is ingested. Filling study cards for studies that have none, without touching sample facts, is
+# studies=<ids> tables=study_card.
+
 on:
   workflow_dispatch:
+    inputs:
+      studies:
+        description: "GSE ids, comma separated (empty = every downloadable study)"
+        required: false
+        default: ""
+      tables:
+        description: "Tables to ingest"
+        required: false
+        default: "sample_attr,study_card"
 
 concurrency:
   group: enrich-ingest
@@ -36,9 +49,18 @@ jobs:
           echo "RUN_DIR=$RUNNER_TEMP/enrich-run" >> "$GITHUB_ENV"
           echo "CACHE_DIR=$RUNNER_TEMP/enrich-studies" >> "$GITHUB_ENV"
       - name: Extract facts and cards
-        run: npm run enrich:cards -- --all --cache "$CACHE_DIR" --out "$RUN_DIR"
+        env:
+          STUDIES: ${{ inputs.studies }}
+        run: |
+          if [ -n "$STUDIES" ]; then
+            npm run enrich:cards -- --studies "$STUDIES" --cache "$CACHE_DIR" --out "$RUN_DIR"
+          else
+            npm run enrich:cards -- --all --cache "$CACHE_DIR" --out "$RUN_DIR"
+          fi
       - name: Ingest sample_attr and study_card
-        run: npm run enrich:ingest -- --dir "$RUN_DIR" --tables sample_attr,study_card
+        env:
+          TABLES: ${{ inputs.tables || 'sample_attr,study_card' }}
+        run: npm run enrich:ingest -- --dir "$RUN_DIR" --tables "$TABLES"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
