@@ -179,6 +179,16 @@ describe("dynamic client registration", () => {
     expect(body.redirect_uris).toEqual([CLAUDE_CALLBACK]);
   });
 
+  it("ignores grant types it does not issue, but requires authorization_code", async () => {
+    const env = await setup();
+    const extra = await registerClient(env, { grant_types: ["authorization_code", "refresh_token", "urn:ietf:params:oauth:grant-type:jwt-bearer"] });
+    expect(extra.res.status).toBe(201);
+    expect(extra.body.grant_types).toEqual(["authorization_code", "refresh_token"]);
+    const none = await registerClient(env, { grant_types: ["client_credentials"] });
+    expect(none.res.status).toBe(400);
+    expect(none.body.error).toBe("invalid_client_metadata");
+  });
+
   it("issues a secret to a confidential client and requires it at the token endpoint", async () => {
     const env = await setup();
     const { body } = await registerClient(env, { token_endpoint_auth_method: "client_secret_post" });
@@ -563,6 +573,27 @@ describe("client ID metadata documents", () => {
     expect(grant).toEqual({ client_id: CIMD, client_name: "claude.ai" });
     const row = await env.DB.prepare(`SELECT client_secret_hash, token_endpoint_auth_method FROM oauth_clients WHERE client_id = ?1`).bind(CIMD).first();
     expect(row).toEqual({ client_secret_hash: null, token_endpoint_auth_method: "none" });
+  });
+
+  it("accepts claude.ai's document with an extra grant type, or with none listed", async () => {
+    const env = await setup();
+    const challenge = await s256(VERIFIER);
+    // claude.ai's live document (2026-12-03) adds the JWT-bearer grant to the two singlet.bio issues.
+    serve({ [CIMD]: docFor(CIMD, { grant_types: ["authorization_code", "refresh_token", "urn:ietf:params:oauth:grant-type:jwt-bearer"] }) });
+    const start = await authorize(new Request(authorizeUrl(CIMD, {}, SITE, challenge)), env, noWait);
+    expect(start.status).toBe(302);
+    expect(new URL(start.headers.get("Location") ?? "").pathname).toBe("/oauth/consent");
+
+    const bare: Record<string, unknown> = docFor(CLAUDE_CODE, { redirect_uris: [CLAUDE_CALLBACK] });
+    delete bare.grant_types;
+    serve({ [CLAUDE_CODE]: bare });
+    expect((await authorize(new Request(authorizeUrl(CLAUDE_CODE, {}, SITE, challenge)), env, noWait)).status).toBe(302);
+
+    serve({ [CIMD]: docFor(CIMD, { grant_types: ["urn:ietf:params:oauth:grant-type:jwt-bearer"] }) });
+    const env2 = await setup();
+    const refused = await authorize(new Request(authorizeUrl(CIMD, {}, SITE, challenge)), env2, noWait);
+    expect(refused.status).toBe(400);
+    expect(await refused.text()).toContain("grant_types must include authorization_code");
   });
 
   it("accepts Claude Code's loopback redirect on any port", async () => {
