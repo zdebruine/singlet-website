@@ -6,7 +6,9 @@
 //   genes    a few genes compared across the first cells           GET /api/cells/export?format=summary
 //   files    the cells decoded into 10x-style files                GET /api/cells/export  (only with --files)
 //
-//   node scripts/cells/retrieval-bench.mjs [--base https://singlet.bio] [--files]
+//   node scripts/cells/retrieval-bench.mjs [--base https://singlet.bio] [--rows 1,4] [--files]
+//
+// --rows times only those requests (1 is the first below); the others keep their last measurement and its date.
 //
 // Writes src/generated/retrieval-bench.json, which the home page shows with the date of each row. Run it by hand, from
 // an ordinary connection, when the atlas or the serving path changes. It is not part of the build: a run takes cells
@@ -22,13 +24,16 @@ const BASE = arg("base", "https://singlet.bio").replace(/\/$/, "");
 const FILE = new URL("../../src/generated/retrieval-bench.json", import.meta.url);
 
 // What is asked, as it would be typed. A number of cells in the sentence is how many are taken.
+// A common cell type and one spread thin across many studies are both here, so the page shows the range.
 const REQUESTS = [
-  { ask: "T cells in human blood", how: "find" },
   { ask: "T cells from the blood of healthy donors and of COVID-19 patients", how: "compare" },
-  { ask: "20,000 macrophages from the human lung", how: "python" },
+  { ask: "monocytes from PBMCs of women under 40", how: "find" },
   { ask: "CD8 T cells in human lung tumors", how: "genes", genes: ["CD8A", "GZMB", "PDCD1"] },
+  { ask: "40,000 T cells from human blood", how: "python" },
+  { ask: "20,000 macrophages from the human lung", how: "python" },
   { ask: "100,000 T cells from human blood", how: "files" },
 ];
+const ONLY = arg("rows", "").split(",").map(Number).filter(Boolean);
 
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor((a.length - 1) / 2)];
 const round = (n, d = 1) => +n.toFixed(d);
@@ -130,10 +135,10 @@ async function files(ask) {
 const previous = JSON.parse(await fs.readFile(FILE, "utf8").catch(() => "{}"));
 const at = new Date().toISOString();
 const requests = [];
-for (const r of REQUESTS) {
+for (const [i, r] of REQUESTS.entries()) {
   const kept = (previous.requests ?? []).find((p) => p.how === r.how && p.ask === r.ask);
   // The decoded-files pull is large: its last measurement is kept, with its own date, unless asked for.
-  if (r.how === "files" && !flag("files")) {
+  if ((r.how === "files" && !flag("files")) || (ONLY.length && !ONLY.includes(i + 1))) {
     if (kept) requests.push(kept);
     continue;
   }

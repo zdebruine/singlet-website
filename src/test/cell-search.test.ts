@@ -294,6 +294,17 @@ describe("cell search: ages and sources in words", () => {
     expect(exact[0]).toBe(45);
     expect(exact[1]!).toBeLessThan(46);
   });
+  it("turns a negated bound around", () => {
+    const over = range("T cells from donors not over 70")!;
+    expect(over[0]).toBeNull();
+    expect(over[1]!).toBeLessThan(70);
+    expect(over[1]!).toBeGreaterThan(69.9);
+    expect(range("not under 18")).toEqual([18, null]);
+    expect(readAges("T cells not over 70 from lung").rest.replace(/\s+/g, " ").trim()).toBe("T cells from lung");
+    const p = parseCellQuestion("T cells from lung not over 50", idx, facts);
+    expect(p.readings.find((r) => r.field === "age_years")?.labels[0]).toBe("under 50");
+    expect(p.readings.every((r) => !r.negated)).toBe(true);
+  });
   it("does not take a count for an age", () => {
     for (const q of ["over 500 cells", "more than 200 genes", "over 5,000 UMIs", "under 10 samples", "T cells", "lung over time", "over 300"]) expect(range(q)).toBeNull();
   });

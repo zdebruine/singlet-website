@@ -1,110 +1,132 @@
 # The home page and the search page: who arrives, what they want, what the pages do
 
-singlet.bio is a search: describe the cells you need, get exactly those cells. The home page is that search box
-and four reasons to trust it. The search page is where the question is answered, narrowed and turned into a
-download. How the data is made lives on `/about`, not on either of these.
+singlet.bio is a conversation about cells: describe the cells you need, see that what came back is what you
+asked for, set groups side by side, and take exactly those cells. The home page is the box to describe them in
+and the reasons to trust it. The search page is the conversation. How the data is made lives on `/about`.
 
-Direction set by the owner on 2026-12-02, after a first redesign that was judged well and read badly: "the hero
-is dizzyingly busy", "all content should point towards the value the user can get", "don't overwhelm the user
-with numbers", "avoid over-styling". How pages are scored against comparable sites is in `docs/DESIGN-LAB.md`;
-what downloads cost is in `docs/BILLING.md`.
+Direction set by the owner on 2026-12-02 and 2026-12-03. In their words: "the hero is dizzyingly busy", "all
+content should point towards the value the user can get", "don't overwhelm the user with numbers", "avoid
+over-styling"; then "think more about a chat search as opposed to a simple search", "the chat could encourage
+longer descriptions", "add multiple searches into one download bundle", "assemble contrasts and name their
+groups", "good contrasts should also exclude confounding sources of variation", "reassurance that the data we
+retrieved was responsive to the user's query", "a big long list of studies does not appeal to me", "the hero
+section should span the full viewer height", "not mention pricing for now", "you should not mention .s1
+anywhere". How pages are scored against comparable sites is in `docs/DESIGN-LAB.md`.
 
 ## What a visitor wants
 
-A subset of cells, now, to test an idea. In their words: a random handful of the right cells; both sides of a
-comparison that is already labelled (healthy and diseased, treated and untreated); and to ask for them in
-language instead of learning a portal. They do not want to hear about file formats, pipelines or how many
-layers a file has. They care about, in this order:
-
-1. **Speed.** How long from the question to the cells.
-2. **Quality.** That every cell passed quality control and the studies are comparable.
-3. **Scope.** That the cells they need are probably here.
-4. **Access.** That the cells arrive in the tool they already use, with nothing to learn. This one three times.
-
-## Who arrives
+A subset of cells, now, to test an idea: a handful of the right cells, or both sides of a comparison that is
+already labelled (healthy and diseased, treated and untreated), asked for in language instead of a portal. They
+do not want to hear about file formats or pipelines. They care about speed, quality, scope, and getting the
+cells into the tool they already use.
 
 | Visitor | Their question | First action |
 |---|---|---|
-| Bench scientist | "Is there data on my cell type in my disease? Can I check my gene first?" | Types the question; reads the count; compares a few genes without downloading |
-| Computational biologist | "Can I get uniformly processed cells for exactly this cohort, in AnnData?" | Types the cohort; narrows it; copies the Python lines |
-| Model builder | "Can I pull millions of labelled cells, and what does it cost?" | Reads Speed and "Free to start"; uses the Python path |
-| AI assistant or agent | "What is this, and how do I call it?" | Reads the HTML (the content is in it), `/llms.txt`, then the API or the MCP connector |
+| Bench scientist | "Is there data on my cell type in my disease? Can I check my gene first?" | Describes the cells; reads the reply; compares a few genes without downloading |
+| Computational biologist | "Can I get comparable cells for exactly these two cohorts?" | Names both groups; reads what else differs between them; copies the Python or R lines |
+| Model builder | "Can I pull many labelled cells?" | Reads the timings; uses the packages |
+| AI assistant or agent | "What is this, and how do I call it?" | Reads the HTML (the content is in it), `/llms.txt`, then the API or the connector |
 | Lab lead, reviewer, funder | "Who runs it, how was it made, can we cite it?" | Opens About |
 
 ## The home page
 
-**First view.** Like a search engine's: a question as the headline ("What cells do you need?"), one sentence that
-says what is being searched, one box, and three questions to try. While the visitor types, the line under the
-box answers ("1,438,511 cells in 125 studies"), read with the built-in vocabulary so it costs nothing and comes
-back in a fraction of a second. Enter opens the search page. Nothing else is in the view: no second button, no
-product picture, no row of statistics. The field of cells behind it is ground, not figure: a few shades off the
-page colour, fading out before it reaches the text.
+**First screen.** It fills the window on a phone, a laptop and a large display (`100svh` less the bar). A
+greeting as the headline, one sentence, and a box to write in, drawn like the box of an assistant: several lines
+tall, no magnifying glass, a round send button, Enter to send. Its placeholder and the hint under it ask for a
+description, not keywords. Under the box are three things to ask, each one click away. While the visitor types,
+that line says what the atlas holds for the words so far, read with the built-in vocabulary so it costs
+nothing; a sentence that names two kinds of donor is announced as a comparison. A line at the foot says the
+site is in research preview and free to use.
 
-**Below it**, four short sections and the price, each a heading, two or three sentences and at most one figure:
+**Greetings.** Fifty of them (`src/lib/greetings.ts`), each a question a researcher is already asking
+themself. The page is built with the first, "What cells do you need?", which is also what a first-time
+visitor and a crawler read. A returning visitor gets another, picked when the page opens, and a signed-in
+visitor is greeted by first name. `public/route-guard.js` keeps the greeting out of sight for a returning
+visitor until the app has picked it, so it is never seen changing.
 
-1. *Speed*: "How many cells do you want?" One question asked four ways, with how long each took, measured on
-   the live site (`scripts/cells/retrieval-bench.mjs`, dated on the page).
-2. *Quality*: "Every cell has passed quality control." Three plain statements; the link goes to About.
-3. *Scope*: how many cells, what they are labelled with, and pairs of questions that give both sides of a
-   comparison.
-4. *Access*: download, Python and R, Claude. No file format is named.
-5. *Free to start*: the three steps of `docs/BILLING.md`, in cells.
+**Below it**, each part a heading, a few sentences and at most one figure:
+
+1. *Speed*: requests as they would be typed, each a link that runs it, with the time from pressing Enter to
+   having what was asked for (`scripts/cells/retrieval-bench.mjs`; every row carries its date). A row is only
+   written if the search reads every word of it.
+2. *Quality*: the ten things true of every cell that can be found, as a checklist. Thresholds come from
+   `/api/stats`; the wording follows `docs/QC.md`.
+3. *Scope*: how many cells, what they are labelled with, and pairs that give both sides of a comparison.
+4. *Connector*: "Install the singlet.bio connector in your AI workspace", with the steps for Claude, Claude
+   Code, Cursor and ChatGPT, and two things to ask once it is connected. The steps are those of `/docs/mcp`.
+5. *Python and R*: one example each, and the formats they lead to.
+6. *Research preview*: free to use. Nothing about price, costs or allowances appears anywhere a visitor reads
+   (`docs/BILLING.md` is internal).
 
 ## The search page (`/search`)
 
-One input holds the whole question. The answer is everything else:
+A conversation. What the visitor said is on the right, as a message they sent. The reply is plain text on the
+left, composed from the search's own answer (`src/lib/reply.ts`), never generated:
 
-- **What it was read as**, as removable parts ("cell type T cell", "tissue blood"), with a small field to add a
-  condition in words ("only female", "not cancer"). Words the atlas does not record are named, not ignored.
-- **The count**, large, with samples, studies and the time it took.
-- **Narrow it down.** Filters are not a fixed rail of checkboxes: the page shows the fields on which *this*
-  answer splits (its cell subtypes, diseases, donors, treatment, sex, life stage, ...), each value with its
-  share, most useful fields first, the rest behind "more ways to narrow". One click narrows. A field with one
-  value, or only "not recorded", is not offered. As the atlas gains fields they appear here without design work
-  (`NARROW_ORDER` in `src/pages/Search.tsx`).
-- **Get these cells.** How many, optionally which genes, and one of three forms: files (a zip of standard
-  matrix files), Python (the lines the API wrote for this filter), Claude (the connector). With genes named,
-  "Compare first" shows the share of cells expressing each gene by cell type in a few seconds: the quick test
-  before a download. The panel says what is left of the free allowance.
-- **Where they come from**: the studies holding most of the cells, each linking to its page.
-- **How far to trust the labels**: the API's own caveats, behind a disclosure.
+- **What was read**, as a sentence ("I read that as human T cells from blood.") and as removable parts. Words
+  the atlas does not record are named, not ignored.
+- **The count**, with samples, studies and the time it took.
+- **Whether that is what was asked for**: the more specific cell types a term brought with it, how the cells
+  divide on what was not asked for, and how much of the atlas records each field that was filtered on, since a
+  cell whose study did not say cannot match.
+- **Narrow it down**: the fields on which this answer splits, each value with its share. One click narrows; or
+  the visitor writes the next message ("only women", "over 60"). The box says what a message will do: narrow
+  these cells, or ask for different ones.
+- **Earlier turns** stay above, each a link back to its answer.
+- **Where they come from** and **how far to trust the labels** are closed until asked for. There is no list of
+  studies to scroll through; the study catalog is `/browse`.
 
-`/cells` redirects to `/search`.
+### Groups and comparisons
+
+A set of cells can be kept as a named group ("Keep as a group"). Groups are held in the browser
+(`src/lib/groups.ts`), shown at the side, renamed in place, opened again to narrow, and removed. Two or more
+are a comparison. Three ways to make one:
+
+- Ask for one set, keep it, ask for another, keep it.
+- Name both in one sentence. "T cells from the blood of healthy donors and of COVID-19 patients" matches
+  nothing as one set, because no donor is both, so it is read as two groups (`exclusiveGroups` in
+  `src/lib/contrast.ts`).
+- "Compare as groups" on any narrowing row makes one group per value.
+
+**The check.** A comparison is only as good as what its groups share. `checkGroups` reads each group's answer
+and reports what differs besides the fields the groups are told apart by: whether any study has cells in
+every group (if none, laboratory and comparison cannot be separated), and tissue, assay, sex, treatment, donor
+status and sample kind where at least half of every group's cells record them. Where one value is well
+represented in every group it offers to keep only that value in all of them; where some studies hold every
+group it offers to keep only those. Cell type composition is left out: that is biology, not confounding.
+
+**Taking them.** The same number of cells from each group, as one zip with a folder of standard matrix files
+per group and a table of what each group is (packed in the browser, `src/lib/zip.ts`), as Python that returns
+one AnnData with a group column, as R that returns one object per group, or as words to paste into an
+assistant that has the connector (`src/lib/cell-code.ts`).
 
 ## The study catalog (`/browse`)
 
-For finding a study, not cells. Same parts as the search page, in the same order:
+For finding a study, not cells: one box that searches studies, one "Narrow by" line whose fields open in
+place, the count and view choices as words on one line, and studies as rows. See the comments in
+`src/pages/Browse.tsx` and `src/components/browse/Narrow.tsx`.
 
-- **One box** that searches studies (title, keyword, plain English, accession). What the question was read as
-  comes back as removable parts, drawn like those on `/search`.
-- **Narrow by**: one line of field names (organism, tissue, disease, assay, cell type, year, size, more). A field
-  opens in place and offers the values it has under what is already chosen, with how many studies each holds;
-  "Other" and "Unknown" come last. There is no rail of checkboxes and nothing is listed until it is asked for,
-  so the line stays one line however many fields the catalog gains (`fields` in
-  `src/components/browse/Narrow.tsx`).
-- **The count and how to look at it** on one line: studies or samples, list or table, sort, export. These are
-  words, not boxed buttons.
-- **Rows, not cards**: title, one line of what the study is, the start of its abstract, and the conditions it
-  compares as plain text ("genotype GRN R493X vs GRN+/+"). What can be done with a row (copy its load line, save
-  it, download it) shows on hover or focus on a wide screen and is always there on a phone. Ticking rows brings
-  up the bar that loads or downloads them together.
+## What the search reads
+
+The reader is `functions/_shared/cells/nl.ts`: ontology labels and synonyms, sex, organism and sample
+properties, negation, and since 2026-12-03 ages in words ("over the age of 70", "under 18", "aged 20 to 40",
+read as recorded whole years), "PBMCs" as cells taken from blood, and a wanted number of cells ("20,000
+macrophages", returned as `question.amount` and used as the amount to take).
 
 ## Rules
 
 - **Simple.** Headings and sentences. No small capitals above headings, no numbered section markers, no box
   around something that does not need one: a section is set apart by its ground or a hairline. One bordered
-  thing per page: the search box. One filled button per view.
+  thing per page: the box the visitor writes in. One filled button per view.
 - **Type** at the sizes comparable sites use: a 44 px headline, 30 px section headings, 16 to 18 px text.
 - **Few numbers.** A number appears when it is the answer (the count, a time) and nowhere as decoration.
-- **Value, not mechanism.** Formats, pipelines, layers and reference genomes belong on `/about` and `/docs`.
-- **Nothing invented.** Every number is live, or measured on the live site and dated. The timings on the page
-  are what `retrieval-bench.mjs` recorded; re-run it rather than editing them.
-- **An example question is only shown if the atlas answers it now.** `scripts/landing-snapshot.mjs` asks each
-  candidate at build time and keeps those the vocabulary fully understands with at least 10,000 cells; contrast
-  pairs are kept only when both sides qualify. (On 2026-12-02 "microglia in the aging mouse brain" was not
-  fully understood without the model and "pediatric" not at all; the atlas was 99% human.)
-- **Colour means something.** Amber is for a warning. A study's conditions are information and are drawn like
-  any other label.
-- The page's content is in the HTML (`scripts/prerender.mjs`) and reads correctly with JavaScript off.
-- axe-core WCAG 2 A/AA: no failures in light and dark, desktop and phone; every link and button at least 24 px.
-- One search input per page.
+- **Value, not mechanism.** The storage format is never named: a visitor gets AnnData, SingleCellExperiment,
+  Seurat or standard matrix files. Pipelines, layers and reference genomes belong on `/about` and `/docs`.
+  `src/test/site-pages.test.tsx` holds the main pages to this, and to saying nothing about price.
+- **Nothing invented.** Every number is live, or measured on the live site and dated. Replies are composed
+  from the answer; an example is shown only if the search answers it on the day of the build
+  (`scripts/landing-snapshot.mjs`).
+- **Colour means something.** Amber is for a warning.
+- The home page's content is in the HTML (`scripts/prerender.mjs`) and reads correctly with JavaScript off.
+- axe-core WCAG 2 A/AA: no failures in light and dark, desktop and phone; every link and button at least 24 px
+  (`scripts/design-lab/axe.mjs`; `LAB_STORAGE` seeds kept groups or a returning visitor).

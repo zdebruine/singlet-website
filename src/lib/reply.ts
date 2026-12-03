@@ -84,6 +84,11 @@ function share(field: string, label: string, p: number): string {
   return `${share} are ${label}`;
 }
 
+/** What the atlas cannot see: each field that was asked about and that most studies did not record. */
+export function notRecorded(answer: CellAnswer): string[] {
+  return (answer.unmapped ?? []).filter((u) => u.cells_share >= 0.5).map((u) => `${cap(fieldName(u.field))} is recorded for ${Math.max(1, Math.round((1 - u.cells_share) * 100))}% of the atlas.`);
+}
+
 /** The reply to a question that found cells. */
 export function replyTo(answer: CellAnswer): Reply {
   const clauses = clausesOf(answer.query.where) ?? [];
@@ -112,11 +117,7 @@ export function replyTo(answer: CellAnswer): Reply {
   }
   if (told.length) facts.push(`Of the cells that say: ${told.join("; ")}.`);
 
-  // what the atlas cannot see
-  for (const u of answer.unmapped ?? []) {
-    if (u.cells_share < 0.5) continue;
-    facts.push(`${cap(fieldName(u.field))} is recorded for ${Math.max(1, Math.round((1 - u.cells_share) * 100))}% of the atlas. Cells whose study did not record it cannot match, so there may be more of these than are counted here.`);
-  }
+  facts.push(...notRecorded(answer).map((s) => `${s} Cells whose study did not record it cannot match, so there may be more of these than are counted here.`));
 
   return {
     read: `I read that as ${describeCells(answer, clauses)}.`,

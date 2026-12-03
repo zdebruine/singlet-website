@@ -62,7 +62,7 @@ function Code({ code, label, wrap }: { code: string; label: string; wrap?: boole
   );
 }
 
-const seconds = (s: number): string => (s >= 90 ? `${Math.round(s / 60)} min` : `${s < 10 ? s.toFixed(1) : Math.round(s)} s`);
+const seconds = (s: number): string => (s >= 120 ? `${(s / 60).toFixed(s < 600 ? 1 : 0)} min` : `${s < 10 ? s.toFixed(1) : Math.round(s)} s`);
 const day = (iso: string): string => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 // ── Speed ────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -97,14 +97,17 @@ function got(r: Timed): string {
 
 /** Requests as a visitor would type them, each with how long it took (scripts/cells/retrieval-bench.mjs). */
 export function Speed() {
-  const rows = bench.requests as Timed[];
-  const dates = [...new Set(rows.map((r) => day(r.at ?? bench.at)))];
+  const all = bench.requests as Timed[];
+  // The largest pull is said in a sentence, not given a row: it is the same request as another row, taken as files.
+  const rows = all.filter((r) => r.how !== "files");
+  const files = all.find((r) => r.how === "files");
+  const dates = [...new Set(all.map((r) => day(r.at ?? bench.at)))];
   return (
     <Section id="speed" label="Speed" band>
       <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
         <div>
-          <h2 className="lp-h2">Ask in a sentence. Have the cells in seconds.</h2>
-          <p className="lp-lede mt-4">Each line on the right is something to type into the box, with the time from pressing Enter to having what it asked for. Try any of them.</p>
+          <h2 className="lp-h2">Ask in a sentence. The answer is back before you look up.</h2>
+          <p className="lp-lede mt-4">Each line is something to type into the box, with the time from pressing Enter to having what it asked for. Cells of a common type arrive in seconds; a type spread thin across many studies takes a minute or two.</p>
         </div>
         <figure className="m-0">
           <ol>
@@ -119,7 +122,7 @@ export function Speed() {
             ))}
           </ol>
           <figcaption className="mt-3 text-[13px] text-muted-foreground">
-            Timed on {dates.length > 1 ? `${dates.slice(0, -1).join(", ")} and ${dates[dates.length - 1]}` : dates[0]} from a university connection, without an account.
+            {files && `${fmtInt(files.cells ?? 0)} cells with every gene, as files, took ${seconds(files.seconds)}. `}Timed on {dates.length > 1 ? `${dates.slice(0, -1).join(", ")} and ${dates[dates.length - 1]}` : dates[0]} from a university connection, without an account.
           </figcaption>
         </figure>
       </div>

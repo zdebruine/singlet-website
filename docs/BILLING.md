@@ -1,7 +1,11 @@
 # Billing: free to start, metered by what serving costs
 
-Status 2026-12-02: the model, its numbers and what the site says about them are built. Nothing is enforced yet and
-no payment can be taken. This file says what exists, what the three steps are, where enforcement belongs, and the
+Status 2026-12-03: internal notes. The owner decided not to mention pricing for now: the site says only that
+singlet.bio is in research preview and currently free to use, and nothing a visitor reads names a price, a cost
+or an allowance (`src/test/site-pages.test.tsx` holds the main pages to that). The model below stays in
+`functions/_shared/billing-model.ts` with its tests, unused by any page, for when billing is taken up again.
+
+Status 2026-12-02: the model and its numbers are built. Nothing is enforced yet and no payment can be taken. This file says what exists, what the three steps are, where enforcement belongs, and the
 decisions that are still the owner's.
 
 ## The model

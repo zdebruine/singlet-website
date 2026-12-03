@@ -1,15 +1,59 @@
 {
- "at": "2026-12-03T00:03:15.155Z",
- "base": "https://singlet.bio",
+ "at": "2026-12-03T01:14:58.475Z",
+ "base": "https://design-landing-lab.singlet-4gc.pages.dev",
  "how": "One connection, sequential requests, no account. Written by scripts/cells/retrieval-bench.mjs.",
  "requests": [
   {
-   "ask": "T cells in human blood",
+   "ask": "T cells from the blood of healthy donors and of COVID-19 patients",
+   "how": "compare",
+   "groups": [
+    {
+     "name": "COVID-19",
+     "cells": 17097
+    },
+    {
+     "name": "healthy",
+     "cells": 74731
+    }
+   ],
+   "seconds": 0.29,
+   "at": "2026-12-03T01:10:16.571Z"
+  },
+  {
+   "ask": "monocytes from PBMCs of women under 40",
    "how": "find",
-   "cells": 1438511,
-   "studies": 125,
-   "seconds": 0.25,
-   "at": "2026-12-03T00:03:15.155Z"
+   "cells": 17668,
+   "studies": 5,
+   "seconds": 0.08,
+   "at": "2026-12-03T01:14:58.475Z"
+  },
+  {
+   "ask": "CD8 T cells in human lung tumors",
+   "how": "genes",
+   "genes": [
+    "CD8A",
+    "GZMB",
+    "PDCD1"
+   ],
+   "cells": 3511,
+   "seconds": 4.3,
+   "at": "2026-12-03T01:10:16.571Z"
+  },
+  {
+   "ask": "40,000 T cells from human blood",
+   "how": "python",
+   "cells": 40000,
+   "megabytes": 91.3,
+   "seconds": 4.6,
+   "at": "2026-12-03T01:14:58.475Z"
+  },
+  {
+   "ask": "20,000 macrophages from the human lung",
+   "how": "python",
+   "cells": 20000,
+   "megabytes": 187,
+   "seconds": 99.3,
+   "at": "2026-12-03T01:10:16.571Z"
   },
   {
    "ask": "100,000 T cells from human blood",

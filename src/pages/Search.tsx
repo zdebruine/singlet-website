@@ -14,7 +14,7 @@ import type { StudyRow } from "@/integrations/api/types";
 import { fmtInt } from "@/lib/catalog-display";
 import { exclusiveGroups, namedSeveral, nameFor, splitBy, withClause, type GroupDraft } from "@/lib/contrast";
 import { MAX_GROUPS, useGroups, type Group } from "@/lib/groups";
-import { describeCells, replyTo, whyEmpty } from "@/lib/reply";
+import { describeCells, notRecorded, replyTo, whyEmpty } from "@/lib/reply";
 import { searchDestination } from "@/lib/search-routing";
 import { CONTRASTS, HERO_ASKS, LEAD_SEARCH, MORE_SEARCHES } from "@/lib/snapshot";
 import { cn } from "@/lib/utils";
@@ -463,7 +463,7 @@ const Search = () => {
                                 <li key={g.name} className={cn("flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3 lp-hair", i > 0 && "border-t")}>
                                   <span className="text-[17px] font-semibold">{g.name}</span>
                                   <span className="text-[15px] text-muted-foreground tabular">
-                                    {g.cells != null ? `${fmtInt(g.cells)} cells` : ""}
+                                    {g.cells == null ? "" : g.cells > 0 ? `${fmtInt(g.cells)} cells` : "no cells with all of that"}
                                     <Link to={hrefFor(g.where)} state={{ said: `Open ${g.name}` }} className="lp-link ml-4">
                                       Open
                                     </Link>
@@ -478,6 +478,7 @@ const Search = () => {
                                 Set them side by side
                               </button>
                             )}
+                            {sides.some((g) => g.cells === 0) && <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">Open a group with no cells to see which part of the question to take away. {notRecorded(answer).join(" ")}</p>}
                           </div>
                         ) : (
                           <div className="mt-6 max-w-[680px]">
@@ -489,6 +490,7 @@ const Search = () => {
                                 </li>
                               ))}
                             </ul>
+                            {notRecorded(answer).length > 0 && <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">{notRecorded(answer).join(" ")} A cell whose study did not record something cannot match on it.</p>}
                           </div>
                         )}
                       </>

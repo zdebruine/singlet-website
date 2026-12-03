@@ -126,12 +126,22 @@ export function readAges(q: string): { rest: string; reading: Reading | null } {
       const b = m[2] !== undefined ? Number(m[2]) : a;
       // not an age: leave the words for the vocabulary
       if (a > 120 || b > 120 || b < a) break;
-      const [lo, hi] = rule.range(a, b);
+      let [lo, hi] = rule.range(a, b);
+      let words = rule.say(a, b);
+      // "not over 70" is under 70 and "not under 18" is 18 and over; a negated span ("not aged 20 to 40") is left to the vocabulary
+      const before = /(?:^|\s)(not|no|non|without|excluding|except|exclude)\s+$/i.exec(rest.slice(0, m.index));
+      let start = m.index;
+      if (before) {
+        if (lo !== null && hi !== null) break;
+        if (lo !== null) [lo, hi, words] = [null, lo - BELOW, `under ${a}`];
+        else [lo, hi, words] = [Math.ceil(hi as number), null, `${Math.ceil(hi as number)} and over`];
+        start = m.index - before[0].length + (before[0].length - before[0].trimStart().length);
+      }
       if (lo !== null) min = min === null ? lo : Math.max(min, lo);
       if (hi !== null) max = max === null ? hi : Math.min(max, hi);
-      texts.push(rest.slice(m.index, m.index + m[0].length).trim());
-      said.push(rule.say(a, b));
-      rest = `${rest.slice(0, m.index)} ${rest.slice(m.index + m[0].length)}`;
+      texts.push(rest.slice(start, m.index + m[0].length).trim());
+      said.push(words);
+      rest = `${rest.slice(0, start)} ${rest.slice(m.index + m[0].length)}`;
     }
   }
   if (!texts.length) return { rest: q, reading: null };
