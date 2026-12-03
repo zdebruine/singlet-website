@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { CellIndex } from "../../functions/_shared/cells/atlas-index";
 import { hydrateFacts, ageYears, type FactsWire } from "../../functions/_shared/cells/sample-facts";
 import { normalizeOboId, canonicalWhere, cellPushdown, filterCellRows, parseWhere, QueryError, relaxations, rowScanWhere, runCellQuery } from "../../functions/_shared/cells/query";
-import { parseCellQuestion } from "../../functions/_shared/cells/nl";
+import { parseCellQuestion, readAges, readAmount } from "../../functions/_shared/cells/nl";
 import { assertQuestionUnderstood, cacheKey, fieldsBody, parseCellRequest, unmappedFor } from "../../functions/_shared/cells/http";
 import { cellLineTypes, sampleColumns } from "../../functions/_shared/cells/export";
 import { withCellLines } from "../../functions/_shared/cells/cell-lines";
@@ -272,6 +272,61 @@ describe("cell search: natural language", () => {
     const p = parseCellQuestion("B cells or T cells not from liver in zorbland", idx, facts);
     expect(p.readings.map((r) => `${r.negated ? "not " : ""}${r.field}=${r.values.join("|")}`)).toEqual(["cell_type=CL:0000236|CL:0000084", "not tissue=UBERON:0002107"]);
     expect(p.unparsed).toEqual(["zorbland"]);
+  });
+});
+
+describe("cell search: ages and sources in words", () => {
+  const range = (q: string) => {
+    const r = readAges(q).reading;
+    return r ? [r.min ?? null, r.max ?? null] : null;
+  };
+  it("reads an age as a range of whole recorded years", () => {
+    expect(range("T cells from patients over the age of 70")).toEqual([70, null]);
+    expect(range("donors older than 65 years")).toEqual([65, null]);
+    expect(range("aged 70 and over")).toEqual([70, null]);
+    expect(range("80+")).toEqual([80, null]);
+    expect(range("children under 12")?.[0]).toBeNull();
+    expect(range("children under 12")?.[1]).toBeCloseTo(12, 3);
+    expect(range("children under 12")![1]!).toBeLessThan(12);
+    expect(range("between the ages of 20 and 40")).toEqual([20, 40]);
+    expect(range("30-50 years old")).toEqual([30, 50]);
+    const exact = range("a 45-year-old donor")!;
+    expect(exact[0]).toBe(45);
+    expect(exact[1]!).toBeLessThan(46);
+  });
+  it("does not take a count for an age", () => {
+    for (const q of ["over 500 cells", "more than 200 genes", "over 5,000 UMIs", "under 10 samples", "T cells", "lung over time", "over 300"]) expect(range(q)).toBeNull();
+  });
+  it("puts the age into the filter and takes its words out of the question", () => {
+    const p = parseCellQuestion("T cells from adult lung in patients over the age of 50", idx, facts);
+    const age = p.readings.find((r) => r.field === "age_years")!;
+    expect([age.min, age.max, age.labels[0]]).toEqual([50, null, "50 and over"]);
+    expect(p.unparsed).toEqual([]);
+    expect(JSON.stringify(p.where)).toContain('{"field":"age_years","min":50}');
+    // the fixture's lung donors are 60 and 30: only the first is 50 or over
+    const all = runCellQuery({ where: parseCellQuestion("T cells from lung", idx, facts).where, include_low_qc: false, limit: 5, offset: 0 }, idx, facts).totals.cells;
+    const old = runCellQuery({ where: parseCellQuestion("T cells from lung over the age of 50", idx, facts).where, include_low_qc: false, limit: 5, offset: 0 }, idx, facts).totals.cells;
+    expect(old).toBeGreaterThan(0);
+    expect(old).toBeLessThan(all);
+  });
+  it("reads how many cells are wanted, and leaves other numbers alone", () => {
+    expect(readAmount("20,000 macrophages from the lung").amount).toBe(20000);
+    expect(readAmount("100k T cells").amount).toBe(100000);
+    expect(readAmount("1.5 million neurons").amount).toBe(1500000);
+    expect(readAmount("5000 cells from liver").amount).toBe(5000);
+    for (const q of ["CD8 T cells", "10x 3' lung", "T cells from 2021", "GSE138867", "50 cells", "IL-17 producing cells", "HLA-DR+ monocytes"]) expect(readAmount(q).amount).toBeNull();
+    const p = parseCellQuestion("5,000 T cells from lung", idx, facts);
+    expect(p.amount).toBe(5000);
+    expect(p.unparsed).toEqual([]);
+    expect(p.readings.map((r) => r.field)).toEqual(["cell_type", "tissue"]);
+  });
+  it("reads PBMCs as cells taken from blood", () => {
+    const p = parseCellQuestion("T cells from PBMCs", idx, facts);
+    expect(p.readings.map((r) => [r.field, r.values])).toEqual([
+      ["cell_type", ["CL:0000084"]],
+      ["tissue", ["UBERON:0000178"]],
+    ]);
+    expect(p.unparsed).toEqual([]);
   });
 });
 

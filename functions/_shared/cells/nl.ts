@@ -4,8 +4,9 @@
  * Vocabulary first, as the catalog search does (../interpret.ts): the longest phrase that is a label or synonym of a term the atlas uses
  * (CL cell types of the cell index, UBERON tissues, MONDO diseases, HsapDv/MmusDv stages, HANCESTRO ancestries; ontology_label synonyms;
  * a few common abbreviations), plus sex words, organisms and the sample properties. "not", "non-", "without", "excluding" negate the next
- * phrase; several values of one field are OR-ed ("lung or liver", "T cells and B cells"); different fields are AND-ed. Words the
- * vocabulary cannot place are returned as `unparsed`; the endpoint may hand them to the catalog's interpreter (the model) for groups.
+ * phrase; several values of one field are OR-ed ("lung or liver", "T cells and B cells"); different fields are AND-ed. An age in words
+ * ("over the age of 70", "under 18", "aged 20 to 40") becomes a range of age_years. Words the vocabulary cannot place are returned as
+ * `unparsed`; the endpoint may hand them to the catalog's interpreter (the model) for groups.
  */
 import { organismToScientific } from "../vocab";
 import type { CellIndex } from "./atlas-index";
@@ -21,12 +22,17 @@ export interface Reading {
   values: string[];
   labels: string[];
   negated: boolean;
+  /** A number range instead of values (age_years); `labels` says it in words. */
+  min?: number | null;
+  max?: number | null;
 }
 
 export interface NlParse {
   where: Expr | null;
   readings: Reading[];
   unparsed: string[];
+  /** How many cells the question asks for ("20,000 macrophages", "100k T cells"), when it says. Not a filter. */
+  amount?: number;
 }
 
 interface Entry {
@@ -66,6 +72,8 @@ const PROPERTY_WORDS: Record<string, Entry> = {
   knockout: { field: "perturbation", values: ["genetic"] },
   "genetically perturbed": { field: "perturbation", values: ["genetic"] },
   untreated: { field: "perturbation", values: ["control"] },
+  // PBMCs are asked for as a source, not as a cell type: the blood they were taken from
+  pbmc: { field: "tissue", values: ["UBERON:0000178"] },
 };
 /** British spellings the ontologies write the American way. */
 const SPELLING: [RegExp, string][] = [
@@ -78,6 +86,72 @@ const SPELLING: [RegExp, string][] = [
   [/leukaem/g, "leukem"],
   [/paediatric/g, "pediatric"],
 ];
+
+// ── ages in words ────────────────────────────────────────────────────────────
+// GEO records an age in whole years, so "over 70" keeps donors recorded as 70 or older and "under 18" those recorded below 18.
+const AGE_N = "(\\d{1,3})";
+const AGE_UNIT = "(?:\\s*-?\\s*(?:years?|yrs?|y\\.?o\\.?)(?:\\s*-?\\s*olds?)?(?:\\s+of\\s+age)?)";
+/** A bare number after "over" or "under" is an age unless it counts something else. */
+const NOT_A_COUNT = "(?![,.]?\\d)(?!\\s*(?:%|percent\\b|k\\b|(?:cells?|genes?|umis?|reads?|samples?|studies|study|donors?|patients?|counts?)\\b))";
+const BELOW = 0.0001;
+type AgeRange = [number | null, number | null];
+const AGE_RULES: { re: RegExp; range: (a: number, b: number) => AgeRange; say: (a: number, b: number) => string }[] = [
+  { re: new RegExp(`\\b(?:between|from|aged?|ages)\\s+(?:the\\s+ages?\\s+of\\s+)?${AGE_N}\\s*(?:and|to|-|–)\\s*${AGE_N}${AGE_UNIT}?${NOT_A_COUNT}`), range: (a, b) => [a, b], say: (a, b) => `${a} to ${b}` },
+  { re: new RegExp(`\\b${AGE_N}\\s*(?:to|-|–)\\s*${AGE_N}${AGE_UNIT}`), range: (a, b) => [a, b], say: (a, b) => `${a} to ${b}` },
+  { re: new RegExp(`\\b(?:aged?\\s+)?${AGE_N}${AGE_UNIT}?\\s*(?:\\+|(?:and|or)\\s+(?:over|older|above|up)\\b)`), range: (a) => [a, null], say: (a) => `${a} and over` },
+  { re: new RegExp(`\\bat\\s+least\\s+${AGE_N}${AGE_UNIT}`), range: (a) => [a, null], say: (a) => `${a} and over` },
+  { re: new RegExp(`\\b(?:over|above|older\\s+than|more\\s+than)\\s+(?:the\\s+age\\s+of|age)\\s+${AGE_N}${AGE_UNIT}?`), range: (a) => [a, null], say: (a) => `${a} and over` },
+  { re: new RegExp(`\\b(?:over|above|older\\s+than)\\s+${AGE_N}${AGE_UNIT}?${NOT_A_COUNT}`), range: (a) => [a, null], say: (a) => `${a} and over` },
+  { re: new RegExp(`\\bmore\\s+than\\s+${AGE_N}${AGE_UNIT}`), range: (a) => [a, null], say: (a) => `${a} and over` },
+  { re: new RegExp(`\\b(?:aged?\\s+)?${AGE_N}${AGE_UNIT}?\\s*(?:and|or)\\s+(?:under|younger|below)\\b`), range: (a) => [null, a + 1 - BELOW], say: (a) => `${a} and under` },
+  { re: new RegExp(`\\b(?:under|below|younger\\s+than|less\\s+than)\\s+(?:the\\s+age\\s+of|age)\\s+${AGE_N}${AGE_UNIT}?`), range: (a) => [null, a - BELOW], say: (a) => `under ${a}` },
+  { re: new RegExp(`\\b(?:under|below|younger\\s+than)\\s+${AGE_N}${AGE_UNIT}?${NOT_A_COUNT}`), range: (a) => [null, a - BELOW], say: (a) => `under ${a}` },
+  { re: new RegExp(`\\bless\\s+than\\s+${AGE_N}${AGE_UNIT}`), range: (a) => [null, a - BELOW], say: (a) => `under ${a}` },
+  { re: new RegExp(`\\b(?:aged?)\\s+${AGE_N}${AGE_UNIT}?${NOT_A_COUNT}`), range: (a) => [a, a + 1 - BELOW], say: (a) => `${a}` },
+  { re: new RegExp(`\\b${AGE_N}\\s*-?\\s*years?\\s*-?\\s*olds?\\b`), range: (a) => [a, a + 1 - BELOW], say: (a) => `${a}` },
+];
+
+/** Take the ages out of a question: the text without them, and one age_years reading (several phrases narrow one range). */
+export function readAges(q: string): { rest: string; reading: Reading | null } {
+  let rest = q;
+  let min: number | null = null;
+  let max: number | null = null;
+  const texts: string[] = [];
+  const said: string[] = [];
+  for (const rule of AGE_RULES) {
+    for (;;) {
+      const m = rule.re.exec(rest.toLowerCase());
+      if (!m) break;
+      const a = Number(m[1]);
+      const b = m[2] !== undefined ? Number(m[2]) : a;
+      // not an age: leave the words for the vocabulary
+      if (a > 120 || b > 120 || b < a) break;
+      const [lo, hi] = rule.range(a, b);
+      if (lo !== null) min = min === null ? lo : Math.max(min, lo);
+      if (hi !== null) max = max === null ? hi : Math.min(max, hi);
+      texts.push(rest.slice(m.index, m.index + m[0].length).trim());
+      said.push(rule.say(a, b));
+      rest = `${rest.slice(0, m.index)} ${rest.slice(m.index + m[0].length)}`;
+    }
+  }
+  if (!texts.length) return { rest: q, reading: null };
+  const def = fieldDef("age_years")!;
+  return { rest, reading: { text: texts.join(" / "), field: def.name, level: def.level, values: [], labels: [said.join(", ")], negated: false, min, max } };
+}
+
+// ── how many ────────────────────────────────────────────────────────────────
+const AMOUNT_RE = /(?<![\w.'’-])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k|m|thousand|million)?(?![\w'’%])/i;
+
+/** Take a wanted number of cells out of a question: the first number of a hundred or more that is not a year. */
+export function readAmount(q: string): { rest: string; amount: number | null } {
+  const m = AMOUNT_RE.exec(q);
+  if (!m) return { rest: q, amount: null };
+  const unit = (m[2] ?? "").toLowerCase();
+  const n = Number(m[1].replace(/,/g, "")) * (unit === "k" || unit === "thousand" ? 1e3 : unit === "m" || unit === "million" ? 1e6 : 1);
+  const year = !unit && /^\d{4}$/.test(m[1]) && n >= 1990 && n <= 2040;
+  if (!Number.isFinite(n) || n < 100 || year) return { rest: q, amount: null };
+  return { rest: `${q.slice(0, m.index)} ${q.slice(m.index + m[0].length)}`, amount: Math.round(n) };
+}
 
 let dictMemo: { key: string; dict: Map<string, Entry[]>; maxLen: number } | null = null;
 
@@ -161,7 +235,9 @@ export function parseCellQuestion(q: string, idx: CellIndex, facts: SampleFacts)
   const unparsed: string[] = [];
   // ontology ids written into the question ("CL:0000084", "cl:84", "CL_0000084") name their term; the term's descendants follow from the filter itself
   const idRe = /(?<![\w:])(?:(?:cl|uberon|mondo)[:_]\d+|hancestro[:_]\d{4})(?![\w:])/gi;
-  const rest = q.replace(idRe, (m) => {
+  const ages = readAges(q);
+  const wanted = readAmount(ages.rest);
+  const rest = wanted.rest.replace(idRe, (m) => {
     const id = /^hancestro/i.test(m) ? `HANCESTRO:${m.slice(10)}` : normalizeOboId(m);
     const field = id.startsWith("CL:") ? "cell_type" : id.startsWith("HANCESTRO:") ? "ancestry" : id.startsWith("UBERON:") ? "tissue" : "disease";
     const known = field === "cell_type" ? !!(idx.terms[id] ?? facts.labels[id]) : field === "ancestry" ? !!HANCESTRO_LABELS[id] : !!facts.labels[id];
@@ -227,12 +303,14 @@ export function parseCellQuestion(q: string, idx: CellIndex, facts: SampleFacts)
     orNext = false;
     i += hit.len;
   }
-  return { where: toWhere(readings), readings, unparsed };
+  if (ages.reading) readings.push(ages.reading);
+  return { where: toWhere(readings), readings, unparsed, ...(wanted.amount ? { amount: wanted.amount } : {}) };
 }
 
 export function toWhere(readings: Reading[]): Expr | null {
   const parts: Expr[] = readings.map((r) => {
-    const leaf: Leaf = { field: r.field, any: [...r.values].sort() };
+    const ranged = r.min !== undefined || r.max !== undefined;
+    const leaf: Leaf = ranged ? { field: r.field, ...(r.min != null ? { min: r.min } : {}), ...(r.max != null ? { max: r.max } : {}) } : { field: r.field, any: [...r.values].sort() };
     return r.negated ? { not: leaf } : leaf;
   });
   return parts.length === 0 ? null : parts.length === 1 ? parts[0] : { and: parts };
