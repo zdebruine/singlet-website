@@ -37,7 +37,7 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
 
   return (
     <header className={cn("site-navbar sticky top-0 z-40 bg-[color-mix(in_srgb,var(--background)_88%,transparent)] backdrop-blur-md", !isHome && "border-b border-[var(--hair,var(--border))]")}>
-      {!isHome && location.pathname !== "/search" && <SiteNotice />}
+      {!isHome && location.pathname !== "/search" && location.pathname !== "/browse" && <SiteNotice />}
       <nav className="container-site h-14 flex items-center gap-7" aria-label="Main">
         <Logo variant="lockup" theme="auto" height={26} />
 

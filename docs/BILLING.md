@@ -86,8 +86,11 @@ Worker's meter for the request, never from a cell count.
 
 ## Speed, for reference
 
-The same run that gave the cost: an answer in 0.29 s (1,438,511 matching cells); expression of five genes across
-4,840 cells in 3.6 s; 38,636 cells streamed the way the Python client reads them in 5.6 s; 104,741 cells decoded
-into files (every gene) in 312 s. The decoded export is the slow path (about 335 cells a second, against about
-6,900 for the raw stream) and refuses a request that would read more than 64 MB, which a sparse cell type reaches
-well below 10,000 cells; the download panel halves its request until one is accepted.
+`scripts/cells/retrieval-bench.mjs` writes `src/generated/retrieval-bench.json`, which the home page reads; re-run
+it rather than editing the numbers. The run of 2026-12-03 (one connection, no account, "T cells in human blood"):
+an answer in 0.25 s for 1,438,511 matching cells, timed on requests the edge cache had not seen; expression of
+five genes across 4,840 cells in 5 s; 44,803 cells streamed the way the Python client reads them in 5.1 s. The
+decoded export was last timed on 2026-12-02 (pass `--files N` to time it again): 104,741 cells with every gene in
+312 s. It is the slow path (about 335 cells a second, against several thousand for the raw stream) and refuses a
+request that would read more than 64 MB, which a sparse cell type reaches well below 10,000 cells; the download
+panel halves its request until one is accepted.

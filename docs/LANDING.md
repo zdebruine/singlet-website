@@ -69,8 +69,25 @@ One input holds the whole question. The answer is everything else:
 - **Where they come from**: the studies holding most of the cells, each linking to its page.
 - **How far to trust the labels**: the API's own caveats, behind a disclosure.
 
-`/browse` is the study catalog (search by title, accession or keyword, select, export manifests). `/cells`
-redirects to `/search`.
+`/cells` redirects to `/search`.
+
+## The study catalog (`/browse`)
+
+For finding a study, not cells. Same parts as the search page, in the same order:
+
+- **One box** that searches studies (title, keyword, plain English, accession). What the question was read as
+  comes back as removable parts, drawn like those on `/search`.
+- **Narrow by**: one line of field names (organism, tissue, disease, assay, cell type, year, size, more). A field
+  opens in place and offers the values it has under what is already chosen, with how many studies each holds;
+  "Other" and "Unknown" come last. There is no rail of checkboxes and nothing is listed until it is asked for,
+  so the line stays one line however many fields the catalog gains (`fields` in
+  `src/components/browse/Narrow.tsx`).
+- **The count and how to look at it** on one line: studies or samples, list or table, sort, export. These are
+  words, not boxed buttons.
+- **Rows, not cards**: title, one line of what the study is, the start of its abstract, and the conditions it
+  compares as plain text ("genotype GRN R493X vs GRN+/+"). What can be done with a row (copy its load line, save
+  it, download it) shows on hover or focus on a wide screen and is always there on a phone. Ticking rows brings
+  up the bar that loads or downloads them together.
 
 ## Rules
 

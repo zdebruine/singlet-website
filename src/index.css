@@ -237,7 +237,7 @@ html[data-shell] #root {
     border-radius: 0;
   }
   .data-table th {
-    @apply sticky top-0 z-10 text-left text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground px-3 py-2.5 border-b border-border bg-background whitespace-nowrap;
+    @apply sticky top-0 z-10 text-left text-[12.5px] font-medium text-muted-foreground px-3 py-2.5 border-b border-border bg-background whitespace-nowrap;
   }
   .data-table td {
     @apply px-3 py-2.5 border-b border-border align-top;

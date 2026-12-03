@@ -32,7 +32,7 @@ export const SAMPLE_COLUMNS: ColumnDef<SampleRow>[] = [
     required: true,
     width: "w-[118px]",
     render: (r) => (
-      <Link to={`/study/${r.gse_id}#${r.gsm_id}`} className="font-mono text-primary hover:underline">
+      <Link to={`/study/${r.gse_id}#${r.gsm_id}`} className="inline-flex min-h-6 items-center font-mono text-primary hover:underline">
         {r.gsm_id}
       </Link>
     ),
@@ -45,7 +45,7 @@ export const SAMPLE_COLUMNS: ColumnDef<SampleRow>[] = [
     width: "w-[22%]",
     render: (r) => (
       <>
-        <Link to={`/study/${r.gse_id}`} className="font-mono text-[12px] text-primary hover:underline">
+        <Link to={`/study/${r.gse_id}`} className="inline-flex min-h-6 items-center font-mono text-[12px] text-primary hover:underline">
           {r.gse_id}
         </Link>
         <div className="text-[12px] text-muted-foreground truncate" title={r.study_title ?? undefined}>
@@ -110,7 +110,7 @@ export const SAMPLE_COLUMNS: ColumnDef<SampleRow>[] = [
 
 export function SampleTable({ rows, columns }: { rows: SampleRow[]; columns: ColumnDef<SampleRow>[] }) {
   return (
-    <div className="surface overflow-x-auto !rounded-none">
+    <div className="overflow-x-auto">
       <table className="data-table w-full table-fixed min-w-[760px]">
         <colgroup>
           {columns.map((c) => (

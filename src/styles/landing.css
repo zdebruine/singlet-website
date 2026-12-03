@@ -163,6 +163,25 @@
     color: var(--primary-foreground);
   }
 
+  .lp-pill[aria-expanded="true"] {
+    background: var(--tile-3);
+  }
+  /* A choice from a short list, drawn like a pill. */
+  .lp-select {
+    @apply h-8 rounded-full pl-3 pr-2 text-[13.5px] cursor-pointer;
+    background: var(--bar-track);
+    color: var(--foreground);
+    border: 0;
+  }
+  /* A control beside a list (sort, export, columns): text, no box. */
+  .lp-tool {
+    @apply inline-flex items-center justify-center gap-1.5 h-8 min-w-6 text-[14px] text-muted-foreground transition-colors hover:text-foreground;
+  }
+  .lp-tool[aria-pressed="true"] {
+    @apply font-medium text-foreground underline decoration-2 underline-offset-[7px];
+    text-decoration-color: var(--tile-lit);
+  }
+
   /* Code on its dark ground */
   .lp-codeblock {
     @apply rounded-[10px] px-4 py-3.5 font-mono text-[13.5px] leading-[1.7] overflow-x-auto;

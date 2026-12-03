@@ -24,6 +24,8 @@ export function SearchBox({
   onSubmitted,
   onValueChange,
   emptyQuery,
+  onSearch,
+  label,
   id,
 }: {
   variant?: "hero" | "compact";
@@ -32,6 +34,10 @@ export function SearchBox({
   className?: string;
   autoFocus?: boolean;
   onSubmitted?: (text: string) => void;
+  /** Lets the page answer the search itself; return true when it has, and the box goes nowhere. */
+  onSearch?: (text: string) => boolean | void;
+  /** The input's accessible name, when it does not search cells. */
+  label?: string;
   /** Asked when the box is submitted empty: the example the placeholder shows. */
   emptyQuery?: string;
   /** Called with the text as it is typed (the home page answers while you type). */
@@ -69,7 +75,9 @@ export function SearchBox({
 
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
-    const dest = searchDestination(value.trim() ? value : (emptyQuery ?? ""));
+    const text = value.trim() ? value : (emptyQuery ?? "");
+    if (onSearch?.(text.trim())) return;
+    const dest = searchDestination(text);
     if (!dest) return;
     onSubmitted?.(value.trim());
     navigate(dest);
@@ -80,7 +88,7 @@ export function SearchBox({
       <form onSubmit={submit} role="search" className={cn("w-full", className)}>
         <div className="flex items-center gap-2 bg-card rounded-[14px] border border-[var(--border-strong)] pl-5 pr-2 h-16 shadow-[0_1px_2px_rgba(15,31,29,0.05),0_14px_36px_-22px_rgba(15,31,29,0.4)] transition-[box-shadow,border-color] focus-within:border-primary focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_20%,transparent)]">
           <label htmlFor={inputId} className="sr-only">
-            Describe the cells you need
+            {label ?? "Describe the cells you need"}
           </label>
           <Search size={20} className="shrink-0 text-muted-foreground" aria-hidden="true" />
           <input

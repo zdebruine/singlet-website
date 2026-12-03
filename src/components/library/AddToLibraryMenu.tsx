@@ -9,12 +9,14 @@ interface Props {
   gseIds: string[];
   /** Text next to the icon; omit for an icon-only button. */
   label?: string;
+  /** Text and an icon, no box (beside a list). */
+  quiet?: boolean;
   className?: string;
   disabled?: boolean;
 }
 
 /** Add studies to one of the user's libraries, or to a new one. Clicking a library that already holds them removes them. */
-export function AddToLibraryMenu({ gseIds, label, className, disabled }: Props) {
+export function AddToLibraryMenu({ gseIds, label, className, disabled, quiet }: Props) {
   const { signedIn, libraries, add, removeItems, create, requireSignIn } = useLibraries();
   const [name, setName] = useState("");
   const [error, setError] = useState("");
@@ -39,7 +41,7 @@ export function AddToLibraryMenu({ gseIds, label, className, disabled }: Props) 
     <button
       type="button"
       disabled={disabled || gseIds.length === 0}
-      className={cn("btn-secondary btn-sm", className)}
+      className={cn(quiet ? "lp-tool" : "btn-secondary btn-sm", className)}
       aria-label="Add to library"
       title="Add to library"
       onClick={signedIn ? undefined : () => requireSignIn(() => undefined)}

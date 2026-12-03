@@ -71,7 +71,7 @@ export function AiQuotaExceeded({ quota, message }: { quota: AiQuota; message: s
       <Sparkles size={15} className="mt-0.5 shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="text-[13.5px] font-medium">{message}</p>
-        <p className="mt-0.5 text-[12px] opacity-80">Explicit filters in the rail and keyword search keep working without limit.</p>
+        <p className="mt-0.5 text-[12px] opacity-80">Narrowing the list and keyword search keep working without limit.</p>
       </div>
       {anon && !user && (
         <button type="button" onClick={() => openSignIn({ reason: "Signing in is free and gives you your own monthly AI allowance." })} className="btn-primary btn-sm shrink-0">

@@ -1,11 +1,40 @@
 {
- "at": "2026-12-02T23:20:00Z",
+ "at": "2026-12-03T00:03:15.155Z",
  "base": "https://singlet.bio",
- "how": "One university connection, sequential requests, no account. Written by scripts/cells/retrieval-bench.mjs.",
+ "how": "One connection, sequential requests, no account. Written by scripts/cells/retrieval-bench.mjs.",
  "question": "T cells in human blood",
- "answer": { "cells": 1438511, "samples": 435, "studies": 125, "seconds": 0.29 },
- "summary": { "genes": ["CD8A", "GZMB", "FOXP3", "CCR7", "PDCD1"], "cells": 4840, "seconds": 3.6 },
- "stream": { "cells": 38636, "megabytes": 83.1, "seconds": 5.6, "requests": 8 },
- "files": { "cells": 104741, "megabytes": 437.1, "seconds": 312.4, "requests": 12 },
- "cost": { "cells": 197687, "usd_worst_case": 0.0031 }
+ "answer": {
+  "cells": 1438511,
+  "samples": 435,
+  "studies": 125,
+  "seconds": 0.25
+ },
+ "summary": {
+  "genes": [
+   "CD8A",
+   "GZMB",
+   "FOXP3",
+   "CCR7",
+   "PDCD1"
+  ],
+  "cells": 4840,
+  "seconds": 5
+ },
+ "stream": {
+  "cells": 44803,
+  "megabytes": 101.5,
+  "seconds": 5.1,
+  "requests": 10
+ },
+ "files": {
+  "cells": 104741,
+  "megabytes": 437.1,
+  "seconds": 312.4,
+  "requests": 12,
+  "at": "2026-12-02T23:20:00Z"
+ },
+ "cost": {
+  "cells": 197687,
+  "usd_worst_case": 0.0031
+ }
 }

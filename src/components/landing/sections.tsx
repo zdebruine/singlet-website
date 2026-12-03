@@ -49,7 +49,10 @@ export function CopyLine({ value, label }: { value: string; label: string }) {
 }
 
 const seconds = (s: number): string => (s >= 90 ? `${Math.round(s / 60)} min` : `${s < 10 ? s.toFixed(1) : Math.round(s)} s`);
-const benchDate = new Date(bench.at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const day = (iso: string): string => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const benchDate = day(bench.at);
+// The largest pull is not repeated on every run, so it can carry an earlier date.
+const filesDate = day(bench.files.at ?? bench.at);
 
 // ── Speed ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -78,7 +81,7 @@ export function Speed() {
               </li>
             ))}
           </ol>
-          <figcaption className="mt-3 text-[13px] text-muted-foreground">Timed on {benchDate} from a university connection, without an account.</figcaption>
+          <figcaption className="mt-3 text-[13px] text-muted-foreground">Timed on {benchDate}{filesDate !== benchDate ? ` (the last row on ${filesDate})` : ""} from a university connection, without an account.</figcaption>
         </figure>
       </div>
     </Section>

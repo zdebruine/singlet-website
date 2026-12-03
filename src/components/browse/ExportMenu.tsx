@@ -63,7 +63,7 @@ export function ExportMenu({ query, total, accessionsHref, className }: Props) {
     <div className={cn("relative", className)} ref={ref}>
       <button
         type="button"
-        className="btn-secondary btn-sm"
+        className="lp-tool"
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}

@@ -26,12 +26,14 @@ const median = (a) => [...a].sort((x, y) => x - y)[Math.floor((a.length - 1) / 2
 const round = (n, d = 1) => +n.toFixed(d);
 const qs = `q=${encodeURIComponent(Q)}&ai=0`;
 
+// Answers are cached at the edge for five minutes by their query. Each of the three asks a different page size, so none
+// is served from that cache: the time is what a question nobody has just asked takes.
 async function answer() {
   const times = [];
   let last;
   for (let i = 0; i < 3; i++) {
     const t0 = performance.now();
-    last = await (await fetch(`${BASE}/api/cells?${qs}`)).json();
+    last = await (await fetch(`${BASE}/api/cells?${qs}&limit=${17 + i + (Date.now() % 20)}`)).json();
     times.push(performance.now() - t0);
   }
   return { cells: last.totals.cells, samples: last.totals.samples, studies: last.totals.studies, seconds: round(median(times) / 1000, 2) };
@@ -91,8 +93,8 @@ out.summary = await summary();
 console.log(`summary: ${GENES.length} genes over ${out.summary.cells} cells, ${out.summary.seconds} s`);
 out.stream = await stream(STREAM);
 console.log(`stream: ${out.stream.cells} cells (${out.stream.megabytes} MB), ${out.stream.seconds} s`);
-// The decoded-files pull is large; keep the last measurement unless a size is asked for.
-out.files = FILES > 0 ? await files(FILES) : previous.files;
+// The decoded-files pull is large; keep the last measurement, with its own date, unless a size is asked for.
+out.files = FILES > 0 ? { ...(await files(FILES)), at: out.at } : previous.files;
 if (FILES > 0) console.log(`files: ${out.files.cells} cells (${out.files.megabytes} MB), ${out.files.seconds} s`);
 out.cost = previous.cost;
 await fs.writeFile(FILE, JSON.stringify(out, null, 1) + "\n");
