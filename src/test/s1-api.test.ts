@@ -108,7 +108,7 @@ describe("/api/bundle/:gse/index and /entry for an s1 study", () => {
     expect((await get("samples/GSM9/exon_counts.1pz")).status).toBe(404);
     const study = await get("manifest.json");
     expect(study.status).toBe(404);
-    expect(((await study.json()) as any).error).toMatch(/inside the s1 manifest/);
+    expect(((await study.json()) as any).error).toMatch(/in the study's file list/);
     expect((await get("samples/GSM1000001/donor/snp_ad.tsv")).status).toBe(404);
   });
 
@@ -150,7 +150,7 @@ describe("study detail and download manifests", () => {
 
     const curl = (await buildManifestFromIds(env.DB, ["GSE1", "GSE2", "GSE3"], "curl")).body;
     expect(curl).toContain('-o "GSE1.singlet" "https://data.singlet.bio/data/GSE1/GSE1.singlet"');
-    expect(curl).toContain('-o "GSE2.manifest.json" "https://data.singlet.bio/s1/m/GSE2.json"  # one object per sample, listed in this manifest');
+    expect(curl).toContain('-o "GSE2.manifest.json" "https://data.singlet.bio/s1/m/GSE2.json"  # the study\'s file list; singlet.load() reads the data');
     expect(curl).toContain('-o "GSE3.singlet"');
     const tsv = (await buildManifestFromIds(env.DB, ["GSE1", "GSE3"], "tsv")).body.split("\n");
     expect(tsv[0].split("\t").slice(-5)).toEqual(["format", "s1_manifest_url", "s1_rev", "v2_manifest_url", "v2_rev"]);

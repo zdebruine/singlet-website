@@ -72,8 +72,8 @@ const MODALITIES: [string, string, string][] = [
   ["Transposable-element counts", "get_modalities", "Per cell"],
   ["V(D)J gene usage", "get_modalities", "Per-cell use of receptor V, D and J gene segments"],
   ["Cell calls and per-cell QC", "cells table", "EmptyDrops-style test with an FDR; reads, saturation, mitochondrial, exonic, intergenic and multimapped fractions"],
-  ["Per-sample read QC", "manifest", "Saturation curves, rRNA report and non-host (microbial) read summaries"],
-  ["Cell type, chromosomal sex, genetic ancestry, cell-cycle phase", "label sidecar, cell index", "Cell Ontology cell type with scores; ancestry as HANCESTRO groups"],
+  ["Per-sample read QC", "open_study()", "Saturation curves, rRNA report and non-host (microbial) read summaries"],
+  ["Cell type, chromosomal sex, genetic ancestry, cell-cycle phase", "labels table, cell index", "Cell Ontology cell type with scores; ancestry as HANCESTRO groups"],
   ["Donor", "cells table", "Demultiplexing of pooled samples; pools whose donors cannot be separated are held privately"],
 ];
 
@@ -82,7 +82,7 @@ const Mono = ({ children }: { children: React.ReactNode }) => <code className="c
 const Docs = () => {
   usePageMeta({
     title: "Docs",
-    description: "Install singlet, load a study as AnnData or SingleCellExperiment in one line, search the atlas and its cell labels, read the per-sample .s1 objects, and download just part of a study.",
+    description: "Install singlet, load a study as AnnData or SingleCellExperiment in one line, search the atlas and its cell labels, and download just part of a study.",
     path: "/docs",
   });
   const active = useSelectedSection();
@@ -189,7 +189,7 @@ const Docs = () => {
                   </tr>
                   <tr>
                     <td><Mono>[migrate]</Mono></td>
-                    <td>Numba, for converting legacy <Mono>.singlet</Mono> files to <Mono>.s1</Mono>.</td>
+                    <td>Numba, for converting study files downloaded before the current release.</td>
                   </tr>
                   <tr>
                     <td><Mono>[all]</Mono></td>
@@ -225,7 +225,7 @@ head(colData(sce)$gsm_id)`}
               <p className="text-sm text-muted-foreground">
                 In R, call <Mono>singlet::load()</Mono> and <Mono>singlet::find()</Mono> with the prefix: the package's{" "}
                 <Mono>load()</Mono> and <Mono>find()</Mono> mask <Mono>base::load</Mono> and <Mono>utils::find</Mono>.
-                A sample accession works too: <Mono>singlet.load("{GSM}")</Mono> fetches only that sample's object.
+                A sample accession works too: <Mono>singlet.load("{GSM}")</Mono> fetches only that sample.
               </p>
               <h3>Several studies at once</h3>
               <p>
@@ -239,41 +239,34 @@ head(colData(sce)$gsm_id)`}
                 <CodeBlock label="python" code={`adata = singlet.load(["${GSE}", "${GSE_2}"])`} />
                 <CodeBlock label="r" code={`sce <- singlet::load(c("${GSE}", "${GSE_2}"))`} />
               </div>
-              <h3>Files on disk</h3>
+              <h3>Only what you need</h3>
               <p>
-                Every study is a set of immutable per-sample objects in the <Mono>.s1</Mono> format, one per sample at{" "}
-                <Mono>{DATA_BASE}/s1/s/&lt;GSM&gt;/&lt;digest&gt;.s1</Mono>, and a study manifest at{" "}
-                <Mono>{DATA_BASE}/s1/m/&lt;GSE&gt;.json</Mono> that lists every sample, member and byte range. The
-                matrices inside use the pz2 codec (rANS-coded sparse chunks of cells, decodable one chunk at a time). An object never
-                changes: its name carries its digest, so a byte range you read once stays valid. <Mono>GET /api/gse/:id</Mono> returns
-                the manifest URL as <Mono>series.s1.manifest_url</Mono>.
+                The loaders fetch from <Mono>{DATA_BASE}</Mono> and read only what you ask for: one sample, some of its modalities,
+                or the cells that match a filter. From the object you get, write any format you like, or download matrix files directly with{" "}
+                <Mono>GET /api/cells/export</Mono> (see <a href="#partial-download">Download just part of a study</a>).
               </p>
-              <CodeBlock
-                label="bash"
-                code={`curl -s ${DATA_BASE}/s1/m/${GSE}.json | head -c 600   # the manifest: samples, keys, sizes, members`}
-              />
               <div className="grid md:grid-cols-2 gap-3 mt-3">
                 <CodeBlock
                   label="python"
                   code={`import singlet
 
-study = singlet.open_study("${GSE}")       # reads only the manifest
-adata = singlet.load("${GSM}")              # one sample: fetches only that object's members
-sub   = singlet.cells("${GSE}", where="n_umi_exon > 5000")   # only those cells' chunks
-adata = singlet.load("/data/${GSM}.s1")     # a downloaded object, read from disk`}
+study = singlet.open_study("${GSE}")       # study metadata only
+adata = singlet.load("${GSM}")              # one sample
+sub   = singlet.cells("${GSE}", where="n_umi_exon > 5000")   # only those cells
+adata.write_h5ad("${GSM}.h5ad")             # or any format AnnData writes`}
                 />
                 <CodeBlock
                   label="r"
                   code={`library(singlet)
 
-st  <- singlet_study("${GSE}")              # the manifest
+st  <- singlet_study("${GSE}")              # study metadata only
 sce <- singlet::load("${GSM}")              # one sample
 sub <- singlet_cells("${GSE}", where = "n_umi_exon > 5000")`}
                 />
               </div>
               <p className="text-sm text-muted-foreground">
-                Downloads need no account. To mirror a study, fetch the manifest and then each <Mono>key</Mono> it lists; the
-                loaders read a local directory with the same layout (<Mono>SINGLET_DATA_BASE</Mono>).
+                Downloads need no account. To work offline, point the loaders at a local copy of the data with{" "}
+                <Mono>SINGLET_DATA_BASE</Mono>.
               </p>
             </Section>
 
@@ -333,19 +326,17 @@ studies = pd.read_csv(url, sep="\\t", storage_options={"User-Agent": "singlet-do
               </p>
             </Section>
 
-            {/* ── .s1 sample objects ── */}
-            <Section id="singlet-file" title="What's in a .s1 sample">
+            {/* ── What each sample holds ── */}
+            <Section id="singlet-file" title="What's in a sample">
               <p>
-                A <Mono>.s1</Mono> object holds one sample's members end to end; the manifest gives each member's offset and length,
-                so a loader reads only the members it needs with HTTP range requests. Count matrices are features × cells pz2 members
-                that share side-information packs (gene names, barcode whitelists) published once at{" "}
-                <Mono>s1/ref/&lt;id&gt;.pack</Mono> and listed in <Mono>s1/ref/index.json</Mono>. A member is stored, or rebuilt on read
-                from a recipe over other members (a TSV from its table, PSI from the junctions).
+                Each sample is stored in parts, so a loader fetches only the parts you ask for. The table lists the main parts by
+                the names <Mono>get_partial_download</Mono> and the <Mono>/api/bundle</Mono> endpoints use; the loaders turn them into
+                layers, columns and tables of the object you load.
               </p>
               <table>
                 <thead>
                   <tr>
-                    <th>Member</th>
+                    <th>Part</th>
                     <th>What it is</th>
                   </tr>
                 </thead>
@@ -369,17 +360,16 @@ studies = pd.read_csv(url, sep="\\t", storage_options={"User-Agent": "singlet-do
                 </tbody>
               </table>
               <p>
-                The study manifest also records per sample: reads used and available, strand fraction and library-type verdict, the
-                release policy version, and the label sidecar. The labels are a separate public file per sample,{" "}
-                <Mono>s1/a/&lt;GSM&gt;/&lt;digest&gt;.parquet</Mono> (named in <Mono>samples[i].annotations</Mono>), one row per called
+                The study also records per sample: reads used and available, strand fraction and library-type verdict, and the
+                release policy version. Cell labels are a public table per sample, one row per called
                 cell: <Mono>cell_type_cl</Mono>, <Mono>cell_type_label</Mono>, <Mono>cell_type_path</Mono> with a confidence per level,{" "}
                 <Mono>sex_chrom</Mono> / <Mono>sex_score</Mono>, <Mono>ancestry_hancestro</Mono> / <Mono>ancestry_prob</Mono>, joined to
                 the matrix by <Mono>col</Mono>. Raw genotype inputs are never written to a public file.
               </p>
               <h3 id="modalities" className="scroll-mt-24">What each sample carries</h3>
               <p>
-                <Mono>load()</Mono> returns the gene-level counts. Ask for other members by name with <Mono>modalities=</Mono>; the
-                labels are read from the sidecar or across studies from the atlas cell index.
+                <Mono>load()</Mono> returns the gene-level counts. Ask for other modalities by name with <Mono>modalities=</Mono>; the
+                labels are read per sample or across studies from the atlas cell index.
               </p>
               <div className="grid md:grid-cols-2 gap-3">
                 <CodeBlock
@@ -431,26 +421,32 @@ cells = atlas.find_cells(cell_type="CL:0000084", ancestry="European")`}
             {/* ── Download just part of a study ── */}
             <Section id="partial-download" title="Download just part of a study">
               <p>
-                Every sample is its own object, so one sample is one download, and one member of it is one HTTP range. The Python and R
-                loaders do this for you (<Mono>singlet.load("GSM…")</Mono>, <Mono>singlet.cells(…)</Mono>); the catalog endpoints below
-                give the same ranges to any client.
+                One sample is one download, and one part of it is one HTTP range. The Python and R loaders do this for you
+                (<Mono>singlet.load("GSM…")</Mono>, <Mono>singlet.cells(…)</Mono>); the catalog endpoints below give the same ranges to
+                any client.
               </p>
               <p>
-                <Mono>GET /api/bundle/:gse/index</Mono> lists every sample object and its members (<Mono>format: "singlet-s1"</Mono>),
-                and <Mono>GET /api/bundle/:gse/samples</Mono> the per-sample QC, without downloading anything:
+                <Mono>GET /api/bundle/:gse/index</Mono> lists every sample and its parts, and <Mono>GET /api/bundle/:gse/samples</Mono>{" "}
+                the per-sample QC, without downloading anything:
               </p>
               <CodeBlock label="bash" code={`curl "${SITE_BASE}/api/bundle/${GSE}/index"`} />
               <p>
-                <Mono>GET /api/bundle/:gse/entry?path=samples/&lt;GSM&gt;/&lt;member&gt;</Mono> says where a member's bytes are inside its
-                sample object: a URL, a byte range and the command to fetch it.
+                <Mono>GET /api/bundle/:gse/entry?path=samples/&lt;GSM&gt;/&lt;member&gt;</Mono> says where a part's bytes are: a URL, a byte
+                range and the command to fetch it.
               </p>
               <CodeBlock label="bash" code={`curl "${SITE_BASE}/api/bundle/${GSE}/entry?path=samples/${GSM}/exon_counts.1pz"`} />
               <p className="text-sm text-muted-foreground">
                 From an assistant, <Mono>list_bundle_files</Mono> and <Mono>get_partial_download</Mono> return the same ranges;{" "}
                 <Mono>find_cells</Mono> picks cells by their statistics or labels and <Mono>slice_cells</Mono> gives the ranges of just
-                those cells' matrix chunks. Read a fetched member with <Mono>singlet.read_1pz()</Mono> in Python or{" "}
+                those cells' matrix chunks. Read a fetched part with <Mono>singlet.read_1pz()</Mono> in Python or{" "}
                 <Mono>read_1pz()</Mono> in R.
               </p>
+              <p>
+                Without either package, <Mono>GET /api/cells/export</Mono> takes a cell search (the filters of{" "}
+                <Mono>/api/cells</Mono>) and returns those cells as a zip of 10x-style files (<Mono>matrix.mtx.gz</Mono>,{" "}
+                <Mono>features.tsv.gz</Mono>, <Mono>barcodes.tsv.gz</Mono>), up to 10,000 cells a request, no account needed:
+              </p>
+              <CodeBlock label="bash" code={`curl -L "${SITE_BASE}/api/cells/export?cell_type=T%20cell&tissue=lung&max_cells=2000" -o cells.zip`} />
             </Section>
 
             {/* ── Bulk downloads and manifests ── */}
@@ -479,7 +475,7 @@ cells = atlas.find_cells(cell_type="CL:0000084", ancestry="European")`}
                   </tr>
                   <tr>
                     <td><Mono>curl</Mono> / <Mono>wget</Mono></td>
-                    <td>A shell script / URL list that downloads every matching study (its manifest and sample objects).</td>
+                    <td>A shell script / URL list with the download link of every matching study. To get the data itself, the <Mono>python</Mono> and <Mono>r</Mono> scripts are simpler.</td>
                   </tr>
                   <tr>
                     <td><Mono>python</Mono> / <Mono>r</Mono></td>
@@ -525,11 +521,11 @@ python load_studies.py`}
                   </tr>
                   <tr>
                     <td><Mono>/api/croissant/&lt;GSE&gt;</Mono></td>
-                    <td>One study: its sample objects and label sidecars, and the record sets <Mono>samples</Mono>, <Mono>cells</Mono>, <Mono>cell_qc</Mono>, <Mono>spliced_counts</Mono>, <Mono>unspliced_counts</Mono>, <Mono>features</Mono>.</td>
+                    <td>One study: its sample files and label tables, and the record sets <Mono>samples</Mono>, <Mono>cells</Mono>, <Mono>cell_qc</Mono>, <Mono>spliced_counts</Mono>, <Mono>unspliced_counts</Mono>, <Mono>features</Mono>.</td>
                   </tr>
                   <tr>
                     <td><Mono>/api/croissant/&lt;GSE&gt;/&lt;GSM&gt;</Mono></td>
-                    <td>One sample, so the <Mono>cells</Mono> record set reads that sample's label sidecar alone.</td>
+                    <td>One sample, so the <Mono>cells</Mono> record set reads that sample's label table alone.</td>
                   </tr>
                 </tbody>
               </table>
@@ -542,7 +538,7 @@ cells = mlc.Dataset("${SITE_BASE}/api/croissant/${GSE}/${GSM}").records("cells")
               />
               <p className="text-sm text-muted-foreground">
                 mlcroissant reads <Mono>samples</Mono>, <Mono>features</Mono> and a sample's <Mono>cells</Mono>; the count matrices and{" "}
-                <Mono>cell_qc</Mono> are inside the <Mono>.s1</Mono> objects, so read those with <Mono>singlet.load()</Mono>.
+                <Mono>cell_qc</Mono> are read with <Mono>singlet.load()</Mono>.
               </p>
             </Section>
 
@@ -553,12 +549,12 @@ cells = mlc.Dataset("${SITE_BASE}/api/croissant/${GSE}/${GSM}").records("cells")
                 number from the atlas is always traceable back to how it was made:
               </p>
               <ul>
-                <li><Mono>reference_build</Mono> — the genome build and annotation the sample was mapped to (see <Link to="/about#references">About singlet</Link> for the exact builds per organism). Recorded per cell in <Mono>obs["reference_build"]</Mono> and in the study manifest.</li>
-                <li><Mono>singlet_version</Mono> — the pipeline release that produced the counts, in the study manifest (<Mono>pipeline</Mono>), the study page and <Mono>/api/gse/:id</Mono>.</li>
-                <li><Mono>created_at</Mono> — when the study's objects were written, in its manifest (returned as <Mono>created_at</Mono> by <Mono>/api/bundle/:gse/index</Mono> and as <Mono>packed_at</Mono> by <Mono>/api/gse/:id</Mono>), and shown as "Packed" on the study page. The manifest's <Mono>rev</Mono> changes whenever any sample object or study file does.</li>
+                <li><Mono>reference_build</Mono> — the genome build and annotation the sample was mapped to (see <Link to="/about#references">About singlet</Link> for the exact builds per organism). Recorded per cell in <Mono>obs["reference_build"]</Mono> and in the study metadata.</li>
+                <li><Mono>singlet_version</Mono> — the pipeline release that produced the counts, in the study metadata (<Mono>pipeline</Mono>), the study page and <Mono>/api/gse/:id</Mono>.</li>
+                <li><Mono>created_at</Mono> — when the study's files were written (returned as <Mono>created_at</Mono> by <Mono>/api/bundle/:gse/index</Mono> and as <Mono>packed_at</Mono> by <Mono>/api/gse/:id</Mono>), and shown as "Packed" on the study page. The study's <Mono>rev</Mono> changes whenever any of its files does.</li>
               </ul>
               <p>
-                Every file records the pipeline release in its manifest, and every read of every run is used, with no cap on input
+                Every study records the pipeline release that made it, and every read of every run is used, with no cap on input
                 (see <Link to="/about#processing">What a study goes through</Link>). Before merging studies, check that they share a
                 reference build and pipeline version. The atlas data is <Mono>CC0</Mono>{" "}
                 (public domain, no attribution required); the pipeline, packages and site code are <Mono>MIT</Mono> licensed.
@@ -584,7 +580,7 @@ cells = mlc.Dataset("${SITE_BASE}/api/croissant/${GSE}/${GSM}").records("cells")
                 <tbody>
                   <tr>
                     <td>Format</td>
-                    <td>One <Mono>.s1</Mono> object per sample plus a study manifest; loads as AnnData or SingleCellExperiment in one line</td>
+                    <td>Loads as AnnData, SingleCellExperiment or Seurat in one line; write any format from there</td>
                     <td>Raw FASTQ/SRA plus whatever matrix the authors uploaded, if any — format varies per study</td>
                     <td>Whatever your pipeline emits</td>
                   </tr>
@@ -670,7 +666,7 @@ BiocManager::install(c("SingleCellExperiment", "SummarizedExperiment", "S4Vector
               </ul>
               <h3>Beyond gene counts</h3>
               <p>
-                <Mono>singlet_study()</Mono> reads a study's manifest, <Mono>singlet_study_modalities()</Mono> says what each sample
+                <Mono>singlet_study()</Mono> reads a study's metadata,<Mono>singlet_study_modalities()</Mono> says what each sample
                 holds, and <Mono>singlet_cells()</Mono> fetches only the chunks of the cells you ask for. Matrices come back
                 features × cells, the Bioconductor orientation. See <a href="#modalities" className="text-primary hover:underline">What each sample carries</a>{" "}
                 for the full list.
@@ -698,9 +694,9 @@ sub <- singlet_cells(st, where = "n_umi_exon > 5000", samples = "${GSM}")`}
                   <tr>
                     <td><Mono>singlet.load(acc_or_path, ...)</Mono></td>
                     <td>
-                      <Mono>AnnData</Mono>. Accepts a GSE or GSM accession, a local <Mono>.s1</Mono> path, or a list
-                      of these (concatenated with an outer join on genes). A GSM fetches only that sample's object;{" "}
-                      <Mono>modalities=</Mono> picks members beyond the gene counts.
+                      <Mono>AnnData</Mono>. Accepts a GSE or GSM accession, a local path, or a list
+                      of these (concatenated with an outer join on genes). A GSM fetches only that sample;{" "}
+                      <Mono>modalities=</Mono> picks data beyond the gene counts.
                     </td>
                   </tr>
                   <tr>
@@ -713,7 +709,7 @@ sub <- singlet_cells(st, where = "n_umi_exon > 5000", samples = "${GSM}")`}
                   </tr>
                   <tr>
                     <td><Mono>singlet.open_study(gse)</Mono>, <Mono>singlet.cells(gse, where=…)</Mono></td>
-                    <td>The study's manifest (nothing else is fetched); a cell-level slice that reads only the matrix chunks of the matching cells.</td>
+                    <td>The study's metadata (nothing else is fetched); a cell-level slice that reads only the matrix chunks of the matching cells.</td>
                   </tr>
                   <tr>
                     <td><Mono>singlet.read_1pz(path)</Mono></td>
@@ -726,7 +722,7 @@ sub <- singlet_cells(st, where = "n_umi_exon > 5000", samples = "${GSM}")`}
                 <li><Mono>adata.X</Mono> — raw UMI counts, cells × genes, sparse CSR. Exonic + intronic, with the two halves kept in <Mono>adata.layers["spliced"]</Mono> and <Mono>adata.layers["unspliced"]</Mono>.</li>
                 <li><Mono>adata.obs</Mono> — <Mono>gsm_id</Mono>, <Mono>organism</Mono>, <Mono>protocol</Mono>, <Mono>protocol_name</Mono>, <Mono>sample_source</Mono>, <Mono>sample_characteristics</Mono> (the GEO characteristics string), <Mono>reference_build</Mono>, <Mono>n_cells_sample</Mono>.</li>
                 <li><Mono>adata.var</Mono> — indexed by <Mono>gene_id</Mono>, with <Mono>gene_name</Mono> from the reference annotation.</li>
-                <li><Mono>adata.uns["study_meta"]</Mono> and <Mono>adata.uns["manifest"]</Mono> — the study's GEO metadata and the bundle manifest (pipeline version, checksums).</li>
+                <li><Mono>adata.uns["study_meta"]</Mono> and <Mono>adata.uns["manifest"]</Mono> — the study's GEO metadata and its file record (pipeline version, checksums).</li>
               </ul>
               <CodeBlock
                 label="python"
@@ -896,7 +892,7 @@ accs <- singlet::find("microglia in the aging mouse brain")`}
               <ul>
                 <li>Build the C++ pipeline with CMake from the repository, following its README. You need a C++17 toolchain, zstd, STAR, and a STAR index for the reference you map to (see <Link to="/about#references">About singlet</Link> for the builds the atlas uses).</li>
                 <li>Plan for alignment-scale compute: tens of GB of RAM for a human or mouse STAR index, and hours per sample on a workstation.</li>
-                <li>The output directory holds the per-sample matrices listed under <a href="#singlet-file">What's in a .s1 sample</a>; <Mono>singlet.load_dir()</Mono> reads it as <Mono>AnnData</Mono>.</li>
+                <li>The output directory holds the per-sample matrices listed under <a href="#singlet-file">What's in a sample</a>; <Mono>singlet.load_dir()</Mono> reads it as <Mono>AnnData</Mono>.</li>
                 <li>To keep private results next to the public catalogue, pack them into a <Mono>.singlet</Mono> file and add it under <a href="#private-projects">Private projects</a>.</li>
                 <li>Build steps, the CLI reference and known issues are on <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer">GitHub</a>; questions and bugs go to <a href={GITHUB_ISSUES} target="_blank" rel="noopener noreferrer">GitHub Issues</a>.</li>
               </ul>

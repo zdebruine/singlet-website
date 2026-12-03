@@ -71,14 +71,14 @@ export function DownloadPanel({ accession, bundleUrl, bundleBytes, s1 = null, st
   const curl = downloadUrl
     ? `curl -L "${downloadUrl}" -o "${accession}.singlet"`
     : manifestUrl
-      ? `curl -L "${manifestUrl}" -o "${accession}.manifest.json"   # lists one object per sample`
+      ? `curl -L "${manifestUrl}" -o "${accession}.files.json"   # the study's file list; singlet.load() reads the data`
       : `# No bundle published yet for ${accession}`;
 
   return (
     <div className={cn("surface overflow-hidden", className)}>
       <div className={cn("px-4 py-3 border-b border-border flex gap-3", stacked ? "flex-col" : "items-center justify-between flex-wrap")}>
         <div className="flex items-center gap-x-3 gap-y-1 flex-wrap text-[13px] text-muted-foreground min-w-0">
-          <span className="font-mono text-foreground truncate">{manifestUrl ? `${accession} · ${s1!.n_samples} sample file${s1!.n_samples === 1 ? "" : "s"}` : `${accession}.singlet`}</span>
+          <span className="font-mono text-foreground truncate">{manifestUrl ? `${accession} · ${s1!.n_samples} sample file${s1!.n_samples === 1 ? "" : "s"}` : `${accession} · study file`}</span>
           <span aria-hidden="true">·</span>
           <Link to="/data-license" className="hover:text-foreground">CC0</Link>
           {!stacked && (
@@ -94,7 +94,7 @@ export function DownloadPanel({ accession, bundleUrl, bundleBytes, s1 = null, st
           </a>
         ) : manifestUrl ? (
           <a href={manifestUrl} download className={cn("btn-primary", stacked ? "w-full" : "btn-sm")}>
-            <Download size={14} /> Manifest
+            <Download size={14} /> File list
           </a>
         ) : (
           <span className="flag self-start">File pending</span>
@@ -123,14 +123,16 @@ export function DownloadPanel({ accession, bundleUrl, bundleBytes, s1 = null, st
         </div>
       {manifestUrl ? (
         <p className="px-4 pb-3 text-xs text-muted-foreground leading-relaxed">
-          Stored as one file per sample plus a manifest that lists them. <code className="code-inline">singlet.load("{accession}")</code> fetches
-          only what it needs; the manifest holds each member's byte range for your own tools.{" "}
+          <code className="code-inline">singlet.load("{accession}")</code> gives AnnData in Python and{" "}
+          <code className="code-inline">singlet::load("{accession}")</code> a SingleCellExperiment or Seurat object in R, fetching only
+          what they need. For matrix files without either package, see{" "}
+          <Link to="/docs#partial-download" className="text-primary hover:underline">Download just part of a study</Link>.{" "}
           <Link to="/docs#install" className="text-primary hover:underline">Install</Link> ·{" "}
           <Link to="/docs#singlet-file" className="text-primary hover:underline">What's inside →</Link>
         </p>
       ) : downloadUrl ? (
         <p className="px-4 pb-3 text-xs text-muted-foreground leading-relaxed">
-          One file per study; filter by <code className="code-inline">gsm_id</code> after loading.{s1 ? " Also stored as one file per sample (see the manifest)." : ""}{" "}
+          One file per study; filter by <code className="code-inline">gsm_id</code> after loading.{" "}
           <Link to="/docs#install" className="text-primary hover:underline">Install</Link> ·{" "}
           <Link to="/docs#singlet-file" className="text-primary hover:underline">What's inside →</Link>
         </p>

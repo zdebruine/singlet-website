@@ -32,7 +32,7 @@ export function snippetFor(tab: Tab, ids: string[], urls: Record<string, string>
   // A study whose single file is retired is fetched through its manifest (a JSON list of the per-sample objects); singlet.load() does that itself.
   const lines = ids.map((i) => `curl -O ${urls[i] ?? bundleUrl(i)}`);
   const manifests = ids.some((i) => (urls[i] ?? "").endsWith(".json"));
-  return (manifests ? ["# .json files are manifests of per-sample files; singlet.load() fetches the objects they list", ...lines] : lines).join("\n");
+  return (manifests ? ["# a .json file is a study's file list; load the data with singlet.load(\"GSE…\") in Python or singlet::load() in R", ...lines] : lines).join("\n");
 }
 
 /** Trigger several downloads without a popup per file (hidden iframes). */

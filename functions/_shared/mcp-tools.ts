@@ -75,9 +75,9 @@ export async function getSampleQc(ctx: SampleQcArgs, args: Record<string, unknow
     source = r.source;
     samples = r.samples;
   } catch (e) {
-    return toolError(`Could not read per-sample QC for ${gse}: ${String(e).slice(0, 200)}. The .singlet file may not be built yet.`);
+    return toolError(`Could not read per-sample QC for ${gse}: ${String(e).slice(0, 200)}. The study file may not be built yet.`);
   }
-  if (!samples.length) return toolError(`No per-sample QC recorded for ${gse}. Its .singlet file may not be built yet — check get_study.`);
+  if (!samples.length) return toolError(`No per-sample QC recorded for ${gse}. Its study file may not be built yet — check get_study.`);
 
   // rev: the file, plus when the QC rows last changed
   const stamp = await ctx.db
@@ -136,7 +136,7 @@ export async function getSampleQc(ctx: SampleQcArgs, args: Record<string, unknow
   };
 
   const lines: string[] = [];
-  lines.push(`${gse} — per-sample QC for ${rows.length} sample${rows.length === 1 ? "" : "s"} (read from the .singlet file itself).`);
+  lines.push(`${gse} — per-sample QC for ${rows.length} sample${rows.length === 1 ? "" : "s"} (read from the study file itself).`);
   lines.push(
     `Totals: ${fmt(totals.total_cells_called)} cells called · median ${fmt(totals.median_umi_across_samples)} UMI and ${fmt(totals.median_genes_across_samples)} genes per cell · ${totals.median_uniquely_mapped_pct ?? "—"}% uniquely mapped${totals.reference_builds.length ? ` · reference ${totals.reference_builds.join(", ")}` : ""}${totals.protocols.length ? ` · ${totals.protocols.join(", ")}` : ""}.`
   );
@@ -186,18 +186,18 @@ export async function listBundleFiles(ctx: SampleQcArgs, args: Record<string, un
     // verify: the size and listing reported here must be those of the file as it is now.
     index = await bundleIndexResponse(ctx.db, gse, await getBundleIndex(ctx.db, gse, { verify: true, waitUntil: ctx.waitUntil }), ctx.waitUntil);
   } catch (e) {
-    return toolError(`Could not read ${gse}.singlet: ${String(e).slice(0, 200)}. The file may not be built yet.`);
+    return toolError(`Could not read ${gse}'s study file: ${String(e).slice(0, 200)}. The file may not be built yet.`);
   }
   const rev = await legacyRev(index.etag, index.bytes);
   if (knownRev(args) === rev) return toolResult(`${gse}: this study's file listing is unchanged since rev ${rev}.`, unchangedBody(gse, rev));
 
   const samples = gsm ? index.samples.filter((s) => s.gsm_id === gsm) : index.samples;
   if (gsm && !samples.length)
-    return toolError(`${gsm} is not in ${gse}.singlet. Samples in the file: ${index.samples.map((s) => s.gsm_id).join(", ")}.`);
+    return toolError(`${gsm} is not in ${gse}'s study file. Samples in the file: ${index.samples.map((s) => s.gsm_id).join(", ")}.`);
 
   const lines: string[] = [];
   lines.push(
-    `${gse}.singlet — ${fmtBytes(index.bytes)}, ${fmt(index.n_samples)} samples${index.reference_build ? `, reference ${index.reference_build}` : ""}${index.created_at ? `, packed ${index.created_at.slice(0, 10)}` : ""}.`
+    `${gse} study file — ${fmtBytes(index.bytes)}, ${fmt(index.n_samples)} samples${index.reference_build ? `, reference ${index.reference_build}` : ""}${index.created_at ? `, packed ${index.created_at.slice(0, 10)}` : ""}.`
   );
   if (index.study_files.length) {
     lines.push("");
@@ -249,7 +249,7 @@ export async function getModalities(ctx: SampleQcArgs, args: Record<string, unkn
   try {
     index = await bundleIndexResponse(ctx.db, gse, await getBundleIndex(ctx.db, gse, { waitUntil: ctx.waitUntil }), ctx.waitUntil);
   } catch (e) {
-    return toolError(`Could not read ${gse}.singlet: ${String(e).slice(0, 200)}. The file may not be built yet.`);
+    return toolError(`Could not read ${gse}'s study file: ${String(e).slice(0, 200)}. The file may not be built yet.`);
   }
   const rev = await legacyRev(index.etag, index.bytes);
   if (knownRev(args) === rev) return toolResult(`${gse}: this study's modalities are unchanged since rev ${rev}.`, unchangedBody(gse, rev));
@@ -257,8 +257,8 @@ export async function getModalities(ctx: SampleQcArgs, args: Record<string, unkn
   const samples = gsm ? index.samples.filter((s) => s.gsm_id === gsm) : index.samples;
   if (!samples.length)
     return gsm
-      ? toolError(`${gsm} is not in ${gse}.singlet. Samples in the file: ${index.samples.map((s) => s.gsm_id).join(", ")}.`)
-      : toolError(`${gse}.singlet contains no samples.`);
+      ? toolError(`${gsm} is not in ${gse}'s study file. Samples in the file: ${index.samples.map((s) => s.gsm_id).join(", ")}.`)
+      : toolError(`${gse}'s study file contains no samples.`);
 
   // Every sample of a study goes through one pipeline invocation, so the first
   // sample is representative; we still report per-sample presence because a
@@ -291,7 +291,7 @@ export async function getModalities(ctx: SampleQcArgs, args: Record<string, unkn
 
   const lines: string[] = [];
   lines.push(
-    `${gse}.singlet carries ${rows.length} modalit${rows.length === 1 ? "y" : "ies"} across ${fmt(samples.length)} sample${samples.length === 1 ? "" : "s"}${index.reference_build ? ` (reference ${index.reference_build})` : ""}.`
+    `${gse}'s study file carries ${rows.length} modalit${rows.length === 1 ? "y" : "ies"} across ${fmt(samples.length)} sample${samples.length === 1 ? "" : "s"}${index.reference_build ? ` (reference ${index.reference_build})` : ""}.`
   );
   lines.push("");
   lines.push("Open the bundle once, then read any modality by name:");
@@ -371,7 +371,7 @@ export async function getPartialDownload(ctx: SampleQcArgs, args: Record<string,
   if (s1) return s1PartialDownload(ctx, gse, gsm, file, s1, args);
   if (!file) {
     // a legacy bundle is one ZIP: each matrix is its own entry, asked for by name
-    return toolError(`${gse} is still a single .singlet bundle, so \`modalities\` cannot be answered in one call: ask for each file by name (counts = exon_counts.1pz + intron_counts.1pz, spliced = exon_counts.1pz, unspliced = intron_counts.1pz, splice_junctions / psi = sj_counts.1pz).`);
+    return toolError(`${gse} is still stored as one study file, so \`modalities\` cannot be answered in one call: ask for each file by name (counts = exon_counts.1pz + intron_counts.1pz, spliced = exon_counts.1pz, unspliced = intron_counts.1pz, splice_junctions / psi = sj_counts.1pz).`);
   }
 
   const prefix = `samples/${gsm}/`;
@@ -384,20 +384,20 @@ export async function getPartialDownload(ctx: SampleQcArgs, args: Record<string,
       const rev = await legacyRev(index.etag, index.bytes);
       if (knownRev(args) === rev) return { unchanged: rev };
       const inSample = (await servedEntries(ctx.db, gse, index.entries)).filter((e: ZipEntry) => e.p.startsWith(prefix) && !e.p.endsWith("/"));
-      if (!inSample.length) return { err: `${gsm} is not in ${gse}.singlet. Use list_bundle_files to see which samples are.` };
+      if (!inSample.length) return { err: `${gsm} is not in ${gse}'s study file. Use list_bundle_files to see which samples are.` };
       const entry =
         inSample.find((e) => e.p === file) ??
         inSample.find((e) => e.p === `${prefix}${file}`) ??
         inSample.find((e) => e.p.endsWith(`/${file}`)) ??
         null;
       if (!entry)
-        return { err: `No file '${file}' for ${gsm} in ${gse}.singlet. Files for this sample: ${inSample.map((e) => e.p.slice(prefix.length)).join(", ")}.` };
+        return { err: `No file '${file}' for ${gsm} in ${gse}'s study file. Files for this sample: ${inSample.map((e) => e.p.slice(prefix.length)).join(", ")}.` };
       const range = await entryRange(gse, entry, index);
       return { entry, range, etag: strongEtag(range.etag ?? index.etag), rev };
     });
   } catch (e) {
-    if (e instanceof StaleBundleError) return toolError(`The index of ${gse}.singlet did not match the file and was refreshed; try again in a minute.`);
-    return toolError(`Could not read ${gse}.singlet: ${String(e).slice(0, 200)}.`);
+    if (e instanceof StaleBundleError) return toolError(`The index of ${gse}'s study file did not match the file and was refreshed; try again in a minute.`);
+    return toolError(`Could not read ${gse}'s study file: ${String(e).slice(0, 200)}.`);
   }
   if ("err" in found) return toolError(found.err);
   if ("unchanged" in found) return toolResult(`${gse}: this study's files are unchanged since rev ${found.unchanged}.`, unchangedBody(gse, found.unchanged));
@@ -431,7 +431,7 @@ export async function getPartialDownload(ctx: SampleQcArgs, args: Record<string,
 
   const text = [
     `${gse} / ${gsm} / ${entry.p}`,
-    `Range request: ${fmtBytes(entry.c)} of the ${gse}.singlet file (${fmtBytes(entry.u)} once inflated) — you never download the rest of the study.`,
+    `Range request: ${fmtBytes(entry.c)} of the ${gse} study file (${fmtBytes(entry.u)} once inflated) — you never download the rest of the study.`,
     `${url}`,
     `Range: bytes=${start}-${end} · compression: ${method}${etag ? ` · If-Match: ${etag} (the read fails with 412 if the file has been replaced)` : ""}`,
     "",
@@ -502,7 +502,7 @@ export async function exportManifest(
 
   const truncated = m.body.length > MANIFEST_TEXT_CAP;
   const text = [
-    `Manifest (${format}) — ${fmt(m.returned)} studies of ${fmt(m.total)} matching, ${fmtBytes(m.total_bytes)} of .singlet files in total. All CC0.`,
+    `Manifest (${format}) — ${fmt(m.returned)} studies of ${fmt(m.total)} matching, ${fmtBytes(m.total_bytes)} of study files in total. All CC0.`,
     m.total > MAX_MANIFEST_STUDIES ? `Capped at ${fmt(MAX_MANIFEST_STUDIES)} studies.` : null,
     "",
     truncated ? m.body.slice(0, MANIFEST_TEXT_CAP) + "\n… truncated; the full manifest is in structuredContent.manifest." : m.body,
@@ -858,13 +858,13 @@ export async function compareStudies(ctx: SampleQcArgs, args: Record<string, unk
     lines.push("No differences on organism, tissue, disease, assay, reference build, pipeline version or year.");
   }
   lines.push("");
-  lines.push("Cells are cells called in the file: the sum of each sample's summary.json inside the .singlet file.");
+  lines.push("Cells are cells called in the file: the sum of each sample's summary.json inside the study file.");
 
   return toolResult(lines.join("\n"), {
     studies,
     differences,
     missing,
-    note: "Cells are cells called in the file: the sum of each sample's summary.json inside the .singlet file.",
+    note: "Cells are cells called in the file: the sum of each sample's summary.json inside the study file.",
   });
 }
 

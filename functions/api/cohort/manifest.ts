@@ -60,7 +60,7 @@ async function manifest(env: CohortEnv, request: Request): Promise<Response> {
       notes: [
         ...(s1.size
           ? [
-              "Studies with format singlet-s1 (studies[].format): one immutable object per sample. files[].range is an absolute byte range inside samples[].object.url; chunk_index.range is the chunk index of a matrix. The MCP tool slice_cells turns column runs into chunk ranges.",
+              "Studies with format singlet-s1 (studies[].format) are stored per sample, and their files never change in place. files[].range is an absolute byte range inside samples[].object.url; chunk_index.range is the chunk index of a matrix. The MCP tool slice_cells turns column runs into chunk ranges.",
             ]
           : []),
         "Chunk offsets are relative to the first payload byte of the zip entry. data_offset is exact when present; otherwise read the 30-byte local header at local_header_offset and add 30 + name length + extra length.",

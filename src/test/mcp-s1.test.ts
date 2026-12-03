@@ -153,7 +153,8 @@ describe("tools/list and the instructions", () => {
     expect(tools.find((t) => t.name === "get_download_url")!.inputSchema.properties.include_samples).toBeDefined();
     const instructions = (await rpcRaw(env, "initialize", { protocolVersion: "2025-06-18" })).instructions as string;
     expect(instructions).toMatch(/find_cells/);
-    expect(instructions).toMatch(/singlet-s1/);
+    expect(instructions).toMatch(/stored per sample/);
+    expect(instructions).not.toMatch(/pz2|\.s1 (format|object|manifest|labeller)/);
   });
 
   it("does not advertise them for a study that is only uploaded, running or failed; a verified one does; and retired still does", async () => {
@@ -777,6 +778,6 @@ describe("assess_study and get_study when the legacy file is retired", () => {
     expect(a.file.per_sample_files).toEqual(expect.arrayContaining(["exon_counts.1pz", "intron_counts.1pz"]));
     const g = await rpc(env, "get_study", { gse_id: "GSE1", verbose: true });
     expect(g.structuredContent).toMatchObject({ has_bundle: true, bundle_url: null, s1: { format: "singlet-s1" } });
-    expect(g.content[0].text).toContain("Files: https://data.singlet.bio/s1/m/GSE1.json (1 sample objects");
+    expect(g.content[0].text).toContain("File list: https://data.singlet.bio/s1/m/GSE1.json (1 sample");
   });
 });

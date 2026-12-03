@@ -87,7 +87,7 @@ const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"] as const;
 const LATEST_PROTOCOL = PROTOCOL_VERSIONS[0];
 const MAX_SAMPLES_IN_STUDY = 60;
 
-const INSTRUCTIONS_BASE = `singlet.bio is an open atlas of public single-cell RNA-seq studies from GEO, reprocessed from raw reads with one pipeline. Studies are processed continuously and more are added every day. A study whose deposited reads cannot be processed is left out, and get_study reports completeness for each study. Data is CC0 in the .s1 format: one immutable object per sample (pz2-coded count matrices, a per-cell table, per-sample QC and provenance) plus a study manifest at data.singlet.bio/s1/m/<GSE>.json.
+const INSTRUCTIONS_BASE = `singlet.bio is an open atlas of public single-cell RNA-seq studies from GEO, reprocessed from raw reads with one pipeline. Studies are processed continuously and more are added every day. A study whose deposited reads cannot be processed is left out, and get_study reports completeness for each study. Data is CC0. Each sample has count matrices, a per-cell table, per-sample QC and provenance. A user loads a study with singlet.load("GSE…") in Python (AnnData) or singlet::load("GSE…") in R (SingleCellExperiment, or Seurat with as = "seurat"), or gets its cells as 10x-style matrix files from export_cells, and converts to any other format from there.
 
 Recommended order: search_datasets → assess_study or get_study → get_sample_qc → get_modalities (what is in the file beyond gene counts) → get_download_url (whole study) or get_partial_download (one sample's matrix, by HTTP range) → export_manifest for a cohort. compare_studies and find_matched_controls help pick controls.
 
@@ -102,7 +102,7 @@ const PUBLIC_HEAD = `Public endpoint: read-only tools, rate-limited per network 
 
 
 /** Added to the instructions only once some study is served from s1 (see _shared/s1-gate). */
-const S1_INSTRUCTIONS = `For a study in the .s1 format (format "singlet-s1") get_download_url returns its manifest, list_bundle_files and get_partial_download give byte ranges inside the sample objects, find_cells searches cells by their per-cell statistics and labels, slice_cells gives the byte ranges of just those cells' matrix chunks, and resolve_features turns row numbers into feature names. Across the whole atlas, search_cells counts and locates cells by any metadata and get_cells_page returns them page by page; list_cell_fields is the vocabulary. You are the language model: write search_cells' \`where\` yourself (ontology ids, labels or synonyms); a plain-English \`question\` is read with the built-in vocabulary only. To hand a user the cells themselves, call export_cells with the same filter: it returns a plain download link (no account needed) to a zip of decoded gene counts in the 10x layout with per-cell labels, and with a few \`genes\` also their mean and fraction expressing per cell type, so no code has to run. To work with the pz2-coded matrices directly, use the singlet Python package (it carries a compiled codec): \`pip install singlet\`, then \`from singlet.s1 import atlas; adata = atlas.gather(page["cells"])\` turns a get_cells_page page (or [(GSM, [columns])] from find_cells) into an AnnData of counts.`;
+const S1_INSTRUCTIONS = `For a study stored per sample, get_download_url returns its download link and loaders, list_bundle_files and get_partial_download give byte ranges inside each sample's file, find_cells searches cells by their per-cell statistics and labels, slice_cells gives the byte ranges of just those cells' matrix chunks, and resolve_features turns row numbers into feature names. Across the whole atlas, search_cells counts and locates cells by any metadata and get_cells_page returns them page by page; list_cell_fields is the vocabulary. You are the language model: write search_cells' \`where\` yourself (ontology ids, labels or synonyms); a plain-English \`question\` is read with the built-in vocabulary only. To hand a user the cells themselves, call export_cells with the same filter: it returns a plain download link (no account needed) to a zip of decoded gene counts in the 10x layout with per-cell labels, and with a few \`genes\` also their mean and fraction expressing per cell type, so no code has to run. To turn cells into an AnnData in Python, use the singlet package: \`pip install singlet\`, then \`from singlet.s1 import atlas; adata = atlas.gather(page["cells"])\` turns a get_cells_page page (or [(GSM, [columns])] from find_cells) into an AnnData of counts.`;
 const REV_INSTRUCTIONS = `Answers about a study carry a \`rev\`; send it back as \`known_rev\` to get {unchanged: true} instead of the same answer again.`;
 const DIET_INSTRUCTIONS = `Results hold their data in structuredContent with a short text; pass verbose=true for the full text too.`;
 
@@ -155,9 +155,9 @@ const TOOLS = [
         disease: { type: "array", items: { type: "string", enum: DISEASE_GROUPS as unknown as string[] }, description: "Extra canonical disease groups." },
         assay: { type: "array", items: { type: "string", enum: ASSAY_FAMILIES as unknown as string[] }, description: "Extra canonical assay families." },
         min_cells: { type: "integer", minimum: 0, description: "Only studies/samples with at least this many cells." },
-        sex_genetic: { type: "array", items: { type: "string", enum: ["female", "male"] }, description: "Chromosomal sex the .s1 labeller called from the cells (XIST vs chrY; 98.1% sample agreement with GEO)." },
-        ancestry_genetic: { type: "array", items: { type: "string" }, description: "Genetic ancestry the .s1 labeller called (HANCESTRO id or label: European, African, East Asian, South Asian, Hispanic or Latin American, admixed ancestry). Human donors only." },
-        cell_type_label: { type: "array", items: { type: "string" }, description: "Cell types the .s1 labeller called in the cells (Cell Ontology id or label, e.g. CL:0000084 or \"T cell\"; includes subtypes). Unlike the GEO-text cell type, this comes from the expression." },
+        sex_genetic: { type: "array", items: { type: "string", enum: ["female", "male"] }, description: "Chromosomal sex called from the cells (XIST vs chrY; 98.1% sample agreement with GEO)." },
+        ancestry_genetic: { type: "array", items: { type: "string" }, description: "Genetic ancestry called from the cells (HANCESTRO id or label: European, African, East Asian, South Asian, Hispanic or Latin American, admixed ancestry). Human donors only." },
+        cell_type_label: { type: "array", items: { type: "string" }, description: "Cell types called in the cells (Cell Ontology id or label, e.g. CL:0000084 or \"T cell\"; includes subtypes). Unlike the GEO-text cell type, this comes from the expression." },
         tissue_type: { type: "array", items: { type: "string", enum: ["tissue", "organoid", "primary cell culture", "cell line"] }, description: "CELLxGENE tissue_type from the sample's own GEO fields: tissue (xenografts included), organoid, primary cell culture or cell line (stem-cell-derived cultures included)." },
         tumor_sample_type: { type: "array", items: { type: "string", enum: ["tumor", "primary tumor", "metastatic", "recurrent tumor", "adjacent normal"] }, description: "Tumour or adjacent normal tissue (GDC sample_type vocabulary), when the sample's GEO fields say so." },
         cell_line: { type: "array", items: { type: "string" }, description: "Cellosaurus cell line: accession (CVCL_0063) or name/synonym (\"HEK293T\")." },
@@ -187,7 +187,7 @@ const TOOLS = [
     name: "get_download_url",
     title: "Get the download URL",
     description:
-      "The public URL of a study's data (CC0, no account needed): its .s1 manifest, which lists one object per sample, the total size, and the one-line Python/R loaders. `available` is false when the study has no published files.",
+      "The public download link of a study's data (CC0, no account needed), the total size, and the one-line Python/R loaders (AnnData in Python; SingleCellExperiment or Seurat in R). `available` is false when the study has no published files.",
     inputSchema: {
       type: "object",
       properties: { gse_id: { type: "string", pattern: "^GSE\\d+$", description: "GEO series accession." } },
@@ -223,7 +223,7 @@ const TOOLS = [
     name: "list_bundle_files",
     title: "What is inside the file",
     description:
-      "List everything inside a study's files: each sample object's matrices and QC files with their sizes, plus the study-level files (manifest, metadata). Use it before get_partial_download. Not metered.",
+      "List everything inside a study's files: each sample's matrices and QC files with their sizes, plus the study-level files (metadata). Use it before get_partial_download. Not metered.",
     inputSchema: {
       type: "object",
       properties: {
@@ -255,7 +255,7 @@ const TOOLS = [
     name: "get_partial_download",
     title: "Fetch one sample's file",
     description:
-      "Get the HTTP byte range for one file of one sample inside that sample's object, so a multi-GB study can be used by downloading only the sample you need. Returns the URL, the Range header, the compression method, compressed and uncompressed sizes, and ready-to-run curl and Python snippets (raw-deflate inflate included). Not metered.",
+      "Get the HTTP byte range for one file of one sample inside that sample's file on the data host, so a multi-GB study can be used by downloading only the sample you need. Returns the URL, the Range header, the compression method, compressed and uncompressed sizes, and ready-to-run curl and Python snippets (raw-deflate inflate included). Not metered.",
     inputSchema: {
       type: "object",
       properties: {
@@ -380,7 +380,7 @@ const NEW_TOOLS = [
     name: "find_cells",
     title: "Find cells by their statistics",
     description:
-      "Find cells in samples by per-cell statistics and labels. Pick samples (gse_ids, gsm_ids, or a sample_filter, which also takes the samples' labelled sex, ancestry and cell types), then filter their cells (called, UMIs, features, any numeric or text cells-table column; cell_labels: the cell type, chromosomal sex and genetic ancestry the .s1 labeller gave each cell, answered by the atlas cell index). Returns per sample the matching cells as [start, length] column runs for slice_cells. At most 25 samples and 40 reads of the data host per call; continue with `after`. " + S1_ONLY,
+      "Find cells in samples by per-cell statistics and labels. Pick samples (gse_ids, gsm_ids, or a sample_filter, which also takes the samples' labelled sex, ancestry and cell types), then filter their cells (called, UMIs, features, any numeric or text cells-table column; cell_labels: the cell type, chromosomal sex and genetic ancestry called for each cell, answered by the atlas cell index). Returns per sample the matching cells as [start, length] column runs for slice_cells. At most 25 samples and 40 reads of the data host per call; continue with `after`. " + S1_ONLY,
     inputSchema: {
       type: "object",
       properties: {
@@ -400,7 +400,7 @@ const NEW_TOOLS = [
             min_median_genes: { type: "number" },
             include_low_qc: { type: "boolean", default: false },
             sex_genetic: { type: "array", items: { type: "string", enum: ["female", "male"] }, description: "Samples whose labelled cells are of this chromosomal sex." },
-            ancestry_genetic: { type: "array", items: { type: "string" }, description: "Samples whose donors the labeller called this genetic ancestry (HANCESTRO id or label)." },
+            ancestry_genetic: { type: "array", items: { type: "string" }, description: "Samples whose donors were called this genetic ancestry (HANCESTRO id or label)." },
             cell_type_label: { type: "array", items: { type: "string" }, description: "Samples where at least 5% of typed cells are this cell type (CL id or label, subtypes included)." },
           },
           additionalProperties: false,
@@ -437,7 +437,7 @@ const NEW_TOOLS = [
         },
         cell_labels: {
           type: "object",
-          description: "Per-cell labels from the .s1 labeller (public cell metadata), read from each sample's cells table (the atlas cell index for older objects): ontology ids or labels, subtypes included. Cell type per-study accuracy: compartment 0.84, lineage 0.75, cell type 0.43, subtype 0.32 (deeper levels are previews). Cells of a cell-line sample match by their line instead (Cellosaurus id or name, or \"cultured cell\"), never by a primary cell type. ANDed with cell_filter.",
+          description: "Per-cell labels (public cell metadata), read from each sample's cells table (the atlas cell index for older samples): ontology ids or labels, subtypes included. Cell type per-study accuracy: compartment 0.84, lineage 0.75, cell type 0.43, subtype 0.32 (deeper levels are previews). Cells of a cell-line sample match by their line instead (Cellosaurus id or name, or \"cultured cell\"), never by a primary cell type. ANDed with cell_filter.",
           properties: {
             cell_type: { type: "array", items: { type: "string" }, description: "Cell Ontology ids or labels, e.g. CL:0000084 or \"T cell\"." },
             sex: { type: "array", items: { type: "string", enum: ["female", "male", "ambiguous", "unknown"] } },
@@ -457,7 +457,7 @@ const NEW_TOOLS = [
     name: "slice_cells",
     title: "Byte ranges for some cells",
     description:
-      "Byte ranges (HTTP Range on the sample object) to read only some cells of one sample's count matrices: a prefix a decoder needs once, and the chunk runs covering the cells. Name cells as `runs` ([start, length] pairs, as find_cells returns), `indices` or `range` [start, end); none means every chunk. " + S1_ONLY,
+      "Byte ranges (HTTP Range on the sample's file) to read only some cells of one sample's count matrices: a prefix a decoder needs once, and the chunk runs covering the cells. Name cells as `runs` ([start, length] pairs, as find_cells returns), `indices` or `range` [start, end); none means every chunk. " + S1_ONLY,
     inputSchema: {
       type: "object",
       properties: {
@@ -510,8 +510,8 @@ const REV_PROPS: Record<string, Record<string, unknown>> = {
 /** Inputs that only mean something for a study stored per sample; listed with the s1 tools. */
 const S1_PROPS: Record<string, Record<string, unknown>> = {
   get_download_url: {
-    include_samples: { type: "boolean", description: "per-sample studies: also list the sample objects." },
-    modalities: { ...MODALITIES_PROP, description: `per-sample studies: list each sample object with the byte ranges of only these members (25 samples a page). ${MODALITIES_PROP.description}` },
+    include_samples: { type: "boolean", description: "per-sample studies: also list each sample's file." },
+    modalities: { ...MODALITIES_PROP, description: `per-sample studies: list each sample's file with the byte ranges of only these parts (25 samples a page). ${MODALITIES_PROP.description}` },
     limit: { type: "integer", minimum: 1, maximum: 200 },
     after: { type: "string", description: "next_after of the last page." },
   },
@@ -525,7 +525,7 @@ const S1_PROPS: Record<string, Record<string, unknown>> = {
     modalities: { ...MODALITIES_PROP, description: `per-sample studies: which samples have these, the singlet.load call for them, and with gsm_id that sample's byte ranges. ${MODALITIES_PROP.description}` },
   },
   get_partial_download: {
-    modalities: { ...MODALITIES_PROP, description: `per-sample studies: instead of \`file\`, the byte ranges of every member these need. ${MODALITIES_PROP.description}` },
+    modalities: { ...MODALITIES_PROP, description: `per-sample studies: instead of \`file\`, the byte ranges of every part these need. ${MODALITIES_PROP.description}` },
   },
   slice_cells: {
     modalities: { ...MODALITIES_PROP, description: `Instead of \`file\`: the matrices these need. ${MODALITIES_PROP.description}` },
@@ -980,7 +980,7 @@ function studyText(d: StudyDetail): string {
     s.bundle_url
       ? `File: ${s.bundle_url}${s.bundle_bytes ? ` (${fmtBytes(s.bundle_bytes)})` : ""}`
       : s.s1
-        ? `Files: ${s.s1.manifest_url} (${fmt(s.s1.n_samples)} sample objects${s.s1.bytes ? `, ${fmtBytes(s.s1.bytes)}` : ""})`
+        ? `File list: ${s.s1.manifest_url} (${fmt(s.s1.n_samples)} sample${s.s1.n_samples === 1 ? "" : "s"}${s.s1.bytes ? `, ${fmtBytes(s.s1.bytes)}` : ""})`
         : "File: pending (samples processed, file not yet published)"
   );
   if ((s.bundle_url || s.s1) && s.usable_samples === 0) lines.push("⚠ This file currently contains no usable count data (empty matrices or 0 called cells).");
