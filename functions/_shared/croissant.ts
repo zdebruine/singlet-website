@@ -680,7 +680,8 @@ function annotateVersion(model: string | undefined, part: string): string | null
 
 // ── RAI text shared by every document ───────────────────────────────────────
 
-/** The published accuracy (llms.txt, /known-issues, python/singlet/s1/labels.py), rounded as there. */
+/** Agreement with authors' own labels on 16 studies, measured once on an earlier release (llms.txt, /known-issues, python/singlet/s1/labels_step.py),
+ *  rounded as there. Not yet remeasured on current samples; describe it as agreement with author labels, not accuracy. */
 export const PUBLISHED_ACCURACY = { compartment: 0.84, lineage: 0.75, cell_type: 0.43, subtype: 0.32 } as const;
 
 const QC_TEXT =
@@ -711,7 +712,7 @@ const ANNOTATION_PROTOCOL = [
 ];
 
 const ANNOTATION_ANALYSIS = [
-  "Cell type: where a study's files record the labeller's per-study accuracy, the study document quotes it under rai:dataLimitations.",
+  "Cell type: where a study's files record the labeller's per-study agreement with authors' own labels (measured once on an earlier release), the study document quotes it under rai:dataLimitations.",
   "Chromosomal sex is checked against the sex recorded in GEO; genetic ancestry against 1000 Genomes reference panels.",
   "Measurements: https://singlet.bio/benchmarking#alpha-annotations",
 ];
@@ -1018,7 +1019,7 @@ export function buildStudyCroissant(input: StudyInput, urls: CroissantUrls = cro
   const limitations = [...LIMITATIONS];
   if (Object.keys(acc).length) {
     limitations.unshift(
-      `Labeller accuracy recorded in this study's files: ${Object.entries(acc)
+      `Labeller agreement with authors' own labels recorded in this study's files (measured once on 16 studies of an earlier release, not yet remeasured on current samples): ${Object.entries(acc)
         .map(([k, v]) => `level ${k}${lv2(levelNames, k)} ${v}`)
         .join(", ")}; levels from ${ct?.preview_from_level ?? 3} are previews.`
     );
