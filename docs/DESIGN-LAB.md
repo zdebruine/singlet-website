@@ -178,6 +178,26 @@ drawn from a real answer raised imagery from 3.7 to 5.0 and the overall score fr
 The panel is a check, not the goal. Where the owner's direction and the judges disagree (a plain first view
 against an illustrated one), the page follows the owner.
 
+### The conversation (2026-12-03)
+
+The owner then asked for the search to become a conversation, for groups and comparisons, a first screen that
+fills the window, and no pricing (`docs/LANDING.md`). That round was not scored against the panel. It was
+checked by two independent reviewers given the code or the deployed pages and the owner's own words, and not
+told what had been decided:
+
+- A code review of the round found thirteen problems, eight of them in the new reading of ages and amounts
+  (an ontology id taken for a number of cells, "Ki-67+" taken for an age, "under 30 or over 50" read as its
+  opposite). All are fixed and each has a test in `src/test/cell-search.test.ts` or
+  `src/test/search-chat.test.ts`.
+- A design review of the deployed preview at three sizes and both schemes found fifteen; the ones acted on were
+  the comparison panel hiding its download, group names that did not look editable, a two-group answer whose
+  parts contradicted it, an empty slab under the download card, a date shown a day ahead, and wrapping on a
+  phone.
+
+The Python the search page prints was run as printed against the live API with scanpy, for one set, for two
+named groups, and across several files. A judge round against the panel can be run on the new pages the same
+way as before (`scripts/design-lab`); none has been.
+
 ### What still trails
 
 - **Brand (6.8, seventh).** Every judge in both rounds said the same thing: teal with IBM Plex reads as a tidy
