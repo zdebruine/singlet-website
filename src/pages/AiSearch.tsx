@@ -49,8 +49,8 @@ const AiSearch = () => {
             </div>
             <p className="mt-6 text-[14px] text-muted-foreground">
               Browsing, filtering and downloading never need an account.{" "}
-              <Link to="/about#search" className="text-primary hover:underline">
-                How search works →
+              <Link to="/about#search" className="inline-flex min-h-6 items-center text-[var(--accent-text)] underline underline-offset-4">
+                How search works
               </Link>
             </p>
           </div>
@@ -72,11 +72,11 @@ const AiSearch = () => {
                 <div className="mt-6">{loading ? <div className="h-24 rounded bg-secondary animate-pulse" /> : <OAuthButtons providers={providers} signInWithOAuth={signInWithOAuth} />}</div>
                 <p className="mt-6 text-[12px] leading-relaxed text-muted-foreground">
                   By continuing you accept the{" "}
-                  <Link to="/terms" className="underline underline-offset-2 hover:text-foreground">
+                  <Link to="/terms" className="py-[5px] underline underline-offset-2 hover:text-foreground">
                     Terms
                   </Link>{" "}
                   and{" "}
-                  <Link to="/privacy" className="underline underline-offset-2 hover:text-foreground">
+                  <Link to="/privacy" className="py-[5px] underline underline-offset-2 hover:text-foreground">
                     Privacy policy
                   </Link>
                   .
