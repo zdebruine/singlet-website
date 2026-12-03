@@ -176,6 +176,19 @@ interface ClientRow {
 type AuthMethod = "none" | "client_secret_post" | "client_secret_basic";
 const AUTH_METHODS: readonly AuthMethod[] = ["none", "client_secret_post", "client_secret_basic"];
 
+const GRANT_TYPES_MESSAGE = "grant_types must include authorization_code.";
+
+/**
+ * A client's declared grant_types must include authorization_code; a missing list means
+ * authorization_code (RFC 7591 section 2). Other grants a client declares, such as
+ * refresh_token or the JWT-bearer grant claude.ai lists, are ignored: the token endpoint
+ * only ever issues authorization_code and refresh_token grants, whatever the client lists.
+ */
+function acceptsAuthorizationCode(declared: unknown): boolean {
+  if (declared == null) return true;
+  return Array.isArray(declared) && declared.includes("authorization_code");
+}
+
 /** https anywhere, or http on a loopback host (native apps such as Claude Code and MCP Inspector). No fragments or userinfo. */
 export function validRedirectUri(v: unknown): string | null {
   if (typeof v !== "string" || !v || v.length > 512 || v.includes("#") || /\s/.test(v)) return null;
@@ -253,9 +266,8 @@ export async function register(request: Request, env: OAuthEnv): Promise<Respons
     if (!redirectUris.includes(ok)) redirectUris.push(ok);
   }
 
-  const grants = Array.isArray(body.grant_types) ? body.grant_types : ["authorization_code", "refresh_token"];
-  if (!grants.every((g) => g === "authorization_code" || g === "refresh_token") || !grants.includes("authorization_code")) {
-    return oauthError("invalid_client_metadata", "grant_types may be authorization_code and refresh_token.");
+  if (!acceptsAuthorizationCode(body.grant_types)) {
+    return oauthError("invalid_client_metadata", GRANT_TYPES_MESSAGE);
   }
   const responses = Array.isArray(body.response_types) ? body.response_types : ["code"];
   if (!responses.every((r) => r === "code")) return oauthError("invalid_client_metadata", "response_types must be [\"code\"].");
@@ -405,10 +417,7 @@ async function fetchClientMetadata(url: string): Promise<{ ok: true; client: Cli
   if ((doc.token_endpoint_auth_method ?? "none") !== "none") {
     return fail("singlet.bio accepts client metadata documents for public clients (token_endpoint_auth_method none) only.");
   }
-  const grants = Array.isArray(doc.grant_types) ? doc.grant_types : ["authorization_code"];
-  if (!grants.includes("authorization_code") || !grants.every((g) => g === "authorization_code" || g === "refresh_token")) {
-    return fail("grant_types may be authorization_code and refresh_token.");
-  }
+  if (!acceptsAuthorizationCode(doc.grant_types)) return fail(GRANT_TYPES_MESSAGE);
   if (Array.isArray(doc.response_types) && !doc.response_types.every((r) => r === "code")) return fail("response_types must be [\"code\"].");
   const uris = Array.isArray(doc.redirect_uris) ? doc.redirect_uris : [];
   if (!uris.length || uris.length > MAX_REDIRECT_URIS) return fail(`A client metadata document must list 1 to ${MAX_REDIRECT_URIS} redirect_uris.`);
