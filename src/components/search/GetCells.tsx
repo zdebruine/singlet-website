@@ -218,7 +218,11 @@ export function GetCells({ answer, described, wanted }: { answer: CellAnswer; de
 
       {form === "python" && (
         <div className="mt-5">
-          <p className="text-[14.5px] leading-relaxed text-muted-foreground">These cells as AnnData. From there, write any format you need.</p>
+          <p className="text-[14.5px] leading-relaxed text-muted-foreground">
+            {amount > FILE_CELLS
+              ? "These cells as AnnData, streamed by the singlet package, which is the fast way to take many. Each cell comes with its sample and study; the file download adds the full table of labels."
+              : "These cells as AnnData, with a table describing every cell. From there, write any format you need."}
+          </p>
           <CodeToCopy code={pythonFor([{ name: "cells", where }], amount)} label="the Python code" />
         </div>
       )}

@@ -181,10 +181,21 @@ describe("a bundle of downloads", () => {
 
 describe("the code a visitor copies", () => {
   const lung = { and: [T, { field: "assay", any: ["10x 3'"] }] };
-  it("asks Python for as many cells as were chosen, file by file", () => {
+  it("streams more cells than one file carries with the package, by its public name", () => {
     const code = pythonFor([{ name: "cells", where: lung }], 20000);
+    expect(code).toContain("from singlet import atlas");
+    expect(code).toContain("singlet 1.4.11 or later");
+    expect(code).toContain('"page_cells": min(10000, max_cells - got)');
+    expect(code).toContain('atlas.gather(page["cells"])');
+    expect(code).toContain("/api/cells/slice");
+    expect(code).toMatch(/adata = cells\(\{.*\}, 20000\)\n/);
+    expect(code).toContain(`"any":["10x 3'"]`);
+    expect(code).not.toMatch(/singlet\.s1\b|X-Export-Next/);
+  });
+  it("asks Python for up to one file of cells with their labels", () => {
+    const code = pythonFor([{ name: "cells", where: lung }], 5000);
     expect(code).toContain("adata = cells(");
-    expect(code).toContain(", 20000, ");
+    expect(code).toContain(", 5000, ");
     expect(code).toContain('"max_cells": min(max_cells, 10000)');
     expect(code).toContain("X-Export-Next");
     expect(code).toContain("r.status_code == 413");
