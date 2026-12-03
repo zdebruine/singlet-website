@@ -7,9 +7,9 @@ import { apiClient } from "@/integrations/api/client";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { SITE_BASE } from "@/lib/channel";
 import { Hero } from "@/components/landing/Hero";
-import { Access, Pricing, Quality, Scope, Speed } from "@/components/landing/sections";
+import { Access, Connector, Preview, Quality, Scope, Speed } from "@/components/landing/sections";
 
-// The home page is the search box and four reasons to use it. Who arrives and what each part must do is in
+// The home page is a box to describe cells in, and the reasons to use it. Who arrives and what each part must do is in
 // docs/LANDING.md; how the data is made is on /about. The page is prerendered at build time
 // (scripts/prerender.mjs) from the snapshot in src/lib/snapshot.ts, then refreshed with live numbers in the browser.
 
@@ -60,8 +60,9 @@ const Index = () => {
         <Speed />
         <Quality stats={stats} />
         <Scope stats={stats} />
+        <Connector />
         <Access />
-        <Pricing />
+        <Preview />
       </main>
       <Footer />
     </div>

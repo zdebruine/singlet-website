@@ -7,7 +7,10 @@ const scheme = process.argv[3] === "dark" ? "dark" : "light";
 const axe = await (await fetch("https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js")).text();
 const browser = await chromium.launch(process.env.LAB_CHROMIUM ? { executablePath: process.env.LAB_CHROMIUM } : {});
 for (const [name, viewport] of [["desktop", { width: 1440, height: 900 }], ["phone", { width: 390, height: 844 }]]) {
-  const page = await (await browser.newContext({ viewport, colorScheme: scheme, bypassCSP: true })).newPage();
+  const context = await browser.newContext({ viewport, colorScheme: scheme, bypassCSP: true });
+  // LAB_STORAGE='{"key":"value"}' puts entries in localStorage before the page loads (a returning visitor, kept groups).
+  if (process.env.LAB_STORAGE) await context.addInitScript((entries) => Object.entries(entries).forEach(([k, v]) => localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v))), JSON.parse(process.env.LAB_STORAGE));
+  const page = await context.newPage();
   await page.goto(url, { waitUntil: "networkidle" });
   await page.addScriptTag({ content: axe });
   const out = await page.evaluate(async () => {

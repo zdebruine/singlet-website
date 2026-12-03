@@ -2,37 +2,24 @@
  "at": "2026-12-03T00:03:15.155Z",
  "base": "https://singlet.bio",
  "how": "One connection, sequential requests, no account. Written by scripts/cells/retrieval-bench.mjs.",
- "question": "T cells in human blood",
- "answer": {
-  "cells": 1438511,
-  "samples": 435,
-  "studies": 125,
-  "seconds": 0.25
- },
- "summary": {
-  "genes": [
-   "CD8A",
-   "GZMB",
-   "FOXP3",
-   "CCR7",
-   "PDCD1"
-  ],
-  "cells": 4840,
-  "seconds": 5
- },
- "stream": {
-  "cells": 44803,
-  "megabytes": 101.5,
-  "seconds": 5.1,
-  "requests": 10
- },
- "files": {
-  "cells": 104741,
-  "megabytes": 437.1,
-  "seconds": 312.4,
-  "requests": 12,
-  "at": "2026-12-02T23:20:00Z"
- },
+ "requests": [
+  {
+   "ask": "T cells in human blood",
+   "how": "find",
+   "cells": 1438511,
+   "studies": 125,
+   "seconds": 0.25,
+   "at": "2026-12-03T00:03:15.155Z"
+  },
+  {
+   "ask": "100,000 T cells from human blood",
+   "how": "files",
+   "cells": 104741,
+   "megabytes": 437.1,
+   "seconds": 312.4,
+   "at": "2026-12-02T23:20:00Z"
+  }
+ ],
  "cost": {
   "cells": 197687,
   "usd_worst_case": 0.0031

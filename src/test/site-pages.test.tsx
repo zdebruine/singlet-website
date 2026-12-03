@@ -138,13 +138,34 @@ describe("pipeline facts", () => {
   });
 });
 
+describe("what the main pages do not say", () => {
+  // Owner, 2026-12-03: the storage format is never named ("they get it in the data format of their choice"), and
+  // nothing is said about price while the site is in research preview.
+  const files = [
+    "src/pages/Index.tsx", "src/pages/Search.tsx", "src/pages/About.tsx", "src/pages/Browse.tsx", "src/pages/AiSearch.tsx",
+    "src/components/landing/Hero.tsx", "src/components/landing/sections.tsx", "src/components/landing/QueryParse.tsx",
+    "src/components/Composer.tsx", "src/components/search/GetCells.tsx", "src/components/search/Comparison.tsx",
+    "src/components/Navbar.tsx", "src/components/Footer.tsx", "src/lib/reply.ts", "src/lib/contrast.ts", "src/lib/cell-code.ts", "src/lib/greetings.ts",
+  ];
+  const text = (f: string) => read(f).replace(/^\s*(\/\/|\*|\/\*).*$/gm, "");
+  it("never names the storage format", () => {
+    for (const f of files) expect(text(f), f).not.toMatch(/\.s1\b|singlet\.s1|\bpz2\b|sample object|sidecar|\.singlet\b/);
+    expect(read("public/llms.txt")).not.toMatch(/\.s1\b|pz2|sample object|sidecar/);
+  });
+  it("says nothing about price", () => {
+    for (const f of files) expect(text(f), f).not.toMatch(/\$\d+\.\d\d|\bUSD\b|per month|\/month|subscri|billing|pricing|allowance/i);
+    expect(read("src/components/landing/sections.tsx")).toContain("research preview and is currently free to use");
+  });
+});
+
 describe("release gates", () => {
   it("keeps internal processing details off the pages reachable from home", () => {
     const files = [
       "src/pages/Index.tsx", "src/components/landing/Highlights.tsx", "src/components/landing/Modalities.tsx", "src/components/landing/charts.tsx",
       "src/components/landing/Hero.tsx", "src/components/landing/sections.tsx", "src/components/landing/art.tsx", "src/pages/Search.tsx",
       "src/components/Navbar.tsx", "src/components/Footer.tsx", "src/components/SiteNotice.tsx", "src/pages/About.tsx", "src/pages/Browse.tsx",
-      "src/components/browse/EmptyState.tsx",
+      "src/components/browse/EmptyState.tsx", "src/components/Composer.tsx", "src/components/search/GetCells.tsx", "src/components/search/Comparison.tsx",
+      "src/lib/reply.ts", "src/lib/contrast.ts", "src/lib/cell-code.ts", "src/lib/greetings.ts",
     ];
     for (const f of files) {
       const t = read(f).replace(/^\s*(\/\/|\*|\/\*).*$/gm, "");

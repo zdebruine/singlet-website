@@ -28,7 +28,7 @@ interface Snapshot {
   at: string;
   stats: unknown;
   facets: Record<string, unknown>;
-  search: { lead: AskedQuestion & { readings: { text: string; field: string; label: string }[]; divisions?: Division[] }; examples: string[]; contrasts: { name: string; a: AskedQuestion; b: AskedQuestion }[] };
+  search: { lead: AskedQuestion & { readings: { text: string; field: string; label: string }[]; divisions?: Division[] }; examples: string[]; asks?: string[]; contrasts: { name: string; a: AskedQuestion; b: AskedQuestion }[] };
 }
 
 export const SNAPSHOT = raw as unknown as Snapshot;
@@ -36,6 +36,8 @@ export const SNAPSHOT = raw as unknown as Snapshot;
 export const LEAD_SEARCH = SNAPSHOT.search.lead;
 /** Two more questions the atlas answers well today. */
 export const MORE_SEARCHES = SNAPSHOT.search.examples;
+/** What the first screen offers to ask: fuller descriptions, each answered by the atlas on the day of the build. */
+export const HERO_ASKS: string[] = SNAPSHOT.search.asks?.length ? SNAPSHOT.search.asks : [LEAD_SEARCH.q, ...MORE_SEARCHES];
 /** Pairs the atlas has labelled on both sides (healthy and diseased, female and male, ...). */
 export const CONTRASTS = SNAPSHOT.search.contrasts ?? [];
 

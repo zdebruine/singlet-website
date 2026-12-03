@@ -1,17 +1,17 @@
 {
- "at": "2026-12-03T00:06:58.471Z",
+ "at": "2026-12-03T01:08:55.737Z",
  "stats": {
-  "total_samples": 20057,
-  "success_samples": 8795,
+  "total_samples": 20068,
+  "success_samples": 8797,
   "total_cells": 55775959,
   "species_count": 9,
   "series_count": 1666,
   "avg_mapping_rate": null,
   "avg_median_genes": 2683,
-  "success_rate": 0.4385002742184773,
-  "geo_samples_known": 20649,
-  "ingestion_rate": 0.9713303307666231,
-  "coverage_rate": 0.42592861639788854,
+  "success_rate": 0.43835957743671516,
+  "geo_samples_known": 20660,
+  "ingestion_rate": 0.9713455953533398,
+  "coverage_rate": 0.42579864472410456,
   "failure_categories": [],
   "studies_with_files": 1651,
   "files_published": 1248,
@@ -46,11 +46,11 @@
    "studies_downloadable": 1651,
    "studies_withheld": 15,
    "studies_awaiting_index": 0,
-   "samples_advertised": 20649,
+   "samples_advertised": 20660,
    "samples_not_ingested": 592,
    "samples_failed": 0,
-   "samples_other": 11262,
-   "samples_done": 8795,
+   "samples_other": 11271,
+   "samples_done": 8797,
    "done_in_files": 8809,
    "done_not_in_files": 0,
    "in_files_unusable": 1,
@@ -960,6 +960,11 @@
   "examples": [
    "fibroblasts in human skin",
    "macrophages in the human lung"
+  ],
+  "asks": [
+   "T cells from the blood of healthy donors and of COVID-19 patients",
+   "CD8 T cells in human lung tumors",
+   "macrophages from the human lung"
   ],
   "contrasts": [
    {

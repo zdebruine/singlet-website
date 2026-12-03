@@ -28,6 +28,26 @@ const CONTRASTS = [
   { name: "adult and child", a: "adult T cells in human blood", b: "pediatric T cells in human blood" },
 ];
 const MIN_CELLS = 10_000;
+// What the first screen offers to ask, written the way a person would describe what they need. Each is shown only if
+// the search answers it now: every word placed, and either cells to show or two groups to set side by side.
+const ASKS = [
+  "T cells from the blood of healthy donors and of COVID-19 patients",
+  "CD8 T cells in human lung tumors",
+  "T cells in blood from donors over the age of 70",
+  "macrophages from the human lung",
+  "fibroblasts from the skin of healthy human donors",
+  "B cells from female donors",
+];
+const MIN_ASK_CELLS = 1_000;
+async function offered(q) {
+  const r = await get(`${BASE}/api/cells?q=${encodeURIComponent(q)}&ai=0`);
+  if ((r.question?.unparsed ?? []).length || !(r.question?.readings ?? []).length) return null;
+  if ((r.totals?.cells ?? 0) >= MIN_ASK_CELLS) return { q, cells: r.totals.cells };
+  // "healthy and COVID-19" matches nothing as one set and is read as two groups (src/lib/contrast.ts)
+  const without = (re) => (r.relaxations ?? []).find((x) => re.test(x.filter))?.without ?? 0;
+  const sides = [without(/^donor_status=/), without(/^disease(_group)?=/)];
+  return r.totals?.cells === 0 && sides.every((n) => n >= MIN_ASK_CELLS) ? { q, groups: sides } : null;
+}
 
 /** The answer to a question, read with the built-in vocabulary only (no model, nothing charged). */
 async function ask(q) {
@@ -71,13 +91,15 @@ try {
   const contrasts = pairs.filter((p) => good(p.a) && good(p.b));
   for (const p of pairs) console.log(`  contrast ${p.name}: ${p.a?.cells ?? "?"} / ${p.b?.cells ?? "?"}${contrasts.includes(p) ? "" : " (not shown)"}`);
   const lead = { ...usable[0], divisions: await divisions(usable[0].q).catch(() => []) };
+  const asks = (await Promise.all(ASKS.map((q) => offered(q).catch(() => null)))).filter(Boolean);
+  for (const q of ASKS) console.log(`  ask ${JSON.stringify(q)}${asks.some((a) => a.q === q) ? "" : " (not shown)"}`);
   const strip = ({ understood: _u, ...rest }) => rest;
   const brief = ({ understood: _u, readings: _r, ...rest }) => rest;
   const snapshot = {
     at: new Date().toISOString(),
     stats,
     facets,
-    search: { lead: strip(lead), examples: usable.slice(1, 3).map((a) => a.q), contrasts: contrasts.map((p) => ({ name: p.name, a: brief(p.a), b: brief(p.b) })) },
+    search: { lead: strip(lead), examples: usable.slice(1, 3).map((a) => a.q), asks: asks.slice(0, 3).map((a) => a.q), contrasts: contrasts.map((p) => ({ name: p.name, a: brief(p.a), b: brief(p.b) })) },
   };
   await fs.writeFile(FILE, JSON.stringify(snapshot, null, 1) + "\n");
   console.log(`landing snapshot: ${stats.studies_with_files} studies, ${stats.cells_in_files} cells, leads with ${JSON.stringify(usable[0].q)}, ${contrasts.length} contrasts`);
