@@ -151,6 +151,8 @@ describe("what the main pages do not say", () => {
   it("never names the storage format", () => {
     for (const f of files) expect(text(f), f).not.toMatch(/\.s1\b|singlet\.s1|\bpz2\b|sample object|sidecar|\.singlet\b/);
     expect(read("public/llms.txt")).not.toMatch(/\.s1\b|pz2|sample object|sidecar/);
+    // code shown to users imports the client by its public name, singlet.atlas
+    for (const f of ["src/pages/Docs.tsx", "src/pages/DocsMcp.tsx", "functions/mcp.ts", "functions/_shared/cells/mcp.ts", "functions/_shared/cells/slice.ts"]) expect(text(f), f).not.toMatch(/singlet\.s1\b/);
   });
   it("says nothing about price", () => {
     for (const f of files) expect(text(f), f).not.toMatch(/\$\d+\.\d\d|\bUSD\b|per month|\/month|subscri|billing|pricing|allowance/i);

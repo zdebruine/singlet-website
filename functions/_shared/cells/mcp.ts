@@ -41,7 +41,7 @@ export const CELL_TOOLS = [
     name: "get_cells_page",
     title: "Fetch a page of matching cells",
     description:
-      "One page (up to 10,000 cells, 10 studies) of the cells a search_cells filter matches: the cells as [GSM, [columns]], the byte ranges of their matrix chunks in each sample's file (HTTP Range on data.singlet.bio, no account needed), and a body that streams them all in one POST to data.singlet.bio/s1/cidx/gather. Continue with `cursor`. Python: singlet.s1.atlas.gather(page['cells']).",
+      "One page (up to 10,000 cells, 10 studies) of the cells a search_cells filter matches: the cells as [GSM, [columns]], the byte ranges of their matrix chunks in each sample's file (HTTP Range on data.singlet.bio, no account needed), and a body that streams them all in one POST to data.singlet.bio/s1/cidx/gather. Continue with `cursor`. Python: singlet.atlas.gather(page['cells']).",
     inputSchema: {
       type: "object",
       properties: {

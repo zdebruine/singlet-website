@@ -383,7 +383,7 @@ labels = pd.read_parquet(url, storage_options={"User-Agent": "singlet-docs"})  #
                 />
                 <CodeBlock
                   label="python — the atlas cell index"
-                  code={`from singlet.s1 import atlas
+                  code={`from singlet import atlas
 
 n = atlas.count_cells(organism="Homo sapiens", cell_type="T cell", by=["sex"])
 cells = atlas.find_cells(cell_type="CL:0000084", ancestry="European")`}
