@@ -13,6 +13,9 @@ export interface NamedFilter {
 }
 
 const EXPORT = `${API_BASE || SITE_BASE}/api/cells/export`;
+const SLICE = `${API_BASE || SITE_BASE}/api/cells/slice`;
+/** The release of the singlet package from which the atlas client is imported as `singlet.atlas`. */
+export const ATLAS_SINCE = "1.4.11";
 
 /** A filter as a Python literal. The filter tree holds only strings, numbers, lists and objects, which JSON and Python write alike. */
 const py = (where: unknown): string => JSON.stringify(where).replace(/\bnull\b/g, "None").replace(/\btrue\b/g, "True").replace(/\bfalse\b/g, "False");
@@ -48,6 +51,30 @@ const PY_READ = `def cells(where, max_cells, folder):
 
 const PY_WRITE = `adata.write_h5ad("cells.h5ad")   # or write_loom, write_zarr, write_csvs`;
 
+// More cells than one file carries are streamed by the singlet package instead: the same requests the timings on the
+// home page were taken with, many times faster than decoding files. The cells come with their sample and study; the
+// file download is the one that adds the full table of labels.
+const PY_STREAM_HEAD = `# pip install -U requests anndata singlet   (singlet ${ATLAS_SINCE} or later)
+import json, requests, anndata as ad
+from singlet import atlas`;
+
+const PY_STREAM = `def cells(where, max_cells):
+    \"\"\"The cells a filter matches, as AnnData, streamed by the singlet package.\"\"\"
+    parts, cursor, got = [], None, 0
+    while got < max_cells:
+        params = {"where": json.dumps(where), "page_cells": min(10000, max_cells - got)}
+        if cursor:
+            params["cursor"] = cursor
+        page = requests.get("${SLICE}", params=params).json()
+        if not page["cells"]:
+            break
+        parts.append(atlas.gather(page["cells"]))
+        got += parts[-1].n_obs
+        cursor = page["next_cursor"]
+        if not cursor:
+            break
+    return ad.concat(parts, join="outer") if len(parts) > 1 else parts[0]`;
+
 /** Names as keys: none empty, none twice ("Healthy", "Healthy 2"). */
 function distinctNames(sets: NamedFilter[]): NamedFilter[] {
   const taken = new Set<string>();
@@ -64,6 +91,11 @@ function distinctNames(sets: NamedFilter[]): NamedFilter[] {
 export const FILE_CELLS = 10000;
 
 export function pythonFor(sets: NamedFilter[], maxCells: number): string {
+  if (maxCells > FILE_CELLS) {
+    if (sets.length === 1) return `${PY_STREAM_HEAD}\n\n${PY_STREAM}\n\nadata = cells(${py(sets[0].where)}, ${maxCells})\n${PY_WRITE}`;
+    const named = distinctNames(sets).map((s) => `    ${pyStr(s.name)}: ${py(s.where)},`).join("\n");
+    return `${PY_STREAM_HEAD}\n\n${PY_STREAM}\n\ngroups = {\n${named}\n}\nparts = {name: cells(where, ${maxCells}) for name, where in groups.items()}\nadata = ad.concat(parts, label="group", index_unique="-", join="outer")   # .obs["group"] says which group a cell is in\n${PY_WRITE}`;
+  }
   if (sets.length === 1) return `${PY_HEAD}\n\n${PY_READ}\n\nadata = cells(${py(sets[0].where)}, ${maxCells}, "cells")\n${PY_WRITE}`;
   const groups = distinctNames(sets).map((s) => `    ${pyStr(s.name)}: ${py(s.where)},`).join("\n");
   return `${PY_HEAD}\n\n${PY_READ}\n\ngroups = {\n${groups}\n}\nparts = {name: cells(where, ${maxCells}, f"group_{i}") for i, (name, where) in enumerate(groups.items())}\nadata = ad.concat(parts, label="group", index_unique="-")   # .obs["group"] says which group a cell is in\n${PY_WRITE}`;
