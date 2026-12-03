@@ -621,8 +621,8 @@ Python:   import scanpy as sc, pandas as pd
           adata.obs = adata.obs.join(pd.read_csv("${name}/obs.tsv.gz", sep="\\t", index_col=0))
 R:        m <- Seurat::Read10X("${name}"); obs <- read.delim("${name}/obs.tsv.gz", row.names = 1)
 
-Cell-type labels below lineage level are previews (per-study accuracy: compartment 0.84, lineage 0.75, cell type 0.43,
-subtype 0.32). Sex is called per cell from XIST and chrY; ancestry only for donors with enough covered sites.
+Cell-type labels below lineage level are previews. Agreement with authors' own labels, measured once on 16 studies of an
+earlier release and not yet remeasured on current samples: compartment 0.84, lineage 0.75, cell type 0.43, subtype 0.32. Sex is called per cell from XIST and chrY; ancestry only for donors with enough covered sites.
 More: https://singlet.bio/docs/mcp
 `;
 }

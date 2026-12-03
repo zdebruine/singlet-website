@@ -238,7 +238,7 @@ export function AnnotationsPanel() {
         is small, so read these as early numbers.
       </p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat value="0.84" label="cell-type accuracy, compartment level" detail="16 studies with curated labels, per study" />
+        <Stat value="0.84" label="cell-type agreement with author labels, compartment level" detail="16 studies with curated author labels, per study; measured once on an earlier release" />
         <Stat value="0.75" label="lineage level" detail="cell type 0.43, subtype 0.32: deeper levels are a preview" />
         <Stat value="98.1%" label="of samples agree with GEO sex metadata" detail="153 of 156 called, of 157 samples; the 3 disagreements were GEO errors" />
         <Stat value="22" label="real donors in the ancestry check" detail="with self-reported ancestry; donors simulated from 1000 Genomes corroborate only" />
