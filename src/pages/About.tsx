@@ -182,7 +182,7 @@ const About = () => {
               median cell shows {low?.min_median_genes ?? 30} or more genes, and at least {low?.min_cells_called ?? 20} cells are called. Samples below that are left
               out of search and counts.
             </p>
-            <More to={`/study/${EXAMPLE_GSE}`}>See QC on a study page</More>
+            <More to="/#quality">The ten checks every cell passes</More>
           </Step>
 
           <Step id="file" title="What you get">

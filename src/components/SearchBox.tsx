@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { searchDestination } from "@/lib/search-routing";
 
 /** The one placeholder used by every search input on the site. */
-export const SEARCH_PLACEHOLDER = "Describe what you're looking for — a tissue, disease, cell type, organism, or a GSE accession";
+export const SEARCH_PLACEHOLDER = "Describe the cells you need, or enter an accession";
 
 /**
  * Site search. There is exactly one search input per page; this component

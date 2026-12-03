@@ -43,7 +43,7 @@ function WhileTyping({ typed }: { typed: string }) {
       <ul className="flex flex-col items-center gap-2 sm:flex-row sm:flex-wrap sm:justify-center" aria-label="Things to ask">
         {HERO_ASKS.map((ask) => (
           <li key={ask} className="max-w-full">
-            <Link to={searchDestination(ask) ?? "/search"} className="lp-pill !h-auto min-h-8 max-w-full !whitespace-normal py-1.5 text-left">
+            <Link to={searchDestination(ask) ?? "/search"} className="lp-pill !h-auto min-h-8 max-w-full !whitespace-normal !rounded-[16px] py-1.5 text-left">
               {ask}
             </Link>
           </li>
@@ -132,7 +132,7 @@ export function Hero({ stats }: { stats?: CorpusStats }) {
         focus={[0.5, 1.6]}
         reach={0.66}
         density={0.72}
-        lit={[[46, 6]]}
+        lit={[]}
         live={0}
         className="pointer-events-none absolute left-1/2 bottom-0 w-[1870px] max-w-none -translate-x-1/2 [mask-image:linear-gradient(to_bottom,transparent,#000_85%)]"
       />
@@ -156,7 +156,7 @@ export function Hero({ stats }: { stats?: CorpusStats }) {
             </div>
           </div>
         </div>
-        <a href="#speed" className="absolute bottom-4 left-1/2 inline-flex min-h-10 -translate-x-1/2 flex-col items-center justify-end gap-0.5 text-[13.5px] text-muted-foreground hover:text-foreground">
+        <a href="#speed" className="absolute bottom-4 left-1/2 inline-flex min-h-10 -translate-x-1/2 flex-col items-center justify-end gap-0.5 whitespace-nowrap text-[13.5px] text-muted-foreground hover:text-foreground">
           In research preview and free to use
           <ChevronDown size={18} aria-hidden="true" />
         </a>

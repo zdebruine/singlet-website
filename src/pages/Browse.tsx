@@ -294,7 +294,7 @@ const Browse = () => {
           </p>
 
           <div className="mt-6 max-w-[820px]">
-            <SearchBox key={boxText} variant="hero" initialValue={boxText} placeholder="A title, a keyword, or an accession such as GSE138867" label="Search studies" onSearch={onSearch} />
+            <SearchBox key={boxText} variant="hero" initialValue={boxText} placeholder="A title, a keyword or an accession" label="Search studies" onSearch={onSearch} />
           </div>
 
           {quotaExceeded && nl?.quota && (
@@ -425,6 +425,7 @@ const Browse = () => {
                     { value: "gsm", label: "Samples" },
                   ]}
                 />
+                {state.level === "gse" && <span className="hidden h-4 w-px bg-[var(--hair)] sm:block" aria-hidden="true" />}
                 {state.level === "gse" && (
                   <Choice
                     ariaLabel="Layout"

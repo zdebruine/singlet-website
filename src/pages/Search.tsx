@@ -16,7 +16,7 @@ import { exclusiveGroups, namedSeveral, nameFor, splitBy, withClause, type Group
 import { MAX_GROUPS, useGroups, type Group } from "@/lib/groups";
 import { describeCells, notRecorded, replyTo, whyEmpty } from "@/lib/reply";
 import { searchDestination } from "@/lib/search-routing";
-import { CONTRASTS, HERO_ASKS, LEAD_SEARCH, MORE_SEARCHES } from "@/lib/snapshot";
+import { CONTRASTS, HERO_ASKS, LEAD_SEARCH } from "@/lib/snapshot";
 import { cn } from "@/lib/utils";
 
 // The search page is a conversation about cells. The visitor describes what they need; the page says what it read,
@@ -120,14 +120,15 @@ function Sources({ answer }: { answer: CellAnswer }) {
 
 /** Before anything is asked: what can be asked. */
 function Welcome() {
-  const asks = [...new Set([...HERO_ASKS, LEAD_SEARCH.q, ...MORE_SEARCHES, ...CONTRASTS.flatMap((c) => [c.a.q, c.b.q])])].slice(0, 8);
+  // a few that differ in kind: a comparison, a tumor, a tissue, a plain cell type, and one side of a labelled pair
+  const asks = [...new Set([...HERO_ASKS, LEAD_SEARCH.q, ...CONTRASTS.slice(0, 1).map((c) => c.b.q)])].slice(0, 5);
   return (
     <div className="mt-10 max-w-[760px]">
       <h2 className="lp-h3">Things to ask</h2>
       <ul className="mt-3 flex flex-wrap gap-2">
         {asks.map((q) => (
           <li key={q} className="max-w-full">
-            <Link to={searchDestination(q) ?? "/search"} state={{ said: q }} className="lp-pill !h-auto min-h-8 max-w-full !whitespace-normal py-1.5">
+            <Link to={searchDestination(q) ?? "/search"} state={{ said: q }} className="lp-pill !h-auto min-h-8 max-w-full !whitespace-normal !rounded-[16px] py-1.5">
               {q}
             </Link>
           </li>
@@ -191,7 +192,11 @@ const Search = () => {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [counted]);
-  const keep = (drafts: GroupDraft[]) => add(drafts.filter((d) => !groups.some((g) => sameWhere(g.where, d.where))));
+  const keep = (drafts: GroupDraft[]) => {
+    add(drafts.filter((d) => !groups.some((g) => sameWhere(g.where, d.where))));
+    // on a narrow screen the groups are further down the page: go to them
+    if (window.matchMedia("(max-width: 1023px)").matches) setTimeout(() => document.getElementById("get")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+  };
   const full = groups.length >= MAX_GROUPS;
 
   // ── the conversation ──────────────────────────────────────────────────────
@@ -280,16 +285,16 @@ const Search = () => {
       onSubmit={send}
       below={
         canNarrow ? (
-          <span role="group" aria-label="What your message does" className="inline-flex flex-wrap items-center gap-x-4">
+          <span role="group" aria-label="What your message does" className="inline-flex items-center gap-x-4 whitespace-nowrap">
             <button type="button" className="lp-tool" aria-pressed={mode === "narrow"} onClick={() => setMode("narrow")}>
               Narrow these cells
             </button>
             <button type="button" className="lp-tool" aria-pressed={mode === "new"} onClick={() => setMode("new")}>
-              Ask for different cells
+              New question
             </button>
           </span>
         ) : !asked ? (
-          <span className="hidden sm:inline">Say as much as you like. Name two groups to compare them.</span>
+          <span className="hidden sm:inline">Name two groups in one sentence to compare them.</span>
         ) : undefined
       }
     />
@@ -312,6 +317,13 @@ const Search = () => {
               ) : (
                 <>
                   <h1 className="sr-only">Ask for cells</h1>
+                  {groups.length > 0 && (
+                    <p className="mb-5 lg:hidden">
+                      <a href="#get" className="lp-link text-[15px] tabular">
+                        Your {groups.length > 1 ? "comparison" : "group"}: {groups.length} {groups.length === 1 ? "group" : "groups"} kept
+                      </a>
+                    </p>
+                  )}
                   {earlier.length > 0 && (
                     <ol className="mb-7 space-y-3" aria-label="Earlier in this conversation">
                       {earlier.map((t) => (
@@ -346,7 +358,7 @@ const Search = () => {
                         {clauses && clauses.length > 0 && (
                           <ul className="mt-3 flex flex-wrap gap-2" aria-label="What was read">
                             {clauses.map((c, i) => (
-                              <li key={`${c.field}-${i}`} className="max-w-full">
+                              <li key={`${c.field}-${i}`} className={cn("max-w-full", sides && SIDES.has(c.field) && "hidden")}>
                                 <span className="lp-pill max-w-full !pr-1">
                                   <span className="text-muted-foreground">{c.not ? `not ${fieldName(c.field)}` : fieldName(c.field)}</span>
                                   <span className="truncate font-medium">{clauseText(answer, c)}</span>
@@ -373,7 +385,7 @@ const Search = () => {
                               <span className="text-[19px]">cells match</span>
                               <span className="text-[16px] text-muted-foreground">
                                 from {fmtInt(answer.totals.samples)} samples in {fmtInt(answer.totals.studies)} {answer.totals.studies === 1 ? "study" : "studies"}
-                                {answer.timing ? `, found in ${(answer.timing.total_ms / 1000).toFixed(2)} s` : ""}
+                                {answer.timing ? `, found in ${(answer.timing.total_ms / 1000).toFixed(2)}\u00a0s` : ""}
                               </span>
                             </p>
                             {reply && reply.facts.length > 0 && (
@@ -406,7 +418,7 @@ const Search = () => {
                                 Get these cells
                               </a>
                             </div>
-                            {!kept && groups.length === 0 && <p className="mt-2 text-[14px] text-muted-foreground">Keeping a set lets you ask for another and compare the two.</p>}
+                            {!kept && groups.length === 0 && <p className="mt-2 text-[14px] text-muted-foreground">Kept groups are compared with each other and download together as one file.</p>}
 
                             {ways.length > 0 && (
                               <section aria-labelledby="narrow" className="mt-10">
@@ -458,7 +470,7 @@ const Search = () => {
                           </>
                         ) : sides ? (
                           <div className="mt-6 max-w-[760px]">
-                            <p className="text-[17px] leading-relaxed">No donor is {sides.map((g) => g.name.toLowerCase() === "healthy" ? "healthy" : `a ${g.name} patient`).join(sides.length === 2 ? " and " : ", ")} at once, so these are {sides.length === 2 ? "two" : sides.length} groups to compare:</p>
+                            <p className="text-[17px] leading-relaxed">You asked for {sides.length === 2 ? "two" : sides.length} kinds of donor, so here they are as groups to compare:</p>
                             <ul className="mt-3">
                               {sides.map((g, i) => (
                                 <li key={g.name} className={cn("flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3 lp-hair", i > 0 && "border-t")}>

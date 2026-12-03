@@ -44,26 +44,30 @@ export function CopyLine({ value, label }: { value: string; label: string }) {
   );
 }
 
-/** Code on its dark ground, with a way to copy it under it. Lines are kept short enough not to scroll on a laptop. */
-function Code({ code, label, wrap }: { code: string; label: string; wrap?: boolean }) {
+/** Code on its dark ground, with a way to copy it in its corner. Lines are kept short enough to fit a phone. */
+function Code({ code, label, wrap, className }: { code: string; label: string; wrap?: boolean; className?: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div>
-      <pre className={cn("lp-codeblock", wrap ? "whitespace-pre-wrap break-all" : "whitespace-pre")} tabIndex={0} aria-label={label}>
+    <div className={cn("relative", className)}>
+      <pre className={cn("lp-codeblock h-full pr-4 pt-10", wrap ? "whitespace-pre-wrap break-all" : "whitespace-pre")} tabIndex={0} aria-label={label}>
         {code}
       </pre>
-      <p className="mt-1 flex justify-end">
-        <button type="button" onClick={() => void navigator.clipboard?.writeText(code).then(() => (setCopied(true), setTimeout(() => setCopied(false), 1600)))} aria-label={`Copy ${label}`} className="lp-tool">
-          {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-          {copied ? "Copied" : "Copy"}
-        </button>
-      </p>
+      <button
+        type="button"
+        onClick={() => void navigator.clipboard?.writeText(code).then(() => (setCopied(true), setTimeout(() => setCopied(false), 1600)))}
+        aria-label={`Copy ${label}`}
+        className="absolute right-2 top-1.5 inline-flex h-8 items-center gap-1.5 rounded-[6px] px-2 text-[12.5px] text-[var(--ink-band-text)] opacity-75 transition-opacity hover:opacity-100"
+      >
+        {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+        {copied ? "Copied" : "Copy"}
+      </button>
     </div>
   );
 }
 
 const seconds = (s: number): string => (s >= 120 ? `${(s / 60).toFixed(s < 600 ? 1 : 0)} min` : `${s < 10 ? s.toFixed(1) : Math.round(s)} s`);
-const day = (iso: string): string => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+// The day it was where the measuring was done (Michigan), so a reader there never sees tomorrow's date.
+const day = (iso: string): string => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Detroit" });
 
 // ── Speed ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -98,16 +102,21 @@ function got(r: Timed): string {
 /** Requests as a visitor would type them, each with how long it took (scripts/cells/retrieval-bench.mjs). */
 export function Speed() {
   const all = bench.requests as Timed[];
-  // The largest pull is said in a sentence, not given a row: it is the same request as another row, taken as files.
-  const rows = all.filter((r) => r.how !== "files");
-  const files = all.find((r) => r.how === "files");
-  const dates = [...new Set(all.map((r) => day(r.at ?? bench.at)))];
+  // The slow case is said in a sentence, with its own measurement, rather than given a row; the bulk download as
+  // files is the same request as another row and is left to the docs.
+  const slow = all.filter((r) => r.how === "python" && r.seconds >= 60).sort((a, b) => b.seconds - a.seconds)[0];
+  const rows = all.filter((r) => r.how !== "files" && r !== slow);
+  const dates = [...new Set([...rows, ...(slow ? [slow] : [])].map((r) => day(r.at ?? bench.at)))];
+  const about = (s: number) => (s < 75 ? "about a minute" : s < 105 ? "about a minute and a half" : `about ${Math.round(s / 60)} minutes`);
   return (
     <Section id="speed" label="Speed" band>
       <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
         <div>
           <h2 className="lp-h2">Ask in a sentence. The answer is back before you look up.</h2>
-          <p className="lp-lede mt-4">Each line is something to type into the box, with the time from pressing Enter to having what it asked for. Cells of a common type arrive in seconds; a type spread thin across many studies takes a minute or two.</p>
+          <p className="lp-lede mt-4">
+            Each line is something to type into the box, with the time from pressing Enter to having what it asked for. Cells of a common type arrive in seconds.
+            {slow && ` A type spread thin across many studies takes longer: ${slow.ask} took ${about(slow.seconds)}.`}
+          </p>
         </div>
         <figure className="m-0">
           <ol>
@@ -122,7 +131,7 @@ export function Speed() {
             ))}
           </ol>
           <figcaption className="mt-3 text-[13px] text-muted-foreground">
-            {files && `${fmtInt(files.cells ?? 0)} cells with every gene, as files, took ${seconds(files.seconds)}. `}Timed on {dates.length > 1 ? `${dates.slice(0, -1).join(", ")} and ${dates[dates.length - 1]}` : dates[0]} from a university connection, without an account.
+            Timed on {dates.length > 1 ? `${dates.slice(0, -1).join(", ")} and ${dates[dates.length - 1]}` : dates[0]} from a university connection, without an account.
           </figcaption>
         </figure>
       </div>
@@ -193,7 +202,11 @@ export function AnswerFigure() {
   const divisions = LEAD_SEARCH.divisions ?? [];
   if (!divisions.length) return null;
   const total = LEAD_SEARCH.cells;
-  const pct = (cells: number) => Math.max(1, Math.round((cells / total) * 100));
+  // Each bar is the cells that record the field: most studies say nothing of treatment, and an empty track would
+  // read as cells with no labels at all.
+  // Cell type and sex are called for every cell, so their bars are of all the cells.
+  const known = (d: (typeof divisions)[number]) => (["cell_type", "sex"].includes(d.field) ? total : d.parts.reduce((n, p) => n + p.cells, 0) || 1);
+  const pct = (cells: number, of: number) => Math.max(1, Math.round((cells / of) * 100));
   return (
     <figure className="m-0">
       <figcaption className="text-[16px]">
@@ -205,11 +218,14 @@ export function AnswerFigure() {
       <dl className="mt-6 space-y-6">
         {divisions.map((d) => (
           <div key={d.field}>
-            <dt className="text-[14px] text-muted-foreground">{d.name}</dt>
+            <dt className="text-[14px] text-muted-foreground">
+              {d.name}
+              {known(d) / total < 0.9 && ", where the study recorded it"}
+            </dt>
             <dd className="mt-2">
-              <div className="flex h-3.5 w-full overflow-hidden rounded-full bg-[var(--bar-track)]" role="img" aria-label={d.parts.map((p) => `${tidy(p.label)} ${pct(p.cells)}%`).join(", ")}>
+              <div className="flex h-3.5 w-full overflow-hidden rounded-full bg-[var(--bar-track)]" role="img" aria-label={d.parts.map((p) => `${tidy(p.label)} ${pct(p.cells, known(d))}%`).join(", ")}>
                 {d.parts.map((p, i) => (
-                  <span key={p.label} className="lp-grow h-full border-r-2 border-[var(--band)] last:border-r-0" style={{ width: `${(p.cells / total) * 100}%`, background: SHADES[i] ?? SHADES[SHADES.length - 1] }} />
+                  <span key={p.label} className="lp-grow h-full border-r-2 border-[var(--band)] last:border-r-0" style={{ width: `${(p.cells / known(d)) * 100}%`, background: SHADES[i] ?? SHADES[SHADES.length - 1] }} />
                 ))}
               </div>
               <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13.5px] tabular">
@@ -217,7 +233,7 @@ export function AnswerFigure() {
                   <li key={p.label} className="inline-flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full" style={{ background: SHADES[i] }} aria-hidden="true" />
                     {tidy(p.label)}
-                    <span className="text-muted-foreground">{pct(p.cells)}%</span>
+                    <span className="text-muted-foreground">{pct(p.cells, known(d))}%</span>
                   </li>
                 ))}
               </ul>
@@ -356,12 +372,14 @@ const R = `remotes::install_github(
 
 library(singlet)
 
-t_cells <- list(cell_type = "T cell",
-                tissue = "blood",
-                organism = "Homo sapiens")
+t_cells <- list(
+  cell_type = "T cell",
+  tissue = "blood",
+  organism = "Homo sapiens")
 
-# a SingleCellExperiment; as = "seurat" for Seurat
-sce <- singlet_fetch_cells(t_cells, max_cells = 10000)
+# SingleCellExperiment, or as = "seurat"
+sce <- singlet_fetch_cells(
+  t_cells, max_cells = 10000)
 saveRDS(sce, "t_cells.rds")`;
 
 /** The packages: the cells arrive as the object a visitor's tools already use, and leave as any file they write. */
@@ -373,17 +391,13 @@ export function Access() {
         <p className="lp-lede mt-4">One line loads a study, or the cells of a search, as the object your tools already use: AnnData in Python, SingleCellExperiment or Seurat in R. From there you write whatever file you need.</p>
       </div>
       <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-12">
-        <div className="min-w-0">
+        <div className="flex min-w-0 flex-col">
           <h3 className="lp-h3">Python</h3>
-          <div className="mt-3">
-            <Code code={PYTHON} label="the Python example" />
-          </div>
+          <Code code={PYTHON} label="the Python example" className="mt-3 flex-1" />
         </div>
-        <div className="min-w-0">
+        <div className="flex min-w-0 flex-col">
           <h3 className="lp-h3">R</h3>
-          <div className="mt-3">
-            <Code code={R} label="the R example" />
-          </div>
+          <Code code={R} label="the R example" className="mt-3 flex-1" />
         </div>
       </div>
       <p className="lp-text mt-8 max-w-[760px]">
@@ -402,7 +416,7 @@ export function Preview() {
   return (
     <Section id="preview" label="Research preview">
       <div className="mx-auto max-w-[720px] text-center">
-        <h2 className="lp-h2">Free to use while in research preview.</h2>
+        <h2 className="lp-h2">Ask for your first cells.</h2>
         <p className="lp-lede mt-4">singlet.bio is in research preview and is currently free to use. Search and download without an account, and sign in to keep what you find.</p>
         <p className="mt-7">
           <Link to="/search" className="lp-btn-primary">

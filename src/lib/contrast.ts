@@ -140,6 +140,15 @@ export function contrastFields(groups: { where: unknown }[]): Set<string> {
 }
 
 const pct = (x: number): number => Math.round(x * 100);
+/** What is kept when groups are matched on a value: "male cells", "cells from blood", "cells sequenced with 10x 3'". */
+function kept(field: string, label: string): string {
+  if (field === "tissue") return `cells from ${label}`;
+  if (field === "assay") return `cells sequenced with ${label}`;
+  if (field === "perturbation") return label === "control" ? "untreated controls" : `${label} cells`;
+  if (field === "donor_status") return `${label} donors`;
+  if (field === "organism") return `${label} cells`;
+  return `${label} ${field === "sex" ? "cells" : "samples"}`;
+}
 const list = (xs: string[]): string => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
 /**
@@ -194,7 +203,7 @@ export function checkGroups(groups: GroupData[]): Finding[] {
       field,
       text: `${cap(name)} differs between the groups: ${list(told)}.${common.length ? "" : ` No ${name} is well represented in every group, so it cannot be matched here.`}`,
       shares,
-      fix: common.length ? { label: `Keep only ${label(common[0].v)} in every group`, clause: { field, any: [common[0].v], not: false } } : undefined,
+      fix: common.length ? { label: `Keep only ${kept(field, label(common[0].v))} in ${groups.length === 2 ? "both groups" : "every group"}`, clause: { field, any: [common[0].v], not: false } } : undefined,
     });
   }
   return out;

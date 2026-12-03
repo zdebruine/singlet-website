@@ -9,7 +9,7 @@ const PATHS = [
   ["/", /What cells do you need/],
   ["/about", /Every study, reprocessed/],
   ["/docs", /./],
-  ["/search?q=T%20cells%20in%20human%20blood", /Search cells/],
+  ["/search?q=T%20cells%20in%20human%20blood", /Ask for cells/],
   ["/browse", /./],
   ["/study/GSE292829", /./],
   ["/no-such-page", /./],

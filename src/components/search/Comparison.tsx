@@ -13,23 +13,23 @@ import { AMOUNTS, AssistantWay, CodeToCopy, FormChoice, saveBlob, type Form } fr
 function Shares({ finding }: { finding: Finding }) {
   if (!finding.shares) return null;
   return (
-    <dl className="mt-2.5 space-y-2">
+    <ul className="mt-2.5 space-y-2.5">
       {finding.shares.map((s) => (
-        <div key={s.name} className="grid grid-cols-[minmax(0,96px)_1fr] items-center gap-x-3 text-[13px]">
-          <dt className="truncate text-muted-foreground" title={s.name}>
-            {s.name}
-          </dt>
-          <dd>
-            <div className="flex h-2 overflow-hidden rounded-full bg-background" role="img" aria-label={s.parts.map((p) => `${p.label} ${p.pct}%`).join(", ")}>
-              {s.parts.map((p, i) => (
-                <span key={p.label} style={{ width: `${p.pct}%`, background: `color-mix(in srgb, var(--bar-strong) ${[100, 55, 28][i] ?? 20}%, var(--band))` }} />
-              ))}
-            </div>
-            <p className="mt-0.5 truncate text-muted-foreground tabular">{s.parts.map((p) => `${p.label} ${p.pct}%`).join(" · ")}</p>
-          </dd>
-        </div>
+        <li key={s.name} className="text-[13px]">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="min-w-0 truncate font-medium" title={s.name}>
+              {s.name}
+            </span>
+            <span className="shrink-0 text-muted-foreground tabular">{s.parts.map((p) => `${p.label} ${p.pct}%`).join(" · ")}</span>
+          </div>
+          <div className="mt-1 flex h-2 overflow-hidden rounded-full bg-background" aria-hidden="true">
+            {s.parts.map((p, i) => (
+              <span key={p.label} style={{ width: `${p.pct}%`, background: `color-mix(in srgb, var(--bar-strong) ${[100, 55, 28][i] ?? 20}%, var(--band))` }} />
+            ))}
+          </div>
+        </li>
       ))}
-    </dl>
+    </ul>
   );
 }
 
@@ -104,7 +104,7 @@ export function Comparison({
   };
 
   return (
-    <aside id="get" aria-label={several ? "Your comparison" : "Your group"} className="scroll-mt-20 rounded-[14px] bg-[var(--band)] p-6 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
+    <aside id="get" aria-label={several ? "Your comparison" : "Your group"} className="scroll-mt-20 self-start rounded-[14px] bg-[var(--band)] p-6">
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="lp-h3">{several ? "Your comparison" : "Your group"}</h2>
         <button type="button" onClick={onClear} className="lp-tool">
@@ -120,9 +120,11 @@ export function Comparison({
                 value={g.name}
                 onChange={(e) => onRename(g.id, e.target.value)}
                 aria-label={`Name of group ${i + 1}`}
+                title="Rename this group"
+                placeholder="Name this group"
                 maxLength={48}
                 spellCheck={false}
-                className="-mx-1.5 h-8 w-full rounded-[6px] bg-transparent px-1.5 text-[16px] font-semibold hover:bg-background focus:bg-background focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
+                className="-mx-1.5 h-8 w-full rounded-[6px] bg-transparent px-1.5 text-[16px] font-semibold underline decoration-[var(--tile-3)] decoration-dotted decoration-2 underline-offset-[6px] placeholder:font-normal placeholder:text-muted-foreground hover:bg-background focus:bg-background focus:no-underline focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
               />
               <p className="mt-0.5 text-[13.5px] leading-snug text-muted-foreground tabular">
                 {answers[i] ? `${fmtInt(cellsOf(i))} cells` : "Counting…"} · {described(i)}

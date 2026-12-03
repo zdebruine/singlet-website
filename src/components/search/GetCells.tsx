@@ -134,7 +134,7 @@ export function GetCells({ answer, described, wanted }: { answer: CellAnswer; de
   };
 
   return (
-    <aside id="get" aria-label="Get these cells" className="scroll-mt-20 rounded-[14px] bg-[var(--band)] p-6 lg:sticky lg:top-20">
+    <aside id="get" aria-label="Get these cells" className="scroll-mt-20 self-start rounded-[14px] bg-[var(--band)] p-6 lg:sticky lg:top-20">
       <h2 className="lp-h3">Get these cells</h2>
       <FormChoice form={form} onChange={setForm} />
 
