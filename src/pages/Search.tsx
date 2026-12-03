@@ -279,7 +279,7 @@ const Search = () => {
       id="ask"
       size={asked ? "normal" : "large"}
       label={narrowing ? "Narrow these cells" : "Describe the cells you need"}
-      placeholder={narrowing ? "Narrow them: only women, not cancer, over 60…" : "Describe the cells you need: the cell type, the tissue, the disease, who they come from…"}
+      placeholder={narrowing ? "Narrow them: only women, not cancer, over 60…" : asked ? "Describe other cells you need…" : "Describe the cells you need: the cell type, the tissue, the disease, who they come from…"}
       autoFocus={!asked}
       busy={busy}
       onSubmit={send}
