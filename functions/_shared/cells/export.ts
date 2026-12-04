@@ -125,7 +125,7 @@ export interface PlannedExport {
 }
 
 /** The page of cells and the data Worker's export body. */
-export async function planExport(env: AppEnv, identity: Identity, waitUntil: WaitUntil, er: ExportRequest, authorization: string | null, viaModel = false): Promise<PlannedExport> {
+export async function planExport(env: AppEnv, identity: Identity, waitUntil: WaitUntil, er: ExportRequest, authorization: string | null, viaModel = false, request: Request | null = null): Promise<PlannedExport> {
   const inputs = await loadInputs(env, waitUntil);
   let where = er.p.query.where;
   if (er.p.q) {
@@ -137,7 +137,7 @@ export async function planExport(env: AppEnv, identity: Identity, waitUntil: Wai
   const query: CellQuery = { ...er.p.query, where, offset: 0 };
   const r = runCellQuery(query, inputs.idx, inputs.facts);
   rowScanWhere(where, inputs.idx, inputs.facts, []); // refuses ranges the index cannot apply
-  const page = await slicePage(query, r, inputs.idx, inputs.facts, { pageCells: er.maxCells, cursor: er.p.cursor, modalities: null, authorization });
+  const page = await slicePage(query, r, inputs.idx, inputs.facts, { pageCells: er.maxCells, cursor: er.p.cursor, modalities: null, authorization, headers: workerHeaders(env, request, identity) });
   const name = `singlet_cells_${await hash8(canonicalWhere(where) + "|" + query.include_low_qc + "|" + (er.genes ?? []).join(","))}${er.p.cursor ? `_${await hash8(er.p.cursor)}` : ""}`;
   const gsms = page.cells.map((c) => c[0]);
   const body = {
@@ -191,7 +191,7 @@ const PASS = ["content-type", "content-disposition", "x-export-cells", "x-export
 export async function exportResponse(env: AppEnv, request: Request, waitUntil: WaitUntil, er: ExportRequest, identity: Identity): Promise<Response> {
   if (!er.p.query.where && !er.p.q) throw new QueryError("Give `where` or `q` (the filter of /api/cells).");
   const auth = /^Bearer sk_live_/.test(request.headers.get("authorization") ?? "") ? request.headers.get("authorization") : null;
-  const plan = await planExport(env, identity, waitUntil, er, auth);
+  const plan = await planExport(env, identity, waitUntil, er, auth, false, request);
   const h = new Headers(CORS_HEADERS);
   h.set("Cache-Control", "no-store");
   h.set("Access-Control-Expose-Headers", "Content-Disposition, X-Export-Cells, X-Export-Genes, X-Export-Nnz, X-Export-Ms, X-Export-Next, X-Export-Progress, Link");
