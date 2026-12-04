@@ -154,7 +154,7 @@ export default function Analyze() {
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
-                  {p.result.plot_specs[0] && <PlotView spec={p.result.plot_specs[0]} artifacts={p.result.artifacts} />}
+                  {p.result.plot_specs[0] && <PlotView spec={p.result.plot_specs[0]} artifacts={p.result.artifacts} toolbar={false} />}
                 </li>
               ))}
             </ol>

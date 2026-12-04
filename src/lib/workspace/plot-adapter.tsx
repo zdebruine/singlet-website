@@ -2,7 +2,7 @@
  * The one place the workspace draws a plot on the page: result specs map onto the plot system's renderer (`@/plot`,
  * spec singlet-plot/1, docs/plot-renderer.md). Documents keep the vector scenes in ./plot.ts, which print in the PDF.
  */
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PlotView as Renderer, fromRows, type PlotSpec as RendererSpec, type Table } from "@/plot";
 import type { Artifact, PlotSpec } from "./types";
 
@@ -57,8 +57,22 @@ export function toRenderer(spec: PlotSpec, artifacts: Artifact[]): { spec: Rende
   };
 }
 
-export function PlotView({ spec, artifacts, className }: { spec: PlotSpec; artifacts: Artifact[]; className?: string }) {
+export function PlotView({ spec, artifacts, className, toolbar = true }: { spec: PlotSpec; artifacts: Artifact[]; className?: string; toolbar?: boolean }) {
   const bound = useMemo(() => toRenderer(spec, artifacts), [spec, artifacts]);
+  // the renderer sizes to its own box, which grows with the plot inside a flex card; give it the card's width instead
+  const host = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState<number | null>(null);
+  useEffect(() => {
+    const el = host.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver((e) => setWidth(Math.max(240, Math.floor(e[0].contentRect.width))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   if (!bound) return <p className="text-[13px] text-muted-foreground">No table to plot.</p>;
-  return <Renderer spec={bound.spec} table={bound.table} className={className} />;
+  return (
+    <div ref={host} className={className} style={{ width: "100%", minWidth: 0, overflow: "hidden" }}>
+      {width && <Renderer spec={bound.spec} table={bound.table} width={width} toolbar={toolbar} />}
+    </div>
+  );
 }
