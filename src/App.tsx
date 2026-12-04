@@ -19,6 +19,8 @@ const DocsMcp = lazyRoute(() => import("./pages/DocsMcp.tsx"));
 const About = lazyRoute(() => import("./pages/About.tsx"));
 const Browse = lazyRoute(() => import("./pages/Browse.tsx"));
 const Search = lazyRoute(() => import("./pages/Search.tsx"));
+const Analyze = lazyRoute(() => import("./pages/Analyze.tsx"));
+const AnalyzeConnect = lazyRoute(() => import("./pages/AnalyzeConnect.tsx"));
 const StudyDetail = lazyRoute(() => import("./pages/StudyDetail.tsx"));
 const SampleRedirect = lazyRoute(() => import("./pages/SampleRedirect.tsx"));
 const DataLicense = lazyRoute(() => import("./pages/DataLicense.tsx"));
@@ -145,6 +147,8 @@ export const AppRoutes = () => (
               <Route path="/" element={<Index />} />
               <Route path="/browse" element={<Browse />} />
               <Route path="/search" element={<Search />} />
+              <Route path="/analyze" element={<Analyze />} />
+              <Route path="/analyze/connect" element={<AnalyzeConnect />} />
               <Route path="/cells" element={<CellsRedirect />} />
               <Route path="/ai-search" element={<AiSearch />} />
               <Route path="/quickstart" element={<Navigate to="/#access" replace />} />

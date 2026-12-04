@@ -67,6 +67,8 @@ GITHUB_CLIENT_ID = "Ov23liHa1tQnWNBZjrSZ"
 AI_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct"
 # AI Gateway id for logs, caching and rate limits ("default" is auto-created).
 AI_GATEWAY_ID = "default"
+# Workspace connected machines: the connector relay (singlet connect). Secret RELAY_TOKEN is its site credential.
+RELAY_URL = "https://singlet-connect-dev.zacharydebruine.workers.dev"
 # Website analytics (functions/_shared/web-analytics.ts): who may open /admin/analytics, and the account the
 # Analytics Engine SQL API reads from. The CF_ANALYTICS_TOKEN secret (Account Analytics: Read) does the reading.
 ANALYTICS_ADMINS = "e9d8c1c2-81f9-4017-8e14-cdd67be31459"

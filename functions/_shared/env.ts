@@ -39,6 +39,10 @@ export interface AppEnv {
   ANTHROPIC_API_KEY?: string;
   /** Anthropic model id used with ANTHROPIC_API_KEY. */
   ANTHROPIC_MODEL?: string;
+  /** Workspace: base URL of the connector relay (singlet connect) that carries jobs to a user's own machine. */
+  RELAY_URL?: string;
+  /** Secret: the relay's site credential. The relay knows one site account; this site binds each target to a user in D1. */
+  RELAY_TOKEN?: string;
 
   /** Daily budget overrides (integers). */
   AI_LIMIT_SEARCH_ANON?: string;
