@@ -47,7 +47,9 @@ export function ChatPanel({
   const [sending, setSending] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const aborts = useRef(new Map<string, AbortController>());
-  useEffect(() => end.current?.scrollIntoView({ block: "end" }), [items.length]);
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "end" });
+  }, [items.length]);
 
   const patch = (id: string, p: Partial<Extract<ChatItem, { kind: "tool" }>>) => setItems((xs) => xs.map((x) => (x.id === id && x.role === "assistant" && x.kind === "tool" ? { ...x, ...p } : x)));
 
