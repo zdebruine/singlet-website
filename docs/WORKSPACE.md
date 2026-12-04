@@ -16,7 +16,7 @@ connects; keep the plots that work and export a PDF or LaTeX source.
 | Tables (tool requests, plot votes, templates, machine ownership) | `schema/044_workspace.sql` (applied) |
 | Browser target: draw cells, read decoded counts, pseudobulk, Welch test | `src/lib/workspace/engine.ts`, `de-job.ts`, `worker.ts` |
 | Targets (browser, connected via the relay) and placement | `src/lib/workspace/targets.ts`, `place()` in `tools.ts` |
-| Plots: the plot system's renderer on the page (`plot-adapter.tsx` maps result specs); vector scenes for PDF documents (`plot.ts`) | `src/lib/workspace/plot-adapter.tsx`, `plot.ts` |
+| Plots: the plot system's renderer on the page and in documents (`plot-adapter.tsx` maps result specs, `figures.ts` exports them) | `src/lib/workspace/plot-adapter.tsx`, `figures.ts` |
 | Documents: PDF typeset in the browser; LaTeX bundle (main.tex, figure PDFs, CSV tables) | `src/lib/workspace/doc.ts` |
 | Page | `src/pages/Analyze.tsx`, `src/pages/AnalyzeConnect.tsx`, `src/components/analyze/*` |
 
@@ -45,8 +45,8 @@ site keeps which user owns which machine (`workspace_target`) and forwards only 
 
 ## Documents
 
-Pinned results compile two ways from one document model: a PDF typeset in the browser (vector figures from the same scenes the page
-draws; tens of milliseconds for a few figures), and a LaTeX bundle that compiles with `pdflatex` or `tectonic` anywhere TeX is
+Pinned results compile two ways from one document model: a PDF typeset in the browser (each figure is the plot renderer's vector PDF
+export, embedded as a form XObject; well under a second for a few figures), and a LaTeX bundle that compiles with `pdflatex` or `tectonic` anywhere TeX is
 installed. A TeX engine is not run in a Worker (no native binaries) or in the browser (a wasm TeX engine downloads tens of
 megabytes of engine and fonts before its first page). Methods paragraphs are each tool's template filled with recorded values.
 
@@ -55,8 +55,7 @@ megabytes of engine and fonts before its first page). Methods paragraphs are eac
 - Browser kernels are JavaScript (`engine.ts`: Welch's t-test on log2-CPM pseudobulks) until the wasm build of the tool library
   (`@singlet/compute`, `runTool(job)`, limma-voom on TMM pseudobulks) is published; `BrowserTarget` is the switch point and the job
   and result shapes already match it.
-- Plots on the page use the plot system's renderer (`@/plot`, singlet-plot/1) through `plot-adapter.tsx`; PDF documents still draw
-  from the vector scenes in `plot.ts`, which match the page's layout but not its styling exactly.
+- `plot.ts` keeps the earlier vector scenes only as the document's fallback for a spec the renderer cannot take.
 - Connected machines run the connector's own tools (today `cells.summary` and a debug echo); differential expression on a
   connected machine waits for the library build there. Compiling LaTeX on a connected machine is not wired yet.
 - The `singlet-connect` client is not yet published to PyPI; the pairing page shows the command it takes.
