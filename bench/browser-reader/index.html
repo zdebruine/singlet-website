@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>In-browser reader benchmark</title>
+    <style>
+      body { font: 13px/1.4 ui-monospace, Consolas, monospace; margin: 16px; color: #111; background: #fff; }
+      table { border-collapse: collapse; margin: 12px 0; }
+      th, td { border: 1px solid #ccc; padding: 2px 6px; text-align: right; }
+      th { background: #f2f2f2; }
+      pre { background: #f7f7f7; padding: 8px; max-height: 220px; overflow: auto; }
+      @media (prefers-color-scheme: dark) { body { color: #ddd; background: #111; } th { background: #222; } td, th { border-color: #444; } pre { background: #1b1b1b; } }
+    </style>
+  </head>
+  <body>
+    <h3>In-browser reader benchmark <small>(internal, unlinked)</small></h3>
+    <p>
+      Reads cells of <code>pool.json</code> (made by <code>make-pool.mjs</code>) from data.singlet.bio by range request, decodes the pz2 chunks with the
+      site's decoder, and times two compute stand-ins (pseudobulk plus per-gene test; gene-set scoring). The statistics are stand-ins for cost, not validated methods.
+      Parameters: sizes, reps, where=main,worker, hold=1,0, members=exon|both, rank=1, auto=1, cold=0, cap (MB), step (s), conc.
+    </p>
+    <button id="go">Run</button> <span id="status"></span>
+    <table>
+      <thead>
+        <tr>
+          <th>N</th><th>where</th><th>mem</th><th>cache</th><th>rep</th><th>cells</th><th>samples</th><th>MB read</th><th>net s</th><th>decode s</th><th>Mnnz</th>
+          <th>DE s</th><th>score s</th><th>rank s</th><th>total s</th><th>peak MB</th><th>heap MB</th><th>stall s</th><th>ceiling</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <pre id="log"></pre>
+    <pre id="env"></pre>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
