@@ -16,7 +16,7 @@ connects; keep the plots that work and export a PDF or LaTeX source.
 | Tables (tool requests, plot votes, templates, machine ownership) | `schema/044_workspace.sql` (applied) |
 | Browser target: draw cells, read decoded counts, pseudobulk, Welch test | `src/lib/workspace/engine.ts`, `de-job.ts`, `worker.ts` |
 | Targets (browser, connected via the relay) and placement | `src/lib/workspace/targets.ts`, `place()` in `tools.ts` |
-| Plots: spec to scene, drawn as SVG on the page and vector PDF in documents | `src/lib/workspace/plot.ts`, `plot-adapter.tsx` |
+| Plots: the plot system's renderer on the page (`plot-adapter.tsx` maps result specs); vector scenes for PDF documents (`plot.ts`) | `src/lib/workspace/plot-adapter.tsx`, `plot.ts` |
 | Documents: PDF typeset in the browser; LaTeX bundle (main.tex, figure PDFs, CSV tables) | `src/lib/workspace/doc.ts` |
 | Page | `src/pages/Analyze.tsx`, `src/pages/AnalyzeConnect.tsx`, `src/components/analyze/*` |
 
@@ -55,9 +55,8 @@ megabytes of engine and fonts before its first page). Methods paragraphs are eac
 - Browser kernels are JavaScript (`engine.ts`: Welch's t-test on log2-CPM pseudobulks) until the wasm build of the tool library
   (`@singlet/compute`, `runTool(job)`, limma-voom on TMM pseudobulks) is published; `BrowserTarget` is the switch point and the job
   and result shapes already match it.
-- Plots use the interim renderer in `plot.ts` until the plot system's renderer (`src/plot`, spec `singlet-plot/1`) is merged to main;
-  `plot-adapter.tsx` is the single switch point. Its spec differs from the interim one (`data.table`, `encoding`, `view`), so the
-  switch maps the volcano, composition and dot specs.
+- Plots on the page use the plot system's renderer (`@/plot`, singlet-plot/1) through `plot-adapter.tsx`; PDF documents still draw
+  from the vector scenes in `plot.ts`, which match the page's layout but not its styling exactly.
 - Connected machines run the connector's own tools (today `cells.summary` and a debug echo); differential expression on a
   connected machine waits for the library build there. Compiling LaTeX on a connected machine is not wired yet.
 - The `singlet-connect` client is not yet published to PyPI; the pairing page shows the command it takes.
