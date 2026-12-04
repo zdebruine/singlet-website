@@ -24,6 +24,7 @@ import { canonicalWhere, cellPushdown, joinOf, labelIdsFor, leavesOf, parseWhere
 import { sampleFacts, type SampleFacts } from "./sample-facts";
 import { siteOrigin } from "../channel";
 import { PAGE_CELLS_MAX, slicePage, slicePython } from "./slice";
+import { workerHeaders } from "./export";
 
 export const CELLS_CACHE_TTL = 300;
 const RESERVED = new Set(["where", "q", "include_low_qc", "limit", "offset", "ai", "cursor", "page_cells", "modalities", "format", "genes", "max_cells", "modality"]);
@@ -257,8 +258,9 @@ export async function sliceResponse(env: AppEnv, request: Request, waitUntil: Wa
     modalities: p.modalities,
     // only a personal API key means something to the data Worker (an MCP OAuth token does not)
     authorization: /^Bearer sk_live_/.test(request.headers.get("authorization") ?? "") ? request.headers.get("authorization") : null,
+    // name the caller (key, signed-in account or the visitor's address) so the data Worker counts them, not the site
+    headers: workerHeaders(env, request, identity),
   });
-  void identity;
   const params = new URLSearchParams();
   if (where) params.set("where", canonicalWhere(where));
   if (query.include_low_qc) params.set("include_low_qc", "1");

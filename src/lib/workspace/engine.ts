@@ -54,9 +54,10 @@ export async function drawCells(base: string, where: unknown, o: { perSample: nu
   const all: [string, number[]][] = [];
   let matched = 0;
   for (let page = 0; page < 3; page++) {
-    const u = new URLSearchParams({ where: JSON.stringify(where), page_cells: "10000" });
-    if (cursor) u.set("cursor", cursor);
-    const r = await f(`${base}/api/cells/slice?${u}`, { signal, headers: { Accept: "application/json" } });
+    // a POST from this origin carries the visitor's sign-in, so a signed-in visitor's allowance applies
+    const body: Record<string, unknown> = { where, page_cells: 10000 };
+    if (cursor) body.cursor = cursor;
+    const r = await f(`${base}/api/cells/slice`, { method: "POST", signal, credentials: "same-origin", headers: { Accept: "application/json", "content-type": "application/json" }, body: JSON.stringify(body) });
     const j = (await r.json().catch(() => null)) as { cells?: [string, number[]][]; next_cursor?: string | null; index_version?: string; message?: string } | null;
     if (!r.ok || !j?.cells) {
       const m = j?.message ?? `The cell search answered ${r.status}.`;

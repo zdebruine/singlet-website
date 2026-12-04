@@ -29,6 +29,8 @@ export interface SliceOpts {
   modalities: string[] | null;
   /** forwarded to the data Worker so its per-key allowance applies */
   authorization: string | null;
+  /** headers naming the caller to the data Worker (workerHeaders in ./export); they replace `authorization` when given */
+  headers?: Record<string, string>;
   fetcher?: (url: string, init: RequestInit) => Promise<Response>;
 }
 
@@ -147,8 +149,8 @@ export async function slicePage(q: CellQuery, result: CellSearchResult, idx: Cel
     fields: push ? [] : ["ct", "sex", "anc"],
     ...(cur.c ? { cursor: cur.c } : {}),
   };
-  const headers: Record<string, string> = { "content-type": "application/json" };
-  if (opts.authorization) headers.authorization = opts.authorization;
+  const headers: Record<string, string> = opts.headers ? { ...opts.headers } : { "content-type": "application/json" };
+  if (!opts.headers && opts.authorization) headers.authorization = opts.authorization;
   const res = await fetcher(s1Url("s1/cidx/query"), { method: "POST", headers, body: JSON.stringify(body) });
   const ans = (await res.json().catch(() => ({}))) as {
     cells?: { gsm: string[]; col: number[]; cell_type?: (string | null)[]; sex?: (string | null)[]; ancestry?: (string | null)[] };
