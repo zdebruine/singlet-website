@@ -82,7 +82,7 @@ async function contrasts(url: URL, env: AppEnv): Promise<Response> {
   }
   const rs = await env.DB.prepare(
     `SELECT c.gse_id, c.contrast_id, c.factor_type, c.test, c.reference, c.grade, c.n_test, c.n_reference, c.replication_unit, g.title
-       FROM design_contrast c JOIN design_study s ON s.gse_id = c.gse_id LEFT JOIN gse g ON g.gse_id = c.gse_id
+       FROM design_contrast c JOIN design_study s ON s.gse_id = c.gse_id LEFT JOIN gse g ON g.id = c.gse_id
       WHERE ${where.join(" AND ")} ORDER BY c.grade, (c.n_test + c.n_reference) DESC, c.gse_id LIMIT ${limit}`
   )
     .bind(...binds)
