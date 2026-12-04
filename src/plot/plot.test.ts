@@ -176,3 +176,12 @@ describe("rules", () => {
     expect(Array.from(m!)).toEqual([1, 0, 1]);
   });
 });
+
+describe("WebGL shaders", () => {
+  it("share no uniform between stages (WebGL 1 rejects a precision mismatch at link time)", async () => {
+    const { VS, FS } = await import("./render/gl");
+    const uniforms = (src: string) => new Set([...src.matchAll(/uniform\s+(?:\w+\s+)?\w+\s+(\w+)/g)].map((m) => m[1]));
+    const shared = [...uniforms(FS)].filter((u) => uniforms(VS).has(u));
+    expect(shared).toEqual([]);
+  });
+});

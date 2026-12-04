@@ -4,25 +4,28 @@
  */
 import type { PointsLayer } from "../scene";
 
-const VS = `
+export const VS = `
 attribute vec2 a_pos; attribute vec4 a_col;
 uniform vec4 u_dom; // x0, x1, y0, y1
 uniform float u_size;
 varying vec4 v_col;
+varying float v_size;
 void main() {
   vec2 p = vec2((a_pos.x - u_dom.x) / (u_dom.y - u_dom.x), (a_pos.y - u_dom.z) / (u_dom.w - u_dom.z));
   gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
   gl_PointSize = u_size;
+  v_size = u_size;
   v_col = a_col;
 }`;
-const FS = `
+export const FS = `
 precision mediump float;
+// the size arrives as a varying: a uniform shared by both stages must match precision, and fragment highp is optional in WebGL 1
 varying vec4 v_col;
-uniform float u_size;
+varying float v_size;
 void main() {
   vec2 d = gl_PointCoord * 2.0 - 1.0;
   float r = length(d);
-  float aa = 1.5 / u_size;
+  float aa = 1.5 / v_size;
   float a = v_col.a * (1.0 - smoothstep(1.0 - aa, 1.0 + aa * 0.5, r));
   if (a <= 0.0) discard;
   gl_FragColor = vec4(v_col.rgb * a, a);
@@ -40,7 +43,7 @@ export class GLPoints {
   static create(canvas: HTMLCanvasElement): GLPoints | null {
     const gl = canvas.getContext("webgl", { premultipliedAlpha: true, antialias: false, alpha: true, preserveDrawingBuffer: false }) as WebGLRenderingContext | null;
     if (!gl) return null;
-    try { return new GLPoints(gl, canvas); } catch { return null; }
+    try { return new GLPoints(gl, canvas); } catch (e) { console.warn("WebGL points unavailable, using canvas 2D:", e); return null; }
   }
 
   private constructor(gl: WebGLRenderingContext, canvas: HTMLCanvasElement) {

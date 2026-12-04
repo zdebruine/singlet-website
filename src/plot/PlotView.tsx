@@ -88,12 +88,18 @@ export function PlotView(p: PlotViewProps) {
   // ---- points canvas ----
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const glRef = useRef<GLPoints | null | undefined>(undefined);
+  // a canvas that held a WebGL context cannot give a 2D one, so the fallback remounts the canvas
+  const [glFailed, setGlFailed] = useState(false);
   const dpr = typeof window !== "undefined" ? Math.min(2, window.devicePixelRatio || 1) : 1;
   useEffect(() => () => { glRef.current?.dispose(); glRef.current = undefined; }, []);
   useEffect(() => { if (glRef.current && frame.points) glRef.current.setPoints(frame.points); }, [frame.points]);
   const drawPoints = useCallback(() => {
     const cv = canvasRef.current, pts = frame.points; if (!cv || !pts || !frame.xScale || !frame.yScale) return;
-    if (glRef.current === undefined) { glRef.current = GLPoints.create(cv); glRef.current?.setPoints(pts); }
+    if (glRef.current === undefined) {
+      glRef.current = glFailed ? null : GLPoints.create(cv);
+      if (glRef.current) glRef.current.setPoints(pts);
+      else if (!glFailed) { glRef.current = undefined; setGlFailed(true); return; }
+    }
     const xd = liveDomain?.x ?? frame.xScale.domain, yd = liveDomain?.y ?? frame.yScale.domain;
     const vp = { x: frame.plot.x * dpr, y: frame.plot.y * dpr, w: frame.plot.w * dpr, h: frame.plot.h * dpr };
     if (glRef.current) glRef.current.draw(vp, cv.height, xd, yd, pts.r * dpr);
@@ -103,7 +109,7 @@ export function PlotView(p: PlotViewProps) {
       const px = rasterizePoints(pts, xd, yd, frame.plot.w, frame.plot.h, dpr);
       ctx.putImageData(new ImageData(px, Math.round(frame.plot.w * dpr), Math.round(frame.plot.h * dpr)), Math.round(vp.x), Math.round(vp.y));
     }
-  }, [frame, liveDomain, dpr]);
+  }, [frame, liveDomain, dpr, glFailed]);
   useEffect(() => { const id = requestAnimationFrame(drawPoints); return () => cancelAnimationFrame(id); }, [drawPoints]);
 
   // ---- view changes ----
@@ -254,7 +260,7 @@ export function PlotView(p: PlotViewProps) {
       )}
       <div data-plot-stage className="relative select-none" style={{ width, height, touchAction: "none", cursor: frame.zoomable ? (tool === "pan" ? "grab" : "crosshair") : "default" }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={() => setTip(null)}>
         <svg className="absolute inset-0" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={theme.font} dangerouslySetInnerHTML={{ __html: svgUnder }} aria-hidden="true" />
-        {frame.points && <canvas ref={canvasRef} className="absolute inset-0" width={Math.round(width * dpr)} height={Math.round(height * dpr)} style={{ width, height }} />}
+        {frame.points && <canvas key={glFailed ? "2d" : "gl"} ref={canvasRef} className="absolute inset-0" width={Math.round(width * dpr)} height={Math.round(height * dpr)} style={{ width, height }} />}
         <svg className="absolute inset-0" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={theme.font} role="img" aria-label={frame.alt} style={{ opacity: live ? 0.25 : 1 }} dangerouslySetInnerHTML={{ __html: svgOver }} />
         {overlay && <svg className="absolute inset-0 pointer-events-none" width={width} height={height}><path d={overlay} fill={theme.accent} fillOpacity={0.08} stroke={theme.accent} strokeWidth={1.5} strokeDasharray="4 3" /></svg>}
         {tip && <Tooltip tip={tip} width={width} />}
