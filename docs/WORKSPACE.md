@@ -52,9 +52,12 @@ megabytes of engine and fonts before its first page). Methods paragraphs are eac
 
 ## Stubbed or interim
 
-- Browser kernels are JavaScript (`engine.ts`) until the wasm build of the tool library is published; the target interface stays.
-- Plots use the interim renderer in `plot.ts` until the plot system's renderer is published as a package; `plot-adapter.tsx` is the
-  single switch point and the specs are the same.
+- Browser kernels are JavaScript (`engine.ts`: Welch's t-test on log2-CPM pseudobulks) until the wasm build of the tool library
+  (`@singlet/compute`, `runTool(job)`, limma-voom on TMM pseudobulks) is published; `BrowserTarget` is the switch point and the job
+  and result shapes already match it.
+- Plots use the interim renderer in `plot.ts` until the plot system's renderer (`src/plot`, spec `singlet-plot/1`) is merged to main;
+  `plot-adapter.tsx` is the single switch point. Its spec differs from the interim one (`data.table`, `encoding`, `view`), so the
+  switch maps the volcano, composition and dot specs.
 - Connected machines run the connector's own tools (today `cells.summary` and a debug echo); differential expression on a
   connected machine waits for the library build there. Compiling LaTeX on a connected machine is not wired yet.
 - The `singlet-connect` client is not yet published to PyPI; the pairing page shows the command it takes.

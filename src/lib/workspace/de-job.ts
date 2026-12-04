@@ -34,14 +34,21 @@ export async function runDe(job: JobSpec, base: string, onProgress: (p: Progress
   const overlap = new Set(da.cells.map(([g]) => g));
   const shared = db.cells.filter(([g]) => overlap.has(g)).length;
   onProgress({ stage: `Reading ${(da.n + db.n).toLocaleString("en-US")} cells from ${da.cells.length + db.cells.length} samples`, fraction: 0.2 });
+  // one export per sample, three at a time: a single request that decodes many samples can outrun the data host's CPU limit
+  const jobs = [...da.cells.map((c) => ({ k: 0, v: da.index_version, c })), ...db.cells.map((c) => ({ k: 1, v: db.index_version || da.index_version, c }))];
+  const got: CountMatrix[][][] = [[], []];
+  let next = 0;
   let done = 0;
-  const read = async (version: string, cells: [string, number[]][]): Promise<CountMatrix[]> => {
-    const out = await exportCells(version, cells, f);
-    done++;
-    onProgress({ stage: "Reading counts", fraction: 0.2 + 0.6 * (done / 2) });
-    return out;
+  const lane = async () => {
+    while (next < jobs.length) {
+      const j = jobs[next++];
+      got[j.k].push(await exportCells(j.v, [j.c], f));
+      done++;
+      onProgress({ stage: `Reading counts (${done} of ${jobs.length} samples)`, fraction: 0.2 + 0.6 * (done / jobs.length) });
+    }
   };
-  const [ma, mb] = await Promise.all([read(da.index_version, da.cells), read(db.index_version || da.index_version, db.cells)]);
+  await Promise.all([lane(), lane(), lane()]);
+  const [ma, mb] = got.map((g) => g.flat());
   onProgress({ stage: "Summing per sample and testing", fraction: 0.85 });
   // a sample in both groups is kept apart by naming it per group
   const tag = (ms: CountMatrix[], k: string) => ms.map((m) => ({ ...m, cellSample: m.cellSample.map((s) => `${k}:${s}`) }));

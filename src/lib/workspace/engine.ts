@@ -58,7 +58,10 @@ export async function drawCells(base: string, where: unknown, o: { perSample: nu
     if (cursor) u.set("cursor", cursor);
     const r = await f(`${base}/api/cells/slice?${u}`, { signal, headers: { Accept: "application/json" } });
     const j = (await r.json().catch(() => null)) as { cells?: [string, number[]][]; next_cursor?: string | null; index_version?: string; message?: string } | null;
-    if (!r.ok || !j?.cells) throw new Error(j?.message ?? `The cell search answered ${r.status}.`);
+    if (!r.ok || !j?.cells) {
+      const m = j?.message ?? `The cell search answered ${r.status}.`;
+      throw new Error(/allowance/i.test(m) ? `${m} Signing in raises the daily allowance.` : m);
+    }
     version = j.index_version ?? version;
     for (const c of j.cells) {
       all.push(c);
@@ -183,7 +186,12 @@ export async function exportCells(version: string, cells: [string, number[]][], 
     got = await once();
   } catch (e) {
     if (signal?.aborted) throw e;
-    got = await once();
+    try {
+      got = await once();
+    } catch (e2) {
+      if (signal?.aborted) throw e2;
+      throw new Error(`The data host dropped the connection while sending counts for ${cells.length === 1 ? cells[0][0] : `${cells.length} samples`}. Try again, or with fewer cells.`);
+    }
   }
   const r = got.res;
   if (r.status === 413 && cells.length > 1) {
