@@ -7,6 +7,8 @@ import { documentPdf, documentTex, textWidth } from "@/lib/workspace/doc";
 import { layoutPlot, PRINT_PALETTE, sceneToSvg } from "@/lib/workspace/plot";
 import { volcanoSpec } from "@/lib/workspace/de-job";
 import type { ResultEnvelope } from "@/lib/workspace/types";
+import { toRenderer } from "@/lib/workspace/plot-adapter";
+import { safeParseSpec } from "@/plot";
 
 const ctx = { groups: ["A", "B"], results: [] as string[] };
 
@@ -173,6 +175,15 @@ describe("plots and documents", () => {
     expect(tex).toContain("Fibrosis \\& co");
     expect(tex).toContain("50\\% of cells \\& more");
     expect(tex).toContain("\\includegraphics[width=\\linewidth]{fig1.pdf}");
+  });
+  it("maps result specs onto the plot renderer", () => {
+    const v = toRenderer(result.plot_specs[0], result.artifacts)!;
+    expect(safeParseSpec(v.spec).ok).toBe(true);
+    expect(v.spec.template).toBe("volcano");
+    expect(v.table.n).toBe(3);
+    const comp = toRenderer({ template: "stacked_bar", spec_version: 0, title: "t", data: "c", encoding: {}, params: {} }, [{ name: "c", kind: "table", columns: [], rows: [{ group: "A", value: "T cell", share: 0.6 }, { group: "A", value: "B cell", share: 0.4 }] }])!;
+    expect(safeParseSpec(comp.spec).ok).toBe(true);
+    expect(comp.spec.template).toBe("composition");
   });
   it("measures Helvetica text", () => {
     expect(textWidth("ii", 10)).toBeCloseTo(4.44, 2);
