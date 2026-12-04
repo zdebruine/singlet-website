@@ -1,6 +1,7 @@
 /**
  * Documents from pinned results. Two outputs from one document model:
- *   - a PDF typeset here, in the browser, in well under a second (vector figures from the same scenes the page draws, Helvetica text);
+ *   - a PDF typeset here, in the browser, in well under a second (Helvetica text; figures are the plot renderer's vector PDFs from
+ *     ./figures.ts, embedded as form XObjects, with the interim scenes in ./plot.ts as the fallback);
  *   - a LaTeX source bundle (main.tex, one PDF per figure, each table as CSV) that compiles with pdflatex or Tectonic wherever the
  *     user has TeX, including a connected machine.
  * A TeX engine is not run in the browser (a wasm TeX needs tens of megabytes of engine and fonts before the first page) or in a
@@ -8,6 +9,7 @@
  */
 import { writeStoredZip, type ZipEntry } from "@/lib/zip";
 import { inkColor, layoutPlot, PRINT_PALETTE, type Palette, type Scene } from "./plot";
+import { readFirstPage, renumber, type EmbeddedPage } from "./figures";
 import type { ResultEnvelope } from "./types";
 
 export interface Pin {
@@ -106,6 +108,10 @@ class Page {
       `${rgb(color, alpha)} rg ${f(x + r)} ${f(Y)} m ${f(x + r)} ${f(Y + k)} ${f(x + k)} ${f(Y + r)} ${f(x)} ${f(Y + r)} c ${f(x - k)} ${f(Y + r)} ${f(x - r)} ${f(Y + k)} ${f(x - r)} ${f(Y)} c ${f(x - r)} ${f(Y - k)} ${f(x - k)} ${f(Y - r)} ${f(x)} ${f(Y - r)} c ${f(x + k)} ${f(Y - r)} ${f(x + r)} ${f(Y - k)} ${f(x + r)} ${f(Y)} c f`
     );
   }
+  /** A form XObject (by resource name) of size fw x fh drawn with its top-left at (x, y), w x h points. */
+  form(name: string, fw: number, fh: number, x: number, y: number, w: number, h: number) {
+    this.ops.push(`q ${(w / fw).toFixed(5)} 0 0 ${(h / fh).toFixed(5)} ${x.toFixed(2)} ${(this.h - y - h).toFixed(2)} cm /${name} Do Q`);
+  }
   scene(sc: Scene, x0: number, y0: number, scale: number, p: Palette = PRINT_PALETTE) {
     for (const it of sc.items) {
       if (it.k === "dot") this.dot(x0 + it.x * scale, y0 + it.y * scale, Math.max(0.6, it.r * scale), inkColor(it.ink, p), it.alpha ?? 1);
@@ -116,36 +122,52 @@ class Page {
   }
 }
 
-function pdfBytes(pages: Page[], title: string): Uint8Array {
-  const objs: string[] = [];
-  const add = (s: string) => objs.push(s);
+function pdfBytes(pages: Page[], title: string, forms: EmbeddedPage[] = []): Uint8Array {
+  const objs: (string | Uint8Array)[] = [];
+  const add = (o: string | Uint8Array) => objs.push(o);
   add("<< /Type /Catalog /Pages 2 0 R >>");
   add(""); // pages, filled below
   add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
   add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
   add(`<< /Title ${pdfStr(title)} /Producer (singlet.bio workspace) >>`);
+  // each embedded figure's objects, renumbered into this file
+  const formRefs: string[] = [];
+  forms.forEach((fp, i) => {
+    const map = new Map<number, number>();
+    for (const k of fp.objs.keys()) map.set(k, objs.length + map.size + 1);
+    for (const [k, o] of fp.objs) objs[map.get(k)! - 1] = renumber(o, (n) => map.get(n) ?? n);
+    formRefs.push(`/X${i} ${map.get(fp.form)} 0 R`);
+  });
+  const xobj = formRefs.length ? ` /XObject << ${formRefs.join(" ")} >>` : "";
   const kids: number[] = [];
   for (const pg of pages) {
     const content = pg.ops.join("\n");
     add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
     const contentId = objs.length;
-    add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pg.w} ${pg.h}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contentId} 0 R >>`);
+    add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pg.w} ${pg.h}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xobj} >> /Contents ${contentId} 0 R >>`);
     kids.push(objs.length);
   }
   objs[1] = `<< /Type /Pages /Kids [${kids.map((k) => `${k} 0 R`).join(" ")}] /Count ${kids.length} >>`;
-  let out = "%PDF-1.4\n%\xe2\xe3\xcf\xd3\n";
+  // strings hold only single-byte characters (content streams are ASCII and octal escapes); figure objects are bytes already
+  const toBytes = (o: string | Uint8Array) => (typeof o === "string" ? Uint8Array.from(o, (c) => c.charCodeAt(0) & 255) : o);
+  const parts: Uint8Array[] = [toBytes("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")];
+  let pos = parts[0].length;
   const offs: number[] = [];
   objs.forEach((o, i) => {
-    offs.push(out.length);
-    out += `${i + 1} 0 obj\n${o}\nendobj\n`;
+    offs.push(pos);
+    for (const p of [toBytes(`${i + 1} 0 obj\n`), toBytes(o), toBytes("\nendobj\n")]) {
+      parts.push(p);
+      pos += p.length;
+    }
   });
-  const xref = out.length;
-  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offs.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("")}`;
-  out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
-  // every character above is a single byte (content streams hold only ASCII and octal escapes)
-  const bytes = new Uint8Array(out.length);
-  for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
-  return bytes;
+  parts.push(toBytes(`xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offs.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("")}trailer\n<< /Size ${objs.length + 1} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${pos}\n%%EOF\n`));
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) {
+    out.set(p, o);
+    o += p.length;
+  }
+  return out;
 }
 
 /** One figure as a one-page PDF at its natural size (for the LaTeX bundle). */
@@ -179,8 +201,9 @@ function printColumns(cols: string[]): { key: string; label: string; fmt: (v: un
   return cols.filter((c) => known[c]).map((c) => ({ key: c, ...known[c] }));
 }
 
-/** The document as a PDF, typeset here. */
-export function documentPdf(doc: DocModel): Uint8Array {
+/** The document as a PDF, typeset here. `figures` (from documentFigures) are drawn where given; other plots use the interim scenes. */
+export function documentPdf(doc: DocModel, figures: Map<string, Uint8Array> = new Map()): Uint8Array {
+  const forms: EmbeddedPage[] = [];
   const W = 612;
   const H = 792;
   const M = 60;
@@ -210,14 +233,24 @@ export function documentPdf(doc: DocModel): Uint8Array {
     const r = pin.result;
     need(40);
     para(`${i + 1}. ${pin.title}`, 13, { bold: true, gap: 4 });
-    for (const spec of r.plot_specs) {
-      const sc = layoutPlot(spec, r.artifacts);
-      const scale = Math.min(1, CW / sc.width);
-      need(sc.height * scale + 8);
-      pg.scene(sc, M + (CW - sc.width * scale) / 2, y, scale);
-      y += sc.height * scale + 6;
+    r.plot_specs.forEach((spec, k) => {
+      const fig = figures.get(`${i}-${k}`);
+      const fp = fig ? readFirstPage(fig) : null;
+      if (fp) {
+        const scale = Math.min(1, CW / fp.w);
+        need(fp.h * scale + 8);
+        forms.push(fp);
+        pg.form(`X${forms.length - 1}`, fp.w, fp.h, M + (CW - fp.w * scale) / 2, y, fp.w * scale, fp.h * scale);
+        y += fp.h * scale + 6;
+      } else {
+        const sc = layoutPlot(spec, r.artifacts);
+        const scale = Math.min(1, CW / sc.width);
+        need(sc.height * scale + 8);
+        pg.scene(sc, M + (CW - sc.width * scale) / 2, y, scale);
+        y += sc.height * scale + 6;
+      }
       para(`Figure ${i + 1}. ${[r.done, ...r.learned].join(" ")}`, 9.5, { color: "#1a1f24", gap: 8 });
-    }
+    });
     const table = r.artifacts[0];
     if (table && table.rows.length) {
       const cols = printColumns(table.columns);
@@ -240,7 +273,7 @@ export function documentPdf(doc: DocModel): Uint8Array {
     para(`Methods. ${r.methods}`, 9.5, { gap: 18 });
   });
   pages.forEach((p, i) => p.text(W / 2, H - 30, `${i + 1}`, 8.5, { color: "#5b6670", anchor: "middle" }));
-  return pdfBytes(pages, doc.title);
+  return pdfBytes(pages, doc.title, forms);
 }
 
 // ── LaTeX ───────────────────────────────────────────────────────────────────
@@ -295,15 +328,15 @@ export function documentTex(doc: DocModel): string {
 }
 
 /** main.tex, one PDF per figure, each table as CSV and a short README, as one zip. */
-export function latexBundle(doc: DocModel): Blob {
+export function latexBundle(doc: DocModel, figures: Map<string, Uint8Array> = new Map()): Blob {
   const enc = new TextEncoder();
   const entries: ZipEntry[] = [{ name: "main.tex", data: enc.encode(documentTex(doc)) }];
   doc.pins.forEach((pin, i) => {
-    pin.result.plot_specs.forEach((spec, k) => entries.push({ name: `fig${i + 1}${k ? `-${k + 1}` : ""}.pdf`, data: figurePdf(layoutPlot(spec, pin.result.artifacts)) }));
+    pin.result.plot_specs.forEach((spec, k) => entries.push({ name: `fig${i + 1}${k ? `-${k + 1}` : ""}.pdf`, data: figures.get(`${i}-${k}`) ?? figurePdf(layoutPlot(spec, pin.result.artifacts)) }));
     const t = pin.result.artifacts[0];
     if (t) entries.push({ name: `table${i + 1}.csv`, data: enc.encode([t.columns.join(","), ...t.rows.map((r) => t.columns.map((c) => csvCell(r[c])).join(","))].join("\n") + "\n") });
     entries.push({ name: `provenance${i + 1}.json`, data: enc.encode(JSON.stringify({ ...pin.result.provenance, plot_specs: pin.result.plot_specs }, null, 1)) });
   });
-  entries.push({ name: "README.txt", data: enc.encode("Compile with pdflatex main.tex (TeX Live, MiKTeX) or tectonic main.tex.\nFigures are vector PDFs made from the plot specs in provenance*.json; tables are CSV.\nData: singlet.bio, CC0.\n") });
+  entries.push({ name: "README.txt", data: enc.encode("Compile with pdflatex main.tex (TeX Live, MiKTeX) or tectonic main.tex.\nFigures are vector PDFs drawn by the singlet.bio plot renderer from the specs in provenance*.json; tables are CSV.\nData: singlet.bio, CC0.\n") });
   return writeStoredZip(entries);
 }

@@ -15,6 +15,7 @@ import { CellsPanel } from "@/components/analyze/CellsPanel";
 import { ChatPanel, type ChatItem } from "@/components/analyze/ChatPanel";
 import { BrowserTarget, ConnectedTarget, listConnected, type ComputeTarget, type ConnectedTargetRow } from "@/lib/workspace/targets";
 import { documentPdf, latexBundle, type DocModel, type Pin } from "@/lib/workspace/doc";
+import { documentFigures } from "@/lib/workspace/figures";
 import { PlotView } from "@/lib/workspace/plot-adapter";
 import type { ResultEnvelope } from "@/lib/workspace/types";
 import type { TargetInfo } from "../../functions/_shared/workspace/tools";
@@ -104,9 +105,9 @@ export default function Analyze() {
     subtitle: `${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })} · singlet.bio · data CC0`,
     pins,
   };
-  const exportPdf = () => {
+  const exportPdf = async () => {
     const t0 = performance.now();
-    const bytes = documentPdf(doc);
+    const bytes = documentPdf(doc, await documentFigures(doc));
     setPdfMs(Math.round(performance.now() - t0));
     download(new Blob([bytes as BlobPart], { type: "application/pdf" }), "singlet-analysis.pdf");
   };
@@ -163,7 +164,7 @@ export default function Analyze() {
             <button type="button" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-primary px-3 text-[13px] text-primary-foreground disabled:opacity-50" disabled={!pins.length} onClick={exportPdf}>
               <FileDown className="h-4 w-4" /> Download PDF
             </button>
-            <button type="button" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-border px-3 text-[13px] hover:bg-accent disabled:opacity-50" disabled={!pins.length} onClick={() => download(latexBundle(doc), "singlet-analysis-latex.zip")}>
+            <button type="button" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-border px-3 text-[13px] hover:bg-accent disabled:opacity-50" disabled={!pins.length} onClick={async () => download(latexBundle(doc, await documentFigures(doc)), "singlet-analysis-latex.zip")}>
               <FileCode2 className="h-4 w-4" /> LaTeX source
             </button>
             {pdfMs !== null && <p className="text-[11.5px] text-muted-foreground">Typeset in this browser in {pdfMs} ms.</p>}
