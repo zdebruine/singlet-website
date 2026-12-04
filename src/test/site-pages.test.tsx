@@ -201,7 +201,8 @@ describe("site wiring", () => {
     expect(app).not.toContain('path="/campaign"');
     expect(read("functions/campaign/index.ts")).toMatch(/status: 404/);
     expect(app).toContain('path="/gpu-engine"');
-    for (const p of ["/campaign", "/gpu-engine"]) expect(read("functions/sitemap.xml.ts")).not.toContain(`path: "${p}"`);
+    expect(app).toContain('path="/plot-gallery"');
+    for (const p of ["/campaign", "/gpu-engine", "/plot-gallery"]) expect(read("functions/sitemap.xml.ts")).not.toContain(`path: "${p}"`);
     expect(read("public/_redirects")).toMatch(/^\/benchmarks\s+\/benchmarking\s+301$/m);
     expect(read("public/_redirects")).toMatch(/^\/validation\s+\/benchmarking\s+301$/m);
     expect(read("src/pages/Privacy.tsx")).toMatch(/id="feedback"/);

@@ -29,6 +29,7 @@ const Privacy = lazyRoute(() => import("./pages/Privacy.tsx"));
 const SplicePatternSpec = lazyRoute(() => import("./pages/SplicePatternSpec.tsx"));
 const KnownIssues = lazyRoute(() => import("./pages/KnownIssues.tsx"));
 const GpuEngine = lazyRoute(() => import("./pages/GpuEngine.tsx"));
+const PlotGallery = lazyRoute(() => import("./pages/PlotGallery.tsx"));
 const CampaignGate = lazyRoute(() => import("./pages/CampaignGate.tsx"));
 const Benchmarking = lazyRoute(() => import("./pages/Benchmarking.tsx"));
 const BenchmarkDetail = lazyRoute(() => import("./pages/BenchmarkDetail.tsx"));
@@ -159,6 +160,7 @@ export const AppRoutes = () => (
               <Route path="/brand" element={<Brand />} />
               <Route path="/known-issues" element={<KnownIssues />} />
               <Route path="/gpu-engine" element={<GpuEngine />} />
+              <Route path="/plot-gallery" element={<PlotGallery />} />
               <Route path="/campaign/:token" element={<CampaignGate />} />
               <Route path="/benchmarking" element={<Benchmarking />} />
               <Route path="/benchmarking/:capability" element={<BenchmarkDetail />} />
