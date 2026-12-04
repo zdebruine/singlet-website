@@ -4,7 +4,7 @@
  */
 import type { PointsLayer } from "../scene";
 
-export function rasterizePoints(layer: PointsLayer, xd: [number, number], yd: [number, number], w: number, h: number, scale: number, rPx = layer.r): Uint8ClampedArray {
+export function rasterizePoints(layer: PointsLayer, xd: [number, number], yd: [number, number], w: number, h: number, scale: number, rPx = layer.r): Uint8ClampedArray<ArrayBuffer> {
   const W = Math.max(1, Math.round(w * scale)), H = Math.max(1, Math.round(h * scale));
   const out = new Float32Array(W * H * 4); // premultiplied
   const kx = W / (xd[1] - xd[0]), ky = H / (yd[1] - yd[0]);
@@ -32,7 +32,7 @@ export function rasterizePoints(layer: PointsLayer, xd: [number, number], yd: [n
 }
 
 /** Density raster: counts per pixel bin mapped through a ramp (for point sets past the interactive limit while moving). */
-export function densityPixels(layer: PointsLayer, xd: [number, number], yd: [number, number], W: number, H: number, lut: Uint8Array): Uint8ClampedArray {
+export function densityPixels(layer: PointsLayer, xd: [number, number], yd: [number, number], W: number, H: number, lut: Uint8Array): Uint8ClampedArray<ArrayBuffer> {
   const cnt = new Float32Array(W * H); const kx = W / (xd[1] - xd[0]), ky = H / (yd[1] - yd[0]);
   for (let k = 0; k < layer.n; k++) { if (!layer.rgba[k * 4 + 3]) continue; const px = Math.floor((layer.x[k] - xd[0]) * kx), py = H - 1 - Math.floor((layer.y[k] - yd[0]) * ky); if (px >= 0 && py >= 0 && px < W && py < H) cnt[py * W + px]++; }
   let mx = 0; for (const c of cnt) if (c > mx) mx = c;

@@ -13,7 +13,16 @@ import { primsToSvg } from "./render/svg";
 import { GLPoints } from "./render/gl";
 import { rasterizePoints } from "./render/raster";
 import { PointIndex, lassoSelect, boxSelect, selectionMask, type CellSelection, type LinkBus } from "./interact";
-import type { Frame, Hit } from "./scene";
+import type { Frame, Hit, PointsLayer } from "./scene";
+import { LIMITS } from "./limits";
+
+/** Every k-th point of a draw-ordered layer, so a gesture stays smooth above the interactive limit (emphasis order holds). */
+function samplePoints(p: PointsLayer, max: number): PointsLayer {
+  const k = Math.ceil(p.n / max); if (k <= 1) return p;
+  const n = Math.floor(p.n / k), x = new Float32Array(n), y = new Float32Array(n), rgba = new Uint8Array(n * 4);
+  for (let j = 0; j < n; j++) { const i = j * k; x[j] = p.x[i]; y[j] = p.y[i]; rgba.set(p.rgba.subarray(i * 4, i * 4 + 4), j * 4); }
+  return { ...p, n, x, y, rgba, rows: new Uint32Array(0) };
+}
 
 export interface PlotViewProps {
   spec: PlotSpec;
@@ -92,7 +101,8 @@ export function PlotView(p: PlotViewProps) {
   const [glFailed, setGlFailed] = useState(false);
   const dpr = typeof window !== "undefined" ? Math.min(2, window.devicePixelRatio || 1) : 1;
   useEffect(() => () => { glRef.current?.dispose(); glRef.current = undefined; }, []);
-  useEffect(() => { if (glRef.current && frame.points) glRef.current.setPoints(frame.points); }, [frame.points]);
+  const liteRef = useRef<PointsLayer | null>(null);
+  useEffect(() => { liteRef.current = null; if (glRef.current && frame.points) glRef.current.setPoints(frame.points); }, [frame.points]);
   const drawPoints = useCallback(() => {
     const cv = canvasRef.current, pts = frame.points; if (!cv || !pts || !frame.xScale || !frame.yScale) return;
     if (glRef.current === undefined) {
@@ -102,11 +112,12 @@ export function PlotView(p: PlotViewProps) {
     }
     const xd = liveDomain?.x ?? frame.xScale.domain, yd = liveDomain?.y ?? frame.yScale.domain;
     const vp = { x: frame.plot.x * dpr, y: frame.plot.y * dpr, w: frame.plot.w * dpr, h: frame.plot.h * dpr };
-    if (glRef.current) glRef.current.draw(vp, cv.height, xd, yd, pts.r * dpr);
+    // while a gesture is live, layers above the measured interactive limit draw a sample; the full set returns when it ends
+    if (glRef.current) glRef.current.draw(vp, cv.height, xd, yd, pts.r * dpr, liveDomain ? LIMITS.glInteractive : Infinity);
     else {
       const ctx = cv.getContext("2d"); if (!ctx) return;
       ctx.clearRect(0, 0, cv.width, cv.height);
-      const px = rasterizePoints(pts, xd, yd, frame.plot.w, frame.plot.h, dpr);
+      const px = rasterizePoints(liveDomain && pts.n > LIMITS.canvasInteractive ? (liteRef.current ??= samplePoints(pts, LIMITS.canvasInteractive)) : pts, xd, yd, frame.plot.w, frame.plot.h, dpr);
       ctx.putImageData(new ImageData(px, Math.round(frame.plot.w * dpr), Math.round(frame.plot.h * dpr)), Math.round(vp.x), Math.round(vp.y));
     }
   }, [frame, liveDomain, dpr, glFailed]);
@@ -287,7 +298,7 @@ function Tooltip({ tip, width }: { tip: { x: number; y: number; hit: Hit }; widt
 }
 
 const imgCache = new WeakMap<object, string>();
-function imageHref(p: { href?: string; pixels?: { w: number; h: number; data: Uint8ClampedArray } }): string {
+function imageHref(p: { href?: string; pixels?: { w: number; h: number; data: Uint8ClampedArray<ArrayBuffer> } }): string {
   if (p.href) return p.href;
   if (!p.pixels || typeof document === "undefined") return "";
   const c = imgCache.get(p.pixels); if (c) return c;

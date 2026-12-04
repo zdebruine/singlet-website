@@ -84,7 +84,33 @@ straddle zero. Themes follow `prefers-color-scheme`; exports always use the ligh
 
 Reference laptop: Intel i7-1185G7 with Iris Xe integrated graphics, 16 GB, Chrome, 640 × 460 px plot.
 
-MEASUREMENTS_TABLE
+Measured with the gallery's benchmark (`/plot-gallery`, "Run benchmark") on 2026-12-04. Each step pans synthetic points for about
+a second. Frame time is the median cost of one frame with a GPU sync, which stays comparable when the browser throttles a
+background tab. The laptop's CPU was saturated by other work during this run, so CPU-bound numbers (canvas 2D, setup times)
+read high; the GPU frame times are the ones the limits rest on.
+
+| Layer | Points or marks | Frame (median) | Setup |
+|---|---|---|---|
+| WebGL points | 100,000 | 3.4 ms | 0.1 s |
+| WebGL points | 500,000 | 7.6 ms | 0.4 s |
+| WebGL points | 1,000,000 | 12.6 ms | 0.9 s |
+| WebGL points | 2,000,000 | 51.8 ms | 1.9 s |
+| WebGL points | 4,000,000 | 51.5 ms | 3.6 s |
+| Canvas 2D points | 50,000 | 89 ms | <0.1 s |
+| Canvas 2D points | 200,000 | 199 ms | 0.2 s |
+| SVG circles | 4,000 | 3.5 ms | 0.2 s |
+| SVG circles | 16,000 | 7.1 ms | 0.8 s |
+| SVG heatmap cells | 8,000 | 4.2 ms | 0.5 s |
+| SVG heatmap cells | 32,000 | 10.2 ms | 2.0 s |
+
+What the renderer does with these numbers:
+
+- A 60 fps frame has 16.7 ms. WebGL fits one million points in it and not two, so `glInteractive` is 1,000,000: above it, a pan
+  or zoom draws every k-th point (through a strided attribute, keeping draw order) and the full set returns when the gesture ends.
+- The canvas 2D fallback, used only without WebGL, applies the same rule at 100,000 points.
+- SVG cost grows mainly in setup: building the DOM for 8,000 marks takes about half a second, so non-point templates switch to one
+  image above 8,000 marks (`svgMarks`), and point layers above 4,000 points go to WebGL (`svgPoints`).
+- Memory: a one-million-point scene holds its coordinates, colors and draw order in typed arrays (16 bytes a point in the points layer); CI checks it stays under 64 MB.
 
 ## Performance gate
 

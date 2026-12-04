@@ -92,8 +92,9 @@ export function dotplot(ctx: Ctx): Frame {
   const approxStep = (width - yW - legendW - 60) / Math.max(C, 1);
   const L = layout({ width, height, top, yTickW: yW, xTickH: bandAxisBottomHeight(g.cols, approxStep, 80), legendW, legendH: 60 });
   const plot = L.plot;
-  const cell = Math.min(plot.w / C, plot.h / R, 26);
-  const pw = cell * C, ph = cell * R;
+  // columns stay square-ish; rows may grow taller (up to 28 px) so a narrow panel with many genes still fills its height
+  const cell = Math.min(plot.w / C, plot.h / R, 26), cellH = Math.min(plot.h / R, 28, Math.max(cell, 22));
+  const pw = cell * C, ph = cellH * R;
   const plot2 = { x: plot.x, y: plot.y, w: pw, h: ph };
   const xb = band(g.cols, [plot2.x, plot2.x + pw], 0, 0), yb = band(g.rows, [plot2.y, plot2.y + ph], 0, 0);
   const lut = rampLUT(th.seq.slice(0, 5));
@@ -101,7 +102,7 @@ export function dotplot(ctx: Ctx): Frame {
   const hl = new Set([...(ctx.view.labels ?? []), ...(ctx.view.search ? [ctx.view.search] : [])].map((s) => s.toUpperCase()));
   const hlCols = new Set(g.cols.filter((c) => hl.has(c.toUpperCase()))), hlRows = new Set(g.rows.filter((r) => hl.has(r.toUpperCase())));
   const anyHl = hlCols.size + hlRows.size > 0;
-  for (let r = 0; r < R; r++) if (r % 2 === 0) sb.add({ t: "rect", x: plot2.x, y: yb(g.rows[r]), w: pw, h: cell, fill: th.grid, op: 0.45 });
+  for (let r = 0; r < R; r++) if (r % 2 === 0) sb.add({ t: "rect", x: plot2.x, y: yb(g.rows[r]), w: pw, h: cellH, fill: th.grid, op: 0.45 });
   for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
     const v = val[r * C + c], s = g.size![r * C + c]; if (!isFinite(v) || !isFinite(s) || s <= 0) continue;
     const rr = Math.max(0.6, Math.sqrt(Math.min(1, s)) * maxR);
@@ -112,7 +113,7 @@ export function dotplot(ctx: Ctx): Frame {
   bandAxisLeft(sb, yb, plot2, g.rows, 150);
   bandAxisBottom(sb, xb, plot2, g.cols, undefined, 80);
   for (const c of hlCols) sb.add({ t: "rect", x: xb(c), y: plot2.y, w: cell, h: ph, fill: "none", stroke: th.accent, sw: 1.2 });
-  for (const r of hlRows) sb.add({ t: "rect", x: plot2.x, y: yb(r), w: pw, h: cell, fill: "none", stroke: th.accent, sw: 1.2 });
+  for (const r of hlRows) sb.add({ t: "rect", x: plot2.x, y: yb(r), w: pw, h: cellH, fill: "none", stroke: th.accent, sw: 1.2 });
   if (L.legend) {
     const lb = L.legend;
     rampLegend(sb, { ...lb, w: Math.min(lb.w, 110) }, scaleGene ? `${title(ctx, cr)} (scaled per gene)` : title(ctx, cr), th.seq.slice(0, 5), [vlo, vhi], (v) => (scaleGene ? v.toFixed(1) : fmt(v)));

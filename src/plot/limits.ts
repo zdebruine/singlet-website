@@ -23,12 +23,13 @@ export const LIMITS = {
   svgMarks: 8_000,
   /** Points exported as vector circles; above this the points layer is embedded as a 600 dpi raster inside the SVG/PDF. */
   vectorExportPoints: 20_000,
-  /** measured: points WebGL pans and zooms at 60 fps on integrated graphics. */
-  glInteractive: 2_000_000,
-  /** Above this the points layer draws a density raster while moving and the full points when still. */
-  glDensityAbove: 2_000_000,
-  /** measured: points the canvas 2D fallback (no WebGL) keeps at 30 fps. */
-  canvasInteractive: 200_000,
+  /**
+   * measured: points WebGL draws inside one 60 fps frame on integrated graphics (1M points: 12.6 ms; 2M: 52 ms). Above this a pan
+   * or zoom draws every k-th point and the full set returns when the gesture ends.
+   */
+  glInteractive: 1_000_000,
+  /** Same rule for the canvas 2D fallback (no WebGL), whose software raster is far slower than the GPU. */
+  canvasInteractive: 100_000,
   /** Points above which a scatter's markers shrink to 1 px and fade so density stays visible. */
   overplot: 50_000,
 } as const;

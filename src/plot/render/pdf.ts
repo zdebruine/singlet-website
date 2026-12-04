@@ -47,7 +47,7 @@ const circleOps = (cx: number, cy: number, r: number) =>
 
 interface Img { name: string; w: number; h: number; rgb: Uint8Array; alpha: Uint8Array }
 
-export async function exportPDF(frame: Frame, opts: { widthPt?: number; dpi?: number } = {}): Promise<Uint8Array> {
+export async function exportPDF(frame: Frame, opts: { widthPt?: number; dpi?: number } = {}): Promise<Uint8Array<ArrayBuffer>> {
   const prims = framePrims(frame);
   const W = opts.widthPt ?? frame.width * 0.75, s = W / frame.width, H = frame.height * s;
   const dpiScale = ((opts.dpi ?? 600) / 72) * s;

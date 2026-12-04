@@ -5,7 +5,7 @@ const crc32 = (b: Uint8Array) => { let c = 0xffffffff; for (let i = 0; i < b.len
 
 export async function deflate(data: Uint8Array): Promise<Uint8Array> {
   const cs = new CompressionStream("deflate");
-  const stream = new Blob([data]).stream().pipeThrough(cs);
+  const stream = new Blob([data as Uint8Array<ArrayBuffer>]).stream().pipeThrough(cs);
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 

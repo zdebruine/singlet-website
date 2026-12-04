@@ -16,7 +16,7 @@ export type Prim =
   | { t: "circle"; cx: number; cy: number; r: number; fill?: string; stroke?: string; sw?: number; op?: number; hit?: number }
   | { t: "text"; x: number; y: number; text: string; size: number; fill: string; anchor?: Anchor; weight?: number; rotate?: number; baseline?: "middle" | "hanging" | "alphabetic"; halo?: string; mono?: boolean }
   /** Raster: either a ready URL or raw RGBA pixels the back end encodes (heatmaps past the SVG mark budget). */
-  | { t: "image"; x: number; y: number; w: number; h: number; href?: string; pixels?: { w: number; h: number; data: Uint8ClampedArray }; hit?: number }
+  | { t: "image"; x: number; y: number; w: number; h: number; href?: string; pixels?: { w: number; h: number; data: Uint8ClampedArray<ArrayBuffer> }; hit?: number }
   | { t: "group"; clip?: Box; dx?: number; dy?: number; children: Prim[] }
   /** A points layer placed in the scene (exports draw it as vector circles or as a raster, by count). */
   | { t: "points"; layer: PointsLayer; xd: [number, number]; yd: [number, number]; plot: Box };

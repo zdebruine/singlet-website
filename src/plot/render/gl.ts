@@ -1,6 +1,6 @@
 /**
  * WebGL points: one draw call of gl.POINTS with round, anti-aliased sprites. Positions upload once; pan and zoom only change a
- * uniform, so frame cost is the fill rate (measured: 2M points at 60 fps on Iris Xe). Colors re-upload when emphasis changes.
+ * uniform, so frame cost is the fill rate (measured on Iris Xe: 1M points in 12.6 ms a frame, 2M in 52 ms). Colors re-upload when emphasis changes.
  */
 import type { PointsLayer } from "../scene";
 
@@ -66,8 +66,12 @@ export class GLPoints {
   }
   setColors(rgba: Uint8Array) { const gl = this.gl; gl.bindBuffer(gl.ARRAY_BUFFER, this.col); gl.bufferData(gl.ARRAY_BUFFER, rgba, gl.DYNAMIC_DRAW); }
 
-  /** Draw into the viewport rect (device px) for data domain xd x yd. */
-  draw(vp: { x: number; y: number; w: number; h: number }, canvasH: number, xd: [number, number], yd: [number, number], radiusDevicePx: number) {
+  /**
+   * Draw into the viewport rect (device px) for data domain xd x yd. Above `maxPoints` it draws every k-th point through a strided
+   * attribute pointer (the buffer is already in draw order, so emphasis order holds); hosts pass LIMITS.glInteractive while a pan or
+   * zoom gesture is live and Infinity when still.
+   */
+  draw(vp: { x: number; y: number; w: number; h: number }, canvasH: number, xd: [number, number], yd: [number, number], radiusDevicePx: number, maxPoints = Infinity) {
     const gl = this.gl;
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -77,11 +81,13 @@ export class GLPoints {
     gl.viewport(vp.x, canvasH - vp.y - vp.h, vp.w, vp.h);
     gl.useProgram(this.prog);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.pos); gl.enableVertexAttribArray(this.loc.pos); gl.vertexAttribPointer(this.loc.pos, 2, gl.FLOAT, false, 0, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.col); gl.enableVertexAttribArray(this.loc.col); gl.vertexAttribPointer(this.loc.col, 4, gl.UNSIGNED_BYTE, true, 0, 0);
+    // WebGL caps attribute strides at 255 bytes: 8-byte positions allow every 31st point at most
+    const k = Math.min(31, Math.max(1, Math.ceil(this.n / maxPoints)));
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.pos); gl.enableVertexAttribArray(this.loc.pos); gl.vertexAttribPointer(this.loc.pos, 2, gl.FLOAT, false, k > 1 ? 8 * k : 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.col); gl.enableVertexAttribArray(this.loc.col); gl.vertexAttribPointer(this.loc.col, 4, gl.UNSIGNED_BYTE, true, k > 1 ? 4 * k : 0, 0);
     gl.uniform4f(this.loc.dom, xd[0], xd[1], yd[0], yd[1]);
     gl.uniform1f(this.loc.size, Math.max(1, radiusDevicePx * 2 + 1));
-    gl.drawArrays(gl.POINTS, 0, this.n);
+    gl.drawArrays(gl.POINTS, 0, Math.floor(this.n / k));
     gl.disable(gl.SCISSOR_TEST);
   }
 
