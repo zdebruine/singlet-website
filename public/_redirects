@@ -18,6 +18,8 @@
 /browse          /spa   200
 /search          /spa   200
 /cells           /spa   200
+/analyze         /spa   200
+/analyze/*       /spa   200
 /ai-search       /spa   200
 /account         /spa   200
 /my-data         /spa   200
