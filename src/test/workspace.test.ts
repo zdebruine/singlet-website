@@ -98,7 +98,8 @@ describe("browser engine", () => {
   it("computes p-values and BH like R", () => {
     expect(tPvalue(2.0, 10)).toBeCloseTo(0.07338803, 5); // 2 * pt(-2, 10)
     expect(tPvalue(0, 5)).toBeCloseTo(1, 6);
-    expect(bh([0.01, 0.04, 0.03, 0.2])).toEqual([0.04, 0.04, 0.04, 0.2]); // p.adjust(..., "BH")
+    // p.adjust(c(0.01, 0.04, 0.03, 0.2), "BH") = 0.04 0.0533 0.0533 0.2
+    bh([0.01, 0.04, 0.03, 0.2]).forEach((x, i) => expect(x).toBeCloseTo([0.04, 0.16 / 3, 0.16 / 3, 0.2][i], 10));
   });
   it("finds the gene that differs between groups", () => {
     const genes = ["UP", "FLAT", "DOWN"];
