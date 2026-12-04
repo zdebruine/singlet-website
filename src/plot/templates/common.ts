@@ -142,9 +142,11 @@ export function pointsLayer(ctx: Ctx, x: ArrayLike<number>, y: ArrayLike<number>
   } else { let k = 0; for (let i = 0; i < n; i++) if (mask[i]) sorted[k++] = i; }
   const X = new Float32Array(visible), Y = new Float32Array(visible), rgba = new Uint8Array(visible * 4), src = colors.rgb;
   const a = Math.round(st.alpha * 255), ad = Math.round(ctx.theme.dim * 255);
+  // points outside a highlight or selection go neutral grey as well as faint: translucent colored points stack back to full color
+  const [gr, gg, gb] = hexToRgb(ctx.theme.other);
   for (let k = 0, o = 0; k < visible; k++, o += 4) {
     const i = sorted[k], j = i * 3; X[k] = x[i]; Y[k] = y[i];
-    rgba[o] = src[j]; rgba[o + 1] = src[j + 1]; rgba[o + 2] = src[j + 2];
+    if (emph && !emph[i]) { rgba[o] = gr; rgba[o + 1] = gg; rgba[o + 2] = gb; } else { rgba[o] = src[j]; rgba[o + 1] = src[j + 1]; rgba[o + 2] = src[j + 2]; }
     rgba[o + 3] = emph && !emph[i] ? ad : a;
   }
   return { n: visible, x: X, y: Y, rgba, r: rOverride ?? st.r, rows: sorted, selectable: true };
