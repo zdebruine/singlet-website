@@ -77,10 +77,53 @@ export async function drawCells(base: string, where: unknown, o: { perSample: nu
 
 // ── reading the export ──────────────────────────────────────────────────────
 
-export async function gunzip(data: Uint8Array): Promise<Uint8Array> {
-  const ds = new DecompressionStream("gzip");
-  const stream = new Blob([data as BlobPart]).stream().pipeThrough(ds);
+async function inflateMember(data: Uint8Array): Promise<Uint8Array> {
+  const source = new ReadableStream<Uint8Array>({
+    start(c) {
+      c.enqueue(data);
+      c.close();
+    },
+  });
+  const stream = source.pipeThrough(new DecompressionStream("gzip") as unknown as ReadableWritablePair<Uint8Array, Uint8Array>);
   return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+/**
+ * Gunzip, including files of several gzip members back to back (the data host writes the matrix header and body as separate
+ * members). The browser's DecompressionStream stops at the first member's end, so members are found by their header bytes and
+ * inflated one by one; a header pattern inside compressed data is skipped by trying the next one.
+ */
+export async function gunzip(data: Uint8Array): Promise<Uint8Array> {
+  try {
+    return await inflateMember(data);
+  } catch (first) {
+    const starts: number[] = [];
+    for (let i = 1; i + 3 < data.length; i++) if (data[i] === 0x1f && data[i + 1] === 0x8b && data[i + 2] === 8 && data[i + 3] < 32) starts.push(i);
+    if (!starts.length) throw first;
+    const parts: Uint8Array[] = [];
+    let from = 0;
+    while (from < data.length) {
+      let done = false;
+      for (const end of [...starts.filter((x) => x > from), data.length]) {
+        try {
+          parts.push(await inflateMember(data.subarray(from, end)));
+          from = end;
+          done = true;
+          break;
+        } catch {
+          /* not a member boundary: try the next one */
+        }
+      }
+      if (!done) throw new Error("A gzip file in the export could not be read.");
+    }
+    const out = new Uint8Array(parts.reduce((n, x) => n + x.length, 0));
+    let o = 0;
+    for (const x of parts) {
+      out.set(x, o);
+      o += x.length;
+    }
+    return out;
+  }
 }
 
 export interface CountMatrix {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { bh, deWelch, parseMtx, pseudobulk, subsample, tPvalue, type CountMatrix } from "@/lib/workspace/engine";
+import { gzipSync } from "node:zlib";
+import { bh, deWelch, gunzip, parseMtx, pseudobulk, subsample, tPvalue, type CountMatrix } from "@/lib/workspace/engine";
 import { checkParams, evalCost, fillMethods, place, toolById, type TargetInfo } from "../../functions/_shared/workspace/tools";
 import { fromModel, routeByRules } from "../../functions/_shared/workspace/route";
 import { documentPdf, documentTex, textWidth } from "@/lib/workspace/doc";
@@ -89,6 +90,12 @@ describe("browser engine", () => {
     expect(Array.from(m.colptr)).toEqual([0, 2, 3]);
     expect(Array.from(m.row)).toEqual([0, 2, 1]);
     expect(Array.from(m.val)).toEqual([5, 2, 7]);
+  });
+  it("reads a gzip file of several members", async () => {
+    const head = "%%MatrixMarket matrix coordinate integer general\n";
+    const body = "3 2 1\n1 1 5\n";
+    const two = new Uint8Array([...gzipSync(head), ...gzipSync(body)]);
+    expect(new TextDecoder().decode(await gunzip(two))).toBe(head + body);
   });
   it("spreads a subsample over samples", () => {
     const s = subsample([["GSM1", Array.from({ length: 1000 }, (_, i) => i)], ["GSM2", [1, 2, 3]]], 100, 50);
