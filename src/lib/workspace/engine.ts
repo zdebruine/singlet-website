@@ -172,7 +172,20 @@ export async function readExport(zip: Uint8Array): Promise<CountMatrix> {
 export async function exportCells(version: string, cells: [string, number[]][], f: Fetcher = fetch, signal?: AbortSignal, authorization?: string): Promise<CountMatrix[]> {
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (authorization) headers.authorization = authorization;
-  const r = await f(`${DATA_ORIGIN}/s1/cidx/export`, { method: "POST", headers, body: JSON.stringify({ version, cells, format: "mtx", modality: "counts" }), signal });
+  const body = JSON.stringify({ version, cells, format: "mtx", modality: "counts" });
+  // a dropped connection on a slow download is retried once; the export is the same for the same cells
+  const once = async () => {
+    const res = await f(`${DATA_ORIGIN}/s1/cidx/export`, { method: "POST", headers, body, signal });
+    return { res, bytes: res.ok ? new Uint8Array(await res.arrayBuffer()) : null };
+  };
+  let got: { res: Response; bytes: Uint8Array | null };
+  try {
+    got = await once();
+  } catch (e) {
+    if (signal?.aborted) throw e;
+    got = await once();
+  }
+  const r = got.res;
   if (r.status === 413 && cells.length > 1) {
     const half = Math.ceil(cells.length / 2);
     return [...(await exportCells(version, cells.slice(0, half), f, signal, authorization)), ...(await exportCells(version, cells.slice(half), f, signal, authorization))];
@@ -181,7 +194,7 @@ export async function exportCells(version: string, cells: [string, number[]][], 
     const j = (await r.json().catch(() => null)) as { message?: string } | null;
     throw new Error(j?.message ?? `The data host answered ${r.status}.`);
   }
-  return [await readExport(new Uint8Array(await r.arrayBuffer()))];
+  return [await readExport(got.bytes!)];
 }
 
 // ── pseudobulk and test ─────────────────────────────────────────────────────
