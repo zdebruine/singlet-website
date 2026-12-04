@@ -125,17 +125,18 @@ export default function Analyze() {
           ))}
         </div>
       </div>
-      <main className="grid flex-1 min-h-0 gap-4 px-4 py-4 lg:grid-cols-[300px_minmax(0,1fr)_320px] lg:px-6">
-        <aside className={`${panelClass("cells")} overflow-auto lg:pr-2`}>
+      {/* a flex row, not a grid: current Chrome spends seconds sizing these nested scrolling panels inside grid tracks */}
+      <main className="flex flex-1 min-h-0 flex-col gap-4 px-4 py-4 lg:flex-row lg:px-6">
+        <aside className={`${panelClass("cells")} overflow-auto lg:w-[300px] lg:flex-none lg:pr-2`}>
           <CellsPanel groups={groups} onAdd={add} onRemove={remove} onRename={rename} />
         </aside>
 
-        <section className={`${panelClass("chat")} min-h-[60vh] lg:min-h-0`} aria-label="Chat">
+        <section className={`${panelClass("chat")} min-h-[60vh] lg:min-h-0 lg:min-w-0 lg:flex-1`} aria-label="Chat">
           <TargetBar browserInfo={targetInfos[0]} connected={connected} signedIn={signedIn} onRefresh={refreshTargets} />
           <ChatPanel groups={groups} items={items} setItems={setItems} targets={targetInfos} resolveTarget={resolveTarget} latestResults={latestResults} onPin={onPin} />
         </section>
 
-        <aside className={`${panelClass("doc")} overflow-auto lg:pl-2`} aria-labelledby="doc-h">
+        <aside className={`${panelClass("doc")} overflow-auto lg:w-[320px] lg:flex-none lg:pl-2`} aria-labelledby="doc-h">
           <h2 id="doc-h" className="mb-2" style={{ fontSize: 15, lineHeight: "22px" }}>
             Document
           </h2>
