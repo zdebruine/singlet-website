@@ -33,7 +33,7 @@ jobs:
           BETA_MCP_KEY: ${{ secrets.BETA_MCP_KEY }}
           SINGLET_DATA_BASE: https://beta-data.singlet.bio
         run: node scripts/beta/product-test.mjs --site https://beta.singlet.bio --n "${{ inputs.n || '5' }}" --out beta-product-test.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: beta-product-test
