@@ -36,6 +36,30 @@ interface Snap {
   ceilings?: Ceilings | null;
   eta_history?: EtaHistory;
   rates?: Rates;
+  anvil?: Anvil;
+}
+/** Purdue Anvil's deep-sample lane (collector anvil_info): kept apart from Clipper's rates. */
+interface Anvil {
+  present: boolean;
+  pairs_per_s_1h?: N; pairs_per_s_24h?: N; samples_1h?: N; samples_24h?: N; samples_total?: N; pairs_total?: N;
+  su_used?: N; su_per_m_pairs?: N; su_balance?: N; balance_at?: string | null;
+  queue?: { running?: N; pending?: N; running_cores?: N };
+}
+function AnvilSection({ a }: { a: Anvil }) {
+  const q = a.queue ?? {};
+  const mps = (v: N) => (v == null ? "—" : fmt(v / 1e6, 2));
+  return (
+    <section aria-label="Purdue Anvil" className="space-y-2">
+      <h2 className="text-base font-semibold text-foreground">Purdue Anvil (deep samples)</h2>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <Tile label="M pairs per second" value={mps(a.pairs_per_s_24h)} note={`last 24 h; ${mps(a.pairs_per_s_1h)} in the last hour`} />
+        <Tile label="Samples returned" value={fmt(a.samples_total)} note={`${fmt(a.samples_24h)} in 24 h; ${fmt((a.pairs_total ?? 0) / 1e9, 1)} G pairs in all`} />
+        <Tile label="Jobs" value={`${fmt(q.running)} running`} note={`${fmt(q.pending)} waiting; ${fmt(q.running_cores)} cores billed`} />
+        <Tile label="SU per M pairs" value={a.su_per_m_pairs != null ? fmt(a.su_per_m_pairs, 3) : "—"} note="finished run jobs; 1 SU is one core-hour" />
+        <Tile label="SU balance" value={fmt(a.su_balance)} note={`${fmt(a.su_used)} SU charged by the lane`} tone={(a.su_balance ?? 1e9) < 10000 ? "warn" : undefined} />
+      </div>
+    </section>
+  );
 }
 interface Catalog { samples: number; cells: number; tiers: { ok: number; low_qc: number; removed: number } }
 type N = number | null | undefined;
@@ -330,9 +354,11 @@ function Dashboard({ snap, points, now, range, catalog, progress }: { snap: Snap
 
       {snap.campaign.beta && <CampaignSection b={snap.campaign.beta} />}
 
+      {snap.anvil?.present && <AnvilSection a={snap.anvil} />}
+
       <section aria-label="Right now" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         <Tile label="Bottleneck" value={bn ? (bn.includes("down") ? "Download" : bn.includes("comp") || bn.includes("gpu") || bn.includes("cpu") ? "Compute" : h.bottleneck!) : "—"} note={bn ? undefined : waiting} />
-        <Tile label="Pairs per second" value={h.pairs_per_s != null ? fmt(h.pairs_per_s, h.pairs_per_s < 100 ? 1 : 0) : "—"} note={h.pairs_per_s != null ? "read pairs aligned, campaign-wide" : waiting} />
+        <Tile label="Pairs per second" value={h.pairs_per_s != null ? fmt(h.pairs_per_s, h.pairs_per_s < 100 ? 1 : 0) : "—"} note={h.pairs_per_s != null ? (snap.anvil?.present ? "read pairs aligned on Clipper; Anvil below" : "read pairs aligned, campaign-wide") : waiting} />
         <Tile label="Download vs target" value={dl != null ? `${fmt(dl, 1)} Gbps` : "—"} note={dl != null && target ? `${fmt(dlPct, 0)}% of the ${fmt(target, 1)} Gbps target (80% of the link)` : waiting}
           tone={dlPct != null && dlPct < 50 ? "warn" : undefined} />
         <Tile label="Samples per hour" value={sph != null ? fmt(sph, 1) : "—"} note={h.samples_done != null ? `${fmt(h.samples_done)} done, ${fmt(h.samples_queued)} queued, ${fmt(h.samples_failed)} failed` : waiting} />
