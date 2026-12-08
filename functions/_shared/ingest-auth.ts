@@ -10,6 +10,10 @@
  * the new digest next to the old one, switch callers to the new token, then
  * drop the old digest.
  *
+ * `INGEST_TOKEN_SHA256_ANVIL` (a Pages secret, same comma-separated form) adds the
+ * digests of the Purdue Anvil shipper's own key, so that key is added or revoked
+ * without reading or rewriting the main list.
+ *
  * Fails closed: with the variable unset, blank or holding no valid digest,
  * every token is rejected.
  */
@@ -19,11 +23,13 @@ const SHA256_HEX_RE = /^[0-9a-f]{64}$/;
 
 export interface IngestAuthEnv {
   INGEST_TOKEN_SHA256?: string;
+  INGEST_TOKEN_SHA256_ANVIL?: string;
 }
 
-/** Token digests currently accepted: the comma-separated INGEST_TOKEN_SHA256 list, minus malformed entries. */
+/** Token digests currently accepted: the comma-separated INGEST_TOKEN_SHA256 and INGEST_TOKEN_SHA256_ANVIL lists, minus malformed entries. */
 export function acceptedDigests(env: IngestAuthEnv): string[] {
-  return (env.INGEST_TOKEN_SHA256 ?? "")
+  return [env.INGEST_TOKEN_SHA256 ?? "", env.INGEST_TOKEN_SHA256_ANVIL ?? ""]
+    .join(",")
     .split(",")
     .map((d) => d.trim().toLowerCase())
     .filter((d) => SHA256_HEX_RE.test(d));
