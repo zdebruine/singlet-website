@@ -1,7 +1,12 @@
 /**
  * Rolling ingest, step 2 and 3: publish a study's manifest. Beta channel only (403 elsewhere).
  *
- *   POST /api/ingest/s1-publish    body as POST /api/ingest/s1-study: { manifest, final?, force?, migration? }
+ *   POST /api/ingest/s1-publish    body as POST /api/ingest/s1-study: { manifest, final?, force?, migration?, base_rev? }
+ *
+ * base_rev (optional compare-and-swap, for several shippers publishing into one study): the study rev the shipper merged its manifest
+ * onto ("" when it saw no study). When it differs from the stored rev, nothing is written and the answer is 409 with `current_rev`, so the
+ * shipper refetches the manifest, merges again and retries. A post whose manifest rev is already the stored rev (a retried publish that
+ * landed) passes. Without base_rev the endpoint behaves as before.
  *
  * Order, so that a reader never sees a manifest whose objects are missing:
  *   1. every sample object the manifest names (and every label sidecar `s1/a/…` it mentions) must already be in the bucket with the size and
@@ -55,6 +60,14 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   try {
+    if (body.base_rev !== undefined && body.base_rev !== null && body.manifest !== undefined) {
+      const m = body.manifest as { gse?: string; rev?: string };
+      const cur = await env.DB.prepare(`SELECT rev FROM s1_study WHERE gse_id = ?`).bind(m.gse ?? "").first<{ rev: string }>();
+      const current = cur?.rev ?? "";
+      if (current !== String(body.base_rev) && current !== (m.rev ?? "")) {
+        return json({ error: "The study changed since base_rev; refetch the manifest, merge and retry", gse: m.gse ?? null, base_rev: String(body.base_rev), current_rev: current }, 409);
+      }
+    }
     // Only a new rev gets a migration row: re-posting a stored rev must write nothing (a fresh verified_at would rewrite the row every time).
     const stored = body.manifest !== undefined && body.force !== true
       ? await env.DB.prepare(`SELECT rev FROM s1_study WHERE gse_id = ?`).bind((body.manifest as { gse?: string }).gse ?? "").first<{ rev: string }>().catch(() => null)
