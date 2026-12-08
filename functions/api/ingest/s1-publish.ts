@@ -3,8 +3,8 @@
  *
  *   POST /api/ingest/s1-publish    body as POST /api/ingest/s1-study: { manifest, final?, force?, migration?, base_rev? }
  *
- * base_rev (optional compare-and-swap, for several shippers publishing into one study): the study rev the shipper merged its manifest
- * onto ("" when it saw no study). When it differs from the stored rev, nothing is written and the answer is 409 with `current_rev`, so the
+ * base_rev (optional compare-and-swap, for several shippers publishing into one study): the rev of the stored manifest the shipper merged
+ * onto ("" when GET ?gse= found none). The manifest write is conditional on the stored manifest's ETag, so the check and the write act as one. When it differs from the stored rev, nothing is written and the answer is 409 with `current_rev`, so the
  * shipper refetches the manifest, merges again and retries. A post whose manifest rev is already the stored rev (a retried publish that
  * landed) passes. Without base_rev the endpoint behaves as before.
  *
@@ -60,13 +60,18 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   try {
+    // base_rev: compare against the stored manifest (its rev, else the catalog's), and remember its ETag so the manifest write below is
+    // conditional on it: of two publishes that pass this check together, only the first manifest write lands and the other gets 409.
+    let casEtag: string | null | undefined;
     if (body.base_rev !== undefined && body.base_rev !== null && body.manifest !== undefined) {
       const m = body.manifest as { gse?: string; rev?: string };
-      const cur = await env.DB.prepare(`SELECT rev FROM s1_study WHERE gse_id = ?`).bind(m.gse ?? "").first<{ rev: string }>();
-      const current = cur?.rev ?? "";
+      const head = await bucket.head(manifestKey(m.gse ?? ""));
+      const d1 = await env.DB.prepare(`SELECT rev FROM s1_study WHERE gse_id = ?`).bind(m.gse ?? "").first<{ rev: string }>();
+      const current = head ? head.customMetadata?.rev ?? d1?.rev ?? "" : "";
       if (current !== String(body.base_rev) && current !== (m.rev ?? "")) {
         return json({ error: "The study changed since base_rev; refetch the manifest, merge and retry", gse: m.gse ?? null, base_rev: String(body.base_rev), current_rev: current }, 409);
       }
+      casEtag = head ? head.etag : null;
     }
     // Only a new rev gets a migration row: re-posting a stored rev must write nothing (a fresh verified_at would rewrite the row every time).
     const stored = body.manifest !== undefined && body.force !== true
@@ -112,7 +117,13 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         const have = await bucket.head(key);
         if (have && have.customMetadata?.sha256 === sha) r2Manifest = "unchanged";
         else {
-          await bucket.put(key, bytes, { sha256: sha, httpMetadata: { contentType: "application/json" }, customMetadata: { sha256: sha, rev: study.rev } });
+          const opts: R2PutOptions = { sha256: sha, httpMetadata: { contentType: "application/json" }, customMetadata: { sha256: sha, rev: study.rev } };
+          if (casEtag) opts.onlyIf = { etagMatches: casEtag };
+          const put = await bucket.put(key, bytes, opts);
+          if (casEtag && put === null) {
+            const now = await bucket.head(key);
+            return json({ error: "The study changed since base_rev; refetch the manifest, merge and retry", gse: study.gse, base_rev: String(body.base_rev), current_rev: now?.customMetadata?.rev ?? "" }, 409);
+          }
           r2Manifest = "written";
         }
       }
