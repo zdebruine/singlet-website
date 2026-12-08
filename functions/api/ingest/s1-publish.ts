@@ -4,7 +4,8 @@
  *   POST /api/ingest/s1-publish    body as POST /api/ingest/s1-study: { manifest, final?, force?, migration?, base_rev? }
  *
  * base_rev (optional compare-and-swap, for several shippers publishing into one study): the rev of the stored manifest the shipper merged
- * onto ("" when GET ?gse= found none). The manifest write is conditional on the stored manifest's ETag, so the check and the write act as one. When it differs from the stored rev, nothing is written and the answer is 409 with `current_rev`, so the
+ * onto ("" when GET ?gse= found none). The manifest write is conditional on the stored manifest's ETag (or, for a first publish, on no
+ * manifest existing), so the check and the write act as one. When it differs from the stored rev, nothing is written and the answer is 409 with `current_rev`, so the
  * shipper refetches the manifest, merges again and retries. A post whose manifest rev is already the stored rev (a retried publish that
  * landed) passes. Without base_rev the endpoint behaves as before.
  *
@@ -119,8 +120,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         else {
           const opts: R2PutOptions = { sha256: sha, httpMetadata: { contentType: "application/json" }, customMetadata: { sha256: sha, rev: study.rev } };
           if (casEtag) opts.onlyIf = { etagMatches: casEtag };
+          else if (casEtag === null) opts.onlyIf = new Headers({ "If-None-Match": "*" });     // first publish: create only (verified on R2 12-08)
           const put = await bucket.put(key, bytes, opts);
-          if (casEtag && put === null) {
+          if (casEtag !== undefined && put === null) {
             const now = await bucket.head(key);
             return json({ error: "The study changed since base_rev; refetch the manifest, merge and retry", gse: study.gse, base_rev: String(body.base_rev), current_rev: now?.customMetadata?.rev ?? "" }, 409);
           }
