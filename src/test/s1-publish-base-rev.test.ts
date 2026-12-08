@@ -23,11 +23,14 @@ function bucket() {
       const m = key.match(/^s1\/s\/(GSM\d+)\//);
       return m ? { size: SAMPLE.bytes, customMetadata: { sha256: SAMPLE.sha256 } } : null;
     },
-    async put(key: string, bytes: Uint8Array, opts: { customMetadata: Record<string, string>; onlyIf?: { etagMatches?: string } }) {
+    async put(key: string, bytes: Uint8Array, opts: { customMetadata: Record<string, string>; onlyIf?: { etagMatches?: string } | Headers }) {
       const hook = b.beforePut;
       b.beforePut = undefined;
       hook?.();
-      if (opts.onlyIf?.etagMatches && store.get(key)?.etag !== opts.onlyIf.etagMatches) return null;
+      const c = opts.onlyIf;
+      if (c instanceof Headers) {
+        if (c.get("If-None-Match") === "*" && store.has(key)) return null;
+      } else if (c?.etagMatches && store.get(key)?.etag !== c.etagMatches) return null;
       store.set(key, { size: bytes.length, etag: `e${++n}`, customMetadata: opts.customMetadata });
       return {};
     },
@@ -84,6 +87,19 @@ describe("s1-publish base_rev compare-and-swap", () => {
     expect(lost.status).toBe(409);
     expect(lost.body.current_rev).toBe("5".repeat(16));
     expect(studyRev(env)).toBe("1".repeat(16));
+  });
+
+  it("makes a first publish create-only: of two first writers of a new study, the second gets 409 and its retry merges", async () => {
+    const env = await setup();
+    const key = "s1/m/GSE7.json";
+    env.SINGLET_DATA.beforePut = () => env.SINGLET_DATA.store.set(key, { size: 1, etag: "first", customMetadata: { rev: "6".repeat(16) } });
+    const lost = await publish(env, { manifest: manifest(["GSM1000002"], "2".repeat(16)), base_rev: "" });
+    expect(lost.status).toBe(409);
+    expect(lost.body.current_rev).toBe("6".repeat(16));
+    expect(studyRev(env)).toBe("");
+    const retry = await publish(env, { manifest: manifest(["GSM1000001", "GSM1000002"], "7".repeat(16)), base_rev: "6".repeat(16) });
+    expect(retry.status, JSON.stringify(retry.body)).toBe(200);
+    expect(studyRev(env)).toBe("7".repeat(16));
   });
 
   it("passes a retried publish that already landed, and leaves posts without base_rev as before", async () => {
