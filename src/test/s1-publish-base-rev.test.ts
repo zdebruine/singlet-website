@@ -13,18 +13,26 @@ CREATE TABLE sample_qc (gsm_id TEXT PRIMARY KEY, gse_id TEXT, usable INTEGER, qc
 
 /** An R2 stand-in: every object the manifests name is present with the size and SHA-256 they declare. */
 function bucket() {
-  const store = new Map<string, { size: number; customMetadata: Record<string, string> }>();
-  return {
+  const store = new Map<string, { size: number; etag: string; customMetadata: Record<string, string> }>();
+  let n = 0;
+  const b = {
     store,
+    beforePut: undefined as undefined | (() => void),
     async head(key: string) {
       if (store.has(key)) return store.get(key);
       const m = key.match(/^s1\/s\/(GSM\d+)\//);
       return m ? { size: SAMPLE.bytes, customMetadata: { sha256: SAMPLE.sha256 } } : null;
     },
-    async put(key: string, bytes: Uint8Array, opts: { customMetadata: Record<string, string> }) {
-      store.set(key, { size: bytes.length, customMetadata: opts.customMetadata });
+    async put(key: string, bytes: Uint8Array, opts: { customMetadata: Record<string, string>; onlyIf?: { etagMatches?: string } }) {
+      const hook = b.beforePut;
+      b.beforePut = undefined;
+      hook?.();
+      if (opts.onlyIf?.etagMatches && store.get(key)?.etag !== opts.onlyIf.etagMatches) return null;
+      store.set(key, { size: bytes.length, etag: `e${++n}`, customMetadata: opts.customMetadata });
+      return {};
     },
   };
+  return b;
 }
 
 async function setup() {
@@ -65,6 +73,17 @@ describe("s1-publish base_rev compare-and-swap", () => {
     const fresh = await publish(env, { manifest: manifest(["GSM1000001", "GSM1000002"], "3".repeat(16)), base_rev: "1".repeat(16) });
     expect(fresh.status, JSON.stringify(fresh.body)).toBe(200);
     expect(studyRev(env)).toBe("3".repeat(16));
+  });
+
+  it("makes the check and the manifest write one step: a publish that lands between them wins and the other gets 409", async () => {
+    const env = await setup();
+    expect((await publish(env, { manifest: manifest(["GSM1000001"], "1".repeat(16)), base_rev: "" })).status).toBe(200);
+    const key = "s1/m/GSE7.json";
+    env.SINGLET_DATA.beforePut = () => env.SINGLET_DATA.store.set(key, { size: 1, etag: "other", customMetadata: { rev: "5".repeat(16) } });
+    const lost = await publish(env, { manifest: manifest(["GSM1000001", "GSM1000002"], "3".repeat(16)), base_rev: "1".repeat(16) });
+    expect(lost.status).toBe(409);
+    expect(lost.body.current_rev).toBe("5".repeat(16));
+    expect(studyRev(env)).toBe("1".repeat(16));
   });
 
   it("passes a retried publish that already landed, and leaves posts without base_rev as before", async () => {
