@@ -3,7 +3,8 @@
  *
  * A one-core Slurm job on Clipper (singlet-agents hpc/clipper/dashboard) posts one `hpc-dashboard/1` snapshot every
  * 30 minutes to POST /api/ingest/hpc-ops. Two objects live in the HPC_DASHBOARD bucket:
- *   ops/latest.json  the newest snapshot as posted (nodes, queue, campaign headline);
+ *   ops/latest.json  the newest snapshot as posted (nodes, queue, campaign headline, campus network health as the download
+ *                    controller sees it);
  *   ops/series.json  one small `point` per snapshot, oldest first. Every point of the last 7 days is kept; older ones
  *                    thin out to one per hour, then one per 6 hours after 60 days, and go after a year.
  * GET /api/admin/hpc?range=24h|7d|all serves both to site admins (ANALYTICS_ADMINS) only.
@@ -14,6 +15,8 @@ export const OPS_SERIES = "ops/series.json";
 export const OPS_MAX_BODY_BYTES = 512 * 1024;
 export const OPS_SCHEMA = "hpc-dashboard/1";
 export const MAX_POINTS = 6000;
+/** Keys kept per history point, `t` included (the collector sends about 40, campus network keys among them). */
+export const MAX_POINT_KEYS = 64;
 
 export type Point = { t: string } & Record<string, number | string | null>;
 
@@ -31,7 +34,7 @@ export function cleanPoint(raw: unknown): Point | null {
     if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
     else if (typeof v === "string") out[k] = v.slice(0, 16);
     else if (v === null) out[k] = null;
-    if (Object.keys(out).length > 40) break;
+    if (Object.keys(out).length >= MAX_POINT_KEYS) break;
   }
   return out;
 }
