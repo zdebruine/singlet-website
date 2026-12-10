@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appendPoint, checkSnapshot, cleanPoint, inRange, keepPoint } from "../../functions/_shared/hpc-ops";
+import { appendPoint, checkSnapshot, cleanPoint, inRange, keepPoint, MAX_POINT_KEYS } from "../../functions/_shared/hpc-ops";
 
 const NOW = Date.parse("2026-11-20T12:00:00Z");
 const H = 3_600_000;
@@ -9,6 +9,17 @@ describe("cleanPoint", () => {
   it("keeps numbers and short strings under safe keys", () => {
     const p = cleanPoint({ t: "2026-11-20T12:00:00Z", u_cpu: 41.5, bn: "x".repeat(40), "bad key": 1, nested: { a: 1 }, nan: Number.NaN, gone: null });
     expect(p).toEqual({ t: "2026-11-20T12:00:00Z", u_cpu: 41.5, bn: "x".repeat(16), gone: null });
+  });
+  it("keeps up to MAX_POINT_KEYS keys, enough for the campus network keys after the rest", () => {
+    const raw: Record<string, unknown> = { t: "2026-11-20T12:00:00Z" };
+    for (let i = 0; i < 45; i++) raw[`k${i}`] = i;
+    raw.net_delay_p95 = 3.2;
+    raw.net_health = "busy";
+    const p = cleanPoint(raw)!;
+    expect(p.net_delay_p95).toBe(3.2);
+    expect(p.net_health).toBe("busy");
+    for (let i = 0; i < 100; i++) raw[`z${i}`] = i;
+    expect(Object.keys(cleanPoint(raw)!)).toHaveLength(MAX_POINT_KEYS);
   });
   it("needs a time", () => {
     expect(cleanPoint({ u_cpu: 1 })).toBeNull();

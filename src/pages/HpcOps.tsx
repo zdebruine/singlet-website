@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { ThroughputChart, StageCeilings } from "@/components/hpc/Throughput";
 import { CampaignProgress, SetAside } from "@/components/hpc/CampaignDetail";
 import { EtaChart, NodeRates, type EtaHistory, type Rates } from "@/components/hpc/Rates";
+import { CampusNetSection, NET_HEALTH, type CampusNet } from "@/components/hpc/CampusNet";
 import { bestSteadyState, type Ceilings } from "@/lib/hpc-ceilings";
 import { BETA_PROGRESS_PATH, parseProgress, type BetaProgress } from "@/lib/beta-progress";
 
@@ -37,6 +38,7 @@ interface Snap {
   eta_history?: EtaHistory;
   rates?: Rates;
   anvil?: Anvil;
+  campus_net?: CampusNet;
 }
 /** Purdue Anvil's deep-sample lane (collector anvil_info): kept apart from Clipper's rates. */
 interface Anvil {
@@ -300,6 +302,24 @@ function HealthStrip({ points }: { points: Pt[] }) {
   );
 }
 
+/** One tick per snapshot, coloured by the campus network verdict of the 30 minutes before it. */
+function NetHealthStrip({ points }: { points: Pt[] }) {
+  const pts = points.filter((p) => typeof p.net_health === "string");
+  if (pts.length < 2) return null;
+  const t0 = Date.parse(pts[0].t), t1 = Date.parse(pts[pts.length - 1].t), span = Math.max(1, t1 - t0);
+  return (
+    <section className="rounded-lg border border-border p-3">
+      <h3 className="text-sm font-semibold text-foreground">Campus network</h3>
+      <svg viewBox="0 0 1000 24" preserveAspectRatio="none" className="mt-2 h-6 w-full" role="img" aria-label="Campus network health over the time range">
+        {pts.map((p) => (
+          <rect key={p.t} x={(1000 * (Date.parse(p.t) - t0)) / span - 3} y={0} width={6} height={24} fill={(NET_HEALTH[p.net_health as string] ?? NET_HEALTH.unknown).color} />
+        ))}
+      </svg>
+      <div className="mt-1 flex justify-between text-[11px] text-muted-foreground"><span>{new Date(t0).toLocaleString()}</span><span>teal clear, amber busy, red congested, grey not measured</span><span>{new Date(t1).toLocaleString()}</span></div>
+    </section>
+  );
+}
+
 function Dashboard({ snap, points, now, range, catalog, progress }: { snap: Snap; points: Pt[]; now: number; range: Range; catalog: Catalog | null; progress: BetaProgress | null }) {
   const h: Head = snap.campaign.present ? snap.campaign.headline ?? {} : {};
   const camp = snap.campaign.present;
@@ -356,6 +376,8 @@ function Dashboard({ snap, points, now, range, catalog, progress }: { snap: Snap
 
       {snap.anvil?.present && <AnvilSection a={snap.anvil} />}
 
+      <CampusNetSection cn={snap.campus_net} />
+
       <section aria-label="Right now" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         <Tile label="Bottleneck" value={bn ? (bn.includes("down") ? "Download" : bn.includes("comp") || bn.includes("gpu") || bn.includes("cpu") ? "Compute" : h.bottleneck!) : "—"} note={bn ? undefined : waiting} />
         <Tile label="Pairs per second" value={h.pairs_per_s != null ? fmt(h.pairs_per_s, h.pairs_per_s < 100 ? 1 : 0) : "—"} note={h.pairs_per_s != null ? (snap.anvil?.present ? "read pairs aligned on Clipper; Anvil below" : "read pairs aligned, campaign-wide") : waiting} />
@@ -403,12 +425,17 @@ function Dashboard({ snap, points, now, range, catalog, progress }: { snap: Snap
       <section aria-label="History" className="space-y-3">
         <h2 className="text-base font-semibold text-foreground">History ({range === "24h" ? "last 24 hours" : range === "7d" ? "last 7 days" : "everything kept"})</h2>
         <HealthStrip points={points} />
+        <NetHealthStrip points={points} />
         <div className="grid grid-cols-1 gap-3 min-[700px]:grid-cols-2">
           <Chart title="Download bandwidth against target" unit="Gbps" data={data} lines={[{ key: "download_gbps", name: "Measured" }, { key: "download_target_gbps", name: "Target" }]} empty={`No bandwidth data yet. ${waiting}`} />
           <Chart title="Utilization by node kind" unit="% in use" data={data} domainMax={100}
             lines={kinds.map((k) => ({ key: "u_" + k, name: KIND_LABEL[k] ?? k }))} empty="No utilization history yet." />
           <Chart title="Queue" unit="jobs" data={data} lines={[{ key: "q_run", name: "Our running" }, { key: "q_pend", name: "Our pending" }, { key: "q_all_pend", name: "All pending" }]} empty="No queue history yet." />
           <Chart title="Samples shipped and excluded" unit="samples" data={data} lines={[{ key: "shipped", name: "Shipped" }, { key: "excluded", name: "Excluded" }, { key: "review", name: "In review" }]} empty={`No sample counts yet. ${waiting}`} />
+          <Chart title="Campus network signs" unit="ms / %" data={data} lines={[{ key: "net_delay_p95", name: "Delay over floor, 95th pct (ms)" }, { key: "net_busy_pct", name: "Time with a busy sign (%)" }, { key: "net_loss_p95", name: "Resent packets, 95th pct (%)" }]}
+            empty="No campus network measurements in this range: downloads ran in static mode." />
+          <Chart title="Downloads against the controller's allowance" unit="Gbit/s" data={data} lines={[{ key: "net_gbps", name: "Download rate" }, { key: "net_allow_gbps", name: "Allowance (or would allow, in shadow)" }]}
+            empty="No allowance history yet: the controller is not running." />
           <Chart title="Disk" unit="% / GB" data={data} lines={[{ key: "disk_pct", name: "Project space %" }, { key: "staging_used_gb", name: "Staging GB" }, { key: "disk_free_gb", name: "Free GB" }]} empty="No disk history yet." />
         </div>
       </section>
