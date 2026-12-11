@@ -31,7 +31,7 @@ const ISSUES: Issue[] = [
     id: "coverage",
     title: "Coverage: the catalog is still filling",
     effect: "Not every GEO study or sample is here yet. Studies are processed continuously and more are added every day.",
-    action: <>Search or browse to see what is in so far.</>,
+    action: <>Search to see what is in so far.</>,
     details: (
       <p>
         Samples under the low-QC cut-off (under 20% of reads mapped, a median under 30 genes per cell, or fewer than 20 cells called) are kept but left out of
@@ -150,7 +150,6 @@ const KnownIssues = () => {
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <FeedbackButton category="data" className="btn-primary btn-sm">Report an issue</FeedbackButton>
-            <Link to="/campaign" className="btn-secondary btn-sm">Campaign progress</Link>
             <Link to="/benchmarking" className="btn-secondary btn-sm">Benchmarks</Link>
           </div>
 
