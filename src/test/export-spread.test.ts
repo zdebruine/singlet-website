@@ -7,7 +7,6 @@
 import { describe, expect, it } from "vitest";
 import {
   apportion,
-  BLOCK_COLS,
   chooseStudies,
   keepOrder,
   pickSamples,
@@ -135,6 +134,19 @@ describe("planSpread", () => {
     expect(g.matching).toEqual({ cells: sum(many.map((s) => s.cells)), samples: 140, studies: 14 });
   });
 
+  it("draws from fewer samples when they are large, keeping one per study", () => {
+    const big = [...study("GSE1", 1, new Array(8).fill(20_000)), ...study("GSE2", 100, new Array(4).fill(15_000)), ...study("GSE3", 200, [5000])];
+    const [all] = planSpread([big], 5000);
+    expect(all.samples.length).toBe(13);
+    const [few] = planSpread([big], 5000, { maxSampleCells: 100_000 });
+    expect(sum(few.samples.map((x) => x.cells))).toBeLessThanOrEqual(100_000);
+    expect(few.studies.map((x) => x.chosen)).toEqual([2, 3, 1]);
+    // never below one sample per study, however small the allowance
+    const [one] = planSpread([big], 5000, { maxSampleCells: 1 });
+    expect(one.studies.map((x) => x.chosen)).toEqual([1, 1, 1]);
+    expect(one.quota).toBe(5000);
+  });
+
   it("samples each group across its own studies, sharing the file's studies and samples", () => {
     const healthy = [...study("GSE1", 1, [9000, 8000]), ...study("GSE2", 10, [4000]), ...study("GSE3", 20, [500])];
     const ipfLung = [...study("GSE1", 1, [7000, 6000]), ...study("GSE4", 30, [5000, 3000]), ...study("GSE5", 40, [300])];
@@ -189,9 +201,18 @@ describe("takeCells", () => {
     expect(a.get("GSM1")).toHaveLength(200);
     expect(a.get("GSM2")).toHaveLength(100);
     expect(takeCells(plan, new Map([...got].map(([k, v]) => [k, [...v].reverse()])))).toEqual(a);
-    // 200 columns in runs of 64: at most 4 runs touched
-    expect(new Set(a.get("GSM1")!.map((c) => Math.floor(c / BLOCK_COLS))).size).toBeLessThanOrEqual(4);
     expect(keepOrder("GSM1", range(0, 300))).toEqual(keepOrder("GSM1", range(0, 300).reverse()));
+  });
+
+  it("keeps whole runs of neighbouring columns (the index's chunks), cutting only the last one", () => {
+    // ten runs of 35 columns, 100 apart, as the index returns chunks
+    const cols = Array.from({ length: 10 }, (_, k) => range(100 * k, 100 * k + 35)).flat();
+    const kept = takeCells([s("GSE1", 1, 80)], new Map([["GSM1", cols]])).get("GSM1")!;
+    expect(kept).toHaveLength(80);
+    const runs = new Set(kept.map((c) => Math.floor(c / 100)));
+    expect(runs.size).toBe(3);
+    // the runs are in fixed-seed order, not the first columns
+    expect(kept).toEqual(takeCells([s("GSE1", 1, 80)], new Map([["GSM1", cols]])).get("GSM1"));
   });
 
   it("passes a sample's shortfall to its own study first, then to the others", () => {

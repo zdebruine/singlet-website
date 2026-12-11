@@ -250,7 +250,7 @@ and the live cell index on data.singlet.bio; nothing is written to D1 or R2, and
 `/api/cells/export` takes the filter of `/api/cells`. Without a cursor it returns `max_cells` cells sampled across the matching studies
 and samples (`functions/_shared/cells/spread.ts`): each study gets at least a quarter of an equal share (or all it has), the rest in
 proportion to its matching cells, and the same rule spreads a study's share over its samples; at most 10 studies (the largest first) and
-32 samples a file, one organism; cells drawn with a fixed seed in runs of neighbouring columns, so the same link gives the same file.
+32 samples a file (fewer when they are large: a file reads about 130 bytes per cell of each sample it draws from), one organism; cells drawn with a fixed seed in runs of neighbouring columns, so the same link gives the same file.
 `manifest.json` `provenance.sampling` (and the summary's `sampling`) gives the rule and the cells per study. With `cursor` it returns that
 page of `/api/cells/slice` (`max_cells` plays `page_cells`, samples in accession order); a sampled file's `next` is the first page of that
 walk. Either way the cells are decoded: `POST data.singlet.bio/s1/cidx/export` (workers/data/README.md) reads the planned ranges, decodes the pz2 matrices, sums exon

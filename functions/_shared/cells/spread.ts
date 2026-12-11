@@ -6,8 +6,9 @@
  *   1. Studies. A file may hold cells from at most FILE_STUDIES studies (the data Worker's cap). When more match, the studies with the
  *      most matching cells are taken; with groups, the groups take turns choosing their next-largest study, and a study chosen by one
  *      group is open to every group.
- *   2. Samples. At most FILE_SAMPLES samples per file (each costs its matrix headers and cells table, about 0.4 MB, whatever it gives),
- *      shared equally by the groups. A group's sample slots go to its studies in proportion to their matching cells, at least one each
+ *   2. Samples. At most FILE_SAMPLES samples per file, shared equally by the groups, and fewer when the samples are large: each costs
+ *      its matrix headers and cells table (about SAMPLE_BYTES per cell it holds) whatever it gives, so the samples drawn from may hold
+ *      only as many cells as FILE_BYTES leaves after the cells kept (a study with several picks gives one up, the most-picked first). A group's sample slots go to its studies in proportion to their matching cells, at least one each
  *      (when there are more studies than slots, the largest studies get them). Within a study the slots are spread over its samples
  *      ranked by matching cells: the largest, then evenly spaced down the ranking.
  *   3. Cells. The budget goes to the studies with a floor and a proportional share: each study first gets a quarter of an equal share
@@ -15,7 +16,7 @@
  *      study cannot fill goes to the others in the same proportion. Within a study the same rule spreads its cells over its samples.
  *   4. Which cells. The cell index draws each sample's cells at random with a fixed seed, in runs of neighbouring cells (its "chunks"
  *      sampling: neighbouring cells share a stretch of the file, so a run costs what one cell does), and this file keeps each sample's
- *      share, again in fixed-seed runs of BLOCK_COLS columns. A sample that gives fewer cells than its share passes the difference to
+ *      share, taking whole runs in fixed-seed order (keepOrder). A sample that gives fewer cells than its share passes the difference to
  *      the other samples of its study, then to the other studies. The same request gives the same file.
  *
  * Cost: per group at most a few cell-index requests (planRequests), all sent at once, each over the group's chosen samples. A request
@@ -35,12 +36,16 @@ export const FILE_SAMPLES = 32;
 export const FILE_REQUESTS = 6;
 /** Cells one cell-index request returns at most. */
 export const REQUEST_CELLS = 10_000;
-/** Columns kept together when a sample's returned cells are cut to its share (several chunks of the file, so a cut seldom splits one). */
-export const BLOCK_COLS = 256;
+/** Returned columns closer than this belong to one run (a chunk of the file is 30 to 40 columns, so separate chunks are further apart). */
+export const RUN_GAP = 16;
+/** What a file may read, planned (the data Worker refuses more than 64 MB): about CELL_BYTES per cell kept, SAMPLE_BYTES per cell of each sample drawn from (its headers and cells table). */
+export const FILE_BYTES = 48 * 1024 * 1024;
+export const CELL_BYTES = 4_000;
+export const SAMPLE_BYTES = 130;
 export const SPREAD_SEED = 0;
 
 export const SPREAD_RULE =
-  "A sample spread across studies: each study gets at least a quarter of an equal share of the cells (or all it has), the rest in proportion to its matching cells; within a study the same rule spreads its cells over its samples. At most 10 studies and 32 samples per file (the studies with the most matching cells first). Cells are drawn at random with a fixed seed, in runs of neighbouring cells, so the same request gives the same file.";
+  "A sample spread across studies: each study gets at least a quarter of an equal share of the cells (or all it has), the rest in proportion to its matching cells; within a study the same rule spreads its cells over its samples. At most 10 studies (those with the most matching cells) and 32 samples per file, fewer samples when they are large. Cells are drawn at random with a fixed seed, in runs of neighbouring cells, so the same request gives the same file.";
 
 /** A matching sample: its matching cells, and the rows the cell index returns for it (all its cells when the filter is applied here). */
 export interface SpreadSample {
@@ -49,6 +54,8 @@ export interface SpreadSample {
   gse: string;
   cells: number;
   budget: number;
+  /** every cell of the sample (its matrix headers and cells table grow with it); `cells` when not given */
+  size?: number;
 }
 
 export interface PlannedSample extends SpreadSample {
@@ -180,13 +187,14 @@ export function pickSamples<T>(ranked: T[], k: number): T[] {
  * Where each group's cells come from: the studies, the samples drawn from and each sample's share (the rule in the file comment).
  * `groups` are each group's matching samples (one organism); `cellsPerGroup` the cells each group should give. Pure.
  */
-export function planSpread(groups: SpreadSample[][], cellsPerGroup: number, o: { maxStudies?: number; maxSamples?: number } = {}): GroupSpread[] {
+export function planSpread(groups: SpreadSample[][], cellsPerGroup: number, o: { maxStudies?: number; maxSamples?: number; maxSampleCells?: number } = {}): GroupSpread[] {
   const studyRows = groups.map(studiesOf);
   const chosen = chooseStudies(
     studyRows.map((rows) => rows.map((r) => ({ gse: r.gse, cells: r.cells }))),
     o.maxStudies ?? FILE_STUDIES
   );
   const slotsPerGroup = Math.max(1, Math.floor((o.maxSamples ?? FILE_SAMPLES) / Math.max(1, groups.length)));
+  const sizePerGroup = (o.maxSampleCells ?? Infinity) / Math.max(1, groups.length);
   return studyRows.map((rows) => {
     const matching = { cells: rows.reduce((n, r) => n + r.cells, 0), samples: rows.reduce((n, r) => n + r.samples.length, 0), studies: rows.length };
     let mine = rows.filter((r) => chosen.has(r.gse));
@@ -197,6 +205,15 @@ export function planSpread(groups: SpreadSample[][], cellsPerGroup: number, o: {
       mine.map((r) => r.samples.length),
       1
     );
+    // fewer samples while the ones picked hold more cells than the file's share allows (each study keeps one): the study with the
+    // most picks gives one up
+    const size = (k: number[]) => mine.reduce((n, r, i) => n + pickSamples(r.samples, k[i]).reduce((m, x) => m + (x.size ?? x.cells), 0), 0);
+    while (size(slots) > sizePerGroup) {
+      let j = -1;
+      slots.forEach((k, i) => k > 1 && (j < 0 || k > slots[j]) && (j = i));
+      if (j < 0) break;
+      slots[j]--;
+    }
     const picked = mine.map((r, i) => pickSamples(r.samples, slots[i]));
     const capacity = picked.map((p) => p.reduce((n, s) => n + s.cells, 0));
     const k = mine.length;
@@ -261,14 +278,22 @@ export function planRequests(samples: PlannedSample[], maxRequests: number): Spr
   return out;
 }
 
-/** A sample's returned columns in the order they are kept: runs of BLOCK_COLS columns in fixed-seed random order, columns ascending inside. */
+/**
+ * A sample's returned columns in the order they are kept. The index returns whole runs of neighbouring cells (its chunks), so the
+ * columns are split into runs (a gap of more than RUN_GAP columns starts a new one), the runs put in fixed-seed random order, and the
+ * columns ascending inside each: cutting this list keeps whole runs, so the cells kept stay in few chunks of the file.
+ */
 export function keepOrder(gsm: string, cols: number[]): number[] {
   const g = Number(gsm.replace(/^GSM/i, "")) >>> 0;
-  return [...cols].sort((a, b) => {
-    const ka = hash32(SPREAD_SEED, g, Math.floor(a / BLOCK_COLS));
-    const kb = hash32(SPREAD_SEED, g, Math.floor(b / BLOCK_COLS));
-    return ka - kb || a - b;
-  });
+  const sorted = [...new Set(cols)].sort((a, b) => a - b);
+  const runs: number[][] = [];
+  for (const c of sorted) {
+    const last = runs[runs.length - 1];
+    if (last && c - last[last.length - 1] <= RUN_GAP) last.push(c);
+    else runs.push([c]);
+  }
+  runs.sort((a, b) => hash32(SPREAD_SEED, g, a[0]) - hash32(SPREAD_SEED, g, b[0]) || a[0] - b[0]);
+  return runs.flat();
 }
 
 /**
@@ -276,7 +301,7 @@ export function keepOrder(gsm: string, cols: number[]): number[] {
  * samples of its study (in proportion to their shares, as far as they returned more), then to the other studies' samples. Pure.
  */
 export function takeCells(samples: PlannedSample[], got: Map<string, number[]>): Map<string, number[]> {
-  const avail = samples.map((s) => keepOrder(s.gsm, [...new Set(got.get(s.gsm) ?? [])]));
+  const avail = samples.map((s) => keepOrder(s.gsm, got.get(s.gsm) ?? []));
   const take = samples.map((s, i) => Math.min(s.quota, avail[i].length));
   const spare = (i: number) => avail[i].length - take[i];
   const give = (idx: number[], amount: number) => {
@@ -362,9 +387,12 @@ export interface SpreadResult {
 
 /** Plan, ask the cell index (every request at once) and keep each sample's share, for every group. */
 export async function spreadCells(groups: SpreadGroupInput[], cellsPerGroup: number, idx: CellIndex, facts: SampleFacts, o: SpreadFetchOpts): Promise<SpreadResult[]> {
+  // the cells of the samples drawn from, as far as the file's bytes allow after the cells kept (at least a few samples' worth)
+  const maxSampleCells = Math.max(60_000, (FILE_BYTES - CELL_BYTES * cellsPerGroup * groups.length) / SAMPLE_BYTES);
   const plans = planSpread(
     groups.map((g) => g.samples),
-    cellsPerGroup
+    cellsPerGroup,
+    { maxSampleCells }
   );
   const perGroup = Math.max(1, Math.floor(FILE_REQUESTS / Math.max(1, groups.length)));
   const reqs = plans.map((p) => planRequests(p.samples, perGroup));

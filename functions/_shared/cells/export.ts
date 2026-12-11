@@ -189,7 +189,7 @@ export function spreadInputs(filters: { where: Expr | null; result: CellSearchRe
     const push = cellPushdown(f.where, idx, facts);
     const samples: SpreadSample[] = [];
     f.result.perSample.forEach((c, si) => {
-      if (c > 0 && facts.organism[si] === org) samples.push({ si, gsm: facts.gsm[si], gse: facts.gse[si], cells: c, budget: push ? c : Math.max(c, join.siCells[si]) });
+      if (c > 0 && facts.organism[si] === org) samples.push({ si, gsm: facts.gsm[si], gse: facts.gse[si], cells: c, budget: push ? c : Math.max(c, join.siCells[si]), size: Math.max(c, join.siCells[si]) });
     });
     return { where: f.where, push, samples };
   });
