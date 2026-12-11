@@ -528,15 +528,16 @@ singlet_study_modalities(singlet_study("${GSE}"))   # what each sample has`}
               </p>
               <CodeBlock label="bash" code={`curl "${SITE_BASE}/api/bundle/${GSE}/index"`} />
               <p>
-                <Mono>GET /api/bundle/:gse/entry?path=samples/&lt;GSM&gt;/&lt;part&gt;</Mono> says where a part's bytes are: a URL and a
-                byte range.
+                To fetch one part of one sample, ask your assistant: <Mono>get_partial_download</Mono> returns its URL, byte range and a
+                curl command, <Mono>list_bundle_files</Mono> lists the parts, <Mono>find_cells</Mono> picks cells by their statistics or
+                labels and <Mono>slice_cells</Mono> gives the ranges of just those cells' matrix chunks. In code, the loaders do the same:
               </p>
-              <CodeBlock label="bash" code={`curl "${SITE_BASE}/api/bundle/${GSE}/entry?path=samples/${GSM}/exon_counts.1pz"`} />
+              <PyR
+                py={`adata = singlet.load("${GSM}", modalities="spliced")   # one sample, one layer`}
+                r={`sce <- singlet::load("${GSM}", modalities = "spliced")`}
+              />
               <p className="text-sm text-muted-foreground">
-                From an assistant, <Mono>list_bundle_files</Mono> and <Mono>get_partial_download</Mono> return the same ranges;{" "}
-                <Mono>find_cells</Mono> picks cells by their statistics or labels and <Mono>slice_cells</Mono> gives the ranges of just
-                those cells' matrix chunks. Without either package, <a href="#cells">GET /api/cells/export</a> returns cells as plain
-                matrix files.
+                Without either package, <a href="#cells">GET /api/cells/export</a> returns cells as plain matrix files.
               </p>
             </Section>
 

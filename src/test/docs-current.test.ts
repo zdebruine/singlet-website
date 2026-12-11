@@ -61,7 +61,7 @@ describe("the docs are current", () => {
 
   it("do not name the storage format or say genotypes are not stored", () => {
     for (const f of DOCS) {
-      expect(read(f), f).not.toMatch(/\.singlet(?![\w.-])|\.s1\b|\bpz2\b|read_1pz/);
+      expect(read(f), f).not.toMatch(/\.singlet(?![\w.-])|\.s1\b|\.1pz\b|\bpz2\b|read_1pz/);
       expect(read(f), f).not.toMatch(/(genotype|variant)[^.]{0,60}not stored/i);
     }
   });
