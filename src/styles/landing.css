@@ -285,6 +285,17 @@
     letter-spacing: -0.028em;
     text-wrap: balance;
   }
+  /* The home hero fills the window on a laptop or desktop (the navbar is 3.5rem), so the next section starts at the fold.
+     Sizes follow the window's height too, so a short laptop screen still shows all of it. */
+  @media (min-width: 1024px) {
+    .site-hero { height: calc(100svh - 3.5rem); min-height: 520px; max-height: 980px; }
+    .site-hero-h1 { font-size: clamp(30px, min(3.3vw, 5.6svh), 50px); text-wrap: pretty; }
+    .site-hero-lede { font-size: clamp(16px, 2.3svh, 19px); }
+    .site-hero-gap { margin-top: clamp(18px, 3.4svh, 36px); }
+  }
+  @media (max-width: 1023px) {
+    .site-hero-gap { margin-top: 28px; }
+  }
   .site-eyebrow {
     @apply inline-flex items-center gap-2 h-7 px-3 rounded-full text-[12.5px] font-medium;
     background: color-mix(in srgb, var(--tile-lit) 12%, transparent);

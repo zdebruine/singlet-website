@@ -7,10 +7,10 @@ import { apiClient } from "@/integrations/api/client";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { SITE_BASE } from "@/lib/channel";
 import { AskBox, Hero } from "@/components/landing/Hero";
-import { AiReady, Cite, Code, Connect, SearchHere } from "@/components/landing/sections";
+import { Cite, SearchBar, Why } from "@/components/landing/sections";
 
 // The home page is a box to describe cells in, and the reasons to use it. Who arrives and what each part must do is in
-// docs/LANDING.md; how the data is made is on /about. The page is prerendered at build time
+// docs/LANDING.md; how the data is made is on /data. The page is prerendered at build time
 // (scripts/prerender.mjs) from the snapshot in src/lib/snapshot.ts, then refreshed with live numbers in the browser.
 
 /** What the page is, for search engines and AI assistants (schema.org). */
@@ -44,11 +44,12 @@ const Index = () => {
   const { hash } = useLocation();
   const { data: stats } = useQuery({ queryKey: ["corpus-stats"], queryFn: () => apiClient.stats(), staleTime: 120_000 });
 
-  // /#connect, /#access (and the old /#get-started and /quickstart, which land there) scroll to their section.
+  // /#get-started (also /start and /quickstart), /#search and /#why scroll to their section; the old /#connect and
+  // /#access land on Get started, which is now in the hero.
   useEffect(() => {
     if (!hash) return;
     const id = decodeURIComponent(hash.slice(1)).split("/")[0];
-    const t = setTimeout(() => document.getElementById(id === "get-started" ? "connect" : id === "access" ? "code" : id)?.scrollIntoView({ block: "start" }), 60);
+    const t = setTimeout(() => document.getElementById(id === "connect" || id === "access" || id === "code" ? "get-started" : id)?.scrollIntoView({ block: "start" }), 60);
     return () => clearTimeout(t);
   }, [hash]);
 
@@ -57,10 +58,8 @@ const Index = () => {
       <Navbar />
       <main className="flex-1">
         <Hero stats={stats} />
-        <Connect />
-        <Code />
-        <SearchHere ask={<AskBox />} />
-        <AiReady />
+        <SearchBar ask={<AskBox />} />
+        <Why />
         <Cite />
       </main>
       <Footer />
