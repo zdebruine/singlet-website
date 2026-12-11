@@ -80,6 +80,12 @@ export interface SlicePage {
   ms: { cells: number; plan: number };
 }
 
+/** The cursor of the first page of a query (the start of the walk through every matching cell, in accession order). */
+export async function startCursor(q: CellQuery, idx: CellIndex): Promise<string> {
+  const qd = await digest(`${canonicalWhere(q.where)}|${q.include_low_qc}`);
+  return b64(JSON.stringify({ v: idx.version, q: qd, k: 0, c: null } satisfies Cursor));
+}
+
 export async function slicePage(q: CellQuery, result: CellSearchResult, idx: CellIndex, facts: SampleFacts, opts: SliceOpts): Promise<SlicePage> {
   const where = canonicalWhere(q.where);
   const qd = await digest(`${where}|${q.include_low_qc}`);

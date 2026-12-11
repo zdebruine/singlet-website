@@ -1,16 +1,21 @@
 /**
  * Cell export: the cells of a cell search as decoded files behind one plain link (GET /api/cells/export), and the per-cell-type gene
- * summary the MCP tool `export_cells` quotes. The page of cells is the one /api/cells/slice returns for the same filter, page_cells and
- * cursor (./slice.ts); the data Worker decodes it (`POST data.singlet.bio/s1/cidx/export`, workers/data/src/export.ts) and this route
- * pipes the zip through, with each sample's facts (tissue, disease, stage, ...) added to the cell table.
+ * summary the MCP tool `export_cells` quotes. The data Worker decodes the cells (`POST data.singlet.bio/s1/cidx/export`,
+ * workers/data/src/export.ts) and this route pipes the zip through, with each sample's facts (tissue, disease, stage, ...) added to the
+ * cell table.
  *
  *   GET /api/cells/export?where=<JSON>&q=...&include_low_qc=1&genes=CD8A,GZMB&max_cells=2000&modality=counts&cursor=...&format=mtx|summary
  *
+ * Which cells: without a cursor, `max_cells` cells sampled across the matching studies and samples (./spread.ts: a floor per study,
+ * the rest in proportion to matching cells, fixed seed), and manifest.json's provenance.sampling (the summary's `sampling`) says so,
+ * with the cells per study. Its `next` link starts the walk through every matching cell: with a cursor the file is that page of
+ * /api/cells/slice (./slice.ts, samples in accession order), and its `next` the page after.
+ *
  * Groups: `groups=[{"name": "IPF", "where": {...}}, {"name": "Healthy", "where": {...}}]` (GET JSON or POST body, 1 to
- * MAX_EXPORT_GROUPS) puts the first page of every group into one zip: one matrix for all of them, `max_cells` per group (the file's
- * 10,000-cell cap is shared, so each group gives at most 10,000 / groups). manifest.json's provenance.groups says which cells are in
- * which group (`cells`: GSM -> matrix columns), with each group's filter, its matching totals and its cells per study. The site
- * adds a `group` column to obs.tsv.gz from it (src/lib/group-bundle.ts).
+ * MAX_EXPORT_GROUPS) puts a sample of every group into one zip, each spread across the group's own studies: one matrix for all of
+ * them, `max_cells` per group (the file's 10,000-cell cap is shared, so each group gives at most 10,000 / groups). manifest.json's
+ * provenance.groups says which cells are in which group (`cells`: GSM -> matrix columns), with each group's filter, its matching totals
+ * and its cells per study. The site adds a `group` column to obs.tsv.gz from it (src/lib/group-bundle.ts).
  *
  * No account is needed to open a link. With the Pages secret CIDX_INTERNAL_SECRET (the data Worker's), the Worker counts the request
  * against whoever opened it (their address, or their account when an MCP client asks) rather than against the site.
@@ -18,14 +23,16 @@
 import { siteOrigin } from "../channel";
 import { CORS_HEADERS } from "../cors";
 import type { AppEnv, WaitUntil } from "../env";
+import type { CellIndex } from "./atlas-index";
 import type { Identity } from "../identity";
 import { s1Url } from "../s1-urls";
 import { assertQuestionUnderstood, loadInputs, parseCellRequest, readQuestion, type Inputs, type ParsedRequest } from "./http";
 import { parseCellQuestion } from "./nl";
-import { canonicalWhere, parseWhere, QueryError, rowScanWhere, runCellQuery, type CellQuery, type Expr } from "./query";
+import { canonicalWhere, cellPushdown, joinOf, parseWhere, QueryError, rowScanWhere, runCellQuery, type CellQuery, type CellSearchResult, type Expr } from "./query";
 import { DONOR_STATUS, TISSUE_TYPES, TUMOR_SAMPLE_TYPES, type SampleFacts } from "./sample-facts";
 import { cellLineOf, CULTURED_CELL } from "./cell-lines";
-import { PAGE_CELLS_MAX, slicePage, type SlicePage } from "./slice";
+import { PAGE_CELLS_MAX, slicePage, startCursor, type SlicePage } from "./slice";
+import { SPREAD_RULE, SPREAD_SEED, spreadCells, type SpreadGroupInput, type SpreadResult, type SpreadSample } from "./spread";
 
 export const EXPORT_DEFAULT_CELLS = 2000;
 export const exportBase = () => `${siteOrigin()}/api/cells/export`;
@@ -165,9 +172,71 @@ export interface PlannedExport {
   name: string;
   body: Record<string, unknown>;
   inputs: Inputs;
+  /** how the cells were chosen, for a file without a cursor (null for a page of the walk in accession order) */
+  sampling: Record<string, unknown> | null;
 }
 
-/** The page of cells and the data Worker's export body. */
+/**
+ * Each filter's matching samples as spreadCells takes them. One file holds one reference, so only the organism with the most matching
+ * cells (over every filter) is drawn from.
+ */
+export function spreadInputs(filters: { where: Expr | null; result: CellSearchResult }[], idx: CellIndex, facts: SampleFacts): { groups: SpreadGroupInput[]; organism: string | null } {
+  const join = joinOf(idx, facts);
+  const byOrg = new Map<number, number>();
+  for (const f of filters) f.result.perSample.forEach((c, si) => c > 0 && byOrg.set(facts.organism[si], (byOrg.get(facts.organism[si]) ?? 0) + c));
+  const org = [...byOrg.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0];
+  const groups = filters.map((f) => {
+    const push = cellPushdown(f.where, idx, facts);
+    const samples: SpreadSample[] = [];
+    f.result.perSample.forEach((c, si) => {
+      if (c > 0 && facts.organism[si] === org) samples.push({ si, gsm: facts.gsm[si], gse: facts.gse[si], cells: c, budget: push ? c : Math.max(c, join.siCells[si]) });
+    });
+    return { where: f.where, push, samples };
+  });
+  return { groups, organism: org === undefined ? null : (facts.vocab.organism[org] ?? null) };
+}
+
+/** What a file says about how its cells were chosen (manifest.json provenance.sampling, the summary's `sampling`). */
+export function samplingNote(spread: SpreadResult[], organism: string | null, extra: Record<string, unknown> = {}): Record<string, unknown> {
+  const studies: Record<string, number> = {};
+  for (const g of spread) for (const [gse, n] of Object.entries(g.studies)) studies[gse] = (studies[gse] ?? 0) + n;
+  return {
+    method: "spread across studies",
+    rule: SPREAD_RULE,
+    seed: SPREAD_SEED,
+    organism,
+    studies_in_file: Object.keys(studies).length,
+    samples_in_file: new Set(spread.flatMap((g) => g.cells.map((c) => c[0]))).size,
+    studies: Object.fromEntries(Object.entries(studies).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))),
+    index_requests: spread.reduce((n, g) => n + g.requests, 0),
+    ...extra,
+  };
+}
+
+/** A sampled file's cells in the shape of a slice page (what exportResponse and the MCP tool read). */
+function sampledPage(where: Expr | null, q: CellQuery, r: CellSearchResult, idx: CellIndex, cells: [string, number[]][], gse: Record<string, string>, expected: number, next: string | null, filtered: "index" | "here", ms: number): SlicePage {
+  const n = cells.reduce((k, [, c]) => k + c.length, 0);
+  return {
+    query: { where: canonicalWhere(where), include_low_qc: q.include_low_qc },
+    page: { samples: cells.length, studies: new Set(cells.map(([g]) => gse[g])).size, cells: n, expected_cells: expected, complete_samples: false },
+    progress: { samples_done: cells.length, samples_total: r.totals.samples, cells_total: r.totals.cells },
+    cells,
+    objects: cells.map(([g, c]) => ({ gsm_id: g, gse_id: gse[g] ?? "", url: "", n_cells: c.length, ranges: [] })),
+    bytes: 0,
+    requests: 0,
+    gather: { url: s1Url("s1/cidx/gather"), body: { version: idx.version, cells } },
+    filtered,
+    next_cursor: next,
+    index_version: idx.version,
+    ms: { cells: ms, plan: 0 },
+  };
+}
+
+/**
+ * The cells of a file and the data Worker's export body. Without a cursor the file is a sample spread across the matching studies
+ * and samples (./spread.ts); with one it is that page of the walk through every matching cell in accession order (./slice.ts). A
+ * sample's `next` is the start of that walk (null when the sample already holds every matching cell).
+ */
 export async function planExport(env: AppEnv, identity: Identity, waitUntil: WaitUntil, er: ExportRequest, authorization: string | null, viaModel = false, request: Request | null = null): Promise<PlannedExport> {
   const inputs = await loadInputs(env, waitUntil);
   let where = er.p.query.where;
@@ -180,7 +249,27 @@ export async function planExport(env: AppEnv, identity: Identity, waitUntil: Wai
   const query: CellQuery = { ...er.p.query, where, offset: 0 };
   const r = runCellQuery(query, inputs.idx, inputs.facts);
   rowScanWhere(where, inputs.idx, inputs.facts, []); // refuses ranges the index cannot apply
-  const page = await slicePage(query, r, inputs.idx, inputs.facts, { pageCells: er.maxCells, cursor: er.p.cursor, modalities: null, authorization, headers: workerHeaders(env, request, identity) });
+  const headers = workerHeaders(env, request, identity);
+  let page: SlicePage;
+  let sampling: Record<string, unknown> | null = null;
+  if (er.p.cursor) {
+    page = await slicePage(query, r, inputs.idx, inputs.facts, { pageCells: er.maxCells, cursor: er.p.cursor, modalities: null, authorization, headers });
+  } else {
+    const t0 = Date.now();
+    const sp = spreadInputs([{ where, result: r }], inputs.idx, inputs.facts);
+    const [res] = await spreadCells(sp.groups, er.maxCells, inputs.idx, inputs.facts, { headers });
+    const got = res.cells.reduce((n, [, c]) => n + c.length, 0);
+    const next = got >= r.totals.cells ? null : await startCursor(query, inputs.idx);
+    const gse = Object.fromEntries(res.plan.samples.map((s) => [s.gsm, s.gse]));
+    page = sampledPage(where, query, r, inputs.idx, res.cells, gse, res.plan.quota, next, sp.groups[0].push ? "index" : "here", Date.now() - t0);
+    sampling = samplingNote([res], sp.organism, {
+      cells: got,
+      studies_matching: r.totals.studies,
+      samples_matching: r.totals.samples,
+      cells_matching: r.totals.cells,
+      next: next ? "`next` starts the walk through every matching cell in accession order, file by file; it holds this file's cells again." : null,
+    });
+  }
   const name = `singlet_cells_${await hash8(canonicalWhere(where) + "|" + query.include_low_qc + "|" + (er.genes ?? []).join(","))}${er.p.cursor ? `_${await hash8(er.p.cursor)}` : ""}`;
   const gsms = page.cells.map((c) => c[0]);
   const body = {
@@ -199,34 +288,34 @@ export async function planExport(env: AppEnv, identity: Identity, waitUntil: Wai
       cursor: er.p.cursor,
       page: page.page,
       progress: page.progress,
+      ...(sampling ? { sampling } : {}),
       link: exportLink(where, { include_low_qc: query.include_low_qc, genes: er.genes, maxCells: er.maxCells, modality: er.modality, cursor: er.p.cursor }),
       next: page.next_cursor ? exportLink(where, { include_low_qc: query.include_low_qc, genes: er.genes, maxCells: er.maxCells, modality: er.modality, cursor: page.next_cursor }) : null,
       facts_built_at: inputs.facts.built_at,
       release_policy: inputs.facts.policy,
     },
   };
-  return { where, page, name, body, inputs };
+  return { where, page, name, body, inputs, sampling };
 }
 
-/** What the export of one group took: its filter, how many cells match it, and the cells of its first page. */
+/** What the export of one group took: its filter, how many cells match it, and the cells drawn from it. */
 export interface GroupPage {
   name: string;
   where: Expr;
   matching: { cells: number; samples: number; studies: number };
-  /** [GSM, matrix columns] as slicePage gives them */
+  /** [GSM, matrix columns] */
   cells: [string, number[]][];
   /** GSM -> GSE */
   gse: Record<string, string>;
+  /** samples the group drew from (its share of the file's samples) */
+  samples_drawn?: number;
 }
-
-/** Pages read per group at most (each is one read of the cell index). */
-const GROUP_PAGES = 6;
 
 /** Cells each group gives when `groups` share one file. */
 export const perGroupCells = (maxCells: number, groups: number): number => Math.max(1, Math.min(maxCells, Math.floor(PAGE_CELLS_MAX / Math.max(1, groups))));
 
 /**
- * The groups' pages as one cell list (a cell in two groups is listed once) and the provenance that says which cells belong to which
+ * The groups' cells as one cell list (a cell in two groups is listed once) and the provenance that says which cells belong to which
  * group, with each group's cells per study. Pure: the planning is in planGroupExport.
  */
 export function mergeGroupPages(pages: GroupPage[]): { cells: [string, number[]][]; groups: Record<string, unknown>[]; overlap: number } {
@@ -245,55 +334,51 @@ export function mergeGroupPages(pages: GroupPage[]): { cells: [string, number[]]
       for (const c of cols) s.add(c);
     }
     listed += n;
-    return { name: g.name, where: JSON.parse(canonicalWhere(g.where)), matching: g.matching, exported_cells: n, studies, cells };
+    const sorted = Object.fromEntries(Object.entries(studies).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)));
+    return { name: g.name, where: JSON.parse(canonicalWhere(g.where)), matching: g.matching, exported_cells: n, ...(g.samples_drawn !== undefined ? { samples_in_file: g.samples_drawn } : {}), studies: sorted, cells };
   });
   const cells = [...all.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([gsm, s]): [string, number[]] => [gsm, [...s].sort((a, b) => a - b)]);
   const unique = cells.reduce((n, [, c]) => n + c.length, 0);
   return { cells, groups, overlap: listed - unique };
 }
 
-/** The first page of each group, merged into one data Worker export body. */
+/** Every group's cells, each a sample spread across the group's own studies (./spread.ts), merged into one data Worker export body. */
 export async function planGroupExport(env: AppEnv, identity: Identity, waitUntil: WaitUntil, er: ExportRequest, authorization: string | null, request: Request | null = null): Promise<PlannedExport> {
+  void authorization;
   const inputs = await loadInputs(env, waitUntil);
   const groups = er.groups ?? [];
   const per = perGroupCells(er.maxCells, groups.length);
-  const pages: GroupPage[] = [];
-  let last: SlicePage | null = null;
-  for (const g of groups) {
+  const t0 = Date.now();
+  const results = groups.map((g) => {
     const query: CellQuery = { ...er.p.query, where: g.where, offset: 0 };
     const r = runCellQuery(query, inputs.idx, inputs.facts);
     rowScanWhere(g.where, inputs.idx, inputs.facts, []);
-    // A page stops at whole samples, so a group can take a few pages to reach its share.
-    const cells: [string, number[]][] = [];
-    const gse: Record<string, string> = {};
-    let got = 0;
-    let cursor: string | null = null;
-    for (let n = 0; n < GROUP_PAGES && got < per; n++) {
-      const page = await slicePage(query, r, inputs.idx, inputs.facts, { pageCells: per - got, cursor, modalities: null, authorization, headers: workerHeaders(env, request, identity) });
-      last = page;
-      for (const [gsm, cols] of page.cells) {
-        const take = cols.slice(0, per - got);
-        if (!take.length) break;
-        cells.push([gsm, take]);
-        got += take.length;
-      }
-      for (const o of page.objects) gse[o.gsm_id] = o.gse_id;
-      cursor = page.next_cursor;
-      if (!cursor) break;
-    }
-    pages.push({ name: g.name, where: g.where, matching: { cells: r.totals.cells, samples: r.totals.samples, studies: r.totals.studies }, cells, gse });
-  }
+    return { where: g.where, result: r };
+  });
+  const sp = spreadInputs(results, inputs.idx, inputs.facts);
+  const spread = await spreadCells(sp.groups, per, inputs.idx, inputs.facts, { headers: workerHeaders(env, request, identity) });
+  const pages: GroupPage[] = groups.map((g, i) => {
+    const t = results[i].result.totals;
+    return {
+      name: g.name,
+      where: g.where,
+      matching: { cells: t.cells, samples: t.samples, studies: t.studies },
+      cells: spread[i].cells,
+      gse: Object.fromEntries(spread[i].plan.samples.map((s) => [s.gsm, s.gse])),
+      samples_drawn: spread[i].cells.length,
+    };
+  });
   const merged = mergeGroupPages(pages);
   const name = `singlet_groups_${await hash8(pages.map((p) => `${p.name}=${canonicalWhere(p.where)}`).join("|") + "|" + er.p.query.include_low_qc + "|" + per + "|" + (er.genes ?? []).join(","))}`;
   const gsms = merged.cells.map((c) => c[0]);
+  const gseAll: Record<string, string> = Object.assign({}, ...pages.map((p) => p.gse));
+  const sampling = samplingNote(spread, sp.organism);
   const page: SlicePage = {
-    ...last!,
-    cells: merged.cells,
-    page: { ...last!.page, cells: merged.cells.reduce((n, [, c]) => n + c.length, 0) },
+    ...sampledPage(null, { ...er.p.query, where: null, offset: 0 }, results[0].result, inputs.idx, merged.cells, gseAll, per * groups.length, null, "index", Date.now() - t0),
     progress: { samples_done: gsms.length, samples_total: gsms.length, cells_total: pages.reduce((n, p) => n + p.matching.cells, 0) },
   };
   const body = {
-    version: last!.index_version,
+    version: inputs.idx.version,
     cells: merged.cells,
     ...(er.genes ? { genes: er.genes } : {}),
     modality: er.modality,
@@ -305,13 +390,14 @@ export async function planGroupExport(env: AppEnv, identity: Identity, waitUntil
       groups: merged.groups,
       cells_per_group: per,
       cells_in_two_groups: merged.overlap,
+      sampling,
       include_low_qc: er.p.query.include_low_qc,
       facts_built_at: inputs.facts.built_at,
       release_policy: inputs.facts.policy,
       next: null,
     },
   };
-  return { where: null, page, name, body, inputs };
+  return { where: null, page, name, body, inputs, sampling };
 }
 
 /** Headers that tell the data Worker who is asking (see the file comment). */
@@ -359,6 +445,12 @@ export async function exportResponse(env: AppEnv, request: Request, waitUntil: W
     return new Response(JSON.stringify({ error: "no_cells", message: "No cells match this filter (or this page is past the last one).", progress: plan.page.progress }), { status: 404, headers: h });
   }
   const res = await callExport(env, request, identity, plan.body);
+  if (er.format === "summary" && res.ok && plan.sampling) {
+    // the summary says, like the file's manifest, that its cells are a sample spread across studies
+    const j = (await res.json()) as Record<string, unknown>;
+    h.set("content-type", "application/json; charset=utf-8");
+    return new Response(JSON.stringify({ ...j, sampling: plan.sampling }), { status: 200, headers: h });
+  }
   for (const k of PASS) {
     const v = res.headers.get(k);
     if (v) h.set(k, v);

@@ -247,12 +247,17 @@ and the live cell index on data.singlet.bio; nothing is written to D1 or R2, and
 
 ## Export: the cells as files
 
-`/api/cells/export` takes the filter of `/api/cells` and the page of `/api/cells/slice` (`max_cells` plays `page_cells`), and returns that
-page decoded: `POST data.singlet.bio/s1/cidx/export` (workers/data/README.md) reads the planned ranges, decodes the pz2 matrices, sums exon
+`/api/cells/export` takes the filter of `/api/cells`. Without a cursor it returns `max_cells` cells sampled across the matching studies
+and samples (`functions/_shared/cells/spread.ts`): each study gets at least a quarter of an equal share (or all it has), the rest in
+proportion to its matching cells, and the same rule spreads a study's share over its samples; at most 10 studies (the largest first) and
+48 samples a file, one organism; cells drawn with a fixed seed in runs of neighbouring columns, so the same link gives the same file.
+`manifest.json` `provenance.sampling` (and the summary's `sampling`) gives the rule and the cells per study. With `cursor` it returns that
+page of `/api/cells/slice` (`max_cells` plays `page_cells`, samples in accession order); a sampled file's `next` is the first page of that
+walk. Either way the cells are decoded: `POST data.singlet.bio/s1/cidx/export` (workers/data/README.md) reads the planned ranges, decodes the pz2 matrices, sums exon
 and intron rows into genes and streams a zip of `matrix.mtx.gz` (genes x cells), `features.tsv.gz`, `barcodes.tsv.gz` (`<GSM>_<column>`),
 `obs.tsv.gz` (cell type, ontology id, sex, ancestry, UMIs, and the sample's organism, assay, tissue, disease, stage, tissue_type,
 tumor_sample_type, donor_status, age) and `manifest.json` (query, source objects, index version). The `X-Export-Next` header (and
-`Link: rel="next"`) is the next page. `format=summary` returns, per cell type, the mean count, mean counts per 10k and fraction expressing of
+`Link: rel="next"`) is the next page of the walk. `format=summary` returns, per cell type, the mean count, mean counts per 10k and fraction expressing of
 up to 50 `genes`. The MCP tool `export_cells` returns the link, the page's samples and, for up to 20 genes, that summary as text, so an
 assistant without code execution can hand over the cells and answer expression questions.
 

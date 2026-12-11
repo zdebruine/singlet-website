@@ -60,7 +60,7 @@ export const CELL_TOOLS = [
     name: "export_cells",
     title: "Export matching cells as a download link",
     description:
-      "Hand the user the cells a search_cells filter matches as a file: a plain HTTPS link (no account needed to download) to a zip of matrix.mtx.gz, features.tsv.gz, barcodes.tsv.gz and obs.tsv.gz (10x layout, genes x cells, UMI counts summed to genes; opens with scanpy.read_10x_mtx or Seurat::Read10X) with each cell's type, sex, ancestry and its sample's tissue, disease and stage. The server decodes the cells; no code execution or singlet package is needed. One link holds one page (max_cells, default 2,000, at most 10,000 cells from at most 10 studies); `next_link` holds the next page. With `genes` (up to 20) the answer also gives, computed now, each gene's mean count, mean counts per 10k and fraction of cells expressing it per cell type, so you can answer expression questions directly. Same `where` / `question` as search_cells.",
+      "Hand the user the cells a search_cells filter matches as a file: a plain HTTPS link (no account needed to download) to a zip of matrix.mtx.gz, features.tsv.gz, barcodes.tsv.gz and obs.tsv.gz (10x layout, genes x cells, UMI counts summed to genes; opens with scanpy.read_10x_mtx or Seurat::Read10X) with each cell's type, sex, ancestry and its sample's tissue, disease and stage. The server decodes the cells; no code execution or singlet package is needed. One link holds one file (max_cells, default 2,000, at most 10,000 cells from at most 10 studies). Without `cursor` the file is a sample spread across the matching studies and samples (each study gets a floor, the rest in proportion to its matching cells; fixed seed, so the same call gives the same file), and the answer lists its cells per study. To take every matching cell instead, follow `next_cursor` / `next_link`: they walk all matching cells in accession order, a page per call (the first page holds the sampled cells again). With `genes` (up to 20) the answer also gives, computed now, each gene's mean count, mean counts per 10k and fraction of cells expressing it per cell type, so you can answer expression questions directly. Same `where` / `question` as search_cells.",
     inputSchema: {
       type: "object",
       properties: {
@@ -70,7 +70,7 @@ export const CELL_TOOLS = [
         genes: { type: "array", items: { type: "string" }, maxItems: 2000, description: "Gene symbols or Ensembl ids. Keeps only these genes in the file; with 20 or fewer, the answer carries per-cell-type means." },
         max_cells: { type: "integer", minimum: 1, maximum: 10000, default: 2000, description: "Cells per link (one page)." },
         modality: { type: "string", enum: ["counts", "spliced", "unspliced"], default: "counts", description: "counts = spliced + unspliced." },
-        cursor: { type: "string", description: "next_cursor of the previous answer (the next page)." },
+        cursor: { type: "string", description: "next_cursor of the previous answer: the next page of the walk through every matching cell (accession order)." },
       },
       additionalProperties: false,
     },
@@ -274,6 +274,7 @@ export async function exportCellsTool(env: AppEnv, identity: Identity, waitUntil
     plan: dj.plan ?? null,
     query: { where: plan.where, include_low_qc: er.p.query.include_low_qc, genes: er.genes, max_cells: er.maxCells, modality: er.modality },
     samples: pg.cells.map(([g, c]) => ({ gsm_id: g, gse_id: pg.objects.find((o) => o.gsm_id === g)?.gse_id ?? null, cells: c.length })),
+    ...(plan.sampling ? { sampling: plan.sampling } : {}),
     ...(summary ? { summary } : {}),
     ...(summaryError ? { summary_error: summaryError } : {}),
     summary_link: er.genes?.length ? exportLink(plan.where, { ...opts, cursor: er.p.cursor, format: "summary" }) : null,
@@ -290,13 +291,22 @@ export function exportCellsText(j: Record<string, any>): string {
   const what = j.query?.genes?.length ? `${j.query.genes.length} requested genes` : "every gene";
   const counts = j.query?.modality && j.query.modality !== "counts" ? `${j.query.modality} UMI counts` : "UMI counts (spliced + unspliced)";
   L.push(`Download (no account needed): ${j.link}`);
-  L.push(
-    `It holds ${fmt(pg.cells)} cells from ${fmt(pg.samples)} samples of ${fmt(studies)} studies (${fmt(pr.cells_total)} cells match in all${j.next_link ? `; this is one page: ${fmt(pr.samples_done)} of ${fmt(pr.samples_total)} samples so far` : ""}), ${what}, ${counts}. The server builds the zip when the link is opened (seconds to a minute) from ${fmtBytes(j.plan?.bytes)} of the samples' files.`
-  );
-  if (j.next_link) L.push(`Next page: ${j.next_link}`);
+  const sp = j.sampling as { studies?: Record<string, number> } | undefined;
+  if (sp) {
+    const per = Object.entries(sp.studies ?? {}).map(([g, n]) => `${g} ${fmt(n)}`);
+    L.push(
+      `It holds ${fmt(pg.cells)} cells sampled across ${fmt(studies)} studies and ${fmt(pg.samples)} samples (${fmt(pr.cells_total)} cells in ${fmt(pr.samples_total)} samples match in all), ${what}, ${counts}. Cells per study: ${per.join(", ") || "none"}. The server builds the zip when the link is opened (seconds to a minute) from ${fmtBytes(j.plan?.bytes)} of the samples' files.`
+    );
+    if (j.next_link) L.push(`Every matching cell instead, page by page in accession order (the first page holds these cells again): ${j.next_link}`);
+  } else {
+    L.push(
+      `It holds ${fmt(pg.cells)} cells from ${fmt(pg.samples)} samples of ${fmt(studies)} studies (${fmt(pr.cells_total)} cells match in all${j.next_link ? `; this is one page: ${fmt(pr.samples_done)} of ${fmt(pr.samples_total)} samples so far` : ""}), ${what}, ${counts}. The server builds the zip when the link is opened (seconds to a minute) from ${fmtBytes(j.plan?.bytes)} of the samples' files.`
+    );
+    if (j.next_link) L.push(`Next page: ${j.next_link}`);
+  }
   L.push("", `Files: ${j.format}. Python: adata = scanpy.read_10x_mtx("<folder>"), then join obs.tsv.gz. R: Seurat::Read10X("<folder>").`);
   const smp = (j.samples ?? []) as any[];
-  L.push(`Samples in this page: ${smp.slice(0, 30).map((s) => `${s.gsm_id} (${s.gse_id}) ${s.cells}`).join(", ")}${smp.length > 30 ? ", ..." : ""}`);
+  L.push(`Samples in this ${sp ? "file" : "page"}: ${smp.slice(0, 30).map((s) => `${s.gsm_id} (${s.gse_id}) ${s.cells}`).join(", ")}${smp.length > 30 ? ", ..." : ""}`);
   const s = j.summary;
   if (s) {
     L.push("", `Expression in these ${fmt(s.cells)} cells by cell type (mean UMI count / mean counts per 10k / % of cells expressing):`);
