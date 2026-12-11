@@ -83,7 +83,7 @@ const GpuEngine = () => {
       <main className="flex-1 container-site py-12 md:py-16">
         <div className="max-w-3xl">
           <p className="text-[12.5px] font-medium uppercase tracking-wider text-primary">
-            <Link to="/data" className="hover:underline">Data</Link> · the engine
+            <Link to="/docs/processing" className="hover:underline">Data</Link> · the engine
           </p>
           <h1 className="mt-1 font-display text-3xl md:text-4xl font-bold tracking-tightest text-foreground">GPU engine</h1>
           <p className="mt-3 text-[15px] text-muted-foreground">

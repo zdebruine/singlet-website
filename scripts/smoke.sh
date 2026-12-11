@@ -39,6 +39,7 @@ check() { # name, expected-status, url, [body-pattern], [content-type-pattern]
 
 check "home"                 200 "$BASE/"                                   "<div id=\"root\""
 check "study page (SPA)"     200 "$BASE/study/GSE138867"                    "<div id=\"root\""     "text/html"
+check "labels docs page"     200 "$BASE/docs/labels"                        "<div id=\"root\""     "text/html"
 check "study api"            200 "$BASE/api/gse/GSE138867"                  "GSE138867"
 check "study completeness"   200 "$BASE/api/gse/GSE138867"                  "\"completeness\": *{"
 check "library api deployed" 405 "$BASE/api/library"                       "method_not_allowed"

@@ -6,6 +6,7 @@ Studies are reprocessed from all of their reads in SRA. More are added every day
 
 - Known issues: https://singlet.bio/known-issues
 - Benchmarks against the authors' own results: https://singlet.bio/benchmarking
+- How search works, how the data is processed, and every label with how it is measured: https://singlet.bio/docs/search, https://singlet.bio/docs/processing, https://singlet.bio/docs/labels
 
 What each sample carries: transcriptomics (gene expression as spliced, unspliced and ambiguous counts, splice junctions and exon inclusion from them, cell calls and per-cell QC) and per-cell labels:
 - cell type (Cell Ontology, every level of the call; levels below lineage are previews);

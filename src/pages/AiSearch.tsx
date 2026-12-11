@@ -49,7 +49,7 @@ const AiSearch = () => {
             </div>
             <p className="mt-6 text-[14px] text-muted-foreground">
               Browsing, filtering and downloading never need an account.{" "}
-              <Link to="/data#made" className="inline-flex min-h-6 items-center text-[var(--accent-text)] underline underline-offset-4">
+              <Link to="/docs/processing#made" className="inline-flex min-h-6 items-center text-[var(--accent-text)] underline underline-offset-4">
                 How search works
               </Link>
             </p>

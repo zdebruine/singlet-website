@@ -8,9 +8,10 @@ vi.mock("@/components/Footer", () => ({ default: () => null }));
 vi.mock("@/components/auth/AuthProvider", () => ({ useAuth: () => ({ user: null, loading: false }) }));
 
 import Index from "../pages/Index";
-import FastSearch from "../pages/FastSearch";
-import Data from "../pages/Data";
-import AiReady from "../pages/AiReady";
+import DocsSearch from "../pages/DocsSearch";
+import DocsProcessing from "../pages/DocsProcessing";
+import DocsLabels from "../pages/DocsLabels";
+import { LABELS } from "@/components/site/LabelExplorer";
 
 function renderPage(el: React.ReactElement) {
   vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 503 })));
@@ -45,7 +46,7 @@ describe("home page", () => {
     expect(ids).not.toContain("connect");
     expect(ids).not.toContain("code");
     expect(container.textContent).not.toMatch(/Works with|Every app, step by step|Connect your AI in three steps/);
-    for (const to of ["/fast-search", "/data", "/ai-ready"]) expect(container.querySelector(`#why a[href="${to}"]`), to).not.toBeNull();
+    for (const to of ["/docs/search", "/docs/processing", "/docs/labels"]) expect(container.querySelector(`#why a[href="${to}"]`), to).not.toBeNull();
   });
 
   it("gets every app started through sign-in, and Python and R in the same card", () => {
@@ -72,13 +73,48 @@ describe("home page", () => {
   });
 });
 
-describe("How search works, Data and AI-ready", () => {
+describe("the search, processing and labels docs", () => {
   it("render", () => {
-    for (const el of [<FastSearch key="f" />, <Data key="d" />, <AiReady key="a" />]) {
+    for (const el of [<DocsSearch key="s" />, <DocsProcessing key="p" />, <DocsLabels key="l" />]) {
       const { container, unmount } = renderPage(el);
       expect(container.querySelector("h1")).not.toBeNull();
       expect(container.textContent).not.toMatch(/research preview|preprint|Nature Methods|Genotypes are never stored/i);
       unmount();
     }
+  });
+});
+
+describe("label explorer", () => {
+  it("has a tab for every label, and each tab shows its own panel", () => {
+    const { container } = renderPage(<DocsLabels />);
+    const tabs = [...container.querySelectorAll('[role="tablist"][aria-label="Labels"] [role="tab"]')] as HTMLElement[];
+    expect(tabs.map((t) => t.textContent)).toEqual(LABELS.map((l) => l.name));
+    for (const name of ["Compartment", "Lineage", "Cell type", "Subtype", "Sex", "Ancestry", "Cells and QC", "Tissue", "Disease", "Cell line", "Tumor sample"]) {
+      expect(tabs.map((t) => t.textContent)).toContain(name);
+    }
+    const panel = container.querySelector('[role="tabpanel"]')!;
+    const seen = new Set<string>();
+    for (const t of tabs) {
+      fireEvent.click(t);
+      expect(t.getAttribute("aria-selected")).toBe("true");
+      seen.add(panel.textContent ?? "");
+    }
+    expect(seen.size).toBe(tabs.length);
+    // keyboard: the arrow keys move between labels
+    fireEvent.click(tabs[0]);
+    fireEvent.keyDown(tabs[0], { key: "ArrowRight" });
+    expect(tabs[1].getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("shows only measured numbers, and says where none exists", () => {
+    const { container } = renderPage(<DocsLabels />);
+    const tab = (name: string) => [...container.querySelectorAll('[role="tab"]')].find((t) => t.textContent === name)!;
+    const panel = () => container.querySelector('[role="tabpanel"]')!.textContent ?? "";
+    expect(panel()).toMatch(/84%/);
+    expect(panel()).toMatch(/earlier release/);
+    fireEvent.click(tab("Sex"));
+    expect(panel()).toMatch(/98\.1%/);
+    fireEvent.click(tab("Tissue"));
+    expect(panel()).toMatch(/not been benchmarked/);
   });
 });
