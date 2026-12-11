@@ -11,11 +11,11 @@ import { cn } from "@/lib/utils";
 /** Public navigation. "Your data" lives in the account menu, not here. */
 /** `reload`: a page served by Functions (the blog), not a route of this app, so the link loads it in full. */
 const NAV: { to: string; label: string; title?: string; wide?: boolean; reload?: boolean }[] = [
-  { to: "/#connect", label: "Connect" },
   { to: "/search", label: "Search" },
-  { to: "/browse", label: "Studies" },
+  { to: "/start", label: "Start" },
+  { to: "/data", label: "Data" },
+  { to: "/ai-ready", label: "AI-ready" },
   { to: "/docs", label: "Docs" },
-  { to: "/about", label: "About" },
 ];
 
 /**
@@ -38,7 +38,7 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
 
   return (
     <header className={cn("site-navbar sticky top-0 z-40 bg-[color-mix(in_srgb,var(--background)_88%,transparent)] backdrop-blur-md", !isHome && "border-b border-[var(--hair,var(--border))]")}>
-      {!isHome && !["/search", "/browse", "/about"].includes(location.pathname) && <SiteNotice />}
+      {!isHome && !["/search", "/browse", "/start", "/data", "/ai-ready"].includes(location.pathname) && <SiteNotice />}
       <nav className="container-site h-14 flex items-center gap-7" aria-label="Main">
         <Logo variant="lockup" theme="auto" height={26} />
 
