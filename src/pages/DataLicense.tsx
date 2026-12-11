@@ -136,7 +136,7 @@ const DataLicense = () => {
                         <p className="text-sm text-muted-foreground leading-relaxed mb-4">
                             Citation is not required, but it helps others find the resource and supports continued work.
                             If you use the atlas or the <span className="font-mono">singlet</span> software in a publication,
-                            please cite Singlet Bio and singlet.bio, with the date you accessed the data.
+                            please cite singlet.bio (DeBruine Lab, Grand Valley State University), with the date you accessed the data.
                         </p>
                         <p className="text-sm text-muted-foreground leading-relaxed">
                             For specific datasets, include the original GEO accession number.

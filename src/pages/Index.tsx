@@ -6,8 +6,8 @@ import Footer from "@/components/Footer";
 import { apiClient } from "@/integrations/api/client";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { SITE_BASE } from "@/lib/channel";
-import { Hero } from "@/components/landing/Hero";
-import { Access, Connector, Preview, Quality, Scope, Speed } from "@/components/landing/sections";
+import { AskBox, Hero } from "@/components/landing/Hero";
+import { Access, Cite, Connector, Preview, Quality, Scope, SearchHere } from "@/components/landing/sections";
 
 // The home page is a box to describe cells in, and the reasons to use it. Who arrives and what each part must do is in
 // docs/LANDING.md; how the data is made is on /about. The page is prerendered at build time
@@ -22,7 +22,7 @@ const JSON_LD = {
       "@id": `${SITE_BASE}/#website`,
       url: `${SITE_BASE}/`,
       name: "singlet.bio",
-      description: "Search public single-cell RNA-seq data in plain English and download exactly the cells you ask for.",
+      description: "Every public single-cell study, reprocessed one way and ready for your AI. Connect Claude, Codex or ChatGPT, or load studies in Python and R.",
       potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${SITE_BASE}/search?q={search_term_string}` }, "query-input": "required name=search_term_string" },
     },
     {
@@ -33,7 +33,7 @@ const JSON_LD = {
       description: "Single cells from public GEO studies, reprocessed from every read in SRA with one pipeline, quality-checked, labelled by cell type, sex and ancestry, and searchable by tissue, disease, age, treatment and assay.",
       license: "https://creativecommons.org/publicdomain/zero/1.0/",
       keywords: ["single-cell RNA-seq", "scRNA-seq", "GEO", "SRA", "AnnData", "SingleCellExperiment", "MCP"],
-      publisher: { "@type": "CollegeOrUniversity", name: "Grand Valley State University" },
+      publisher: { "@type": "CollegeOrUniversity", name: "Grand Valley State University", department: { "@type": "Organization", name: "DeBruine Lab" } },
       subjectOf: { "@type": "DataDownload", encodingFormat: "application/ld+json", contentUrl: `${SITE_BASE}/croissant.json`, name: "Croissant metadata" },
     },
   ],
@@ -44,11 +44,11 @@ const Index = () => {
   const { hash } = useLocation();
   const { data: stats } = useQuery({ queryKey: ["corpus-stats"], queryFn: () => apiClient.stats(), staleTime: 120_000 });
 
-  // /#access (and the old /#get-started and /quickstart, which land there) scrolls to its section.
+  // /#connect, /#access (and the old /#get-started and /quickstart, which land there) scroll to their section.
   useEffect(() => {
     if (!hash) return;
     const id = decodeURIComponent(hash.slice(1)).split("/")[0];
-    const t = setTimeout(() => document.getElementById(id === "get-started" ? "access" : id)?.scrollIntoView({ block: "start" }), 60);
+    const t = setTimeout(() => document.getElementById(id === "get-started" ? "connect" : id)?.scrollIntoView({ block: "start" }), 60);
     return () => clearTimeout(t);
   }, [hash]);
 
@@ -57,11 +57,12 @@ const Index = () => {
       <Navbar />
       <main className="flex-1">
         <Hero stats={stats} />
-        <Speed />
-        <Quality stats={stats} />
-        <Scope stats={stats} />
         <Connector />
         <Access />
+        <SearchHere ask={<AskBox />} />
+        <Quality stats={stats} />
+        <Scope stats={stats} />
+        <Cite />
         <Preview />
       </main>
       <Footer />

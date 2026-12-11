@@ -1,14 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { Composer } from "@/components/Composer";
-import { useAuth } from "@/components/auth/AuthProvider";
 import { askCells } from "@/integrations/api/cells";
 import type { CorpusStats } from "@/integrations/api/types";
 import { fmtCompact, fmtInt } from "@/lib/catalog-display";
 import { exclusiveGroups } from "@/lib/contrast";
-import { firstName, greetingFor, GREETINGS, NAME_KEY, SEEN_KEY } from "@/lib/greetings";
 import { searchDestination } from "@/lib/search-routing";
 import { HERO_ASKS } from "@/lib/snapshot";
 import { CellField } from "./art";
@@ -85,82 +83,69 @@ function WhileTyping({ typed }: { typed: string }) {
 }
 
 /**
- * The first screen is the product, and fills the window: a greeting, a box to describe cells in, and what the atlas
- * holds for the words typed so far.
+ * The first screen: the promise in large type, the tile field of the logo beside it, and one action that scrolls to
+ * the connector (the way in we lead with). Search and the packages follow further down (docs/LANDING.md).
  */
 export function Hero({ stats }: { stats?: CorpusStats }) {
-  const navigate = useNavigate();
-  const { user, loading } = useAuth();
-  const [typed, setTyped] = useState("");
-  // The page is built with the first greeting. A returning visitor gets another, picked once when the page opens;
-  // public/route-guard.js keeps the block out of sight until then, so no greeting is seen changing.
-  const [greeting, setGreeting] = useState(GREETINGS[0]);
-  const pick = useRef(0);
-  useEffect(() => {
-    let name: string | null = null;
-    try {
-      name = window.localStorage.getItem(NAME_KEY);
-      if (window.localStorage.getItem(SEEN_KEY)) pick.current = Math.floor(Math.random() * GREETINGS.length);
-      window.localStorage.setItem(SEEN_KEY, "1");
-    } catch {
-      /* no storage: the first greeting */
-    }
-    setGreeting(greetingFor(pick.current, name));
-    document.documentElement.removeAttribute("data-greet");
-  }, []);
-  useEffect(() => {
-    if (loading) return;
-    const first = firstName(user?.displayName);
-    try {
-      if (first) window.localStorage.setItem(NAME_KEY, first);
-      else window.localStorage.removeItem(NAME_KEY);
-    } catch {
-      /* no storage */
-    }
-    setGreeting(greetingFor(pick.current, first));
-  }, [user, loading]);
-
   return (
-    <section aria-label="Ask for cells" className="relative overflow-hidden">
-      {/* The cell field sits in the ground of the page, fading out towards the text. */}
-      <CellField
-        cols={72}
-        rows={9}
-        size={18}
-        gap={8}
-        seed={11}
-        focus={[0.5, 1.6]}
-        reach={0.66}
-        density={0.72}
-        lit={[]}
-        live={0}
-        className="pointer-events-none absolute left-1/2 bottom-0 w-[1870px] max-w-none -translate-x-1/2 [mask-image:linear-gradient(to_bottom,transparent,#000_85%)]"
-      />
-      <div className="container-site relative flex min-h-[calc(100vh-3.5rem)] flex-col items-center justify-center pb-[max(88px,11vh)] pt-10 text-center supports-[height:100svh]:min-h-[calc(100svh-3.5rem)]">
-        <div className="lp-greet flex w-full flex-col items-center">
-          <h1 className="lp-h1 max-w-[900px]">{greeting}</h1>
-          <p className="lp-lede mt-4 max-w-[660px] tabular">
-            {`Describe them in your own words. singlet.bio finds them among ${stats ? fmtCompact(stats.cells_in_files) : "millions of"} quality-checked cells from ${stats ? fmtInt(stats.studies_with_files) : "public"} public studies and hands you exactly those.`}
+    <section aria-label="singlet.bio" className="relative overflow-hidden">
+      <div className="container-site relative grid min-h-[calc(88vh-3.5rem)] items-center gap-8 py-12 supports-[height:100svh]:min-h-[calc(88svh-3.5rem)] lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-10">
+        <div className="relative z-10">
+          <h1 className="lp-hero-h1 max-w-[840px]">Every public single-cell study, reprocessed one way and ready for your AI.</h1>
+          <p className="lp-lede mt-6 max-w-[600px] tabular">
+            {stats
+              ? `${fmtCompact(stats.cells_in_files)} cells from ${fmtInt(stats.studies_with_files)} GEO studies, rebuilt from the raw reads and labelled by cell type, sex and ancestry. Free and open (CC0).`
+              : "Public GEO studies, rebuilt from the raw reads and labelled by cell type, sex and ancestry. Free and open (CC0)."}
           </p>
-          <div className="mt-8 w-full max-w-[760px]">
-            <Composer
-              id="hero-ask"
-              label="Describe the cells you need"
-              placeholder="Describe the cells you need: the cell type, the tissue, the disease, who they come from…"
-              onSubmit={(text) => navigate(searchDestination(text) ?? "/search")}
-              onValueChange={setTyped}
-              below={<span className="hidden sm:inline">Say as much as you like. The more you describe, the closer the match.</span>}
-            />
-            <div className="mt-5 min-h-[124px] sm:min-h-[76px]">
-              <WhileTyping typed={typed} />
-            </div>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <a href="#connect" className="lp-btn-primary">
+              Connect your AI <ArrowDown size={17} aria-hidden="true" />
+            </a>
+            <Link to="/search" className="lp-btn-quiet">
+              Search the atlas <ArrowRight size={17} aria-hidden="true" />
+            </Link>
           </div>
         </div>
-        <a href="#speed" className="absolute bottom-4 left-1/2 inline-flex min-h-10 -translate-x-1/2 flex-col items-center justify-end gap-0.5 whitespace-nowrap text-[13.5px] text-muted-foreground hover:text-foreground">
-          In research preview and free to use
-          <ChevronDown size={18} aria-hidden="true" />
-        </a>
+        <div className="pointer-events-none relative mx-auto w-full max-w-[420px] lg:max-w-[520px]" aria-hidden="true">
+          <CellField
+            cols={11}
+            rows={11}
+            size={30}
+            gap={9}
+            seed={23}
+            focus={[0.55, 0.45]}
+            reach={1.1}
+            density={0.8}
+            lit={[
+              [6, 4],
+              [3, 6],
+              [8, 7],
+            ]}
+            live={0.1}
+            className="aspect-square w-full"
+          />
+        </div>
       </div>
     </section>
+  );
+}
+
+/** A box to describe cells in, with what the atlas holds for the words typed so far. Opens the search page. */
+export function AskBox() {
+  const navigate = useNavigate();
+  const [typed, setTyped] = useState("");
+  return (
+    <div className="w-full">
+      <Composer
+        id="home-ask"
+        label="Describe the cells you need"
+        placeholder="Describe the cells you need: the cell type, the tissue, the disease, who they come from…"
+        onSubmit={(text) => navigate(searchDestination(text) ?? "/search")}
+        onValueChange={setTyped}
+      />
+      <div className="mt-5 min-h-[124px] sm:min-h-[76px]">
+        <WhileTyping typed={typed} />
+      </div>
+    </div>
   );
 }

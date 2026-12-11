@@ -2,6 +2,13 @@
 
 Changes to what singlet.bio publishes. Newest first.
 
+## 2026-12-11 — The home page leads with the connector
+
+The home page opens with what singlet.bio is and a button to connect an AI assistant (Claude, Codex, Claude Code, ChatGPT,
+Cursor) in three steps: add the connector, sign in with Google or GitHub, ask. The Python and R packages and the search follow.
+The suggested citation is now "DeBruine Lab, Grand Valley State University. singlet.bio: public single-cell RNA-seq studies,
+reprocessed from raw reads. https://singlet.bio". The data, the license (CC0) and every API are unchanged.
+
 ## 2026-10-24 — Genetic sex is counted for human studies only
 
 Every mouse sample's `sex_call.json` reads "unknown": the pipeline matches the chrY and XIST gene names in upper case, so mouse

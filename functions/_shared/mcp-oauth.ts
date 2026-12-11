@@ -666,7 +666,7 @@ export async function consentPage(request: Request, env: OAuthEnv, waitUntil: Wa
       `<h1>Sign in to connect ${esc(app)}</h1>
        <p>${esc(app)} wants to use the singlet.bio tools with your account. Sign in first; you will be asked to approve next.</p>
        <div class="row" style="flex-direction:column">${links || `<p class="muted">Sign-in is not configured on this deployment.</p>`}</div>
-       <p class="muted" style="margin-top:20px">No account yet? Signing in creates one. It is free.</p>`,
+       <p class="muted" style="margin-top:20px">New to singlet.bio? Continuing with Google or GitHub creates your free account, and you come straight back here.</p>`,
     );
   }
   return page(

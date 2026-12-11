@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 /** Public navigation. "Your data" lives in the account menu, not here. */
 /** `reload`: a page served by Functions (the blog), not a route of this app, so the link loads it in full. */
 const NAV: { to: string; label: string; title?: string; wide?: boolean; reload?: boolean }[] = [
+  { to: "/#connect", label: "Connect" },
   { to: "/search", label: "Search" },
   { to: "/browse", label: "Studies" },
   { to: "/docs", label: "Docs" },
