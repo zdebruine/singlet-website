@@ -252,7 +252,8 @@ and samples (`functions/_shared/cells/spread.ts`): each study gets at least a qu
 proportion to its matching cells; at most 10 studies (the largest first) and 16 samples a file (fewer when they are large: each sample
 costs its matrix headers and cells table, about 130 bytes per cell it holds, and the data Worker reads samples one after another), one
 organism. The cell index draws the cells with a fixed seed in whole chunks, one request per band of studies that need about the same
-fraction of their cells, so the same link gives the same file and a study's count lands near its share.
+fraction of their cells, so the same link gives the same file and a study's count lands near its share. When the data Worker refuses
+the file as too large to read (dense cells from many large samples), the Function plans it once more with half the studies and samples.
 `manifest.json` `provenance.sampling` (and the summary's `sampling`) gives the rule and the cells per study. With `cursor` it returns that
 page of `/api/cells/slice` (`max_cells` plays `page_cells`, samples in accession order); a sampled file's `next` is the first page of that
 walk. Either way the cells are decoded: `POST data.singlet.bio/s1/cidx/export` (workers/data/README.md) reads the planned ranges, decodes the pz2 matrices, sums exon

@@ -9,7 +9,7 @@ import { fmt, fmtBytes, toolError, toolResult, type ToolResult } from "../mcp-co
 import { cellSearchResponse, fieldsBody, loadInputs, parseCellRequest, sliceResponse } from "./http";
 import { FIELDS } from "./fields";
 import { siteOrigin } from "../channel";
-import { callExport, exportBase, exportLink, parseExportRequest, planExport } from "./export";
+import { callExport, exportBase, exportLink, overBudget, parseExportRequest, planExport } from "./export";
 
 const FIELD_LIST = FIELDS.map((f) => `${f.name} (${f.level}${f.ontology ? `, ${f.ontology.join("/")}` : ""})`).join(", ");
 
@@ -246,12 +246,22 @@ export async function exportCellsTool(env: AppEnv, identity: Identity, waitUntil
   } catch (e) {
     return toolError(e instanceof Error ? e.message : String(e));
   }
-  const pg = plan.page;
+  let pg = plan.page;
   const opts = { include_low_qc: er.p.query.include_low_qc, genes: er.genes, maxCells: er.maxCells, modality: er.modality };
   if (!pg.cells.length)
     return toolError(pg.progress.cells_total ? "This page is past the last one: the export is complete." : "No cells match this filter. search_cells shows each filter's count and relaxations.", { progress: pg.progress });
   // the Worker's plan (cells, bytes, caps) before the link is handed out
-  const dry = await callExport(env, null, identity, { ...plan.body, format: "mtx", dry_run: true });
+  let dry = await callExport(env, null, identity, { ...plan.body, format: "mtx", dry_run: true });
+  if (dry.status === 413 && plan.sampling && (await overBudget(dry))) {
+    // as the link does when opened (exportResponse): the same cells from fewer studies and samples
+    try {
+      plan = await planExport(env, identity, waitUntil, er, null, false, null, true);
+    } catch (e) {
+      return toolError(e instanceof Error ? e.message : String(e));
+    }
+    pg = plan.page;
+    dry = await callExport(env, null, identity, { ...plan.body, format: "mtx", dry_run: true });
+  }
   const dj = (await dry.json().catch(() => ({}))) as Record<string, any>;
   if (!dry.ok) return toolError(`The export cannot be built as asked: ${dj.message ?? `HTTP ${dry.status}`}${dry.status === 413 ? " Pass a smaller max_cells." : ""}`, dj);
   const link = exportLink(plan.where, { ...opts, cursor: er.p.cursor });

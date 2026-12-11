@@ -42,7 +42,7 @@ export const REQUEST_CELLS = 10_000;
 export const RUN_GAP = 16;
 /** What a file may read, planned (the data Worker refuses more than 64 MB): about CELL_BYTES per cell kept, SAMPLE_BYTES per cell of each sample drawn from (its headers and cells table). */
 export const FILE_BYTES = 48 * 1024 * 1024;
-export const CELL_BYTES = 4_000;
+export const CELL_BYTES = 5_000;
 export const SAMPLE_BYTES = 130;
 export const SPREAD_SEED = 0;
 
@@ -388,13 +388,22 @@ export interface SpreadResult {
 }
 
 /** Plan, ask the cell index (every request at once) and keep each sample's share, for every group. */
-export async function spreadCells(groups: SpreadGroupInput[], cellsPerGroup: number, idx: CellIndex, facts: SampleFacts, o: SpreadFetchOpts): Promise<SpreadResult[]> {
+/**
+ * How far a file spreads. `narrow` is the second try of a file the data Worker refused as too large to read (dense cells from many
+ * large samples): half the studies and samples, so the file keeps its cells and gives up some spread.
+ */
+export function spreadLimits(narrow: boolean): { maxStudies: number; maxSamples: number; minSampleCells: number } {
+  return narrow ? { maxStudies: Math.ceil(FILE_STUDIES / 2), maxSamples: FILE_SAMPLES / 2, minSampleCells: 30_000 } : { maxStudies: FILE_STUDIES, maxSamples: FILE_SAMPLES, minSampleCells: 60_000 };
+}
+
+export async function spreadCells(groups: SpreadGroupInput[], cellsPerGroup: number, idx: CellIndex, facts: SampleFacts, o: SpreadFetchOpts & { narrow?: boolean }): Promise<SpreadResult[]> {
+  const lim = spreadLimits(!!o.narrow);
   // the cells of the samples drawn from, as far as the file's bytes allow after the cells kept (at least a few samples' worth)
-  const maxSampleCells = Math.max(60_000, (FILE_BYTES - CELL_BYTES * cellsPerGroup * groups.length) / SAMPLE_BYTES);
+  const maxSampleCells = Math.max(lim.minSampleCells, (FILE_BYTES - CELL_BYTES * cellsPerGroup * groups.length) / SAMPLE_BYTES);
   const plans = planSpread(
     groups.map((g) => g.samples),
     cellsPerGroup,
-    { maxSampleCells }
+    { maxSampleCells, maxStudies: lim.maxStudies, maxSamples: lim.maxSamples }
   );
   const perGroup = Math.max(1, Math.floor(FILE_REQUESTS / Math.max(1, groups.length)));
   const reqs = plans.map((p) => planRequests(p.samples, perGroup));

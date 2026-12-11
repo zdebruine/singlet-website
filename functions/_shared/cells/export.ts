@@ -237,7 +237,7 @@ function sampledPage(where: Expr | null, q: CellQuery, r: CellSearchResult, idx:
  * and samples (./spread.ts); with one it is that page of the walk through every matching cell in accession order (./slice.ts). A
  * sample's `next` is the start of that walk (null when the sample already holds every matching cell).
  */
-export async function planExport(env: AppEnv, identity: Identity, waitUntil: WaitUntil, er: ExportRequest, authorization: string | null, viaModel = false, request: Request | null = null): Promise<PlannedExport> {
+export async function planExport(env: AppEnv, identity: Identity, waitUntil: WaitUntil, er: ExportRequest, authorization: string | null, viaModel = false, request: Request | null = null, narrow = false): Promise<PlannedExport> {
   const inputs = await loadInputs(env, waitUntil);
   let where = er.p.query.where;
   if (er.p.q) {
@@ -257,7 +257,7 @@ export async function planExport(env: AppEnv, identity: Identity, waitUntil: Wai
   } else {
     const t0 = Date.now();
     const sp = spreadInputs([{ where, result: r }], inputs.idx, inputs.facts);
-    const [res] = await spreadCells(sp.groups, er.maxCells, inputs.idx, inputs.facts, { headers });
+    const [res] = await spreadCells(sp.groups, er.maxCells, inputs.idx, inputs.facts, { headers, narrow });
     const got = res.cells.reduce((n, [, c]) => n + c.length, 0);
     const next = got >= r.totals.cells ? null : await startCursor(query, inputs.idx);
     const gse = Object.fromEntries(res.plan.samples.map((s) => [s.gsm, s.gse]));
@@ -343,7 +343,7 @@ export function mergeGroupPages(pages: GroupPage[]): { cells: [string, number[]]
 }
 
 /** Every group's cells, each a sample spread across the group's own studies (./spread.ts), merged into one data Worker export body. */
-export async function planGroupExport(env: AppEnv, identity: Identity, waitUntil: WaitUntil, er: ExportRequest, authorization: string | null, request: Request | null = null): Promise<PlannedExport> {
+export async function planGroupExport(env: AppEnv, identity: Identity, waitUntil: WaitUntil, er: ExportRequest, authorization: string | null, request: Request | null = null, narrow = false): Promise<PlannedExport> {
   void authorization;
   const inputs = await loadInputs(env, waitUntil);
   const groups = er.groups ?? [];
@@ -356,7 +356,7 @@ export async function planGroupExport(env: AppEnv, identity: Identity, waitUntil
     return { where: g.where, result: r };
   });
   const sp = spreadInputs(results, inputs.idx, inputs.facts);
-  const spread = await spreadCells(sp.groups, per, inputs.idx, inputs.facts, { headers: workerHeaders(env, request, identity) });
+  const spread = await spreadCells(sp.groups, per, inputs.idx, inputs.facts, { headers: workerHeaders(env, request, identity), narrow });
   const pages: GroupPage[] = groups.map((g, i) => {
     const t = results[i].result.totals;
     return {
@@ -420,16 +420,36 @@ export async function callExport(env: AppEnv, request: Request | null, identity:
   return fetch(s1Url("s1/cidx/export"), { method: "POST", headers: workerHeaders(env, request, identity), body: JSON.stringify(body) });
 }
 
+/** Whether a refusal is the data Worker's read budget (not the cell or sample caps, which a narrower spread would not fix). */
+export async function overBudget(res: Response): Promise<boolean> {
+  const j = (await res.clone().json().catch(() => ({}))) as { error?: string };
+  return j.error === "over_budget";
+}
+
 const PASS = ["content-type", "content-disposition", "x-export-cells", "x-export-genes", "x-export-nnz", "x-export-ms", "retry-after"];
 
 /** GET /api/cells/export: the zip (or the summary JSON), streamed from the data Worker. */
 export async function exportResponse(env: AppEnv, request: Request, waitUntil: WaitUntil, er: ExportRequest, identity: Identity): Promise<Response> {
   if (!er.groups && !er.p.query.where && !er.p.q) throw new QueryError("Give `where` or `q` (the filter of /api/cells), or `groups`.");
   const auth = /^Bearer sk_live_/.test(request.headers.get("authorization") ?? "") ? request.headers.get("authorization") : null;
-  const plan = er.groups ? await planGroupExport(env, identity, waitUntil, er, auth, request) : await planExport(env, identity, waitUntil, er, auth, false, request);
+  const planOnce = (narrow: boolean) => (er.groups ? planGroupExport(env, identity, waitUntil, er, auth, request, narrow) : planExport(env, identity, waitUntil, er, auth, false, request, narrow));
+  let plan = await planOnce(false);
   const h = new Headers(CORS_HEADERS);
   h.set("Cache-Control", "no-store");
   h.set("Access-Control-Expose-Headers", "Content-Disposition, X-Export-Cells, X-Export-Genes, X-Export-Nnz, X-Export-Ms, X-Export-Next, X-Export-Progress, X-Export-Groups, Link");
+  const progress = (p: PlannedExport) => h.set("X-Export-Progress", `${p.page.progress.samples_done}/${p.page.progress.samples_total} samples, ${p.page.progress.cells_total} cells in all`);
+  progress(plan);
+  if (!plan.page.cells.length) {
+    h.set("content-type", "application/json; charset=utf-8");
+    return new Response(JSON.stringify({ error: "no_cells", message: "No cells match this filter (or this page is past the last one).", progress: plan.page.progress }), { status: 404, headers: h });
+  }
+  let res = await callExport(env, request, identity, plan.body);
+  if (res.status === 413 && plan.sampling && (await overBudget(res))) {
+    // too much to read for one file (dense cells in many large samples): the same cells from fewer studies and samples, once
+    plan = await planOnce(true);
+    progress(plan);
+    res = await callExport(env, request, identity, plan.body);
+  }
   if (er.groups) {
     const gs = (plan.body.provenance as { groups: { name: string; exported_cells: number }[] }).groups;
     h.set("X-Export-Groups", encodeURIComponent(JSON.stringify(gs.map((g) => ({ name: g.name, cells: g.exported_cells })))));
@@ -439,12 +459,6 @@ export async function exportResponse(env: AppEnv, request: Request, waitUntil: W
     h.set("X-Export-Next", next);
     h.set("Link", `<${next}>; rel="next"`);
   }
-  h.set("X-Export-Progress", `${plan.page.progress.samples_done}/${plan.page.progress.samples_total} samples, ${plan.page.progress.cells_total} cells in all`);
-  if (!plan.page.cells.length) {
-    h.set("content-type", "application/json; charset=utf-8");
-    return new Response(JSON.stringify({ error: "no_cells", message: "No cells match this filter (or this page is past the last one).", progress: plan.page.progress }), { status: 404, headers: h });
-  }
-  const res = await callExport(env, request, identity, plan.body);
   if (er.format === "summary" && res.ok && plan.sampling) {
     // the summary says, like the file's manifest, that its cells are a sample spread across studies
     const j = (await res.json()) as Record<string, unknown>;

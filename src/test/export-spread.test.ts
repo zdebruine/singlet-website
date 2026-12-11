@@ -12,6 +12,7 @@ import {
   pickSamples,
   planRequests,
   planSpread,
+  spreadLimits,
   REQUEST_CELLS,
   takeCells,
   type PlannedSample,
@@ -147,6 +148,15 @@ describe("planSpread", () => {
     const [one] = planSpread([big], 5000, { maxSampleCells: 1 });
     expect(one.studies.map((x) => x.chosen)).toEqual([1, 1, 1]);
     expect(one.quota).toBe(5000);
+  });
+
+  it("narrows a file the data Worker refused as too large to read: half the studies and samples, the same cells", () => {
+    const many = (base: number) => Array.from({ length: 8 }, (_, k) => study(`GSE${base + k}`, (base + k) * 10, [20_000 - k, 15_000])).flat();
+    const lim = spreadLimits(true);
+    const plans = planSpread([many(100), many(200)], 5000, { maxStudies: lim.maxStudies, maxSamples: lim.maxSamples });
+    expect(new Set(plans.flatMap((p) => p.studies.map((s) => s.gse))).size).toBe(lim.maxStudies);
+    expect(plans.reduce((n, p) => n + p.samples.length, 0)).toBeLessThanOrEqual(lim.maxSamples);
+    expect(plans.map((p) => p.quota)).toEqual([5000, 5000]);
   });
 
   it("samples each group across its own studies, sharing the file's studies and samples", () => {
