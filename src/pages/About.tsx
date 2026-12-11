@@ -35,7 +35,7 @@ const LAYERS = [
 ];
 
 const CITATION = (year: number) => `<Original authors>. <Title>. GEO accession ${EXAMPLE_GSE} (<year>).
-Singlet Bio. singlet.bio. https://singlet.bio (accessed ${year}).`;
+DeBruine Lab, Grand Valley State University. singlet.bio: public single-cell RNA-seq studies, reprocessed from raw reads. https://singlet.bio (accessed ${year}).`;
 
 const ext = { target: "_blank", rel: "noopener noreferrer", className: "lp-link" } as const;
 
@@ -114,7 +114,7 @@ const About = () => {
               Each sample on singlet.bio is rebuilt from its raw reads with one pipeline, measured and labelled, so cells from different labs can be compared
               and loaded the same way. This page says how, who runs it, and how to cite it.
             </p>
-            <p className="mt-4 text-[15px] text-muted-foreground">Developed at Grand Valley State University.</p>
+            <p className="mt-4 text-[15px] text-muted-foreground">Developed by the DeBruine Lab at Grand Valley State University.</p>
           </div>
         </header>
 

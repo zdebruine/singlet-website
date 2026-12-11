@@ -13,6 +13,13 @@ retrieved was responsive to the user's query", "a big long list of studies does 
 section should span the full viewer height", "not mention pricing for now", "you should not mention .s1
 anywhere". How pages are scored against comparable sites is in `docs/DESIGN-LAB.md`.
 
+**2026-12-11 (owner): connector first.** The hero is the promise in large type ("Every public single-cell study,
+reprocessed one way and ready for your AI.") beside the logo's tile field, with one button down to `#connect`. The page then
+runs: connect your AI (three steps: add the connector, sign in with Google or GitHub, ask; the first sign-in creates the free
+account, so the no-account endpoint is not promoted), Python and R, search on the site (the box plus a real screenshot of
+singlet.bio/search, `public/img/home/`), the ten checks, scope, a website citation (no paper or preprint) and the closing
+call. "Developed by the DeBruine Lab at Grand Valley State University." The sections below describe the earlier search-first page.
+
 ## What a visitor wants
 
 A subset of cells, now, to test an idea: a handful of the right cells, or both sides of a comparison that is

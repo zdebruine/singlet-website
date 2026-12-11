@@ -87,6 +87,31 @@
     letter-spacing: -0.022em;
     text-wrap: balance;
   }
+  /* The home page's one big statement. */
+  .lp-hero-h1 {
+    @apply font-semibold;
+    font-size: clamp(38px, 5.6vw, 72px);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  /* A step in the connect flow: a numbered tile in the logo's language. */
+  .lp-step-num {
+    @apply grid place-items-center h-9 w-9 shrink-0 rounded-[8px] font-mono text-[15px] font-semibold;
+    background: var(--tile-lit);
+    color: var(--background);
+  }
+  /* A real screenshot, framed as a browser window. */
+  .lp-shot {
+    @apply overflow-hidden rounded-[12px] border;
+    border-color: var(--hair);
+    box-shadow: 0 24px 60px -28px rgb(15 31 29 / 0.35);
+  }
+  .lp-shot-bar {
+    @apply flex items-center gap-1.5 px-3.5 h-9 border-b;
+    border-color: var(--hair);
+    background: var(--band);
+  }
   .lp-h2 {
     @apply font-semibold;
     font-size: clamp(25px, 2.5vw, 32px);

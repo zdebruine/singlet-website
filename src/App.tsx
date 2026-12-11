@@ -152,7 +152,7 @@ export const AppRoutes = () => (
               <Route path="/analyze/connect" element={<AnalyzeConnect />} />
               <Route path="/cells" element={<CellsRedirect />} />
               <Route path="/ai-search" element={<AiSearch />} />
-              <Route path="/quickstart" element={<Navigate to="/#access" replace />} />
+              <Route path="/quickstart" element={<Navigate to="/#connect" replace />} />
               <Route path="/study/:gse" element={<StudyDetail />} />
               <Route path="/docs" element={<Docs />} />
               <Route path="/docs/mcp" element={<DocsMcp />} />

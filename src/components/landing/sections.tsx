@@ -10,7 +10,7 @@ import bench from "@/generated/retrieval-bench.json";
 import type { CorpusStats } from "@/integrations/api/types";
 import { fmtCompact, fmtInt } from "@/lib/catalog-display";
 import { EXAMPLE_GSE, PY_INSTALL } from "@/lib/install-snippets";
-import { claudeCodeConfigNoKey, cursorConfigNoKey, MCP_PUBLIC_URL, MCP_URL } from "@/lib/mcp-snippets";
+import { claudeCodeConfigNoKey, cursorConfigNoKey, MCP_URL } from "@/lib/mcp-snippets";
 import { searchDestination } from "@/lib/search-routing";
 import { tidy } from "@/integrations/api/cells";
 import { CONTRASTS, LEAD_SEARCH } from "@/lib/snapshot";
@@ -284,13 +284,17 @@ export function Scope({ stats }: { stats?: CorpusStats }) {
 
 // ── In an AI workspace ───────────────────────────────────────────────────────────────────────────────────────────────
 
-type Workspace = "claude" | "claude-code" | "cursor" | "chatgpt";
+type Workspace = "claude" | "codex" | "claude-code" | "chatgpt" | "cursor";
 const WORKSPACES: [Workspace, string][] = [
   ["claude", "Claude"],
+  ["codex", "Codex"],
   ["claude-code", "Claude Code"],
-  ["cursor", "Cursor"],
   ["chatgpt", "ChatGPT"],
+  ["cursor", "Cursor"],
 ];
+
+const CODEX = `codex mcp add singlet --url ${MCP_URL}
+codex mcp login singlet`;
 
 function Steps({ steps }: { steps: ReactNode[] }) {
   return (
@@ -307,31 +311,59 @@ function Steps({ steps }: { steps: ReactNode[] }) {
   );
 }
 
+/** The three steps every workspace shares, drawn as tiles joined by a line. */
+function Flow() {
+  const steps: [string, string][] = [
+    ["Add the connector", "Paste one address into your AI app, or run one command."],
+    ["Sign in with Google or GitHub", "The first sign-in creates your free singlet.bio account. There is no key to copy."],
+    ["Ask for cells", "Your assistant searches the atlas, checks studies and hands you the data."],
+  ];
+  return (
+    <ol className="grid gap-6 md:grid-cols-3 md:gap-0" aria-label="How to connect">
+      {steps.map(([title, text], i) => (
+        <li key={title} className="relative flex gap-4 md:flex-col md:gap-4 md:pr-8">
+          {i < steps.length - 1 && <span className="absolute hidden md:block left-11 right-0 top-[18px] h-px bg-[var(--tile-3)]" aria-hidden="true" />}
+          <span className="lp-step-num relative" aria-hidden="true">
+            {i + 1}
+          </span>
+          <div>
+            <h3 className="lp-h3">{title}</h3>
+            <p className="lp-text mt-1">{text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /** How to add the connector, for the workspace the visitor uses. The steps are the ones on /docs/mcp. */
 export function Connector() {
   const [where, setWhere] = useState<Workspace>("claude");
   const address = <CopyLine value={MCP_URL} label="the connector address" />;
-  const signIn = "Sign in to singlet.bio with GitHub or Google when it asks. There is no key to copy.";
+  const signIn = "Sign in to singlet.bio with Google or GitHub when the browser opens. New here? That sign-in creates your free account.";
   const steps: Record<Workspace, ReactNode[]> = {
-    claude: ["Open Settings, then Connectors, in Claude on the web, on the desktop or on your phone.", <>Choose “Add custom connector” and paste this address:<div className="mt-2">{address}</div></>, `Press Connect. ${signIn}`],
+    claude: [
+      "In Claude on the web, the desktop app or your phone, open Settings, then Connectors. This is the same for Claude for Science.",
+      <>Choose “Add custom connector” and paste this address:<div className="mt-2">{address}</div></>,
+      `Press Connect. ${signIn}`,
+    ],
+    codex: [<>Run these two lines in your terminal:<div className="mt-2"><Code code={CODEX} label="the Codex commands" wrap /></div></>, signIn],
     "claude-code": [<>Run this in your terminal:<div className="mt-2"><Code code={claudeCodeConfigNoKey} label="the Claude Code command" wrap /></div></>, "In Claude Code, type /mcp and choose singlet.", signIn],
-    cursor: [<>Put this in <code className="font-mono text-[14px]">.cursor/mcp.json</code> in your project, or in <code className="font-mono text-[14px]">~/.cursor/mcp.json</code> for every project:<div className="mt-2"><Code code={cursorConfigNoKey} label="the Cursor configuration" /></div></>, "Open Cursor's settings and turn the singlet server on.", signIn],
-    chatgpt: ["Turn on Developer mode, then open Settings, then Connectors, and choose Create.", <>Choose HTTP with OAuth and paste this address:<div className="mt-2">{address}</div></>, signIn],
+    chatgpt: ["Turn on Developer mode, then open Settings, then Connectors, and choose Create.", <>Choose OAuth and paste this address:<div className="mt-2">{address}</div></>, signIn],
+    cursor: [<>Put this in <code className="font-mono text-[14px]">~/.cursor/mcp.json</code>:<div className="mt-2"><Code code={cursorConfigNoKey} label="the Cursor configuration" /></div></>, "Open Cursor's settings and turn the singlet server on.", signIn],
   };
   return (
-    <Section id="connector" label="Connector">
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
+    <Section id="connect" label="Connect your AI" band>
+      <div className="max-w-[760px]">
+        <h2 className="lp-h2">Connect your AI in under a minute.</h2>
+        <p className="lp-lede mt-4">Add the singlet.bio connector to the assistant you already use. Then ask for cells in the conversation you are already having.</p>
+      </div>
+      <div className="mt-10">
+        <Flow />
+      </div>
+      <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
         <div>
-          <h2 className="lp-h2">Install the singlet.bio connector in your AI workspace.</h2>
-          <p className="lp-lede mt-4">Then your assistant can search the atlas, check a study, compare genes across the cells it finds and hand you the data, in the conversation you are already having.</p>
-          <p className="lp-text mt-6">Once it is connected, ask it something like:</p>
-          <ul className="mt-2 space-y-2 text-[16px]">
-            <li>“How many CD8 T cells from human lung tumors does singlet have, and in which studies?”</li>
-            <li>“Find T cells from the blood of healthy donors and of COVID-19 patients, and tell me what else differs between the two groups.”</li>
-          </ul>
-        </div>
-        <div>
-          <div role="group" aria-label="Your AI workspace" className="flex flex-wrap gap-2">
+          <div role="group" aria-label="Your AI app" className="flex flex-wrap gap-2">
             {WORKSPACES.map(([id, name]) => (
               <button key={id} type="button" className="lp-pill" aria-pressed={where === id} onClick={() => setWhere(id)}>
                 {name}
@@ -342,14 +374,92 @@ export function Connector() {
             <Steps steps={steps[where]} />
           </div>
           <p className="mt-6 text-[14.5px] leading-relaxed text-muted-foreground">
-            No account yet? <span className="font-mono text-[13.5px] text-foreground">{MCP_PUBLIC_URL}</span> answers the same questions without one.{" "}
             <Link to="/docs/mcp" className="lp-link">
               VS Code, other clients and API keys <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </p>
         </div>
+        <div>
+          <p className="lp-text">Once it is connected, ask something like:</p>
+          <ul className="mt-3 space-y-3 text-[16px] leading-relaxed">
+            <li className="rounded-[10px] bg-[var(--background)] px-4 py-3">“How many T cells from the lungs of people with idiopathic pulmonary fibrosis does singlet have, and in which studies?”</li>
+            <li className="rounded-[10px] bg-[var(--background)] px-4 py-3">“Find T cells from the blood of healthy donors and of COVID-19 patients, and tell me what else differs between the two groups.”</li>
+            <li className="rounded-[10px] bg-[var(--background)] px-4 py-3">“Load GSE136831 into Python and plot the cell types.”</li>
+          </ul>
+        </div>
       </div>
     </Section>
+  );
+}
+
+// ── Search on singlet.bio ────────────────────────────────────────────────────────────────────────────────────────────
+
+/** The same atlas without an assistant: the search page, shown as it really answers (a screenshot of singlet.bio/search). */
+export function SearchHere({ ask }: { ask: ReactNode }) {
+  return (
+    <Section id="search" label="Search on singlet.bio" band>
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-14">
+        <div>
+          <h2 className="lp-h2">Or ask right here, in plain English.</h2>
+          <p className="lp-lede mt-4">The search page reads your sentence, counts the matching cells across every study and gives you the files, the Python and R lines, or a link for your assistant.</p>
+          <div className="mt-8">{ask}</div>
+        </div>
+        <figure className="m-0">
+          <div className="lp-shot">
+            <div className="lp-shot-bar" aria-hidden="true">
+              <span className="h-2.5 w-2.5 rounded-full bg-[var(--tile-3)]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[var(--tile-3)]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[var(--tile-3)]" />
+              <span className="ml-3 truncate font-mono text-[12px] text-muted-foreground">singlet.bio/search</span>
+            </div>
+            <picture>
+              <source srcSet="/img/home/search-dark.webp" media="(prefers-color-scheme: dark)" />
+              <img src="/img/home/search-light.webp" width={1600} height={1000} loading="lazy" decoding="async" className="block h-auto w-full" alt="The singlet.bio search page answering “T cells in lung from people with idiopathic pulmonary fibrosis”: 28,736 cells from 69 samples in 6 studies, with a panel to download them." />
+            </picture>
+          </div>
+          <figcaption className="mt-3 text-[13px] text-muted-foreground">A real answer from singlet.bio/search, captured December 2026.</figcaption>
+        </figure>
+      </div>
+    </Section>
+  );
+}
+
+// ── How to cite ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+export const SITE_CITATION = (year: number) => `DeBruine Lab, Grand Valley State University. singlet.bio: public single-cell RNA-seq studies, reprocessed from raw reads. https://singlet.bio (accessed ${year}).`;
+
+export function Cite() {
+  return (
+    <Section id="cite" label="Cite">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+        <div>
+          <h2 className="lp-h2">Cite singlet.bio</h2>
+          <p className="lp-lede mt-4">Cite the original study and singlet.bio. Developed by the DeBruine Lab at Grand Valley State University.</p>
+        </div>
+        <div className="self-center">
+          <CopyBlock value={SITE_CITATION(new Date().getFullYear())} label="the citation" />
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+/** A longer value to copy, wrapped. */
+function CopyBlock({ value, label }: { value: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="relative">
+      <p className="rounded-[10px] bg-[var(--band)] px-4 py-4 pr-24 text-[15px] leading-relaxed">{value}</p>
+      <button
+        type="button"
+        onClick={() => void navigator.clipboard?.writeText(value).then(() => (setCopied(true), setTimeout(() => setCopied(false), 1600)))}
+        aria-label={`Copy ${label}`}
+        className="absolute right-2 top-2 inline-flex h-8 items-center gap-1.5 rounded-[6px] px-2 text-[12.5px] text-muted-foreground hover:text-foreground"
+      >
+        {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+        {copied ? "Copied" : "Copy"}
+      </button>
+    </div>
   );
 }
 
@@ -385,9 +495,9 @@ saveRDS(sce, "t_cells.rds")`;
 /** The packages: the cells arrive as the object a visitor's tools already use, and leave as any file they write. */
 export function Access() {
   return (
-    <Section id="access" label="Python and R" band>
+    <Section id="access" label="Python and R">
       <div className="max-w-[760px]">
-        <h2 className="lp-h2">Any format you want, from Python or R.</h2>
+        <h2 className="lp-h2">Two lines in Python or R.</h2>
         <p className="lp-lede mt-4">One line loads a study, or the cells of a search, as the object your tools already use: AnnData in Python, SingleCellExperiment or Seurat in R. From there you write whatever file you need.</p>
       </div>
       <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-12">
@@ -414,7 +524,7 @@ export function Access() {
 
 export function Preview() {
   return (
-    <Section id="preview" label="Research preview">
+    <Section id="preview" label="Research preview" band>
       <div className="mx-auto max-w-[720px] text-center">
         <h2 className="lp-h2">Ask for your first cells.</h2>
         <p className="lp-lede mt-4">singlet.bio is in research preview and is currently free to use. Search and download without an account, and sign in to keep what you find.</p>

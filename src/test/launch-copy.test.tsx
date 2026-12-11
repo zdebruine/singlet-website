@@ -56,7 +56,8 @@ describe("launch copy", { timeout: 20_000 }, () => {
   it("cites singlet.bio with no release label", () => {
     const text = read("src/pages/About.tsx") + read("src/pages/DataLicense.tsx");
     expect(text).not.toMatch(/Release 2026-Q3|release <singlet_version>|Research Alpha|Research Beta/);
-    expect(text).toMatch(/Singlet Bio\. singlet\.bio\. https:\/\/singlet\.bio/);
+    expect(text).toMatch(/DeBruine Lab, Grand Valley State University\. singlet\.bio: .*https:\/\/singlet\.bio/);
+    expect(text).not.toMatch(/preprint|Nature Methods|bioRxiv/i);
   });
 
   it("documents the MCP field the server returns, and that tool calls need an account", () => {
