@@ -209,7 +209,7 @@ describe("takeCells", () => {
   const s = (gse: string, gsm: number, quota: number): PlannedSample => ({ si: gsm, gsm: `GSM${gsm}`, gse, cells: 10_000, budget: 10_000, quota });
   const range = (a: number, b: number) => Array.from({ length: b - a }, (_, i) => a + i);
 
-  it("keeps each sample's share, the same columns every time, in runs of neighbouring columns", () => {
+  it("keeps each sample's share, the same columns every time, in runs of neighboring columns", () => {
     const got = new Map([
       ["GSM1", range(0, 1000)],
       ["GSM2", range(0, 500)],
@@ -222,7 +222,7 @@ describe("takeCells", () => {
     expect(keepOrder("GSM1", range(0, 300))).toEqual(keepOrder("GSM1", range(0, 300).reverse()));
   });
 
-  it("keeps whole runs of neighbouring columns (the index's chunks), cutting only the last one", () => {
+  it("keeps whole runs of neighboring columns (the index's chunks), cutting only the last one", () => {
     // ten runs of 35 columns, 100 apart, as the index returns chunks
     const cols = Array.from({ length: 10 }, (_, k) => range(100 * k, 100 * k + 35)).flat();
     const kept = takeCells([s("GSE1", 1, 80)], new Map([["GSM1", cols]])).get("GSM1")!;

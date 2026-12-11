@@ -386,7 +386,7 @@ export function planSlice(member: S1Member, header: Pz2Header, index: ChunkIndex
       else runs.push([c0, c1]);
     }
   }
-  // stay within maxRanges by joining the neighbours with the smallest byte gap
+  // stay within maxRanges by joining the neighbors with the smallest byte gap
   let merged = false;
   const byteStart = (c: number) => index.off[c];
   const byteEnd = (c: number) => index.off[c] + index.len[c];

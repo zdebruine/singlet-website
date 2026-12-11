@@ -17,7 +17,7 @@
  *      (budget / (4 x studies)) or all its cells if it has fewer, the rest goes in proportion to the study's matching cells, and what a
  *      study cannot fill goes to the others in the same proportion. Within a study its cells come from its drawn samples in proportion
  *      to their matching cells.
- *   4. Which cells. The cell index draws them at random with a fixed seed in whole chunks (runs of about 35 neighbouring cells that
+ *   4. Which cells. The cell index draws them at random with a fixed seed in whole chunks (runs of about 35 neighboring cells that
  *      share a stretch of the file, so a chunk costs about what one of its cells does): one request per band of studies whose shares
  *      need about the same fraction of their cells, asking for the band's total (planRequests). Each group gets exactly its cells; a
  *      study's count lands near its share (chunks come whole). The same request gives the same file.
@@ -47,7 +47,7 @@ export const SAMPLE_BYTES = 130;
 export const SPREAD_SEED = 0;
 
 export const SPREAD_RULE =
-  "A sample spread across studies: each study gets at least a quarter of an equal share of the cells (or all it has), the rest in proportion to its matching cells. At most 10 studies (those with the most matching cells) and 16 samples per file, fewer when they are large; within a study, cells come from its drawn samples in proportion to their matching cells. Cells are drawn at random with a fixed seed, in runs of neighbouring cells, so the same request gives the same file.";
+  "A sample spread across studies: each study gets at least a quarter of an equal share of the cells (or all it has), the rest in proportion to its matching cells. At most 10 studies (those with the most matching cells) and 16 samples per file, fewer when they are large; within a study, cells come from its drawn samples in proportion to their matching cells. Cells are drawn at random with a fixed seed, in runs of neighboring cells, so the same request gives the same file.";
 
 /** A matching sample: its matching cells, and the rows the cell index returns for it (all its cells when the filter is applied here). */
 export interface SpreadSample {
@@ -281,7 +281,7 @@ export function planRequests(samples: PlannedSample[], maxRequests: number): Spr
 }
 
 /**
- * A sample's returned columns in the order they are kept. The index returns whole runs of neighbouring cells (its chunks), so the
+ * A sample's returned columns in the order they are kept. The index returns whole runs of neighboring cells (its chunks), so the
  * columns are split into runs (a gap of more than RUN_GAP columns starts a new one), the runs put in fixed-seed random order, and the
  * columns ascending inside each: cutting this list keeps whole runs, so the cells kept stay in few chunks of the file.
  */

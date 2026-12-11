@@ -196,7 +196,7 @@ describe("benchmark: 6-clause query over 100,000 samples", () => {
   });
 
   const median = (xs: number[]) => xs.slice().sort((a, b) => a - b)[Math.floor(xs.length / 2)];
-  // Best median of three batches, so a busy CI neighbour does not decide the result.
+  // Best median of three batches, so a busy CI neighbor does not decide the result.
   const time = (fn: () => unknown, runs = 60) => {
     for (let i = 0; i < 10; i++) fn();
     const batches: number[] = [];

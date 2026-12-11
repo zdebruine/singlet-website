@@ -125,7 +125,7 @@ describe("planSlice", () => {
     expect(p.chunks[0].bytes).toBe(rec(1).len);
   });
 
-  it("joins neighbouring chunks into one range and keeps separate runs separate", async () => {
+  it("joins neighboring chunks into one range and keeps separate runs separate", async () => {
     const p = await plan({ runs: [[60, 10], [200, 3], [299, 1]] }); // chunks 0-1, 3, 4
     expect(p.chunks.map((c) => [c.first_chunk, c.last_chunk])).toEqual([[0, 1], [3, 4]]);
     expect(p.chunks[0].bytes).toBe(rec(0).len + rec(1).len);
