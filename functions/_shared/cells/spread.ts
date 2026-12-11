@@ -30,17 +30,17 @@ import type { SampleFacts } from "./sample-facts";
 /** Studies one file may hold cells from (the data Worker's per-request cap). */
 export const FILE_STUDIES = 10;
 /** Samples one file draws from, shared by its groups. */
-export const FILE_SAMPLES = 48;
+export const FILE_SAMPLES = 32;
 /** Cell-index requests per file, shared by its groups (each group gets at least one). */
 export const FILE_REQUESTS = 6;
 /** Cells one cell-index request returns at most. */
 export const REQUEST_CELLS = 10_000;
-/** Columns kept together when a sample's returned cells are cut to its share (about two chunks of the file). */
-export const BLOCK_COLS = 64;
+/** Columns kept together when a sample's returned cells are cut to its share (several chunks of the file, so a cut seldom splits one). */
+export const BLOCK_COLS = 256;
 export const SPREAD_SEED = 0;
 
 export const SPREAD_RULE =
-  "A sample spread across studies: each study gets at least a quarter of an equal share of the cells (or all it has), the rest in proportion to its matching cells; within a study the same rule spreads its cells over its samples. At most 10 studies and 48 samples per file (the studies with the most matching cells first). Cells are drawn at random with a fixed seed, in runs of neighbouring cells, so the same request gives the same file.";
+  "A sample spread across studies: each study gets at least a quarter of an equal share of the cells (or all it has), the rest in proportion to its matching cells; within a study the same rule spreads its cells over its samples. At most 10 studies and 32 samples per file (the studies with the most matching cells first). Cells are drawn at random with a fixed seed, in runs of neighbouring cells, so the same request gives the same file.";
 
 /** A matching sample: its matching cells, and the rows the cell index returns for it (all its cells when the filter is applied here). */
 export interface SpreadSample {
