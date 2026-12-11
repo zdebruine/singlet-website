@@ -204,7 +204,7 @@ export function StudyList({
               )}
             </>
           ) : (
-            "No study holds every group. Correct for study in the analysis."
+            "No study holds every group."
           )}
         </p>
       )}

@@ -1,21 +1,13 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
-import { Check, MessageSquare } from "lucide-react";
+import { ArrowUp, Check, Loader2, MessageSquare } from "lucide-react";
 import { apiClient, isApiError } from "@/integrations/api/client";
-import { useAuth } from "@/components/auth/AuthProvider";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export type FeedbackCategory = "bug" | "data" | "idea" | "other";
 
-const CATEGORIES: { value: FeedbackCategory; label: string }[] = [
-  { value: "bug", label: "Something is broken" },
-  { value: "data", label: "A problem with the data" },
-  { value: "idea", label: "An idea" },
-  { value: "other", label: "Something else" },
-];
-
 interface Props {
-  /** Preselected category (the study page uses "data"). */
+  /** Filed with the message, unseen by the visitor (the study page uses "data"). */
   category?: FeedbackCategory;
   /** Text put in front of the message box, e.g. "About GSE138867: ". */
   prefill?: string;
@@ -24,14 +16,14 @@ interface Props {
   children?: ReactNode;
 }
 
-/** A button that opens the feedback form. Anyone can send feedback; an email address is optional. */
+/**
+ * A button that opens the feedback box: a thank-you, one plain text box and a send button, like a chat message.
+ * Enter sends, Shift+Enter starts a new line. Anyone can send; the page it was sent from is saved with it.
+ */
 export function FeedbackButton({ category = "other", prefill = "", className, children }: Props) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
-  const { user } = useAuth();
-  const [cat, setCat] = useState<FeedbackCategory>(category);
   const [message, setMessage] = useState(prefill);
-  const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
@@ -39,26 +31,19 @@ export function FeedbackButton({ category = "other", prefill = "", className, ch
   const onOpenChange = (next: boolean) => {
     setOpen(next);
     if (next) {
-      setCat(category);
       setMessage(prefill);
       setState("idle");
       setError("");
     }
   };
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (state === "sending") return;
+  const submit = async (e?: FormEvent) => {
+    e?.preventDefault();
+    if (state === "sending" || !message.trim()) return;
     setState("sending");
     setError("");
     try {
-      await apiClient.feedback.send({
-        message,
-        category: cat,
-        page: pathname,
-        website,
-        ...(!user && email.trim() ? { email: email.trim() } : {}),
-      });
+      await apiClient.feedback.send({ message, category, page: pathname, website });
       setState("sent");
       setMessage("");
     } catch (err) {
@@ -67,6 +52,14 @@ export function FeedbackButton({ category = "other", prefill = "", className, ch
     }
   };
 
+  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      void submit();
+    }
+  };
+
+  const canSend = state !== "sending" && !!message.trim();
   return (
     <>
       <button type="button" onClick={() => onOpenChange(true)} className={className ?? "inline-flex items-center gap-1.5 text-[13px] hover:underline underline-offset-2"}>
@@ -77,52 +70,41 @@ export function FeedbackButton({ category = "other", prefill = "", className, ch
         )}
       </button>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md" aria-describedby={undefined}>
           <DialogHeader>
-            <DialogTitle>Send feedback</DialogTitle>
-            <DialogDescription>Tell us what is wrong, missing or confusing. We read every message.</DialogDescription>
+            <DialogTitle>Thank you for providing feedback!</DialogTitle>
           </DialogHeader>
           {state === "sent" ? (
-            <div className="py-2 text-[14px]" role="status">
-              <p className="inline-flex items-center gap-1.5 font-medium">
-                <Check size={15} className="text-primary" /> Thank you, that was sent.
-              </p>
-              <div className="mt-4">
-                <button type="button" className="btn-secondary btn-sm" onClick={() => onOpenChange(false)}>
-                  Close
-                </button>
-              </div>
-            </div>
+            <p className="inline-flex items-center gap-1.5 text-[14px] font-medium" role="status">
+              <Check size={15} className="text-primary" aria-hidden="true" /> Sent.
+            </p>
           ) : (
-            <form onSubmit={submit} className="space-y-3">
-              <label className="block text-[13px]">
-                <span className="text-muted-foreground">About</span>
-                <select value={cat} onChange={(e) => setCat(e.target.value as FeedbackCategory)} className="input mt-1 w-full">
-                  {CATEGORIES.map((c) => (
-                    <option key={c.value} value={c.value}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="block text-[13px]">
-                <span className="text-muted-foreground">Message</span>
+            <form onSubmit={submit}>
+              <div className="relative">
+                <label htmlFor="feedback-message" className="sr-only">
+                  Your feedback
+                </label>
                 <textarea
+                  id="feedback-message"
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  rows={5}
+                  onKeyDown={onKeyDown}
+                  rows={4}
                   maxLength={4000}
                   required
-                  className="input mt-1 w-full h-auto py-2"
-                  placeholder="What happened, or what would help?"
+                  autoFocus
+                  enterKeyHint="send"
+                  className="input block h-auto w-full resize-none py-2.5 pr-12"
                 />
-              </label>
-              {!user && (
-                <label className="block text-[13px]">
-                  <span className="text-muted-foreground">Email (optional, only if you want a reply)</span>
-                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="input mt-1 w-full" autoComplete="email" />
-                </label>
-              )}
+                <button
+                  type="submit"
+                  aria-label="Send"
+                  disabled={!canSend}
+                  className="absolute bottom-2 right-2 grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground transition-opacity disabled:opacity-40"
+                >
+                  {state === "sending" ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <ArrowUp size={16} strokeWidth={2.4} aria-hidden="true" />}
+                </button>
+              </div>
               {/* Honeypot: people never see or fill this. */}
               <input
                 type="text"
@@ -133,20 +115,11 @@ export function FeedbackButton({ category = "other", prefill = "", className, ch
                 onChange={(e) => setWebsite(e.target.value)}
                 className="absolute -left-[9999px] h-0 w-0 opacity-0"
               />
-              <p className="text-[12px] text-muted-foreground">We save the page you are on ({pathname}) with your message.</p>
               {error && (
-                <p role="alert" className="text-[12.5px] text-destructive">
+                <p role="alert" className="mt-2 text-[12.5px] text-destructive">
                   {error}
                 </p>
               )}
-              <div className="flex items-center gap-2">
-                <button type="submit" className="btn-primary btn-sm" disabled={state === "sending" || !message.trim()}>
-                  {state === "sending" ? "Sending…" : "Send"}
-                </button>
-                <button type="button" className="btn-secondary btn-sm" onClick={() => onOpenChange(false)}>
-                  Cancel
-                </button>
-              </div>
             </form>
           )}
         </DialogContent>
