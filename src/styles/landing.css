@@ -370,3 +370,144 @@
 @media (prefers-reduced-motion: reduce) {
   .site-live-ring { animation: none; opacity: 0; }
 }
+
+/* search chat ────────────────────────────────────────────────────────────────────────────────────────────────────
+   /search as a conversation (src/pages/Search.tsx, src/components/search/*): a centered first screen with one composer,
+   the question as a bubble on the right, the answer as a turn with the singlet mark, and the composer docked below. */
+@layer components {
+  /* the first screen: the composer in the middle of the window, the way an assistant opens */
+  .sc-home {
+    @apply flex flex-col justify-center py-12 md:py-16;
+    min-height: calc(100svh - 57px);
+  }
+  .sc-home-title {
+    @apply font-semibold;
+    font-size: clamp(28px, 3.6vw, 40px);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  /* a small pill: an example to ask, a condition that was read, a field to narrow by */
+  .sc-chip {
+    @apply inline-flex max-w-full items-center gap-1.5 min-h-8 px-3 py-1 rounded-full text-[13.5px] leading-snug transition-colors;
+    background: var(--bar-track);
+    color: var(--foreground);
+  }
+  a.sc-chip:hover,
+  button.sc-chip:hover,
+  .sc-chip[aria-expanded="true"] {
+    background: var(--tile-3);
+  }
+  /* one of the three points under the first composer */
+  .sc-card {
+    @apply relative flex flex-col rounded-[14px] border p-4 transition-colors;
+    border-color: var(--hair);
+  }
+  .sc-card:hover {
+    background: var(--band);
+  }
+  .sc-card-link {
+    @apply mt-2.5 inline-flex items-center gap-1 text-[13.5px] font-medium;
+    color: var(--accent-text);
+  }
+  .sc-card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+  }
+  .sc-card-link:focus-visible {
+    outline: none;
+  }
+  .sc-card:has(.sc-card-link:focus-visible) {
+    box-shadow: 0 0 0 2px var(--ring);
+  }
+  /* what the visitor said */
+  .sc-said {
+    @apply max-w-[min(100%,620px)] rounded-[20px] rounded-br-[6px] px-4 py-2.5 text-[16px] leading-snug;
+    background: var(--bar-track);
+  }
+  .sc-said-small {
+    @apply px-3.5 py-2 text-[14px] text-muted-foreground;
+  }
+  .sc-past {
+    @apply mt-1 pl-9 text-[13.5px] text-muted-foreground sm:pl-11;
+  }
+  /* the search's turn: its mark in the gutter on wide screens, beside the first line on a phone */
+  .sc-turn {
+    @apply relative sm:pl-11;
+  }
+  .sc-mark {
+    @apply float-left mr-2.5 mt-px grid h-7 w-7 place-items-center rounded-full border bg-background sm:absolute sm:left-0 sm:top-0 sm:float-none sm:mr-0 sm:mt-0 sm:h-8 sm:w-8;
+    border-color: var(--hair);
+  }
+  .sc-lead {
+    @apply text-[17px] leading-[1.5] sm:pt-[3px] sm:text-[18px];
+  }
+  /* an action on the answer: smaller than a button, larger than a link */
+  .sc-action {
+    @apply inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-medium transition-colors;
+    background: var(--bar-track);
+    color: var(--foreground);
+  }
+  .sc-action:hover:not(:disabled) {
+    background: var(--tile-3);
+  }
+  .sc-action:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .sc-details {
+    @apply max-w-[720px] text-[14px] leading-relaxed text-muted-foreground;
+  }
+  .sc-details > summary {
+    @apply inline-flex cursor-pointer list-none items-center gap-1 text-[13.5px] hover:text-foreground;
+  }
+  .sc-details > summary::-webkit-details-marker {
+    display: none;
+  }
+  .sc-details > summary::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    margin-left: 2px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.15s;
+  }
+  .sc-details[open] > summary::after {
+    transform: translateY(1px) rotate(225deg);
+  }
+  /* the composer, docked under the conversation like a chat input */
+  .sc-dock {
+    @apply sticky bottom-0 z-10 -mx-2 mt-8 px-2 pb-4 pt-6 sm:pb-6;
+    background: linear-gradient(to top, var(--background) 72%, transparent);
+  }
+  /* the side panel: a hairline card, not a band */
+  .sc-panel {
+    @apply scroll-mt-20 self-start rounded-[16px] border p-5;
+    border-color: var(--hair);
+  }
+  .sc-panel-h {
+    @apply text-[16px] font-semibold;
+  }
+  /* three dots while the answer is on its way */
+  .sc-typing {
+    @apply inline-flex h-7 items-center gap-1;
+  }
+  .sc-typing > span {
+    @apply h-1.5 w-1.5 rounded-full;
+    background: currentColor;
+    animation: sc-typing 1.2s ease-in-out infinite;
+  }
+  .sc-typing > span:nth-child(2) { animation-delay: 0.15s; }
+  .sc-typing > span:nth-child(3) { animation-delay: 0.3s; }
+}
+@keyframes sc-typing {
+  0%, 60%, 100% { opacity: 0.25; transform: none; }
+  30% { opacity: 1; transform: translateY(-2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-typing > span { animation: none; opacity: 0.6; }
+}
