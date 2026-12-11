@@ -394,7 +394,7 @@
   @media (min-width: 1024px) {
     .sc-fit > .sc-home {
       @apply min-h-0 flex-1 overflow-y-auto;
-      padding-block: clamp(1rem, 5vh, 4rem);
+      padding-block: clamp(0.5rem, 3vh, 4rem);
     }
     .sc-scroll {
       @apply relative -mx-2 min-h-0 flex-1 overflow-y-auto px-2 pt-1;
@@ -407,6 +407,29 @@
     .sc-fit .sc-panel {
       @apply max-h-full overflow-y-auto;
       overscroll-behavior: contain;
+    }
+    /* a panel in two parts: its body scrolls, its foot (the download button) stays in view */
+    .sc-fit .sc-panel-split {
+      @apply flex flex-col overflow-hidden;
+    }
+    .sc-fit .sc-panel-split > .sc-panel-body {
+      @apply -mx-5 min-h-0 flex-1 overflow-y-auto px-5;
+      overscroll-behavior: contain;
+    }
+    .sc-fit .sc-panel-foot {
+      @apply border-t pt-3.5 lp-hair;
+    }
+  }
+  /* a short laptop window: the first screen closes up so the three points still fit */
+  @media (min-width: 1024px) and (max-height: 760px) {
+    .sc-fit > .sc-home > div > ul[aria-label="About the search"] {
+      margin-top: 1.5rem;
+    }
+    .sc-fit > .sc-home > div > ul[aria-label="Examples"] {
+      margin-top: 0.75rem;
+    }
+    .sc-fit > .sc-home > div > div {
+      margin-top: 1.25rem;
     }
   }
   .sc-home-title {

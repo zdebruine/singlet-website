@@ -96,125 +96,132 @@ export function Comparison({
   };
 
   return (
-    <aside id="get" aria-label={several ? "Your comparison" : "Your group"} className="sc-panel">
-      <div className="flex items-baseline justify-between gap-4">
-        <h2 className="sc-panel-h">{several ? "Your comparison" : "Your group"}</h2>
-        <button type="button" onClick={onClear} className="lp-tool">
-          Start over
-        </button>
-      </div>
-      <ul className="mt-2">
-        {groups.map((g, i) => (
-          <li key={g.id} className={i > 0 ? "border-t lp-hair" : undefined}>
-            <div className="relative py-2.5 pl-5">
-              <span className="lp-dot absolute left-0 top-[21px]" style={{ "--tag": groupColor(i) } as React.CSSProperties} aria-hidden="true" />
-              <input
-                type="text"
-                value={g.name}
-                onChange={(e) => onRename(g.id, e.target.value)}
-                aria-label={`Name of group ${i + 1}`}
-                title="Rename this group"
-                placeholder="Name this group"
-                maxLength={48}
-                spellCheck={false}
-                className="-mx-1.5 h-8 w-full rounded-[6px] bg-transparent px-1.5 text-[16px] font-semibold underline decoration-[var(--tile-3)] decoration-dotted decoration-2 underline-offset-[6px] placeholder:font-normal placeholder:text-muted-foreground hover:bg-[var(--bar-track)] focus:bg-[var(--bar-track)] focus:no-underline focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
-              />
-              <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground tabular" title={described(i)}>
-                {answers[i] ? `${fmtInt(cellsOf(i))} cells` : "Counting…"}
-              </p>
-              <p className="flex gap-4">
-                <button type="button" onClick={() => onOpen(g)} className="lp-tool !h-7 !text-[13px]" aria-label={`Open ${g.name} to narrow it`}>
-                  Open
-                </button>
-                <button type="button" onClick={() => onRemove(g.id)} className="lp-tool !h-7 !text-[13px]" aria-label={`Remove ${g.name}`}>
-                  Remove
-                </button>
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
-      {groups.length >= MAX_GROUPS && <p className="border-t pt-3 text-[13.5px] text-muted-foreground lp-hair">{MAX_GROUPS} groups at most.</p>}
-
-      {several && (
-        <section aria-label="What else differs" className="mt-2 border-t pt-4 lp-hair">
-          <h3 className="text-[14.5px] font-semibold">Other differences</h3>
-          {!ready ? (
-            <p className="mt-1.5 text-[14px] text-muted-foreground">Checking…</p>
-          ) : groups.some((_, i) => cellsOf(i) === 0) ? (
-            <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">One group has no cells.</p>
-          ) : findings.length === 0 ? (
-            <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">None in tissue, assay, sex, treatment or study.</p>
-          ) : (
-            <ul className="mt-1">
-              {findings.map((f) => (
-                <li key={`${f.kind}-${f.field ?? ""}`} className="py-3 [&+li]:border-t [&+li]:border-[var(--hair)]">
-                  <p className="text-[14px] leading-relaxed">{f.text}</p>
-                  <Shares finding={f} />
-                  {f.fix && (
-                    <button type="button" onClick={() => onMatch(f.fix!.clause, f.fix!.label)} className="sc-action mt-2.5">
-                      {f.fix.label}
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
-
-      <section aria-label="Take the cells" className="mt-2 border-t pt-4 lp-hair">
-        <h3 className="text-[14.5px] font-semibold">Download</h3>
-        <FormChoice form={form} onChange={setForm} />
-        <p className="mt-4 text-[13.5px] text-muted-foreground">{several ? "Cells per group" : "How many"}</p>
-        <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="How many cells">
-          {AMOUNTS.map((n) => (
-            <button key={n} type="button" aria-pressed={amount === n} onClick={() => setAmount(n)} className="lp-pill tabular">
-              {fmtInt(n)}
-            </button>
-          ))}
+    <aside id="get" aria-label={several ? "Your comparison" : "Your group"} className="sc-panel sc-panel-split">
+      <div className="sc-panel-body">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="sc-panel-h">{several ? "Your comparison" : "Your group"}</h2>
+          <button type="button" onClick={onClear} className="lp-tool">
+            Start over
+          </button>
         </div>
-        {several && smallest > 0 && smallest < amount && <p className="mt-2 text-[13px] text-muted-foreground tabular">Smallest group: {fmtInt(smallest)}.</p>}
-        {form === "files" && perGroup < amount && <p className="mt-2 text-[13px] text-muted-foreground tabular">File: {fmtInt(perGroup)} per group. Python and R: {fmtInt(amount)}.</p>}
+        <ul className="mt-2">
+          {groups.map((g, i) => (
+            <li key={g.id} className={i > 0 ? "border-t lp-hair" : undefined}>
+              <div className="relative py-2.5 pl-5">
+                <span className="lp-dot absolute left-0 top-[21px]" style={{ "--tag": groupColor(i) } as React.CSSProperties} aria-hidden="true" />
+                <input
+                  type="text"
+                  value={g.name}
+                  onChange={(e) => onRename(g.id, e.target.value)}
+                  aria-label={`Name of group ${i + 1}`}
+                  title="Rename this group"
+                  placeholder="Name this group"
+                  maxLength={48}
+                  spellCheck={false}
+                  className="-mx-1.5 h-8 w-full rounded-[6px] bg-transparent px-1.5 text-[16px] font-semibold underline decoration-[var(--tile-3)] decoration-dotted decoration-2 underline-offset-[6px] placeholder:font-normal placeholder:text-muted-foreground hover:bg-[var(--bar-track)] focus:bg-[var(--bar-track)] focus:no-underline focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
+                />
+                <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground tabular" title={described(i)}>
+                  {answers[i] ? `${fmtInt(cellsOf(i))} cells` : "Counting…"}
+                </p>
+                <p className="flex gap-4">
+                  <button type="button" onClick={() => onOpen(g)} className="lp-tool !h-7 !text-[13px]" aria-label={`Open ${g.name} to narrow it`}>
+                    Open
+                  </button>
+                  <button type="button" onClick={() => onRemove(g.id)} className="lp-tool !h-7 !text-[13px]" aria-label={`Remove ${g.name}`}>
+                    Remove
+                  </button>
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        {groups.length >= MAX_GROUPS && <p className="border-t pt-3 text-[13.5px] text-muted-foreground lp-hair">{MAX_GROUPS} groups at most.</p>}
 
-        {form === "files" && (
-          <div className="mt-4">
-            <label htmlFor="group-genes" className="block text-[13.5px] text-muted-foreground">
-              Genes (optional)
-            </label>
-            <input
-              id="group-genes"
-              type="text"
-              value={genesText}
-              onChange={(e) => setGenesText(e.target.value)}
-              placeholder="CD8A, GZMB, FOXP3"
-              autoComplete="off"
-              spellCheck={false}
-              className="mt-2 h-10 w-full rounded-[10px] bg-[var(--bar-track)] px-3.5 font-mono text-[14px] placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
-            />
-            <button type="button" onClick={download} disabled={busy} className="lp-btn-primary mt-4 w-full">
-              {busy ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : <Download size={17} aria-hidden="true" />}
-              {several ? "Download as one file" : "Download"}
-            </button>
-            <p className="mt-3 text-[13.5px] leading-relaxed text-muted-foreground" aria-live="polite">
-              {note ?? "One zip, each cell with its group and study. Each group is sampled across its own studies."}
-            </p>
-          </div>
+        {several && (
+          <section aria-label="What else differs" className="mt-2 border-t pt-4 lp-hair">
+            <h3 className="text-[14.5px] font-semibold">Other differences</h3>
+            {!ready ? (
+              <p className="mt-1.5 text-[14px] text-muted-foreground">Checking…</p>
+            ) : groups.some((_, i) => cellsOf(i) === 0) ? (
+              <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">One group has no cells.</p>
+            ) : findings.length === 0 ? (
+              <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">None in tissue, assay, sex, treatment or study.</p>
+            ) : (
+              <ul className="mt-1">
+                {findings.map((f) => (
+                  <li key={`${f.kind}-${f.field ?? ""}`} className="py-3 [&+li]:border-t [&+li]:border-[var(--hair)]">
+                    <p className="text-[14px] leading-relaxed">{f.text}</p>
+                    <Shares finding={f} />
+                    {f.fix && (
+                      <button type="button" onClick={() => onMatch(f.fix!.clause, f.fix!.label)} className="sc-action mt-2.5">
+                        {f.fix.label}
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         )}
-        {form === "python" && (
-          <div className="mt-4">
-            <p className="text-[14px] leading-relaxed text-muted-foreground">{several ? "AnnData with group and study columns." : "AnnData."}</p>
-            <CodeToCopy code={pythonFor(sets, amount)} label="the Python code" />
+
+        <section aria-label="Take the cells" className="mt-2 border-t pt-4 lp-hair">
+          <h3 className="text-[14.5px] font-semibold">Download</h3>
+          <FormChoice form={form} onChange={setForm} />
+          <p className="mt-4 text-[13.5px] text-muted-foreground">{several ? "Cells per group" : "How many"}</p>
+          <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="How many cells">
+            {AMOUNTS.map((n) => (
+              <button key={n} type="button" aria-pressed={amount === n} onClick={() => setAmount(n)} className="lp-pill tabular">
+                {fmtInt(n)}
+              </button>
+            ))}
           </div>
-        )}
-        {form === "r" && (
-          <div className="mt-4">
-            <p className="text-[14px] leading-relaxed text-muted-foreground">{several ? "SingleCellExperiment with a group column." : "SingleCellExperiment."}</p>
-            <CodeToCopy code={rFor(sets, amount)} label="the R code" />
-          </div>
-        )}
-        {form === "assistant" && <AssistantWay prompt={promptFor(groups.map((g, i) => ({ name: g.name, described: described(i) })), amount)} />}
-      </section>
+          {several && smallest > 0 && smallest < amount && <p className="mt-2 text-[13px] text-muted-foreground tabular">Smallest group: {fmtInt(smallest)}.</p>}
+          {form === "files" && perGroup < amount && <p className="mt-2 text-[13px] text-muted-foreground tabular">File: {fmtInt(perGroup)} per group. Python and R: {fmtInt(amount)}.</p>}
+
+          {form === "files" && (
+            <div className="mt-4">
+              <label htmlFor="group-genes" className="block text-[13.5px] text-muted-foreground">
+                Genes (optional)
+              </label>
+              <input
+                id="group-genes"
+                type="text"
+                value={genesText}
+                onChange={(e) => setGenesText(e.target.value)}
+                placeholder="CD8A, GZMB, FOXP3"
+                autoComplete="off"
+                spellCheck={false}
+                className="mt-2 h-10 w-full rounded-[10px] bg-[var(--bar-track)] px-3.5 font-mono text-[14px] placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
+              />
+            </div>
+          )}
+          {form === "python" && (
+            <div className="mt-4">
+              <p className="text-[14px] leading-relaxed text-muted-foreground">{several ? "AnnData with group and study columns." : "AnnData."}</p>
+              <CodeToCopy code={pythonFor(sets, amount)} label="the Python code" />
+            </div>
+          )}
+          {form === "r" && (
+            <div className="mt-4">
+              <p className="text-[14px] leading-relaxed text-muted-foreground">{several ? "SingleCellExperiment with a group column." : "SingleCellExperiment."}</p>
+              <CodeToCopy code={rFor(sets, amount)} label="the R code" />
+            </div>
+          )}
+          {form === "assistant" && <AssistantWay prompt={promptFor(groups.map((g, i) => ({ name: g.name, described: described(i) })), amount)} />}
+        </section>
+      </div>
+      {/* the button stays in view while the rest of the panel scrolls (.sc-panel-split) */}
+      {form === "files" && (
+        <div className="sc-panel-foot mt-4">
+          <button type="button" onClick={download} disabled={busy} className="lp-btn-primary w-full">
+            {busy ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : <Download size={17} aria-hidden="true" />}
+            {several ? "Download as one file" : "Download"}
+          </button>
+          <p className="mt-2.5 text-[13.5px] leading-relaxed text-muted-foreground" aria-live="polite">
+            {note ?? "One zip, each cell with its group and study. Each group is sampled across its own studies."}
+          </p>
+        </div>
+      )}
     </aside>
   );
 }
