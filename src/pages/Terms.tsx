@@ -12,7 +12,7 @@ const Terms = () => {
         <h1 className="font-display text-3xl md:text-4xl font-bold text-foreground tracking-tightest mb-8">
           Terms of Service
         </h1>
-        <p className="text-xs text-muted-foreground mb-8 font-mono">Last updated: June 19, 2026</p>
+        <p className="text-xs text-muted-foreground mb-8 font-mono">Last updated: December 11, 2026</p>
 
         <div className="prose prose-sm max-w-none space-y-8 text-muted-foreground">
           <section>
@@ -27,10 +27,10 @@ const Terms = () => {
             <p className="text-sm leading-relaxed">
               Singlet Bio is an open single-cell resource. It consists of a public single-cell dataset (the atlas),
               the open-source <span className="font-mono">singlet</span> software package (Python, R, and C++), and this website,
-              which lets you browse and download the data. Data downloads are
-              public, served from data.singlet.bio with no account and no API key required. A free account is needed to use the MCP
-              server (every tool call needs sign-in or a personal API key), to issue API keys, and for AI-assisted searches beyond the
-              website's own search box; AI-assisted searches are limited per account by day and by month.
+              which lets you search and download the data. It is developed by the DeBruine Lab at Grand Valley State University. Data
+              downloads are public, served from data.singlet.bio with no account and no API key required. A free account, created
+              at your first sign-in with Google or GitHub, is needed to use the MCP connector, to issue API keys, and for
+              AI-assisted searches beyond the free daily allowance; AI-assisted searches are limited per account by day and by month.
             </p>
           </section>
 
