@@ -33,12 +33,6 @@ export const LABEL_CHECKS = {
   cellsRecall: [0.91, 1.0] as const,
   cellsPrecision: [0.88, 0.98] as const,
   cellsDatasets: 8,
-  /**
-   * Genetic ancestry: share of 150 reference samples of known ancestry (MAGE, bulk RNA-seq of 1000 Genomes lines) called correctly at
-   * 8 million reads (singlet-agents docs/nm-paper/draft/manuscript.md, Donors, SNPs and ancestry; achievements-inventory.md 1.6).
-   */
-  ancestryAccuracy: 0.973,
-  ancestrySamples: 150,
 };
 
 export const CITATION = (year: number) =>

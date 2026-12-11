@@ -110,10 +110,10 @@ export const LABELS: LabelInfo[] = [
     group: "reads",
     what: "Continental genetic ancestry (HANCESTRO), for human donors.",
     how: "From inherited variants in the reads, compared with 1000 Genomes reference panels.",
-    measure: `Share of ${LABEL_CHECKS.ancestrySamples} reference samples of known ancestry called correctly (bulk RNA-seq). Not yet benchmarked on single-cell donors.`,
+    measure: "Coverage: the share of cells with an ancestry call. Accuracy has not yet been benchmarked on single-cell donors.",
     figure: (f) => ({
-      value: pct(LABEL_CHECKS.ancestryAccuracy, 1),
-      caption: "of reference samples called correctly",
+      value: pct(cellShare(f, "ancestry")),
+      caption: "of cells have an ancestry call",
       bars: [
         { label: "Cells with an ancestry call", value: cellShare(f, "ancestry"), ours: true },
         { label: "Cells whose ancestry GEO records", value: cellShare(f, "donor_ancestry") },
