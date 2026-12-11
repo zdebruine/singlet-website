@@ -12,9 +12,6 @@ import { cn } from "@/lib/utils";
 /** `reload`: a page served by Functions (the blog), not a route of this app, so the link loads it in full. */
 const NAV: { to: string; label: string; title?: string; wide?: boolean; reload?: boolean }[] = [
   { to: "/search", label: "Search" },
-  { to: "/start", label: "Start" },
-  { to: "/data", label: "Data" },
-  { to: "/ai-ready", label: "AI-ready" },
   { to: "/docs", label: "Docs" },
 ];
 
@@ -38,7 +35,7 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
 
   return (
     <header className={cn("site-navbar sticky top-0 z-40 bg-[color-mix(in_srgb,var(--background)_88%,transparent)] backdrop-blur-md", !isHome && "border-b border-[var(--hair,var(--border))]")}>
-      {!isHome && !["/search", "/browse", "/start", "/data", "/ai-ready"].includes(location.pathname) && <SiteNotice />}
+      {!isHome && !["/search", "/browse", "/data", "/ai-ready", "/fast-search"].includes(location.pathname) && <SiteNotice />}
       <nav className="container-site h-14 flex items-center gap-7" aria-label="Main">
         <Logo variant="lockup" theme="auto" height={26} />
 
@@ -64,6 +61,11 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
             <Github size={18} aria-hidden="true" />
           </a>
           <AccountMenu className="navbar-account" />
+          {!isHome && (
+            <Link to="/#get-started" className="lp-btn-primary !h-9 !px-4 !text-[14px]">
+              Get started
+            </Link>
+          )}
         </div>
 
         <button
@@ -91,6 +93,9 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
                 {l.label}
               </Link>
             ))}
+            <Link to="/#get-started" className="text-[15px] py-1 text-muted-foreground hover:text-foreground">
+              Get started
+            </Link>
             <div className="border-t border-border pt-3">
               <AccountMenu className="navbar-account text-sm" variant="menu" />
             </div>

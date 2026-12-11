@@ -10,7 +10,7 @@ import { exclusiveGroups } from "@/lib/contrast";
 import { searchDestination } from "@/lib/search-routing";
 import { HERO_ASKS } from "@/lib/snapshot";
 import { CellField } from "./art";
-import { AppTabs, LiveNumber, WorksWith } from "@/components/site/kit";
+import { GetStarted, LiveNumber } from "@/components/site/kit";
 
 /** The value, a moment after the visitor stops typing. */
 function useSettled<T>(value: T, ms: number): T {
@@ -84,9 +84,9 @@ function WhileTyping({ typed }: { typed: string }) {
 }
 
 /**
- * The first screen, laid out as in the approved mockup (singlet-agents docs/website-beta-proposal/mockups/01-home):
- * the promise, one line on how to use it, two actions, and the live counts on the left; the connector setup on the
- * right, over the logo's tile field. "Connect your AI" scrolls to the steps below.
+ * The first screen. On a laptop or desktop it fills the window exactly, so the next section starts at the fold: the
+ * promise, one line on how to use it, two actions and the live counts on the left; Get started (every assistant app,
+ * Python and R) on the right, over the logo's tile field. Type sizes follow the window's height as well as its width.
  */
 export function Hero({ stats }: { stats?: CorpusStats }) {
   const counts: [string, string][] = stats
@@ -97,36 +97,36 @@ export function Hero({ stats }: { stats?: CorpusStats }) {
       ]
     : [];
   return (
-    <section aria-label="singlet.bio" className="relative overflow-hidden">
-      <div className="container-site relative grid items-center gap-12 pb-16 pt-14 md:pt-20 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16 lg:pb-24">
-        <div className="relative z-10 max-w-[620px]">
+    <section id="get-started" aria-label="singlet.bio" className="site-hero relative overflow-hidden">
+      <div className="container-site relative grid items-center gap-10 py-12 lg:h-full lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-14 lg:py-0">
+        <div className="relative z-10 max-w-[640px] xl:max-w-[680px]">
           <span className="site-eyebrow">Open single-cell atlas · CC0</span>
-          <h1 className="site-h1 mt-5">Every public <span className="whitespace-nowrap">single-cell</span> study, reprocessed one way and ready for your AI.</h1>
-          <p className="lp-lede mt-5 max-w-[560px]">Ask for cells in Claude, ChatGPT, Codex or Cursor, or load any GEO study in one line of Python or R.</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#connect" className="lp-btn-primary">
-              Connect your AI <ArrowDown size={17} aria-hidden="true" />
-            </a>
-            <Link to="/search" className="lp-btn-quiet">
+          <h1 className="site-h1 site-hero-h1 mt-4">Every public <span className="whitespace-nowrap">single-cell</span> study, reprocessed one way and ready for your AI.</h1>
+          <p className="lp-lede site-hero-lede mt-4 max-w-[540px]">Ask for cells in Claude, ChatGPT, Copilot or Gemini, or load any GEO study in one line of Python or R.</p>
+          <div className="site-hero-gap flex flex-wrap gap-3">
+            <Link to="/search" className="lp-btn-primary">
               Search the atlas <ArrowRight size={17} aria-hidden="true" />
             </Link>
+            <a href="#why" className="lp-btn-quiet">
+              Why singlet <ArrowDown size={17} aria-hidden="true" />
+            </a>
           </div>
           {counts.length > 0 && (
-            <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4 border-t pt-6 site-hair">
+            <dl className="site-hero-gap flex flex-wrap gap-x-10 gap-y-3 border-t pt-5 site-hair">
               {counts.map(([v, k]) => (
                 <div key={k}>
                   <dt className="sr-only">{k}</dt>
                   <dd className="m-0">
-                    <LiveNumber value={v} className="text-[26px] font-semibold tracking-[-0.02em]" />
-                    <span className="block text-[14px] text-muted-foreground">{k}</span>
+                    <LiveNumber value={v} className="text-[24px] font-semibold tracking-[-0.02em]" />
+                    <span className="block text-[13.5px] text-muted-foreground">{k}</span>
                   </dd>
                 </div>
               ))}
             </dl>
           )}
-          {counts.length > 0 && <p className="mt-3 text-[12.5px] text-muted-foreground">Counts update every hour as new studies are reprocessed.</p>}
         </div>
-        <div className="relative">
+        {/* A fixed-height column with the card at its top, so switching tabs grows the card downward instead of moving it. */}
+        <div className="relative lg:flex lg:h-[min(520px,calc(100svh-7rem))] lg:items-start">
           <CellField
             cols={14}
             rows={12}
@@ -144,21 +144,10 @@ export function Hero({ stats }: { stats?: CorpusStats }) {
             live={0.08}
             className="pointer-events-none absolute -inset-x-10 -inset-y-12 hidden h-[calc(100%+6rem)] w-[calc(100%+5rem)] [mask-image:radial-gradient(closest-side,#000_72%,transparent)] lg:block"
           />
-          <div className="site-card relative p-6 sm:p-7">
-            <h2 className="text-[17px] font-semibold">Start in your assistant</h2>
-            <AppTabs className="mt-4" />
-            <p className="mt-5 border-t pt-4 text-[14px] site-hair">
-              <Link to="/start" className="lp-link">
-                Every app, step by step <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-            </p>
+          <div className="site-card relative w-full p-5 sm:p-6">
+            <h2 className="text-[17px] font-semibold">Get started</h2>
+            <GetStarted className="mt-3" />
           </div>
-        </div>
-      </div>
-      <div className="container-site pb-6">
-        <div className="flex flex-col items-center gap-3 border-t pt-6 site-hair sm:flex-row sm:justify-center sm:gap-6">
-          <span className="text-[12px] font-medium uppercase tracking-[0.1em] text-muted-foreground">Works with</span>
-          <WorksWith className="justify-center" />
         </div>
       </div>
     </section>
