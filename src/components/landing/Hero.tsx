@@ -10,6 +10,7 @@ import { exclusiveGroups } from "@/lib/contrast";
 import { searchDestination } from "@/lib/search-routing";
 import { HERO_ASKS } from "@/lib/snapshot";
 import { CellField } from "./art";
+import { AppTabs, LiveNumber, WorksWith } from "@/components/site/kit";
 
 /** The value, a moment after the visitor stops typing. */
 function useSettled<T>(value: T, ms: number): T {
@@ -83,21 +84,26 @@ function WhileTyping({ typed }: { typed: string }) {
 }
 
 /**
- * The first screen: the promise in large type, the tile field of the logo beside it, and one action that scrolls to
- * the connector (the way in we lead with). Search and the packages follow further down (docs/LANDING.md).
+ * The first screen, laid out as in the approved mockup (singlet-agents docs/website-beta-proposal/mockups/01-home):
+ * the promise, one line on how to use it, two actions, and the live counts on the left; the connector setup on the
+ * right, over the logo's tile field. "Connect your AI" scrolls to the steps below.
  */
 export function Hero({ stats }: { stats?: CorpusStats }) {
+  const counts: [string, string][] = stats
+    ? [
+        [fmtCompact(stats.cells_in_files), "cells"],
+        [fmtInt(stats.samples_in_files), "samples"],
+        [fmtInt(stats.studies_with_files), "studies"],
+      ]
+    : [];
   return (
     <section aria-label="singlet.bio" className="relative overflow-hidden">
-      <div className="container-site relative grid min-h-[calc(88vh-3.5rem)] items-center gap-8 py-12 supports-[height:100svh]:min-h-[calc(88svh-3.5rem)] lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-10">
-        <div className="relative z-10">
-          <h1 className="lp-hero-h1 max-w-[840px]">Every public single-cell study, reprocessed one way and ready for your AI.</h1>
-          <p className="lp-lede mt-6 max-w-[600px] tabular">
-            {stats
-              ? `${fmtCompact(stats.cells_in_files)} cells from ${fmtInt(stats.studies_with_files)} GEO studies, rebuilt from the raw reads and labelled by cell type, sex and ancestry. Free and open (CC0).`
-              : "Public GEO studies, rebuilt from the raw reads and labelled by cell type, sex and ancestry. Free and open (CC0)."}
-          </p>
-          <div className="mt-9 flex flex-wrap gap-3">
+      <div className="container-site relative grid items-center gap-12 pb-16 pt-14 md:pt-20 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16 lg:pb-24">
+        <div className="relative z-10 max-w-[620px]">
+          <span className="site-eyebrow">Open single-cell atlas · CC0</span>
+          <h1 className="site-h1 mt-5">Every public <span className="whitespace-nowrap">single-cell</span> study, reprocessed one way and ready for your AI.</h1>
+          <p className="lp-lede mt-5 max-w-[560px]">Ask for cells in Claude, ChatGPT, Codex or Cursor, or load any GEO study in one line of Python or R.</p>
+          <div className="mt-8 flex flex-wrap gap-3">
             <a href="#connect" className="lp-btn-primary">
               Connect your AI <ArrowDown size={17} aria-hidden="true" />
             </a>
@@ -105,25 +111,54 @@ export function Hero({ stats }: { stats?: CorpusStats }) {
               Search the atlas <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>
+          {counts.length > 0 && (
+            <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4 border-t pt-6 site-hair">
+              {counts.map(([v, k]) => (
+                <div key={k}>
+                  <dt className="sr-only">{k}</dt>
+                  <dd className="m-0">
+                    <LiveNumber value={v} className="text-[26px] font-semibold tracking-[-0.02em]" />
+                    <span className="block text-[14px] text-muted-foreground">{k}</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {counts.length > 0 && <p className="mt-3 text-[12.5px] text-muted-foreground">Counts update every hour as new studies are reprocessed.</p>}
         </div>
-        <div className="pointer-events-none relative mx-auto w-full max-w-[420px] lg:max-w-[520px]" aria-hidden="true">
+        <div className="relative">
           <CellField
-            cols={11}
-            rows={11}
-            size={30}
-            gap={9}
+            cols={14}
+            rows={12}
+            size={26}
+            gap={8}
             seed={23}
-            focus={[0.55, 0.45]}
-            reach={1.1}
-            density={0.8}
+            focus={[0.6, 0.45]}
+            reach={1.05}
+            density={0.78}
             lit={[
-              [6, 4],
-              [3, 6],
-              [8, 7],
+              [11, 1],
+              [1, 9],
+              [12, 10],
             ]}
-            live={0.1}
-            className="aspect-square w-full"
+            live={0.08}
+            className="pointer-events-none absolute -inset-x-10 -inset-y-12 hidden h-[calc(100%+6rem)] w-[calc(100%+5rem)] [mask-image:radial-gradient(closest-side,#000_72%,transparent)] lg:block"
           />
+          <div className="site-card relative p-6 sm:p-7">
+            <h2 className="text-[17px] font-semibold">Start in your assistant</h2>
+            <AppTabs className="mt-4" />
+            <p className="mt-5 border-t pt-4 text-[14px] site-hair">
+              <Link to="/start" className="lp-link">
+                Every app, step by step <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            </p>
+          </div>
+        </div>
+      </div>
+      <div className="container-site pb-6">
+        <div className="flex flex-col items-center gap-3 border-t pt-6 site-hair sm:flex-row sm:justify-center sm:gap-6">
+          <span className="text-[12px] font-medium uppercase tracking-[0.1em] text-muted-foreground">Works with</span>
+          <WorksWith className="justify-center" />
         </div>
       </div>
     </section>

@@ -7,7 +7,7 @@ import { apiClient } from "@/integrations/api/client";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { SITE_BASE } from "@/lib/channel";
 import { AskBox, Hero } from "@/components/landing/Hero";
-import { Access, Cite, Connector, Preview, Quality, Scope, SearchHere } from "@/components/landing/sections";
+import { AiReady, Cite, Code, Connect, SearchHere } from "@/components/landing/sections";
 
 // The home page is a box to describe cells in, and the reasons to use it. Who arrives and what each part must do is in
 // docs/LANDING.md; how the data is made is on /about. The page is prerendered at build time
@@ -48,7 +48,7 @@ const Index = () => {
   useEffect(() => {
     if (!hash) return;
     const id = decodeURIComponent(hash.slice(1)).split("/")[0];
-    const t = setTimeout(() => document.getElementById(id === "get-started" ? "connect" : id)?.scrollIntoView({ block: "start" }), 60);
+    const t = setTimeout(() => document.getElementById(id === "get-started" ? "connect" : id === "access" ? "code" : id)?.scrollIntoView({ block: "start" }), 60);
     return () => clearTimeout(t);
   }, [hash]);
 
@@ -57,13 +57,11 @@ const Index = () => {
       <Navbar />
       <main className="flex-1">
         <Hero stats={stats} />
-        <Connector />
-        <Access />
+        <Connect />
+        <Code />
         <SearchHere ask={<AskBox />} />
-        <Quality stats={stats} />
-        <Scope stats={stats} />
+        <AiReady />
         <Cite />
-        <Preview />
       </main>
       <Footer />
     </div>
