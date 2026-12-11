@@ -5,13 +5,13 @@ import { GITHUB_ISSUES, GITHUB_REPO } from "@/lib/install-snippets";
 
 /** `reload`: a page served by Functions (the blog), so the link loads it in full instead of routing in the app. */
 const LINKS: { label: string; to?: string; href?: string; reload?: boolean }[] = [
-  { label: "Connect your AI", to: "/#connect" },
   { label: "Search", to: "/search" },
-  { label: "Studies", to: "/browse" },
+  { label: "Start", to: "/start" },
+  { label: "Data", to: "/data" },
+  { label: "AI-ready", to: "/ai-ready" },
   { label: "Docs", to: "/docs" },
   { label: "MCP", to: "/docs/mcp" },
-  { label: "About", to: "/about" },
-  { label: "Cite", to: "/about#cite" },
+  { label: "Cite", to: "/data#cite" },
   { label: "Blog", to: "/blog/", reload: true },
   { label: "GitHub", href: GITHUB_REPO },
   { label: "Terms", to: "/terms" },
@@ -27,7 +27,7 @@ const Footer = () => (
       <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
         <div className="max-w-[380px]">
           <Logo variant="lockup" theme="auto" height={24} />
-          <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">Public single-cell data, reprocessed from raw reads and searchable in plain English. Developed by the DeBruine Lab at Grand Valley State University. Data CC0, code MIT.</p>
+          <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">Every public single-cell study, reprocessed one way and ready for your AI. Developed by the DeBruine Lab at Grand Valley State University. Data CC0, code MIT.</p>
         </div>
         <nav aria-label="Footer" className="flex max-w-[520px] flex-wrap gap-x-6 gap-y-1">
           {LINKS.map((l) =>
