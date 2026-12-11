@@ -51,9 +51,9 @@ describe("the docs are current", () => {
     expect(docs.indexOf("Use the Python or R package")).toBeLessThan(docs.indexOf("Search on the website"));
   });
 
-  it("cite the website, name the lab, and point at /search rather than /browse", () => {
+  it("cite the website with its author, name the lab, and point at /search rather than /browse", () => {
     for (const f of ["src/pages/Docs.tsx", "public/llms.txt", "src/pages/DataLicense.tsx"]) {
-      expect(read(f), f).toMatch(/DeBruine Lab, Grand Valley State University\. singlet\.bio: public single-cell RNA-seq studies, reprocessed from raw reads\. https:\/\/singlet\.bio \(accessed/);
+      expect(read(f), f).toMatch(/DeBruine, Z\. J\. singlet\.bio: public single-cell RNA-seq studies, reprocessed from raw reads\. https:\/\/singlet\.bio \((\$\{|\{|\d|YEAR)/);
     }
     for (const f of ["src/pages/Docs.tsx", "src/pages/DocsMcp.tsx", "README.md", "public/llms.txt"]) expect(read(f), f).toMatch(/DeBruine Lab at Grand Valley State University/);
     for (const f of DOCS) expect(read(f), f).not.toMatch(/to="\/browse|singlet\.bio\/browse|\bAlpha\b|\bBeta\b/);

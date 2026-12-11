@@ -56,7 +56,7 @@ describe("launch copy", { timeout: 20_000 }, () => {
   it("cites singlet.bio with no release label", () => {
     const text = ["src/pages/Data.tsx", "src/pages/FastSearch.tsx", "src/pages/AiReady.tsx", "src/components/site/kit.tsx", "src/lib/site-facts.ts"].map(read).join("\n") + read("src/pages/DataLicense.tsx");
     expect(text).not.toMatch(/Release 2026-Q3|release <singlet_version>|Research Alpha|Research Beta/);
-    expect(text).toMatch(/DeBruine Lab, Grand Valley State University\. singlet\.bio: .*https:\/\/singlet\.bio/);
+    expect(text).toMatch(/DeBruine, Z\. J\. singlet\.bio: .*https:\/\/singlet\.bio \(/);
     expect(text).not.toMatch(/preprint|Nature Methods|bioRxiv/i);
   });
 
