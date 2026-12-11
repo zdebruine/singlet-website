@@ -113,7 +113,7 @@ export function GetCells({ answer, described, wanted }: { answer: CellAnswer; de
       const file = await fetchExport(where, { maxCells: perFile, genes, from: next });
       saveBlob(file.blob, file.name);
       setNext(file.next);
-      setNote(`${fmtInt(file.cells)} cells, ${fmtBytes(file.blob.size)}, in ${((performance.now() - t0) / 1000).toFixed(1)} s.${file.next && amount > file.cells ? " There are more: download the next file to continue." : ""}`);
+      setNote(`${fmtInt(file.cells)} cells, ${fmtBytes(file.blob.size)}, in ${((performance.now() - t0) / 1000).toFixed(1)} s.${file.next && amount > file.cells ? " To take every matching cell instead, download the files in order. They start again from the first sample, so they repeat these cells." : ""}`);
     } catch (e) {
       setNote(e instanceof Error ? e.message : "The download failed.");
     } finally {
@@ -175,7 +175,7 @@ export function GetCells({ answer, described, wanted }: { answer: CellAnswer; de
             )}
           </div>
           <p className="mt-3 text-[13.5px] leading-relaxed text-muted-foreground" aria-live="polite">
-            {note ?? `Matrix files and a cell table. Opens in Scanpy and Seurat.${amount > FILE_CELLS ? ` Up to ${fmtInt(FILE_CELLS)} cells per file.` : ""}`}
+            {note ?? `Cells sampled across the matching studies, up to 10 studies a file. Opens in Scanpy and Seurat.${amount > FILE_CELLS ? ` Up to ${fmtInt(FILE_CELLS)} cells per file.` : ""}`}
           </p>
           {look && (
             <div className="mt-4 overflow-x-auto">

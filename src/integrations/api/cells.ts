@@ -164,7 +164,7 @@ export async function askCells(params: { q?: string | null; where?: unknown; ai?
   return { ...j, studies: j.studies ?? [], filters: j.filters ?? [], facets: j.facets ?? {} };
 }
 
-/** A link that downloads the first `maxCells` matching cells as a zip of 10x-style files. */
+/** A link that downloads `maxCells` matching cells, sampled across the matching studies, as a zip of 10x-style files. */
 export function exportUrl(where: unknown, o: { maxCells: number; genes?: string[] }): string {
   const u = query({ where });
   u.set("max_cells", String(o.maxCells));
@@ -177,7 +177,7 @@ export interface ExportFile {
   /** Cells in this file (a file may hold fewer than asked: see `next`). */
   cells: number;
   name: string;
-  /** The address of the file that continues this one, when there are more cells than one file may carry. */
+  /** More cells: the walk through every matching cell in accession order (after a sampled first file it starts over, so it repeats that file's cells). */
   next: string | null;
 }
 
@@ -213,7 +213,7 @@ export interface GeneSummary {
   groups: { cell_type: string; cells: number; genes: { symbol: string; mean_cp10k: number; frac_expressing: number }[] }[];
 }
 
-/** Expression of a few genes across the first cells of a filter, by cell type: the quick look before a download. */
+/** Expression of a few genes across a sample of a filter's cells (spread across its studies), by cell type: the quick look before a download. */
 export async function geneSummary(where: unknown, genes: string[], signal?: AbortSignal): Promise<GeneSummary> {
   const u = query({ where });
   u.set("max_cells", "5000");

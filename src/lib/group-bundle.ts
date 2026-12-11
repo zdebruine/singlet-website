@@ -3,7 +3,8 @@
  * cell table and a README that says what each group is.
  *
  * The server sends the cells of every group as one export (GET /api/cells/export?groups=…, functions/_shared/cells/export.ts),
- * with the cells of each group listed in manifest.json (provenance.groups). This file turns that zip into the bundle: the matrix,
+ * with the cells of each group listed in manifest.json (provenance.groups), each group a sample spread across its studies
+ * (provenance.sampling, which the README quotes). This file turns that zip into the bundle: the matrix,
  * genes and barcodes are kept byte for byte; obs.tsv.gz gains its two columns; groups.tsv, studies.tsv and README.txt are added.
  */
 import { SITE_BASE } from "@/lib/channel";
@@ -22,6 +23,15 @@ export interface BundleGroup {
   studies: Record<string, number>;
   /** GSM -> matrix columns */
   cells: Record<string, number[]>;
+  /** samples this group's cells come from (exports since the cells are sampled across studies) */
+  samples_in_file?: number;
+}
+
+/** How the server chose the cells (manifest.json provenance.sampling). */
+export interface BundleSampling {
+  method?: string;
+  rule?: string;
+  organism?: string | null;
 }
 
 export interface GroupBundle {
@@ -77,7 +87,7 @@ export function groupIndex(groups: BundleGroup[]): { groupOf: Map<string, string
 }
 
 /** The README: what each group is, how many cells it gave and from which studies, the files, and how to cite. */
-export function groupsReadme(groups: BundleGroup[], o: { when: Date; cells: number; overlap: number; folder: string }): string {
+export function groupsReadme(groups: BundleGroup[], o: { when: Date; cells: number; overlap: number; folder: string; sampling?: BundleSampling | null }): string {
   const lines = [
     "singlet.bio: cells in groups, one matrix for all of them (CC0 1.0: no rights reserved)",
     `Downloaded ${o.when.toISOString().slice(0, 10)} from ${SITE_BASE}. ${fmt(o.cells)} cells in ${groups.length} groups.`,
@@ -91,13 +101,21 @@ export function groupsReadme(groups: BundleGroup[], o: { when: Date; cells: numb
     `  ${o.folder}/studies.tsv       cells of each group in each study`,
     `  ${o.folder}/manifest.json     the source samples, and which cells belong to which group`,
     "",
+    ...(o.sampling?.rule
+      ? [
+          "How the cells were chosen: each group's cells are a sample spread across the studies that match it, not its first cells.",
+          `  ${o.sampling.rule}`,
+          ...(o.sampling.organism ? [`  One organism per file: ${o.sampling.organism}.`] : []),
+          "",
+        ]
+      : []),
     "Groups",
     "",
   ];
   for (const g of groups) {
     const studies = Object.entries(g.studies ?? {}).sort((a, b) => b[1] - a[1]);
     lines.push(`${g.name}`);
-    lines.push(`  In this file: ${fmt(g.exported_cells)} cells from ${studies.length} ${studies.length === 1 ? "study" : "studies"}`);
+    lines.push(`  In this file: ${fmt(g.exported_cells)} cells from ${studies.length} ${studies.length === 1 ? "study" : "studies"}${g.samples_in_file ? ` and ${fmt(g.samples_in_file)} ${g.samples_in_file === 1 ? "sample" : "samples"}` : ""}`);
     lines.push(`  Matching in the atlas: ${fmt(g.matching.cells)} cells, ${fmt(g.matching.samples)} samples, ${fmt(g.matching.studies)} studies`);
     lines.push(`  Filter: ${JSON.stringify(g.where)}`);
     lines.push(`  Studies: ${studies.map(([s, n]) => `${s} (${fmt(n)})`).join(", ") || "none"}`);
@@ -136,7 +154,7 @@ export async function groupBundle(zip: Uint8Array, when = new Date()): Promise<G
   const manifestEntry = named("manifest.json");
   const obsEntry = named("obs.tsv.gz");
   if (!manifestEntry || !obsEntry) throw new Error("The download is missing its cell table.");
-  const manifest = JSON.parse(new TextDecoder().decode(manifestEntry.data)) as { provenance?: { groups?: BundleGroup[] }; cells?: number };
+  const manifest = JSON.parse(new TextDecoder().decode(manifestEntry.data)) as { provenance?: { groups?: BundleGroup[]; sampling?: BundleSampling }; cells?: number };
   const groups = manifest.provenance?.groups ?? [];
   if (!groups.length) throw new Error("The download does not say which cells are in which group.");
   const { groupOf, overlap } = groupIndex(groups);
@@ -146,7 +164,7 @@ export async function groupBundle(zip: Uint8Array, when = new Date()): Promise<G
   const dir = `${BUNDLE_FOLDER}/`;
   const keep = ["matrix.mtx.gz", "features.tsv.gz", "barcodes.tsv.gz"];
   const entries: ZipEntry[] = [];
-  entries.push({ name: `${dir}README.txt`, data: enc.encode(groupsReadme(groups, { when, cells, overlap, folder: BUNDLE_FOLDER })) });
+  entries.push({ name: `${dir}README.txt`, data: enc.encode(groupsReadme(groups, { when, cells, overlap, folder: BUNDLE_FOLDER, sampling: manifest.provenance?.sampling ?? null })) });
   for (const f of keep) {
     const e = named(f);
     if (!e) throw new Error(`The download is missing ${f}.`);

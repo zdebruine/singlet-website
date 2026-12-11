@@ -191,8 +191,8 @@ One zip, `singlet-groups.zip`, holding one folder, `singlet_groups/`:
   RNA-seq studies, reprocessed from raw reads. https://singlet.bio", with the date.
 - `manifest.json`: the source samples and which cells belong to which group.
 
-The server makes the matrix: `/api/cells/export` takes `groups` (a JSON list of `{name, where}`, up to 8), plans
-each group's first page and sends every cell to the data Worker as one export (`planGroupExport` in
+The server makes the matrix: `/api/cells/export` takes `groups` (a JSON list of `{name, where}`, up to 8), samples
+each group's cells across its own studies (`functions/_shared/cells/spread.ts`, the rule in `docs/CELL-SEARCH.md` → Export) and sends every cell to the data Worker as one export (`planGroupExport` in
 `functions/_shared/cells/export.ts`). The file's 10,000 cells are shared between the groups (`perGroupCells`), and
 the panel says so. `manifest.json`'s `provenance.groups` lists each group's cells; the browser adds the two columns
 and the README from it (`src/lib/group-bundle.ts`) without touching the matrix. No D1 writes. The Python and R tabs

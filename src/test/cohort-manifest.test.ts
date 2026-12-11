@@ -140,7 +140,7 @@ const chunkRow = (over: Partial<ChunkRow> = {}): ChunkRow => ({
 });
 
 describe("planChunks", () => {
-  it("fetches only the chunks that hold kept columns and merges neighbours", () => {
+  it("fetches only the chunks that hold kept columns and merges neighbors", () => {
     const p = planChunks(chunkRow(), [5, 6, 150, 250, 251, 900]);
     expect(p.ranges).toEqual([
       { first_chunk: 0, last_chunk: 2, start: 64, end: 3063 },

@@ -26,13 +26,15 @@ const rStr = (where: unknown): string => JSON.stringify(JSON.stringify(where));
 const PY_HEAD = `# pip install requests pandas scanpy
 import io, json, zipfile, requests, pandas as pd, scanpy as sc, anndata as ad`;
 
-// One file carries up to 10,000 cells, so a larger request is read file by file; when the cells are spread thin across
-// many samples a file of that size is refused (413) and asked for again at half the size, as the site's own button does.
+// One file carries up to 10,000 cells, sampled across the matching studies and samples (the server's rule is in the file's
+// manifest.json). When the cells are spread thin a file of that size can be refused (413); it is then asked for again at half
+// the size, as the site's own button does. A file short of max_cells is topped up from its X-Export-Next link, the walk through
+// every matching cell in accession order, which starts over: the cells already taken are skipped.
 const PY_READ = `def cells(where, max_cells, folder):
-    """The cells a filter matches, as AnnData: counts in .X, what is known of each cell in .obs."""
+    """A sample of the cells a filter matches, spread across its studies, as AnnData: counts in .X, what is known of each cell in .obs."""
     url = "${EXPORT}"
     params = {"where": json.dumps(where), "max_cells": min(max_cells, 10000)}
-    parts, got = [], 0
+    parts, seen, got = [], set(), 0
     while url and got < max_cells:
         r = requests.get(url, params=params)
         if r.status_code == 413 and params and params["max_cells"] > 250:
@@ -44,6 +46,8 @@ const PY_READ = `def cells(where, max_cells, folder):
         path = f"{folder}/{len(parts)}/{z.namelist()[0].split('/')[0]}"
         a = sc.read_10x_mtx(path)
         a.obs = pd.read_csv(f"{path}/obs.tsv.gz", sep="\\t", index_col="cell").loc[a.obs_names]
+        a = a[~a.obs_names.isin(seen)].copy()
+        seen.update(a.obs_names)
         parts.append(a)
         got += a.n_obs
         url, params = r.headers.get("X-Export-Next"), None

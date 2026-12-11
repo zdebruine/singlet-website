@@ -468,7 +468,7 @@ const NEW_TOOLS = [
         runs: { type: "array", items: { type: "array", items: { type: "integer", minimum: 0 }, minItems: 2, maxItems: 2 }, maxItems: 2000, description: "[start, length] pairs of matrix columns." },
         indices: { type: "array", items: { type: "integer", minimum: 0 }, maxItems: 50000 },
         range: { type: "array", items: { type: "integer", minimum: 0 }, minItems: 2, maxItems: 2, description: "[start, end) matrix columns." },
-        max_ranges: { type: "integer", minimum: 1, maximum: 200, default: 64, description: "Join neighbouring chunk runs to stay within this many ranges." },
+        max_ranges: { type: "integer", minimum: 1, maximum: 200, default: 64, description: "Join neighboring chunk runs to stay within this many ranges." },
       },
       required: ["gse_id", "gsm_id"],
       additionalProperties: false,

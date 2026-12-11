@@ -348,7 +348,7 @@ sce <- singlet_fetch_cells(where, max_cells = 2000)`}
               <p>
                 <Mono>GET /api/cells/export</Mono> takes the same filters and returns the cells as a zip of 10x-style files (
                 <Mono>matrix.mtx.gz</Mono>, <Mono>features.tsv.gz</Mono>, <Mono>barcodes.tsv.gz</Mono>, and <Mono>obs.tsv.gz</Mono> with
-                each cell's labels), up to 10,000 cells a request, no account needed. It opens with <Mono>scanpy.read_10x_mtx</Mono> or{" "}
+                each cell's labels), up to 10,000 cells a request, sampled across the matching studies, no account needed. It opens with <Mono>scanpy.read_10x_mtx</Mono> or{" "}
                 <Mono>Seurat::Read10X</Mono>. <Mono>format=summary&amp;genes=…</Mono> returns each gene's mean and fraction expressing
                 per cell type instead.
               </p>

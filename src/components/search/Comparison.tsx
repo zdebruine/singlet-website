@@ -176,6 +176,7 @@ export function Comparison({
           ))}
         </div>
         {several && smallest > 0 && smallest < amount && <p className="mt-2 text-[13px] text-muted-foreground tabular">The smallest group gives all {fmtInt(smallest)}.</p>}
+        {form === "files" && <p className="mt-2 text-[13px] text-muted-foreground">Each group's cells are sampled across its own studies.</p>}
         {form === "files" && perGroup < amount && <p className="mt-2 text-[13px] text-muted-foreground tabular">The file takes {fmtInt(perGroup)} per group; Python and R take {fmtInt(amount)}.</p>}
 
         {form === "files" && (
