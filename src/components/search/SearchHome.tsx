@@ -39,15 +39,15 @@ export function searchPoints(stats: ReturnType<typeof useCorpusStats>): { title:
  * /search before anything is asked: one question, the way an assistant opens. A large composer, a few questions to
  * start from, and three short points that each lead to their own page.
  */
-export function SearchHome({ composer, below }: { composer: ReactNode; below?: ReactNode }) {
+export function SearchHome({ composer, below, as: Heading = "h1", id }: { composer: ReactNode; below?: ReactNode; as?: "h1" | "h2"; id?: string }) {
   const stats = useCorpusStats();
   return (
     <>
-      <section className="sc-home container-site" aria-labelledby="search-title">
+      <section id={id} className="sc-home container-site scroll-mt-14" aria-labelledby="search-title">
         <div className="mx-auto w-full max-w-[760px]">
-          <h1 id="search-title" className="sc-home-title text-center">
+          <Heading id="search-title" className="sc-home-title text-center">
             What cells do you need?
-          </h1>
+          </Heading>
           <div className="mt-7">{composer}</div>
           <ul className="mt-4 flex flex-wrap justify-center gap-2" aria-label="Examples">
             {EXAMPLE_ASKS.map((q) => (

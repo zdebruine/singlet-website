@@ -10,7 +10,7 @@
 import { SITE_BASE } from "@/lib/channel";
 import { readStoredZip, type ZipEntry } from "@/lib/zip";
 
-export const CITATION = "DeBruine Lab, Grand Valley State University. singlet.bio: public single-cell RNA-seq studies, reprocessed from raw reads. https://singlet.bio";
+export const CITATION = "DeBruine, Z. J. singlet.bio: public single-cell RNA-seq studies, reprocessed from raw reads. https://singlet.bio";
 export const BUNDLE_FOLDER = "singlet_groups";
 
 /** One group as the server's manifest describes it. */
