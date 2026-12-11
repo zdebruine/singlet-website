@@ -96,7 +96,7 @@ export function Comparison({
   };
 
   return (
-    <aside id="get" aria-label={several ? "Your comparison" : "Your group"} className="sc-panel lg:sticky lg:top-20 lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto">
+    <aside id="get" aria-label={several ? "Your comparison" : "Your group"} className="sc-panel">
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="sc-panel-h">{several ? "Your comparison" : "Your group"}</h2>
         <button type="button" onClick={onClear} className="lp-tool">
@@ -134,7 +134,6 @@ export function Comparison({
           </li>
         ))}
       </ul>
-      {!several && <p className="border-t pt-3 text-[13.5px] leading-relaxed text-muted-foreground lp-hair">Keep another set to compare.</p>}
       {groups.length >= MAX_GROUPS && <p className="border-t pt-3 text-[13.5px] text-muted-foreground lp-hair">{MAX_GROUPS} groups at most.</p>}
 
       {several && (
@@ -143,9 +142,9 @@ export function Comparison({
           {!ready ? (
             <p className="mt-1.5 text-[14px] text-muted-foreground">Checking…</p>
           ) : groups.some((_, i) => cellsOf(i) === 0) ? (
-            <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">One group has no cells. Open it or remove it.</p>
+            <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">One group has no cells.</p>
           ) : findings.length === 0 ? (
-            <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">None: tissue, assay, sex, treatment and studies are alike.</p>
+            <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">None in tissue, assay, sex, treatment or study.</p>
           ) : (
             <ul className="mt-1">
               {findings.map((f) => (
@@ -175,9 +174,8 @@ export function Comparison({
             </button>
           ))}
         </div>
-        {several && smallest > 0 && smallest < amount && <p className="mt-2 text-[13px] text-muted-foreground tabular">The smallest group gives all {fmtInt(smallest)}.</p>}
-        {form === "files" && <p className="mt-2 text-[13px] text-muted-foreground">Each group's cells are sampled across its own studies.</p>}
-        {form === "files" && perGroup < amount && <p className="mt-2 text-[13px] text-muted-foreground tabular">The file takes {fmtInt(perGroup)} per group; Python and R take {fmtInt(amount)}.</p>}
+        {several && smallest > 0 && smallest < amount && <p className="mt-2 text-[13px] text-muted-foreground tabular">Smallest group: {fmtInt(smallest)}.</p>}
+        {form === "files" && perGroup < amount && <p className="mt-2 text-[13px] text-muted-foreground tabular">File: {fmtInt(perGroup)} per group. Python and R: {fmtInt(amount)}.</p>}
 
         {form === "files" && (
           <div className="mt-4">
@@ -199,19 +197,19 @@ export function Comparison({
               {several ? "Download as one file" : "Download"}
             </button>
             <p className="mt-3 text-[13.5px] leading-relaxed text-muted-foreground" aria-live="polite">
-              {note ?? "One zip: matrix files, each cell's group and study, and a README. Opens in Scanpy and Seurat."}
+              {note ?? "One zip, each cell with its group and study. Each group is sampled across its own studies."}
             </p>
           </div>
         )}
         {form === "python" && (
           <div className="mt-4">
-            <p className="text-[14px] leading-relaxed text-muted-foreground">{several ? "One AnnData with group and study columns." : "These cells as AnnData."}</p>
+            <p className="text-[14px] leading-relaxed text-muted-foreground">{several ? "AnnData with group and study columns." : "AnnData."}</p>
             <CodeToCopy code={pythonFor(sets, amount)} label="the Python code" />
           </div>
         )}
         {form === "r" && (
           <div className="mt-4">
-            <p className="text-[14px] leading-relaxed text-muted-foreground">{several ? "One SingleCellExperiment with a group column." : "These cells as a SingleCellExperiment."}</p>
+            <p className="text-[14px] leading-relaxed text-muted-foreground">{several ? "SingleCellExperiment with a group column." : "SingleCellExperiment."}</p>
             <CodeToCopy code={rFor(sets, amount)} label="the R code" />
           </div>
         )}

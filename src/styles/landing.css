@@ -375,10 +375,39 @@
    /search as a conversation (src/pages/Search.tsx, src/components/search/*): a centered first screen with one composer,
    the question as a bubble on the right, the answer as a turn with the singlet mark, and the composer docked below. */
 @layer components {
-  /* the first screen: the composer in the middle of the window, the way an assistant opens */
+  /* the first screen: one question and the composer (also reused outside /search, so it does not size itself) */
   .sc-home {
     @apply flex flex-col justify-center py-12 md:py-16;
+  }
+  /* /search's page: everything below the header. From lg up it is exactly what is left of the window and the page never
+     scrolls: the first screen is centered in it, and in a conversation the messages and the panel scroll in their own
+     regions with the composer docked at the bottom. Below lg it stacks and scrolls like any page. */
+  .sc-fit {
+    @apply flex flex-1 flex-col lg:min-h-0;
+  }
+  .sc-fit > .sc-home {
     min-height: calc(100svh - 57px);
+  }
+  .sc-cols {
+    @apply w-full lg:min-h-0 lg:flex-1 lg:pb-5;
+  }
+  @media (min-width: 1024px) {
+    .sc-fit > .sc-home {
+      @apply min-h-0 flex-1 overflow-y-auto;
+      padding-block: clamp(1rem, 5vh, 4rem);
+    }
+    .sc-scroll {
+      @apply relative -mx-2 min-h-0 flex-1 overflow-y-auto px-2 pt-1;
+      overscroll-behavior: contain;
+    }
+    .sc-fit .sc-dock {
+      @apply static mt-0 pb-0 pt-3;
+      background: none;
+    }
+    .sc-fit .sc-panel {
+      @apply max-h-full overflow-y-auto;
+      overscroll-behavior: contain;
+    }
   }
   .sc-home-title {
     @apply font-semibold;

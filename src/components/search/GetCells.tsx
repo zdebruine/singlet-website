@@ -64,7 +64,7 @@ export function FormChoice({ form, onChange }: { form: Form; onChange: (f: Form)
 export function AssistantWay({ prompt }: { prompt: string }) {
   return (
     <div className="mt-4">
-      <p className="text-[14px] leading-relaxed text-muted-foreground">With the singlet.bio connector installed, paste this:</p>
+      <p className="text-[14px] leading-relaxed text-muted-foreground">With the connector installed, paste:</p>
       <p className="mt-3 whitespace-pre-wrap rounded-[10px] bg-[var(--bar-track)] px-3.5 py-3 text-[14px] leading-relaxed">{prompt}</p>
       <div className="mt-1 flex items-center justify-between">
         <Link to="/#connector" className="lp-link text-[14px]">
@@ -113,7 +113,7 @@ export function GetCells({ answer, described, wanted }: { answer: CellAnswer; de
       const file = await fetchExport(where, { maxCells: perFile, genes, from: next });
       saveBlob(file.blob, file.name);
       setNext(file.next);
-      setNote(`${fmtInt(file.cells)} cells, ${fmtBytes(file.blob.size)}, in ${((performance.now() - t0) / 1000).toFixed(1)} s.${file.next && amount > file.cells ? " To take every matching cell instead, download the files in order. They start again from the first sample, so they repeat these cells." : ""}`);
+      setNote(`${fmtInt(file.cells)} cells, ${fmtBytes(file.blob.size)}, in ${((performance.now() - t0) / 1000).toFixed(1)} s.${file.next && amount > file.cells ? " For every cell, download the files in order (they repeat these)." : ""}`);
     } catch (e) {
       setNote(e instanceof Error ? e.message : "The download failed.");
     } finally {
@@ -134,7 +134,7 @@ export function GetCells({ answer, described, wanted }: { answer: CellAnswer; de
   };
 
   return (
-    <aside id="get" aria-label="Get these cells" className="sc-panel lg:sticky lg:top-20">
+    <aside id="get" aria-label="Get these cells" className="sc-panel">
       <h2 className="sc-panel-h">Get these cells</h2>
       <FormChoice form={form} onChange={setForm} />
 
@@ -175,7 +175,7 @@ export function GetCells({ answer, described, wanted }: { answer: CellAnswer; de
             )}
           </div>
           <p className="mt-3 text-[13.5px] leading-relaxed text-muted-foreground" aria-live="polite">
-            {note ?? `Cells sampled across the matching studies, up to 10 studies a file. Opens in Scanpy and Seurat.${amount > FILE_CELLS ? ` Up to ${fmtInt(FILE_CELLS)} cells per file.` : ""}`}
+            {note ?? `Sampled across up to 10 studies${amount > FILE_CELLS ? ` and ${fmtInt(FILE_CELLS)} cells` : ""} per file.`}
           </p>
           {look && (
             <div className="mt-4 overflow-x-auto">
@@ -219,7 +219,7 @@ export function GetCells({ answer, described, wanted }: { answer: CellAnswer; de
       {form === "python" && (
         <div className="mt-4">
           <p className="text-[14px] leading-relaxed text-muted-foreground">
-            {amount > FILE_CELLS ? "AnnData, streamed by the singlet package." : "AnnData, with a table describing every cell."}
+            {amount > FILE_CELLS ? "AnnData, streamed." : "AnnData with cell metadata."}
           </p>
           <CodeToCopy code={pythonFor([{ name: "cells", where }], amount)} label="the Python code" />
         </div>
@@ -227,7 +227,7 @@ export function GetCells({ answer, described, wanted }: { answer: CellAnswer; de
 
       {form === "r" && (
         <div className="mt-4">
-          <p className="text-[14px] leading-relaxed text-muted-foreground">A SingleCellExperiment, or Seurat if you ask.</p>
+          <p className="text-[14px] leading-relaxed text-muted-foreground">SingleCellExperiment or Seurat.</p>
           <CodeToCopy code={rFor([{ name: "cells", where }], amount)} label="the R code" />
         </div>
       )}
