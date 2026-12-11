@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
-import { ChevronDown, X } from "lucide-react";
+import { Check, ChevronDown, Download, Plus, X } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Composer } from "@/components/Composer";
 import { Comparison } from "@/components/search/Comparison";
 import { GetCells } from "@/components/search/GetCells";
+import { SearchHome } from "@/components/search/SearchHome";
+import { LogoMark } from "@/components/Logo";
 import { StudyList } from "@/components/search/StudyList";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { apiClient } from "@/integrations/api/client";
@@ -18,7 +20,6 @@ import { groupColor, MAX_GROUPS, useGroups, type Group } from "@/lib/groups";
 import { describeCells, notRecorded, replyTo, whyEmpty } from "@/lib/reply";
 import { searchDestination } from "@/lib/search-routing";
 import { accessionsIn, answerRows, groupRows, namedMatches, withNamed, withoutAccessions, type StudyHit } from "@/lib/study-list";
-import { CONTRASTS, HERO_ASKS, LEAD_SEARCH } from "@/lib/snapshot";
 import { cn } from "@/lib/utils";
 
 // The search page is a conversation about cells, and the one search for studies. The visitor describes what they need;
@@ -54,21 +55,21 @@ function narrowings(answer: CellAnswer, clauses: Clause[]): { field: string; val
 
 // ── the conversation so far, kept for this tab ───────────────────────────────
 
-interface Turn {
+interface PastTurn {
   said: string;
   to: string;
   cells: number;
 }
 const THREAD_KEY = "singlet.thread.v1";
-function readThread(): Turn[] {
+function readThread(): PastTurn[] {
   try {
     const v = JSON.parse(window.sessionStorage.getItem(THREAD_KEY) ?? "[]") as unknown;
-    return Array.isArray(v) ? (v as Turn[]).filter((t) => t && typeof t.to === "string" && typeof t.said === "string") : [];
+    return Array.isArray(v) ? (v as PastTurn[]).filter((t) => t && typeof t.to === "string" && typeof t.said === "string") : [];
   } catch {
     return [];
   }
 }
-function writeThread(turns: Turn[]): void {
+function writeThread(turns: PastTurn[]): void {
   try {
     window.sessionStorage.setItem(THREAD_KEY, JSON.stringify(turns));
   } catch {
@@ -80,8 +81,20 @@ function writeThread(turns: Turn[]): void {
 function Said({ children, small }: { children: string; small?: boolean }) {
   return (
     <p className="flex justify-end">
-      <span className={cn("max-w-[min(100%,620px)] rounded-[18px] rounded-br-[6px] bg-[var(--bar-track)] px-4 py-2.5", small ? "text-[14.5px] text-muted-foreground" : "text-[16.5px]")}>{children}</span>
+      <span className={cn("sc-said", small && "sc-said-small")}>{children}</span>
     </p>
+  );
+}
+
+/** The search's side of the conversation: a small mark, then the answer. */
+function Turn({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={cn("sc-turn", className)}>
+      <span className="sc-mark" aria-hidden="true">
+        <LogoMark size={15} />
+      </span>
+      {children}
+    </div>
   );
 }
 
@@ -90,53 +103,30 @@ function Narrow({ ways, total, onNarrow, onSplit, full }: { ways: { field: strin
   const [open, setOpen] = useState<string | null>(null);
   const w = ways.find((x) => x.field === open);
   return (
-    <section aria-label="Narrow these cells" className="mt-6">
+    <section aria-label="Narrow these cells" className="mt-4">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="mr-1.5 text-[14px] text-muted-foreground">Narrow by</span>
+        <span className="mr-1 text-[13.5px] text-muted-foreground">Narrow</span>
         {ways.map((x) => (
-          <button key={x.field} type="button" className="lp-pill" aria-expanded={open === x.field} onClick={() => setOpen(open === x.field ? null : x.field)}>
+          <button key={x.field} type="button" className="sc-chip" aria-expanded={open === x.field} onClick={() => setOpen(open === x.field ? null : x.field)}>
             {cap(fieldName(x.field))}
-            <ChevronDown size={14} aria-hidden="true" className={cn("text-muted-foreground transition-transform", open === x.field && "rotate-180")} />
+            <ChevronDown size={13} aria-hidden="true" className={cn("text-muted-foreground transition-transform", open === x.field && "rotate-180")} />
           </button>
         ))}
       </div>
       {w && (
-        <div className="mt-3 flex flex-wrap items-center gap-1.5 rounded-[12px] bg-[var(--band)] p-3">
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 rounded-[12px] bg-[var(--band)] p-2.5">
           {w.values.map((v) => (
-            <button key={v.value} type="button" onClick={() => onNarrow(w.field, v)} className="lp-pill !bg-background hover:!bg-[var(--tile-3)]" title={`${fmtInt(v.cells)} cells`}>
-              <span className="max-w-[240px] truncate">{tidy(v.label ?? v.value)}</span>
+            <button key={v.value} type="button" onClick={() => onNarrow(w.field, v)} className="sc-chip !bg-background hover:!bg-[var(--tile-3)]" title={`${fmtInt(v.cells)} cells`}>
+              <span className="max-w-[220px] truncate">{tidy(v.label ?? v.value)}</span>
               <span className="text-muted-foreground tabular">{Math.max(1, Math.round((v.cells / total) * 100))}%</span>
             </button>
           ))}
-          <button type="button" className="lp-tool px-1.5" disabled={full} title={`One group for each of ${w.values.slice(0, 4).map((v) => tidy(v.label ?? v.value)).join(", ")}`} onClick={() => onSplit(w.field, w.values.slice(0, 4))}>
+          <button type="button" className="lp-tool !h-7 px-1.5 !text-[13.5px]" disabled={full} title={`One group for each of ${w.values.slice(0, 4).map((v) => tidy(v.label ?? v.value)).join(", ")}`} onClick={() => onSplit(w.field, w.values.slice(0, 4))}>
             Compare as groups
           </button>
         </div>
       )}
     </section>
-  );
-}
-
-/** Before anything is asked: what can be asked. */
-function Welcome() {
-  // a few that differ in kind: a comparison, a tumor, a tissue, a plain cell type, and one side of a labelled pair
-  const asks = [...new Set([...HERO_ASKS, LEAD_SEARCH.q, ...CONTRASTS.slice(0, 1).map((c) => c.b.q)])].slice(0, 5);
-  return (
-    <div className="mt-10 max-w-[760px]">
-      <h2 className="lp-h3">Things to ask</h2>
-      <ul className="mt-3 flex flex-wrap gap-2">
-        {asks.map((q) => (
-          <li key={q} className="max-w-full">
-            <Link to={searchDestination(q) ?? "/search"} state={{ said: q }} className="lp-pill !h-auto min-h-8 max-w-full !whitespace-normal !rounded-[16px] py-1.5">
-              {q}
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <p className="lp-text mt-8">
-        Say as much as you like: the cell type, the tissue, the disease, the sex or age of the donors, a treatment, how many cells you want. Say “not” to leave something out. To find a study, give its accession (GSE…) or words from its title.
-      </p>
-    </div>
   );
 }
 
@@ -168,7 +158,13 @@ const Search = () => {
   }, [accs, where]);
   const { data, isPending, isFetching, isPlaceholderData, error } = useQuery({
     queryKey: ["cells", q, whereParam],
-    queryFn: ({ signal }) => askCells({ q: cellQ, where: cellWhere, limit: STUDY_ROWS }, signal),
+    // The time shown is the round trip measured here, from question to answer: the server's own clock does not advance
+    // while a request computes, so its timing reads 0 ms.
+    queryFn: async ({ signal }) => {
+      const t0 = performance.now();
+      const r = await askCells({ q: cellQ, where: cellWhere, limit: STUDY_ROWS }, signal);
+      return { ...r, tookMs: performance.now() - t0 };
+    },
     enabled: asked,
     staleTime: 300_000,
     placeholderData: keepPreviousData,
@@ -219,7 +215,7 @@ const Search = () => {
   };
 
   // ── the conversation ──────────────────────────────────────────────────────
-  const [thread, setThread] = useState<Turn[]>([]);
+  const [thread, setThread] = useState<PastTurn[]>([]);
   useEffect(() => setThread(readThread()), []);
   const described = answer && clauses ? describeCells(answer, clauses) : "";
   const said = state.said ?? q ?? thread.find((t) => t.to === here)?.said ?? (settled ? cap(described) : "");
@@ -270,7 +266,7 @@ const Search = () => {
       const read = r.question?.readings.length ?? 0;
       const amount = r.question?.amount;
       if (!read && !amount) {
-        setNote(`I could not place “${text}”. Name a cell type, a tissue, a disease, a sex, an age or a treatment to narrow these cells, or switch to asking for different cells.`);
+        setNote(`I could not place “${text}”. Try a cell type, tissue, disease, sex, age or treatment, or choose New question.`);
       } else {
         go(read ? r.query.where : answer!.query.where, text, amount ? { amount } : undefined);
         setSent((n) => n + 1);
@@ -326,270 +322,295 @@ const Search = () => {
       id="ask"
       size={asked ? "normal" : "large"}
       label={narrowing ? "Narrow these cells" : "Describe the cells you need"}
-      placeholder={narrowing ? "Narrow them: only women, not cancer, over 60…" : asked ? "Describe other cells you need…" : "Describe the cells you need: the cell type, the tissue, the disease, who they come from…"}
+      placeholder={narrowing ? "Narrow: only women, not cancer, over 60…" : asked ? "Ask for other cells…" : "Describe the cells you need…"}
       autoFocus={!asked}
       busy={busy}
       onSubmit={send}
       below={
         canNarrow ? (
           <span role="group" aria-label="What your message does" className="inline-flex items-center gap-x-4 whitespace-nowrap">
-            <button type="button" className="lp-tool" aria-pressed={mode === "narrow"} onClick={() => setMode("narrow")}>
+            <button type="button" className="lp-tool !h-7 !text-[13.5px]" aria-pressed={mode === "narrow"} onClick={() => setMode("narrow")}>
               Narrow these cells
             </button>
-            <button type="button" className="lp-tool" aria-pressed={mode === "new"} onClick={() => setMode("new")}>
+            <button type="button" className="lp-tool !h-7 !text-[13.5px]" aria-pressed={mode === "new"} onClick={() => setMode("new")}>
               New question
             </button>
           </span>
         ) : !asked ? (
-          <span className="hidden sm:inline">Name two groups in one sentence to compare them.</span>
+          <span className="hidden sm:inline">Name two groups to compare them.</span>
         ) : undefined
       }
     />
   );
 
+  const panel =
+    groups.length > 0 ? (
+      <Comparison groups={groups} answers={groupAnswers.map((r) => r.data)} onRename={rename} onRemove={remove} onOpen={openGroup} onMatch={matchAll} onClear={clear} />
+    ) : settled && answer!.totals.cells > 0 ? (
+      <GetCells answer={answer!} described={described} wanted={wanted} />
+    ) : null;
+
+  if (!asked) {
+    return (
+      <div className="min-h-screen flex flex-col bg-background">
+        <Navbar search={false} />
+        <main className="flex-1">
+          <SearchHome
+            composer={composer}
+            below={
+              groups.length > 0 && (
+                <section aria-label={groups.length > 1 ? "Your comparison" : "Your group"} className="container-site pb-24">
+                  <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+                    <div className="min-w-0">
+                      {studyRows.length > 0 && <StudyList rows={studyRows} groups={groups} studies={studyCount} onKeepShared={(ids) => matchAll({ field: "study", any: ids, not: false })} heading={groups.length > 1 ? "Studies in your comparison" : "Studies in your group"} />}
+                    </div>
+                    {panel}
+                  </div>
+                </section>
+              )
+            }
+          />
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  const unused = (answer?.question?.unparsed ?? []).filter((w) => w.length > 2);
+  const details = answer ? [...(answer.question?.note ? [answer.question.note] : unused.length ? [`Not used: ${unused.map((w) => `“${w}”`).join(", ")}. The atlas does not record that.`] : []), ...(reply?.facts ?? [])] : [];
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar search={false} />
       <main className="flex-1">
-        <div className="container-site pt-8 pb-24 md:pt-12">
-          <div className={cn("grid gap-x-14 gap-y-10", (asked || groups.length > 0) && "lg:grid-cols-[minmax(0,1fr)_400px]")}>
-            <div className="min-w-0">
-              {!asked ? (
-                <>
-                  <h1 className="lp-h2">What cells do you need?</h1>
-                  <p className="lp-lede mt-3 max-w-[680px]">Describe them the way you would to a colleague. Name two groups in one sentence, such as healthy and diseased, and they are set side by side.</p>
-                  <div className="mt-6 max-w-[760px]">{composer}</div>
-                  <Welcome />
-                  {studyRows.length > 0 && <StudyList rows={studyRows} groups={groups} studies={studyCount} onKeepShared={(ids) => matchAll({ field: "study", any: ids, not: false })} heading={groups.length > 1 ? "Studies in your comparison" : "Studies in your group"} />}
-                </>
-              ) : (
-                <>
-                  <h1 className="sr-only">Search cells and studies</h1>
-                  {groups.length > 0 && (
-                    <p className="mb-5 lg:hidden">
-                      <a href="#get" className="lp-link text-[15px] tabular">
-                        Your {groups.length > 1 ? "comparison" : "group"}: {groups.length} {groups.length === 1 ? "group" : "groups"} kept
-                      </a>
-                    </p>
-                  )}
-                  {earlier.length > 0 && (
-                    <ol className="mb-7 space-y-3" aria-label="Earlier in this conversation">
-                      {earlier.map((t) => (
-                        <li key={t.to}>
-                          <Said small>{t.said}</Said>
-                          <p className="mt-1 text-[14px] text-muted-foreground tabular">
-                            <Link to={t.to} state={{ said: t.said }} className="inline-flex min-h-6 items-center underline-offset-4 hover:text-foreground hover:underline">
-                              {t.cells > 0 ? `${fmtInt(t.cells)} cells` : "No cells as one set"}
-                            </Link>
-                          </p>
-                        </li>
+        <div className="container-site pt-6 md:pt-10">
+          <div className={cn("grid gap-x-12 gap-y-8", panel && "lg:grid-cols-[minmax(0,1fr)_360px]")}>
+            <div className={cn("min-w-0", !panel && "mx-auto w-full max-w-[820px]")}>
+              <h1 className="sr-only">Search cells and studies</h1>
+              {groups.length > 0 && (
+                <p className="mb-4 lg:hidden">
+                  <a href="#get" className="sc-chip tabular">
+                    <span className="flex -space-x-1" aria-hidden="true">
+                      {groups.map((g, i) => (
+                        <span key={g.id} className="lp-dot ring-2 ring-[var(--bar-track)]" style={{ "--tag": groupColor(i) } as React.CSSProperties} />
                       ))}
-                    </ol>
-                  )}
-
-                  {said && <Said>{said}</Said>}
-
-                  <div className={cn("mt-5 transition-opacity", isFetching && "opacity-60")} aria-live="polite" aria-busy={isFetching || undefined}>
-                    {error && !answer ? (
-                      <p role={textRows.length ? undefined : "alert"} className="max-w-[760px] text-[17px] leading-relaxed">
-                        {textRows.length
-                          ? "Those words do not describe cells the atlas can count, but these studies match them."
-                          : (error as { status?: number }).status === 400
-                            ? `I could not read “${q ?? "that"}” as cells, and no study title or accession matches it. Name a cell type, a tissue, a disease, or a study by its accession (GSE…).`
-                            : (error as Error).message}
+                    </span>
+                    Your {groups.length > 1 ? "comparison" : "group"}: {groups.length}
+                  </a>
+                </p>
+              )}
+              {earlier.length > 0 && (
+                <ol className="mb-6 space-y-2.5" aria-label="Earlier in this conversation">
+                  {earlier.map((t) => (
+                    <li key={t.to}>
+                      <Said small>{t.said}</Said>
+                      <p className="sc-past tabular">
+                        <Link to={t.to} state={{ said: t.said }} className="inline-flex min-h-6 items-center underline-offset-4 hover:text-foreground hover:underline">
+                          {t.cells > 0 ? `${fmtInt(t.cells)} cells` : "No cells as one set"}
+                        </Link>
                       </p>
-                    ) : isPending || !answer ? (
-                      <p className="text-[17px] text-muted-foreground">Reading that…</p>
-                    ) : (
-                      <>
-                        <p className="max-w-[760px] text-[17px] leading-relaxed">
-                          {!clauses ? "Here is what that filter matches." : sides ? `I read that as ${describeCells(answer, clauses.filter((c) => !SIDES.has(c.field)))}, from ${sides.length === 2 ? "two" : sides.length} kinds of donor.` : (reply?.read ?? `I read that as ${described}.`)}
-                        </p>
+                    </li>
+                  ))}
+                </ol>
+              )}
 
-                        {/* What the question was read as: each part can be taken away. */}
-                        {clauses && clauses.length > 0 && (
-                          <ul className="mt-3 flex flex-wrap gap-2" aria-label="What was read">
-                            {clauses.map((c, i) => (
-                              <li key={`${c.field}-${i}`} className={cn("max-w-full", sides && SIDES.has(c.field) && "hidden")}>
-                                <span className="lp-pill max-w-full !pr-1">
-                                  <span className="text-muted-foreground">{c.not ? `not ${fieldName(c.field)}` : fieldName(c.field)}</span>
-                                  <span className="truncate font-medium">{clauseText(answer, c)}</span>
-                                  <button type="button" onClick={() => drop(i)} aria-label={`Take away ${fieldName(c.field)} ${clauseText(answer, c)}`} className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground">
-                                    <X size={14} />
-                                  </button>
+              {said && <Said>{said}</Said>}
+
+              <Turn className={cn("mt-5 transition-opacity", isFetching && "opacity-60")}>
+                <div aria-live="polite" aria-busy={isFetching || undefined}>
+                  {error && !answer ? (
+                    <p role={textRows.length ? undefined : "alert"} className="sc-lead">
+                      {textRows.length
+                        ? "No cells match those words, but these studies do."
+                        : (error as { status?: number }).status === 400
+                          ? `I could not read “${q ?? "that"}” as cells or a study. Name a cell type, a tissue, a disease, or an accession (GSE…).`
+                          : (error as Error).message}
+                    </p>
+                  ) : isPending || !answer ? (
+                    <p className="sc-lead text-muted-foreground">
+                      <span className="sc-typing" aria-hidden="true">
+                        <span />
+                        <span />
+                        <span />
+                      </span>
+                      <span className="sr-only">Searching…</span>
+                    </p>
+                  ) : (
+                    <>
+                      {answer.totals.cells > 0 ? (
+                        <p className="sc-lead">
+                          <span className="font-semibold tabular">{fmtInt(answer.totals.cells)}</span> {clauses ? describeCells(answer, sides ? clauses.filter((c) => !SIDES.has(c.field)) : clauses) : "cells"}
+                          <span className="text-muted-foreground tabular">
+                            {" "}
+                            · {fmtInt(answer.totals.studies)} {answer.totals.studies === 1 ? "study" : "studies"}
+                            {data?.tookMs ? ` · ${(data.tookMs / 1000).toFixed(2)} s` : ""}
+                          </span>
+                        </p>
+                      ) : sides ? (
+                        <p className="sc-lead">Two kinds of donor, so here they are as groups:</p>
+                      ) : (
+                        <p className="sc-lead">Nothing matches all of that.</p>
+                      )}
+
+                      {/* What the question was read as: each part can be taken away. */}
+                      {clauses && clauses.length > 0 && (
+                        <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="What was read">
+                          {clauses.map((c, i) => (
+                            <li key={`${c.field}-${i}`} className={cn("max-w-full", sides && SIDES.has(c.field) && "hidden")}>
+                              <span className="sc-chip max-w-full !pr-0.5">
+                                <span className="text-muted-foreground">{c.not ? `not ${fieldName(c.field)}` : fieldName(c.field)}</span>
+                                <span className="truncate font-medium">{clauseText(answer, c)}</span>
+                                <button type="button" onClick={() => drop(i)} aria-label={`Take away ${fieldName(c.field)} ${clauseText(answer, c)}`} className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground">
+                                  <X size={13} />
+                                </button>
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
+                      {answer.totals.cells === 0 && details.length > 0 && <p className="mt-3 text-[14px] text-muted-foreground">{details.join(" ")}</p>}
+                      {answer.totals.cells > 0 ? (
+                        <>
+                          {details.length > 0 && (
+                            <details className="sc-details mt-3">
+                              <summary>Details</summary>
+                              <ul className="mt-2 space-y-1">
+                                {details.map((f) => (
+                                  <li key={f}>{f}</li>
+                                ))}
+                              </ul>
+                            </details>
+                          )}
+
+                          <div className="mt-4 flex flex-wrap items-center gap-2">
+                            {editing && !sameWhere(editing.where, answer.query.where) && (
+                              <button type="button" className="sc-action" onClick={() => update(editing.id, { where: answer.query.where, cells: answer.totals.cells })}>
+                                Update “{editing.name}”
+                              </button>
+                            )}
+                            {kept ? (
+                              <span className="inline-flex h-9 items-center gap-1.5 px-1 text-[14px] text-muted-foreground">
+                                <Check size={15} aria-hidden="true" /> Kept as “{kept.name}”
+                              </span>
+                            ) : (
+                              <button type="button" className="sc-action" disabled={full} title="Kept groups are compared, tagged in every study, and download together" onClick={() => keep([{ name: nameFor(answer, answer.query.where, groups), where: answer.query.where, cells: answer.totals.cells }])}>
+                                <Plus size={15} aria-hidden="true" /> Keep as a group
+                              </button>
+                            )}
+                            {offers.map((c) => (
+                              <button key={c.label} type="button" className="sc-action !h-auto min-h-9 max-w-full !whitespace-normal py-1.5 text-left" disabled={full} onClick={() => keepAll(c.groups)} title={c.groups.map((g) => `${g.name}: ${g.cells === undefined ? "counting" : `${fmtInt(g.cells)} cells`}`).join(", ")}>
+                                <span className="flex shrink-0 -space-x-1" aria-hidden="true">
+                                  {c.groups.map((g, i) => (
+                                    <span key={g.name} className="lp-dot ring-2 ring-[var(--bar-track)]" style={{ "--tag": groupColor(groups.length + i) } as React.CSSProperties} />
+                                  ))}
+                                </span>
+                                {c.label}
+                              </button>
+                            ))}
+                            {several && (
+                              <button type="button" className="sc-action" disabled={full} onClick={() => keepAll(splitBy(answer, clauses!, several.field, several.any.map((v) => ({ value: v, label: labelOf(answer, several.field, v) }))))}>
+                                Compare {several.any.map((v) => labelOf(answer, several.field, v)).join(" with ")}
+                              </button>
+                            )}
+                            <a href="#get" className="sc-action lg:hidden">
+                              <Download size={15} aria-hidden="true" /> Get these cells
+                            </a>
+                          </div>
+
+                          {ways.length > 0 && <Narrow ways={ways} total={answer.totals.cells} onNarrow={narrow} onSplit={(field, values) => keepAll(splitBy(answer, clauses!, field, values))} full={full} />}
+                        </>
+                      ) : sides ? (
+                        <div className="mt-4">
+                          <ul className="max-w-[560px]">
+                            {sides.map((g, i) => (
+                              <li key={g.name} className={cn("flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-2.5 lp-hair", i > 0 && "border-t")}>
+                                <span className="inline-flex items-center gap-2 text-[16px] font-semibold">
+                                  <span className="lp-dot" style={{ "--tag": groupColor(groups.length + i) } as React.CSSProperties} aria-hidden="true" />
+                                  {g.name}
+                                </span>
+                                <span className="text-[14px] text-muted-foreground tabular">
+                                  {g.cells == null ? "" : g.cells > 0 ? `${fmtInt(g.cells)} cells` : "no cells"}
+                                  <Link to={hrefFor(g.where)} state={{ said: `Open ${g.name}` }} className="lp-link ml-4">
+                                    Open
+                                  </Link>
                                 </span>
                               </li>
                             ))}
                           </ul>
-                        )}
-                        {((answer.question?.unparsed ?? []).filter((w) => w.length > 2).length > 0 || answer.question?.note) && (
-                          <p className="mt-3 max-w-[760px] text-[15px] leading-relaxed text-muted-foreground">
-                            {answer.question?.note ?? `I did not use ${(answer.question?.unparsed ?? []).filter((w) => w.length > 2).map((w) => `“${w}”`).join(", ")}: the atlas does not record that, so it was left out.`}
-                          </p>
-                        )}
-
-                        {answer.totals.cells > 0 ? (
-                          <>
-                            <p className="mt-7 flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular">
-                              <span className="font-semibold tracking-tight" style={{ fontSize: "clamp(34px, 4.4vw, 52px)", lineHeight: 1.05 }}>
-                                {fmtInt(answer.totals.cells)}
-                              </span>
-                              <span className="text-[19px]">cells match</span>
-                              <span className="text-[16px] text-muted-foreground">
-                                from {fmtInt(answer.totals.samples)} samples in {fmtInt(answer.totals.studies)} {answer.totals.studies === 1 ? "study" : "studies"}
-                                {answer.timing ? `, found in ${(answer.timing.total_ms / 1000).toFixed(2)}\u00a0s` : ""}
-                              </span>
-                            </p>
-                            {reply && reply.facts.length > 0 && (
-                              <ul className="mt-4 max-w-[760px] space-y-1.5 text-[15.5px] leading-relaxed text-muted-foreground">
-                                {reply.facts.map((f) => (
-                                  <li key={f}>{f}</li>
-                                ))}
-                              </ul>
-                            )}
-
-                            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-                              {editing && !sameWhere(editing.where, answer.query.where) && (
-                                <button type="button" className="lp-btn-quiet" onClick={() => update(editing.id, { where: answer.query.where, cells: answer.totals.cells })}>
-                                  Update “{editing.name}” to these cells
-                                </button>
-                              )}
-                              {kept ? (
-                                <span className="text-[15px] text-muted-foreground">Kept as “{kept.name}”.</span>
-                              ) : (
-                                <button type="button" className="lp-btn-quiet" disabled={full} onClick={() => keep([{ name: nameFor(answer, answer.query.where, groups), where: answer.query.where, cells: answer.totals.cells }])}>
-                                  Keep as a group
-                                </button>
-                              )}
-                              {offers.map((c) => (
-                                <button key={c.label} type="button" className="lp-btn-quiet !h-auto min-h-11 max-w-full !whitespace-normal py-2 text-left" disabled={full} onClick={() => keepAll(c.groups)} title={c.groups.map((g) => `${g.name}: ${g.cells === undefined ? "counting" : `${fmtInt(g.cells)} cells`}`).join(", ")}>
-                                  <span className="flex shrink-0 -space-x-1" aria-hidden="true">
-                                    {c.groups.map((g, i) => (
-                                      <span key={g.name} className="lp-dot ring-2 ring-[var(--bar-track)]" style={{ "--tag": groupColor(groups.length + i) } as React.CSSProperties} />
-                                    ))}
-                                  </span>
-                                  {c.label}
-                                </button>
-                              ))}
-                              {several && (
-                                <button type="button" className="lp-link text-[15px]" disabled={full} onClick={() => keepAll(splitBy(answer, clauses!, several.field, several.any.map((v) => ({ value: v, label: labelOf(answer, several.field, v) }))))}>
-                                  Compare {several.any.map((v) => labelOf(answer, several.field, v)).join(" with ")} as groups
-                                </button>
-                              )}
-                              <a href="#get" className="lp-link text-[15px] lg:hidden">
-                                Get these cells
-                              </a>
-                            </div>
-                            {!kept && groups.length === 0 && <p className="mt-2 text-[14px] text-muted-foreground">Kept groups are compared with each other, tagged in every study, and download together as one file.</p>}
-
-                            {ways.length > 0 && <Narrow ways={ways} total={answer.totals.cells} onNarrow={narrow} onSplit={(field, values) => keepAll(splitBy(answer, clauses!, field, values))} full={full} />}
-                          </>
-                        ) : sides ? (
-                          <div className="mt-6 max-w-[760px]">
-                            <p className="text-[17px] leading-relaxed">You asked for {sides.length === 2 ? "two" : sides.length} kinds of donor, so here they are as groups to compare:</p>
-                            <ul className="mt-3">
-                              {sides.map((g, i) => (
-                                <li key={g.name} className={cn("flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3 lp-hair", i > 0 && "border-t")}>
-                                  <span className="text-[17px] font-semibold">{g.name}</span>
-                                  <span className="text-[15px] text-muted-foreground tabular">
-                                    {g.cells == null ? "" : g.cells > 0 ? `${fmtInt(g.cells)} cells` : "no cells with all of that"}
-                                    <Link to={hrefFor(g.where)} state={{ said: `Open ${g.name}` }} className="lp-link ml-4">
-                                      Open
-                                    </Link>
-                                  </span>
-                                </li>
-                              ))}
-                            </ul>
-                            {sides.every((d) => groups.some((g) => sameWhere(g.where, d.where))) ? (
-                              <p className="mt-4 text-[15px] text-muted-foreground">Both are in your comparison.</p>
-                            ) : (
-                              <button type="button" className="lp-btn-primary mt-5" disabled={full} onClick={() => keepAll(sides)}>
-                                Set them side by side
-                              </button>
-                            )}
-                            {sides.some((g) => g.cells === 0) && <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">Open a group with no cells to see which part of the question to take away. {notRecorded(answer).join(" ")}</p>}
-                          </div>
-                        ) : (
-                          <div className="mt-6 max-w-[680px]">
-                            <p className="text-[17px] leading-relaxed">Nothing in the atlas matches all of that together. Take one part away above. This is what each part costs:</p>
-                            <ul className="mt-3 space-y-1.5 text-[15.5px] tabular">
-                              {whyEmpty(answer).map((r) => (
-                                <li key={r.filter}>
-                                  Without <span className="font-medium">{r.filter}</span>: {fmtInt(r.cells)} cells
-                                </li>
-                              ))}
-                            </ul>
-                            {notRecorded(answer).length > 0 && <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">{notRecorded(answer).join(" ")} A cell whose study did not record something cannot match on it.</p>}
-                          </div>
-                        )}
-                      </>
-                    )}
-                  </div>
-
-                  {studyRows.length > 0 && (
-                    <>
-                      {groups.length > 0 && answer && answer.totals.cells > 0 && !kept && (
-                        <div role="group" aria-label="Which studies to list" className="mt-10 -mb-6 flex items-center gap-4">
-                          <button type="button" className="lp-tool" aria-pressed={listView === "answer"} onClick={() => setView("answer")}>
-                            This answer
-                          </button>
-                          <button type="button" className="lp-tool" aria-pressed={listView === "groups"} onClick={() => setView("groups")}>
-                            Your {groups.length > 1 ? "groups" : "group"}
-                          </button>
+                          {sides.every((d) => groups.some((g) => sameWhere(g.where, d.where))) ? (
+                            <p className="mt-3 text-[14px] text-muted-foreground">Both are in your comparison.</p>
+                          ) : (
+                            <button type="button" className="lp-btn-primary mt-4 !h-10" disabled={full} onClick={() => keepAll(sides)}>
+                              Compare them
+                            </button>
+                          )}
+                          {sides.some((g) => g.cells === 0) && <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">Open an empty group to see what to take away. {notRecorded(answer).join(" ")}</p>}
+                        </div>
+                      ) : (
+                        <div className="mt-4 max-w-[620px]">
+                          <p className="text-[14px] text-muted-foreground">Take one part away. Without each:</p>
+                          <ul className="mt-2 space-y-1 text-[15px] tabular">
+                            {whyEmpty(answer).map((r) => (
+                              <li key={r.filter}>
+                                <span className="font-medium">{r.filter}</span>: {fmtInt(r.cells)} cells
+                              </li>
+                            ))}
+                          </ul>
+                          {notRecorded(answer).length > 0 && <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">{notRecorded(answer).join(" ")}</p>}
                         </div>
                       )}
-                      <StudyList
-                        rows={studyRows}
-                        groups={showGroups ? groups : undefined}
-                        studies={studyCount}
-                        truncated={showGroups ? groupAnswers.some((r) => (r.data?.studies.length ?? 0) < (r.data?.totals.studies ?? 0)) : !!answer && answer.studies.length < answer.totals.studies}
-                        onKeepShared={showGroups ? (ids) => matchAll({ field: "study", any: ids, not: false }) : undefined}
-                        heading={showGroups ? (groups.length > 1 ? "Studies in your comparison" : "Studies in your group") : answer ? "Studies" : "Studies that match"}
-                        query={q}
-                        filters={showGroups ? { groups: groups.map((g) => ({ name: g.name, where: g.where })) } : answer ? { where: answer.query.where } : {}}
-                      />
                     </>
                   )}
-                  {answer && answer.totals.cells > 0 && (
-                    <>
-                            {(answer.caveats?.length ?? 0) > 0 && (
-                              <details className="mt-8 max-w-[720px]">
-                                <summary className="cursor-pointer text-[15px] text-muted-foreground hover:text-foreground">How far to trust the labels</summary>
-                                <ul className="mt-3 list-disc space-y-2 pl-5 text-[14.5px] leading-relaxed text-muted-foreground">
-                                  {answer.caveats!.map((c) => (
-                                    <li key={c}>{c}</li>
-                                  ))}
-                                </ul>
-                              </details>
-                            )}
-                    </>
-                  )}
+                </div>
 
-                  <div className="sticky bottom-0 z-10 -mx-2 mt-10 bg-gradient-to-t from-background from-70% to-transparent px-2 pb-3 pt-8">
-                    {note && (
-                      <p role="status" className="mb-3 max-w-[760px] text-[15px] leading-relaxed">
-                        {note}
-                      </p>
+                {studyRows.length > 0 && (
+                  <>
+                    {groups.length > 0 && answer && answer.totals.cells > 0 && !kept && (
+                      <div role="group" aria-label="Which studies to list" className="mt-8 -mb-6 flex items-center gap-4">
+                        <button type="button" className="lp-tool" aria-pressed={listView === "answer"} onClick={() => setView("answer")}>
+                          This answer
+                        </button>
+                        <button type="button" className="lp-tool" aria-pressed={listView === "groups"} onClick={() => setView("groups")}>
+                          Your {groups.length > 1 ? "groups" : "group"}
+                        </button>
+                      </div>
                     )}
-                    <div className="max-w-[760px]">{composer}</div>
-                  </div>
-                </>
-              )}
+                    <StudyList
+                      rows={studyRows}
+                      groups={showGroups ? groups : undefined}
+                      studies={studyCount}
+                      truncated={showGroups ? groupAnswers.some((r) => (r.data?.studies.length ?? 0) < (r.data?.totals.studies ?? 0)) : !!answer && answer.studies.length < answer.totals.studies}
+                      onKeepShared={showGroups ? (ids) => matchAll({ field: "study", any: ids, not: false }) : undefined}
+                      heading={showGroups ? (groups.length > 1 ? "Studies in your comparison" : "Studies in your group") : "Studies"}
+                      query={q}
+                      filters={showGroups ? { groups: groups.map((g) => ({ name: g.name, where: g.where })) } : answer ? { where: answer.query.where } : {}}
+                    />
+                  </>
+                )}
+                {answer && answer.totals.cells > 0 && (answer.caveats?.length ?? 0) > 0 && (
+                  <details className="sc-details mt-6">
+                    <summary>How far to trust the labels</summary>
+                    <ul className="mt-2 list-disc space-y-1.5 pl-5">
+                      {answer.caveats!.map((c) => (
+                        <li key={c}>{c}</li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </Turn>
+
+              <div className="sc-dock">
+                {note && (
+                  <p role="status" className="mb-2.5 rounded-[12px] bg-[var(--band)] px-3.5 py-2.5 text-[14px] leading-relaxed">
+                    {note}
+                  </p>
+                )}
+                {composer}
+              </div>
             </div>
 
-            {groups.length > 0 ? (
-              <Comparison
-                groups={groups}
-                answers={groupAnswers.map((r) => r.data)}
-                onRename={rename}
-                onRemove={remove}
-                onOpen={openGroup}
-                onMatch={matchAll}
-                onClear={clear}
-              />
-            ) : (
-              settled && answer!.totals.cells > 0 && <GetCells answer={answer!} described={described} wanted={wanted} />
-            )}
+            {panel}
           </div>
         </div>
       </main>

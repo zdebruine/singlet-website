@@ -63,9 +63,9 @@ export function FormChoice({ form, onChange }: { form: Form; onChange: (f: Form)
 /** What to do in an assistant: the words to paste, and where the connector is set up. */
 export function AssistantWay({ prompt }: { prompt: string }) {
   return (
-    <div className="mt-5">
-      <p className="text-[14.5px] leading-relaxed text-muted-foreground">With the singlet.bio connector in your AI workspace, paste this into a conversation:</p>
-      <p className="mt-3 whitespace-pre-wrap rounded-[10px] bg-background px-3.5 py-3 text-[14.5px] leading-relaxed">{prompt}</p>
+    <div className="mt-4">
+      <p className="text-[14px] leading-relaxed text-muted-foreground">With the singlet.bio connector installed, paste this:</p>
+      <p className="mt-3 whitespace-pre-wrap rounded-[10px] bg-[var(--bar-track)] px-3.5 py-3 text-[14px] leading-relaxed">{prompt}</p>
       <div className="mt-1 flex items-center justify-between">
         <Link to="/#connector" className="lp-link text-[14px]">
           Install the connector <ArrowRight size={15} aria-hidden="true" />
@@ -134,11 +134,11 @@ export function GetCells({ answer, described, wanted }: { answer: CellAnswer; de
   };
 
   return (
-    <aside id="get" aria-label="Get these cells" className="scroll-mt-20 self-start rounded-[14px] bg-[var(--band)] p-6 lg:sticky lg:top-20">
-      <h2 className="lp-h3">Get these cells</h2>
+    <aside id="get" aria-label="Get these cells" className="sc-panel lg:sticky lg:top-20">
+      <h2 className="sc-panel-h">Get these cells</h2>
       <FormChoice form={form} onChange={setForm} />
 
-      <p className="mt-5 text-[14px] text-muted-foreground">How many</p>
+      <p className="mt-4 text-[13.5px] text-muted-foreground">How many</p>
       <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="How many cells">
         {choices.map((n) => (
           <button key={n} type="button" aria-pressed={amount === n} onClick={() => (setAmount(n), setNext(null))} className="lp-pill tabular">
@@ -148,9 +148,9 @@ export function GetCells({ answer, described, wanted }: { answer: CellAnswer; de
       </div>
 
       {form === "files" && (
-        <div className="mt-5">
-          <label htmlFor="genes" className="block text-[14px] text-muted-foreground">
-            Only these genes (optional)
+        <div className="mt-4">
+          <label htmlFor="genes" className="block text-[13.5px] text-muted-foreground">
+            Genes (optional)
           </label>
           <input
             id="genes"
@@ -160,9 +160,9 @@ export function GetCells({ answer, described, wanted }: { answer: CellAnswer; de
             placeholder="CD8A, GZMB, FOXP3"
             autoComplete="off"
             spellCheck={false}
-            className="mt-2 h-11 w-full rounded-[8px] bg-background px-3.5 font-mono text-[14px] placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
+            className="mt-2 h-10 w-full rounded-[10px] bg-[var(--bar-track)] px-3.5 font-mono text-[14px] placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
           />
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             <button type="button" onClick={download} disabled={busy} className="lp-btn-primary flex-1">
               {busy ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : <Download size={17} aria-hidden="true" />}
               {next ? "Download the next file" : "Download"}
@@ -175,12 +175,12 @@ export function GetCells({ answer, described, wanted }: { answer: CellAnswer; de
             )}
           </div>
           <p className="mt-3 text-[13.5px] leading-relaxed text-muted-foreground" aria-live="polite">
-            {note ?? `A zip of standard matrix files (matrix, genes, barcodes, and a table describing every cell). Scanpy and Seurat open it as it is.${amount > FILE_CELLS ? ` One file holds up to ${fmtInt(FILE_CELLS)} cells; the rest follow file by file.` : ""}`}
+            {note ?? `Matrix files and a cell table. Opens in Scanpy and Seurat.${amount > FILE_CELLS ? ` Up to ${fmtInt(FILE_CELLS)} cells per file.` : ""}`}
           </p>
           {look && (
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-[13px] tabular">
-                <caption className="mb-2 text-left text-muted-foreground">Share of cells expressing each gene, in the first {fmtInt(look.cells)} cells</caption>
+                <caption className="mb-2 text-left text-muted-foreground">Share expressing, first {fmtInt(look.cells)} cells</caption>
                 <thead>
                   <tr className="text-left text-muted-foreground">
                     <th scope="col" className="py-1.5 pr-3 font-normal">
@@ -217,19 +217,17 @@ export function GetCells({ answer, described, wanted }: { answer: CellAnswer; de
       )}
 
       {form === "python" && (
-        <div className="mt-5">
-          <p className="text-[14.5px] leading-relaxed text-muted-foreground">
-            {amount > FILE_CELLS
-              ? "These cells as AnnData, streamed by the singlet package, which is the fast way to take many. Each cell comes with its sample and study; the file download adds the full table of labels."
-              : "These cells as AnnData, with a table describing every cell. From there, write any format you need."}
+        <div className="mt-4">
+          <p className="text-[14px] leading-relaxed text-muted-foreground">
+            {amount > FILE_CELLS ? "AnnData, streamed by the singlet package." : "AnnData, with a table describing every cell."}
           </p>
           <CodeToCopy code={pythonFor([{ name: "cells", where }], amount)} label="the Python code" />
         </div>
       )}
 
       {form === "r" && (
-        <div className="mt-5">
-          <p className="text-[14.5px] leading-relaxed text-muted-foreground">These cells as a SingleCellExperiment, or a Seurat object if you ask for one.</p>
+        <div className="mt-4">
+          <p className="text-[14px] leading-relaxed text-muted-foreground">A SingleCellExperiment, or Seurat if you ask.</p>
           <CodeToCopy code={rFor([{ name: "cells", where }], amount)} label="the R code" />
         </div>
       )}

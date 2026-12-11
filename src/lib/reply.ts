@@ -99,8 +99,7 @@ export function replyTo(answer: CellAnswer): Reply {
   const ct = answer.filters.find((f) => f.field === "cell_type");
   const under = (ct?.contributing ?? []).filter((v) => v.cells > 0);
   if (ct && (ct.terms_covered ?? 0) > 1 && under.length > 1) {
-    const asked = or(ct.values.map((v) => plural(tidy(v.labels?.[0] ?? v.value))));
-    facts.push(`${cap(asked)} include the more specific types under them: ${under.slice(0, 3).map((v) => tidy(v.label ?? v.value)).join(", ")}${under.length > 3 ? ` and ${under.length - 3} more` : ""}.`);
+    facts.push(`Includes ${under.slice(0, 3).map((v) => tidy(v.label ?? v.value)).join(", ")}${under.length > 3 ? ` and ${under.length - 3} more types` : ""}.`);
   }
 
   // how they divide on what was not asked for
@@ -115,9 +114,9 @@ export function replyTo(answer: CellAnswer): Reply {
     const p = Math.round((top.cells / cells) * 100);
     if (p < 100 || field === "sex" || field === "tissue") told.push(share(field, tidy(top.label ?? top.value), p));
   }
-  if (told.length) facts.push(`Of the cells that say: ${told.join("; ")}.`);
+  if (told.length) facts.push(`Where recorded: ${told.join("; ")}.`);
 
-  facts.push(...notRecorded(answer).map((s) => `${s} Cells whose study did not record it cannot match, so there may be more of these than are counted here.`));
+  facts.push(...notRecorded(answer).map((s) => `${s.slice(0, -1)}, so the count may be low.`));
 
   return {
     read: `I read that as ${describeCells(answer, clauses)}.`,

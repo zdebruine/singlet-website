@@ -149,9 +149,9 @@ describe("the reply", () => {
     const r = replyTo(a);
     expect(r.read).toBe("I read that as T cells in COVID-19.");
     expect(r.unused).toEqual(["zorblax"]);
-    expect(r.facts[0]).toContain("central memory CD4+ T cell");
-    expect(r.facts[1]).toBe("Of the cells that say: 60% are female.");
-    expect(r.facts[2]).toContain("Disease is recorded for 6% of the atlas");
+    expect(r.facts[0]).toBe("Includes central memory CD4+ T cell, CD8+ T cell.");
+    expect(r.facts[1]).toBe("Where recorded: 60% are female.");
+    expect(r.facts[2]).toBe("Disease is recorded for 6% of the atlas, so the count may be low.");
   });
   it("explains an empty answer by what each condition costs", () => {
     const a = answer({ and: [T, COVID, { field: "age_years", min: 70 }] }, 0, { relaxations: [{ filter: "age_years=70..", alone: 5, without: 17097 }, { filter: "disease=MONDO:0100096", alone: 3, without: 0 }] });

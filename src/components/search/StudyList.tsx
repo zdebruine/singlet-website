@@ -191,24 +191,20 @@ export function StudyList({
       </div>
 
       {several && (
-        <p className="mt-3 max-w-[760px] text-[14.5px] leading-relaxed text-muted-foreground">
+        <p className="mt-3 max-w-[760px] text-[14px] leading-relaxed text-muted-foreground">
           {shared.length > 0 ? (
             <>
               <span className="font-medium text-foreground">
                 {shared.length} of {plural(rows.filter((r) => !r.named || r.tags.length).length, "study", "studies")} {shared.length === 1 ? "holds" : "hold"} every group.
               </span>{" "}
-              Inside one study the groups were collected and sequenced the same way, so the comparison is not confounded by the laboratory.
               {onKeepShared && shared.length <= 60 && (
-                <>
-                  {" "}
-                  <button type="button" className="lp-link" onClick={() => onKeepShared(shared)}>
-                    Keep only {shared.length === 1 ? "that study" : "those studies"} in every group
-                  </button>
-                </>
+                <button type="button" className="lp-link" onClick={() => onKeepShared(shared)}>
+                  Keep only {shared.length === 1 ? "that one" : "those"}
+                </button>
               )}
             </>
           ) : (
-            "No study holds every group, so each group comes from different laboratories. Correct for study in the analysis, or look for a comparison made inside one study."
+            "No study holds every group. Correct for study in the analysis."
           )}
         </p>
       )}
@@ -259,7 +255,7 @@ export function StudyList({
         <SaveCohort ids={sorted.map((r) => r.gse)} query={query} filters={filters} />
         <span>
           {fmtInt(Math.min(shown, sorted.length))} of {fmtInt(sorted.length)} shown
-          {truncated ? `; the ${fmtInt(sorted.length)} with the most matching cells are listed` : ""}
+          {truncated ? ", most cells first" : ""}
         </span>
       </div>
     </section>
