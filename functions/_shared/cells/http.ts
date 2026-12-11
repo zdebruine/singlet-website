@@ -27,7 +27,7 @@ import { PAGE_CELLS_MAX, slicePage, slicePython } from "./slice";
 import { workerHeaders } from "./export";
 
 export const CELLS_CACHE_TTL = 300;
-const RESERVED = new Set(["where", "q", "include_low_qc", "limit", "offset", "ai", "cursor", "page_cells", "modalities", "format", "genes", "max_cells", "modality"]);
+const RESERVED = new Set(["where", "q", "include_low_qc", "limit", "offset", "ai", "cursor", "page_cells", "modalities", "format", "genes", "max_cells", "modality", "groups"]);
 
 export const LABEL_CAVEATS = [
   "Cell types are called by singlet's pipeline from each cell's expression (Cell Ontology). Agreement with authors' own labels was measured once, per study on 16 studies of an earlier release, at four depths: compartment 0.84, lineage 0.75, cell type 0.43, subtype 0.32. It has not yet been remeasured on current samples, and it measures agreement with the labels authors assigned, not accuracy against independent truth. Filters at cell-type and subtype depth are previews: expect many wrong calls there; lineage-level terms (T cell, B cell, myeloid cell) are the reliable ones.",

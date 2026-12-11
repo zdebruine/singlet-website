@@ -146,8 +146,14 @@ describe("what the main pages do not say", () => {
     "src/components/landing/Hero.tsx", "src/components/landing/sections.tsx", "src/components/landing/QueryParse.tsx",
     "src/components/Composer.tsx", "src/components/search/GetCells.tsx", "src/components/search/Comparison.tsx",
     "src/components/Navbar.tsx", "src/components/Footer.tsx", "src/lib/reply.ts", "src/lib/contrast.ts", "src/lib/cell-code.ts", "src/lib/greetings.ts",
+    "src/components/search/StudyList.tsx", "src/lib/study-list.ts", "src/lib/group-bundle.ts",
   ];
   const text = (f: string) => read(f).replace(/^\s*(\/\/|\*|\/\*).*$/gm, "");
+  it("never says research preview on the search page", () => {
+    // Owner, 2026-12-11: "Don't mention research preview anywhere."
+    for (const f of ["src/pages/Search.tsx", "src/components/search/StudyList.tsx", "src/components/search/GetCells.tsx", "src/components/search/Comparison.tsx", "src/lib/study-list.ts", "src/lib/group-bundle.ts", "src/lib/cell-code.ts", "public/llms.txt"])
+      expect(read(f), f).not.toMatch(/research preview/i);
+  });
   it("never names the storage format", () => {
     for (const f of files) expect(text(f), f).not.toMatch(/\.s1\b|singlet\.s1|\bpz2\b|sample object|sidecar|\.singlet\b/);
     expect(read("public/llms.txt")).not.toMatch(/\.s1\b|pz2|sample object|sidecar/);

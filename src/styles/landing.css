@@ -29,6 +29,14 @@
   --tok-fn: #82b1ff;
   --tok-str: #a5e6a0;
   --tok-cm: #7f9893;
+  /* Group colors on the search page: the plot palette's validated order without amber (amber means a warning). Each tag
+     carries its group's name too, so color is never the only signal. */
+  --g1: #0e8c7e;
+  --g2: #2a78d6;
+  --g3: #eb6834;
+  --g4: #a05195;
+  --g5: #3a92c6;
+  --g6: #e87ba4;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -49,6 +57,12 @@
     --accent-text: #73d5c9;
     --ink-band: #091110;
     --ink-band-2: #101a19;
+    --g1: #1fa293;
+    --g2: #3987e5;
+    --g3: #e8743e;
+    --g4: #b862a8;
+    --g5: #56b4e9;
+    --g6: #d55181;
   }
 }
 [data-theme="dark"] {
@@ -69,6 +83,12 @@
   --accent-text: #73d5c9;
   --ink-band: #091110;
   --ink-band-2: #101a19;
+  --g1: #1fa293;
+  --g2: #3987e5;
+  --g3: #e8743e;
+  --g4: #b862a8;
+  --g5: #56b4e9;
+  --g6: #d55181;
 }
 
 @layer components {
@@ -186,6 +206,18 @@
   .lp-pill[aria-pressed="true"] {
     background: var(--bar-strong);
     color: var(--primary-foreground);
+  }
+
+  /* What matched inside a study, or which group it is: a soft ground in the group's color, a solid dot, plain text. */
+  .lp-tag {
+    @apply inline-flex items-center gap-1.5 h-7 pl-2 pr-2.5 rounded-full text-[13px] whitespace-nowrap;
+    background: color-mix(in srgb, var(--tag, var(--bar-strong)) 13%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tag, var(--bar-strong)) 30%, transparent);
+    color: var(--foreground);
+  }
+  .lp-dot {
+    @apply inline-block h-2.5 w-2.5 shrink-0 rounded-full;
+    background: var(--tag, var(--bar-strong));
   }
 
   .lp-pill[aria-expanded="true"] {

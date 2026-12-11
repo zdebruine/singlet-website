@@ -9,6 +9,7 @@ import { AuthProvider } from "@/components/auth/AuthProvider";
 import { usePageTracking } from "@/lib/analytics";
 import { lazyRoute } from "@/lib/lazy-route";
 import { seedLandingQueries } from "@/lib/snapshot";
+import { browseToSearch } from "@/lib/search-routing";
 import Index from "./pages/Index.tsx";
 
 // Every other page is fetched when it is first opened.
@@ -19,7 +20,6 @@ const DocsMcp = lazyRoute(() => import("./pages/DocsMcp.tsx"));
 const Start = lazyRoute(() => import("./pages/Start.tsx"));
 const Data = lazyRoute(() => import("./pages/Data.tsx"));
 const AiReady = lazyRoute(() => import("./pages/AiReady.tsx"));
-const Browse = lazyRoute(() => import("./pages/Browse.tsx"));
 const Search = lazyRoute(() => import("./pages/Search.tsx"));
 const Analyze = lazyRoute(() => import("./pages/Analyze.tsx"));
 const AnalyzeConnect = lazyRoute(() => import("./pages/AnalyzeConnect.tsx"));
@@ -75,6 +75,12 @@ function RouteBoundary({ children }: { children: ReactNode }) {
 function SeriesRedirect() {
   const { gseId } = useParams<{ gseId: string }>();
   return <Navigate to={`/study/${(gseId ?? "").toUpperCase()}`} replace />;
+}
+
+/** /browse was the study catalog; /search finds studies too (src/lib/search-routing.ts). */
+function BrowseRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={browseToSearch(search)} replace />;
 }
 
 /** /cells was the first cell search; its links land on /search with the same question or filter. */
@@ -159,7 +165,7 @@ export const AppRoutes = () => (
            <Suspense fallback={<RouteFallback />}>
             <Routes>
               <Route path="/" element={<Index />} />
-              <Route path="/browse" element={<Browse />} />
+              <Route path="/browse" element={<BrowseRedirect />} />
               <Route path="/search" element={<Search />} />
               <Route path="/analyze" element={<Analyze />} />
               <Route path="/analyze/connect" element={<AnalyzeConnect />} />

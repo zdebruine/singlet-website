@@ -98,38 +98,30 @@ export function pythonFor(sets: NamedFilter[], maxCells: number): string {
   }
   if (sets.length === 1) return `${PY_HEAD}\n\n${PY_READ}\n\nadata = cells(${py(sets[0].where)}, ${maxCells}, "cells")\n${PY_WRITE}`;
   const groups = distinctNames(sets).map((s) => `    ${pyStr(s.name)}: ${py(s.where)},`).join("\n");
-  return `${PY_HEAD}\n\n${PY_READ}\n\ngroups = {\n${groups}\n}\nparts = {name: cells(where, ${maxCells}, f"group_{i}") for i, (name, where) in enumerate(groups.items())}\nadata = ad.concat(parts, label="group", index_unique="-")   # .obs["group"] says which group a cell is in\n${PY_WRITE}`;
+  return `${PY_HEAD}\n\n${PY_READ}\n\ngroups = {\n${groups}\n}\nparts = {name: cells(where, ${maxCells}, f"group_{i}") for i, (name, where) in enumerate(groups.items())}\nadata = ad.concat(parts, label="group", index_unique="-")   # .obs["group"] says which group a cell is in\nadata.obs["study"] = adata.obs["gse"]\n${PY_WRITE}`;
 }
 
 export function rFor(sets: NamedFilter[], maxCells: number): string {
   const head = `# ${R_INSTALL}\nlibrary(singlet)`;
   if (sets.length === 1) return `${head}\n\nwhere <- ${rStr(sets[0].where)}\nsce <- singlet_fetch_cells(where, max_cells = ${maxCells})   # SingleCellExperiment; as = "seurat" for Seurat\nsaveRDS(sce, "cells.rds")`;
   const groups = distinctNames(sets).map((s) => `  ${JSON.stringify(s.name)} = ${rStr(s.where)}`).join(",\n");
-  return `${head}\n\ngroups <- list(\n${groups}\n)\ncells <- lapply(groups, singlet_fetch_cells, max_cells = ${maxCells})   # one SingleCellExperiment per group\nsaveRDS(cells, "groups.rds")`;
+  // Which cells of which samples each group holds, then every group's cells in one object, with a group column.
+  return `${head}\n\ngroups <- list(\n${groups}\n)\npages <- lapply(groups, singlet_cells_slice, max_cells = ${maxCells})
+key <- function(gsm, col) paste(gsm, col, sep = "_")
+group_of <- unlist(lapply(names(pages), function(g) {
+  k <- unlist(lapply(pages[[g]]$cells, function(cc) key(cc$gsm, cc$columns)))
+  setNames(rep(g, length(k)), k)
+}))
+group_of <- group_of[!duplicated(names(group_of))]
+gse <- unlist(unname(lapply(pages, \`[[\`, "gse")))
+sce <- singlet_gather(unlist(lapply(pages, \`[[\`, "cells"), recursive = FALSE), gse = gse[!duplicated(names(gse))])
+sce$group <- unname(group_of[key(sce$gsm_id, sce$matrix_column - 1L)])   # which group each cell is in
+sce$study <- unname(gse[sce$gsm_id])
+saveRDS(sce, "groups.rds")   # SingleCellExperiment; singlet_gather(..., as = "seurat") for Seurat`;
 }
 
 /** What to say to an assistant that has the connector, to have it fetch the same cells. */
 export function promptFor(sets: { name: string; described: string }[], maxCells: number): string {
   if (sets.length === 1) return `With the singlet connector, find ${sets[0].described}, tell me how many there are and which studies they come from, and give me ${maxCells.toLocaleString("en-US")} of them.`;
   return `With the singlet connector, set up a comparison of ${sets.length} groups of cells:\n${sets.map((s) => `- ${s.name}: ${s.described}`).join("\n")}\nTell me how many cells each group has, what differs between the groups besides what I am comparing, and give me ${maxCells.toLocaleString("en-US")} cells from each.`;
-}
-
-/** The note that goes into a bundle of groups, so the download explains itself. */
-export function bundleReadme(groups: { name: string; folder: string; cells: number; matching: number; described: string }[], when: Date): string {
-  return [
-    "singlet.bio: groups of cells for a comparison (CC0 1.0: no rights reserved)",
-    `Downloaded ${when.toISOString().slice(0, 10)} from ${SITE_BASE}`,
-    "",
-    "One folder per group. Each holds standard matrix files (matrix.mtx.gz, features.tsv.gz, barcodes.tsv.gz) and",
-    "obs.tsv.gz, a table with what is known of every cell (cell type, sex, tissue, disease, study, sample).",
-    "groups.tsv lists the groups, how many cells each folder holds, and the filter that defines each.",
-    "",
-    ...groups.map((g) => `${g.folder}/   ${g.name}: ${g.cells.toLocaleString("en-US")} of ${g.matching.toLocaleString("en-US")} matching cells (${g.described})`),
-    "",
-    "Python:  import scanpy as sc; a = sc.read_10x_mtx(\"<folder>\")",
-    "R:       m <- Seurat::Read10X(\"<folder>\")",
-    "",
-    "Cite the original GEO studies (the gse column of obs.tsv.gz) and singlet.bio, with the date above.",
-    "",
-  ].join("\n");
 }

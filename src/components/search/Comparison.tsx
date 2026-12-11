@@ -1,12 +1,13 @@
 import { useMemo, useState } from "react";
 import { Download, Loader2 } from "lucide-react";
-import { clausesOf, fetchExport, type CellAnswer, type Clause } from "@/integrations/api/cells";
+import { clausesOf, fetchGroupExport, type CellAnswer, type Clause } from "@/integrations/api/cells";
 import { fmtBytes, fmtInt } from "@/lib/catalog-display";
-import { bundleReadme, FILE_CELLS, promptFor, pythonFor, rFor } from "@/lib/cell-code";
+import { FILE_CELLS, promptFor, pythonFor, rFor } from "@/lib/cell-code";
 import { checkGroups, type Finding } from "@/lib/contrast";
-import type { Group } from "@/lib/groups";
+import { groupColor, MAX_GROUPS, type Group } from "@/lib/groups";
+import { groupBundle } from "@/lib/group-bundle";
 import { describeCells } from "@/lib/reply";
-import { readStoredZip, safeName, writeStoredZip, type ZipEntry } from "@/lib/zip";
+import { writeStoredZip } from "@/lib/zip";
 import { AMOUNTS, AssistantWay, CodeToCopy, FormChoice, saveBlob, type Form } from "./GetCells";
 
 /** How a group's cells divide on a field that differs between groups: a thin bar, largest part first. */
@@ -71,31 +72,22 @@ export function Comparison({
   const sets = groups.map((g) => ({ name: g.name, where: g.where }));
   const several = groups.length > 1;
 
+  // Every group in one file: one matrix, a group and a study column per cell, and a README that defines each group. The
+  // file holds 10,000 cells, shared between the groups.
+  const perGroup = Math.min(amount, Math.floor(FILE_CELLS / groups.length));
   const download = async () => {
     setBusy(true);
     const t0 = performance.now();
     try {
-      const entries: ZipEntry[] = [];
-      const rows: { name: string; folder: string; cells: number; matching: number; described: string; where: unknown }[] = [];
-      const taken = new Set<string>();
-      for (const [i, g] of groups.entries()) {
-        if (cellsOf(i) === 0) continue;
-        setNote(`Fetching ${g.name} (${i + 1} of ${groups.length})…`);
-        const file = await fetchExport(g.where, { maxCells: Math.min(amount, FILE_CELLS, cellsOf(i)), genes });
-        let folder = safeName(g.name);
-        for (let n = 2; taken.has(folder); n++) folder = `${safeName(g.name)}_${n}`;
-        taken.add(folder);
-        // the data files only: the bundle has one note of its own for all the groups
-        for (const e of readStoredZip(new Uint8Array(await file.blob.arrayBuffer()))) if (e.name.endsWith(".gz")) entries.push({ name: `${folder}/${e.name.split("/").pop()}`, data: e.data });
-        rows.push({ name: g.name, folder, cells: file.cells, matching: cellsOf(i), described: described(i), where: g.where });
-      }
-      if (!rows.length) throw new Error("None of the groups has any cells to download.");
-      const text = new TextEncoder();
-      const tsv = ["group\tfolder\tcells\tmatching_cells\tdescription\tfilter", ...rows.map((r) => [r.name, r.folder, r.cells, r.matching, r.described, JSON.stringify(r.where)].join("\t"))].join("\n");
-      entries.push({ name: "groups.tsv", data: text.encode(`${tsv}\n`) }, { name: "README.txt", data: text.encode(bundleReadme(rows, new Date())) });
-      const blob = writeStoredZip(entries);
-      saveBlob(blob, several ? "singlet-comparison.zip" : `singlet-${rows[0].folder}.zip`);
-      setNote(`${rows.map((r) => `${fmtInt(r.cells)} ${r.name}`).join(", ")} cells: ${fmtBytes(blob.size)} in ${((performance.now() - t0) / 1000).toFixed(1)} s.`);
+      const sets = groups.map((g, i) => ({ name: g.name.trim() || `Group ${i + 1}`, where: g.where })).filter((_, i) => cellsOf(i) > 0);
+      if (!sets.length) throw new Error("None of the groups has any cells to download.");
+      setNote(`Fetching ${sets.length === 1 ? sets[0].name : `${sets.length} groups`}…`);
+      const file = await fetchGroupExport(sets, { maxCells: perGroup, genes });
+      setNote("Packing the groups into one file…");
+      const bundle = await groupBundle(file.bytes);
+      const blob = writeStoredZip(bundle.entries);
+      saveBlob(blob, several ? "singlet-groups.zip" : "singlet-group.zip");
+      setNote(`${bundle.groups.map((g) => `${fmtInt(g.exported_cells)} ${g.name}`).join(", ")} cells: ${fmtBytes(blob.size)} in ${((performance.now() - t0) / 1000).toFixed(1)} s.`);
     } catch (e) {
       setNote(e instanceof Error ? e.message : "The download failed.");
     } finally {
@@ -114,7 +106,8 @@ export function Comparison({
       <ul className="mt-2">
         {groups.map((g, i) => (
           <li key={g.id} className={i > 0 ? "border-t lp-hair" : undefined}>
-            <div className="py-3">
+            <div className="relative py-3 pl-5">
+              <span className="lp-dot absolute left-0 top-[23px]" style={{ "--tag": groupColor(i) } as React.CSSProperties} aria-hidden="true" />
               <input
                 type="text"
                 value={g.name}
@@ -142,6 +135,7 @@ export function Comparison({
         ))}
       </ul>
       {!several && <p className="border-t pt-3 text-[14.5px] leading-relaxed text-muted-foreground lp-hair">Ask for another set of cells and keep it too. Two groups make a comparison, and the search will tell you what else differs between them.</p>}
+      {groups.length >= MAX_GROUPS && <p className="border-t pt-3 text-[14px] text-muted-foreground lp-hair">{MAX_GROUPS} groups is the most a comparison holds. Remove one to add another.</p>}
 
       {several && (
         <section aria-label="What else differs" className="mt-2 border-t pt-4 lp-hair">
@@ -182,6 +176,7 @@ export function Comparison({
           ))}
         </div>
         {several && smallest > 0 && smallest < amount && <p className="mt-2 text-[13.5px] text-muted-foreground tabular">The smallest group has {fmtInt(smallest)} cells, so it gives all of them.</p>}
+        {form === "files" && perGroup < amount && <p className="mt-2 text-[13.5px] text-muted-foreground tabular">One file holds {fmtInt(FILE_CELLS)} cells, so it takes {fmtInt(perGroup)} from each group. Python and R take {fmtInt(amount)}.</p>}
 
         {form === "files" && (
           <div className="mt-4">
@@ -203,19 +198,19 @@ export function Comparison({
               {several ? "Download the groups as one file" : "Download"}
             </button>
             <p className="mt-3 text-[13.5px] leading-relaxed text-muted-foreground" aria-live="polite">
-              {note ?? (several ? "One zip with a folder of standard matrix files per group, and a table that says what each group is. Scanpy and Seurat open each folder as it is." : "A zip of standard matrix files. Scanpy and Seurat open it as it is.")}
+              {note ?? "One zip: standard matrix files for every group together, a table with the group and study of each cell, and a README with each group's definition, counts and studies. Scanpy and Seurat open it as it is."}
             </p>
           </div>
         )}
         {form === "python" && (
           <div className="mt-4">
-            <p className="text-[14.5px] leading-relaxed text-muted-foreground">{several ? "Every group in one AnnData, with a column that says which group each cell is in." : "These cells as AnnData."}</p>
+            <p className="text-[14.5px] leading-relaxed text-muted-foreground">{several ? "Every group in one AnnData, with columns that say which group and which study each cell is in." : "These cells as AnnData."}</p>
             <CodeToCopy code={pythonFor(sets, amount)} label="the Python code" />
           </div>
         )}
         {form === "r" && (
           <div className="mt-4">
-            <p className="text-[14.5px] leading-relaxed text-muted-foreground">{several ? "One SingleCellExperiment per group, in a named list." : "These cells as a SingleCellExperiment."}</p>
+            <p className="text-[14.5px] leading-relaxed text-muted-foreground">{several ? "Every group in one SingleCellExperiment, with a column that says which group each cell is in." : "These cells as a SingleCellExperiment."}</p>
             <CodeToCopy code={rFor(sets, amount)} label="the R code" />
           </div>
         )}
