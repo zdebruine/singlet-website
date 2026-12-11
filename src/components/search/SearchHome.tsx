@@ -15,8 +15,8 @@ export function searchPoints(stats: ReturnType<typeof useCorpusStats>): { title:
   return [
     {
       title: "Fast search",
-      // measured on singlet.bio/search: a typical answer takes 0.1 to 0.2 s, and each answer shows its own time
-      line: stats ? `Search ${fmtCompact(stats.cells_in_files)} cells. A typical answer takes 0.1 to 0.2\u00a0s.` : "A typical answer takes 0.1 to 0.2\u00a0s.",
+      // measured on singlet.bio/search: round trips of 0.17 to 0.5 s on 2026-12-11 (warm), and each answer shows its own time
+      line: stats ? `Search ${fmtCompact(stats.cells_in_files)} cells. Answers in under half a second.` : "Answers in under half a second.",
       to: "/fast-search",
       icon: Zap,
     },
