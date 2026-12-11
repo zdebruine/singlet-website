@@ -291,7 +291,8 @@ const Account = () => {
                 </h2>
                 <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
                   <Link to="/HPC-dashboard" className="text-primary hover:underline">HPC dashboard</Link>: Clipper node use and the reprocessing campaign, updated every 30 minutes.{" "}
-                  <Link to="/admin/analytics" className="text-primary hover:underline">Site analytics</Link>
+                  <Link to="/admin/analytics" className="text-primary hover:underline">Site analytics</Link>{" · "}
+                  <Link to="/admin/mcp" className="text-primary hover:underline">MCP tool calls</Link>
                 </p>
               </section>
             )}

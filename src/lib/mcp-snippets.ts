@@ -1,4 +1,4 @@
-// Shared MCP config snippets used by /docs, /docs/mcp and /quickstart.
+// Shared MCP config snippets used by /docs, /docs/mcp and the home page.
 import { SITE_BASE } from "./channel";
 export const MCP_URL = `${SITE_BASE}/mcp`;
 /** No account: read-only tools, vocabulary-only search, limited per network address (functions/mcp/public.ts). */
@@ -51,6 +51,16 @@ export function claudeCodeConfig(key: string): string {
 }
 
 export const claudeCodeConfigNoKey = `claude mcp add --transport http singlet ${MCP_URL}`;
+
+/** Codex: add the server, then sign in (OAuth). */
+export const codexConfigNoKey = `codex mcp add singlet --url ${MCP_URL}
+codex mcp login singlet`;
+
+export const vscodeConfigNoKey = `{
+  "servers": {
+    "singlet": { "type": "http", "url": "${MCP_URL}" }
+  }
+}`;
 
 export function vscodeConfig(key: string): string {
   return `{

@@ -1,35 +1,41 @@
 # singlet.bio
 
-> An open atlas of public single-cell RNA-seq studies from GEO, reprocessed from raw reads with one pipeline. Each sample has count matrices, a per-cell table, QC and provenance, with per-cell labels for cell type, chromosomal sex and genetic ancestry. Load a study as AnnData in Python, as SingleCellExperiment or Seurat in R, or download its cells as 10x-style matrix files, and write any format from there.
+> An open atlas of public single-cell RNA-seq studies from GEO, reprocessed from raw reads with one pipeline. Each sample has count matrices, a per-cell table, QC and provenance, with per-cell labels for cell type, chromosomal sex and genetic ancestry. Use it from an AI assistant through the MCP connector, load studies and cells with the Python and R packages, or search on the website. Developed by the DeBruine Lab at Grand Valley State University.
 
-Status: every study is reprocessed from all of its reads in SRA. Studies are processed continuously and more are added every day. Send feedback from any page of https://singlet.bio.
+Studies are reprocessed from all of their reads in SRA. More are added every day. Send feedback from any page of https://singlet.bio.
 
 - Known issues: https://singlet.bio/known-issues
 - Benchmarks against the authors' own results: https://singlet.bio/benchmarking
 
-What each sample carries: transcriptomics only (gene expression, spliced, unspliced and ambiguous counts, splice junctions and exon inclusion from them, cell calls and per-cell QC) and per-cell labels:
+What each sample carries: transcriptomics (gene expression as spliced, unspliced and ambiguous counts, splice junctions and exon inclusion from them, cell calls and per-cell QC) and per-cell labels:
 - cell type (Cell Ontology, every level of the call; levels below lineage are previews);
 - chromosomal sex (human, mouse; XIST against chrY);
 - genetic ancestry (HANCESTRO continental group, human donors with enough covered sites).
-The labels are public, searchable cell metadata; raw genotype inputs stay private. Mitochondrial allele data, genotypes, ambient-RNA and doublet calls are not offered. Samples below the QC cut-off are flagged and left out of counts and search by default.
+The labels are public, searchable cell metadata. Genotypes and mitochondrial alleles are not published; ambient-RNA and doublet scores are not part of a default load. Samples below the QC cut-off are left out of counts and search by default.
 
-## Data
+## AI assistants (MCP)
 
-- Data is served from https://data.singlet.bio. Downloads need no account and no key.
-  - Atlas cell index: POST https://data.singlet.bio/s1/cidx/query (count or sample cells by cell type, sex, ancestry, tissue, organism)
-- Croissant metadata (MLCommons Croissant 1.1, with the Responsible AI fields), JSON-LD: the atlas at https://singlet.bio/croissant.json, one study at https://singlet.bio/api/croissant/<GSE accession>, one sample at https://singlet.bio/api/croissant/<GSE accession>/<GSM accession>. Record sets: samples, cells, cell_qc, spliced_counts, unspliced_counts, features. `mlcroissant load` reads samples, features and (per-sample document) cells.
-- Python and R clients: https://github.com/Singlet-Bio/singlet (`singlet.load("GSE…")` returns AnnData, `singlet.load("GSM…")` one sample, `singlet.cells(…)` only the cells you ask for; R `singlet::load()` returns a SingleCellExperiment, or Seurat with `as = "seurat"`, and `singlet_cells()`).
+- Connector (Streamable HTTP): https://singlet.bio/mcp. Add it to Claude (web, desktop, mobile; Claude for Science uses the same connectors), Claude Code (`claude mcp add --transport http singlet https://singlet.bio/mcp`), Codex (`codex mcp add singlet --url https://singlet.bio/mcp`, then `codex mcp login singlet`), ChatGPT (developer mode connector), Cursor or VS Code, then sign in with Google or GitHub. The first sign-in creates a free account. Scripts can send a personal API key from https://singlet.bio/account instead.
+- Without a sign-in or key, initialize and every tools/call answer HTTP 401 (sign_in_required) with a WWW-Authenticate header; tools/list is open.
+- Setup for each app, every tool and the limits: https://singlet.bio/docs/mcp
+
+## Python and R
+
+- Packages: https://github.com/Singlet-Bio/singlet. Python: `pip install singlet`. R: `remotes::install_github("Singlet-Bio/singlet", subdir = "r")`.
+- Load a study: `singlet.load("GSE…")` (AnnData; a GSM loads one sample); R `singlet::load("GSE…")` (SingleCellExperiment, or Seurat with `as = "seurat"`).
+- Find cells across the atlas and load them: Python `from singlet import atlas; adata = atlas.gather(atlas.find_cells(cell_type="T cell", tissue="lung"))`; R `singlet_fetch_cells(list(cell_type = "T cell", tissue = "lung"))`.
+- Docs, with Python and R side by side (install, load, cells, saved cohorts, writing h5ad, Seurat and 10x files): https://singlet.bio/docs
+
+## Website and API
+
+- Search: describe cells in plain English, or name a study by title or accession, at https://singlet.bio/search?q=… (for example https://singlet.bio/search?q=GSE136831). As JSON: https://singlet.bio/api/cells?q=… (matching cells, studies and samples, how the question was read, a breakdown by every field); add `where=<JSON filter>` to narrow. The cells as files: https://singlet.bio/api/cells/export (a zip of matrix.mtx.gz, features.tsv.gz, barcodes.tsv.gz and obs.tsv.gz, up to 10,000 cells a request; `format=summary&genes=…` returns per-cell-type means instead; `groups=[{"name": …, "where": …}, …]` puts several named filters in one matrix, with manifest.json saying which cells are in which group). No account needed.
+- Catalog API (JSON): https://singlet.bio/api/search, https://singlet.bio/api/nl-search?q=…, https://singlet.bio/api/gse/<GSE accession>, https://singlet.bio/api/stats, https://singlet.bio/api/manifest. Label filters: cell_type_label (CL id or label), sex_genetic (female, male), ancestry_genetic (HANCESTRO id or label); /api/facets counts them.
 - Each study page: https://singlet.bio/study/<GSE accession>
+- Data is served from https://data.singlet.bio. Downloads need no account and no key.
+- Croissant metadata (MLCommons Croissant 1.1, with the Responsible AI fields), JSON-LD: the atlas at https://singlet.bio/croissant.json, one study at https://singlet.bio/api/croissant/<GSE accession>, one sample at https://singlet.bio/api/croissant/<GSE accession>/<GSM accession>.
 
-## API and MCP
-
-- Docs: https://singlet.bio/docs
-- Cell search, the main way in: describe the cells in plain English. In a browser: https://singlet.bio/search?q=… (studies by title or accession too: https://singlet.bio/search?q=GSE136831). As JSON: https://singlet.bio/api/cells?q=… (matching cells, studies and samples, how the question was read, a breakdown by every field, and Python lines that load the cells); add `where=<JSON filter>` to narrow. The cells as files: https://singlet.bio/api/cells/export (a zip of matrix.mtx.gz, features.tsv.gz, barcodes.tsv.gz and obs.tsv.gz, up to 10,000 cells a request; `format=summary&genes=…` returns per-cell-type means instead; `groups=[{"name": …, "where": …}, …]` puts several named filters in one matrix, with manifest.json saying which cells are in which group). No account needed.
-- Catalog API (JSON): https://singlet.bio/api/search, https://singlet.bio/api/nl-search?q=…, https://singlet.bio/api/gse/<GSE accession>, https://singlet.bio/api/stats. Label filters: cell_type_label (CL id or label), sex_genetic (female, male), ancestry_genetic (HANCESTRO id or label); /api/facets counts them.
-- MCP server (Streamable HTTP): https://singlet.bio/mcp. Setup: https://singlet.bio/docs/mcp. initialize and every tools/call need a free singlet.bio account: sign in when the client asks, or send a personal API key from https://singlet.bio/account. Without one the server answers HTTP 401 (sign_in_required).
-
-## License
+## License and citation
 
 - Data: CC0 1.0 (public domain dedication). https://singlet.bio/data-license
-- Code (website, catalog API, MCP server, singlet clients): MIT.
-- Cite the original GEO study and singlet.bio (https://singlet.bio), with the date you accessed the data.
+- Code (website, catalog API, MCP server, singlet packages): MIT.
+- Cite the original GEO study and: DeBruine Lab, Grand Valley State University. singlet.bio: public single-cell RNA-seq studies, reprocessed from raw reads. https://singlet.bio (accessed YEAR).

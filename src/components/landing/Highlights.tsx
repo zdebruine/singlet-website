@@ -78,7 +78,7 @@ export function ZoomStrip() {
 export function RigorFooter() {
   return (
     <>
-      <A to="/about">How each sample is processed</A>
+      <A to="/data#made">How each sample is processed</A>
       <span className="mx-2" aria-hidden="true">·</span>
       <A to="/docs">Documentation</A>
     </>

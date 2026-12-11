@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import Navbar from "@/components/Navbar";
@@ -179,7 +180,10 @@ const AdminAnalytics = () => {
           <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
             <div>
               <h1 className="font-display text-3xl font-bold text-foreground tracking-tightest">Site analytics</h1>
-              <p className="mt-1 text-sm text-muted-foreground">singlet.bio website visits. API, MCP and download traffic are not included.</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                singlet.bio website visits. API, MCP and download traffic are not included; the MCP server has its own page,{" "}
+                <Link to="/admin/mcp" className="text-primary hover:underline">MCP tool calls</Link>.
+              </p>
             </div>
             <div className="flex gap-1" role="group" aria-label="Time range">
               {RANGES.map((r) => (

@@ -89,7 +89,7 @@ const DataLicense = () => {
                             </li>
                             <li className="flex items-start gap-2">
                                 <span className="text-primary font-bold mt-0.5">•</span>
-                                <span><span className="text-foreground font-medium">Format and access:</span> Bundles are served publicly from our CDN at no cost. No account or API key is required to download.</span>
+                                <span><span className="text-foreground font-medium">Access:</span> Files are served publicly from data.singlet.bio at no cost. No account or API key is required to download.</span>
                             </li>
                         </ul>
                     </div>
@@ -136,7 +136,10 @@ const DataLicense = () => {
                         <p className="text-sm text-muted-foreground leading-relaxed mb-4">
                             Citation is not required, but it helps others find the resource and supports continued work.
                             If you use the atlas or the <span className="font-mono">singlet</span> software in a publication,
-                            please cite singlet.bio (DeBruine Lab, Grand Valley State University), with the date you accessed the data.
+                            please cite singlet.bio with the year you accessed the data:
+                        </p>
+                        <p className="text-sm text-foreground leading-relaxed mb-4 font-mono">
+                            DeBruine Lab, Grand Valley State University. singlet.bio: public single-cell RNA-seq studies, reprocessed from raw reads. https://singlet.bio (accessed {new Date().getFullYear()}).
                         </p>
                         <p className="text-sm text-muted-foreground leading-relaxed">
                             For specific datasets, include the original GEO accession number.
