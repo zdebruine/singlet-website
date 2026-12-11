@@ -1,5 +1,5 @@
 /**
- * Small pieces shared by the home, Data, AI-ready and fast-search pages: a live number, a value or code block to copy,
+ * Small pieces shared by the home page and the site pages: a live number, a value or code block to copy,
  * and Get started (the assistant apps and the Python and R tabs, with their marks). Styles are in src/styles/landing.css (lp-*, site-*).
  */
 import { useState, type ReactNode } from "react";

@@ -47,14 +47,14 @@ describe("site notice", { timeout: 20_000 }, () => {
 
 describe("launch copy", { timeout: 20_000 }, () => {
   it("makes no claim the data cannot back on the home and About pages", () => {
-    const pages = read("src/pages/Index.tsx") + ["src/pages/Data.tsx", "src/pages/FastSearch.tsx", "src/pages/AiReady.tsx", "src/components/site/kit.tsx", "src/lib/site-facts.ts"].map(read).join("\n") + read("src/components/landing/Modalities.tsx");
+    const pages = read("src/pages/Index.tsx") + ["src/pages/DocsProcessing.tsx", "src/pages/DocsSearch.tsx", "src/pages/DocsLabels.tsx", "src/components/site/LabelExplorer.tsx", "src/components/site/kit.tsx", "src/lib/site-facts.ts"].map(read).join("\n") + read("src/components/landing/Modalities.tsx");
     for (const claim of [/Only high-quality samples/, /Every modality, one file/, /in every study file/, /four modalities/, /3,198 datasets/, /ready for RNA velocity/, /Mitochondrial variants/]) {
       expect(pages).not.toMatch(claim);
     }
   });
 
   it("cites singlet.bio with no release label", () => {
-    const text = ["src/pages/Data.tsx", "src/pages/FastSearch.tsx", "src/pages/AiReady.tsx", "src/components/site/kit.tsx", "src/lib/site-facts.ts"].map(read).join("\n") + read("src/pages/DataLicense.tsx");
+    const text = ["src/pages/DocsProcessing.tsx", "src/pages/DocsSearch.tsx", "src/pages/DocsLabels.tsx", "src/components/site/LabelExplorer.tsx", "src/components/site/kit.tsx", "src/lib/site-facts.ts"].map(read).join("\n") + read("src/pages/DataLicense.tsx");
     expect(text).not.toMatch(/Release 2026-Q3|release <singlet_version>|Research Alpha|Research Beta/);
     expect(text).toMatch(/DeBruine, Z\. J\. singlet\.bio: .*https:\/\/singlet\.bio \(/);
     expect(text).not.toMatch(/preprint|Nature Methods|bioRxiv/i);

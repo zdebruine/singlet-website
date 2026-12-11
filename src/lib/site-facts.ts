@@ -16,9 +16,23 @@ export const LABEL_AGREEMENT = {
   /** Agreement with the authors' own cell-type labels, by level. */
   compartment: "0.84",
   lineage: "0.75",
+  /** Previews (functions/_shared/croissant.ts PUBLISHED_ACCURACY): 16 studies of an earlier release, measured once. */
+  cellType: "0.43",
+  subtype: "0.32",
   /** Share of cells with a genetic sex call, and with a donor sex recorded in GEO. */
   sexCalled: "94%",
   sexInGeo: "19%",
+};
+
+/**
+ * Measured checks of the labels that are not live, each with its source. The label explorer (src/components/site/LabelExplorer.tsx)
+ * shows them; coverage of every label comes live from /api/cells/fields.
+ */
+export const LABEL_CHECKS = {
+  /** Cell calling against published cell lists on 8 reference datasets (public/data/benchmarks/cell-calling.json, conclusion). */
+  cellsRecall: [0.91, 1.0] as const,
+  cellsPrecision: [0.88, 0.98] as const,
+  cellsDatasets: 8,
 };
 
 export const CITATION = (year: number) =>

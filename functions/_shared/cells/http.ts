@@ -33,7 +33,7 @@ export const LABEL_CAVEATS = [
   "Cell types are called by singlet's pipeline from each cell's expression (Cell Ontology). Agreement with authors' own labels was measured once, per study on 16 studies of an earlier release, at four depths: compartment 0.84, lineage 0.75, cell type 0.43, subtype 0.32. It has not yet been remeasured on current samples, and it measures agreement with the labels authors assigned, not accuracy against independent truth. Filters at cell-type and subtype depth are previews: expect many wrong calls there; lineage-level terms (T cell, B cell, myeloid cell) are the reliable ones.",
   "A calibrated cell-type model and its benchmark against CellTypist, scANVI, Seurat mapping and SingleR exist in the singlet package but do not produce the served labels; the labels served are the guide labels described above.",
   "Chromosomal sex is called per cell from XIST and chrY expression; at sample level it agrees with GEO's recorded sex for 98.1% of samples. A cell without enough signal is 'unknown' and a mixed call 'ambiguous'.",
-  "Genetic ancestry is called only for human donors with enough covered sites, so most cells have none: an ancestry filter covers a small part of the atlas. Genotypes are never stored or served.",
+  "Genetic ancestry is called only for human donors with enough covered sites; cells without a call are left out of an ancestry filter.",
   "Tissue, disease and developmental stage are sample facts mapped from GEO text to UBERON / MONDO / HsapDv-MmusDv: a cell inherits its sample's terms, and samples whose GEO record does not say are 'not recorded'.",
 ];
 

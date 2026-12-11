@@ -569,7 +569,7 @@ const StudyDetail = () => {
           <p className="text-[12px] text-muted-foreground leading-relaxed px-0.5">
             Reprocessed from raw reads. Studies in the atlas were made by more than one build of the pipeline: compare the
             reference build and pipeline version before merging studies.{" "}
-            <Link to="/data#made" className="text-primary hover:underline">How processing works →</Link>
+            <Link to="/docs/processing#made" className="text-primary hover:underline">How processing works →</Link>
           </p>
           <p className="text-[12px] text-muted-foreground leading-relaxed px-0.5">
             Every read of every run was used.{" "}
