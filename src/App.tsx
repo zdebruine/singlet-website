@@ -39,6 +39,7 @@ const AuthCallback = lazyRoute(() => import("./pages/AuthCallback.tsx"));
 const Account = lazyRoute(() => import("./pages/Account.tsx"));
 const Brand = lazyRoute(() => import("./pages/Brand.tsx"));
 const AdminAnalytics = lazyRoute(() => import("./pages/AdminAnalytics.tsx"));
+const AdminMcp = lazyRoute(() => import("./pages/AdminMcp.tsx"));
 const HpcOps = lazyRoute(() => import("./pages/HpcOps.tsx"));
 const ProductHub = lazyRoute(() => import("./pages/ProductHub.tsx"));
 const ProjectDetail = lazyRoute(() => import("./pages/ProjectDetail.tsx"));
@@ -189,6 +190,7 @@ export const AppRoutes = () => (
               <Route path="/auth" element={<Navigate to="/auth/callback" replace />} />
               <Route path="/account" element={<Account />} />
               <Route path="/admin/analytics" element={<AdminAnalytics />} />
+              <Route path="/admin/mcp" element={<AdminMcp />} />
               <Route path="/my-data" element={<ProductHub />} />
               <Route path="/projects/:id" element={<ProjectDetail />} />
               <Route path="/p/:projectId/:studyId" element={<PrivateStudyDetail />} />

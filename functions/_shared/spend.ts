@@ -26,6 +26,7 @@
  */
 import type { AppEnv } from "./env";
 import type { Identity } from "./identity";
+import { pruneMcpCalls } from "./mcp-calls";
 
 export const GLOBAL_SUBJECT = "*";
 /** A reservation that is never settled stops counting after this long. */
@@ -367,7 +368,8 @@ export async function recordToolCall(db: D1Database, subject: string, tool: stri
 
 /**
  * How long the monthly tool-call counts are kept (Privacy, section 6). Counts of the public endpoint, keyed to a salted address hash,
- * go once their month is more than two months past (about 90 days); an account's go after 24 months. No per-call log exists.
+ * go once their month is more than two months past (about 90 days); an account's go after 24 months. The per-call log (mcp_calls,
+ * _shared/mcp-calls.ts) is pruned here too, after MCP_CALLS_KEEP_DAYS.
  */
 export const MCP_USAGE_KEEP_MONTHS = { anonymous: 2, account: 24 } as const;
 
@@ -383,6 +385,8 @@ export async function pruneToolCalls(db: D1Database, now: number = Date.now()): 
       db.prepare(`DELETE FROM mcp_usage WHERE month < ?1`).bind(monthsBefore(now, MCP_USAGE_KEEP_MONTHS.account)),
     ])
     .catch((e) => console.warn("[mcp] usage not pruned:", String(e)));
+  // Separately: the batch is one transaction, and a database without schema/045 must still prune mcp_usage.
+  await pruneMcpCalls(db, now);
 }
 
 export async function toolCallsThisMonth(

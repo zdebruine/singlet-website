@@ -40,6 +40,7 @@ import { anonSubjectFromIp, checkCredential, clientIp, credentialIdentity, keyMe
 import { issuerFor, wwwAuthenticate } from "./_shared/mcp-oauth";
 import { nlSearch, type NlSearchBody } from "./_shared/nl-search-core";
 import { allowanceFor, recordToolCall, withinRate } from "./_shared/spend";
+import { logMcpCall } from "./_shared/mcp-calls";
 import { requestId } from "./_shared/errors";
 import { loadStudy, bundleUrl, GSE_RE, type StudyDetail } from "./_shared/study-core";
 import { legacyUrl } from "./_shared/file-facts";
@@ -1298,6 +1299,40 @@ async function runTool(ctx: CallContext, name: string, args: Record<string, unkn
   }
 }
 
+/** One mcp_calls row per tools/call, written after the response (_shared/mcp-calls.ts); never throws. */
+function logCall(ctx: CallContext, params: Record<string, unknown>, r: Awaited<ReturnType<typeof callTool>>, started: number): void {
+  try {
+    const result = "result" in r ? (r.result as ToolResult | undefined) : undefined;
+    const rpcErr = "error" in r && r.error ? (r.error as { error?: { message?: string } }).error : undefined;
+    let error: string | null = null;
+    if (rpcErr) error = rpcErr.message ?? "error";
+    else if (result?.isError) {
+      const code = typeof result._meta?.error === "string" ? result._meta.error : typeof result._meta?.auth === "string" ? result._meta.auth : "";
+      const text = result.content?.[0]?.text ?? "";
+      error = code ? `${code}: ${text}` : text || "error";
+    }
+    const id = ctx.identity;
+    logMcpCall(ctx.env.DB, ctx.waitUntil, {
+      at: started,
+      subject: id.subject,
+      userId: "userId" in id ? id.userId : null,
+      endpoint: ctx.pub ? "public" : "mcp",
+      clientId: id.kind === "oauth" ? id.clientId : null,
+      userAgent: ctx.request.headers.get("User-Agent"),
+      method: "tools/call",
+      tool: typeof params.name === "string" ? params.name : "",
+      args: params.arguments,
+      ok: !error,
+      error,
+      ms: Date.now() - started,
+      result,
+      session: ctx.request.headers.get("Mcp-Session-Id"),
+    });
+  } catch {
+    /* logging must never break a call */
+  }
+}
+
 async function handleMessage(ctx: CallContext, msg: JsonRpcRequest): Promise<unknown | undefined> {
   const id = msg.id ?? null;
   const method = msg.method ?? "";
@@ -1327,7 +1362,9 @@ async function handleMessage(ctx: CallContext, msg: JsonRpcRequest): Promise<unk
     case "tools/list":
       return rpcResult(id, { tools: toolList({ s1: await s1ToolsVisible(ctx.env), diet: dietEnabled(ctx.env), pub: ctx.pub, design: await designToolsVisible(ctx.env) }) });
     case "tools/call": {
+      const started = Date.now();
       const r = await callTool(ctx, params);
+      logCall(ctx, params, r, started);
       if ("error" in r && r.error) return { ...r.error, id };
       return rpcResult(id, r.result);
     }

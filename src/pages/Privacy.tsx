@@ -12,7 +12,7 @@ const Privacy = () => {
         <h1 className="font-display text-3xl md:text-4xl font-bold text-foreground tracking-tightest mb-8">
           Privacy Policy
         </h1>
-        <p className="text-xs text-muted-foreground mb-8 font-mono">Last updated: October 28, 2026</p>
+        <p className="text-xs text-muted-foreground mb-8 font-mono">Last updated: December 11, 2026</p>
 
         <div className="prose prose-sm max-w-none space-y-8 text-muted-foreground">
           <section>
@@ -135,9 +135,17 @@ const Privacy = () => {
               connect call singlet.bio tools; <span className="font-mono">https://singlet.bio/mcp/public</span> serves
               the read-only tools without an account. The server only ever receives the arguments of each tool call your
               assistant makes (for example a search question or a GEO accession), never the rest of your conversation. It
-              keeps no session and no log of individual calls, their arguments or their results. What it does record:
+              keeps no session and does not store the results it returns. What it does record:
             </p>
             <ul className="list-disc list-inside text-sm space-y-1 mt-2">
+              <li>
+                A log entry for each tool call: the time, the tool, its arguments (cut to about 2 KB), whether it succeeded
+                (with a short error if not), how long it took and the size of the answer, which app made the call (the name
+                the app registered when you connected it, or the first word of its user agent), and your account (on{" "}
+                <span className="font-mono">/mcp/public</span>, the salted hash of your network address instead). Only site
+                administrators can see these entries; we use them to understand how the tools are used and to improve the
+                service, and never sell or share them. Each entry is deleted after one year.
+              </li>
               <li>
                 A count of tool calls per account, tool and month (on <span className="font-mono">/mcp/public</span>, per
                 salted hash of your network address instead of an account). Account counts are kept for 24 months; counts
@@ -189,8 +197,9 @@ const Privacy = () => {
             <p className="text-sm leading-relaxed">
               Standard technical logs are retained for a limited period for security and operational purposes, then
               discarded or aggregated. Expired sessions and unfinished sign-ins are deleted. Account data is kept while
-              the account exists. Website analytics (section 10) are kept for 90 days, then deleted. MCP tool-call counts
-              (section 6) are kept for 24 months per account and about 90 days per network address.
+              the account exists. Website analytics (section 10) are kept for 90 days, then deleted. The MCP tool-call log
+              (section 6) is kept for one year; MCP tool-call counts are kept for 24 months per account and about 90 days per
+              network address.
             </p>
           </section>
 
