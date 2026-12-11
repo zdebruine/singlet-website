@@ -153,6 +153,13 @@ describe("natural contrasts", () => {
     ]);
   });
 
+  it("wrap their long button on a phone instead of widening the page", () => {
+    // 390 px: "Compare healthy vs idiopathic pulmonary fibrosis" overflowed by 33 px as one line
+    const src = fs.readFileSync("src/pages/Search.tsx", "utf8");
+    const button = /<button key=\{c\.label\}[^>]*className="([^"]*)"/.exec(src)![1].split(" ");
+    for (const c of ["max-w-full", "!whitespace-normal", "text-left", "!h-auto"]) expect(button).toContain(c);
+  });
+
   it("offer nothing when the answer does not split", () => {
     const where = { field: "donor_status", any: ["healthy"] };
     expect(naturalContrasts(ans([["GSE1", 5, 1]], { query: { where } }), clausesOf(where)!)).toEqual([]);

@@ -462,8 +462,8 @@ const Search = () => {
                                 </button>
                               )}
                               {offers.map((c) => (
-                                <button key={c.label} type="button" className="lp-btn-quiet" disabled={full} onClick={() => keepAll(c.groups)} title={c.groups.map((g) => `${g.name}: ${g.cells === undefined ? "counting" : `${fmtInt(g.cells)} cells`}`).join(", ")}>
-                                  <span className="flex -space-x-1" aria-hidden="true">
+                                <button key={c.label} type="button" className="lp-btn-quiet !h-auto min-h-11 max-w-full !whitespace-normal py-2 text-left" disabled={full} onClick={() => keepAll(c.groups)} title={c.groups.map((g) => `${g.name}: ${g.cells === undefined ? "counting" : `${fmtInt(g.cells)} cells`}`).join(", ")}>
+                                  <span className="flex shrink-0 -space-x-1" aria-hidden="true">
                                     {c.groups.map((g, i) => (
                                       <span key={g.name} className="lp-dot ring-2 ring-[var(--bar-track)]" style={{ "--tag": groupColor(groups.length + i) } as React.CSSProperties} />
                                     ))}
