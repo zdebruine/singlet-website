@@ -219,6 +219,9 @@ export interface GroupPage {
   gse: Record<string, string>;
 }
 
+/** Pages read per group at most (each is one read of the cell index). */
+const GROUP_PAGES = 6;
+
 /** Cells each group gives when `groups` share one file. */
 export const perGroupCells = (maxCells: number, groups: number): number => Math.max(1, Math.min(maxCells, Math.floor(PAGE_CELLS_MAX / Math.max(1, groups))));
 
@@ -234,7 +237,7 @@ export function mergeGroupPages(pages: GroupPage[]): { cells: [string, number[]]
     const studies: Record<string, number> = {};
     let n = 0;
     for (const [gsm, cols] of g.cells) {
-      cells[gsm] = [...cols];
+      cells[gsm] = [...(cells[gsm] ?? []), ...cols];
       n += cols.length;
       const gse = g.gse[gsm] ?? "";
       studies[gse] = (studies[gse] ?? 0) + cols.length;
@@ -260,9 +263,25 @@ export async function planGroupExport(env: AppEnv, identity: Identity, waitUntil
     const query: CellQuery = { ...er.p.query, where: g.where, offset: 0 };
     const r = runCellQuery(query, inputs.idx, inputs.facts);
     rowScanWhere(g.where, inputs.idx, inputs.facts, []);
-    const page = await slicePage(query, r, inputs.idx, inputs.facts, { pageCells: per, cursor: null, modalities: null, authorization, headers: workerHeaders(env, request, identity) });
-    last = page;
-    pages.push({ name: g.name, where: g.where, matching: { cells: r.totals.cells, samples: r.totals.samples, studies: r.totals.studies }, cells: page.cells, gse: Object.fromEntries(page.objects.map((o) => [o.gsm_id, o.gse_id])) });
+    // A page stops at whole samples, so a group can take a few pages to reach its share.
+    const cells: [string, number[]][] = [];
+    const gse: Record<string, string> = {};
+    let got = 0;
+    let cursor: string | null = null;
+    for (let n = 0; n < GROUP_PAGES && got < per; n++) {
+      const page = await slicePage(query, r, inputs.idx, inputs.facts, { pageCells: per - got, cursor, modalities: null, authorization, headers: workerHeaders(env, request, identity) });
+      last = page;
+      for (const [gsm, cols] of page.cells) {
+        const take = cols.slice(0, per - got);
+        if (!take.length) break;
+        cells.push([gsm, take]);
+        got += take.length;
+      }
+      for (const o of page.objects) gse[o.gsm_id] = o.gse_id;
+      cursor = page.next_cursor;
+      if (!cursor) break;
+    }
+    pages.push({ name: g.name, where: g.where, matching: { cells: r.totals.cells, samples: r.totals.samples, studies: r.totals.studies }, cells, gse });
   }
   const merged = mergeGroupPages(pages);
   const name = `singlet_groups_${await hash8(pages.map((p) => `${p.name}=${canonicalWhere(p.where)}`).join("|") + "|" + er.p.query.include_low_qc + "|" + per + "|" + (er.genes ?? []).join(","))}`;
