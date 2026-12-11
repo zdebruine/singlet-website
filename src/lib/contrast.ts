@@ -208,3 +208,73 @@ export function checkGroups(groups: GroupData[]): Finding[] {
   }
   return out;
 }
+
+// ── natural contrasts ────────────────────────────────────────────────────────
+
+/** A comparison the answer itself suggests: its cells split into healthy and diseased donors, or into untreated and treated. */
+export interface NaturalContrast {
+  /** The button: "Compare healthy vs idiopathic pulmonary fibrosis". */
+  label: string;
+  /** The field the sides differ on. */
+  field: string;
+  /** Reference side first. `cells` is set when the answer already says. */
+  groups: GroupDraft[];
+}
+
+const HEALTHY_TERM = "PATO:0000461";
+const facetCells = (answer: CellAnswer, field: string, value: string): number => answer.facets[field]?.find((v) => v.value === value)?.cells ?? 0;
+
+/**
+ * The one-click comparisons an answer offers. A question about one disease is compared with healthy donors; an answer that holds
+ * both healthy and diseased donors is split into healthy and its largest disease; one that holds untreated and treated samples is
+ * split into those. Everything else the question asked for is kept in both groups.
+ */
+export function naturalContrasts(answer: CellAnswer, clauses: Clause[]): NaturalContrast[] {
+  if (answer.totals.cells === 0) return [];
+  const out: NaturalContrast[] = [];
+  const pinned = (field: string) => clauses.some((c) => c.field === field && !c.not);
+  const plus = (rest: Clause[], field: string, value: string): unknown => whereOf([...rest.filter((c) => !(c.field === field && !c.not)), { field, any: [value], not: false }]);
+  const disease = clauses.find((c) => (c.field === "disease" || c.field === "disease_group") && !c.not && c.any.length === 1 && c.any[0] !== HEALTHY_TERM);
+  if (disease && !pinned("donor_status")) {
+    const rest = clauses.filter((c) => c !== disease);
+    const label = labelOf(answer, disease.field, disease.any[0]);
+    const name = cap(label);
+    out.push({
+      label: `Compare healthy vs ${label}`,
+      field: "donor_status",
+      groups: [
+        { name: "Healthy", where: plus(rest, "donor_status", "healthy") },
+        { name, where: answer.query.where, cells: answer.totals.cells },
+      ],
+    });
+  } else if (!disease && !pinned("donor_status") && !pinned("disease") && !pinned("disease_group")) {
+    const healthy = facetCells(answer, "donor_status", "healthy");
+    const top = (answer.facets.disease ?? []).find((v) => v.cells > 0 && v.value !== HEALTHY_TERM && !isUnknown(v));
+    if (healthy > 0 && top) {
+      const label = tidy(top.label ?? top.value);
+      const name = cap(label);
+      out.push({
+        label: `Compare healthy vs ${label}`,
+        field: "donor_status",
+        groups: [
+          { name: "Healthy", where: plus(clauses, "donor_status", "healthy"), cells: healthy },
+          { name, where: plus(clauses, "disease", top.value), cells: top.cells },
+        ],
+      });
+    }
+  }
+  if (!pinned("perturbation")) {
+    const control = facetCells(answer, "perturbation", "control");
+    const treated = facetCells(answer, "perturbation", "treated");
+    if (control > 0 && treated > 0)
+      out.push({
+        label: "Compare untreated vs treated",
+        field: "perturbation",
+        groups: [
+          { name: "Untreated", where: plus(clauses, "perturbation", "control"), cells: control },
+          { name: "Treated", where: plus(clauses, "perturbation", "treated"), cells: treated },
+        ],
+      });
+  }
+  return out;
+}

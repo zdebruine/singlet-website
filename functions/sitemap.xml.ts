@@ -23,7 +23,6 @@ const MAX_URLS = 49_000;
 
 const STATIC_ROUTES: { path: string; changefreq: string; priority: string }[] = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
-  { path: "/browse", changefreq: "daily", priority: "0.9" },
   { path: "/search", changefreq: "daily", priority: "0.9" },
   { path: "/docs", changefreq: "weekly", priority: "0.8" },
   { path: "/about", changefreq: "weekly", priority: "0.7" },

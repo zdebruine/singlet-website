@@ -15,6 +15,9 @@ export interface Group {
 const KEY = "singlet.groups.v1";
 const CHANGED = "singlet:groups";
 export const MAX_GROUPS = 6;
+/** A group's color is its place in the list (src/styles/landing.css --g1 to --g6, light and dark). */
+export const GROUP_COLORS = ["var(--g1)", "var(--g2)", "var(--g3)", "var(--g4)", "var(--g5)", "var(--g6)"];
+export const groupColor = (i: number): string => GROUP_COLORS[((i % GROUP_COLORS.length) + GROUP_COLORS.length) % GROUP_COLORS.length];
 
 function read(): Group[] {
   try {

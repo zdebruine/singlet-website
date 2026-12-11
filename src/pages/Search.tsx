@@ -1,32 +1,35 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
-import { X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Composer } from "@/components/Composer";
 import { Comparison } from "@/components/search/Comparison";
 import { GetCells } from "@/components/search/GetCells";
+import { StudyList } from "@/components/search/StudyList";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { apiClient } from "@/integrations/api/client";
 import { askCells, clauseText, clausesOf, fieldName, isUnknown, labelOf, sameWhere, tidy, whereOf, type CellAnswer, type Clause, type FacetValue } from "@/integrations/api/cells";
 import type { StudyRow } from "@/integrations/api/types";
 import { fmtInt } from "@/lib/catalog-display";
-import { exclusiveGroups, namedSeveral, nameFor, splitBy, withClause, type GroupDraft } from "@/lib/contrast";
-import { MAX_GROUPS, useGroups, type Group } from "@/lib/groups";
+import { exclusiveGroups, namedSeveral, nameFor, naturalContrasts, splitBy, withClause, type GroupDraft } from "@/lib/contrast";
+import { groupColor, MAX_GROUPS, useGroups, type Group } from "@/lib/groups";
 import { describeCells, notRecorded, replyTo, whyEmpty } from "@/lib/reply";
 import { searchDestination } from "@/lib/search-routing";
+import { accessionsIn, answerRows, groupRows, namedMatches, withNamed, withoutAccessions, type StudyHit } from "@/lib/study-list";
 import { CONTRASTS, HERO_ASKS, LEAD_SEARCH } from "@/lib/snapshot";
 import { cn } from "@/lib/utils";
 
-// The search page is a conversation about cells. The visitor describes what they need; the page says what it read,
-// what came back and whether that is what was asked for, and offers ways to narrow it. A set can be kept as a named
-// group; two or more groups are a comparison, checked for what else differs between them, and taken in one download.
-// docs/LANDING.md has the reasoning.
+// The search page is a conversation about cells, and the one search for studies. The visitor describes what they need;
+// the page says what it read and how many cells match, and lists the studies they come from, each with a tag for what
+// matched inside it. A set can be kept as a named group; two or more groups are a comparison: every study row then
+// carries one colored tag per group, and studies holding every group can be put first. Text that names a study (its
+// accession, or words of its title) brings that study to the top. docs/LANDING.md has the reasoning.
 
 /** The fields offered for narrowing, most useful first. A field appears only when the answer splits on it. */
 const NARROW_ORDER = ["cell_type", "tissue", "disease", "donor_status", "perturbation", "sex", "development_stage", "ancestry", "assay", "sample_kind", "sorted_cell_type", "organism"];
-const SHOWN_AT_FIRST = 4;
+
 /** Studies listed per answer: enough to tell which studies two groups have in common. */
 const STUDY_ROWS = 200;
 
@@ -82,39 +85,35 @@ function Said({ children, small }: { children: string; small?: boolean }) {
   );
 }
 
-/** Where the cells come from: the studies holding most of them. Their titles are fetched when the list is opened. */
-function Sources({ answer }: { answer: CellAnswer }) {
-  const [open, setOpen] = useState(false);
-  const top = answer.studies.slice(0, 8);
-  const ids = top.map((s) => s.gse_id);
-  const { data } = useQuery({
-    queryKey: ["study-titles", ids.join(" ")],
-    queryFn: ({ signal }) => apiClient.search<StudyRow>({ q: ids.join(" "), level: "gse", limit: 20 }, signal),
-    enabled: open && ids.length > 0,
-    staleTime: 600_000,
-  });
-  const title = (id: string) => data?.data.find((r) => r.gse_id === id)?.title;
-  if (!ids.length) return null;
+/** The ways to narrow, compact: one line of fields; a field opens its values in place. */
+function Narrow({ ways, total, onNarrow, onSplit, full }: { ways: { field: string; values: FacetValue[] }[]; total: number; onNarrow: (field: string, v: FacetValue) => void; onSplit: (field: string, values: FacetValue[]) => void; full: boolean }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const w = ways.find((x) => x.field === open);
   return (
-    <details className="mt-10" onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
-      <summary className="cursor-pointer text-[15px] text-muted-foreground hover:text-foreground tabular">
-        Where they come from: {fmtInt(answer.totals.studies)} {answer.totals.studies === 1 ? "study" : "studies"}
-      </summary>
-      <ol className="mt-2 max-w-[720px]">
-        {top.map((s, i) => (
-          <li key={s.gse_id} className={cn("lp-hair", i > 0 && "border-t")}>
-            <Link to={`/study/${s.gse_id}`} className="group grid grid-cols-[1fr_auto] items-baseline gap-x-4 py-3">
-              <span className="min-w-0">
-                <span className="block truncate text-[15.5px] font-medium underline-offset-4 group-hover:underline">{title(s.gse_id) ?? s.gse_id}</span>
-                <span className="block font-mono text-[12.5px] text-muted-foreground">{s.gse_id}</span>
-              </span>
-              <span className="text-[14px] text-muted-foreground tabular">{fmtInt(s.cells)} cells</span>
-            </Link>
-          </li>
+    <section aria-label="Narrow these cells" className="mt-6">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="mr-1.5 text-[14px] text-muted-foreground">Narrow by</span>
+        {ways.map((x) => (
+          <button key={x.field} type="button" className="lp-pill" aria-expanded={open === x.field} onClick={() => setOpen(open === x.field ? null : x.field)}>
+            {cap(fieldName(x.field))}
+            <ChevronDown size={14} aria-hidden="true" className={cn("text-muted-foreground transition-transform", open === x.field && "rotate-180")} />
+          </button>
         ))}
-      </ol>
-      {answer.totals.studies > top.length && <p className="mt-2 text-[14px] text-muted-foreground tabular">and {fmtInt(answer.totals.studies - top.length)} more.</p>}
-    </details>
+      </div>
+      {w && (
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 rounded-[12px] bg-[var(--band)] p-3">
+          {w.values.map((v) => (
+            <button key={v.value} type="button" onClick={() => onNarrow(w.field, v)} className="lp-pill !bg-background hover:!bg-[var(--tile-3)]" title={`${fmtInt(v.cells)} cells`}>
+              <span className="max-w-[240px] truncate">{tidy(v.label ?? v.value)}</span>
+              <span className="text-muted-foreground tabular">{Math.max(1, Math.round((v.cells / total) * 100))}%</span>
+            </button>
+          ))}
+          <button type="button" className="lp-tool px-1.5" disabled={full} title={`One group for each of ${w.values.slice(0, 4).map((v) => tidy(v.label ?? v.value)).join(", ")}`} onClick={() => onSplit(w.field, w.values.slice(0, 4))}>
+            Compare as groups
+          </button>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -135,10 +134,7 @@ function Welcome() {
         ))}
       </ul>
       <p className="lp-text mt-8">
-        Say as much as you like: the cell type, the tissue, the disease, the sex or age of the donors, a treatment, how many cells you want. Say “not” to leave something out. Looking for a study by its title or accession instead?{" "}
-        <Link to="/browse" className="lp-link">
-          Browse the studies
-        </Link>
+        Say as much as you like: the cell type, the tissue, the disease, the sex or age of the donors, a treatment, how many cells you want. Say “not” to leave something out. To find a study, give its accession (GSE…) or words from its title.
       </p>
     </div>
   );
@@ -160,17 +156,34 @@ const Search = () => {
   const asked = !!(q || where);
   const here = `${location.pathname}${location.search}`;
   const state = (location.state ?? {}) as { said?: string; amount?: number; editing?: string };
-  usePageMeta({ title: q ? `${q}: cells` : "Ask for cells", description: "Describe the single cells you need in plain English, see what the atlas holds, set groups side by side, and download exactly those cells.", path: "/search", noindex: asked });
+  usePageMeta({ title: q ? `${q}: search` : "Search cells and studies", description: "Describe the single cells you need in plain English, or name a study by title or accession. See which studies hold them, set groups side by side, and download exactly those cells.", path: "/search", noindex: asked });
 
+  // An accession in the question is a study: its cells are asked for by study, the rest of the words as usual.
+  const accs = useMemo(() => accessionsIn(q), [q]);
+  const cellQ = accs.length ? withoutAccessions(q) : q;
+  const cellWhere = useMemo(() => {
+    if (!accs.length) return where;
+    const study = { field: "study", any: accs };
+    return where ? { and: [where, study] } : study;
+  }, [accs, where]);
   const { data, isPending, isFetching, isPlaceholderData, error } = useQuery({
     queryKey: ["cells", q, whereParam],
-    queryFn: ({ signal }) => askCells({ q, where, limit: STUDY_ROWS }, signal),
+    queryFn: ({ signal }) => askCells({ q: cellQ, where: cellWhere, limit: STUDY_ROWS }, signal),
     enabled: asked,
     staleTime: 300_000,
     placeholderData: keepPreviousData,
     retry: false,
   });
   const answer = asked ? data : undefined;
+  // The same words as a study search: titles, abstracts and accessions (the catalog search, functions/_shared/search-core.ts).
+  const { data: textHits } = useQuery({
+    queryKey: ["study-text", q],
+    queryFn: ({ signal }) => apiClient.search<StudyRow>({ q: q!, level: "gse", limit: 10 }, signal),
+    enabled: !!q,
+    staleTime: 300_000,
+    retry: false,
+  });
+  const named = useMemo(() => (textHits ? namedMatches(textHits.data, q) : accs.map((gse) => ({ gse, how: "accession" as const }))), [textHits, q, accs]);
   const settled = !!answer && !isPlaceholderData;
   const clauses = useMemo(() => (answer ? clausesOf(answer.query.where) : null), [answer]);
 
@@ -198,6 +211,12 @@ const Search = () => {
     if (window.matchMedia("(max-width: 1023px)").matches) setTimeout(() => document.getElementById("get")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
   };
   const full = groups.length >= MAX_GROUPS;
+  // Which studies the list shows: this answer's, or the kept groups'. Keeping a comparison shows the groups.
+  const [view, setView] = useState<"answer" | "groups" | null>(null);
+  const keepAll = (drafts: GroupDraft[]) => {
+    keep(drafts);
+    if (drafts.length > 1) setView("groups");
+  };
 
   // ── the conversation ──────────────────────────────────────────────────────
   const [thread, setThread] = useState<Turn[]>([]);
@@ -230,18 +249,17 @@ const Search = () => {
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(0);
-  const [more, setMore] = useState(false);
   useEffect(() => {
     setMode("narrow");
     setNote(null);
-    setMore(false);
   }, [here]);
   const narrowing = canNarrow && mode === "narrow";
 
   const send = async (text: string) => {
     setNote(null);
     if (!narrowing) {
-      const dest = searchDestination(text);
+      // On this page an accession is searched like anything else, so the study comes first with its cells.
+      const dest = /^\s*GSE\d{3,}\s*$/i.test(text) ? `/search?q=${encodeURIComponent(text.trim().toUpperCase())}` : searchDestination(text);
       if (dest) navigate(dest, dest.startsWith("/search") ? { state: { said: text } } : undefined);
       setSent((n) => n + 1);
       return;
@@ -272,6 +290,35 @@ const Search = () => {
   const editing = state.editing ? groups.find((g) => g.id === state.editing) : undefined;
   const openGroup = (g: Group) => navigate(hrefFor(g.where), { state: { said: `Open ${g.name}`, editing: g.id } });
   const matchAll = (clause: Clause) => replaceAll(groups.map((g) => ({ ...g, where: withClause(g.where, clause) })));
+  const contrasts = settled && clauses ? naturalContrasts(answer!, clauses) : [];
+  // the side of a contrast the answer does not count yet (healthy donors, for a question about one disease)
+  const sideCounts = useQueries({
+    queries: contrasts.flatMap((c) => c.groups.filter((g) => g.cells === undefined)).map((g) => ({
+      queryKey: ["cells", null, JSON.stringify(g.where)],
+      queryFn: ({ signal }: { signal: AbortSignal }) => askCells({ where: g.where, limit: STUDY_ROWS }, signal),
+      staleTime: 300_000,
+      retry: false,
+    })),
+  });
+  let k = 0;
+  const offers = contrasts
+    .map((c) => ({ ...c, groups: c.groups.map((g) => (g.cells === undefined ? { ...g, cells: sideCounts[k++]?.data?.totals.cells } : g)) }))
+    .filter((c) => c.groups.every((g) => g.cells === undefined || g.cells > 0))
+    .filter((c) => !c.groups.every((d) => groups.some((g) => sameWhere(g.where, d.where))));
+
+  // ── the studies ──────────────────────────────────────────────────────────
+  const listView = view ?? (groups.length > 0 && (!asked || !!kept || (answer?.totals.cells ?? 0) === 0) ? "groups" : "answer");
+  useEffect(() => setView(null), [here]);
+  const showGroups = groups.length > 0 && listView === "groups";
+  const textRows: StudyHit[] = (textHits?.data ?? []).map((r) => ({ gse: r.gse_id, cells: 0, tags: [], complete: false }));
+  const studyRows: StudyHit[] = showGroups
+    ? withNamed(groupRows(groups, groupAnswers.map((r) => r.data)), [])
+    : answer
+      ? withNamed(answerRows(answer), named)
+      : error && textRows.length
+        ? withNamed(textRows, named)
+        : [];
+  const studyCount = showGroups ? studyRows.length : answer ? Math.max(answer.totals.studies, studyRows.length) : studyRows.length;
 
   const composer = (
     <Composer
@@ -313,10 +360,11 @@ const Search = () => {
                   <p className="lp-lede mt-3 max-w-[680px]">Describe them the way you would to a colleague. Name two groups in one sentence, such as healthy and diseased, and they are set side by side.</p>
                   <div className="mt-6 max-w-[760px]">{composer}</div>
                   <Welcome />
+                  {studyRows.length > 0 && <StudyList rows={studyRows} groups={groups} studies={studyCount} onKeepShared={(ids) => matchAll({ field: "study", any: ids, not: false })} heading={groups.length > 1 ? "Studies in your comparison" : "Studies in your group"} />}
                 </>
               ) : (
                 <>
-                  <h1 className="sr-only">Ask for cells</h1>
+                  <h1 className="sr-only">Search cells and studies</h1>
                   {groups.length > 0 && (
                     <p className="mb-5 lg:hidden">
                       <a href="#get" className="lp-link text-[15px] tabular">
@@ -343,8 +391,12 @@ const Search = () => {
 
                   <div className={cn("mt-5 transition-opacity", isFetching && "opacity-60")} aria-live="polite" aria-busy={isFetching || undefined}>
                     {error && !answer ? (
-                      <p role="alert" className="text-[17px] leading-relaxed">
-                        {(error as Error).message}
+                      <p role={textRows.length ? undefined : "alert"} className="max-w-[760px] text-[17px] leading-relaxed">
+                        {textRows.length
+                          ? "Those words do not describe cells the atlas can count, but these studies match them."
+                          : (error as { status?: number }).status === 400
+                            ? `I could not read “${q ?? "that"}” as cells, and no study title or accession matches it. Name a cell type, a tissue, a disease, or a study by its accession (GSE…).`
+                            : (error as Error).message}
                       </p>
                     ) : isPending || !answer ? (
                       <p className="text-[17px] text-muted-foreground">Reading that…</p>
@@ -409,8 +461,18 @@ const Search = () => {
                                   Keep as a group
                                 </button>
                               )}
+                              {offers.map((c) => (
+                                <button key={c.label} type="button" className="lp-btn-quiet" disabled={full} onClick={() => keepAll(c.groups)} title={c.groups.map((g) => `${g.name}: ${g.cells === undefined ? "counting" : `${fmtInt(g.cells)} cells`}`).join(", ")}>
+                                  <span className="flex -space-x-1" aria-hidden="true">
+                                    {c.groups.map((g, i) => (
+                                      <span key={g.name} className="lp-dot ring-2 ring-[var(--bar-track)]" style={{ "--tag": groupColor(groups.length + i) } as React.CSSProperties} />
+                                    ))}
+                                  </span>
+                                  {c.label}
+                                </button>
+                              ))}
                               {several && (
-                                <button type="button" className="lp-link text-[15px]" disabled={full} onClick={() => keep(splitBy(answer, clauses!, several.field, several.any.map((v) => ({ value: v, label: labelOf(answer, several.field, v) }))))}>
+                                <button type="button" className="lp-link text-[15px]" disabled={full} onClick={() => keepAll(splitBy(answer, clauses!, several.field, several.any.map((v) => ({ value: v, label: labelOf(answer, several.field, v) }))))}>
                                   Compare {several.any.map((v) => labelOf(answer, several.field, v)).join(" with ")} as groups
                                 </button>
                               )}
@@ -418,55 +480,9 @@ const Search = () => {
                                 Get these cells
                               </a>
                             </div>
-                            {!kept && groups.length === 0 && <p className="mt-2 text-[14px] text-muted-foreground">Kept groups are compared with each other and download together as one file.</p>}
+                            {!kept && groups.length === 0 && <p className="mt-2 text-[14px] text-muted-foreground">Kept groups are compared with each other, tagged in every study, and download together as one file.</p>}
 
-                            {ways.length > 0 && (
-                              <section aria-labelledby="narrow" className="mt-10">
-                                <h2 id="narrow" className="lp-h3">
-                                  Narrow it down
-                                </h2>
-                                <dl className="mt-2">
-                                  {(more ? ways : ways.slice(0, SHOWN_AT_FIRST)).map((w, i) => (
-                                    <div key={w.field} className={cn("grid gap-x-6 gap-y-2 py-4 sm:grid-cols-[120px_1fr] lp-hair", i > 0 && "border-t")}>
-                                      <dt className="pt-1 text-[15px] text-muted-foreground">{cap(fieldName(w.field))}</dt>
-                                      <dd className="flex flex-wrap items-center gap-2">
-                                        {w.values.map((v) => (
-                                          <button key={v.value} type="button" onClick={() => narrow(w.field, v)} className="lp-pill" title={`${fmtInt(v.cells)} cells`}>
-                                            <span className="max-w-[240px] truncate">{tidy(v.label ?? v.value)}</span>
-                                            <span className="text-muted-foreground tabular">{Math.max(1, Math.round((v.cells / answer.totals.cells) * 100))}%</span>
-                                          </button>
-                                        ))}
-                                        <button
-                                          type="button"
-                                          className="lp-tool px-1"
-                                          disabled={full}
-                                          title={`One group for each of ${w.values.slice(0, 4).map((v) => tidy(v.label ?? v.value)).join(", ")}`}
-                                          onClick={() => keep(splitBy(answer, clauses!, w.field, w.values.slice(0, 4)))}
-                                        >
-                                          Compare as groups
-                                        </button>
-                                      </dd>
-                                    </div>
-                                  ))}
-                                </dl>
-                                {ways.length > SHOWN_AT_FIRST && (
-                                  <button type="button" onClick={() => setMore(!more)} className="lp-link mt-2 text-[14.5px]">
-                                    {more ? "Fewer ways" : `${ways.length - SHOWN_AT_FIRST} more ways to narrow`}
-                                  </button>
-                                )}
-                              </section>
-                            )}
-                            <Sources answer={answer} />
-                            {(answer.caveats?.length ?? 0) > 0 && (
-                              <details className="mt-4 max-w-[720px]">
-                                <summary className="cursor-pointer text-[15px] text-muted-foreground hover:text-foreground">How far to trust the labels</summary>
-                                <ul className="mt-3 list-disc space-y-2 pl-5 text-[14.5px] leading-relaxed text-muted-foreground">
-                                  {answer.caveats!.map((c) => (
-                                    <li key={c}>{c}</li>
-                                  ))}
-                                </ul>
-                              </details>
-                            )}
+                            {ways.length > 0 && <Narrow ways={ways} total={answer.totals.cells} onNarrow={narrow} onSplit={(field, values) => keepAll(splitBy(answer, clauses!, field, values))} full={full} />}
                           </>
                         ) : sides ? (
                           <div className="mt-6 max-w-[760px]">
@@ -487,7 +503,7 @@ const Search = () => {
                             {sides.every((d) => groups.some((g) => sameWhere(g.where, d.where))) ? (
                               <p className="mt-4 text-[15px] text-muted-foreground">Both are in your comparison.</p>
                             ) : (
-                              <button type="button" className="lp-btn-primary mt-5" disabled={full} onClick={() => keep(sides)}>
+                              <button type="button" className="lp-btn-primary mt-5" disabled={full} onClick={() => keepAll(sides)}>
                                 Set them side by side
                               </button>
                             )}
@@ -509,6 +525,45 @@ const Search = () => {
                       </>
                     )}
                   </div>
+
+                  {studyRows.length > 0 && (
+                    <>
+                      {groups.length > 0 && answer && answer.totals.cells > 0 && !kept && (
+                        <div role="group" aria-label="Which studies to list" className="mt-10 -mb-6 flex items-center gap-4">
+                          <button type="button" className="lp-tool" aria-pressed={listView === "answer"} onClick={() => setView("answer")}>
+                            This answer
+                          </button>
+                          <button type="button" className="lp-tool" aria-pressed={listView === "groups"} onClick={() => setView("groups")}>
+                            Your {groups.length > 1 ? "groups" : "group"}
+                          </button>
+                        </div>
+                      )}
+                      <StudyList
+                        rows={studyRows}
+                        groups={showGroups ? groups : undefined}
+                        studies={studyCount}
+                        truncated={showGroups ? groupAnswers.some((r) => (r.data?.studies.length ?? 0) < (r.data?.totals.studies ?? 0)) : !!answer && answer.studies.length < answer.totals.studies}
+                        onKeepShared={showGroups ? (ids) => matchAll({ field: "study", any: ids, not: false }) : undefined}
+                        heading={showGroups ? (groups.length > 1 ? "Studies in your comparison" : "Studies in your group") : answer ? "Studies" : "Studies that match"}
+                        query={q}
+                        filters={showGroups ? { groups: groups.map((g) => ({ name: g.name, where: g.where })) } : answer ? { where: answer.query.where } : {}}
+                      />
+                    </>
+                  )}
+                  {answer && answer.totals.cells > 0 && (
+                    <>
+                            {(answer.caveats?.length ?? 0) > 0 && (
+                              <details className="mt-8 max-w-[720px]">
+                                <summary className="cursor-pointer text-[15px] text-muted-foreground hover:text-foreground">How far to trust the labels</summary>
+                                <ul className="mt-3 list-disc space-y-2 pl-5 text-[14.5px] leading-relaxed text-muted-foreground">
+                                  {answer.caveats!.map((c) => (
+                                    <li key={c}>{c}</li>
+                                  ))}
+                                </ul>
+                              </details>
+                            )}
+                    </>
+                  )}
 
                   <div className="sticky bottom-0 z-10 -mx-2 mt-10 bg-gradient-to-t from-background from-70% to-transparent px-2 pb-3 pt-8">
                     {note && (

@@ -80,8 +80,8 @@ left, composed from the search's own answer (`src/lib/reply.ts`), never generate
   the visitor writes the next message ("only women", "over 60"). The box says what a message will do: narrow
   these cells, or ask for different ones.
 - **Earlier turns** stay above, each a link back to its answer.
-- **Where they come from** and **how far to trust the labels** are closed until asked for. There is no list of
-  studies to scroll through; the study catalog is `/browse`.
+- **The studies** the cells come from are the body of the page (below). **How far to trust the labels** is closed
+  until asked for.
 
 ### Groups and comparisons
 
@@ -102,16 +102,102 @@ status and sample kind where at least half of every group's cells record them. W
 represented in every group it offers to keep only that value in all of them; where some studies hold every
 group it offers to keep only those. Cell type composition is left out: that is biology, not confounding.
 
-**Taking them.** The same number of cells from each group, as one zip with a folder of standard matrix files
-per group and a table of what each group is (packed in the browser, `src/lib/zip.ts`), as Python that returns
-one AnnData with a group column, as R that returns one object per group, or as words to paste into an
-assistant that has the connector (`src/lib/cell-code.ts`).
+**Taking them.** The same number of cells from each group, as one zip with one matrix for every group (below),
+as Python that returns one AnnData with a group and a study column, as R that returns one SingleCellExperiment
+with the same columns, or as words to paste into an assistant that has the connector (`src/lib/cell-code.ts`).
 
-## The study catalog (`/browse`)
+## One search for cells and studies (2026-12-11)
 
-For finding a study, not cells: one box that searches studies, one "Narrow by" line whose fields open in
-place, the count and view choices as words on one line, and studies as rows. See the comments in
-`src/pages/Browse.tsx` and `src/components/browse/Narrow.tsx`.
+The owner: "The 'Search' page should really replace the 'Studies' page and you can also search for studies. The
+search page in fact returns studies and if there are things more specific within a study then we show a colored
+tag for how many cells inside of that study met search criteria or what group of the criteria they aligned with."
+`/browse` now redirects to `/search` with the same query string (its `q`, or `raw`, becomes `q`;
+`browseToSearch` in `src/lib/search-routing.ts`), and "Studies" leaves the navigation.
+
+**The page.** What was read and the count stay at the top: they are the reassurance that the search answered the
+question. Narrowing is one line, "Narrow by" and a pill per field; a field opens its values in place. The body is
+the list of studies (`src/components/search/StudyList.tsx`, `src/lib/study-list.ts`), ranked by how many of their
+cells match. A row is the study's title and accession (both link to `/study/GSE…`), its organism, tissue, disease,
+assay and year in one line, and what matched inside it as tags. Twenty rows at a time. Under the list, "Save as a cohort"
+keeps every listed study as a named, private cohort (`/c/<id>`) with the question and filter that found them, as
+`/browse`'s selection bar did; the connector's `get_cohort` reads it.
+
+**Finding a study.** The same words go to the catalog's study search (`/api/search`, the same code `/browse` used).
+A study whose title holds every word of the question, or whose accession is in it, is put first and marked "Title
+match" or "Accession match", whether or not cells were asked for: "IPF cell atlas" gives the IPF Cell Atlas first,
+then the studies with IPF cells. An accession in the question is also read as a filter on that study's cells
+(`study` field), so "GSE136831" shows the study first with all its cells, and "T cells GSE136831" only its T
+cells. Words that describe no cells but match studies (an author's term, a project name) list those studies.
+
+**Tags.** One set of cells: one tag per study, "N cells match", with its samples beside it. With kept groups, one
+tag per group present in the study, in the group's color, with its name and cell count; a legend above the list
+maps colors to names. Colors are the plot palette's validated order without amber, which the site keeps for
+warnings (`--g1` to `--g6` in `src/styles/landing.css`, a light and a dark value each). Every tag also carries the
+group's name, so color is never the only signal.
+
+### Grouping
+
+**What a group is.** A named filter, held in the browser (`src/lib/groups.ts`), with a color from its place in the
+list. At most `MAX_GROUPS` (6): beyond that the colors stop being told apart and a comparison stops being one
+question. At the limit the buttons that add groups are disabled and the panel says to remove one first. Groups are
+renamed in place (the name field in the panel), opened again to narrow ("Open", then "Update … to these cells"),
+and removed one by one or all at once ("Start over").
+
+**Natural contrasts.** The comparisons people come for are already labelled: healthy and diseased donors, untreated
+and treated samples. When an answer splits on them, one button makes both groups (`naturalContrasts` in
+`src/lib/contrast.ts`), with everything else the question asked for kept in both:
+
+- a question about one disease: "Compare healthy vs idiopathic pulmonary fibrosis" (healthy donors, the same cell
+  type and tissue). The healthy side is counted first and the button is not offered when it has no cells.
+- an answer that holds both healthy and diseased donors: healthy against its largest disease.
+- an answer that holds untreated and treated samples: "Compare untreated vs treated".
+
+The reference side comes first, so it takes the first color. Two dots in the button preview the colors the groups
+will get. Once both sides are kept, the button goes away.
+
+**Several criteria as groups.** Three more ways, all kept from before: keep one answer, ask another and keep it
+too; name two groups in one sentence ("from healthy donors and from COVID-19 patients" matches nothing as one set
+and is offered as two groups); or name several values of one field ("lung or liver") and "Compare lung with liver
+as groups". Any "Narrow by" field also has "Compare as groups", one group per value (up to four).
+
+**Which studies the list shows.** With groups kept, the list is theirs: every study any group has cells in, one tag
+per group. When the visitor has asked something else since, a switch above the list says "This answer" or "Your
+groups"; keeping a comparison shows the groups.
+
+**Per-study composition.** A study holding every group is the most valuable kind of comparison: its groups were
+collected, processed and sequenced by the same laboratory. Such a row has a teal rule at its left and says "Both
+groups in one study" (or "Every group in one study"). A study with only some groups says which are missing ("No
+Healthy cells"). Above the list one sentence counts them ("3 of 9 studies hold every group") and offers to keep only
+those studies in every group; when none does, it says that laboratory and group cannot be told apart. The list sorts
+by "Most cells" or "Every group first" (the default with two or more groups), and "Only studies with every group"
+hides the rest.
+
+**Confounders.** The comparison panel keeps its check (`checkGroups`): what else differs between the groups besides
+what they are compared on (tissue, assay, sex, treatment, donor status, sample kind), with one click to even it out
+where a value is well represented in every group, and whether any study holds every group.
+
+### The download for groups
+
+One zip, `singlet-groups.zip`, holding one folder, `singlet_groups/`:
+
+- `matrix.mtx.gz`, `features.tsv.gz`, `barcodes.tsv.gz`: every group in one matrix (10x layout), so
+  `scanpy.read_10x_mtx` and `Seurat::Read10X` open it once.
+- `obs.tsv.gz`: one row per cell, with `group` and `study` after the cell id, then sample, cell type, sex, ancestry
+  and the sample facts. A cell that matches two groups is listed once and its group names both ("A; B").
+- `groups.tsv`: each group's cells in the file, its matching cells, samples and studies, and its filter (JSON).
+- `studies.tsv`: the cells of each group in each study.
+- `README.txt`: each group's definition (its filter), counts and studies, the studies that hold every group, how to
+  read the files, and the citation: "DeBruine Lab, Grand Valley State University. singlet.bio: public single-cell
+  RNA-seq studies, reprocessed from raw reads. https://singlet.bio", with the date.
+- `manifest.json`: the source samples and which cells belong to which group.
+
+The server makes the matrix: `/api/cells/export` takes `groups` (a JSON list of `{name, where}`, up to 8), plans
+each group's first page and sends every cell to the data Worker as one export (`planGroupExport` in
+`functions/_shared/cells/export.ts`). The file's 10,000 cells are shared between the groups (`perGroupCells`), and
+the panel says so. `manifest.json`'s `provenance.groups` lists each group's cells; the browser adds the two columns
+and the README from it (`src/lib/group-bundle.ts`) without touching the matrix. No D1 writes. The Python and R tabs
+fetch the same filters and return one object with a `group` column (Python reads the files up to 10,000 cells per group and streams through
+the singlet package past that; R uses `singlet_cells_slice` and `singlet_gather`).
 
 ## What the search reads
 

@@ -224,3 +224,27 @@ export async function geneSummary(where: unknown, genes: string[], signal?: Abor
   if (!r.ok || !j || j.error) throw Object.assign(new Error(j?.message ?? `The summary answered ${r.status}.`), { status: r.status });
   return j;
 }
+
+/**
+ * Every group's cells in one export: one matrix, with manifest.json saying which cells are in which group (the bundle is made
+ * from it by src/lib/group-bundle.ts). `maxCells` is per group; the file's 10,000 cells are shared between the groups. Refused
+ * as too large (413), it is asked again for half as many.
+ */
+export async function fetchGroupExport(groups: { name: string; where: unknown }[], o: { maxCells: number; genes?: string[] }, signal?: AbortSignal): Promise<{ bytes: Uint8Array; cells: number }> {
+  let res: Response | null = null;
+  const share = Math.max(1, Math.floor(10000 / Math.max(1, groups.length)));
+  for (let n = Math.min(o.maxCells, share); ; n = Math.floor(n / 2)) {
+    res = await fetch(`${API_BASE}/api/cells/export`, {
+      method: "POST",
+      signal,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ groups, max_cells: n, ...(o.genes?.length ? { genes: o.genes } : {}) }),
+    });
+    if (res.status !== 413 || n < 250) break;
+  }
+  if (!res.ok) {
+    const j = (await res.json().catch(() => null)) as { message?: string } | null;
+    throw Object.assign(new Error(j?.message ?? "The download did not start. Try fewer cells, or name a few genes."), { status: res.status });
+  }
+  return { bytes: new Uint8Array(await res.arrayBuffer()), cells: Number(res.headers.get("X-Export-Cells") ?? 0) };
+}
