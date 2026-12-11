@@ -8,7 +8,7 @@ vi.mock("@/components/Footer", () => ({ default: () => null }));
 vi.mock("@/components/auth/AuthProvider", () => ({ useAuth: () => ({ user: null, loading: false }) }));
 
 import Index from "../pages/Index";
-import Start from "../pages/Start";
+import FastSearch from "../pages/FastSearch";
 import Data from "../pages/Data";
 import AiReady from "../pages/AiReady";
 
@@ -34,29 +34,35 @@ function renderHome() {
   );
 }
 
-// The home page leads with the connector (owner, 2026-12-11): the promise, a button down to #connect, then Python/R, then search.
+// The home page (owner, 2026-12-11, second pass): a full-window hero with Get started (every app, Python and R), one big
+// search bar right under it, then three reasons with their numbers and pages to learn more. No connector or code section.
 describe("home page", () => {
-  it("renders the promise and a button to the connector", () => {
+  it("renders the promise, then the search bar, then the three reasons", () => {
     const { container } = renderHome();
     expect(container.querySelector("h1")?.textContent).toBe("Every public single-cell study, reprocessed one way and ready for your AI.");
-    expect(container.querySelector('main a[href="#connect"]')).not.toBeNull();
     const ids = [...container.querySelectorAll("main section[id]")].map((s) => s.id);
-    expect(ids.indexOf("connect")).toBeGreaterThan(-1);
-    expect(ids.indexOf("connect")).toBeLessThan(ids.indexOf("code"));
-    expect(ids.indexOf("code")).toBeLessThan(ids.indexOf("search"));
+    expect(ids.slice(0, 3)).toEqual(["get-started", "search", "why"]);
+    expect(ids).not.toContain("connect");
+    expect(ids).not.toContain("code");
+    expect(container.textContent).not.toMatch(/Works with|Every app, step by step|Connect your AI in three steps/);
+    for (const to of ["/fast-search", "/data", "/ai-ready"]) expect(container.querySelector(`#why a[href="${to}"]`), to).not.toBeNull();
   });
 
-  it("routes every workspace through sign-in, not the no-account endpoint", () => {
+  it("gets every app started through sign-in, and Python and R in the same card", () => {
     const { container } = renderHome();
-    // The hero's app tabs: every app ends in the Google or GitHub sign-in, none offers the no-account endpoint.
-    const tabs = container.querySelector('[aria-label="Your AI app"]')!;
-    for (const name of ["Claude", "Claude Code", "Codex", "ChatGPT", "Cursor"]) {
+    const tabs = container.querySelector('[aria-label="Get started with"]')!;
+    const names = [...tabs.querySelectorAll("button")].map((b) => b.textContent);
+    expect(names).toEqual(["Claude", "ChatGPT", "Claude Code", "Codex", "Cursor", "GitHub Copilot", "Gemini CLI", "Python", "R"]);
+    const card = tabs.parentElement!;
+    for (const name of names.slice(0, 7)) {
       fireEvent.click([...tabs.querySelectorAll("button")].find((b) => b.textContent === name)!);
-      const card = tabs.parentElement!;
       expect(card.textContent, name).toMatch(/Google or GitHub/);
       expect(card.textContent, name).not.toMatch(/mcp\/public/);
     }
-    expect(container.querySelector("#connect")?.textContent).toMatch(/Sign in with Google or GitHub/);
+    fireEvent.click([...tabs.querySelectorAll("button")].find((b) => b.textContent === "Python")!);
+    expect(card.textContent).toMatch(/singlet\.load\("GSE136831"\)/);
+    fireEvent.click([...tabs.querySelectorAll("button")].find((b) => b.textContent === "R")!);
+    expect(card.textContent).toMatch(/singlet::load\("GSE136831"\)/);
   });
 
   it("cites the website only, developed by the DeBruine Lab", () => {
@@ -66,17 +72,9 @@ describe("home page", () => {
   });
 });
 
-describe("Start, Data and AI-ready", () => {
-  it("render, with Python first and R one click away", () => {
-    const start = renderPage(<Start />);
-    expect(start.container.querySelector("h1")?.textContent).toBe("Start in two minutes");
-    const lang = start.container.querySelector('[aria-label="Language"]')!;
-    expect(lang.querySelector('[aria-selected="true"]')?.textContent).toBe("Python");
-    expect(start.container.textContent).toMatch(/singlet\.load\("GSE136831"\)/);
-    fireEvent.click([...lang.querySelectorAll("button")].find((b) => b.textContent === "R")!);
-    expect(start.container.textContent).toMatch(/singlet::load\("GSE136831"\)/);
-    start.unmount();
-    for (const el of [<Data key="d" />, <AiReady key="a" />]) {
+describe("How search works, Data and AI-ready", () => {
+  it("render", () => {
+    for (const el of [<FastSearch key="f" />, <Data key="d" />, <AiReady key="a" />]) {
       const { container, unmount } = renderPage(el);
       expect(container.querySelector("h1")).not.toBeNull();
       expect(container.textContent).not.toMatch(/research preview|preprint|Nature Methods|Genotypes are never stored/i);

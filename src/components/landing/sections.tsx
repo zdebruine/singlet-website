@@ -1,13 +1,16 @@
 /**
- * The home page below the hero, in the order the owner set on 2026-12-11: connect your AI (the way in we lead with),
- * then Python and R, then search on the site, then why the data is AI-ready, then how to cite it. Laid out as in the
- * approved mockup (singlet-agents docs/website-beta-proposal/mockups/01-home). How the data is made is on /data.
+ * The home page below the hero, in the order the owner set on 2026-12-11 (second pass): one big search bar, then three
+ * reasons to use singlet (fast search, one pipeline, labels from the reads), each with its numbers and a page to learn
+ * more, then how to cite it. Get started (apps, Python, R) is in the hero.
  */
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, Copy } from "lucide-react";
-import { CodeTabs } from "@/components/site/kit";
-import { CITATION, DEMO_QUESTION, DEVELOPED_BY, EXAMPLE_STUDY, LABEL_AGREEMENT } from "@/lib/site-facts";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowRight } from "lucide-react";
+import { LiveDot, LiveNumber, useCorpusStats } from "@/components/site/kit";
+import { askCells } from "@/integrations/api/cells";
+import { fmtCompact, fmtInt } from "@/lib/catalog-display";
+import { CITATION, DEMO_QUESTION, DEVELOPED_BY, LABEL_AGREEMENT } from "@/lib/site-facts";
 import { cn } from "@/lib/utils";
 
 export function Section({ id, label, band, children, className }: { id: string; label: string; band?: boolean; children: ReactNode; className?: string }) {
@@ -18,162 +21,201 @@ export function Section({ id, label, band, children, className }: { id: string; 
   );
 }
 
-function CopyButton({ text, label, className }: { text: string; label: string; className?: string }) {
-  const [copied, setCopied] = useState(false);
+
+// ── Search, right under the hero ─────────────────────────────────────────────────────────────────────────────────────
+
+/** One big search bar, with things to ask under it (and what the atlas holds for the words typed so far). */
+export function SearchBar({ ask }: { ask: ReactNode }) {
   return (
-    <button
-      type="button"
-      onClick={() => void navigator.clipboard?.writeText(text).then(() => (setCopied(true), setTimeout(() => setCopied(false), 1600)))}
-      aria-label={`Copy ${label}`}
-      className={cn("inline-flex h-8 items-center gap-1.5 rounded-[7px] border bg-background px-2.5 text-[12.5px] text-muted-foreground transition-colors hover:text-foreground site-hair", className)}
-    >
-      {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-      {copied ? "Copied" : "Copy prompt"}
-    </button>
-  );
-}
-
-// ── Connect your AI ──────────────────────────────────────────────────────────────────────────────────────────────────
-
-const FLOW: [string, string][] = [
-  ["Add the connector", "Paste https://singlet.bio/mcp into your AI app, or run one command."],
-  ["Sign in with Google or GitHub", "The first sign-in creates your free singlet.bio account. There is no key to copy."],
-  ["Ask for cells", "Your assistant searches the atlas, checks each study and hands you the data."],
-];
-
-const PROMPTS = [
-  "How many T cells from the lungs of people with idiopathic pulmonary fibrosis does singlet have, and in which studies?",
-  "Compare classical monocytes from COVID-19 and healthy blood in singlet. Give me the cells as a file.",
-  `Load ${EXAMPLE_STUDY} from singlet and tell me what is in it and which metadata is missing.`,
-];
-
-/** The three steps as numbered tiles joined by a line, then things to ask once it is connected. */
-export function Connect() {
-  return (
-    <Section id="connect" label="Connect your AI" band>
-      <div className="max-w-[680px]">
-        <h2 className="lp-h2">Connect your AI in three steps.</h2>
-        <p className="lp-lede mt-3">The singlet.bio connector works in the assistant you already use. Nothing to install for chat apps.</p>
-      </div>
-      <ol className="mt-10 grid gap-6 md:grid-cols-3 md:gap-0" aria-label="How to connect">
-        {FLOW.map(([title, text], i) => (
-          <li key={title} className="relative flex gap-4 md:flex-col md:pr-10">
-            {i < FLOW.length - 1 && <span className="absolute left-12 right-2 top-5 hidden h-px bg-[var(--tile-3)] md:block" aria-hidden="true" />}
-            <span className="lp-step-num relative h-10 w-10 text-[16px]" aria-hidden="true">
-              {i + 1}
-            </span>
-            <div>
-              <h3 className="lp-h3">{title}</h3>
-              <p className="lp-text mt-1 text-[15px]">{text}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-      <h3 className="mt-14 text-[14px] font-medium text-muted-foreground">Then ask</h3>
-      <ul className="mt-3 grid gap-4 md:grid-cols-3">
-        {PROMPTS.map((p) => (
-          <li key={p} className="flex flex-col justify-between gap-5 rounded-[12px] bg-background p-5 text-[15.5px] leading-relaxed">
-            <span>{p}</span>
-            <CopyButton text={p} label="this prompt" className="self-start" />
-          </li>
-        ))}
-      </ul>
-      <p className="mt-8">
-        <Link to="/start" className="lp-link">
-          Setup for Claude, Claude Code, Codex, ChatGPT, Cursor and more <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-      </p>
-    </Section>
-  );
-}
-
-// ── Python and R ─────────────────────────────────────────────────────────────────────────────────────────────────────
-
-export function Code() {
-  return (
-    <Section id="code" label="Python and R">
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
-        <div>
-          <h2 className="lp-h2">Or load it in code.</h2>
-          <p className="lp-lede mt-3">
-            One call loads a study as AnnData in Python, or as SingleCellExperiment or Seurat in R. Find studies by description and load them together.
-          </p>
-          <p className="mt-6">
-            <Link to="/docs" className="lp-link">
-              Package reference <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </p>
-        </div>
-        <CodeTabs className="min-w-0" />
+    <Section id="search" label="Search the atlas" band className="!py-16 md:!py-20">
+      <div className="mx-auto max-w-[860px]">
+        <h2 className="text-center text-[15px] font-medium text-muted-foreground">Describe the cells you need</h2>
+        <div className="mt-5">{ask}</div>
       </div>
     </Section>
   );
 }
 
-// ── Search on singlet.bio ────────────────────────────────────────────────────────────────────────────────────────────
+// ── Why singlet: three things, each with its numbers ─────────────────────────────────────────────────────────────────
 
-/** The same atlas without an assistant: the search page, shown as it really answers (a screenshot of singlet.bio/search). */
-export function SearchHere({ ask }: { ask: ReactNode }) {
+function Stat({ value, label, live }: { value: string; label: string; live?: boolean }) {
   return (
-    <Section id="search" label="Search on singlet.bio" band>
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-14">
-        <div>
-          <h2 className="lp-h2">Or search right here.</h2>
-          <p className="lp-lede mt-3">Describe the cells in plain English. The search counts them across every study, sets groups side by side and gives you the files.</p>
-          <div className="mt-8">{ask}</div>
-        </div>
-        <figure className="m-0">
-          <div className="lp-shot">
-            <div className="lp-shot-bar" aria-hidden="true">
-              <span className="h-2.5 w-2.5 rounded-full bg-[var(--tile-3)]" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[var(--tile-3)]" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[var(--tile-3)]" />
-              <span className="ml-3 truncate font-mono text-[12px] text-muted-foreground">singlet.bio/search</span>
-            </div>
-            <picture>
-              <source srcSet="/img/home/search-dark.webp" media="(prefers-color-scheme: dark)" />
-              <img src="/img/home/search-light.webp" width={1600} height={1000} loading="lazy" decoding="async" className="block h-auto w-full" alt={`The singlet.bio search page answering “${DEMO_QUESTION}”: 28,736 cells from 69 samples in 6 studies, with a panel to download them.`} />
-            </picture>
+    <div>
+      <dt className="sr-only">{label}</dt>
+      <dd className="m-0">
+        {live ? <LiveNumber value={value} className="text-[30px] font-semibold tracking-[-0.02em]" /> : <span className="text-[30px] font-semibold tracking-[-0.02em] tabular">{value}</span>}
+        <span className="mt-1 block text-[14px] leading-snug text-muted-foreground">{label}</span>
+      </dd>
+    </div>
+  );
+}
+
+function Pillar({ n, id, title, text, stats, more, visual, flip }: { n: string; id: string; title: string; text: string; stats: ReactNode; more: { to: string; label: string }; visual: ReactNode; flip?: boolean }) {
+  return (
+    <div id={id} className="grid scroll-mt-20 grid-cols-1 items-center gap-10 py-14 md:py-20 lg:grid-cols-2 lg:gap-16 [&+&]:border-t site-hair">
+      <div className={cn("min-w-0", flip && "lg:order-2")}>
+        <span className="font-mono text-[13px] text-muted-foreground">{n}</span>
+        <h3 className="lp-h2 mt-2">{title}</h3>
+        <p className="lp-lede mt-3 max-w-[520px]">{text}</p>
+        <dl className="mt-8 grid grid-cols-3 gap-6">{stats}</dl>
+        <p className="mt-8">
+          <Link to={more.to} className="lp-link">
+            {more.label} <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </p>
+      </div>
+      <div className={cn("min-w-0", flip && "lg:order-1")}>{visual}</div>
+    </div>
+  );
+}
+
+/** A real search, run when the section is shown: what it found and how long the answer took, measured in this browser. */
+function LiveSearch() {
+  const { data, isError } = useQuery({
+    queryKey: ["home-live-search"],
+    queryFn: async ({ signal }) => {
+      const t0 = performance.now();
+      const answer = await askCells({ q: DEMO_QUESTION, ai: false }, signal);
+      return { answer, ms: performance.now() - t0 };
+    },
+    staleTime: 60_000,
+    retry: false,
+  });
+  return (
+    <div className="site-card p-6">
+      <div className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
+        <LiveDot /> A live search, just now
+      </div>
+      <p className="mt-4 rounded-[10px] bg-secondary px-4 py-3 text-[15.5px]">{DEMO_QUESTION}</p>
+      <dl className="mt-5 grid grid-cols-3 gap-4 tabular">
+        {(
+          [
+            [data ? fmtInt(data.answer.totals.cells) : "…", "cells"],
+            [data ? fmtInt(data.answer.totals.studies) : "…", "studies"],
+            [data ? `${(data.ms / 1000).toFixed(2)} s` : "…", "round trip"],
+          ] as const
+        ).map(([v, k]) => (
+          <div key={k}>
+            <dt className="text-[13px] text-muted-foreground">{k}</dt>
+            <dd className="m-0 text-[22px] font-semibold">{isError ? "–" : v}</dd>
           </div>
-          <figcaption className="mt-3 text-[13px] text-muted-foreground">A real answer from singlet.bio/search.</figcaption>
-        </figure>
-      </div>
-    </Section>
+        ))}
+      </dl>
+      <Link to={`/search?q=${encodeURIComponent(DEMO_QUESTION)}`} className="lp-link mt-5 text-[14.5px]">
+        Open this search <ArrowRight size={15} aria-hidden="true" />
+      </Link>
+    </div>
   );
 }
 
-// ── Why it is AI-ready ───────────────────────────────────────────────────────────────────────────────────────────────
-
-export function AiReady() {
-  const cards: [string, string][] = [
-    ["One pipeline from raw reads.", "Every read of every run, aligned to one reference per species, so studies compare directly."],
-    [
-      "Labels from the reads.",
-      `Cell type, chromosomal sex and genetic ancestry for each cell. GEO records donor sex for ${LABEL_AGREEMENT.sexInGeo} of these cells; singlet calls it for ${LABEL_AGREEMENT.sexCalled}.`,
-    ],
-    ["Open and documented.", "CC0 data, provenance to every SRA run, QC for every sample and Croissant metadata."],
+/** From a GEO record to analysis-ready cells, the same way for every study. */
+function OnePipeline() {
+  const steps: [string, string][] = [
+    ["GEO study", "The record and its samples"],
+    ["Raw reads from SRA", "Every run, never the authors' matrix"],
+    ["One pipeline", "One reference per species, barcodes read from the reads"],
+    ["Ready to load", "Counts (spliced and unspliced), cells, QC, provenance"],
   ];
   return (
-    <Section id="ai-ready" label="Why it is AI-ready">
-      <h2 className="lp-h2">Why it is AI-ready</h2>
-      <ul className="mt-10 grid gap-10 md:grid-cols-3">
-        {cards.map(([t, d]) => (
-          <li key={t}>
-            <span className="grid h-8 w-8 place-items-center rounded-[8px] bg-[color-mix(in_srgb,var(--tile-lit)_12%,transparent)]" aria-hidden="true">
-              <Check size={17} className="lp-accent" strokeWidth={2.4} />
-            </span>
-            <h3 className="lp-h3 mt-4">{t}</h3>
-            <p className="lp-text mt-2">{d}</p>
+    <ol className="site-card space-y-0 p-6">
+      {steps.map(([t, d], i) => (
+        <li key={t} className="relative grid grid-cols-[32px_1fr] gap-x-4 pb-6 last:pb-0">
+          {i < steps.length - 1 && <span className="absolute bottom-0 left-[15px] top-8 w-px bg-[var(--tile-3)]" aria-hidden="true" />}
+          <span className={cn("lp-step-num h-8 w-8 text-[14px]", i === steps.length - 1 && "!bg-[var(--tile-lit)] !text-white")} aria-hidden="true">
+            {i + 1}
+          </span>
+          <div>
+            <p className="font-medium">{t}</p>
+            <p className="text-[14.5px] text-muted-foreground">{d}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Donor sex as GEO records it, against what singlet calls from the reads. */
+function LabelBars() {
+  const bars: [string, string, boolean][] = [
+    ["Donor sex recorded in GEO", LABEL_AGREEMENT.sexInGeo, false],
+    ["Chromosomal sex called by singlet", LABEL_AGREEMENT.sexCalled, true],
+  ];
+  return (
+    <div className="site-card p-6">
+      <p className="text-[13px] text-muted-foreground">Share of cells with a sex label</p>
+      <ul className="mt-4 space-y-5">
+        {bars.map(([k, v, ours]) => (
+          <li key={k}>
+            <div className="flex items-baseline justify-between text-[14.5px]">
+              <span>{k}</span>
+              <span className="font-semibold tabular">{v}</span>
+            </div>
+            <div className="mt-2 h-2.5 rounded-full bg-secondary">
+              <div className={cn("h-2.5 rounded-full", ours ? "bg-[var(--tile-lit)]" : "bg-[var(--tile-3)]")} style={{ width: v }} />
+            </div>
           </li>
         ))}
       </ul>
-      <div className="mt-14 flex flex-col items-start justify-between gap-5 rounded-[14px] border p-6 sm:flex-row sm:items-center sm:p-7 site-hair bg-[color-mix(in_srgb,var(--tile-lit)_7%,var(--background))]">
-        <p className="max-w-[720px] text-[17px] leading-relaxed">Built to the NIH Bridge2AI AI-readiness criteria and aligned with the DOE Genesis Mission and virtual cell programs.</p>
-        <Link to="/ai-ready" className="lp-btn-quiet shrink-0 bg-background">
-          See how <ArrowRight size={16} aria-hidden="true" />
-        </Link>
+      <p className="mt-6 border-t pt-4 text-[14px] text-muted-foreground site-hair">
+        Every cell also carries a Cell Ontology cell type, and human donors a genetic ancestry (HANCESTRO).
+      </p>
+    </div>
+  );
+}
+
+export function Why() {
+  const stats = useCorpusStats();
+  return (
+    <section id="why" aria-label="Why singlet" className="scroll-mt-14">
+      <div className="container-site">
+        <Pillar
+          n="01"
+          id="fast"
+          title="Search every cell in under a second."
+          text="Ask by cell type, tissue, disease, donor or assay, in plain English. The answer counts every matching cell across the atlas and hands you the files."
+          stats={
+            <>
+              <Stat value={stats ? fmtCompact(stats.cells_in_files) : "…"} label="cells searchable" live />
+              <Stat value="33" label="fields to search by" />
+              <Stat value="<0.5 s" label="for a typical answer" />
+            </>
+          }
+          more={{ to: "/fast-search", label: "How search works" }}
+          visual={<LiveSearch />}
+        />
+        <Pillar
+          n="02"
+          id="uniform"
+          flip
+          title="Every study, reprocessed the same way."
+          text="Every sample starts again from its raw reads, through one pipeline and one reference per species. Cells from different labs compare directly."
+          stats={
+            <>
+              <Stat value={stats ? fmtInt(stats.studies_with_files) : "…"} label="studies" live />
+              <Stat value={stats ? fmtInt(stats.samples_in_files) : "…"} label="samples" live />
+              <Stat value={stats ? String(stats.species_count) : "…"} label="species" />
+            </>
+          }
+          more={{ to: "/data", label: "How it is made" }}
+          visual={<OnePipeline />}
+        />
+        <Pillar
+          n="03"
+          id="labels"
+          title="Labels your AI can trust."
+          text="Cell type, sex and ancestry are called from each cell's own reads, not copied from metadata that is usually missing."
+          stats={
+            <>
+              <Stat value={LABEL_AGREEMENT.sexCalled} label={`of cells with a sex call, vs ${LABEL_AGREEMENT.sexInGeo} in GEO`} />
+              <Stat value={LABEL_AGREEMENT.sexWithGeo} label="agreement with GEO where it says" />
+              <Stat value="CC0" label="data and labels, free to reuse" />
+            </>
+          }
+          more={{ to: "/ai-ready", label: "Why it is AI-ready" }}
+          visual={<LabelBars />}
+        />
       </div>
-    </Section>
+    </section>
   );
 }
 

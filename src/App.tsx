@@ -17,7 +17,7 @@ const AiSearch = lazyRoute(() => import("./pages/AiSearch.tsx"));
 const NotFound = lazyRoute(() => import("./pages/NotFound.tsx"));
 const Docs = lazyRoute(() => import("./pages/Docs.tsx"));
 const DocsMcp = lazyRoute(() => import("./pages/DocsMcp.tsx"));
-const Start = lazyRoute(() => import("./pages/Start.tsx"));
+const FastSearch = lazyRoute(() => import("./pages/FastSearch.tsx"));
 const Data = lazyRoute(() => import("./pages/Data.tsx"));
 const AiReady = lazyRoute(() => import("./pages/AiReady.tsx"));
 const Search = lazyRoute(() => import("./pages/Search.tsx"));
@@ -144,7 +144,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
  */
 export const PRERENDER: Record<string, () => Promise<void>> = {
   "/": async () => {},
-  "/start": Start.preload,
+  "/fast-search": FastSearch.preload,
   "/data": Data.preload,
   "/ai-ready": AiReady.preload,
   "/docs": Docs.preload,
@@ -171,11 +171,12 @@ export const AppRoutes = () => (
               <Route path="/analyze/connect" element={<AnalyzeConnect />} />
               <Route path="/cells" element={<CellsRedirect />} />
               <Route path="/ai-search" element={<AiSearch />} />
-              <Route path="/quickstart" element={<Navigate to="/start" replace />} />
+              <Route path="/quickstart" element={<Navigate to="/#get-started" replace />} />
               <Route path="/study/:gse" element={<StudyDetail />} />
               <Route path="/docs" element={<Docs />} />
               <Route path="/docs/mcp" element={<DocsMcp />} />
-              <Route path="/start" element={<Start />} />
+              <Route path="/start" element={<Navigate to="/#get-started" replace />} />
+              <Route path="/fast-search" element={<FastSearch />} />
               <Route path="/data" element={<Data />} />
               <Route path="/ai-ready" element={<AiReady />} />
               <Route path="/about" element={<AboutRedirect />} />

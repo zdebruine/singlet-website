@@ -179,7 +179,7 @@ const Docs = () => {
               <CodeBlock label="connector address" code={MCP_URL} />
               <p>
                 Steps for each app, the tool list and limits: <Link to="/docs/mcp">AI assistants (MCP)</Link>. A short walkthrough
-                is on <Link to="/start">Start</Link>.
+                is in <Link to="/#get-started">Get started</Link> on the home page.
               </p>
               <h3>2. Use the Python or R package</h3>
               <p>

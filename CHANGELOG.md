@@ -2,6 +2,13 @@
 
 Changes to what singlet.bio publishes. Newest first.
 
+## 2026-12-11 — A simpler home page, and Get started in one card
+
+The home page's first screen fills the window and holds Get started: Claude, ChatGPT, Claude Code, Codex, Cursor, GitHub
+Copilot, Gemini CLI, Python and R, each with its steps. A large search bar follows, then three reasons to use singlet (fast
+search, one pipeline, labels from the reads) with their numbers and a page for each. The Start page is folded into Get started
+(/start now opens it), the new page /fast-search explains search with live timings, and the header keeps only Search and Docs.
+
 ## 2026-12-11 — The home page leads with the connector
 
 The home page opens with what singlet.bio is and a button to connect an AI assistant (Claude, Codex, Claude Code, ChatGPT,

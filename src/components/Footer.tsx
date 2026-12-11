@@ -6,7 +6,8 @@ import { GITHUB_ISSUES, GITHUB_REPO } from "@/lib/install-snippets";
 /** `reload`: a page served by Functions (the blog), so the link loads it in full instead of routing in the app. */
 const LINKS: { label: string; to?: string; href?: string; reload?: boolean }[] = [
   { label: "Search", to: "/search" },
-  { label: "Start", to: "/start" },
+  { label: "Get started", to: "/#get-started" },
+  { label: "How search works", to: "/fast-search" },
   { label: "Data", to: "/data" },
   { label: "AI-ready", to: "/ai-ready" },
   { label: "Docs", to: "/docs" },

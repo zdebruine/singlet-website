@@ -1,6 +1,6 @@
 /**
- * Small pieces shared by the home, Start, Data and AI-ready pages: a live number, a value or code block to copy, the
- * Python and R tabs, and the assistant apps with their marks. Styles are in src/styles/landing.css (lp-*, site-*).
+ * Small pieces shared by the home, Data, AI-ready and fast-search pages: a live number, a value or code block to copy,
+ * and Get started (the assistant apps and the Python and R tabs, with their marks). Styles are in src/styles/landing.css (lp-*, site-*).
  */
 import { useState, type ReactNode } from "react";
 import { Check, Copy } from "lucide-react";
@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "@/integrations/api/client";
 import type { CorpusStats } from "@/integrations/api/types";
 import { Mark, type MarkName } from "@/components/Marks";
-import { MCP_URL, claudeCodeConfigNoKey, cursorConfigNoKey } from "@/lib/mcp-snippets";
+import { MCP_URL, claudeCodeConfigNoKey, codexConfigNoKey } from "@/lib/mcp-snippets";
 import { EXAMPLE_STUDY } from "@/lib/site-facts";
 import { cn } from "@/lib/utils";
 
@@ -83,62 +83,9 @@ export function CodeBlock({ code, label, caption, className, wrap }: { code: str
   );
 }
 
-// ── Python and R ───────────────────────────────────────────────────────────────────────────────────────────────────
-
-/** The same three things in each language: load a study, find studies by description, load what you found and save it. */
-export const PYTHON_EXAMPLE = `pip install singlet
-
-import singlet
-
-# one study, as AnnData
-adata = singlet.load("${EXAMPLE_STUDY}")
-
-# studies that match a description
-ids = singlet.find("idiopathic pulmonary fibrosis lung")
-
-# load the top matches together, then save
-ipf = singlet.find_load("idiopathic pulmonary fibrosis lung", limit=3)
-ipf.write_h5ad("ipf.h5ad")`;
-
-export const R_EXAMPLE = `remotes::install_github("Singlet-Bio/singlet", subdir = "r")
-
-# one study, as SingleCellExperiment
-sce <- singlet::load("${EXAMPLE_STUDY}")
-
-# studies that match a description
-ids <- singlet::find("idiopathic pulmonary fibrosis lung")
-
-# load the top matches together, as Seurat, then save
-ipf <- singlet::find_load("idiopathic pulmonary fibrosis lung", as = "seurat", limit = 3)
-saveRDS(ipf, "ipf.rds")`;
-
-const LANGS: { id: "python" | "r"; name: string; code: string }[] = [
-  { id: "python", name: "Python", code: PYTHON_EXAMPLE },
-  { id: "r", name: "R", code: R_EXAMPLE },
-];
-
-/** Python first; R one click away. */
-export function CodeTabs({ className }: { className?: string }) {
-  const [lang, setLang] = useState<"python" | "r">("python");
-  const current = LANGS.find((l) => l.id === lang)!;
-  return (
-    <div className={className}>
-      <div role="tablist" aria-label="Language" className="flex gap-2">
-        {LANGS.map((l) => (
-          <button key={l.id} type="button" role="tab" aria-selected={lang === l.id} onClick={() => setLang(l.id)} className="site-tab">
-            <Mark name={l.id} size={17} />
-            {l.name}
-          </button>
-        ))}
-      </div>
-      <CodeBlock code={current.code} label={`the ${current.name} example`} caption={current.name} className="mt-3" />
-    </div>
-  );
-}
-
 // ── Assistant apps ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-export type AppId = "claude" | "claude-code" | "codex" | "chatgpt" | "cursor";
+export type AppId = "claude" | "claude-code" | "codex" | "chatgpt" | "cursor" | "copilot" | "gemini";
 
 export interface App {
   id: AppId;
@@ -153,8 +100,10 @@ export interface App {
 
 export const SIGN_IN = "Sign in with Google or GitHub when the browser opens. The first sign-in creates your free account.";
 
-const CODEX = `codex mcp add singlet --url ${MCP_URL}
-codex mcp login singlet`;
+/** Cursor's configuration on one line, so the hero card stays short. */
+const CURSOR = `{ "mcpServers": { "singlet": { "url": "${MCP_URL}" } } }`;
+
+const GEMINI = `gemini mcp add --scope user --transport http singlet ${MCP_URL}`;
 
 export const APPS: App[] = [
   {
@@ -163,6 +112,14 @@ export const APPS: App[] = [
     where: "Web, desktop and mobile, including Claude for Science",
     mark: "claude",
     steps: ["Open Settings, then Connectors, and choose Add custom connector.", "Paste the address and press Add.", SIGN_IN],
+    copy: { value: MCP_URL, label: "the connector address" },
+  },
+  {
+    id: "chatgpt",
+    name: "ChatGPT",
+    where: "Developer mode",
+    mark: "openai",
+    steps: ["Turn on Developer mode, open Settings, then Connectors, and choose Create.", "Choose OAuth and paste the address.", SIGN_IN],
     copy: { value: MCP_URL, label: "the connector address" },
   },
   {
@@ -179,15 +136,7 @@ export const APPS: App[] = [
     where: "CLI and IDE extension",
     mark: "openai",
     steps: ["Run the two commands.", SIGN_IN],
-    copy: { value: CODEX, label: "the Codex commands", block: true, caption: "bash" },
-  },
-  {
-    id: "chatgpt",
-    name: "ChatGPT",
-    where: "Developer mode",
-    mark: "openai",
-    steps: ["Turn on Developer mode, open Settings, then Connectors, and choose Create.", "Choose OAuth and paste the address.", SIGN_IN],
-    copy: { value: MCP_URL, label: "the connector address" },
+    copy: { value: codexConfigNoKey, label: "the Codex commands", block: true, caption: "bash" },
   },
   {
     id: "cursor",
@@ -195,7 +144,23 @@ export const APPS: App[] = [
     where: "~/.cursor/mcp.json",
     mark: "cursor",
     steps: ["Add this to ~/.cursor/mcp.json.", "Turn the singlet server on in Cursor's settings.", SIGN_IN],
-    copy: { value: cursorConfigNoKey, label: "the Cursor configuration", block: true, caption: "json" },
+    copy: { value: CURSOR, label: "the Cursor configuration", block: true, caption: "json" },
+  },
+  {
+    id: "copilot",
+    name: "GitHub Copilot",
+    where: "VS Code",
+    mark: "copilot",
+    steps: ["In VS Code, run MCP: Add Server from the Command Palette, choose HTTP and paste the address.", SIGN_IN],
+    copy: { value: MCP_URL, label: "the connector address" },
+  },
+  {
+    id: "gemini",
+    name: "Gemini CLI",
+    where: "Terminal",
+    mark: "gemini",
+    steps: ["Run the command, then type /mcp auth singlet in Gemini CLI.", SIGN_IN],
+    copy: { value: GEMINI, label: "the Gemini CLI command", block: true, caption: "bash" },
   },
 ];
 
@@ -222,47 +187,62 @@ export function AppSetup({ app }: { app: App }) {
   );
 }
 
-/** Tabs of apps, each with its mark; the chosen app's setup below. */
-export function AppTabs({ className }: { className?: string }) {
-  const [id, setId] = useState<AppId>("claude");
-  const app = APPS.find((a) => a.id === id)!;
+/** The short Python and R tabs of Get started: install, load a study, load the studies that match a description. */
+export const PYTHON_START = `pip install singlet
+
+import singlet
+adata = singlet.load("${EXAMPLE_STUDY}")
+ipf = singlet.find_load("idiopathic pulmonary fibrosis lung", limit=3)`;
+
+export const R_START = `remotes::install_github("Singlet-Bio/singlet", subdir = "r")
+
+sce <- singlet::load("${EXAMPLE_STUDY}")
+ipf <- singlet::find_load("idiopathic pulmonary fibrosis lung", limit = 3)`;
+
+type StartId = AppId | "python" | "r";
+const START_TABS: { id: StartId; name: string; mark: MarkName }[] = [
+  ...APPS.map((a) => ({ id: a.id as StartId, name: a.name, mark: a.mark })),
+  { id: "python", name: "Python", mark: "python" },
+  { id: "r", name: "R", mark: "r" },
+];
+
+/**
+ * Get started, in one card: every assistant app and both languages as tabs, the chosen one's steps below. This is the
+ * whole setup guide; /start redirects here. The body keeps one height across tabs so the hero does not jump.
+ */
+export function GetStarted({ className }: { className?: string }) {
+  const [id, setId] = useState<StartId>("claude");
+  const app = APPS.find((a) => a.id === id);
   return (
     <div className={className}>
-      <div role="tablist" aria-label="Your AI app" className="-mx-1 flex flex-wrap gap-1">
-        {APPS.map((a) => (
-          <button key={a.id} type="button" role="tab" aria-selected={id === a.id} onClick={() => setId(a.id)} className="site-tab">
-            <Mark name={a.mark} size={15} />
-            {a.name}
+      <div role="tablist" aria-label="Get started with" className="-mx-1 flex flex-wrap gap-1">
+        {START_TABS.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            role="tab"
+            aria-selected={id === s.id}
+            onClick={() => setId(s.id)}
+            className={cn("site-tab", s.id === "python" && "sm:ml-2")}
+          >
+            <Mark name={s.mark} size={15} />
+            {s.name}
           </button>
         ))}
       </div>
-      <p className="mt-4 text-[13px] text-muted-foreground">{app.where}</p>
-      <div className="mt-2">
-        <AppSetup app={app} />
+      <div className="mt-4 min-h-[214px]" role="tabpanel">
+        {app ? (
+          <>
+            <p className="mb-2 text-[13px] text-muted-foreground">{app.where}</p>
+            <AppSetup app={app} />
+          </>
+        ) : (
+          <>
+            <p className="mb-2 text-[13px] text-muted-foreground">{id === "python" ? "AnnData, from PyPI" : "SingleCellExperiment or Seurat, from GitHub"}</p>
+            <CodeBlock code={id === "python" ? PYTHON_START : R_START} label={`the ${id === "python" ? "Python" : "R"} example`} caption={id === "python" ? "Python" : "R"} wrap />
+          </>
+        )}
       </div>
     </div>
-  );
-}
-
-/** A row of the app marks with their names, as a quiet "works with" line. */
-export function WorksWith({ className }: { className?: string }) {
-  const shown: [MarkName, string][] = [
-    ["claude", "Claude"],
-    ["claude", "Claude Code"],
-    ["openai", "Codex"],
-    ["openai", "ChatGPT"],
-    ["cursor", "Cursor"],
-    ["python", "Python"],
-    ["r", "R"],
-  ];
-  return (
-    <ul className={cn("flex flex-wrap items-center gap-x-5 gap-y-2 text-[13.5px] text-muted-foreground", className)} aria-label="Works with">
-      {shown.map(([m, n]) => (
-        <li key={n} className="inline-flex items-center gap-1.5">
-          <Mark name={m} size={15} />
-          {n}
-        </li>
-      ))}
-    </ul>
   );
 }
