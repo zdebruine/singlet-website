@@ -142,7 +142,7 @@ describe("what the main pages do not say", () => {
   // Owner, 2026-12-03: the storage format is never named ("they get it in the data format of their choice"), and
   // nothing is said about price while the site is in research preview.
   const files = [
-    "src/pages/Index.tsx", "src/pages/Search.tsx", "src/pages/About.tsx", "src/pages/Browse.tsx", "src/pages/AiSearch.tsx",
+    "src/pages/Index.tsx", "src/pages/Search.tsx", "src/pages/Data.tsx", "src/pages/Start.tsx", "src/pages/AiReady.tsx", "src/components/site/kit.tsx", "src/lib/site-facts.ts", "src/pages/Browse.tsx", "src/pages/AiSearch.tsx",
     "src/components/landing/Hero.tsx", "src/components/landing/sections.tsx", "src/components/landing/QueryParse.tsx",
     "src/components/Composer.tsx", "src/components/search/GetCells.tsx", "src/components/search/Comparison.tsx",
     "src/components/Navbar.tsx", "src/components/Footer.tsx", "src/lib/reply.ts", "src/lib/contrast.ts", "src/lib/cell-code.ts", "src/lib/greetings.ts",
@@ -156,7 +156,8 @@ describe("what the main pages do not say", () => {
   });
   it("says nothing about price", () => {
     for (const f of files) expect(text(f), f).not.toMatch(/\$\d+\.\d\d|\bUSD\b|per month|\/month|subscri|billing|pricing|allowance/i);
-    expect(read("src/components/landing/sections.tsx")).toContain("research preview and is currently free to use");
+    // Owner, 2026-12-11: "Don't mention research preview anywhere."
+    for (const f of files) expect(text(f), f).not.toMatch(/research preview/i);
   });
 });
 
@@ -165,7 +166,7 @@ describe("release gates", () => {
     const files = [
       "src/pages/Index.tsx", "src/components/landing/Highlights.tsx", "src/components/landing/Modalities.tsx", "src/components/landing/charts.tsx",
       "src/components/landing/Hero.tsx", "src/components/landing/sections.tsx", "src/components/landing/art.tsx", "src/pages/Search.tsx",
-      "src/components/Navbar.tsx", "src/components/Footer.tsx", "src/components/SiteNotice.tsx", "src/pages/About.tsx", "src/pages/Browse.tsx",
+      "src/components/Navbar.tsx", "src/components/Footer.tsx", "src/components/SiteNotice.tsx", "src/pages/Data.tsx", "src/pages/Start.tsx", "src/pages/AiReady.tsx", "src/components/site/kit.tsx", "src/lib/site-facts.ts", "src/pages/Browse.tsx",
       "src/components/browse/EmptyState.tsx", "src/components/Composer.tsx", "src/components/search/GetCells.tsx", "src/components/search/Comparison.tsx",
       "src/lib/reply.ts", "src/lib/contrast.ts", "src/lib/cell-code.ts", "src/lib/greetings.ts",
     ];
