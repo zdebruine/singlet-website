@@ -169,13 +169,13 @@ export function checkGroups(groups: GroupData[]): Finding[] {
     if (shared.length === 0)
       out.push({
         kind: "no_shared_study",
-        text: "No study has cells in every group. Each group comes from different laboratories, so a difference between laboratories would look like a difference between the groups. Correct for study in the analysis, or look for a comparison made inside one study.",
+        text: "No study has every group, so lab effects can look like group effects. Correct for study.",
       });
     else if (sets.some((s) => s.size > shared.length))
       out.push({
         kind: "shared_studies",
         field: "study",
-        text: `${shared.length === 1 ? "One study has" : `${shared.length} studies have`} cells in every group. Inside ${shared.length === 1 ? "it" : "them"}, the groups were collected and sequenced the same way.`,
+        text: `${shared.length === 1 ? "One study has" : `${shared.length} studies have`} every group, collected and sequenced the same way.`,
         fix: shared.length <= 60 ? { label: shared.length === 1 ? "Keep only that study" : "Keep only those studies", clause: { field: "study", any: shared, not: false } } : undefined,
       });
   }
@@ -201,7 +201,7 @@ export function checkGroups(groups: GroupData[]): Finding[] {
     out.push({
       kind: "differs",
       field,
-      text: `${cap(name)} differs between the groups: ${list(told)}.${common.length ? "" : ` No ${name} is well represented in every group, so it cannot be matched here.`}`,
+      text: `${cap(name)} differs: ${list(told)}.${common.length ? "" : ` No ${name} is common to every group.`}`,
       shares,
       fix: common.length ? { label: `Keep only ${kept(field, label(common[0].v))} in ${groups.length === 2 ? "both groups" : "every group"}`, clause: { field, any: [common[0].v], not: false } } : undefined,
     });
