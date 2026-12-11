@@ -22,6 +22,6 @@ export const LABEL_AGREEMENT = {
 };
 
 export const CITATION = (year: number) =>
-  `DeBruine Lab, Grand Valley State University. singlet.bio: public single-cell RNA-seq studies, reprocessed from raw reads. https://singlet.bio (accessed ${year}).`;
+  `DeBruine, Z. J. singlet.bio: public single-cell RNA-seq studies, reprocessed from raw reads. https://singlet.bio (${year}).`;
 
 export const DEVELOPED_BY = "Developed by the DeBruine Lab at Grand Valley State University.";

@@ -139,7 +139,7 @@ const DataLicense = () => {
                             please cite singlet.bio with the year you accessed the data:
                         </p>
                         <p className="text-sm text-foreground leading-relaxed mb-4 font-mono">
-                            DeBruine Lab, Grand Valley State University. singlet.bio: public single-cell RNA-seq studies, reprocessed from raw reads. https://singlet.bio (accessed {new Date().getFullYear()}).
+                            DeBruine, Z. J. singlet.bio: public single-cell RNA-seq studies, reprocessed from raw reads. https://singlet.bio ({new Date().getFullYear()}).
                         </p>
                         <p className="text-sm text-muted-foreground leading-relaxed">
                             For specific datasets, include the original GEO accession number.

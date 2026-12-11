@@ -38,4 +38,4 @@ The labels are public, searchable cell metadata. Genotypes and mitochondrial all
 
 - Data: CC0 1.0 (public domain dedication). https://singlet.bio/data-license
 - Code (website, catalog API, MCP server, singlet packages): MIT.
-- Cite the original GEO study and: DeBruine Lab, Grand Valley State University. singlet.bio: public single-cell RNA-seq studies, reprocessed from raw reads. https://singlet.bio (accessed YEAR).
+- Cite the original GEO study and: DeBruine, Z. J. singlet.bio: public single-cell RNA-seq studies, reprocessed from raw reads. https://singlet.bio (YEAR).

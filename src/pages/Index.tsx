@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 import { apiClient } from "@/integrations/api/client";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { SITE_BASE } from "@/lib/channel";
-import { AskBox, Hero } from "@/components/landing/Hero";
+import { Hero } from "@/components/landing/Hero";
 import { Cite, SearchBar, Why } from "@/components/landing/sections";
 
 // The home page is a box to describe cells in, and the reasons to use it. Who arrives and what each part must do is in
@@ -58,7 +58,7 @@ const Index = () => {
       <Navbar />
       <main className="flex-1">
         <Hero stats={stats} />
-        <SearchBar ask={<AskBox />} />
+        <SearchBar />
         <Why />
         <Cite />
       </main>

@@ -4,7 +4,10 @@
  * more, then how to cite it. Get started (apps, Python, R) is in the hero.
  */
 import { useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { Composer } from "@/components/Composer";
+import { SearchHome } from "@/components/search/SearchHome";
+import { searchDestination } from "@/lib/search-routing";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import { LiveDot, LiveNumber, useCorpusStats } from "@/components/site/kit";
@@ -22,17 +25,19 @@ export function Section({ id, label, band, children, className }: { id: string; 
 }
 
 
-// ── Search, right under the hero ─────────────────────────────────────────────────────────────────────────────────────
+// ── Search, right under the hero: the same first screen as /search ───────────────────────────────────────────────────
 
-/** One big search bar, with things to ask under it (and what the atlas holds for the words typed so far). */
-export function SearchBar({ ask }: { ask: ReactNode }) {
+/** The /search first screen (composer, examples, three points), sending the question to /search. */
+export function SearchBar() {
+  const navigate = useNavigate();
   return (
-    <Section id="search" label="Search the atlas" band className="!py-16 md:!py-20">
-      <div className="mx-auto max-w-[860px]">
-        <h2 className="text-center text-[15px] font-medium text-muted-foreground">Describe the cells you need</h2>
-        <div className="mt-5">{ask}</div>
-      </div>
-    </Section>
+    <div className="lp-band">
+      <SearchHome
+        as="h2"
+        id="search"
+        composer={<Composer id="home-ask" size="large" label="Describe the cells you need" placeholder="Describe the cells you need…" onSubmit={(text) => navigate(searchDestination(text) ?? "/search", { state: { said: text } })} />}
+      />
+    </div>
   );
 }
 

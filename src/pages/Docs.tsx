@@ -709,7 +709,7 @@ accs <- singlet::find("microglia in the aging mouse brain")`}
               <p>Citation is not required, but it helps others find the data. Cite the original GEO study and singlet.bio:</p>
               <CodeBlock
                 label="citation"
-                code={`DeBruine Lab, Grand Valley State University. singlet.bio: public single-cell RNA-seq studies, reprocessed from raw reads. https://singlet.bio (accessed ${new Date().getFullYear()}).`}
+                code={`DeBruine, Z. J. singlet.bio: public single-cell RNA-seq studies, reprocessed from raw reads. https://singlet.bio (${new Date().getFullYear()}).`}
               />
             </Section>
 
