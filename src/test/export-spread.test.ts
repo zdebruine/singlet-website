@@ -100,8 +100,10 @@ describe("planSpread", () => {
     // in proportion after the floors: 10,688 / 29,002 of the rest, within rounding
     const rest = 2000 - 6 * floor;
     expect(Math.abs(q.GSE136831 - (floor + (rest * 10688) / 29002))).toBeLessThan(2);
-    // and each study's share is spread over its samples, summing back to the study's
+    // and each study's share is spread over its drawn samples in proportion to their cells, summing back to the study's
     for (const s of g.studies) expect(sum(g.samples.filter((x) => x.gse === s.gse).map((x) => x.quota))).toBe(s.quota);
+    const big = g.samples.filter((x) => x.gse === "GSE136831");
+    expect(big[0].quota).toBeGreaterThan(big[big.length - 1].quota);
   });
 
   it("gives the same plan for the same input", () => {
@@ -170,20 +172,26 @@ describe("planSpread", () => {
 describe("cell-index requests", () => {
   const planned = (gse: string, gsm: number, cells: number, quota: number, budget = cells): PlannedSample => ({ si: gsm, gsm: `GSM${gsm}`, gse, cells, budget, quota });
 
-  it("asks for every cell of samples that fit in one request", () => {
-    const r = planRequests([planned("GSE1", 1, 300, 300), planned("GSE1", 2, 200, 150)], 4);
+  it("asks for exactly the group's cells, one request for studies that need the same fraction", () => {
+    const r = planRequests([planned("GSE1", 1, 3000, 300), planned("GSE1", 2, 2000, 200), planned("GSE2", 3, 4000, 400)], 4);
     expect(r).toHaveLength(1);
-    expect(r[0].n).toBe(500);
+    expect(r[0].n).toBe(900);
+    expect(r[0].samples.map((s) => s.gsm)).toEqual(["GSM1", "GSM2", "GSM3"]);
   });
 
-  it("separates samples whose shares need very different fractions, within the request budget", () => {
-    // a small study that keeps most of its cells and a large one that keeps 1%
+  it("puts a study that needs a much larger fraction (a floor) in its own request, within the allowance", () => {
     const r = planRequests([planned("GSE9", 9, 400, 300), planned("GSE1", 1, 200_000, 2000), planned("GSE1", 2, 150_000, 1500)], 4);
-    expect(r).toHaveLength(2);
-    expect(r[0].samples.map((s) => s.gsm)).toEqual(["GSM9"]);
-    for (const x of r) expect(x.n).toBeLessThanOrEqual(REQUEST_CELLS);
-    // with one request allowed, everything goes in it
-    expect(planRequests([planned("GSE9", 9, 400, 300), planned("GSE1", 1, 200_000, 2000)], 1)).toHaveLength(1);
+    expect(r.map((x) => x.samples.map((s) => s.gsm))).toEqual([["GSM9"], ["GSM1", "GSM2"]]);
+    expect(r.map((x) => x.n)).toEqual([300, 3500]);
+    // with one request allowed, everything goes in it, still for the group's total
+    const one = planRequests([planned("GSE9", 9, 400, 300), planned("GSE1", 1, 200_000, 2000)], 1);
+    expect(one).toHaveLength(1);
+    expect(one[0].n).toBe(2300);
+  });
+
+  it("asks for more when the filter is applied here (the index draws from every cell)", () => {
+    // 1,000 matching cells among 4,000: a share of 100 needs 400 of the sample's cells
+    expect(planRequests([planned("GSE1", 1, 1000, 100, 4000)], 2)[0].n).toBe(400);
   });
 });
 

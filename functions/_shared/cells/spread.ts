@@ -8,20 +8,22 @@
  *      group is open to every group.
  *   2. Samples. At most FILE_SAMPLES samples per file, shared equally by the groups, and fewer when the samples are large: each costs
  *      its matrix headers and cells table (about SAMPLE_BYTES per cell it holds) whatever it gives, so the samples drawn from may hold
- *      only as many cells as FILE_BYTES leaves after the cells kept (a study with several picks gives one up, the most-picked first). A group's sample slots go to its studies in proportion to their matching cells, at least one each
- *      (when there are more studies than slots, the largest studies get them). Within a study the slots are spread over its samples
- *      ranked by matching cells: the largest, then evenly spaced down the ranking.
+ *      only as many cells as FILE_BYTES leaves after the cells kept (a study with several picks gives one up, the most-picked first).
+ *      The data Worker reads the samples one after another, so the sample count is also what a file takes to build. A group's sample
+ *      slots go to its studies in proportion to their matching cells, at least one each (when there are more studies than slots, the
+ *      largest studies get them). Within a study the slots are spread over its samples ranked by matching cells: the largest, then
+ *      evenly spaced down the ranking.
  *   3. Cells. The budget goes to the studies with a floor and a proportional share: each study first gets a quarter of an equal share
  *      (budget / (4 x studies)) or all its cells if it has fewer, the rest goes in proportion to the study's matching cells, and what a
- *      study cannot fill goes to the others in the same proportion. Within a study the same rule spreads its cells over its samples.
- *   4. Which cells. The cell index draws each sample's cells at random with a fixed seed, in runs of neighbouring cells (its "chunks"
- *      sampling: neighbouring cells share a stretch of the file, so a run costs what one cell does), and this file keeps each sample's
- *      share, taking whole runs in fixed-seed order (keepOrder). A sample that gives fewer cells than its share passes the difference to
- *      the other samples of its study, then to the other studies. The same request gives the same file.
+ *      study cannot fill goes to the others in the same proportion. Within a study its cells come from its drawn samples in proportion
+ *      to their matching cells.
+ *   4. Which cells. The cell index draws them at random with a fixed seed in whole chunks (runs of about 35 neighbouring cells that
+ *      share a stretch of the file, so a chunk costs about what one of its cells does): one request per band of studies whose shares
+ *      need about the same fraction of their cells, asking for the band's total (planRequests). Each group gets exactly its cells; a
+ *      study's count lands near its share (chunks come whole). The same request gives the same file.
  *
- * Cost: per group at most a few cell-index requests (planRequests), all sent at once, each over the group's chosen samples. A request
- * scans the same index rows whatever `n` is, so each one asks for as many cells as its samples need (up to 10,000), and the
- * samples whose shares need very different fractions of their cells are put in separate requests.
+ * Cost: per group at most FILE_REQUESTS / groups cell-index requests (at least one), sent at once. A request scans the same index rows
+ * whatever `n` is (2 to 18 s, about 6 to 12 million rows, measured 2026-12-11), so their number is what is kept small.
  */
 import { s1Url } from "../s1-urls";
 import type { CellIndex } from "./atlas-index";
@@ -31,7 +33,7 @@ import type { SampleFacts } from "./sample-facts";
 /** Studies one file may hold cells from (the data Worker's per-request cap). */
 export const FILE_STUDIES = 10;
 /** Samples one file draws from, shared by its groups. */
-export const FILE_SAMPLES = 32;
+export const FILE_SAMPLES = 16;
 /** Cell-index requests per file, shared by its groups (each group gets at least one). */
 export const FILE_REQUESTS = 6;
 /** Cells one cell-index request returns at most. */
@@ -45,7 +47,7 @@ export const SAMPLE_BYTES = 130;
 export const SPREAD_SEED = 0;
 
 export const SPREAD_RULE =
-  "A sample spread across studies: each study gets at least a quarter of an equal share of the cells (or all it has), the rest in proportion to its matching cells; within a study the same rule spreads its cells over its samples. At most 10 studies (those with the most matching cells) and 32 samples per file, fewer samples when they are large. Cells are drawn at random with a fixed seed, in runs of neighbouring cells, so the same request gives the same file.";
+  "A sample spread across studies: each study gets at least a quarter of an equal share of the cells (or all it has), the rest in proportion to its matching cells. At most 10 studies (those with the most matching cells) and 16 samples per file, fewer when they are large; within a study, cells come from its drawn samples in proportion to their matching cells. Cells are drawn at random with a fixed seed, in runs of neighbouring cells, so the same request gives the same file.";
 
 /** A matching sample: its matching cells, and the rows the cell index returns for it (all its cells when the filter is applied here). */
 export interface SpreadSample {
@@ -230,7 +232,7 @@ export function planSpread(groups: SpreadSample[][], cellsPerGroup: number, o: {
         studyQuota[i],
         p.map((s) => s.cells),
         p.map((s) => s.cells),
-        p.length ? Math.floor(studyQuota[i] / (4 * p.length)) : 0
+        0
       );
       p.forEach((s, j) => q[j] > 0 && samples.push({ ...s, quota: q[j] }));
       return { gse: r.gse, cells: r.cells, samples: r.samples.length, chosen: p.length, capacity: capacity[i], quota: studyQuota[i] };
@@ -239,43 +241,43 @@ export function planSpread(groups: SpreadSample[][], cellsPerGroup: number, o: {
   });
 }
 
-/** Cells to ask the index for so that a sample's share is very likely among them (runs of neighbouring cells come in lumps). */
-export const askFor = (quota: number, cells: number): number => Math.min(cells, Math.ceil(quota * 1.15) + 48);
-
 export interface SpreadRequest {
   samples: PlannedSample[];
   /** cells to ask the index for */
   n: number;
 }
 
+/** Studies whose shares need fractions of their drawn cells within this factor of each other share a cell-index request. */
+export const BAND = 1.5;
+
 /**
- * A group's samples as cell-index requests. The index returns the same fraction of every sample's rows in one request, so samples
- * are sorted by the fraction their share needs and cut where one request would pass REQUEST_CELLS; the last allowed request takes
- * every sample left (capped at REQUEST_CELLS: a sample short of its share passes the difference on, see takeCells).
+ * A group's studies as cell-index requests. The index draws the same fraction of every cell of one request's samples, whole chunks at
+ * a time, so a request's studies should need about the same fraction (share / cells of the samples drawn from): studies are sorted by
+ * that fraction and cut where it falls by more than BAND, and past `maxRequests` the rest join the last request. Each request asks
+ * for the sum of its studies' shares, so the group gets exactly its cells, and the index's draw (fixed seed) decides each study's and
+ * sample's exact count around its share. When the filter is applied here the index draws from every cell of the samples, so the
+ * request asks for more in proportion.
  */
 export function planRequests(samples: PlannedSample[], maxRequests: number): SpreadRequest[] {
-  const rows = samples
-    .filter((s) => s.quota > 0 && s.cells > 0)
-    .map((s) => ({ s, r: Math.min(1, askFor(s.quota, s.cells) / s.cells) }))
-    .sort((a, b) => b.r - a.r || (a.s.gsm < b.s.gsm ? -1 : 1));
-  const out: SpreadRequest[] = [];
-  let cur: typeof rows = [];
-  let budget = 0;
-  const close = () => {
-    if (!cur.length) return;
-    out.push({ samples: cur.map((x) => x.s), n: Math.max(1, Math.min(REQUEST_CELLS, Math.ceil(cur[0].r * budget))) });
-    cur = [];
-    budget = 0;
-  };
+  const studies = new Map<string, PlannedSample[]>();
+  for (const s of samples) if (s.quota > 0 && s.cells > 0) (studies.get(s.gse) ?? studies.set(s.gse, []).get(s.gse)!).push(s);
+  const rows = [...studies.entries()]
+    .map(([gse, list]) => {
+      const q = list.reduce((n, s) => n + s.quota, 0);
+      const cap = list.reduce((n, s) => n + s.cells, 0);
+      return { gse, list, q, r: Math.min(1, q / cap), ask: list.reduce((n, s) => n + (s.quota * s.budget) / s.cells, 0) };
+    })
+    .sort((a, b) => b.r - a.r || (a.gse < b.gse ? -1 : 1));
+  const bands: (typeof rows)[] = [];
   for (const x of rows) {
-    const r0 = cur.length ? cur[0].r : x.r;
-    const fits = Math.ceil(r0 * (budget + x.s.budget)) <= REQUEST_CELLS;
-    if (cur.length && !fits && out.length + 1 < Math.max(1, maxRequests)) close();
-    cur.push(x);
-    budget += x.s.budget;
+    const cur = bands[bands.length - 1];
+    if (cur && (x.r * BAND >= cur[0].r || bands.length >= Math.max(1, maxRequests))) cur.push(x);
+    else bands.push([x]);
   }
-  close();
-  return out;
+  return bands.map((b) => ({
+    samples: b.flatMap((x) => x.list).sort((p, q) => (p.gsm < q.gsm ? -1 : 1)),
+    n: Math.max(1, Math.min(REQUEST_CELLS, Math.ceil(b.reduce((n, x) => n + x.ask, 0)))),
+  }));
 }
 
 /**
@@ -400,7 +402,9 @@ export async function spreadCells(groups: SpreadGroupInput[], cellsPerGroup: num
   return plans.map((plan, g) => {
     const got = new Map<string, number[]>();
     for (const a of answers[g]) for (const [gsm, cols] of a) got.set(gsm, [...(got.get(gsm) ?? []), ...cols]);
-    const kept = takeCells(plan.samples, got);
+    // the index returned the group's cells (its draw spreads each request over its samples); a filter applied here can leave more
+    // than the shares, which are then cut to them
+    const kept = groups[g].push ? got : takeCells(plan.samples, got);
     const gseOf = new Map(plan.samples.map((s) => [s.gsm, s.gse]));
     const studies: Record<string, number> = {};
     const cells = [...kept.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
