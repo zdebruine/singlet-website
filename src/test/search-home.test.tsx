@@ -45,7 +45,7 @@ describe("/search with nothing asked", () => {
     const cards = within(screen.getByRole("list", { name: "About the search" })).getAllByRole("listitem");
     expect(cards.map((c) => c.querySelector("h2")?.textContent)).toEqual(["Fast search", "Uniform reprocessing", "AI-ready labels"]);
     const links = cards.map((c) => within(c).getByRole("link"));
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/fast-search", "/data", "/ai-ready"]);
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/docs/search", "/docs/processing", "/docs/labels"]);
     expect(links.map((a) => a.textContent?.trim())).toEqual(["Learn more", "Learn more", "Learn more"]);
     expect(await screen.findByText(/Search 111M cells/)).toBeTruthy();
     expect(screen.getByText(/2,447 GEO studies in 17 species/)).toBeTruthy();

@@ -17,9 +17,9 @@ const AiSearch = lazyRoute(() => import("./pages/AiSearch.tsx"));
 const NotFound = lazyRoute(() => import("./pages/NotFound.tsx"));
 const Docs = lazyRoute(() => import("./pages/Docs.tsx"));
 const DocsMcp = lazyRoute(() => import("./pages/DocsMcp.tsx"));
-const FastSearch = lazyRoute(() => import("./pages/FastSearch.tsx"));
-const Data = lazyRoute(() => import("./pages/Data.tsx"));
-const AiReady = lazyRoute(() => import("./pages/AiReady.tsx"));
+const DocsSearch = lazyRoute(() => import("./pages/DocsSearch.tsx"));
+const DocsProcessing = lazyRoute(() => import("./pages/DocsProcessing.tsx"));
+const DocsLabels = lazyRoute(() => import("./pages/DocsLabels.tsx"));
 const Search = lazyRoute(() => import("./pages/Search.tsx"));
 const Analyze = lazyRoute(() => import("./pages/Analyze.tsx"));
 const AnalyzeConnect = lazyRoute(() => import("./pages/AnalyzeConnect.tsx"));
@@ -89,12 +89,27 @@ function CellsRedirect() {
   return <Navigate to={`/search${search}`} replace />;
 }
 
-/** /about was folded into /data (owner, 2026-12-11); its anchors land on the row that now holds them. */
-const ABOUT_ANCHORS: Record<string, string> = { cite: "cite", qc: "qc", processing: "made", references: "made", protocol: "made", sources: "made", status: "made", layers: "layers", file: "layers", who: "who" };
-function AboutRedirect() {
+/**
+ * /data (which had absorbed /about) became /docs/processing, its labels row /docs/labels and its citation the home page's
+ * (owner, 2026-12-11). Old anchors of both land on the row that now holds them.
+ */
+const DATA_ANCHORS: Record<string, string> = {
+  cite: "/#cite",
+  labels: "/docs/labels",
+  qc: "/docs/processing#qc",
+  made: "/docs/processing#made",
+  processing: "/docs/processing#made",
+  references: "/docs/processing#made",
+  protocol: "/docs/processing#made",
+  sources: "/docs/processing#made",
+  status: "/docs/processing#made",
+  layers: "/docs/processing#layers",
+  file: "/docs/processing#layers",
+  who: "/docs/processing#who",
+};
+function DataRedirect() {
   const { hash } = useLocation();
-  const to = ABOUT_ANCHORS[decodeURIComponent(hash.slice(1))];
-  return <Navigate to={to ? `/data#${to}` : "/data"} replace />;
+  return <Navigate to={DATA_ANCHORS[decodeURIComponent(hash.slice(1))] ?? "/docs/processing"} replace />;
 }
 
 /** External redirect (notebooks live on GitHub). */
@@ -144,11 +159,11 @@ export function AppProviders({ children }: { children: ReactNode }) {
  */
 export const PRERENDER: Record<string, () => Promise<void>> = {
   "/": async () => {},
-  "/fast-search": FastSearch.preload,
-  "/data": Data.preload,
-  "/ai-ready": AiReady.preload,
   "/docs": Docs.preload,
   "/docs/mcp": DocsMcp.preload,
+  "/docs/search": DocsSearch.preload,
+  "/docs/processing": DocsProcessing.preload,
+  "/docs/labels": DocsLabels.preload,
   "/known-issues": KnownIssues.preload,
   "/data-license": DataLicense.preload,
   "/terms": Terms.preload,
@@ -175,11 +190,14 @@ export const AppRoutes = () => (
               <Route path="/study/:gse" element={<StudyDetail />} />
               <Route path="/docs" element={<Docs />} />
               <Route path="/docs/mcp" element={<DocsMcp />} />
+              <Route path="/docs/search" element={<DocsSearch />} />
+              <Route path="/docs/processing" element={<DocsProcessing />} />
+              <Route path="/docs/labels" element={<DocsLabels />} />
               <Route path="/start" element={<Navigate to="/#get-started" replace />} />
-              <Route path="/fast-search" element={<FastSearch />} />
-              <Route path="/data" element={<Data />} />
-              <Route path="/ai-ready" element={<AiReady />} />
-              <Route path="/about" element={<AboutRedirect />} />
+              <Route path="/fast-search" element={<Navigate to="/docs/search" replace />} />
+              <Route path="/data" element={<DataRedirect />} />
+              <Route path="/ai-ready" element={<Navigate to="/docs/labels" replace />} />
+              <Route path="/about" element={<DataRedirect />} />
               <Route path="/brand" element={<Brand />} />
               <Route path="/known-issues" element={<KnownIssues />} />
               <Route path="/gpu-engine" element={<GpuEngine />} />
@@ -218,7 +236,7 @@ export const AppRoutes = () => (
               <Route path="/docs/access" element={<Navigate to="/docs" replace />} />
               <Route path="/docs/data-objects" element={<Navigate to="/docs#singlet-file" replace />} />
               <Route path="/byod" element={<Navigate to="/docs#pipeline" replace />} />
-              <Route path="/pipeline" element={<Navigate to="/data#made" replace />} />
+              <Route path="/pipeline" element={<Navigate to="/docs/processing#made" replace />} />
               <Route path="/notebooks" element={<ExternalRedirect href={NOTEBOOKS_URL} />} />
               <Route path="/benchmarks" element={<Navigate to="/benchmarking" replace />} />
               <Route path="/blog" element={<Navigate to="/" replace />} />

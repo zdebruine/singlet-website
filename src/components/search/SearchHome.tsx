@@ -17,19 +17,19 @@ export function searchPoints(stats: ReturnType<typeof useCorpusStats>): { title:
       title: "Fast search",
       // measured on singlet.bio/search: round trips of 0.17 to 0.5 s on 2026-12-11 (warm), and each answer shows its own time
       line: stats ? `Search ${fmtCompact(stats.cells_in_files)} cells. Answers in under half a second.` : "Answers in under half a second.",
-      to: "/fast-search",
+      to: "/docs/search",
       icon: Zap,
     },
     {
       title: "Uniform reprocessing",
       line: stats ? `${fmtInt(stats.studies_with_files)} GEO studies in ${fmtInt(stats.species_count)} species, all from raw reads with one pipeline.` : "Every study reprocessed from raw reads with one pipeline.",
-      to: "/data",
+      to: "/docs/processing",
       icon: Workflow,
     },
     {
       title: "AI-ready labels",
       line: `Cell type, ancestry and sex for each cell. Sex is called for ${LABEL_AGREEMENT.sexCalled} of cells; GEO states it for ${LABEL_AGREEMENT.sexInGeo}.`,
-      to: "/ai-ready",
+      to: "/docs/labels",
       icon: Tags,
     },
   ];

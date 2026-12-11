@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { CodeBlock } from "@/components/CodeBlock";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { DOC_TOPICS } from "@/components/site/docs-shell";
 import { cn } from "@/lib/utils";
 import { SITE_BASE } from "@/lib/channel";
 import { MCP_URL } from "@/lib/mcp-snippets";
@@ -130,11 +131,13 @@ const Docs = () => {
                     </a>
                   </li>
                 ))}
-                <li>
-                  <Link to="/docs/mcp" className="block -ml-px pl-3 py-1 text-[13px] border-l border-transparent text-muted-foreground hover:text-foreground">
-                    AI assistants (MCP) →
-                  </Link>
-                </li>
+                {[{ to: "/docs/mcp", label: "AI assistants (MCP)" }, ...DOC_TOPICS].map((d) => (
+                  <li key={d.to}>
+                    <Link to={d.to} className="block -ml-px pl-3 py-1 text-[13px] border-l border-transparent text-muted-foreground hover:text-foreground">
+                      {d.label} →
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </nav>
           </aside>
@@ -156,9 +159,11 @@ const Docs = () => {
                     </a>
                   </li>
                 ))}
-                <li>
-                  <Link to="/docs/mcp" className="chip">AI assistants (MCP)</Link>
-                </li>
+                {[{ to: "/docs/mcp", label: "AI assistants (MCP)" }, ...DOC_TOPICS].map((d) => (
+                  <li key={d.to}>
+                    <Link to={d.to} className="chip">{d.label}</Link>
+                  </li>
+                ))}
               </ul>
             </header>
             <SelectedSection.Provider value={active}>
@@ -547,7 +552,7 @@ singlet_study_modalities(singlet_study("${GSE}"))   # what each sample has`}
                 <Mono>GET /api/manifest</Mono> takes the same filters as <Mono>/api/search</Mono> (organism, tissue_group,
                 disease_group, assay_family, cell_type, cell_type_label, sex_genetic, ancestry_genetic, q, min_cells, year_min,
                 year_max) and returns every matching study, up to 2,000, as a manifest or a ready-to-run script, chosen with{" "}
-                <Mono>format=</Mono>. Each row reports <Mono>n_samples_passing_qc</Mono> (<Link to="/data#qc">how QC works</Link>):
+                <Mono>format=</Mono>. Each row reports <Mono>n_samples_passing_qc</Mono> (<Link to="/docs/processing#qc">how QC works</Link>):
               </p>
               <table>
                 <thead>
@@ -695,12 +700,12 @@ accs <- singlet::find("microglia in the aging mouse brain")`}
                 atlas can be traced back to how it was made:
               </p>
               <ul>
-                <li><Mono>reference_build</Mono>: the genome build and annotation the sample was mapped to (see <Link to="/data#made">How the data is made</Link> for the builds per organism). Recorded per cell in <Mono>obs["reference_build"]</Mono> and in the study metadata.</li>
+                <li><Mono>reference_build</Mono>: the genome build and annotation the sample was mapped to (see <Link to="/docs/processing#made">How the data is made</Link> for the builds per organism). Recorded per cell in <Mono>obs["reference_build"]</Mono> and in the study metadata.</li>
                 <li><Mono>singlet_version</Mono>: the pipeline release that produced the counts, in the study metadata, on the study page and from <Mono>/api/bundle/:gse/index</Mono>.</li>
                 <li><Mono>created_at</Mono>: when the study's files were written. The study's <Mono>rev</Mono> changes whenever any of its files does.</li>
               </ul>
               <p>
-                Every read of every run is used (see <Link to="/data#made">What a study goes through</Link>). Before merging
+                Every read of every run is used (see <Link to="/docs/processing#made">What a study goes through</Link>). Before merging
                 studies, check that they share a reference build and pipeline release. The atlas data is <Mono>CC0</Mono> (public
                 domain, no attribution required); the pipeline, packages and site code are <Mono>MIT</Mono> licensed. Details on the{" "}
                 <Link to="/data-license">license page</Link>.
@@ -760,7 +765,7 @@ accs <- singlet::find("microglia in the aging mouse brain")`}
                   </tr>
                   <tr>
                     <td>Control over parameters</td>
-                    <td>None: fixed pipeline, documented in <Link to="/data">How the data is made</Link></td>
+                    <td>None: fixed pipeline, documented in <Link to="/docs/processing">How the data is made</Link></td>
                     <td>Full</td>
                     <td>Full: your reference, your parameters, your pipeline version</td>
                   </tr>
@@ -931,7 +936,7 @@ sc.pp.highly_variable_genes(adata, batch_key="gsm_id")`}
                 indexes yourself.
               </p>
               <ul>
-                <li>Build the pipeline with CMake from the repository, following its README. You need a C++17 toolchain and the reference you map to (see <Link to="/data#made">How the data is made</Link> for the builds the atlas uses).</li>
+                <li>Build the pipeline with CMake from the repository, following its README. You need a C++17 toolchain and the reference you map to (see <Link to="/docs/processing#made">How the data is made</Link> for the builds the atlas uses).</li>
                 <li>Plan for alignment-scale compute: tens of GB of memory for a human or mouse index, and hours per sample on a workstation.</li>
                 <li><Mono>singlet.run_pipeline("SRR…", output_dir="results/")</Mono> runs the binary from Python, and <Mono>singlet.load_dir()</Mono> reads its output as <Mono>AnnData</Mono>.</li>
                 <li>To keep private results next to the public catalog, add them under <a href="#private-projects">Private projects</a>.</li>

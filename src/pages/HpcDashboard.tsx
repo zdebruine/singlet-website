@@ -361,7 +361,7 @@ const HpcDashboard = () => {
               <strong className="font-semibold">No reprocessing jobs are running.</strong> The figures below describe the last campaign, not the
               catalog: {fmtNum(k.samples_pending)} samples were still queued when it stopped and none is in flight. For what you can download,
               and where every sample stands, see{" "}
-              <Link to="/data#made" className="text-primary hover:underline">
+              <Link to="/docs/processing#made" className="text-primary hover:underline">
                 Processing status
               </Link>
               .

@@ -11,6 +11,7 @@ import { searchDestination } from "@/lib/search-routing";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import { LiveDot, LiveNumber, useCorpusStats } from "@/components/site/kit";
+import { LabelExplorer } from "@/components/site/LabelExplorer";
 import { askCells } from "@/integrations/api/cells";
 import { fmtCompact, fmtInt } from "@/lib/catalog-display";
 import { CITATION, DEMO_QUESTION, DEVELOPED_BY, LABEL_AGREEMENT } from "@/lib/site-facts";
@@ -139,35 +140,6 @@ function OnePipeline() {
   );
 }
 
-/** Donor sex as GEO records it, against what singlet calls from the reads. */
-function LabelBars() {
-  const bars: [string, string, boolean][] = [
-    ["Donor sex recorded in GEO", LABEL_AGREEMENT.sexInGeo, false],
-    ["Chromosomal sex called by singlet", LABEL_AGREEMENT.sexCalled, true],
-  ];
-  return (
-    <div className="site-card p-6">
-      <p className="text-[13px] text-muted-foreground">Share of cells with a sex label</p>
-      <ul className="mt-4 space-y-5">
-        {bars.map(([k, v, ours]) => (
-          <li key={k}>
-            <div className="flex items-baseline justify-between text-[14.5px]">
-              <span>{k}</span>
-              <span className="font-semibold tabular">{v}</span>
-            </div>
-            <div className="mt-2 h-2.5 rounded-full bg-secondary">
-              <div className={cn("h-2.5 rounded-full", ours ? "bg-[var(--tile-lit)]" : "bg-[var(--tile-3)]")} style={{ width: v }} />
-            </div>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-6 border-t pt-4 text-[14px] text-muted-foreground site-hair">
-        Every cell also carries a Cell Ontology cell type, and human donors a genetic ancestry (HANCESTRO).
-      </p>
-    </div>
-  );
-}
-
 export function Why() {
   const stats = useCorpusStats();
   return (
@@ -185,7 +157,7 @@ export function Why() {
               <Stat value="<0.5 s" label="for a typical answer" />
             </>
           }
-          more={{ to: "/fast-search", label: "How search works" }}
+          more={{ to: "/docs/search", label: "How search works" }}
           visual={<LiveSearch />}
         />
         <Pillar
@@ -201,14 +173,14 @@ export function Why() {
               <Stat value={stats ? String(stats.species_count) : "…"} label="species" />
             </>
           }
-          more={{ to: "/data", label: "How it is made" }}
+          more={{ to: "/docs/processing", label: "How it is made" }}
           visual={<OnePipeline />}
         />
         <Pillar
           n="03"
           id="labels"
           title="Labels your AI can trust."
-          text="Cell type, sex and ancestry are called from each cell's own reads, not copied from metadata that is usually missing."
+          text="Cell type, sex and ancestry come from each cell's own reads, not from metadata that is usually missing. Pick a label to see how it is measured."
           stats={
             <>
               <Stat value={LABEL_AGREEMENT.sexCalled} label={`of cells with a sex call, vs ${LABEL_AGREEMENT.sexInGeo} in GEO`} />
@@ -216,8 +188,8 @@ export function Why() {
               <Stat value="CC0" label="data and labels, free to reuse" />
             </>
           }
-          more={{ to: "/ai-ready", label: "Why it is AI-ready" }}
-          visual={<LabelBars />}
+          more={{ to: "/docs/labels", label: "Every label and how it is measured" }}
+          visual={<LabelExplorer compact />}
         />
       </div>
     </section>
