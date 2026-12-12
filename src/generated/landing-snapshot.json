@@ -1,23 +1,23 @@
 {
- "at": "2026-12-11T21:29:23.758Z",
+ "at": "2026-12-12T13:09:08.566Z",
  "stats": {
-  "total_samples": 32738,
-  "success_samples": 17742,
-  "total_cells": 117591205,
-  "species_count": 18,
-  "series_count": 2662,
+  "total_samples": 33700,
+  "success_samples": 18545,
+  "total_cells": 123387914,
+  "species_count": 19,
+  "series_count": 2758,
   "avg_mapping_rate": null,
-  "avg_median_genes": 2630,
-  "success_rate": 0.5419390310953632,
-  "geo_samples_known": 33047,
-  "ingestion_rate": 0.9906496807577088,
-  "coverage_rate": 0.5368717281447635,
+  "avg_median_genes": 2636,
+  "success_rate": 0.5502967359050445,
+  "geo_samples_known": 34009,
+  "ingestion_rate": 0.990914169778588,
+  "coverage_rate": 0.5452968331912141,
   "failure_categories": [],
-  "studies_with_files": 2614,
-  "files_published": 2527,
-  "studies_withheld": 48,
-  "samples_in_files": 17485,
-  "cells_in_files": 117591205,
+  "studies_with_files": 2707,
+  "files_published": 2729,
+  "studies_withheld": 51,
+  "samples_in_files": 18286,
+  "cells_in_files": 123387914,
   "qc": {
    "removed_samples": 0,
    "low_qc_samples": 0,
@@ -39,25 +39,25 @@
   "samples_unusable": 1,
   "studies_unusable": 0,
   "accounting": {
-   "studies_tracked": 2662,
+   "studies_tracked": 2758,
    "studies_without_samples": 0,
-   "studies_with_samples": 2662,
-   "studies_published": 2527,
-   "studies_downloadable": 2614,
-   "studies_withheld": 48,
+   "studies_with_samples": 2758,
+   "studies_published": 2729,
+   "studies_downloadable": 2707,
+   "studies_withheld": 51,
    "studies_awaiting_index": 1,
-   "samples_advertised": 33047,
+   "samples_advertised": 34009,
    "samples_not_ingested": 309,
    "samples_failed": 0,
-   "samples_other": 14996,
-   "samples_done": 17742,
-   "done_in_files": 17719,
-   "done_not_in_files": 23,
+   "samples_other": 15155,
+   "samples_done": 18545,
+   "done_in_files": 18543,
+   "done_not_in_files": 2,
    "in_files_unusable": 1,
    "in_files_removed": 0,
    "in_files_low_qc": 0,
-   "in_files_usable_withheld": 233,
-   "in_files_usable_downloadable": 17485
+   "in_files_usable_withheld": 256,
+   "in_files_usable_downloadable": 18286
   }
  },
  "facets": {
@@ -902,9 +902,9 @@
  "search": {
   "lead": {
    "q": "T cells in human blood",
-   "cells": 9004805,
-   "samples": 2412,
-   "studies": 305,
+   "cells": 9677400,
+   "samples": 2574,
+   "studies": 329,
    "readings": [
     {
      "text": "t cells",
@@ -929,26 +929,26 @@
      "parts": [
       {
        "label": "naive thymus-derived CD4-positive, alpha-beta T cell",
-       "cells": 2187170
+       "cells": 2347759
       },
       {
        "label": "central memory CD4-positive, alpha-beta T cell",
-       "cells": 2115175
+       "cells": 2278847
       },
       {
        "label": "effector CD8-positive, alpha-beta T cell",
-       "cells": 1028211
+       "cells": 1086427
       },
       {
        "label": "naive thymus-derived CD8-positive, alpha-beta T cell",
-       "cells": 725709
+       "cells": 770699
       },
       {
        "label": "effector memory CD8-positive, alpha-beta T cell",
-       "cells": 714340
+       "cells": 744088
       }
      ],
-     "rest": 2234200
+     "rest": 2449580
     },
     {
      "field": "sex",
@@ -956,14 +956,14 @@
      "parts": [
       {
        "label": "male",
-       "cells": 5058683
+       "cells": 5429521
       },
       {
        "label": "female",
-       "cells": 3814333
+       "cells": 4112261
       }
      ],
-     "rest": 131789
+     "rest": 135618
     },
     {
      "field": "donor_status",
@@ -971,14 +971,14 @@
      "parts": [
       {
        "label": "diseased",
-       "cells": 1786378
+       "cells": 1917597
       },
       {
        "label": "healthy",
-       "cells": 613724
+       "cells": 656550
       }
      ],
-     "rest": 6604703
+     "rest": 7103253
     },
     {
      "field": "perturbation",
@@ -986,18 +986,18 @@
      "parts": [
       {
        "label": "treated",
-       "cells": 2440454
+       "cells": 2560311
       },
       {
        "label": "control",
-       "cells": 349935
+       "cells": 365909
       },
       {
        "label": "genetic",
        "cells": 26167
       }
      ],
-     "rest": 6188249
+     "rest": 6725013
     }
    ]
   },
@@ -1015,45 +1015,45 @@
     "name": "healthy and diseased",
     "a": {
      "q": "healthy T cells in human blood",
-     "cells": 613724,
-     "samples": 128,
-     "studies": 41
+     "cells": 656550,
+     "samples": 139,
+     "studies": 45
     },
     "b": {
      "q": "diseased T cells in human blood",
-     "cells": 1786378,
-     "samples": 421,
-     "studies": 59
+     "cells": 1917597,
+     "samples": 451,
+     "studies": 64
     }
    },
    {
     "name": "treated and untreated",
     "a": {
      "q": "treated T cells in human blood",
-     "cells": 2440454,
-     "samples": 558,
-     "studies": 80
+     "cells": 2560311,
+     "samples": 579,
+     "studies": 84
     },
     "b": {
      "q": "untreated T cells in human blood",
-     "cells": 349935,
-     "samples": 100,
-     "studies": 32
+     "cells": 365909,
+     "samples": 109,
+     "studies": 33
     }
    },
    {
     "name": "female and male",
     "a": {
      "q": "female T cells in human blood",
-     "cells": 3814333,
-     "samples": 1147,
-     "studies": 212
+     "cells": 4112261,
+     "samples": 1229,
+     "studies": 231
     },
     "b": {
      "q": "male T cells in human blood",
-     "cells": 5058683,
-     "samples": 1416,
-     "studies": 244
+     "cells": 5429521,
+     "samples": 1509,
+     "studies": 264
     }
    }
   ]
