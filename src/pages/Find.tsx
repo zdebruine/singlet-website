@@ -3,10 +3,10 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { AccountMenu } from "@/components/auth/AccountMenu";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { Copy, fmt, Logo, Mark, Num, Panel, Prompt, Q, RangeHist } from "@/components/find/parts";
+import { Copy, fmt, Logo, Mark, Num, Panel, Prompt, Row, Q, RangeHist } from "@/components/find/parts";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { apiClient } from "@/integrations/api/client";
-import { cellHist, choicesWhere, Cube, estimateQc, exactQc, FIELDS, logBins, noChoices, planParts, type CellSample, type Choices, type CubeWire, type Recount } from "@/lib/cube";
+import { cellHist, choicesWhere, Cube, estimateQc, exactQc, FIELDS, logBins, NONE, noChoices, planParts, type CellSample, type Choices, type CubeWire, type Recount } from "@/lib/cube";
 import { aiSearches, ask, cellSample, downloadPart, downloads, FILE_LAYERS, FindError, FREE_AI_SEARCHES, FREE_DOWNLOADS, LAYERS, rangeCount, saveBlob, SIGNED_OUT_CELLS, type FindAnswer, type Part } from "@/lib/find-api";
 import { GITHUB_REPO } from "@/lib/install-snippets";
 import { MCP_URL } from "@/lib/mcp-snippets";
@@ -512,13 +512,18 @@ function Answer({ text, setText, submit, ai, setAi, answerQ, example, signedIn, 
                           <b>
                             {choices.age[0]}–{choices.age[1]} y
                           </b>{" "}
-                          · {fmt(rc.cells)} cells with an exact age
+                          · {fmt(rc.age.lo.reduce((a, y, i) => a + (y >= choices.age![0] && y <= choices.age![1] ? rc.age.cells[i] : 0), 0))} cells in range
                         </>
                       ) : (
                         <>age recorded for {fmt(rc.age.known)} of {fmt(total)} cells</>
                       )}
                     </p>
                     <RangeHist edges={[...rc.age.lo, rc.age.max + 1]} cells={rc.age.cells} range={choices.age} onRange={(r) => setChoices((c) => ({ ...c, age: r }))} unit="y" />
+                    {(rc.age.unknown > 0 || choices.noAge) && (
+                      <div className="list" style={{ marginTop: 6 }}>
+                        <Row v={{ key: NONE, id: null, label: "no exact age", cells: rc.age.unknown, out: !!choices.noAge }} total={total} onToggle={() => setChoices((c) => ({ ...c, noAge: !c.noAge }))} />
+                      </div>
+                    )}
                   </div>
                 )}
                 {panel("development_stage")}
@@ -537,11 +542,11 @@ function Answer({ text, setText, submit, ai, setAi, answerQ, example, signedIn, 
               <div className="const">
                 <span>All {fmt(rc.samples)} samples</span>
                 {constant.map((x) => (
-                  <span key={x.f.key} style={{ color: "var(--ink)" }}>
-                    {x.vals[0].label}
+                  <span key={x.f.key}>
+                    {x.f.title.toLowerCase()} <b style={{ color: "var(--ink)", fontWeight: 500 }}>{x.vals[0].label}</b>
                   </span>
                 ))}
-                <span>reference GRCh38-2024-A for human</span>
+                {constant.some((x) => x.f.key === "organism" && x.vals[0].label === "Homo sapiens") && <span>reference GRCh38-2024-A</span>}
               </div>
             )}
           </>
@@ -715,7 +720,7 @@ function Rail({ cube, rc, choices, setChoices, base, sample, sampleLoading, q, e
   };
 
   const described = q || "these cells";
-  const prompt = `With the singlet connector, find ${described}${Object.values(choices.out).some((s) => s.size) || choices.studies.size || choices.age ? " (with the values I left out on singlet.bio removed)" : ""}, tell me how many there are and which studies they come from, and give me ${fmt(target)} of them.`;
+  const prompt = `With the singlet connector, find ${described}${Object.values(choices.out).some((s) => s.size) || choices.studies.size || choices.age || choices.noAge ? " (with the values I left out on singlet.bio removed)" : ""}, tell me how many there are and which studies they come from, and give me ${fmt(target)} of them.`;
   const file = fileName ?? "singlet_cells_….zip";
   const lines = READ_LINES[lang];
 

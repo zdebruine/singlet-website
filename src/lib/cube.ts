@@ -65,6 +65,8 @@ export interface Choices {
   /** studies left out (local study index) */
   studies: Set<number>;
   age: [number, number] | null;
+  /** leave out the samples with no exact age (kept by default, whatever the age range) */
+  noAge?: boolean;
   umi: [number, number] | null;
   genes: [number, number] | null;
 }
@@ -106,7 +108,7 @@ export interface Recount {
   studies: number;
   fields: Record<string, Value[]>;
   studyRows: StudyRow[];
-  age: Hist & { known: number };
+  age: Hist & { known: number; unknown: number };
   /** cells per sample that pass every choice (local sample index) */
   perSample: Float64Array;
   ms: number;
@@ -234,7 +236,11 @@ export class Cube {
     });
     const study = this.w.samples.study;
     if (c.studies.size) for (let i = 0; i < S; i++) if (c.studies.has(study[i])) fail(i, STUDY);
-    if (c.age) for (let i = 0; i < S; i++) if (!(this.ages[i] >= c.age[0] && this.ages[i] <= c.age[1])) fail(i, AGE);
+    if (c.age || c.noAge)
+      for (let i = 0; i < S; i++) {
+        const a = this.ages[i];
+        if (!(a >= 0) ? c.noAge : c.age && !(a >= c.age[0] && a <= c.age[1])) fail(i, AGE);
+      }
 
     const ctOut = this.ctOutMask(c);
     const sexOut = c.out.sex;
@@ -309,19 +315,24 @@ export class Cube {
     // ages: cells per year passing every other choice
     const ageSums = new Map<number, number>();
     let known = 0;
+    let unknown = 0;
     let amin = Infinity;
     let amax = -Infinity;
     for (let i = 0; i < S; i++) {
       const w = nearSample[i];
       const a = this.ages[i];
-      if (!w || !(a >= 0) || (sFail[i] !== -1 && sFail[i] !== AGE)) continue;
+      if (!w || (sFail[i] !== -1 && sFail[i] !== AGE)) continue;
+      if (!(a >= 0)) {
+        unknown += w;
+        continue;
+      }
       const y = Math.floor(a);
       ageSums.set(y, (ageSums.get(y) ?? 0) + w);
       known += w;
       amin = Math.min(amin, y);
       amax = Math.max(amax, y);
     }
-    const age: Recount["age"] = { lo: [], cells: [], min: amin, max: amax, known };
+    const age: Recount["age"] = { lo: [], cells: [], min: amin, max: amax, known, unknown };
     if (known) for (let y = amin; y <= amax; y++) {
       age.lo.push(y);
       age.cells.push(ageSums.get(y) ?? 0);
@@ -476,7 +487,16 @@ export function estimateQc(cube: Cube, sample: CellSample, umi: [number, number]
 }
 
 /** Exact shares from a cell-index count grouped by (sample, cell type, sex): passing cells over the cube's cells of that group. */
-export function exactQc(cube: Cube, groups: { sample?: string; cell_type?: string | null; sex?: string | null; n_cells: number }[]): Float32Array {
+const SEX_IDS: Record<string, string> = { "PATO:0000383": "female", "PATO:0000384": "male", "PATO:0001340": "ambiguous" };
+
+/** The cube keys sex by label; the cell index answers with PATO ids (and sex_label). */
+function sexKey(g: { sex?: string | null; sex_label?: string | null }): string {
+  if (g.sex_label) return g.sex_label;
+  if (!g.sex) return "unknown";
+  return SEX_IDS[g.sex] ?? g.sex;
+}
+
+export function exactQc(cube: Cube, groups: { sample?: string; cell_type?: string | null; sex?: string | null; sex_label?: string | null; n_cells: number }[]): Float32Array {
   const sOf = new Map(cube.w.samples.gsm.map((g, i) => [g, i]));
   const ctOf = new Map<string, number>();
   cube.w.cell_types.forEach((t, i) => ctOf.set(t.id ?? "unknown", i));
@@ -486,7 +506,7 @@ export function exactQc(cube: Cube, groups: { sample?: string; cell_type?: strin
   for (const g of groups) {
     const s = sOf.get(g.sample ?? "");
     const t = ctOf.get(g.cell_type ?? "unknown");
-    const x = sexOf.get(g.sex ?? "unknown");
+    const x = sexOf.get(sexKey(g));
     if (s === undefined || t === undefined || x === undefined) continue;
     pass.set(key(s, t, x), (pass.get(key(s, t, x)) ?? 0) + g.n_cells);
   }
@@ -514,7 +534,7 @@ type Tree = Record<string, unknown>;
 export function choicesWhere(base: unknown, cube: Cube, rc: Recount, c: Choices): Tree | null {
   const parts: Tree[] = [];
   if (base) parts.push(base as Tree);
-  const sampleChoice = c.studies.size || c.age || FIELDS.some((f) => f.level === "sample" && c.out[f.key]?.size);
+  const sampleChoice = c.studies.size || c.age || c.noAge || FIELDS.some((f) => f.level === "sample" && c.out[f.key]?.size);
   if (sampleChoice) {
     const gsms = cube.w.samples.gsm.filter((_, i) => rc.perSample[i] > 0);
     parts.push({ field: "sample", any: gsms });

@@ -10,7 +10,7 @@ import { assertQuestionUnderstood, cacheKey, fieldsBody, parseCellRequest, unmap
 import { cellLineTypes, sampleColumns } from "../../functions/_shared/cells/export";
 import { withCellLines } from "../../functions/_shared/cells/cell-lines";
 import { buildCube } from "../../functions/_shared/cells/cube";
-import { choicesWhere, Cube, noChoices, planParts, type Choices, type CubeWire } from "../lib/cube";
+import { choicesWhere, Cube, exactQc, noChoices, planParts, type Choices, type CubeWire } from "../lib/cube";
 
 const cellTypes = [
   { code: 0, id: null, label: "unknown", anc: [] },
@@ -558,6 +558,33 @@ describe("answer cube: the browser's recount agrees with the API", () => {
     expect(row.out).toBe(true);
     expect(row.cells).toBe(30);
     expect(rc.fields.cell_type.find((v) => v.key === cd8)!.depth).toBe(1);
+  });
+  it("an age range keeps the samples with no exact age until they are left out", async () => {
+    const { cube } = await cubeOf(null);
+    cube.ages[0] = NaN; // a sample whose age GEO does not give
+    const all = cube.recount(noChoices());
+    expect(all.age.unknown).toBe(all.perSample[0]);
+    expect(all.age.unknown).toBeGreaterThan(0);
+    const c = noChoices();
+    c.age = [all.age.max + 1, all.age.max + 2];
+    const rc = cube.recount(c);
+    expect(rc.cells).toBe(all.age.unknown);
+    c.noAge = true;
+    expect(cube.recount(c).cells).toBe(0);
+    c.age = null;
+    const known = cube.recount(c);
+    expect(known.cells).toBe(all.cells - all.age.unknown);
+  });
+  it("the cell index's exact range counts land on the cube's rows (sex comes as PATO ids)", async () => {
+    const { cube } = await cubeOf(null);
+    const groups: { sample: string; cell_type: string | null; sex: string | null; n_cells: number }[] = [];
+    const ids: Record<string, string | null> = { female: "PATO:0000383", male: "PATO:0000384", unknown: null };
+    for (let r = 0; r < cube.n; r++) {
+      const sex = cube.w.sexes[cube.sex[r]];
+      groups.push({ sample: cube.w.samples.gsm[cube.s[r]], cell_type: cube.w.cell_types[cube.ct[r]].id, sex: sex in ids ? ids[sex] : sex, n_cells: cube.cells[r] });
+    }
+    const q = exactQc(cube, groups);
+    expect(Array.from(q).every((x) => x === 1)).toBe(true);
   });
   it("splits a large download into files of at most 10,000 cells", async () => {
     const { cube } = await cubeOf(null);
