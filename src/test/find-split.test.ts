@@ -22,6 +22,13 @@ describe("a download part too big to read at once", () => {
     expect(a.maxCells).toBeLessThan(10000 / 1.6);
     expect(a.maxCells).toBeGreaterThan(5000);
   });
+  it("splits a group download into a file per group, then asks a group for fewer cells", () => {
+    const groups = [{ name: "KO", where: 1 }, { name: "WT", where: 2 }];
+    const ps = splitPart({ where: 0, maxCells: 4897, groups }, 1.3);
+    expect(ps.map((p) => p.groups!.map((g) => g.name))).toEqual([["KO"], ["WT"]]);
+    expect(ps.every((p) => p.maxCells === 4897)).toBe(true);
+    expect(splitPart(ps[0], 1.3)[0].maxCells).toBeLessThan(4897 / 1.3);
+  });
   it("gives up on a part it cannot split", () => {
     expect(splitPart({ where: null, maxCells: 10 }, 2)).toEqual([]);
   });

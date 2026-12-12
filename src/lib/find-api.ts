@@ -137,6 +137,9 @@ export function overBudget(e: unknown): number {
 
 /** A part refused as over budget, as smaller parts: its samples in two halves, or one sample with fewer cells. */
 export function splitPart(p: Part, ratio: number): Part[] {
+  // groups: a file for each group (each still carries its group's name)
+  if (p.groups && p.groups.length > 1) return p.groups.map((g) => ({ where: p.where, maxCells: p.maxCells, groups: [g] }));
+  if (p.groups) return p.maxCells > 1 ? [{ ...p, maxCells: Math.floor(p.maxCells / (ratio * 1.15)) }] : [];
   const ss = p.samples ?? [];
   const mk = (xs: { gsm: string; cells: number }[], max?: number): Part => ({
     where: { and: [p.base, { field: "sample", any: xs.map((x) => x.gsm) }] },

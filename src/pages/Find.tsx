@@ -675,6 +675,10 @@ function Rail({ cube, rc, choices, setChoices, base, sample, sampleLoading, q, e
   const geneHist = useMemo(() => (sample ? cellHist(cube, sample, rc, noRange, "genes", geneEdges) : []), [sample, rc, geneEdges]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const groups = example?.groups;
+  // groups: each group's cells; equal numbers when the question asked for them
+  const per = groups ? groups.map((g) => g.gsms.reduce((k, gsm) => k + (rc.perSample[cube.w.samples.gsm.indexOf(gsm)] ?? 0), 0)) : [];
+  const each = groups && example?.equal ? Math.floor(Math.min(target / groups.length, ...per.filter((x) => x > 0))) : 0;
+  const shown = each ? each * per.filter((x) => x > 0).length : target;
   const download = async () => {
     if (!signedIn && downloads.count() >= FREE_DOWNLOADS) {
       onGate();
@@ -683,9 +687,7 @@ function Rail({ cube, rc, choices, setChoices, base, sample, sampleLoading, q, e
     const where = choicesWhere(base, cube, rc, choices);
     let parts: Part[];
     if (groups && target <= 10000) {
-      // one file, a share for each group; equal numbers when the question asked for them
-      const per = groups.map((g) => g.gsms.reduce((k, gsm) => k + (rc.perSample[cube.w.samples.gsm.indexOf(gsm)] ?? 0), 0));
-      const each = example?.equal ? Math.floor(Math.min(target / groups.length, ...per.filter((x) => x > 0))) : 0;
+      // one file, a share for each group (split into a file per group if it is too much to read at once)
       const tot = per.reduce((a, b) => a + b, 0) || 1;
       parts = [
         {
@@ -909,7 +911,7 @@ function Rail({ cube, rc, choices, setChoices, base, sample, sampleLoading, q, e
             </label>
           </div>
           <button type="button" className={`go${dl.kind === "done" ? " done" : ""}`} disabled={dl.kind === "getting" || dl.kind === "downloading"} onClick={download}>
-            {dl.kind === "idle" && <>Download {fmt(target)} cells</>}
+            {dl.kind === "idle" && <>Download {fmt(shown)} cells</>}
             {dl.kind === "error" && <>Try again</>}
             {dl.kind === "getting" && (
               <>
