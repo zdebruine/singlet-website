@@ -703,26 +703,54 @@ function Rail({ cube, rc, choices, setChoices, base, sample, sampleLoading, q, e
     let cells = 0;
     let splits = 0;
     try {
-      for (let i = 0; i < jobs.length; i++) {
-        setDl({ kind: "getting", part: i + 1, parts: jobs.length });
-        let got: { blob: Blob; name: string; cells: number };
-        try {
-          got = await downloadPart(jobs[i].p, jobs[i].layer, (bytes) => setDl({ kind: "downloading", part: i + 1, parts: jobs.length, bytes }), ctl.signal);
-        } catch (e) {
-          // too much to read in one file (cells scattered through large samples): the same samples in smaller files
-          const ratio = overBudget(e);
-          const smaller = ratio ? splitPart(jobs[i].p, ratio) : [];
-          if (!smaller.length || splits++ > 24) throw e;
-          jobs.splice(i, 1, ...smaller.map((p) => ({ layer: jobs[i].layer, p })));
-          i--;
-          continue;
+      // two files at a time: most of a file's time is the data Worker reading and decoding its cells, not the transfer
+      const queue = [...jobs];
+      const bytes = new Map<number, number>();
+      let seq = 0;
+      const show = () => {
+        const total = files.length + queue.length + bytes.size;
+        const moving = [...bytes.values()].reduce((a, b) => a + b, 0);
+        setDl(moving > 0 ? { kind: "downloading", part: files.length + 1, parts: total, bytes: moving } : { kind: "getting", part: files.length + 1, parts: total });
+      };
+      const worker = async () => {
+        for (;;) {
+          const job = queue.shift();
+          if (!job) {
+            // a file still being fetched may yet be split into more
+            if (!bytes.size) return;
+            await new Promise((r) => setTimeout(r, 150));
+            continue;
+          }
+          const id = seq++;
+          bytes.set(id, 0);
+          show();
+          let got: { blob: Blob; name: string; cells: number };
+          try {
+            got = await downloadPart(job.p, job.layer, (n) => (bytes.set(id, n), show()), ctl.signal);
+          } catch (e) {
+            bytes.delete(id);
+            // too much to read in one file (cells scattered through large samples): the same samples in smaller files
+            const ratio = overBudget(e);
+            const smaller = ratio ? splitPart(job.p, ratio) : [];
+            if (!smaller.length || splits++ > 24) throw e;
+            const layer = job.layer;
+            queue.unshift(...smaller.map((p) => ({ layer, p })));
+            continue;
+          }
+          bytes.delete(id);
+          const many = files.length + queue.length + bytes.size > 0 || jobs.length > 1;
+          const fname = many ? got.name.replace(/\.zip$/, `_${job.layer}_part${String(files.length + 1).padStart(2, "0")}.zip`) : got.name;
+          saveBlob(got.blob, fname);
+          files.push(fname);
+          cells += job.layer === [...layers][0] ? got.cells : 0;
+          show();
         }
-        const { blob, name } = got;
-        const fname = jobs.length > 1 ? name.replace(/\.zip$/, `_${jobs[i].layer}_part${String(i + 1).padStart(2, "0")}.zip`) : name;
-        saveBlob(blob, fname);
-        files.push(fname);
-        cells += jobs[i].layer === [...layers][0] ? got.cells : 0;
-      }
+      };
+      setDl({ kind: "getting", part: 1, parts: jobs.length });
+      await Promise.all([worker(), worker()]).catch((e) => {
+        ctl.abort();
+        throw e;
+      });
       downloads.bump();
       setFileName(files.length === 1 ? files[0] : files[0].replace(/_part\d+\.zip$/, "_part*.zip"));
       setDl({ kind: "done", files, cells });
