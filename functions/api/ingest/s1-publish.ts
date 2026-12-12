@@ -1,7 +1,7 @@
 /**
  * Rolling ingest, step 2 and 3: publish a study's manifest. Beta channel only (403 elsewhere).
  *
- *   POST /api/ingest/s1-publish    body as POST /api/ingest/s1-study: { manifest, final?, force?, migration?, base_rev? }
+ *   POST /api/ingest/s1-publish    body as POST /api/ingest/s1-study: { manifest, final?, force?, migration?, base_rev?, removed? }
  *
  * base_rev (optional compare-and-swap, for several shippers publishing into one study): the rev of the stored manifest the shipper merged
  * onto ("" when GET ?gse= found none). The manifest write is conditional on the stored manifest's ETag (or, for a first publish, on no
@@ -42,6 +42,12 @@ interface Env {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const LABEL_KEY_RE = /s1\/a\/GSM\d+\/[0-9a-f]{32}\.parquet/g;
+
+/** The sample accessions a study manifest lists. */
+function gsmsOf(manifest: unknown): string[] {
+  const samples = (manifest as { samples?: { gsm?: unknown }[] } | null)?.samples;
+  return Array.isArray(samples) ? samples.map((s) => String(s?.gsm ?? "")).filter(Boolean) : [];
+}
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!isRollingChannel(env)) return json({ error: "Rolling ingest is enabled only on the production channel (CHANNEL=production)" }, 403);
@@ -111,6 +117,15 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
       // 2. manifest to R2 (only a complete post: a slice of a sliced study is D1 only)
       if (parsed.final) {
+        // A publish never drops a sample by accident: each sample of the stored manifest is in the new one or named in `removed`
+        // (the retraction tool). Anything else is refused and nothing is written.
+        const old = await bucket.get(manifestKey(study.gse));
+        if (old) {
+          const kept = new Set([...gsmsOf(body.manifest), ...(Array.isArray(body.removed) ? body.removed.map(String) : [])]);
+          const dropped = gsmsOf(await old.json()).filter((g) => !kept.has(g));
+          if (dropped.length)
+            return json({ error: "The publish would drop samples of the stored study without naming them in removed; nothing written", gse: study.gse, dropped: dropped.slice(0, 50), n_dropped: dropped.length }, 409);
+        }
         const text = JSON.stringify(body.manifest);
         const bytes = new TextEncoder().encode(text);
         const sha = await sha256Hex(text);
