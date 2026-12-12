@@ -1,13 +1,6 @@
-import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import { apiClient } from "@/integrations/api/client";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { SITE_BASE } from "@/lib/channel";
-import { Hero } from "@/components/landing/Hero";
-import { Cite, SearchBar, Why } from "@/components/landing/sections";
+import Find from "./Find";
 
 // The home page is a box to describe cells in, and the reasons to use it. Who arrives and what each part must do is in
 // docs/LANDING.md; how the data is made is on /data. The page is prerendered at build time
@@ -41,30 +34,7 @@ const JSON_LD = {
 
 const Index = () => {
   usePageMeta({ path: "/", jsonLd: JSON_LD });
-  const { hash } = useLocation();
-  const { data: stats } = useQuery({ queryKey: ["corpus-stats"], queryFn: () => apiClient.stats(), staleTime: 120_000 });
-
-  // /#get-started (also /start and /quickstart), /#search and /#why scroll to their section; the old /#connect and
-  // /#access land on Get started, which is now in the hero.
-  useEffect(() => {
-    if (!hash) return;
-    const id = decodeURIComponent(hash.slice(1)).split("/")[0];
-    const t = setTimeout(() => document.getElementById(id === "connect" || id === "access" || id === "code" ? "get-started" : id)?.scrollIntoView({ block: "start" }), 60);
-    return () => clearTimeout(t);
-  }, [hash]);
-
-  return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Navbar />
-      <main className="flex-1">
-        <Hero stats={stats} />
-        <SearchBar />
-        <Why />
-        <Cite />
-      </main>
-      <Footer />
-    </div>
-  );
+  return <Find />;
 };
 
 export default Index;

@@ -20,7 +20,7 @@ const DocsMcp = lazyRoute(() => import("./pages/DocsMcp.tsx"));
 const DocsSearch = lazyRoute(() => import("./pages/DocsSearch.tsx"));
 const DocsProcessing = lazyRoute(() => import("./pages/DocsProcessing.tsx"));
 const DocsLabels = lazyRoute(() => import("./pages/DocsLabels.tsx"));
-const Search = lazyRoute(() => import("./pages/Search.tsx"));
+const Search = lazyRoute(() => import("./pages/Find.tsx"));
 const Analyze = lazyRoute(() => import("./pages/Analyze.tsx"));
 const AnalyzeConnect = lazyRoute(() => import("./pages/AnalyzeConnect.tsx"));
 const StudyDetail = lazyRoute(() => import("./pages/StudyDetail.tsx"));

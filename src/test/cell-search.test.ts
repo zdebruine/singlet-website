@@ -9,6 +9,8 @@ import { parseCellQuestion, readAges, readAmount } from "../../functions/_shared
 import { assertQuestionUnderstood, cacheKey, fieldsBody, parseCellRequest, unmappedFor } from "../../functions/_shared/cells/http";
 import { cellLineTypes, sampleColumns } from "../../functions/_shared/cells/export";
 import { withCellLines } from "../../functions/_shared/cells/cell-lines";
+import { buildCube } from "../../functions/_shared/cells/cube";
+import { choicesWhere, Cube, exactQc, noChoices, planParts, type Choices, type CubeWire } from "../lib/cube";
 
 const cellTypes = [
   { code: 0, id: null, label: "unknown", anc: [] },
@@ -503,5 +505,93 @@ describe("cell search: ontology ids and unreadable questions", () => {
     expect(() => assertQuestionUnderstood("CL:9999999 zorblax", nl, false)).toThrow(QueryError);
     const ok = parseCellQuestion("CL:0000084", idx, facts);
     expect(() => assertQuestionUnderstood("CL:0000084", ok, false)).not.toThrow();
+  });
+});
+
+describe("answer cube: the browser's recount agrees with the API", () => {
+  const cubeOf = async (where: unknown) => {
+    const w = parseWhere(where);
+    const r = runCellQuery({ where: w, include_low_qc: false, limit: 20, offset: 0 }, idx, facts);
+    const wire = await buildCube(w, r, idx, facts, async () => new Map([["GSE1", "A study"]]));
+    if (!("v" in wire)) throw new Error("skipped");
+    return { r, cube: new Cube(JSON.parse(JSON.stringify(wire)) as CubeWire) };
+  };
+  it("counts every cell with no choices, and per field", async () => {
+    const { r, cube } = await cubeOf(null);
+    const rc = cube.recount(noChoices());
+    expect(rc.cells).toBe(r.totals.cells);
+    expect(rc.samples).toBe(r.totals.samples);
+    expect(rc.studies).toBe(r.totals.studies);
+    expect(rc.studyRows.find((s) => s.gse === "GSE1")?.title).toBe("A study");
+    const lung = rc.fields.tissue.find((v) => v.label === "lung")!;
+    expect(lung.cells).toBe(run({ tissue: "lung" }).totals.cells);
+  });
+  it("leaving values out matches the filter it turns into", async () => {
+    const { cube } = await cubeOf(null);
+    const cases: ((c: Choices) => void)[] = [
+      (c) => (c.out.cell_type = new Set([cube.w.cell_types.findIndex((t) => t.id === "CL:0000084")])),
+      (c) => (c.out.sex = new Set([1])),
+      (c) => (c.out.ancestry = new Set([0])),
+      (c) => (c.out.tissue = new Set([cube.w.terms.tissue.findIndex((t) => t[1] === "liver")])),
+      (c) => c.studies.add(0),
+      (c) => (c.age = [20, 70]),
+      (c) => ((c.out.sex = new Set([2])), (c.age = [20, 70])),
+    ];
+    for (const set of cases) {
+      const c = noChoices();
+      set(c);
+      const rc = cube.recount(c);
+      const w = choicesWhere(null, cube, rc, c);
+      expect(rc.cells).toBe(run(w).totals.cells);
+    }
+  });
+  it("a cell type left out takes the calls under it, and its panel still shows it", async () => {
+    const { cube } = await cubeOf(null);
+    const t = cube.w.cell_types.findIndex((x) => x.id === "CL:0000084");
+    const cd8 = cube.w.cell_types.findIndex((x) => x.id === "CL:0000625");
+    expect(cube.w.cell_types[cd8].parent).toBe(t);
+    const c = noChoices();
+    c.out.cell_type = new Set([t]);
+    const rc = cube.recount(c);
+    expect(rc.cells).toBe(260);
+    const row = rc.fields.cell_type.find((v) => v.key === t)!;
+    expect(row.out).toBe(true);
+    expect(row.cells).toBe(30);
+    expect(rc.fields.cell_type.find((v) => v.key === cd8)!.depth).toBe(1);
+  });
+  it("an age range keeps the samples with no exact age until they are left out", async () => {
+    const { cube } = await cubeOf(null);
+    cube.ages[0] = NaN; // a sample whose age GEO does not give
+    const all = cube.recount(noChoices());
+    expect(all.age.unknown).toBe(all.perSample[0]);
+    expect(all.age.unknown).toBeGreaterThan(0);
+    const c = noChoices();
+    c.age = [all.age.max + 1, all.age.max + 2];
+    const rc = cube.recount(c);
+    expect(rc.cells).toBe(all.age.unknown);
+    c.noAge = true;
+    expect(cube.recount(c).cells).toBe(0);
+    c.age = null;
+    const known = cube.recount(c);
+    expect(known.cells).toBe(all.cells - all.age.unknown);
+  });
+  it("the cell index's exact range counts land on the cube's rows (sex comes as PATO ids)", async () => {
+    const { cube } = await cubeOf(null);
+    const groups: { sample: string; cell_type: string | null; sex: string | null; n_cells: number }[] = [];
+    const ids: Record<string, string | null> = { female: "PATO:0000383", male: "PATO:0000384", unknown: null };
+    for (let r = 0; r < cube.n; r++) {
+      const sex = cube.w.sexes[cube.sex[r]];
+      groups.push({ sample: cube.w.samples.gsm[cube.s[r]], cell_type: cube.w.cell_types[cube.ct[r]].id, sex: sex in ids ? ids[sex] : sex, n_cells: cube.cells[r] });
+    }
+    const q = exactQc(cube, groups);
+    expect(Array.from(q).every((x) => x === 1)).toBe(true);
+  });
+  it("splits a large download into files of at most 10,000 cells", async () => {
+    const { cube } = await cubeOf(null);
+    const rc = cube.recount(noChoices());
+    const parts = planParts(cube, rc, rc.cells, 200);
+    expect(parts.length).toBeGreaterThan(1);
+    expect(parts.every((p) => p.cells <= 200)).toBe(true);
+    expect(parts.flatMap((p) => p.gsms).sort()).toEqual(["GSM1", "GSM2", "GSM3"]);
   });
 });

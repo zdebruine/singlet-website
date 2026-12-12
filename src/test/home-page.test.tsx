@@ -5,7 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 vi.mock("@/components/Navbar", () => ({ default: () => null }));
 vi.mock("@/components/Footer", () => ({ default: () => null }));
-vi.mock("@/components/auth/AuthProvider", () => ({ useAuth: () => ({ user: null, loading: false }) }));
+vi.mock("@/components/auth/AuthProvider", () => ({ useAuth: () => ({ user: null, loading: false, openSignIn: () => undefined }) }));
+vi.mock("@/components/auth/AccountMenu", () => ({ AccountMenu: () => null }));
 
 import Index from "../pages/Index";
 import DocsSearch from "../pages/DocsSearch";
@@ -35,41 +36,35 @@ function renderHome() {
   );
 }
 
-// The home page (owner, 2026-12-11, second pass): a full-window hero with Get started (every app, Python and R), one big
-// search bar right under it, then three reasons with their numbers and pages to learn more. No connector or code section.
+// The home page is the search page's first screen (owner, 2026-12-12, v7 mockups): one line, the prompt with AI search on,
+// five examples that span sizes and kinds of question, where to use it from, and the footer credit.
 describe("home page", () => {
-  it("renders the promise, then the search bar, then the three reasons", () => {
+  it("says what singlet.bio is in one line, then the prompt and the examples", () => {
     const { container } = renderHome();
-    expect(container.querySelector("h1")?.textContent).toBe("Every public single-cell study, reprocessed one way and ready for your AI.");
-    const ids = [...container.querySelectorAll("main section[id]")].map((s) => s.id);
-    expect(ids.slice(0, 3)).toEqual(["get-started", "search", "why"]);
-    expect(ids).not.toContain("connect");
-    expect(ids).not.toContain("code");
-    expect(container.textContent).not.toMatch(/Works with|Every app, step by step|Connect your AI in three steps/);
-    for (const to of ["/docs/search", "/docs/processing", "/docs/labels"]) expect(container.querySelector(`#why a[href="${to}"]`), to).not.toBeNull();
+    expect(container.querySelector(".lede")?.textContent).toBe("Single-cell omics data, uniformly reprocessed");
+    expect(container.querySelector('textarea[aria-label="Describe the cells you need"]')).not.toBeNull();
+    const rows = [...container.querySelectorAll(".list tbody tr")].map((r) => r.querySelector("td")?.textContent);
+    expect(rows).toHaveLength(5);
+    expect(rows).toContain("macrophages in idiopathic pulmonary fibrosis");
+    expect(container.textContent).not.toMatch(/research preview|preview/i);
   });
 
-  it("gets every app started through sign-in, and Python and R in the same card", () => {
+  it("has AI search on by default, and it can be turned off", () => {
+    window.localStorage.removeItem("singlet:ai-search:v1");
     const { container } = renderHome();
-    const tabs = container.querySelector('[aria-label="Get started with"]')!;
-    const names = [...tabs.querySelectorAll("button")].map((b) => b.textContent);
-    expect(names).toEqual(["Claude", "ChatGPT", "Claude Code", "Codex", "Cursor", "GitHub Copilot", "Gemini CLI", "Python", "R"]);
-    const card = tabs.parentElement!;
-    for (const name of names.slice(0, 7)) {
-      fireEvent.click([...tabs.querySelectorAll("button")].find((b) => b.textContent === name)!);
-      expect(card.textContent, name).toMatch(/Google or GitHub/);
-      expect(card.textContent, name).not.toMatch(/mcp\/public/);
-    }
-    fireEvent.click([...tabs.querySelectorAll("button")].find((b) => b.textContent === "Python")!);
-    expect(card.textContent).toMatch(/singlet\.load\("GSE136831"\)/);
-    fireEvent.click([...tabs.querySelectorAll("button")].find((b) => b.textContent === "R")!);
-    expect(card.textContent).toMatch(/singlet::load\("GSE136831"\)/);
+    const tog = container.querySelector(".aitog")!;
+    expect(tog.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(tog);
+    expect(tog.getAttribute("aria-pressed")).toBe("false");
+    expect(window.localStorage.getItem("singlet:ai-search:v1")).toBe("0");
   });
 
-  it("cites the website only, developed by the DeBruine Lab", () => {
+  it("names every way to use it, and credits the DeBruine Lab", () => {
     const { container } = renderHome();
-    expect(container.textContent).toMatch(/DeBruine Lab at Grand Valley State University/);
-    expect(container.textContent).not.toMatch(/preprint|Nature Methods|bioRxiv|Known issues|research preview/i);
+    const from = container.querySelector(".from")!.textContent;
+    for (const n of ["Claude", "ChatGPT", "Gemini", "Cursor", "Python", "R", "GitHub"]) expect(from).toContain(n);
+    expect(container.querySelector(".foot")?.textContent).toMatch(/DeBruine Lab, Grand Valley State University/);
+    expect(container.querySelector(".foot")?.textContent).not.toMatch(/uniformly reprocessed/);
   });
 });
 
