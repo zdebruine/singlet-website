@@ -338,3 +338,4 @@
 .fx .foot{position:fixed;left:0;right:0;bottom:0;z-index:30}
 .fx main{padding-bottom:calc(var(--foot) + 40px)}
 @media (prefers-reduced-motion:reduce){.fx .bars .r,.fx .hist i{transition:none}}
+@media (max-width:760px){.fx .foot{position:static}.fx main{padding-bottom:24px}.fx .foot .frame{flex-wrap:wrap;row-gap:4px}}

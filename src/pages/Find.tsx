@@ -520,7 +520,7 @@ function Answer({ text, setText, submit, ai, setAi, answerQ, example, signedIn, 
                     </p>
                     <RangeHist edges={[...rc.age.lo, rc.age.max + 1]} cells={rc.age.cells} range={choices.age} onRange={(r) => setChoices((c) => ({ ...c, age: r }))} unit="y" />
                     {(rc.age.unknown > 0 || choices.noAge) && (
-                      <div className="list" style={{ marginTop: 6 }}>
+                      <div className="bars" style={{ marginTop: 6 }}>
                         <Row v={{ key: NONE, id: null, label: "no exact age", cells: rc.age.unknown, out: !!choices.noAge }} total={total} onToggle={() => setChoices((c) => ({ ...c, noAge: !c.noAge }))} />
                       </div>
                     )}
