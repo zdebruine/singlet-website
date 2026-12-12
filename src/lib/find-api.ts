@@ -121,16 +121,48 @@ export const FILE_LAYERS = ["ambiguous counts", "splice junctions", "poly(A) sit
 export interface Part {
   where: unknown;
   maxCells: number;
-  groups?: { name: string; where: unknown }[];
+  groups?: { name: string; where: unknown; gsms?: string[] }[];
   /** the samples of the part and the cells wanted from each, so a part too big to read at once can be split */
   base?: unknown;
   samples?: { gsm: string; cells: number }[];
+}
+
+/** The non-zero values a file may hold (the data Worker refuses more), with room for the estimate's error. */
+export const MAX_FILE_VALUES = 24_000_000;
+
+/** A part's non-zero values, estimated from each sample's median genes per cell. */
+export function estimateValues(p: Part, genesOf: (gsm: string) => number, cellsOf: (gsm: string) => number): number {
+  if (p.groups)
+    return p.groups.reduce((a, g) => {
+      const gs = g.gsms ?? [];
+      const cells = Math.min(p.maxCells, gs.reduce((k, x) => k + cellsOf(x), 0));
+      const genes = gs.length ? gs.reduce((k, x) => k + genesOf(x), 0) / gs.length : 0;
+      return a + cells * genes;
+    }, 0);
+  const ss = p.samples ?? [];
+  const want = ss.reduce((a, x) => a + x.cells, 0) || 1;
+  return ss.reduce((a, x) => a + x.cells * (p.maxCells / want) * genesOf(x.gsm), 0);
+}
+
+/** Parts split until each is estimated to fit in a file. */
+export function fitParts(parts: Part[], genesOf: (gsm: string) => number, cellsOf: (gsm: string) => number): Part[] {
+  const out: Part[] = [];
+  const todo = [...parts];
+  for (let n = 0; todo.length && n < 200; n++) {
+    const p = todo.shift()!;
+    const est = estimateValues(p, genesOf, cellsOf);
+    const smaller = est > MAX_FILE_VALUES ? splitPart(p, est / MAX_FILE_VALUES) : [];
+    if (smaller.length) todo.unshift(...smaller);
+    else out.push(p);
+  }
+  return [...out, ...todo];
 }
 
 /** How far over the export's read budget a refusal says the part is (bytes asked / bytes allowed), or 0 for another refusal. */
 export function overBudget(e: unknown): number {
   if (!(e instanceof FindError) || e.status !== 413) return 0;
   const b = e.body as { error?: string; plan?: { bytes?: number; limits?: { bytes?: number } } } | undefined;
+  if (b?.error === "too_many_values") return 2; // over the non-zero values a file may hold (dense cells): halve
   if (b?.error !== "over_budget") return 0;
   return Math.max(1.01, (b.plan?.bytes ?? 2) / (b.plan?.limits?.bytes ?? 1));
 }

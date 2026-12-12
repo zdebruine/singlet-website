@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FindError, overBudget, splitPart, type Part } from "../lib/find-api";
+import { FindError, fitParts, MAX_FILE_VALUES, overBudget, splitPart, type Part } from "../lib/find-api";
 
 const refusal = (bytes: number) => new FindError("over", 413, { error: "over_budget", plan: { bytes, limits: { bytes: 64 } } });
 
@@ -28,6 +28,15 @@ describe("a download part too big to read at once", () => {
     expect(ps.map((p) => p.groups!.map((g) => g.name))).toEqual([["KO"], ["WT"]]);
     expect(ps.every((p) => p.maxCells === 4897)).toBe(true);
     expect(splitPart(ps[0], 1.3)[0].maxCells).toBeLessThan(4897 / 1.3);
+  });
+  it("splits dense groups up front, so the export never refuses a file for its values", () => {
+    // a cell line: 4,897 cells a group at ~6,000 genes a cell is ~59 M values in one file
+    const groups = [{ name: "treated", where: 1, gsms: ["T"] }, { name: "before", where: 2, gsms: ["B"] }];
+    const parts = fitParts([{ where: 0, maxCells: 4897, groups }], () => 6000, () => 8000);
+    expect(parts.length).toBeGreaterThanOrEqual(2);
+    for (const p of parts) expect(p.maxCells * 6000).toBeLessThanOrEqual(MAX_FILE_VALUES);
+    expect(fitParts([{ where: 0, maxCells: 1000, groups }], () => 6000, () => 8000)).toHaveLength(1);
+    expect(overBudget(new FindError("x", 413, { error: "too_many_values" }))).toBe(2);
   });
   it("gives up on a part it cannot split", () => {
     expect(splitPart({ where: null, maxCells: 10 }, 2)).toEqual([]);

@@ -7,7 +7,7 @@ import { Copy, fmt, Logo, Mark, Num, Panel, Prompt, Row, Q, RangeHist } from "@/
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { apiClient } from "@/integrations/api/client";
 import { cellHist, choicesWhere, Cube, estimateQc, exactQc, FIELDS, logBins, NONE, noChoices, planParts, type CellSample, type Choices, type CubeWire, type Recount } from "@/lib/cube";
-import { aiSearches, ask, cellSample, downloadPart, downloads, FILE_LAYERS, FindError, FREE_AI_SEARCHES, FREE_DOWNLOADS, LAYERS, overBudget, rangeCount, saveBlob, SIGNED_OUT_CELLS, splitPart, type FindAnswer, type Part } from "@/lib/find-api";
+import { aiSearches, ask, cellSample, downloadPart, downloads, FILE_LAYERS, FindError, fitParts, FREE_AI_SEARCHES, FREE_DOWNLOADS, LAYERS, overBudget, rangeCount, saveBlob, SIGNED_OUT_CELLS, splitPart, type FindAnswer, type Part } from "@/lib/find-api";
 import { GITHUB_REPO } from "@/lib/install-snippets";
 import { MCP_URL } from "@/lib/mcp-snippets";
 import "@/styles/finder.css";
@@ -678,7 +678,8 @@ function Rail({ cube, rc, choices, setChoices, base, sample, sampleLoading, q, e
   // groups: each group's cells; equal numbers when the question asked for them
   const per = groups ? groups.map((g) => g.gsms.reduce((k, gsm) => k + (rc.perSample[cube.w.samples.gsm.indexOf(gsm)] ?? 0), 0)) : [];
   const each = groups && example?.equal ? Math.floor(Math.min(target / groups.length, ...per.filter((x) => x > 0))) : 0;
-  const shown = each ? each * per.filter((x) => x > 0).length : target;
+  const perGroup = groups ? (each || Math.max(1, Math.round((target * Math.max(...per)) / (per.reduce((a, b) => a + b, 0) || 1)))) : 0;
+  const shown = groups && target <= 10000 ? per.reduce((a, x) => a + Math.min(x, perGroup), 0) : target;
   const download = async () => {
     if (!signedIn && downloads.count() >= FREE_DOWNLOADS) {
       onGate();
@@ -688,16 +689,20 @@ function Rail({ cube, rc, choices, setChoices, base, sample, sampleLoading, q, e
     let parts: Part[];
     if (groups && target <= 10000) {
       // one file, a share for each group (split into a file per group if it is too much to read at once)
-      const tot = per.reduce((a, b) => a + b, 0) || 1;
       parts = [
         {
           where,
-          maxCells: example?.equal ? each : Math.max(1, Math.round((target * Math.max(...per)) / tot)),
-          groups: groups.map((g) => ({ name: g.name, where: { and: [where, { field: "sample", any: g.gsms }] } })),
+          maxCells: perGroup,
+          groups: groups.map((g) => ({ name: g.name, where: { and: [where, { field: "sample", any: g.gsms }] }, gsms: g.gsms })),
         },
       ];
     } else if (target <= 10000) parts = [{ where, maxCells: target, base: where, samples: planParts(cube, rc, target, Infinity)[0]?.samples }];
     else parts = planParts(cube, rc, target).map((p) => ({ where: { and: [where, { field: "sample", any: p.gsms }] }, maxCells: p.cells, base: where, samples: p.samples }));
+    // files the export would refuse for holding too many values (dense cells), split before asking
+    const sIdx = new Map(cube.w.samples.gsm.map((g, i) => [g, i]));
+    const genesOf = (gsm: string) => Number(cube.w.samples.genes?.[sIdx.get(gsm) ?? -1]) || 2000;
+    const cellsOf = (gsm: string) => rc.perSample[sIdx.get(gsm) ?? -1] ?? 0;
+    parts = fitParts(parts, genesOf, cellsOf);
     const jobs = [...layers].flatMap((layer) => parts.map((p) => ({ layer, p })));
     const ctl = new AbortController();
     abort.current = ctl;
