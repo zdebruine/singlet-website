@@ -44,8 +44,8 @@ const EXAMPLES: Example[] = [
   },
   {
     q: "A375 melanoma before and after dabrafenib + trametinib, equal numbers",
-    why: "treatment groups · 4,897 each",
-    cells: 9794,
+    why: "treatment groups · equal numbers",
+    cells: 15625,
     studies: 1,
     where: { field: "sample", any: ["GSM5857969", "GSM5857968"] },
     groups: [
@@ -586,6 +586,11 @@ function Skeleton() {
 function Studies({ rc, onToggle }: { rc: Recount; onToggle: (i: number) => void; target: number; cube: Cube }) {
   const rows = rc.studyRows;
   const kept = rows.filter((r) => !r.out);
+  // a broad answer has hundreds of studies: the largest first, every study left out, and the rest on request
+  const [all, setAll] = useState(false);
+  const SHOW = 25;
+  const shownRows = all || rows.length <= SHOW + 5 ? rows : [...kept.slice(0, SHOW), ...rows.filter((r) => r.out)];
+  const hidden = rows.length - shownRows.length;
   return (
     <div className="tb studies">
       <h3>
@@ -609,7 +614,7 @@ function Studies({ rc, onToggle }: { rc: Recount; onToggle: (i: number) => void;
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => (
+          {shownRows.map((r) => (
             <tr key={r.gse} className={r.out ? "off" : ""} onClick={() => onToggle(r.i)} aria-pressed={!r.out} title={r.out ? "Left out: click to put it back" : "Click to leave this study out"}>
               <td className="acc" style={{ paddingLeft: 8 }}>
                 <a href={`/study/${r.gse}`} onClick={(e) => e.stopPropagation()} className="u">
@@ -624,6 +629,15 @@ function Studies({ rc, onToggle }: { rc: Recount; onToggle: (i: number) => void;
               </td>
             </tr>
           ))}
+          {(hidden > 0 || all) && rows.length > SHOW + 5 && (
+            <tr className="more">
+              <td colSpan={4} style={{ paddingLeft: 8 }}>
+                <button type="button" className="u" style={{ background: "none", border: 0, padding: 0, cursor: "pointer", color: "var(--ink-2)" }} onClick={() => setAll((v) => !v)}>
+                  {all ? `Show the largest ${SHOW}` : `Show ${fmt(hidden)} more ${hidden === 1 ? "study" : "studies"}`}
+                </button>
+              </td>
+            </tr>
+          )}
         </tbody>
         <tfoot>
           <tr>
