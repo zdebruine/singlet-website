@@ -559,23 +559,25 @@ export function choicesWhere(base: unknown, cube: Cube, rc: Recount, c: Choices)
  * Split a download of `target` cells into files of at most `perFile`: samples packed in order, each file asking for its
  * samples' share of the target, so every sample is drawn at about the same rate.
  */
-export function planParts(cube: Cube, rc: Recount, target: number, perFile = 10_000): { gsms: string[]; cells: number }[] {
+export function planParts(cube: Cube, rc: Recount, target: number, perFile = 10_000): { gsms: string[]; cells: number; samples: { gsm: string; cells: number }[] }[] {
   const total = rc.cells;
   if (!total) return [];
   const f = Math.min(1, target / total);
   const order = Array.from({ length: cube.nSamples }, (_, i) => i).filter((i) => rc.perSample[i] > 0);
   order.sort((a, b) => cube.w.samples.study[a] - cube.w.samples.study[b] || (cube.w.samples.gsm[a] < cube.w.samples.gsm[b] ? -1 : 1));
-  const parts: { gsms: string[]; cells: number }[] = [];
-  let cur: { gsms: string[]; cells: number } = { gsms: [], cells: 0 };
+  type P = { gsms: string[]; cells: number; samples: { gsm: string; cells: number }[] };
+  const parts: P[] = [];
+  let cur: P = { gsms: [], cells: 0, samples: [] };
   for (const i of order) {
     const want = rc.perSample[i] * f;
     if (cur.gsms.length && cur.cells + want > perFile) {
       parts.push(cur);
-      cur = { gsms: [], cells: 0 };
+      cur = { gsms: [], cells: 0, samples: [] };
     }
     cur.gsms.push(cube.w.samples.gsm[i]);
+    cur.samples.push({ gsm: cube.w.samples.gsm[i], cells: want });
     cur.cells += want;
   }
   if (cur.gsms.length) parts.push(cur);
-  return parts.map((p) => ({ gsms: p.gsms, cells: Math.max(1, Math.min(perFile, Math.round(p.cells))) }));
+  return parts.map((p) => ({ ...p, cells: Math.max(1, Math.min(perFile, Math.round(p.cells))) }));
 }

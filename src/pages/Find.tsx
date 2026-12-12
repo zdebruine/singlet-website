@@ -7,7 +7,7 @@ import { Copy, fmt, Logo, Mark, Num, Panel, Prompt, Row, Q, RangeHist } from "@/
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { apiClient } from "@/integrations/api/client";
 import { cellHist, choicesWhere, Cube, estimateQc, exactQc, FIELDS, logBins, NONE, noChoices, planParts, type CellSample, type Choices, type CubeWire, type Recount } from "@/lib/cube";
-import { aiSearches, ask, cellSample, downloadPart, downloads, FILE_LAYERS, FindError, FREE_AI_SEARCHES, FREE_DOWNLOADS, LAYERS, rangeCount, saveBlob, SIGNED_OUT_CELLS, type FindAnswer, type Part } from "@/lib/find-api";
+import { aiSearches, ask, cellSample, downloadPart, downloads, FILE_LAYERS, FindError, FREE_AI_SEARCHES, FREE_DOWNLOADS, LAYERS, overBudget, rangeCount, saveBlob, SIGNED_OUT_CELLS, splitPart, type FindAnswer, type Part } from "@/lib/find-api";
 import { GITHUB_REPO } from "@/lib/install-snippets";
 import { MCP_URL } from "@/lib/mcp-snippets";
 import "@/styles/finder.css";
@@ -694,21 +694,34 @@ function Rail({ cube, rc, choices, setChoices, base, sample, sampleLoading, q, e
           groups: groups.map((g) => ({ name: g.name, where: { and: [where, { field: "sample", any: g.gsms }] } })),
         },
       ];
-    } else if (target <= 10000) parts = [{ where, maxCells: target }];
-    else parts = planParts(cube, rc, target).map((p) => ({ where: { and: [where, { field: "sample", any: p.gsms }] }, maxCells: p.cells }));
+    } else if (target <= 10000) parts = [{ where, maxCells: target, base: where, samples: planParts(cube, rc, target, Infinity)[0]?.samples }];
+    else parts = planParts(cube, rc, target).map((p) => ({ where: { and: [where, { field: "sample", any: p.gsms }] }, maxCells: p.cells, base: where, samples: p.samples }));
     const jobs = [...layers].flatMap((layer) => parts.map((p) => ({ layer, p })));
     const ctl = new AbortController();
     abort.current = ctl;
     const files: string[] = [];
     let cells = 0;
+    let splits = 0;
     try {
       for (let i = 0; i < jobs.length; i++) {
         setDl({ kind: "getting", part: i + 1, parts: jobs.length });
-        const { blob, name } = await downloadPart(jobs[i].p, jobs[i].layer, (bytes) => setDl({ kind: "downloading", part: i + 1, parts: jobs.length, bytes }), ctl.signal);
+        let got: { blob: Blob; name: string; cells: number };
+        try {
+          got = await downloadPart(jobs[i].p, jobs[i].layer, (bytes) => setDl({ kind: "downloading", part: i + 1, parts: jobs.length, bytes }), ctl.signal);
+        } catch (e) {
+          // too much to read in one file (cells scattered through large samples): the same samples in smaller files
+          const ratio = overBudget(e);
+          const smaller = ratio ? splitPart(jobs[i].p, ratio) : [];
+          if (!smaller.length || splits++ > 24) throw e;
+          jobs.splice(i, 1, ...smaller.map((p) => ({ layer: jobs[i].layer, p })));
+          i--;
+          continue;
+        }
+        const { blob, name } = got;
         const fname = jobs.length > 1 ? name.replace(/\.zip$/, `_${jobs[i].layer}_part${String(i + 1).padStart(2, "0")}.zip`) : name;
         saveBlob(blob, fname);
         files.push(fname);
-        cells += jobs[i].layer === [...layers][0] ? jobs[i].p.maxCells * (jobs[i].p.groups?.length ?? 1) : 0;
+        cells += jobs[i].layer === [...layers][0] ? got.cells : 0;
       }
       downloads.bump();
       setFileName(files.length === 1 ? files[0] : files[0].replace(/_part\d+\.zip$/, "_part*.zip"));
@@ -884,7 +897,7 @@ function Rail({ cube, rc, choices, setChoices, base, sample, sampleLoading, q, e
                 <span className="bar" style={{ width: `${(100 * (dl.part - 0.5)) / dl.parts}%` }} />
               </>
             )}
-            {dl.kind === "done" && <>✓ Downloaded · {dl.files.length === 1 ? `${fmt(target)} cells` : `${dl.files.length} files`}</>}
+            {dl.kind === "done" && <>✓ Downloaded · {fmt(dl.cells)} cells{dl.files.length > 1 ? ` in ${dl.files.length} files` : ""}</>}
           </button>
           {dl.kind === "error" && <p className="err">{dl.message}</p>}
           <div className="fine2">

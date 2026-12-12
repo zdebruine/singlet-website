@@ -122,25 +122,57 @@ export interface Part {
   where: unknown;
   maxCells: number;
   groups?: { name: string; where: unknown }[];
+  /** the samples of the part and the cells wanted from each, so a part too big to read at once can be split */
+  base?: unknown;
+  samples?: { gsm: string; cells: number }[];
+}
+
+/** How far over the export's read budget a refusal says the part is (bytes asked / bytes allowed), or 0 for another refusal. */
+export function overBudget(e: unknown): number {
+  if (!(e instanceof FindError) || e.status !== 413) return 0;
+  const b = e.body as { error?: string; plan?: { bytes?: number; limits?: { bytes?: number } } } | undefined;
+  if (b?.error !== "over_budget") return 0;
+  return Math.max(1.01, (b.plan?.bytes ?? 2) / (b.plan?.limits?.bytes ?? 1));
+}
+
+/** A part refused as over budget, as smaller parts: its samples in two halves, or one sample with fewer cells. */
+export function splitPart(p: Part, ratio: number): Part[] {
+  const ss = p.samples ?? [];
+  const mk = (xs: { gsm: string; cells: number }[], max?: number): Part => ({
+    where: { and: [p.base, { field: "sample", any: xs.map((x) => x.gsm) }] },
+    maxCells: Math.max(1, Math.round(max ?? xs.reduce((a, x) => a + x.cells, 0))),
+    base: p.base,
+    samples: xs,
+  });
+  if (ss.length > 1) {
+    const total = ss.reduce((a, x) => a + x.cells, 0);
+    let acc = 0;
+    let cut = 1;
+    for (; cut < ss.length - 1; cut++) if ((acc += ss[cut - 1].cells) >= total / 2) break;
+    return [mk(ss.slice(0, cut)), mk(ss.slice(cut))];
+  }
+  if (ss.length === 1 && p.maxCells > 1) return [mk(ss, Math.floor(p.maxCells / (ratio * 1.15)))];
+  return [];
 }
 
 /**
  * Download one file of the export: the zip comes back as a stream; `onBytes` reports progress. Returns the blob and the file name.
  */
-export async function downloadPart(part: Part, layer: string, onBytes: (n: number) => void, signal?: AbortSignal): Promise<{ blob: Blob; name: string }> {
+export async function downloadPart(part: Part, layer: string, onBytes: (n: number) => void, signal?: AbortSignal): Promise<{ blob: Blob; name: string; cells: number }> {
   const body: Record<string, unknown> = { where: part.where, max_cells: part.maxCells, modality: layer, format: "mtx" };
   if (part.groups) body.groups = part.groups;
   const res = await fetch(`${API_BASE}/api/cells/export`, { method: "POST", signal, credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   if (!res.ok || !res.body) {
     const t = await res.text().catch(() => "");
     let msg = `HTTP ${res.status}`;
+    let j: { message?: string; error?: string } | undefined;
     try {
-      const j = JSON.parse(t) as { message?: string; error?: string };
+      j = JSON.parse(t) as { message?: string; error?: string };
       msg = j.message ?? j.error ?? msg;
     } catch {
       /* not JSON */
     }
-    throw new FindError(msg, res.status);
+    throw new FindError(msg, res.status, j);
   }
   const cd = res.headers.get("content-disposition") ?? "";
   const name = /filename="?([^";]+)"?/.exec(cd)?.[1] ?? `singlet_cells_${layer}.zip`;
@@ -154,7 +186,8 @@ export async function downloadPart(part: Part, layer: string, onBytes: (n: numbe
     got += value.length;
     onBytes(got);
   }
-  return { blob: new Blob(chunks, { type: "application/zip" }), name };
+  const cells = Number(res.headers.get("x-export-cells")) || part.maxCells * (part.groups?.length ?? 1);
+  return { blob: new Blob(chunks, { type: "application/zip" }), name, cells };
 }
 
 export function saveBlob(blob: Blob, name: string): void {
