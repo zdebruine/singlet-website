@@ -13,7 +13,7 @@ CREATE TABLE sample_qc (gsm_id TEXT PRIMARY KEY, gse_id TEXT, usable INTEGER, qc
 
 /** An R2 stand-in: every object the manifests name is present with the size and SHA-256 they declare. */
 function bucket() {
-  const store = new Map<string, { size: number; etag: string; customMetadata: Record<string, string> }>();
+  const store = new Map<string, { size: number; etag: string; customMetadata: Record<string, string>; body?: Uint8Array }>();
   let n = 0;
   const b = {
     store,
@@ -23,6 +23,10 @@ function bucket() {
       const m = key.match(/^s1\/s\/(GSM\d+)\//);
       return m ? { size: SAMPLE.bytes, customMetadata: { sha256: SAMPLE.sha256 } } : null;
     },
+    async get(key: string) {
+      const o = store.get(key);
+      return o?.body ? { ...o, json: async () => JSON.parse(new TextDecoder().decode(o.body!)) } : null;
+    },
     async put(key: string, bytes: Uint8Array, opts: { customMetadata: Record<string, string>; onlyIf?: { etagMatches?: string } | Headers }) {
       const hook = b.beforePut;
       b.beforePut = undefined;
@@ -31,7 +35,7 @@ function bucket() {
       if (c instanceof Headers) {
         if (c.get("If-None-Match") === "*" && store.has(key)) return null;
       } else if (c?.etagMatches && store.get(key)?.etag !== c.etagMatches) return null;
-      store.set(key, { size: bytes.length, etag: `e${++n}`, customMetadata: opts.customMetadata });
+      store.set(key, { size: bytes.length, etag: `e${++n}`, customMetadata: opts.customMetadata, body: bytes });
       return {};
     },
   };
@@ -108,5 +112,21 @@ describe("s1-publish base_rev compare-and-swap", () => {
     expect((await publish(env, { manifest: manifest(["GSM1000001"], "1".repeat(16)), base_rev: "" })).status).toBe(200);
     expect((await publish(env, { manifest: manifest(["GSM1000001", "GSM1000002"], "4".repeat(16)) })).status).toBe(200);
     expect(studyRev(env)).toBe("4".repeat(16));
+  });
+});
+
+describe("s1-publish shrink guard", () => {
+  it("refuses a publish that drops a sample unless removed names it", async () => {
+    const env = await setup();
+    await publish(env, { manifest: manifest(["GSM1000001", "GSM1000002"], "1".repeat(16)), base_rev: "" });
+
+    const shrunk = await publish(env, { manifest: manifest(["GSM1000002"], "2".repeat(16)), base_rev: "1".repeat(16) });
+    expect(shrunk.status).toBe(409);
+    expect(shrunk.body.dropped).toEqual(["GSM1000001"]);
+    expect(studyRev(env)).toBe("1".repeat(16));
+
+    const retracted = await publish(env, { manifest: manifest(["GSM1000002"], "2".repeat(16)), base_rev: "1".repeat(16), removed: ["GSM1000001"] });
+    expect(retracted.status, JSON.stringify(retracted.body)).toBe(200);
+    expect(studyRev(env)).toBe("2".repeat(16));
   });
 });
