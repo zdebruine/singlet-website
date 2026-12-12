@@ -664,6 +664,10 @@ export interface CellSearchResult {
   }[];
   /** the matching rows' sample indices with cells (for the slice path) */
   perSample: Float64Array;
+  /** the matching summary rows (for the answer cube: ./cube.ts) */
+  rows: Int32Array;
+  /** summary row -> sample index */
+  rowSi: Int32Array;
 }
 
 const TOP = 40;
@@ -867,6 +871,8 @@ export function runCellQuery(q: CellQuery, idx: CellIndex, facts: SampleFacts): 
     cell_type_lineage: lineage,
     filters,
     perSample: perSi,
+    rows,
+    rowSi: join.rowSi,
   };
 }
 

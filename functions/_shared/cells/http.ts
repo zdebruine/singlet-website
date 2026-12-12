@@ -25,9 +25,10 @@ import { sampleFacts, type SampleFacts } from "./sample-facts";
 import { siteOrigin } from "../channel";
 import { PAGE_CELLS_MAX, slicePage, slicePython } from "./slice";
 import { workerHeaders } from "./export";
+import { buildCube, studyTitles } from "./cube";
 
 export const CELLS_CACHE_TTL = 300;
-const RESERVED = new Set(["where", "q", "include_low_qc", "limit", "offset", "ai", "cursor", "page_cells", "modalities", "format", "genes", "max_cells", "modality", "groups"]);
+const RESERVED = new Set(["where", "q", "include_low_qc", "limit", "offset", "ai", "cursor", "page_cells", "modalities", "format", "genes", "max_cells", "modality", "groups", "cube"]);
 
 export const LABEL_CAVEATS = [
   "Cell types are called by singlet's pipeline from each cell's expression (Cell Ontology). Agreement with authors' own labels was measured once, per study on 16 studies of an earlier release, at four depths: compartment 0.84, lineage 0.75, cell type 0.43, subtype 0.32. It has not yet been remeasured on current samples, and it measures agreement with the labels authors assigned, not accuracy against independent truth. Filters at cell-type and subtype depth are previews: expect many wrong calls there; lineage-level terms (T cell, B cell, myeloid cell) are the reliable ones.",
@@ -44,6 +45,8 @@ export interface ParsedRequest {
   pageCells: number;
   cursor: string | null;
   modalities: string[] | null;
+  /** answer with the cube the page recounts in the browser (./cube.ts) */
+  cube: boolean;
 }
 
 function int(v: unknown, d: number, lo: number, hi: number): number {
@@ -79,6 +82,7 @@ export function parseCellRequest(url: URL, body: Record<string, unknown> | null)
     ai: !(get("ai") === "0" || get("ai") === false),
     pageCells: int(get("page_cells"), 5000, 1, PAGE_CELLS_MAX),
     cursor: typeof get("cursor") === "string" ? (get("cursor") as string) : null,
+    cube: get("cube") === "1" || get("cube") === true,
     modalities: Array.isArray(mods) ? mods.map(String) : typeof mods === "string" && mods ? mods.split(/[|,]/) : null,
   };
 }
@@ -92,6 +96,7 @@ export function cacheKey(p: ParsedRequest, extra = ""): string {
   u.set("l", String(p.query.limit));
   if (p.query.offset) u.set("o", String(p.query.offset));
   if (!p.ai) u.set("ai", "0");
+  if (p.cube) u.set("cube", "1");
   if (extra) u.set("x", extra);
   return u.toString();
 }
@@ -203,6 +208,9 @@ export async function cellSearchResponse(env: AppEnv, identity: Identity, waitUn
       ? { cells: a.count, complete: a.complete, cursor: a.cursor ?? null, rows_scanned: a.rows_scanned, by_study: ((a.groups as unknown[]) ?? []).slice(0, query.limit), ms: Date.now() - t, note: "Cells that also pass the per-cell ranges; the totals above count every cell of the other filters." }
       : { error: a.message ?? a.error ?? `HTTP ${res.status}` };
   }
+  const tc = Date.now();
+  const cube = p.cube ? await buildCube(where, r, inputs.idx, inputs.facts, (g) => studyTitles(env.DB, g)) : null;
+  const cubeMs = Date.now() - tc;
   const rx = r.totals.cells === 0 ? relaxations(where, query.include_low_qc, inputs.idx, inputs.facts) : [];
   const params = new URLSearchParams();
   if (where) params.set("where", canonicalWhere(where));
@@ -232,7 +240,8 @@ export async function cellSearchResponse(env: AppEnv, identity: Identity, waitUn
       served: "QC-passed samples of downloadable studies, exclusions applied (include_low_qc adds low-QC samples)",
     },
     caveats: LABEL_CAVEATS,
-    timing: { total_ms: Date.now() - t0, eval_ms: evalMs, inputs_ms: Math.max(inputs.ms.index, inputs.ms.facts), index_cold: inputs.cold.index, facts_source: inputs.cold.facts },
+    ...(cube ? { cube } : {}),
+    timing: { total_ms: Date.now() - t0, eval_ms: evalMs, ...(cube ? { cube_ms: cubeMs } : {}), inputs_ms: Math.max(inputs.ms.index, inputs.ms.facts), index_cold: inputs.cold.index, facts_source: inputs.cold.facts },
   };
   const headers: Record<string, string> = {
     "Server-Timing": `inputs;dur=${Math.max(inputs.ms.index, inputs.ms.facts)}, eval;dur=${evalMs}, total;dur=${Date.now() - t0}`,
