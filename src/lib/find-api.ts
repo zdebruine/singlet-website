@@ -127,8 +127,10 @@ export interface Part {
   samples?: { gsm: string; cells: number }[];
 }
 
-/** The non-zero values a file may hold (the data Worker refuses more), with room for the estimate's error. */
-export const MAX_FILE_VALUES = 24_000_000;
+/** The non-zero values a file may hold (the data Worker refuses over 30 M), with room for the estimate's error. */
+export const MAX_FILE_VALUES = 27_000_000;
+/** Values a cell holds per gene of its sample's median (genes are counted on exons; the counts layer adds intronic genes): measured 1.35-1.4. */
+const VALUES_PER_GENE = 1.4;
 
 /** A part's non-zero values, estimated from each sample's median genes per cell. */
 export function estimateValues(p: Part, genesOf: (gsm: string) => number, cellsOf: (gsm: string) => number): number {
@@ -137,15 +139,15 @@ export function estimateValues(p: Part, genesOf: (gsm: string) => number, cellsO
       const gs = g.gsms ?? [];
       const cells = Math.min(p.maxCells, gs.reduce((k, x) => k + cellsOf(x), 0));
       const genes = gs.length ? gs.reduce((k, x) => k + genesOf(x), 0) / gs.length : 0;
-      return a + cells * genes;
+      return a + cells * genes * VALUES_PER_GENE;
     }, 0);
   const ss = p.samples ?? [];
   const want = ss.reduce((a, x) => a + x.cells, 0) || 1;
-  return ss.reduce((a, x) => a + x.cells * (p.maxCells / want) * genesOf(x.gsm), 0);
+  return ss.reduce((a, x) => a + x.cells * (p.maxCells / want) * genesOf(x.gsm) * VALUES_PER_GENE, 0);
 }
 
 /** Parts split until each is estimated to fit in a file. */
-export function fitParts(parts: Part[], genesOf: (gsm: string) => number, cellsOf: (gsm: string) => number): Part[] {
+export function fitParts(parts: Part[], genesOf: (gsm: string) => number, cellsOf: (gsm: string) => number, equal = false): Part[] {
   const out: Part[] = [];
   const todo = [...parts];
   for (let n = 0; todo.length && n < 200; n++) {
@@ -155,7 +157,13 @@ export function fitParts(parts: Part[], genesOf: (gsm: string) => number, cellsO
     if (smaller.length) todo.unshift(...smaller);
     else out.push(p);
   }
-  return [...out, ...todo];
+  const all = [...out, ...todo];
+  // equal numbers: a group that had to take fewer cells sets the number for every group
+  if (equal && all.some((p) => p.groups)) {
+    const n = Math.min(...all.filter((p) => p.groups).map((p) => p.maxCells));
+    for (const p of all) if (p.groups) p.maxCells = n;
+  }
+  return all;
 }
 
 /** How far over the export's read budget a refusal says the part is (bytes asked / bytes allowed), or 0 for another refusal. */

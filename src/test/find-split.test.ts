@@ -34,7 +34,9 @@ describe("a download part too big to read at once", () => {
     const groups = [{ name: "treated", where: 1, gsms: ["T"] }, { name: "before", where: 2, gsms: ["B"] }];
     const parts = fitParts([{ where: 0, maxCells: 4897, groups }], () => 6000, () => 8000);
     expect(parts.length).toBeGreaterThanOrEqual(2);
-    for (const p of parts) expect(p.maxCells * 6000).toBeLessThanOrEqual(MAX_FILE_VALUES);
+    for (const p of parts) expect(p.maxCells * 6000 * 1.4).toBeLessThanOrEqual(MAX_FILE_VALUES);
+    const eq = fitParts([{ where: 0, maxCells: 4897, groups }], (g) => (g === "T" ? 6000 : 3000), () => 8000, true);
+    expect(new Set(eq.map((p) => p.maxCells)).size).toBe(1);
     expect(fitParts([{ where: 0, maxCells: 1000, groups }], () => 6000, () => 8000)).toHaveLength(1);
     expect(overBudget(new FindError("x", 413, { error: "too_many_values" }))).toBe(2);
   });

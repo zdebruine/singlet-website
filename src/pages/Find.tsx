@@ -679,30 +679,28 @@ function Rail({ cube, rc, choices, setChoices, base, sample, sampleLoading, q, e
   const per = groups ? groups.map((g) => g.gsms.reduce((k, gsm) => k + (rc.perSample[cube.w.samples.gsm.indexOf(gsm)] ?? 0), 0)) : [];
   const each = groups && example?.equal ? Math.floor(Math.min(target / groups.length, ...per.filter((x) => x > 0))) : 0;
   const perGroup = groups ? (each || Math.max(1, Math.round((target * Math.max(...per)) / (per.reduce((a, b) => a + b, 0) || 1)))) : 0;
-  const shown = groups && target <= 10000 ? per.reduce((a, x) => a + Math.min(x, perGroup), 0) : target;
-  const download = async () => {
-    if (!signedIn && downloads.count() >= FREE_DOWNLOADS) {
-      onGate();
-      return;
-    }
+  // the files of the download, planned before the click so the button says what they will hold
+  const plan = useMemo(() => {
     const where = choicesWhere(base, cube, rc, choices);
     let parts: Part[];
     if (groups && target <= 10000) {
       // one file, a share for each group (split into a file per group if it is too much to read at once)
-      parts = [
-        {
-          where,
-          maxCells: perGroup,
-          groups: groups.map((g) => ({ name: g.name, where: { and: [where, { field: "sample", any: g.gsms }] }, gsms: g.gsms })),
-        },
-      ];
+      parts = [{ where, maxCells: perGroup, groups: groups.map((g) => ({ name: g.name, where: { and: [where, { field: "sample", any: g.gsms }] }, gsms: g.gsms })) }];
     } else if (target <= 10000) parts = [{ where, maxCells: target, base: where, samples: planParts(cube, rc, target, Infinity)[0]?.samples }];
     else parts = planParts(cube, rc, target).map((p) => ({ where: { and: [where, { field: "sample", any: p.gsms }] }, maxCells: p.cells, base: where, samples: p.samples }));
     // files the export would refuse for holding too many values (dense cells), split before asking
     const sIdx = new Map(cube.w.samples.gsm.map((g, i) => [g, i]));
     const genesOf = (gsm: string) => Number(cube.w.samples.genes?.[sIdx.get(gsm) ?? -1]) || 2000;
     const cellsOf = (gsm: string) => rc.perSample[sIdx.get(gsm) ?? -1] ?? 0;
-    parts = fitParts(parts, genesOf, cellsOf);
+    return fitParts(parts, genesOf, cellsOf, !!example?.equal);
+  }, [base, cube, rc, choices, groups, target, perGroup, example]);
+  const shown = groups && target <= 10000 ? plan.reduce((a, p) => a + (p.groups ?? []).reduce((k, g) => k + Math.min(p.maxCells, (g.gsms ?? []).reduce((n, x) => n + (rc.perSample[cube.w.samples.gsm.indexOf(x)] ?? 0), 0)), 0), 0) : target;
+  const download = async () => {
+    if (!signedIn && downloads.count() >= FREE_DOWNLOADS) {
+      onGate();
+      return;
+    }
+    const parts = plan;
     const jobs = [...layers].flatMap((layer) => parts.map((p) => ({ layer, p })));
     const ctl = new AbortController();
     abort.current = ctl;
