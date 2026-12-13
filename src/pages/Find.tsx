@@ -127,6 +127,7 @@ export default function Find() {
   const [choices, setChoices] = useState<Choices>(noChoices);
   const [opened, setOpened] = useState<Set<number>>(new Set());
   const [unplaced, setUnplaced] = useState<string[]>([]);
+  const [placedQ, setPlacedQ] = useState<string | null>(null);
   // a question's filter becomes choices once both the atlas and the reading are here (once per question)
   const applied = useRef<string | null>(null);
   useEffect(() => {
@@ -143,6 +144,7 @@ export default function Find() {
     setChoices(r.choices);
     setUnplaced(r.unplaced);
     setOpened(partialCalls(cube, r.choices));
+    setPlacedQ(q);
   }, [cube, q, readQ.data, example]);
 
   const [qcTick, setQcTick] = useState(0);
@@ -225,6 +227,7 @@ export default function Find() {
     applied.current = null;
     setChoices(noChoices());
     setUnplaced([]);
+    setPlacedQ(null);
     setOpened(new Set());
     setText("");
     if (q) navigate("/");
@@ -305,7 +308,7 @@ export default function Find() {
                   <span className="err">
                     <b>That question did not read.</b> {err.message}
                   </span>
-                ) : q && !reading ? (
+                ) : q && placedQ === q ? (
                   <span>
                     Boxes checked for your question.{unplaced.length > 0 && <> Not shown as boxes: {unplaced.join("; ")}.</>}{" "}
                     <a className="u" role="button" onClick={startOver}>
