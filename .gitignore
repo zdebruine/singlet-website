@@ -52,3 +52,4 @@ scripts/cells/.run-*.mjs
 
 # Design lab captures (scripts/design-lab)
 design-lab-out/
+scripts/.atlas-snapshot.mjs

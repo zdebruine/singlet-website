@@ -4,7 +4,7 @@
  * src/lib/site-facts.ts (each with its source), coverage comes live from /api/cells/fields. A label with no measured check
  * says so.
  */
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { cellShare, useCellFields, type CellFieldInfo } from "@/lib/cell-fields";
@@ -179,6 +179,19 @@ export function LabelExplorer({ compact, className }: { compact?: boolean; class
   const fields = useCellFields();
   const [id, setId] = useState(LABELS[0].id);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const root = useRef<HTMLDivElement>(null);
+  // a link to /docs/labels#tissue (from the search page's ? marks) opens that label's tab
+  useEffect(() => {
+    const open = () => {
+      const h = decodeURIComponent(window.location.hash.slice(1));
+      if (!LABELS.some((l) => l.id === h)) return;
+      setId(h);
+      requestAnimationFrame(() => root.current?.scrollIntoView({ block: "start" }));
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, []);
   const uid = useId();
   const label = LABELS.find((l) => l.id === id) ?? LABELS[0];
   const fig = label.figure(fields);
@@ -193,7 +206,7 @@ export function LabelExplorer({ compact, className }: { compact?: boolean; class
   };
 
   return (
-    <div className={cn("site-card", compact ? "p-5" : "p-5 md:p-7", className)}>
+    <div ref={root} className={cn("site-card scroll-mt-20", compact ? "p-5" : "p-5 md:p-7", className)}>
       <div role="tablist" aria-label="Labels" aria-orientation="horizontal" className="space-y-3">
         {GROUPS.map(([g, title]) => (
           <div key={g} role="presentation">

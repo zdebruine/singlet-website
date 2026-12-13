@@ -5,9 +5,24 @@
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import type { Cube, Recount, Value } from "@/lib/cube";
+import type { Recount, Value } from "@/lib/cube";
+import type { TreeSource } from "@/lib/atlas-snapshot";
 
 export const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
+
+/** A count in at most four characters: 999, 1.2k, 12k, 123k, 1.2M, 12M, 131M, 1.2B. */
+export function fmtK(n: number): string {
+  const v = Math.round(n);
+  if (v < 999.5) return String(v);
+  const units = ["k", "M", "B"];
+  let x = v / 1000;
+  let u = 0;
+  while (u < units.length - 1 && x >= 999.5) {
+    x /= 1000;
+    u++;
+  }
+  return `${x < 9.95 ? x.toFixed(1).replace(/\.0$/, "") : Math.round(x)}${units[u]}`;
+}
 
 /** useLayoutEffect in the browser, nothing when prerendering. */
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -42,15 +57,19 @@ export function useTween(value: number, ms = 320): number {
   return shown;
 }
 
-export function Num({ value, className }: { value: number; className?: string }) {
+export function Num({ value, className, short }: { value: number; className?: string; short?: boolean }) {
   const v = useTween(value);
-  return <span className={className}>{fmt(v)}</span>;
+  return (
+    <span className={className} title={short ? `${fmt(value)} cells` : undefined}>
+      {short ? fmtK(v) : fmt(v)}
+    </span>
+  );
 }
 
 /** The quiet link to the docs page about a field. */
 export function Q({ to, title }: { to: string; title?: string }) {
   return (
-    <Link to={to} className="q" title={title ?? "How this is made"} aria-label={title ?? "How this is made"}>
+    <Link to={to} className="q" title={title ?? "How this is made"} aria-label={title ?? "How this is made"} onClick={(e) => e.stopPropagation()}>
       ?
     </Link>
   );
@@ -58,8 +77,22 @@ export function Q({ to, title }: { to: string; title?: string }) {
 
 // ── the prompt ───────────────────────────────────────────────────────────────
 
+/**
+ * The singlet.bio mark: a 4 by 4 grid with one green cell. Searching, the green cell walks the grid, looking.
+ */
+const WALK = [0, 1, 2, 3, 7, 6, 5, 4, 8, 9, 10, 11, 15, 14, 13, 12];
+export function SearchMark({ size = 16, busy, light }: { size?: number; busy?: boolean; light?: boolean }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" className={`smark${busy ? " busy" : ""}${light ? " light" : ""}`}>
+      {Array.from({ length: 16 }, (_, i) => (
+        <rect key={i} x={(i % 4) * 27} y={Math.floor(i / 4) * 27} width="19" height="19" rx="3" className={i === 6 ? "g" : undefined} style={busy ? { animationDelay: `${(WALK.indexOf(i) * 1.6) / 16 - 1.6}s` } : undefined} />
+      ))}
+    </svg>
+  );
+}
+
 /** One field: it grows from one line to four, then scrolls. Enter asks; Shift+Enter starts a new line. */
-export function Prompt({ value, onChange, onSubmit, big, busy }: { value: string; onChange: (v: string) => void; onSubmit: () => void; big?: boolean; busy?: boolean }) {
+export function Prompt({ value, onChange, onSubmit, busy, placeholder = "Describe the cells you need" }: { value: string; onChange: (v: string) => void; onSubmit: () => void; busy?: boolean; placeholder?: string }) {
   const ta = useRef<HTMLTextAreaElement>(null);
   useIsoLayoutEffect(() => {
     const el = ta.current;
@@ -69,41 +102,42 @@ export function Prompt({ value, onChange, onSubmit, big, busy }: { value: string
     el.style.height = `${Math.min(el.scrollHeight, line * 4)}px`;
     el.style.overflowY = el.scrollHeight > line * 4 + 1 ? "auto" : "hidden";
   }, [value]);
+  const ready = !!value.trim() && !busy;
   return (
-    <div>
-      <form
-        className={`field${value.includes("\n") || (ta.current?.scrollHeight ?? 0) > 40 ? " multi" : ""}`}
-        onSubmit={(e) => {
-          e.preventDefault();
-          onSubmit();
-        }}
-      >
-        <div className="ta">
-          <textarea
-            ref={ta}
-            rows={1}
-            value={value}
-            aria-label="Describe the cells you need"
-            placeholder="Describe the cells you need"
-            className="fx-scroll"
-            onChange={(e) => onChange(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                onSubmit();
-              }
-            }}
-            style={big ? { fontSize: 22, lineHeight: "30px" } : undefined}
-          />
-        </div>
-        <button type="submit" className="send" aria-label="Search" disabled={busy} style={{ border: 0, cursor: "pointer", opacity: busy ? 0.5 : 1 }}>
+    <form
+      className={`field${value.includes("\n") || (ta.current?.scrollHeight ?? 0) > 40 ? " multi" : ""}`}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!busy) onSubmit();
+      }}
+    >
+      <div className="ta">
+        <textarea
+          ref={ta}
+          rows={1}
+          value={value}
+          aria-label={placeholder}
+          placeholder={placeholder}
+          className="fx-scroll"
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              if (!busy) onSubmit();
+            }
+          }}
+        />
+      </div>
+      <button type="submit" className={`send${ready ? " ready" : ""}${busy ? " busy" : ""}`} aria-label={busy ? "Searching" : "Search"} disabled={busy || !value.trim()}>
+        {busy ? (
+          <SearchMark size={16} busy light />
+        ) : (
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-        </button>
-      </form>
-      {busy && <div className="below">Reading your question…</div>}
-    </div>
+        )}
+      </button>
+    </form>
   );
 }
 
@@ -153,7 +187,7 @@ export function Check({ state }: { state: "on" | "off" | "some" }) {
   );
 }
 
-export function Row({ label, cells, total, state, onToggle, onOnly, depth = 0, caret, open, onOpen, title }: { label: string; cells: number; total: number; state: "on" | "off" | "some"; onToggle: () => void; onOnly?: () => void; depth?: number; caret?: boolean; open?: boolean; onOpen?: () => void; title?: string }) {
+export function Row({ label, cells, total, state, onToggle, depth = 0, caret, open, onOpen }: { label: string; cells: number; total: number; state: "on" | "off" | "some"; onToggle: () => void; depth?: number; caret?: boolean; open?: boolean; onOpen?: () => void }) {
   const w = total > 0 ? Math.max(cells > 0 ? 0.6 : 0, Math.min(100, (100 * cells) / total)) : 0;
   return (
     <div
@@ -161,7 +195,7 @@ export function Row({ label, cells, total, state, onToggle, onOnly, depth = 0, c
       role="checkbox"
       tabIndex={0}
       aria-checked={state === "on" ? true : state === "off" ? false : "mixed"}
-      title={title}
+      title={`${label} · ${fmt(cells)} cells`}
       style={{ ["--w" as string]: `${w}%`, ["--d" as string]: depth }}
       onClick={onToggle}
       onKeyDown={(e) => {
@@ -191,28 +225,30 @@ export function Row({ label, cells, total, state, onToggle, onOnly, depth = 0, c
       ) : null}
       <Check state={state} />
       <span className="l">{label}</span>
-      {onOnly && (
-        <a
-          className="o"
-          role="button"
-          tabIndex={-1}
-          onClick={(e) => {
-            e.stopPropagation();
-            onOnly();
-          }}
-        >
-          only
-        </a>
-      )}
-      <Num className="v" value={cells} />
+      <Num className="v" value={cells} short />
     </div>
   );
 }
 
-function PanelHead({ title, source, doc }: { title: string; source: string; doc: string }) {
+/** A panel's title, with a box that checks every value, or unchecks them all so you can check only the ones you want. */
+function PanelHead({ title, source, doc, all, onAll }: { title: string; source: string; doc: string; all?: "on" | "off" | "some"; onAll?: () => void }) {
   return (
     <h3>
-      <span>
+      <span
+        className={onAll ? "all" : undefined}
+        role={onAll ? "checkbox" : undefined}
+        tabIndex={onAll ? 0 : undefined}
+        aria-checked={all === "on" ? true : all === "off" ? false : "mixed"}
+        title={onAll ? (all === "on" ? `Uncheck every ${title.toLowerCase()}` : `Check every ${title.toLowerCase()}`) : undefined}
+        onClick={onAll}
+        onKeyDown={(e) => {
+          if (onAll && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            onAll();
+          }
+        }}
+      >
+        {onAll && <Check state={all ?? "on"} />}
         {title}
         <Q to={doc} />
       </span>
@@ -221,8 +257,10 @@ function PanelHead({ title, source, doc }: { title: string; source: string; doc:
   );
 }
 
+const allState = (vs: { out: boolean }[]): "on" | "off" | "some" => (vs.every((v) => !v.out) ? "on" : vs.every((v) => v.out) ? "off" : "some");
+
 /** A field's values as checkbox rows: the first `show`, the rest on request (with a box to find one when there are many). */
-export function Panel({ title, source, doc, values, total, onToggle, onOnly, show = 5, children }: { title: string; source: string; doc: string; values: Value[]; total: number; onToggle: (k: number) => void; onOnly: (k: number) => void; show?: number; children?: ReactNode }) {
+export function Panel({ title, source, doc, values, total, onToggle, onAll, show = 5, children }: { title: string; source: string; doc: string; values: Value[]; total: number; onToggle: (k: number) => void; onAll: (on: boolean) => void; show?: number; children?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [find, setFind] = useState("");
   const rows = useMemo(() => [...values].sort(checkedFirst), [values]);
@@ -233,13 +271,13 @@ export function Panel({ title, source, doc, values, total, onToggle, onOnly, sho
   const rest = rows.length - show;
   return (
     <div className="p">
-      <PanelHead title={title} source={source} doc={doc} />
+      <PanelHead title={title} source={source} doc={doc} all={allState(values)} onAll={values.length ? () => onAll(allState(values) !== "on") : undefined} />
       {children}
       {open && rows.length > 12 && <input className="pf" placeholder={`Find a ${title.toLowerCase()}`} value={find} onChange={(e) => setFind(e.target.value)} aria-label={`Find a ${title.toLowerCase()}`} />}
       <div className="bars" ref={box}>
         {list.map((v) => (
           <div key={v.key} data-k={v.key}>
-            <Row label={v.label} cells={v.cells} total={total} state={v.out ? "off" : "on"} onToggle={() => onToggle(v.key)} onOnly={rows.length > 1 ? () => onOnly(v.key) : undefined} />
+            <Row label={v.label} cells={v.cells} total={total} state={v.out ? "off" : "on"} onToggle={() => onToggle(v.key)} />
           </div>
         ))}
         {!rows.length && <p className="none">No cells</p>}
@@ -258,7 +296,7 @@ export function Panel({ title, source, doc, values, total, onToggle, onOnly, sho
  * call checks everything under it; a call with some of its types checked shows a dash. Counts are the checked cells under a call,
  * or, when none is checked, the cells it would add back.
  */
-export function TreePanel({ cube, rc, total, onSet, onOnly, show = 10, opened, setOpened }: { cube: Cube; rc: Recount; total: number; onSet: (keys: number[], keep: boolean) => void; onOnly: (k: number) => void; show?: number; opened: Set<number>; setOpened: (f: (s: Set<number>) => Set<number>) => void }) {
+export function TreePanel({ cube, rc, total, onSet, show = 10, opened, setOpened }: { cube: TreeSource; rc: Recount; total: number; onSet: (keys: number[], keep: boolean) => void; show?: number; opened: Set<number>; setOpened: (f: (s: Set<number>) => Set<number>) => void }) {
   const [more, setMore] = useState(false);
   const out = useMemo(() => new Set((rc.fields.cell_type ?? []).filter((v) => v.out).map((v) => v.key)), [rc]);
   const info = useMemo(() => {
@@ -307,9 +345,11 @@ export function TreePanel({ cube, rc, total, onSet, onOnly, show = 10, opened, s
   for (const r of more ? roots : roots.slice(0, show)) emit(r, 0);
   const order = lines.map((l) => l.k).join(",");
   const box = useGlide(order);
+  const nAll = cube.w.cell_types.length;
+  const all = out.size === 0 ? "on" : out.size >= nAll ? "off" : "some";
   return (
     <div className="p">
-      <PanelHead title="Cell type" source="from expression" doc="/docs/labels#cell-type" />
+      <PanelHead title="Cell type" source="from expression" doc="/docs/labels#cell-type" all={all} onAll={() => onSet(cube.w.cell_types.map((_, i) => i), all !== "on")} />
       <div className="bars tree" ref={box}>
         {lines.map(({ k, depth }) => {
           const kids = kidsOf(k).length > 0;
@@ -333,8 +373,6 @@ export function TreePanel({ cube, rc, total, onSet, onOnly, show = 10, opened, s
                   })
                 }
                 onToggle={() => onSet(cube.subtree(k), st !== "on")}
-                onOnly={() => onOnly(k)}
-                title={kids ? undefined : "No cell types under this one"}
               />
             </div>
           );
@@ -355,8 +393,10 @@ export function TreePanel({ cube, rc, total, onSet, onOnly, show = 10, opened, s
  * A histogram and a two-handle range over its bins. Bars inside the range are green, outside gray. `edges[i]` is the low edge of
  * bin i (and edges[n] the top); the range is given and reported in value units.
  */
-export function RangeHist({ edges, cells, range, onRange, unit, fmtEdge, loading, height = 44 }: { edges: number[]; cells: number[]; range: [number, number] | null; onRange: (r: [number, number] | null) => void; unit?: string; fmtEdge?: (v: number) => string; loading?: boolean; height?: number }) {
+export function RangeHist({ edges, cells, range, onRange, unit, fmtEdge, labels, loading, height = 44 }: { edges: number[]; cells: number[]; range: [number, number] | null; onRange: (r: [number, number] | null) => void; unit?: string; fmtEdge?: (v: number) => string; labels?: string[]; loading?: boolean; height?: number }) {
   const n = cells.length;
+  // a bin is [edges[i], edges[i+1]): the top of a range is just under the next edge (a whole number less one, for counts)
+  const top = (i: number) => edges[i + 1] - (labels ? 1e-6 : Number.isInteger(edges[i + 1]) ? 1 : 0);
   const binOf = (v: number) => {
     let i = 0;
     while (i < n - 1 && edges[i + 1] <= v) i++;
@@ -368,7 +408,7 @@ export function RangeHist({ edges, cells, range, onRange, unit, fmtEdge, loading
   const f = fmtEdge ?? ((v: number) => fmt(v));
   const set = (lo: number, hi: number) => {
     if (lo <= 0 && hi >= n - 1) onRange(null);
-    else onRange([edges[lo], Math.max(edges[lo], edges[hi + 1] - (Number.isInteger(edges[hi + 1]) ? 1 : 0))]);
+    else onRange([edges[lo], Math.max(edges[lo], top(hi))]);
   };
   if (loading)
     return (
@@ -382,26 +422,36 @@ export function RangeHist({ edges, cells, range, onRange, unit, fmtEdge, loading
   if (!n) return null;
   const pa = (100 * a) / n;
   const pb = (100 * (b + 1)) / n;
+  const binName = (i: number) => labels?.[i] ?? `${f(edges[i])}–${f(edges[i + 1])}${unit ? ` ${unit}` : ""}`;
   return (
     <div>
       <div className="hist" style={{ height }}>
         {cells.map((c, i) => (
-          <i key={i} className={c <= 0 ? "z" : i < a || i > b ? "out" : ""} style={{ height: `${c > 0 ? Math.max(2, (100 * c) / max) : 0}%` }} title={`${f(edges[i])}–${f(edges[i + 1])}${unit ? ` ${unit}` : ""}: ${fmt(c)} cells`} />
+          <i key={i} className={c <= 0 ? "z" : i < a || i > b ? "out" : ""} style={{ height: `${c > 0 ? Math.max(2, (100 * c) / max) : 0}%` }} title={`${binName(i)}: ${fmt(c)} cells`} />
         ))}
       </div>
       <div className="dual">
         <div className="trk">
           <i style={{ left: `${pa}%`, right: `${100 - pb}%` }} />
         </div>
-        <input type="range" min={0} max={n - 1} value={a} aria-label="From" onChange={(e) => set(Math.min(Number(e.target.value), b), b)} />
-        <input type="range" min={0} max={n - 1} value={b} aria-label="To" onChange={(e) => set(a, Math.max(Number(e.target.value), a))} />
+        <input type="range" min={0} max={n - 1} value={a} aria-label="From" aria-valuetext={labels?.[a]} onChange={(e) => set(Math.min(Number(e.target.value), b), b)} />
+        <input type="range" min={0} max={n - 1} value={b} aria-label="To" aria-valuetext={labels?.[b]} onChange={(e) => set(a, Math.max(Number(e.target.value), a))} />
       </div>
       <div className="axis">
-        <span>{f(edges[a])}</span>
-        <span>
-          {f(edges[b + 1] - (Number.isInteger(edges[b + 1]) && b + 1 < n ? 1 : 0))}
-          {unit ? ` ${unit}` : ""}
-        </span>
+        {labels ? (
+          <>
+            <span>{labels[a]}</span>
+            <span>{labels[b]}</span>
+          </>
+        ) : (
+          <>
+            <span>{f(edges[a])}</span>
+            <span>
+              {f(b + 1 < n ? top(b) : edges[n])}
+              {unit ? ` ${unit}` : ""}
+            </span>
+          </>
+        )}
       </div>
     </div>
   );
@@ -411,14 +461,6 @@ export function RangeHist({ edges, cells, range, onRange, unit, fmtEdge, loading
 
 export function Logo({ name, size = 16 }: { name: "claude" | "openai" | "googlegemini" | "cursor" | "python" | "r" | "github"; size?: number }) {
   return <img src={`/logos/brand/${name}.svg`} alt="" width={size} height={size} style={{ display: "block", flex: "none" }} />;
-}
-
-export function Mark() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-      {[0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => <rect key={`${r}${c}`} x={1 + c * 6.5} y={1 + r * 6.5} width="5" height="5" rx="1" fill={r === 1 && c === 0 ? "#0e6b5b" : "#c9cdcf"} />))}
-    </svg>
-  );
 }
 
 export function Copy({ text }: { text: string }) {

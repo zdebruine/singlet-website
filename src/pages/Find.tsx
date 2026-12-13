@@ -3,20 +3,25 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { AccountMenu } from "@/components/auth/AccountMenu";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { Check, checkedFirst, Copy, fmt, Logo, Mark, Num, Panel, Prompt, Q, RangeHist, Row, TreePanel } from "@/components/find/parts";
+import { Logo as SiteLogo } from "@/components/Logo";
+import { Check, checkedFirst, Copy, fmt, fmtK, Logo, Num, Panel, Prompt, Q, RangeHist, Row, SearchMark, TreePanel } from "@/components/find/parts";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { loadAtlas } from "@/lib/atlas";
+import { snapshotView, type Snapshot } from "@/lib/atlas-snapshot";
 import { choicesWhere, describeChoices, scoped, whereToChoices } from "@/lib/choices";
-import { cellHist, Cube, estimateQc, exactQc, FIELDS, logBins, NONE, noChoices, planParts, type CellSample, type Choices, type CubeWire, type Recount } from "@/lib/cube";
+import { AGE_BINS, AGE_TOP, ageText, cellHist, Cube, estimateQc, exactQc, FIELDS, logBins, NONE, noChoices, planParts, relaxHints, type CellSample, type Choices, type CubeWire, type Recount, type StudyRow } from "@/lib/cube";
 import { aiSearches, ask, cellSample, downloadPart, downloads, FILE_LAYERS, FindError, fitParts, FREE_AI_SEARCHES, FREE_DOWNLOADS, LAYERS, overBudget, rangeCount, saveBlob, SIGNED_OUT_CELLS, splitPart, type Part } from "@/lib/find-api";
 import { GITHUB_REPO } from "@/lib/install-snippets";
+import { mergeInWorker } from "@/lib/merge-zip";
 import { MCP_URL } from "@/lib/mcp-snippets";
+import SNAPSHOT from "@/generated/atlas-snapshot.json";
 import "@/styles/finder.css";
 
-// The search page is the product. It opens on every cell of the atlas (src/lib/atlas.ts) with every value of every field a checkbox,
-// and recounts in the browser (src/lib/cube.ts), so a click costs no request. A question is read by the API's model into a filter
-// that only checks and unchecks boxes (src/lib/choices.ts). The rail takes the cells: files, the same files from Python or R, or an
-// assistant with the connector.
+// The search page is the product. It opens on every cell of the atlas with every value of every field a checkbox: first from
+// the counts made at build time (src/lib/atlas-snapshot.ts), so the page is whole at once, then from the atlas itself
+// (src/lib/atlas.ts), which recounts in the browser (src/lib/cube.ts) so a click costs no request. A question, and each
+// follow-up, is read by the API's model into a filter that only checks and unchecks boxes (src/lib/choices.ts). The rail takes
+// the cells: one file, the same file from Python or R, or an assistant with the connector.
 
 interface Example {
   q: string;
@@ -29,6 +34,7 @@ const EXAMPLES: Example[] = [
   { q: "macrophages in idiopathic pulmonary fibrosis" },
   { q: "blood from donors over 80" },
   { q: "breast tissue from women of African ancestry" },
+  { q: "fetal brain cells from the second trimester" },
   {
     q: "week-21 cortical organoids, PTEN knockout vs wild type",
     where: { field: "sample", any: ["GSM6605592", "GSM6605595", "GSM6605590", "GSM6605593"] },
@@ -63,8 +69,20 @@ const READ_LINES = {
 
 /** Above this many samples the UMI and gene histograms are not drawn (the cell index would scan too much for a click). */
 const MAX_SCAN_SAMPLES = 1500;
+/** The longest question the API reads; a long conversation keeps its latest turns. */
+const MAX_Q = 500;
+/** Past this many bytes the browser keeps the files apart rather than join them in memory. */
+const MAX_JOIN_BYTES = 1.5e9;
 
-type DlState = { kind: "idle" } | { kind: "getting"; part: number; parts: number } | { kind: "downloading"; part: number; parts: number; bytes: number } | { kind: "done"; files: string[]; cells: number } | { kind: "error"; message: string };
+const snapshot = SNAPSHOT as unknown as Snapshot;
+
+type DlState =
+  | { kind: "idle" }
+  | { kind: "getting"; part: number; parts: number }
+  | { kind: "downloading"; part: number; parts: number; bytes: number }
+  | { kind: "joining"; share: number }
+  | { kind: "done"; files: string[]; cells: number; apart?: boolean }
+  | { kind: "error"; message: string };
 
 /** Calls with some, not all, of the types under them checked: opened, so the visitor sees what a question picked. */
 function partialCalls(cube: Cube, c: Choices): Set<number> {
@@ -103,18 +121,50 @@ function useDebounced<T>(value: T, ms: number): T {
 
 const hasChoices = (c: Choices) => Object.values(c.out).some((s) => s.size) || c.studies.size > 0 || !!c.keep || !!c.age || !!c.noAge || c.low || !!c.umi || !!c.genes;
 
+/** The conversation as one question for the API: every turn, the oldest dropped first when it runs long. */
+function joinTurns(turns: string[]): string {
+  let t = [...turns];
+  const join = (xs: string[]) => xs.join("; then: ");
+  while (t.length > 1 && join(t).length > MAX_Q) t = t.slice(1);
+  return join(t).slice(0, MAX_Q);
+}
+
+const plural = (n: number, one: string, many: string) => `${fmt(n)} ${n === 1 ? one : many}`;
+
+/** What a question did, in a sentence: the boxes it checked and what they come to. */
+function replyFor(cube: Cube, c: Choices, rc: Recount, unplaced: string[]): string {
+  const words = describeChoices(cube, c, 3, rc);
+  const head = words.length ? `Checked ${words.join("; ")}.` : "Nothing in that matched a box, so every box is still checked.";
+  const tail = rc.cells ? ` That is ${fmt(rc.cells)} cells in ${plural(rc.samples, "sample", "samples")} from ${plural(rc.studies, "study", "studies")}.` : " No cells match all of that together.";
+  const skip = unplaced.length ? ` Not matched to a box: ${unplaced.join("; ")}.` : "";
+  return head + tail + skip;
+}
+
 export default function Find() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { user, openSignIn } = useAuth();
-  const q = params.get("q") ?? "";
-  const example = EXAMPLES.find((e) => e.q === q);
-  const [text, setText] = useState(q);
+  const turns = useMemo(() => params.getAll("q").map((s) => s.trim()).filter(Boolean), [params]);
+  const q = turns.length ? joinTurns(turns) : "";
+  const example = turns.length === 1 ? EXAMPLES.find((e) => e.q === turns[0]) : undefined;
+  const [text, setText] = useState("");
   const [gate, setGate] = useState<null | "search" | "download">(null);
-  useEffect(() => setText(q), [q]);
-  usePageMeta({ path: q ? `/search?q=${encodeURIComponent(q)}` : "/", title: q ? `${q} · singlet.bio` : undefined });
+  useEffect(() => setText(""), [q]);
+  usePageMeta({ path: q ? `/search?${params}` : "/", title: turns.length ? `${turns[turns.length - 1]} · singlet.bio` : undefined });
 
-  const atlasQ = useQuery({ queryKey: ["atlas"], queryFn: ({ signal }) => loadAtlas(signal), staleTime: Infinity, gcTime: Infinity, retry: 1 });
+  // one suggestion, picked once per browser session
+  const [tryIdx, setTryIdx] = useState<number | null>(null);
+  useEffect(() => {
+    let i = Number(sessionStorage.getItem("fx-try") ?? NaN);
+    if (!Number.isInteger(i) || i < 0 || i >= EXAMPLES.length) {
+      i = Math.floor(Math.random() * EXAMPLES.length);
+      sessionStorage.setItem("fx-try", String(i));
+    }
+    setTryIdx(i);
+  }, []);
+
+  const [loaded, setLoaded] = useState(0);
+  const atlasQ = useQuery({ queryKey: ["atlas"], queryFn: ({ signal }) => loadAtlas(signal, setLoaded), staleTime: Infinity, gcTime: Infinity, retry: 1 });
   const cube = useMemo(() => (atlasQ.data ? new Cube(atlasQ.data.atlas as unknown as CubeWire) : null), [atlasQ.data]);
   const readQ = useQuery({
     queryKey: ["read", q],
@@ -126,7 +176,7 @@ export default function Find() {
 
   const [choices, setChoices] = useState<Choices>(noChoices);
   const [opened, setOpened] = useState<Set<number>>(new Set());
-  const [unplaced, setUnplaced] = useState<string[]>([]);
+  const [replies, setReplies] = useState<Record<string, string>>({});
   const [placedQ, setPlacedQ] = useState<string | null>(null);
   // a question's filter becomes choices once both the atlas and the reading are here (once per question)
   const applied = useRef<string | null>(null);
@@ -142,15 +192,18 @@ export default function Find() {
     applied.current = q;
     const r = whereToChoices(where, filters, cube);
     setChoices(r.choices);
-    setUnplaced(r.unplaced);
     setOpened(partialCalls(cube, r.choices));
     setPlacedQ(q);
+    setReplies((m) => ({ ...m, [q]: replyFor(cube, r.choices, cube.recount(r.choices), r.unplaced) }));
   }, [cube, q, readQ.data, example]);
 
   const [qcTick, setQcTick] = useState(0);
   // qcTick: the per-cell range shares inside the cube changed
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const rc = useMemo<Recount | null>(() => (cube ? cube.recount(choices) : null), [cube, choices, qcTick]);
+  // until the atlas is here, the page is drawn from the counts made at build time
+  const snap = useMemo(() => snapshotView(snapshot), []);
+  const view = rc ?? snap.rc;
   // timings, for the benchmark walks (window.__findTimings)
   useEffect(() => {
     if (!rc) return;
@@ -208,8 +261,9 @@ export default function Find() {
     };
   }, [cube, sample, scan, choices.umi, choices.genes]);
 
+  /** Ask, or follow up: a follow-up is read together with what came before it, and replaces the boxes it checked. */
   const submit = useCallback(
-    (raw?: string) => {
+    (raw?: string, fresh?: boolean) => {
       const t = (raw ?? text).trim();
       if (!t) return;
       const known = EXAMPLES.some((e) => e.q === t);
@@ -219,14 +273,15 @@ export default function Find() {
       }
       if (!user && !known) aiSearches.bump();
       applied.current = null;
-      navigate(`/search?${new URLSearchParams({ q: t })}`);
+      const next = new URLSearchParams();
+      for (const x of fresh || known ? [t] : [...turns, t]) next.append("q", x);
+      navigate(`/search?${next}`);
     },
-    [text, user, navigate]
+    [text, user, navigate, turns]
   );
   const startOver = () => {
     applied.current = null;
     setChoices(noChoices());
-    setUnplaced([]);
     setPlacedQ(null);
     setOpened(new Set());
     setText("");
@@ -240,12 +295,9 @@ export default function Find() {
       else out.add(key);
       return { ...c, out: { ...c.out, [field]: out } };
     });
-  // only this value: every other value unchecked, "not recorded" too
-  const only = (field: string, key: number) =>
-    setChoices((c) => {
-      const others = (rc?.fields[field] ?? []).map((v) => v.key).filter((k) => k !== key);
-      return { ...c, out: { ...c.out, [field]: new Set([...others, NONE].filter((k) => k !== key)) } };
-    });
+  // every value of a field checked, or none ("not recorded" too), so the visitor can check only what they want
+  const setAll = (field: string, on: boolean) =>
+    setChoices((c) => ({ ...c, out: { ...c.out, [field]: on ? new Set<number>() : new Set([...(rc?.fields[field] ?? []).map((v) => v.key), NONE]) } }));
   const setCalls = (keys: number[], keep: boolean) =>
     setChoices((c) => {
       const out = new Set(c.out.cell_type ?? []);
@@ -253,12 +305,6 @@ export default function Find() {
       else out.add(k);
       return { ...c, out: { ...c.out, cell_type: out } };
     });
-  const onlyCall = (k: number) => {
-    if (!cube) return;
-    const keep = new Set(cube.subtree(k));
-    setChoices((c) => ({ ...c, out: { ...c.out, cell_type: new Set(cube.w.cell_types.map((_, i) => i).filter((i) => !keep.has(i))) } }));
-    setOpened((s) => new Set([...s, k]));
-  };
   const toggleStudy = (i: number) =>
     setChoices((c) => {
       const s = new Set(c.studies);
@@ -267,26 +313,31 @@ export default function Find() {
       return { ...c, studies: s };
     });
 
-  const total = rc?.cells ?? 0;
+  const total = view.cells;
   const panel = (key: string, children?: ReactNode) => {
     const f = FIELDS.find((x) => x.key === key)!;
     return (
-      <Panel key={key} title={f.title} source={f.source} doc={f.doc} values={rc?.fields[key] ?? []} total={total} onToggle={(k) => toggle(key, k)} onOnly={(k) => only(key, k)}>
+      <Panel key={key} title={f.title} source={f.source} doc={f.doc} values={view.fields[key] ?? []} total={total} onToggle={(k) => toggle(key, k)} onAll={(on) => setAll(key, on)}>
         {children}
       </Panel>
     );
   };
   const reading = !!q && !example?.where && readQ.isFetching;
+  const waiting = !!q && placedQ !== q && !readQ.error; // asked, and the boxes are not yet checked for it
   const err = readQ.error as FindError | null;
   const changed = hasChoices(choices);
+  const hints = useMemo(() => (cube && rc && rc.cells === 0 ? relaxHints(cube, choices) : []), [cube, rc, choices]);
+  const chat = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    chat.current?.scrollTo({ top: chat.current.scrollHeight });
+  }, [turns.length, replies, waiting]);
 
   return (
     <div className="fx">
       <header>
         <div className="frame">
           <Link to="/" className="mark" aria-label="singlet.bio home" onClick={startOver}>
-            <Mark />
-            singlet.bio
+            <SiteLogo variant="lockup" theme="light" height={22} link={false} />
           </Link>
           <nav>
             <Link to="/docs">Docs</Link>
@@ -302,107 +353,142 @@ export default function Find() {
         <div className="frame">
           <div className="sheet">
             <div className="top">
-              <Prompt value={text} onChange={setText} onSubmit={() => submit()} busy={reading} />
-              <div className="said">
-                {err ? (
-                  <span className="err">
-                    <b>That question did not read.</b> {err.message}
-                  </span>
-                ) : q && placedQ === q ? (
-                  <span>
-                    Boxes checked for your question.{unplaced.length > 0 && <> Not shown as boxes: {unplaced.join("; ")}.</>}{" "}
-                    <a className="u" role="button" onClick={startOver}>
-                      Start over
-                    </a>
-                  </span>
-                ) : !q ? (
-                  <span className="try">
-                    Try{" "}
-                    {EXAMPLES.map((e, i) => (
-                      <span key={e.q}>
-                        {i > 0 && " · "}
-                        <a className="u" href={`/search?${new URLSearchParams({ q: e.q })}`} onClick={(ev) => (ev.preventDefault(), submit(e.q))}>
-                          {e.q}
-                        </a>
-                      </span>
-                    ))}
-                  </span>
-                ) : null}
-              </div>
-              <div className="headline">
-                {rc ? (
-                  <>
-                    <Num className="n" value={rc.cells} />
-                    <span className="of">
-                      cells · {fmt(rc.samples)} samples · {fmt(rc.studies)} {rc.studies === 1 ? "study" : "studies"}
-                      {cube?.qcBasis === "estimate" && " · about, until the cell index counts the ranges"}
-                    </span>
-                    {changed && !q && (
-                      <a className="u reset" role="button" onClick={startOver}>
-                        Check every box
-                      </a>
-                    )}
-                  </>
-                ) : atlasQ.error ? (
-                  <span className="of">The atlas did not load. {(atlasQ.error as Error).message}</span>
-                ) : (
-                  <>
-                    <span className="n shim" style={{ width: 220, height: 34 }} />
-                    <span className="of">Loading every cell of the atlas…</span>
-                  </>
-                )}
-              </div>
-              <p className="hint">
-                Describe the cells you need, or check and uncheck values yourself. <b>only</b> keeps one value. Each count is the cells in your selection; an unchecked value shows what it would add back.
-              </p>
-              {!rc || !cube ? (
-                <Skeleton />
-              ) : (
-                <div className="panels">
-                  <div className="col">
-                    <TreePanel cube={cube} rc={rc} total={total} onSet={setCalls} onOnly={onlyCall} opened={opened} setOpened={setOpened} />
-                    {panel("tissue")}
-                    {panel("tissue_type")}
-                    {panel("sample_kind")}
-                    {panel("cell_line")}
-                    {panel("sorted")}
-                  </div>
-                  <div className="col">
-                    {panel("disease")}
-                    {panel("donor_status")}
-                    {panel("tumor_sample_type")}
-                    {panel("perturbation")}
-                    <AgePanel rc={rc} choices={choices} setChoices={setChoices} total={total} />
-                    {panel("development_stage")}
-                  </div>
-                  <div className="col">
-                    {panel("sex")}
-                    {panel("ancestry")}
-                    {panel("assay")}
-                    {panel("chemistry")}
-                    {panel("organism")}
-                  </div>
+              {turns.length > 0 && (
+                <div className="chat fx-scroll" ref={chat} aria-live="polite">
+                  {turns.map((t, i) => {
+                    const key = joinTurns(turns.slice(0, i + 1));
+                    const last = i === turns.length - 1;
+                    return (
+                      <div className="turn" key={i}>
+                        <p className="you">{t}</p>
+                        {last && err ? (
+                          <p className="bot err">That did not read: {err.message}</p>
+                        ) : last && waiting ? (
+                          <p className="bot wait">
+                            <SearchMark size={13} busy />
+                            {reading ? "Reading your question…" : "Checking the boxes…"}
+                          </p>
+                        ) : replies[key] ? (
+                          <p className="bot">
+                            <SearchMark size={13} />
+                            {replies[key]}
+                          </p>
+                        ) : null}
+                      </div>
+                    );
+                  })}
                 </div>
               )}
-            </div>
-            {cube && rc && (
-              <>
-                <Rail cube={cube} rc={rc} choices={choices} setChoices={setChoices} sample={sample} sampleLoading={!!scan && sampleQ.isLoading} scanOk={!!scanKey} example={example} signedIn={!!user} onGate={() => setGate("download")} />
-                <div className="low">
-                  <Studies rc={rc} onToggle={toggleStudy} />
+              <Prompt value={text} onChange={setText} onSubmit={() => submit()} busy={reading} placeholder={turns.length ? "Follow up: narrow it, widen it, or change it" : "Describe the cells you need"} />
+              <div className="said">
+                {turns.length ? (
+                  <a className="u" role="button" onClick={startOver}>
+                    Start over
+                  </a>
+                ) : (
+                  <span className="try" style={{ visibility: tryIdx === null ? "hidden" : undefined }}>
+                    Try{" "}
+                    <a className="u" href={`/search?${new URLSearchParams({ q: EXAMPLES[tryIdx ?? 0].q })}`} onClick={(ev) => (ev.preventDefault(), submit(EXAMPLES[tryIdx ?? 0].q, true))}>
+                      {EXAMPLES[tryIdx ?? 0].q}
+                    </a>
+                  </span>
+                )}
+              </div>
+              <div className="headline">
+                <Num className="n" value={view.cells} />
+                <span className="of">
+                  cells · {fmt(view.samples)} samples · {plural(view.studies, "study", "studies")}
+                  {cube?.qcBasis === "estimate" && " · about, until the cell index counts the ranges"}
+                </span>
+                {!rc ? (
+                  atlasQ.error ? (
+                    <span className="load err">The atlas did not load: {(atlasQ.error as Error).message}</span>
+                  ) : (
+                    <span className="load" title="The page counts every choice in your browser once the atlas is here">
+                      <SearchMark size={12} busy />
+                      Loading the atlas · {Math.round(loaded * 100)}%
+                    </span>
+                  )
+                ) : (
+                  changed && (
+                    <a className="u reset" role="button" onClick={startOver}>
+                      Check every box
+                    </a>
+                  )
+                )}
+              </div>
+              {hints.length > 0 && (
+                <div className="relax">
+                  No cells match every box. You could allow{" "}
+                  {hints.map((h, i) => (
+                    <span key={h.what}>
+                      {i > 0 && (i === hints.length - 1 ? " or " : ", ")}
+                      <a className="u" role="button" onClick={() => setChoices((c) => h.apply(c))}>
+                        {h.what}
+                      </a>{" "}
+                      ({fmtK(h.cells)} cells)
+                    </span>
+                  ))}
+                  .
                 </div>
-              </>
+              )}
+              <p className="hint">The box by a field's name checks or unchecks all of it. Green counts are the cells in your selection; gray counts are what a value would add back.</p>
+              <div className={`panels${rc && cube ? "" : " wait"}`} aria-busy={!rc}>
+                <div className="col">
+                  <TreePanel cube={cube ?? snap.tree} rc={view} total={total} onSet={setCalls} opened={opened} setOpened={setOpened} />
+                  {panel("organism")}
+                  {panel("tissue_type")}
+                  {panel("sample_kind")}
+                  {panel("cell_line")}
+                </div>
+                <div className="col">
+                  {panel("tissue")}
+                  {panel("disease")}
+                  {panel("donor_status")}
+                  {panel("tumor_sample_type")}
+                  {panel("perturbation")}
+                  {panel("sorted")}
+                </div>
+                <div className="col">
+                  {panel("sex")}
+                  {panel("ancestry")}
+                  <AgePanel rc={view} choices={choices} setChoices={setChoices} total={total} />
+                  {panel("development_stage")}
+                  {panel("assay")}
+                  {panel("chemistry")}
+                </div>
+              </div>
+            </div>
+            {cube && rc ? (
+              <Rail cube={cube} rc={rc} choices={choices} setChoices={setChoices} sample={sample} sampleLoading={!!scan && sampleQ.isLoading} scanOk={!!scanKey} example={example} signedIn={!!user} onGate={() => setGate("download")} />
+            ) : (
+              <RailWaiting />
             )}
+            <div className="low">
+              <Studies rows={view.studyRows} total={rc ? view.studyRows.length : snapshot.nStudyRows} rc={view} onToggle={rc ? toggleStudy : undefined} />
+            </div>
           </div>
         </div>
       </main>
       <footer className="foot">
         <div className="frame">
           <span className="r">
-            <span>CC0 · DeBruine Lab, Grand Valley State University · </span>
-            <Link to="/docs#cite" className="u">
+            <Link to="/data-license" className="u">
+              Data CC0
+            </Link>
+            {" · "}
+            <a href={`${GITHUB_REPO}/blob/main/LICENSE`} target="_blank" rel="noreferrer" className="u">
+              Code MIT
+            </a>
+            {" · "}
+            <span>singlet.bio is developed and maintained by the DeBruine Lab, Grand Valley State University · </span>
+            <Link to="/docs#citation" className="u">
               Cite
             </Link>
+            {" · "}
+            <a href={GITHUB_REPO} target="_blank" rel="noreferrer" className="u">
+              GitHub
+            </a>
           </span>
         </div>
       </footer>
@@ -443,50 +529,73 @@ export default function Find() {
   );
 }
 
-function Skeleton() {
+/** The rail while the atlas loads: what it will offer, nothing to click yet. */
+function RailWaiting() {
   return (
-    <div className="panels">
-      {[0, 1, 2].map((c) => (
-        <div className="col" key={c}>
-          {[0, 1].map((p) => (
-            <div key={p} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <div className="shim" style={{ height: 14, width: 90, marginBottom: 6 }} />
-              {[0, 1, 2, 3, 4].map((r) => (
-                <div className="shim" key={r} style={{ height: 22, width: `${92 - r * 13}%` }} />
-              ))}
-            </div>
-          ))}
+    <aside className="rail" aria-busy="true">
+      <h2>Get these cells</h2>
+      <div className="tabs">
+        {ASSISTANTS.map((a) => (
+          <a key={a.key} className={a.key === "files" ? "on" : ""}>
+            {a.logo ? (
+              <Logo name={a.logo} size={18} />
+            ) : (
+              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+                <path d="M9 2.5v9M5 8l4 4 4-4M3 15h12" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+            {a.label}
+          </a>
+        ))}
+      </div>
+      <div className="step" style={{ borderTop: 0, paddingTop: 0, marginTop: 14 }}>
+        <div className="sh">
+          <span>Cells</span>
+          <b>10,000</b>
         </div>
-      ))}
-    </div>
+        <div className="shim" style={{ height: 2, margin: "12px 0 10px" }} />
+      </div>
+      <div className="dock">
+        <button type="button" className="go" disabled>
+          <SearchMark size={14} busy light />
+          Loading the atlas
+        </button>
+      </div>
+    </aside>
   );
 }
 
 function AgePanel({ rc, choices, setChoices, total }: { rc: Recount; choices: Choices; setChoices: (f: (c: Choices) => Choices) => void; total: number }) {
+  const inRange = choices.age ? rc.age.lo.reduce((a, y, i) => a + (y >= choices.age![0] - 1e-6 && y <= choices.age![1] ? rc.age.cells[i] : 0), 0) : 0;
   return (
     <div className="p">
       <h3>
         <span>
           Age
-          <Q to="/docs/labels#development-stage" />
+          <Q to="/docs/labels#age" />
         </span>
         <i>from GEO</i>
       </h3>
       <p className="sub">
         {choices.age ? (
           <>
-            <b>
-              {choices.age[0]}–{choices.age[1]} y
-            </b>{" "}
-            · {fmt(rc.age.lo.reduce((a, y, i) => a + (y >= choices.age![0] && y <= choices.age![1] ? rc.age.cells[i] : 0), 0))} cells in range
+            <b>{ageText(choices.age)}</b> · {fmtK(inRange)} cells
           </>
         ) : (
-          <>exact age recorded for {fmt(rc.age.known)} cells</>
+          <>conception to old age · known for {fmtK(rc.age.known)} cells</>
         )}
       </p>
-      {rc.age.known > 0 && <RangeHist edges={[...rc.age.lo, rc.age.max + 1]} cells={rc.age.cells} range={choices.age} onRange={(r) => setChoices((c) => ({ ...c, age: r }))} unit="y" />}
+      {rc.age.known > 0 && (
+        <RangeHist
+          edges={[...AGE_BINS.map((b) => b.lo), AGE_TOP]}
+          labels={AGE_BINS.map((b) => b.label)}
+          cells={rc.age.cells}
+          range={choices.age}
+          onRange={(r) => setChoices((c) => ({ ...c, age: r }))}
+        />
+      )}
       <div className="bars" style={{ marginTop: 6 }}>
-        <Row label="no exact age" cells={rc.age.unknown} total={total} state={choices.noAge ? "off" : "on"} onToggle={() => setChoices((c) => ({ ...c, noAge: !c.noAge }))} />
+        <Row label="age not recorded" cells={rc.age.unknown} total={total} state={choices.noAge ? "off" : "on"} onToggle={() => setChoices((c) => ({ ...c, noAge: !c.noAge }))} />
       </div>
     </div>
   );
@@ -494,26 +603,30 @@ function AgePanel({ rc, choices, setChoices, total }: { rc: Recount; choices: Ch
 
 // ── studies ──────────────────────────────────────────────────────────────────
 
-function Studies({ rc, onToggle }: { rc: Recount; onToggle: (i: number) => void }) {
-  const rows = useMemo(() => rc.studyRows.filter((r) => r.cells > 0 || r.out).sort(checkedFirst), [rc.studyRows]);
-  const kept = rows.filter((r) => !r.out);
-  const [all, setAll] = useState(false);
-  const SHOW = 25;
-  const shownRows = all ? rows : rows.slice(0, SHOW);
-  const hidden = rows.length - shownRows.length;
+const PAGE_SIZES = [25, 50, 100];
+
+function Studies({ rows: all, total, rc, onToggle }: { rows: StudyRow[]; total: number; rc: Recount; onToggle?: (i: number) => void }) {
+  const rows = useMemo(() => all.filter((r) => r.cells > 0 || r.out).sort(checkedFirst), [all]);
+  const kept = rows.filter((r) => !r.out).length;
+  const [size, setSize] = useState(25);
+  const [page, setPage] = useState(0);
+  const pages = Math.max(1, Math.ceil(rows.length / size));
+  const at = Math.min(page, pages - 1);
+  const shown = rows.slice(at * size, (at + 1) * size);
+  useEffect(() => setPage(0), [size, rows.length]);
   return (
     <div className="tb studies">
       <h3>
         <span>
           Studies
-          <Q to="/docs/processing#combining-studies" />
+          <Q to="/docs/processing#made" />
         </span>
-        <i>uncheck a study to leave it out</i>
+        <i>{onToggle ? "uncheck a study to leave it out" : "the largest, until the atlas loads"}</i>
       </h3>
       <table>
         <thead>
           <tr>
-            <th className="ck" />
+            <th className="sck" />
             <th className="acc">Study</th>
             <th className="ti" />
             <th className="k num">Samples</th>
@@ -521,9 +634,9 @@ function Studies({ rc, onToggle }: { rc: Recount; onToggle: (i: number) => void 
           </tr>
         </thead>
         <tbody>
-          {shownRows.map((r) => (
-            <tr key={r.gse} className={r.out ? "off" : ""} onClick={() => onToggle(r.i)} role="checkbox" aria-checked={!r.out}>
-              <td className="ck">
+          {shown.map((r) => (
+            <tr key={r.gse} className={r.out ? "off" : ""} onClick={onToggle ? () => onToggle(r.i) : undefined} role="checkbox" aria-checked={!r.out}>
+              <td className="sck">
                 <Check state={r.out ? "off" : "on"} />
               </td>
               <td className="acc">
@@ -533,51 +646,62 @@ function Studies({ rc, onToggle }: { rc: Recount; onToggle: (i: number) => void 
                 {r.year && <span>{r.year}</span>}
               </td>
               <td className="ti">
-                <span className="tt">
-                  {r.title ?? ""}
-                  {r.pmid && (
-                    <a className="pm" href={`https://pubmed.ncbi.nlm.nih.gov/${r.pmid}/`} target="_blank" rel="noreferrer" title={`PubMed ${r.pmid}`} aria-label={`The paper on PubMed (${r.pmid})`} onClick={(e) => e.stopPropagation()}>
-                      <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
-                        <path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.5 2.5 0 0 1 3.5 3.5L10.5 8M9 11.5l-1.2 1.2a2.5 2.5 0 0 1-3.5-3.5L5.5 8" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" />
-                      </svg>
-                    </a>
-                  )}
-                </span>
-                {r.authors && <span className="au">{r.authors}</span>}
+                {r.title ?? ""}
+                {r.pmid && (
+                  <a className="pm" href={`https://pubmed.ncbi.nlm.nih.gov/${r.pmid}/`} target="_blank" rel="noreferrer" title={`PubMed ${r.pmid}`} aria-label={`The paper on PubMed (${r.pmid})`} onClick={(e) => e.stopPropagation()}>
+                    <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.5 2.5 0 0 1 3.5 3.5L10.5 8M9 11.5l-1.2 1.2a2.5 2.5 0 0 1-3.5-3.5L5.5 8" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+                    </svg>
+                  </a>
+                )}
               </td>
-              <td className="k num">{fmt(r.samples)}</td>
+              <td className="k num" title={fmt(r.samples)}>
+                {fmtK(r.samples)}
+              </td>
               <td className="c num">
-                <Num value={r.cells} />
+                <Num value={r.cells} short />
               </td>
             </tr>
           ))}
-          {rows.length > SHOW && (
-            <tr className="more">
-              <td colSpan={5}>
-                <button type="button" className="u" onClick={() => setAll((v) => !v)}>
-                  {all ? `Show the first ${SHOW}` : `Show ${fmt(hidden)} more ${hidden === 1 ? "study" : "studies"}`}
-                </button>
-              </td>
-            </tr>
-          )}
         </tbody>
         <tfoot>
           <tr>
             <td />
             <td className="acc" colSpan={2}>
-              <b>{fmt(kept.length)}</b> of {fmt(rows.length)} {rows.length === 1 ? "study" : "studies"}
+              <b>{fmt(onToggle ? kept : rc.studies)}</b> of {plural(onToggle ? rows.length : total, "study", "studies")}
             </td>
             <td className="k num">
-              <b>{fmt(rc.samples)}</b>
+              <b title={fmt(rc.samples)}>{fmtK(rc.samples)}</b>
             </td>
             <td className="c num">
               <b>
-                <Num value={rc.cells} />
+                <Num value={rc.cells} short />
               </b>
             </td>
           </tr>
         </tfoot>
       </table>
+      {rows.length > PAGE_SIZES[0] && (
+        <div className="pager">
+          <span>
+            {fmt(at * size + 1)}–{fmt(Math.min(rows.length, (at + 1) * size))} of {fmt(rows.length)}
+          </span>
+          <button type="button" disabled={at === 0} onClick={() => setPage(at - 1)} aria-label="Previous page">
+            ‹
+          </button>
+          <button type="button" disabled={at >= pages - 1} onClick={() => setPage(at + 1)} aria-label="Next page">
+            ›
+          </button>
+          <span className="sz">
+            Show
+            {PAGE_SIZES.map((n) => (
+              <button type="button" key={n} className={n === size ? "on" : ""} onClick={() => setSize(n)}>
+                {n}
+              </button>
+            ))}
+          </span>
+        </div>
+      )}
     </div>
   );
 }
@@ -693,6 +817,15 @@ function Rail({ cube, rc, choices, setChoices, sample, sampleLoading, scanOk, ex
     const genesOf = (gsm: string) => Number(cube.w.samples.genes?.[gIdx.get(gsm) ?? -1]) || 2000;
     return fitParts(parts, genesOf, cellsOf, !!example?.equal);
   }, [where, low, cube, rc, groups, target, perGroup, example, gIdx, cellsOf]);
+  // the export spreads each file over at most 10 studies: how many studies the cells will come from
+  const spread = useMemo(() => {
+    let n = 0;
+    for (const p of plan) {
+      const st = new Set((p.samples ?? p.groups?.flatMap((g) => (g.gsms ?? []).map((gsm) => ({ gsm }))) ?? []).map((x) => cube.w.samples.study[gIdx.get(x.gsm) ?? -1]));
+      n += Math.min(10, st.size || rc.studies);
+    }
+    return Math.min(n, rc.studies);
+  }, [plan, cube, gIdx, rc.studies]);
   const shown = groups && target <= 10000 ? plan.reduce((a, p) => a + (p.groups ?? []).reduce((k, g) => k + Math.min(p.maxCells, (g.gsms ?? []).reduce((n, x) => n + cellsOf(x), 0)), 0), 0) : target;
   const download = async () => {
     if (!signedIn && downloads.count() >= FREE_DOWNLOADS) {
@@ -703,6 +836,7 @@ function Rail({ cube, rc, choices, setChoices, sample, sampleLoading, scanOk, ex
     const ctl = new AbortController();
     abort.current = ctl;
     const files: string[] = [];
+    const got_: { blob: Blob; name: string; layer: string }[] = [];
     let cells = 0;
     let splits = 0;
     try {
@@ -741,10 +875,8 @@ function Rail({ cube, rc, choices, setChoices, sample, sampleLoading, scanOk, ex
             continue;
           }
           bytes.delete(id);
-          const many = files.length + queue.length + bytes.size > 0 || jobs.length > 1;
-          const fname = many ? got.name.replace(/\.zip$/, `_${job.layer}_part${String(files.length + 1).padStart(2, "0")}.zip`) : got.name;
-          saveBlob(got.blob, fname);
-          files.push(fname);
+          got_.push({ blob: got.blob, name: got.name, layer: job.layer });
+          files.push(got.name);
           cells += job.layer === [...layers][0] ? got.cells : 0;
           show();
         }
@@ -754,9 +886,27 @@ function Rail({ cube, rc, choices, setChoices, sample, sampleLoading, scanOk, ex
         ctl.abort();
         throw e;
       });
+      // one file: the parts joined in the browser (each layer, and each species, its own folder inside)
+      const name = got_[0].name.replace(/_part\d+(?=\.zip$)/, "");
+      const size = got_.reduce((a, g) => a + g.blob.size, 0);
+      let apart = false;
+      if (got_.length === 1) saveBlob(got_[0].blob, name);
+      else if (size > MAX_JOIN_BYTES) {
+        // too much to join in browser memory: the parts as they came, which read_cells reads as one
+        apart = true;
+        got_.forEach((g, i) => saveBlob(g.blob, name.replace(/\.zip$/, `_${g.layer}_part${String(i + 1).padStart(2, "0")}.zip`)));
+      } else {
+        setDl({ kind: "joining", share: 0 });
+        const one = await mergeInWorker(
+          got_.map((g) => ({ blob: g.blob, layer: g.layer })),
+          name,
+          (share) => setDl({ kind: "joining", share })
+        );
+        saveBlob(one, name);
+      }
       downloads.bump();
-      setFileName(files.length === 1 ? files[0] : files[0].replace(/_part\d+\.zip$/, "_part*.zip"));
-      setDl({ kind: "done", files, cells });
+      setFileName(apart ? name.replace(/\.zip$/, "_*.zip") : name);
+      setDl({ kind: "done", files: apart ? files : [name], cells, apart });
     } catch (e) {
       if ((e as Error).name === "AbortError") setDl({ kind: "idle" });
       else setDl({ kind: "error", message: (e as Error).message });
@@ -807,7 +957,7 @@ function Rail({ cube, rc, choices, setChoices, sample, sampleLoading, scanOk, ex
             {tab === "chatgpt" && "ChatGPT: Settings → Connectors → Create (developer mode). Sign in with Google or GitHub when asked."}
             {tab === "gemini" && "Gemini CLI: add the URL under mcpServers in settings.json, then sign in when asked."}
             {tab === "cursor" && "Cursor: Settings → MCP → Add new server with this URL, then sign in when asked."}{" "}
-            <Link to="/docs/mcp" className="u">
+            <Link to="/docs/mcp#setup" className="u">
               Steps
             </Link>
           </p>
@@ -822,7 +972,11 @@ function Rail({ cube, rc, choices, setChoices, sample, sampleLoading, scanOk, ex
           <div className="step" style={{ borderTop: 0, paddingTop: 0, marginTop: 14 }}>
             <div className="sh">
               <span>
-                Cells <i>· sampled across {fmt(rc.studies)} {rc.studies === 1 ? "study" : "studies"}</i>
+                Cells{" "}
+                <i hidden={!rc.cells}>
+                  · from {spread < rc.studies ? "about " : ""}
+                  {fmt(spread)} of {fmt(rc.studies)} {rc.studies === 1 ? "study" : "studies"}
+                </i>
               </span>
               <b>
                 <Num value={target} />
@@ -841,7 +995,6 @@ function Rail({ cube, rc, choices, setChoices, sample, sampleLoading, scanOk, ex
                 for all {fmt(rc.cells)}
               </div>
             )}
-            {plan.length > 1 && <div className="cap">{fmt(plan.length)} files of up to 10,000 cells</div>}
             {groups && (
               <div className="cap" style={{ textAlign: "left" }}>
                 Groups: {groups.map((g) => g.name).join(" vs ")}
@@ -881,7 +1034,7 @@ function Rail({ cube, rc, choices, setChoices, sample, sampleLoading, scanOk, ex
             </div>
             <details className="also">
               <summary>
-                Each layer is its own file. <span>More in each sample's file</span>
+                One zip, a folder for each layer. <span>More in each sample's file</span>
               </summary>
               Through Python and R (<code>singlet.load</code>): {FILE_LAYERS.join(", ")}.
             </details>
@@ -890,7 +1043,7 @@ function Rail({ cube, rc, choices, setChoices, sample, sampleLoading, scanOk, ex
             <div className="sh">
               <span>
                 Quality
-                <Q to="/docs/processing#quality" />
+                <Q to="/docs/processing#qc" />
               </span>
               <i>{cube.qcBasis === "exact" ? "counted exactly" : cube.qcBasis === "estimate" ? "estimated" : ""}</i>
             </div>
@@ -925,14 +1078,12 @@ function Rail({ cube, rc, choices, setChoices, sample, sampleLoading, scanOk, ex
             </label>
           </div>
           <div className="dock">
-            <button type="button" className={`go${dl.kind === "done" ? " done" : ""}`} disabled={dl.kind === "getting" || dl.kind === "downloading" || rc.cells === 0} onClick={download}>
-              {dl.kind === "idle" && <>Download {fmt(shown)} cells</>}
+            <button type="button" className={`go${dl.kind === "done" ? " done" : ""}`} disabled={dl.kind === "getting" || dl.kind === "downloading" || dl.kind === "joining" || rc.cells === 0} onClick={download}>
+              {dl.kind === "idle" && (rc.cells ? <>Download {fmt(shown)} cells</> : <>No cells to download</>)}
               {dl.kind === "error" && <>Try again</>}
               {dl.kind === "getting" && (
                 <>
-                  <span className="hg" aria-hidden="true">
-                    ⏳
-                  </span>
+    <SearchMark size={14} busy light />
                   Getting cells{dl.parts > 1 ? ` · file ${dl.part} of ${dl.parts}` : ""}
                 </>
               )}
@@ -942,7 +1093,14 @@ function Rail({ cube, rc, choices, setChoices, sample, sampleLoading, scanOk, ex
                   <span className="bar" style={{ width: `${(100 * (dl.part - 0.5)) / dl.parts}%` }} />
                 </>
               )}
-              {dl.kind === "done" && <>✓ Downloaded · {fmt(dl.cells)} cells{dl.files.length > 1 ? ` in ${dl.files.length} files` : ""}</>}
+              {dl.kind === "joining" && (
+                <>
+                  <SearchMark size={14} busy light />
+                  Making one file · {Math.round(dl.share * 100)}%
+                  <span className="bar" style={{ width: `${100 * dl.share}%` }} />
+                </>
+              )}
+              {dl.kind === "done" && <>✓ Downloaded · {fmt(dl.cells)} cells{dl.apart ? ` in ${dl.files.length} files` : " in one file"}</>}
             </button>
             {dl.kind === "error" && <p className="err">{dl.message}</p>}
             <div className="fine2">
@@ -956,7 +1114,7 @@ function Rail({ cube, rc, choices, setChoices, sample, sampleLoading, scanOk, ex
             <div className="sh">
               <span>
                 Open it
-                <Q to="/docs/access#read-cells" />
+                <Q to="/docs#cells" />
               </span>
               <span id="lang">
                 <a className={lang === "python" ? "on" : ""} onClick={() => setLang("python")}>
@@ -975,13 +1133,13 @@ function Rail({ cube, rc, choices, setChoices, sample, sampleLoading, scanOk, ex
               <code>{lines.read(file)}</code>
               <Copy text={lines.read(file)} />
             </div>
-            <p className="same">{lines.note}. Several files: pass the folder or a list.</p>
+            <p className="same">{lines.note}.</p>
           </div>
           <div className="open code">
             <div className="sh">
               <span>
                 Or get the same cells from {lang === "python" ? "Python" : "R"}
-                <Q to="/docs/access#read-cells" />
+                <Q to="/docs#api-keys" />
               </span>
               <Copy text={code} />
             </div>

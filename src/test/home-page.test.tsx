@@ -37,16 +37,32 @@ function renderHome() {
 }
 
 // The home page is the search page itself (owner, 2026-12-13): every cell of the atlas checked to start, the prompt (read by AI,
-// never said), five examples to try, every field's checkboxes, and a footer with the credit only (no counts).
+// never said), one example to try (picked once a session), every field's checkboxes drawn at once from the build's counts, and a
+// footer with the licenses and the credit only (no counts).
 describe("home page", () => {
-  it("opens on the prompt and five examples, with no AI toggle or keyword mode", () => {
+  it("opens on the prompt and one example, with no AI toggle or keyword mode", () => {
+    sessionStorage.clear();
     const { container } = renderHome();
     expect(container.querySelector('textarea[aria-label="Describe the cells you need"]')).not.toBeNull();
     const tries = [...container.querySelectorAll(".said .try a")].map((a) => a.textContent);
-    expect(tries).toHaveLength(5);
-    expect(tries).toContain("macrophages in idiopathic pulmonary fibrosis");
+    expect(tries).toHaveLength(1);
+    const again = renderHome().container.querySelector(".said .try a")?.textContent;
+    expect(again).toBe(tries[0]);
     expect(container.querySelector(".aitog")).toBeNull();
     expect(container.textContent).not.toMatch(/research preview|preview|\bAI\b|keyword/i);
+  });
+
+  it("draws every field from the build's counts before the atlas loads", () => {
+    const { container } = renderHome();
+    const heads = [...container.querySelectorAll(".p h3")].map((h) => h.textContent ?? "");
+    for (const t of ["Cell type", "Tissue", "Disease", "Sex", "Ancestry", "Age", "Species"]) expect(heads.some((h) => h.startsWith(t))).toBe(true);
+    expect(container.querySelector(".headline .n")?.textContent).toMatch(/^\d{1,3}(,\d{3}){2,}$/);
+    expect(container.querySelectorAll(".bars .r").length).toBeGreaterThan(40);
+    // counts in at most four characters, the exact number on hover
+    for (const v of container.querySelectorAll(".bars .r .v")) expect((v.textContent ?? "").length).toBeLessThanOrEqual(4);
+    // studies a page at a time
+    expect(container.querySelectorAll(".studies tbody tr").length).toBe(25);
+    expect(container.textContent).not.toMatch(/\bonly\b/);
   });
 
   it("says when the atlas cannot load", async () => {
@@ -57,7 +73,11 @@ describe("home page", () => {
   it("credits the DeBruine Lab in a footer without counts", () => {
     const { container } = renderHome();
     const foot = container.querySelector(".foot")?.textContent ?? "";
-    expect(foot).toMatch(/DeBruine Lab, Grand Valley State University/);
+    expect(foot).toMatch(/Data CC0/);
+    expect(foot).toMatch(/Code MIT/);
+    expect(foot).toMatch(/developed and maintained by the DeBruine Lab, Grand Valley State University/);
+    expect(foot).toMatch(/Cite/);
+    expect(foot).toMatch(/GitHub/);
     expect(foot).not.toMatch(/\d[\d,]* (cells|samples|GEO studies)/);
   });
 });
