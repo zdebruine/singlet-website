@@ -332,8 +332,7 @@ export function EngineBanner() {
   return (
     <p className="mb-6 rounded border border-border bg-secondary px-3 py-2 text-[13px] text-muted-foreground">
       <span className="font-medium text-foreground">Engine benchmark.</span> These results measure Singlet 1.0.0, a development build of
-      the engine, on benchmark reads. They are shown as measured, including where Singlet does not yet match the other tools.{" "}
-      <Link to="/benchmarking#files" className="text-primary underline underline-offset-2">Measurements of the files</Link>
+      the engine, on benchmark reads. They are shown as measured, including where Singlet does not yet match the other tools.
     </p>
   );
 }

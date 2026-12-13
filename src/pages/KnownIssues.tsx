@@ -68,7 +68,7 @@ const ISSUES: Issue[] = [
           table inside each file keeps the labeller's original call.
         </p>
         <p>
-          <L to="/benchmarking#alpha-annotations">How accuracy was measured</L>
+          <L to="/benchmarking#annotations">How accuracy was measured</L>
         </p>
       </>
     ),

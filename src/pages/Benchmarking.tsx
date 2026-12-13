@@ -3,14 +3,10 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { FeedbackButton } from "@/components/FeedbackDialog";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { ALPHA_BASE, ALPHA_STRENGTHS } from "@/lib/alpha-benchmarks";
 import { ANNOTATIONS_LIVE } from "@/lib/release";
-import { AnnotationsPanel, ScbcSection, Stat } from "@/components/benchmarks/AlphaParts";
+import { AnnotationsPanel } from "@/components/benchmarks/AnnotationsPanel";
 
-/**
- * What the files do well, measured on real public data, and a short pointer to their known limits. The full
- * measurements, failing rules included, stay public as the JSON files under /data/benchmarks/alpha (the previous pipeline's files).
- */
+/** Per-cell label accuracy and a short pointer to the known limits. The engine results are on /benchmarking/<capability>. */
 const Benchmarking = () => {
   usePageMeta({
     title: "Benchmarking",
@@ -23,42 +19,15 @@ const Benchmarking = () => {
       <Navbar />
       <main className="flex-1 container-site py-12 md:py-16">
         <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tightest text-foreground">Benchmarking</h1>
-        <p className="mt-3 max-w-2xl text-[15px] text-foreground">
-          The numbers below were measured on the files of the previous pipeline. Measurements of the current files replace them as
-          they come in.
-        </p>
         <p className="mt-3 max-w-2xl text-[15px] text-muted-foreground">
-          Every number is measured on real public data, against the authors' own Cell Ranger results or an independent atlas.
+          Every number is measured on real public data, with independent labels.
         </p>
 
-        <section id="files" className="mt-10 scroll-mt-20" aria-labelledby="files-h">
-          <h2 id="files-h" className="text-[24px] md:text-[28px] font-semibold text-foreground">Cells and genes you can trust</h2>
-          <p className="mt-3 max-w-3xl text-[14.5px] text-muted-foreground">
-            Compared with the matrices the authors deposited in GEO, on 135 samples across species, chemistries and sample sizes.
-          </p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            {ALPHA_STRENGTHS.map((s) => <Stat key={s.metric} value={s.shown} label={s.label} detail={s.detail} />)}
-          </div>
-          <p className="mt-3 text-[12px] text-muted-foreground">
-            Measured 2026-10-26. Data:{" "}
-            {[...new Set(ALPHA_STRENGTHS.map((s) => s.file))].map((f, i) => (
-              <span key={f}>
-                {i > 0 && ", "}
-                <a href={`${ALPHA_BASE}/${f}.json`} className="font-mono text-primary underline underline-offset-2">{f}.json</a>
-              </span>
-            ))}
-          </p>
-
-          <ScbcSection />
-
-          {ANNOTATIONS_LIVE && <AnnotationsPanel />}
-        </section>
+        {ANNOTATIONS_LIVE && <AnnotationsPanel />}
 
         <section id="limits" className="mt-12 max-w-3xl rounded-lg border border-border p-5 scroll-mt-20" aria-labelledby="limits-h">
           <h2 id="limits-h" className="text-[17px] font-semibold text-foreground">Known limits</h2>
           <ul className="mt-2 list-disc pl-5 space-y-1 text-[14px] text-muted-foreground">
-            <li>The previous pipeline read at most 30M reads of each sample's first run, so cells and UMIs per cell in these measurements are fewer than the authors report.</li>
-            <li>Its knee filter missed low-RNA cells; every barcode is in the file, so cells can be called again.</li>
             <li>Cell-type labels below lineage level are previews. Cells of cell-line samples carry the line's name instead.</li>
           </ul>
           <p className="mt-3 text-[14px]">
