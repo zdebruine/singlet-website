@@ -36,35 +36,29 @@ function renderHome() {
   );
 }
 
-// The home page is the search page's first screen (owner, 2026-12-12, v7 mockups): one line, the prompt with AI search on,
-// five examples that span sizes and kinds of question, where to use it from, and the footer credit.
+// The home page is the search page itself (owner, 2026-12-13): every cell of the atlas checked to start, the prompt (read by AI,
+// never said), five examples to try, every field's checkboxes, and a footer with the credit only (no counts).
 describe("home page", () => {
-  it("says what singlet.bio is in one line, then the prompt and the examples", () => {
+  it("opens on the prompt and five examples, with no AI toggle or keyword mode", () => {
     const { container } = renderHome();
-    expect(container.querySelector(".lede")?.textContent).toBe("Single-cell omics data, uniformly reprocessed");
     expect(container.querySelector('textarea[aria-label="Describe the cells you need"]')).not.toBeNull();
-    const rows = [...container.querySelectorAll(".list tbody tr")].map((r) => r.querySelector("td")?.textContent);
-    expect(rows).toHaveLength(5);
-    expect(rows).toContain("macrophages in idiopathic pulmonary fibrosis");
-    expect(container.textContent).not.toMatch(/research preview|preview/i);
+    const tries = [...container.querySelectorAll(".said .try a")].map((a) => a.textContent);
+    expect(tries).toHaveLength(5);
+    expect(tries).toContain("macrophages in idiopathic pulmonary fibrosis");
+    expect(container.querySelector(".aitog")).toBeNull();
+    expect(container.textContent).not.toMatch(/research preview|preview|\bAI\b|keyword/i);
   });
 
-  it("has AI search on by default, and it can be turned off", () => {
-    window.localStorage.removeItem("singlet:ai-search:v1");
-    const { container } = renderHome();
-    const tog = container.querySelector(".aitog")!;
-    expect(tog.getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(tog);
-    expect(tog.getAttribute("aria-pressed")).toBe("false");
-    expect(window.localStorage.getItem("singlet:ai-search:v1")).toBe("0");
+  it("says when the atlas cannot load", async () => {
+    const { findByText } = renderHome();
+    expect(await findByText(/The atlas did not load/, undefined, { timeout: 5000 })).not.toBeNull();
   });
 
-  it("names every way to use it, and credits the DeBruine Lab", () => {
+  it("credits the DeBruine Lab in a footer without counts", () => {
     const { container } = renderHome();
-    const from = container.querySelector(".from")!.textContent;
-    for (const n of ["Claude", "ChatGPT", "Gemini", "Cursor", "Python", "R", "GitHub"]) expect(from).toContain(n);
-    expect(container.querySelector(".foot")?.textContent).toMatch(/DeBruine Lab, Grand Valley State University/);
-    expect(container.querySelector(".foot")?.textContent).not.toMatch(/uniformly reprocessed/);
+    const foot = container.querySelector(".foot")?.textContent ?? "";
+    expect(foot).toMatch(/DeBruine Lab, Grand Valley State University/);
+    expect(foot).not.toMatch(/\d[\d,]* (cells|samples|GEO studies)/);
   });
 });
 

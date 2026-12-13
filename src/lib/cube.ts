@@ -60,28 +60,31 @@ const VOCAB_FIELDS = ["organism", "assay", "chemistry"] as const; // index, or n
 export const NONE = -1;
 
 export interface Choices {
-  /** field -> values left out (local codes; NONE = not recorded) */
+  /** field -> values left out, i.e. unchecked (local codes; NONE = not recorded) */
   out: Record<string, Set<number>>;
   /** studies left out (local study index) */
   studies: Set<number>;
+  /** the only samples in play when a question named samples (null: every sample) */
+  keep: Set<number> | null;
   age: [number, number] | null;
   /** leave out the samples with no exact age (kept by default, whatever the age range) */
   noAge?: boolean;
   umi: [number, number] | null;
   genes: [number, number] | null;
+  /** count samples below the QC bar too */
+  low: boolean;
 }
 
-export const noChoices = (): Choices => ({ out: {}, studies: new Set(), age: null, umi: null, genes: null });
+export const noChoices = (): Choices => ({ out: {}, studies: new Set(), keep: null, age: null, umi: null, genes: null, low: false });
 
 export interface Value {
   key: number;
   label: string;
   id: string | null;
+  /** cells passing every other choice */
   cells: number;
-  /** left out by the visitor */
+  /** left out (unchecked) by the visitor */
   out: boolean;
-  /** cell types: depth under another call of this answer */
-  depth?: number;
 }
 
 export interface StudyRow {
@@ -89,6 +92,8 @@ export interface StudyRow {
   gse: string;
   title: string | null;
   year: number | null;
+  pmid: string | null;
+  authors: string | null;
   samples: number;
   cells: number;
   out: boolean;
@@ -107,11 +112,33 @@ export interface Recount {
   samples: number;
   studies: number;
   fields: Record<string, Value[]>;
+  /** cell types: cells of each call passing every other choice (by call), and of its whole subtree */
+  ctOwn: Float64Array;
+  ctTree: Float64Array;
   studyRows: StudyRow[];
   age: Hist & { known: number; unknown: number };
   /** cells per sample that pass every choice (local sample index) */
   perSample: Float64Array;
   ms: number;
+}
+
+type Rows = { s: ArrayLike<number>; ct: ArrayLike<number>; sex: ArrayLike<number>; anc: ArrayLike<number>; n: ArrayLike<number> };
+const u32 = (a: ArrayLike<number>) => (a instanceof Uint32Array ? a : Uint32Array.from(a));
+const u16 = (a: ArrayLike<number>) => (a instanceof Uint16Array ? a : Uint16Array.from(a));
+const u8 = (a: ArrayLike<number>) => (a instanceof Uint8Array ? a : Uint8Array.from(a));
+
+/**
+ * Whether a sample with these codes passes a field's choice. Checked values are the ones not in `out`. With "not recorded" left out,
+ * a sample passes when any of its values is checked; otherwise it passes unless any of its values is unchecked. Both forms are a
+ * filter the API reads (`any` of the checked values, or `not any` of the unchecked), so a download gives what the page counts.
+ */
+export function samplePasses(codes: Int32Array, out: Set<number>): boolean {
+  if (out.has(NONE)) {
+    for (let k = 0; k < codes.length; k++) if (codes[k] !== NONE && !out.has(codes[k])) return true;
+    return false;
+  }
+  for (let k = 0; k < codes.length; k++) if (out.has(codes[k])) return false;
+  return true;
 }
 
 /** The cube, decoded once into typed arrays and per-sample codes. */
@@ -121,26 +148,29 @@ export class Cube {
   readonly ct: Uint16Array;
   readonly sex: Uint8Array;
   readonly anc: Uint8Array;
-  readonly cells: Float64Array;
+  readonly cells: Uint32Array;
   readonly nSamples: number;
   readonly nStudies: number;
   /** field -> per sample, its codes (term fields: several; others: one) */
   readonly sampleCodes: Record<string, Int32Array[]>;
   readonly ages: Float64Array;
+  readonly qcTier: Uint8Array;
   readonly ctParent: Int32Array;
+  /** cell types: children of each call (and of -1, the roots) */
+  readonly ctKids: Map<number, number[]>;
   /** per (row), the share of its cells inside the per-cell ranges (1 when no range is set) */
   qc: Float32Array;
   /** where the per-cell shares come from */
   qcBasis: "none" | "estimate" | "exact" = "none";
 
   constructor(readonly w: CubeWire) {
-    const r = w.rows;
+    const r = w.rows as unknown as Rows;
     this.n = r.n.length;
-    this.s = Uint32Array.from(r.s);
-    this.ct = Uint16Array.from(r.ct);
-    this.sex = Uint8Array.from(r.sex);
-    this.anc = Uint8Array.from(r.anc);
-    this.cells = Float64Array.from(r.n);
+    this.s = u32(r.s);
+    this.ct = u16(r.ct);
+    this.sex = u8(r.sex);
+    this.anc = u8(r.anc);
+    this.cells = u32(r.n);
     this.nSamples = w.samples.gsm.length;
     this.nStudies = w.studies.length;
     this.qc = new Float32Array(this.n).fill(1);
@@ -168,7 +198,10 @@ export class Cube {
       });
     }
     this.ages = Float64Array.from((w.samples.age ?? []) as (number | null)[], (a) => (a == null ? NaN : a));
-    this.ctParent = Int32Array.from(w.cell_types.map((c) => c.parent));
+    this.qcTier = Uint8Array.from((w.samples.qc_tier ?? []) as (number | null)[], (t) => (t ? 1 : 0));
+    this.ctParent = Int32Array.from(w.cell_types.map((c, i) => (c.parent === i ? -1 : c.parent)));
+    this.ctKids = new Map();
+    this.ctParent.forEach((p, i) => this.ctKids.set(p, [...(this.ctKids.get(p) ?? []), i]));
   }
 
   /** The label of a value of a field. */
@@ -190,21 +223,29 @@ export class Cube {
     return null;
   }
 
-  /** Cell types left out, with every call under one that is left out. */
-  ctOutMask(c: Choices): Uint8Array {
-    const n = this.w.cell_types.length;
-    const m = new Uint8Array(n);
-    const out = c.out.cell_type;
-    if (!out?.size) return m;
-    const seen = new Uint8Array(n);
-    const walk = (i: number): number => {
-      if (seen[i]) return m[i];
-      seen[i] = 1;
-      m[i] = out.has(i) ? 1 : this.ctParent[i] >= 0 && this.ctParent[i] !== i ? walk(this.ctParent[i]) : 0;
-      return m[i];
+  /** A call and every call under it. */
+  subtree(i: number): number[] {
+    const out: number[] = [];
+    const walk = (k: number) => {
+      out.push(k);
+      for (const c of this.ctKids.get(k) ?? []) walk(c);
     };
-    for (let i = 0; i < n; i++) walk(i);
+    walk(i);
+    return out;
+  }
+
+  /** Cell types left out (unchecked), as a mask by call. */
+  ctOutMask(c: Choices): Uint8Array {
+    const m = new Uint8Array(this.w.cell_types.length);
+    for (const k of c.out.cell_type ?? []) if (k >= 0 && k < m.length) m[k] = 1;
     return m;
+  }
+
+  /** Samples out of play whatever the panels say: below the QC bar (unless asked for), or not among the samples a question named. */
+  gone(c: Choices): Uint8Array {
+    const g = new Uint8Array(this.nSamples);
+    for (let i = 0; i < this.nSamples; i++) if ((!c.low && this.qcTier[i]) || (c.keep && !c.keep.has(i))) g[i] = 1;
+    return g;
   }
 
   /**
@@ -218,21 +259,18 @@ export class Cube {
     // per sample: which sample-level choice it fails (-1 none, -2 more than one); field indices into sampleFields, then study, age
     const STUDY = sampleFields.length;
     const AGE = STUDY + 1;
+    const gone = this.gone(c);
     const sFail = new Int32Array(S).fill(-1);
-    const fail = (i: number, f: number) => (sFail[i] = sFail[i] === -1 ? f : -2);
+    for (let i = 0; i < S; i++) if (gone[i]) sFail[i] = -3;
+    const fail = (i: number, f: number) => {
+      if (sFail[i] === -3) return;
+      sFail[i] = sFail[i] === -1 ? f : -2;
+    };
     sampleFields.forEach((f, fi) => {
       const out = c.out[f];
       if (!out?.size) return;
       const codes = this.sampleCodes[f];
-      for (let i = 0; i < S; i++) {
-        const cs = codes[i];
-        // a sample is left out when any of its values is
-        for (let k = 0; k < cs.length; k++)
-          if (out.has(cs[k])) {
-            fail(i, fi);
-            break;
-          }
-      }
+      for (let i = 0; i < S; i++) if (!samplePasses(codes[i], out)) fail(i, fi);
     });
     const study = this.w.samples.study;
     if (c.studies.size) for (let i = 0; i < S; i++) if (c.studies.has(study[i])) fail(i, STUDY);
@@ -243,48 +281,64 @@ export class Cube {
       }
 
     const ctOut = this.ctOutMask(c);
-    const sexOut = c.out.sex;
-    const ancOut = c.out.ancestry;
+    const sexOut = new Uint8Array(64);
+    for (const k of c.out.sex ?? []) if (k >= 0 && k < 64) sexOut[k] = 1;
+    const ancOut = new Uint8Array(64);
+    for (const k of c.out.ancestry ?? []) if (k >= 0 && k < 64) ancOut[k] = 1;
+    const sOk = new Uint8Array(S); // 0 gone or failing two or more, 1 passing, 2 failing one sample choice
+    for (let i = 0; i < S; i++) sOk[i] = sFail[i] === -1 ? 1 : sFail[i] >= 0 ? 2 : 0;
     const nCt = this.w.cell_types.length;
     const ctCells = new Float64Array(nCt);
-    const sexCells = new Float64Array(this.w.sexes.length);
-    const ancCells = new Float64Array(this.w.ancestries.length);
+    const sexCells = new Float64Array(Math.max(this.w.sexes.length, 4));
+    const ancCells = new Float64Array(Math.max(this.w.ancestries.length, 64));
     const perSample = new Float64Array(S); // passing every choice
     const nearSample = new Float64Array(S); // passing every cell choice (sample choices counted per field below)
+    const qc = this.qc;
+    const ranged = this.qcBasis !== "none";
     let total = 0;
     for (let r = 0; r < this.n; r++) {
-      const w = this.cells[r] * this.qc[r];
-      if (!w) continue;
       const i = this.s[r];
-      const fCt = ctOut[this.ct[r]];
-      const fSex = sexOut?.has(this.sex[r]) ? 1 : 0;
-      const fAnc = ancOut?.has(this.anc[r]) ? 1 : 0;
-      const fS = sFail[i] === -1 ? 0 : 1;
+      const ok = sOk[i];
+      if (!ok) continue;
+      const w = ranged ? this.cells[r] * qc[r] : this.cells[r];
+      if (!w) continue;
+      const t = this.ct[r];
+      const x = this.sex[r];
+      const a = this.anc[r];
+      const fCt = ctOut[t];
+      const fSex = sexOut[x];
+      const fAnc = ancOut[a];
+      const fS = ok === 2 ? 1 : 0;
       const k = fCt + fSex + fAnc + fS;
       if (k === 0) {
         total += w;
         perSample[i] += w;
         nearSample[i] += w;
-        ctCells[this.ct[r]] += w;
-        sexCells[this.sex[r]] += w;
-        ancCells[this.anc[r]] += w;
+        ctCells[t] += w;
+        sexCells[x] += w;
+        ancCells[a] += w;
       } else if (k === 1) {
-        if (fCt) ctCells[this.ct[r]] += w;
-        else if (fSex) sexCells[this.sex[r]] += w;
-        else if (fAnc) ancCells[this.anc[r]] += w;
+        if (fCt) ctCells[t] += w;
+        else if (fSex) sexCells[x] += w;
+        else if (fAnc) ancCells[a] += w;
         else nearSample[i] += w;
       }
     }
 
     const fields: Record<string, Value[]> = {};
     const sorted = (vals: Value[]) => vals.filter((v) => v.cells > 0 || v.out).sort((a, b) => b.cells - a.cells);
-    // cell types as a tree: a call, then the calls under it
-    {
-      const vals: Value[] = this.w.cell_types.map((t, i) => ({ key: i, label: t.label, id: t.id, cells: ctCells[i], out: !!ctOut[i], depth: t.depth }));
-      fields.cell_type = treeOrder(vals, this.ctParent);
-    }
-    fields.sex = sorted(this.w.sexes.map((_, k) => ({ key: k, label: this.label("sex", k), id: null, cells: sexCells[k], out: !!sexOut?.has(k) })));
-    fields.ancestry = sorted(this.w.ancestries.map((a, k) => ({ key: k === 0 ? 0 : k, label: this.label("ancestry", k), id: a.id, cells: ancCells[k], out: !!ancOut?.has(k) })));
+    fields.cell_type = this.w.cell_types.map((t, i) => ({ key: i, label: t.label, id: t.id, cells: ctCells[i], out: !!ctOut[i] }));
+    const ctTree = Float64Array.from(ctCells);
+    // children before parents: depth-first post-order from the roots
+    const post: number[] = [];
+    const walk = (k: number) => {
+      for (const ch of this.ctKids.get(k) ?? []) walk(ch);
+      if (k >= 0) post.push(k);
+    };
+    walk(-1);
+    for (const k of post) if (this.ctParent[k] >= 0) ctTree[this.ctParent[k]] += ctTree[k];
+    fields.sex = sorted(this.w.sexes.map((_, k) => ({ key: k, label: this.label("sex", k), id: null, cells: sexCells[k], out: !!sexOut[k] })));
+    fields.ancestry = sorted(this.w.ancestries.map((a, k) => ({ key: k, label: this.label("ancestry", k), id: a.id, cells: ancCells[k], out: !!ancOut[k] })));
     sampleFields.forEach((f, fi) => {
       const sums = new Map<number, number>();
       const codes = this.sampleCodes[f];
@@ -307,10 +361,12 @@ export class Cube {
       stCells[study[i]] += w;
       stSamples[study[i]]++;
     }
-    const studyRows: StudyRow[] = this.w.studies
-      .map((s, g) => ({ i: g, gse: s.gse, title: s.title, year: s.year, samples: stSamples[g], cells: stCells[g], out: c.studies.has(g) }))
-      .filter((s) => s.cells > 0 || s.out)
-      .sort((a, b) => Number(a.out) - Number(b.out) || b.cells - a.cells);
+    const studyRows: StudyRow[] = [];
+    this.w.studies.forEach((s, g) => {
+      if (!(stCells[g] > 0) && !c.studies.has(g)) return;
+      const x = s as typeof s & { pmid?: string | null; authors?: string | null };
+      studyRows.push({ i: g, gse: s.gse, title: s.title, year: s.year, pmid: x.pmid ?? null, authors: x.authors ?? null, samples: stSamples[g], cells: stCells[g], out: c.studies.has(g) });
+    });
 
     // ages: cells per year passing every other choice
     const ageSums = new Map<number, number>();
@@ -345,35 +401,8 @@ export class Cube {
         samples++;
         studies.add(study[i]);
       }
-    return { cells: Math.round(total), samples, studies: studies.size, fields, studyRows, age, perSample, ms: performance.now() - t0 };
+    return { cells: Math.round(total), samples, studies: studies.size, fields, ctOwn: ctCells, ctTree, studyRows, age, perSample, ms: performance.now() - t0 };
   }
-}
-
-/** Cell types in tree order: each call, then the calls under it (biggest first at every level). */
-function treeOrder(vals: Value[], parent: Int32Array): Value[] {
-  const kids = new Map<number, Value[]>();
-  for (const v of vals) {
-    const p = parent[v.key] >= 0 && parent[v.key] !== v.key ? parent[v.key] : -1;
-    kids.set(p, [...(kids.get(p) ?? []), v]);
-  }
-  // a subtree's size decides its place
-  const size = new Map<number, number>();
-  const sz = (v: Value): number => {
-    if (size.has(v.key)) return size.get(v.key)!;
-    const s = v.cells + (kids.get(v.key) ?? []).reduce((k, x) => k + sz(x), 0);
-    size.set(v.key, s);
-    return s;
-  };
-  const out: Value[] = [];
-  const emit = (p: number, depth: number) => {
-    for (const v of (kids.get(p) ?? []).sort((a, b) => sz(b) - sz(a))) {
-      if (sz(v) <= 0 && !v.out) continue;
-      out.push({ ...v, depth });
-      emit(v.key, depth + 1);
-    }
-  };
-  emit(-1, 0);
-  return out;
 }
 
 export function ancestryLabel(l: string): string {
@@ -523,43 +552,11 @@ export function exactQc(cube: Cube, groups: { sample?: string; cell_type?: strin
   return q;
 }
 
-// ── back to a filter ────────────────────────────────────────────────────────
-
-type Tree = Record<string, unknown>;
-
-/**
- * The answer's filter with the visitor's choices: the samples still in (which carries every sample choice: studies, tissues,
- * ages, ...), the cell types, sexes and ancestries still in when any was left out, and the per-cell ranges.
- */
-export function choicesWhere(base: unknown, cube: Cube, rc: Recount, c: Choices): Tree | null {
-  const parts: Tree[] = [];
-  if (base) parts.push(base as Tree);
-  const sampleChoice = c.studies.size || c.age || c.noAge || FIELDS.some((f) => f.level === "sample" && c.out[f.key]?.size);
-  if (sampleChoice) {
-    const gsms = cube.w.samples.gsm.filter((_, i) => rc.perSample[i] > 0);
-    parts.push({ field: "sample", any: gsms });
-  }
-  // a value left out becomes NOT (so "not called" cells stay in), unless "not called" is itself left out: then the list of values kept
-  const keepOrDrop = (field: string, ids: (string | null)[], out: (i: number) => boolean, exact: boolean) => {
-    const dropped = ids.filter((_, i) => out(i));
-    if (!dropped.length) return;
-    if (dropped.includes(null)) parts.push({ field, any: ids.filter((id, i) => id && !out(i)), ...(exact ? { exact: true } : {}) });
-    else parts.push({ not: { field, any: dropped, ...(exact ? { exact: true } : {}) } });
-  };
-  const ctOut = cube.ctOutMask(c);
-  keepOrDrop("cell_type", cube.w.cell_types.map((t) => t.id), (i) => !!ctOut[i], true);
-  if (c.out.sex?.size) parts.push({ field: "sex", any: cube.w.sexes.filter((_, k) => !c.out.sex.has(k)) });
-  if (c.out.ancestry?.size) keepOrDrop("ancestry", cube.w.ancestries.map((a) => a.id), (k) => c.out.ancestry.has(k), false);
-  if (c.umi) parts.push({ field: "n_umi", min: c.umi[0], max: c.umi[1] });
-  if (c.genes) parts.push({ field: "n_genes", min: c.genes[0], max: c.genes[1] });
-  return parts.length === 0 ? null : parts.length === 1 ? parts[0] : { and: parts };
-}
-
 /**
  * Split a download of `target` cells into files of at most `perFile`: samples packed in order, each file asking for its
  * samples' share of the target, so every sample is drawn at about the same rate.
  */
-export function planParts(cube: Cube, rc: Recount, target: number, perFile = 10_000): { gsms: string[]; cells: number; samples: { gsm: string; cells: number }[] }[] {
+export function planParts(cube: Cube, rc: Recount, target: number, perFile = 10_000, maxSamples = 2000): { gsms: string[]; cells: number; samples: { gsm: string; cells: number }[] }[] {
   const total = rc.cells;
   if (!total) return [];
   const f = Math.min(1, target / total);
@@ -570,7 +567,7 @@ export function planParts(cube: Cube, rc: Recount, target: number, perFile = 10_
   let cur: P = { gsms: [], cells: 0, samples: [] };
   for (const i of order) {
     const want = rc.perSample[i] * f;
-    if (cur.gsms.length && cur.cells + want > perFile) {
+    if (cur.gsms.length && (cur.cells + want > perFile || cur.gsms.length >= maxSamples)) {
       parts.push(cur);
       cur = { gsms: [], cells: 0, samples: [] };
     }

@@ -1,0 +1,119 @@
+/**
+ * The whole atlas as one cube, for the search page to count every choice in the browser (`GET /api/cells/atlas`).
+ *
+ * The answer cube of a question (./cube.ts) holds the summary rows that match it; this one holds every served row of the cell index
+ * (1.5 M rows: sample, cell type, sex, ancestry, cells) with the facts of every sample, so the page can open on every cell and a
+ * question only sets choices. Rows go out as binary columns, grouped by sample, gzip-compressed by this function (the page
+ * decompresses with DecompressionStream), behind a header of JSON:
+ *
+ *   u32 header bytes | header JSON (UTF-8) | pad to 4 | u32 rows per sample [S] | u32 cells [n] | u16 cell type [n] | u8 sex<<6|ancestry [n]
+ *
+ * The header is the answer cube's wire (samples, terms, vocab, cell types, sexes, ancestries) without `rows`, plus each cell type's
+ * ancestors (the ids a cell-type filter matches it by), the samples' QC tier, and each study's title, year, PubMed id and authors.
+ */
+import type { CellIndex } from "./atlas-index";
+import { buildCube, type CubeWire } from "./cube";
+import { joinOf, type CellSearchResult } from "./query";
+import type { SampleFacts } from "./sample-facts";
+
+export interface StudyInfo {
+  title: string | null;
+  pmid: string | null;
+  authors: string | null;
+}
+
+export interface AtlasHeader extends Omit<CubeWire, "rows" | "studies"> {
+  n: number;
+  studies: { gse: string; title: string | null; year: number | null; pmid: string | null; authors: string | null }[];
+  /** per cell type (same order as cell_types): every ancestor id it is matched by (the index's levels and the CL closure) */
+  cell_type_anc: string[][];
+  built_at: string;
+}
+
+/** The atlas cube's bytes (gzip) and its row count. */
+export async function buildAtlasCube(idx: CellIndex, facts: SampleFacts, info: (gses: string[]) => Promise<Map<string, StudyInfo>>): Promise<{ body: Uint8Array; rows: number; raw: number }> {
+  const join = joinOf(idx, facts);
+  const r = { rows: join.rowsAll, rowSi: join.rowSi } as unknown as CellSearchResult;
+  let infoMemo = new Map<string, StudyInfo>();
+  const titles = async (gses: string[]) => {
+    const m = await info(gses);
+    infoMemo = m;
+    return new Map([...m].filter(([, v]) => v.title).map(([k, v]) => [k, v.title as string]));
+  };
+  const cube = await buildCube(null, r, idx, facts, titles, Infinity);
+  if (!("v" in cube)) throw new Error("atlas cube skipped");
+  const { rows, ...rest } = cube;
+  const n = rows.n.length;
+  const S = cube.samples.gsm.length;
+
+  // group rows by sample (counting sort)
+  const per = new Uint32Array(S);
+  for (let i = 0; i < n; i++) per[rows.s[i]]++;
+  const start = new Uint32Array(S);
+  for (let s = 1; s < S; s++) start[s] = start[s - 1] + per[s - 1];
+  const cells = new Uint32Array(n);
+  const ct = new Uint16Array(n);
+  const sa = new Uint8Array(n);
+  const at = start.slice();
+  for (let i = 0; i < n; i++) {
+    const k = at[rows.s[i]]++;
+    cells[k] = rows.n[i];
+    ct[k] = rows.ct[i];
+    if (rows.sex[i] > 3 || rows.anc[i] > 63) throw new Error("sex or ancestry code out of range");
+    sa[k] = (rows.sex[i] << 6) | rows.anc[i];
+  }
+
+  const ids = cube.cell_types.map((t) => t.id);
+  const entryOf = new Map(idx.cellTypes.filter((e) => e.id).map((e) => [e.id as string, e]));
+  const cell_type_anc = ids.map((id) => (id ? [...new Set([...(entryOf.get(id)?.anc ?? []), ...(facts.ancestors[id] ?? [])])].filter((a) => a !== id) : []));
+  const header: AtlasHeader = {
+    ...rest,
+    n,
+    samples: { ...cube.samples, qc_tier: cube.samples.gsm.map((g) => facts.qc_tier[facts.index.get(g) ?? -1] ?? 0) },
+    studies: cube.studies.map((s) => ({ ...s, pmid: infoMemo.get(s.gse)?.pmid ?? null, authors: infoMemo.get(s.gse)?.authors ?? null })),
+    cell_type_anc,
+    built_at: new Date().toISOString(),
+  };
+  const head = new TextEncoder().encode(JSON.stringify(header));
+  const pad = (4 - ((4 + head.length) % 4)) % 4;
+  const raw = new Uint8Array(4 + head.length + pad + 4 * S + 4 * n + 2 * n + n);
+  const dv = new DataView(raw.buffer);
+  dv.setUint32(0, head.length, true);
+  raw.set(head, 4);
+  let o = 4 + head.length + pad;
+  raw.set(new Uint8Array(per.buffer), o);
+  o += 4 * S;
+  raw.set(new Uint8Array(cells.buffer), o);
+  o += 4 * n;
+  raw.set(new Uint8Array(ct.buffer), o);
+  o += 2 * n;
+  raw.set(sa, o);
+  const body = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+  return { body, rows: n, raw: raw.length };
+}
+
+/** Title, PubMed id and authors of studies, from D1 (gse, geo_enrich, gse_authors), in chunks within the bound-parameter limit. */
+export async function studyInfo(db: D1Database, gses: string[]): Promise<Map<string, StudyInfo>> {
+  const out = new Map<string, StudyInfo>();
+  const first = (j: unknown): string | null => {
+    try {
+      const a = typeof j === "string" ? JSON.parse(j) : j;
+      return Array.isArray(a) && a.length ? String(a[0]) : null;
+    } catch {
+      return null;
+    }
+  };
+  for (let i = 0; i < gses.length; i += 90) {
+    const part = gses.slice(i, i + 90);
+    const ph = part.map(() => "?").join(",");
+    const r = await db
+      .prepare(
+        `SELECT g.id AS gse, g.title AS title, g.pubmed_ids AS p1, e.pubmed_ids AS p2, a.authors AS authors, a.pmid AS p3
+           FROM gse g LEFT JOIN geo_enrich e ON e.gse_id = g.id LEFT JOIN gse_authors a ON a.gse_id = g.id WHERE g.id IN (${ph})`
+      )
+      .bind(...part)
+      .all<{ gse: string; title: string | null; p1: string | null; p2: string | null; authors: string | null; p3: string | null }>();
+    for (const row of r.results ?? []) out.set(row.gse, { title: row.title, pmid: row.p3 || first(row.p1) || first(row.p2), authors: row.authors });
+  }
+  return out;
+}

@@ -5,6 +5,7 @@
  */
 import { API_BASE } from "@/integrations/api/client";
 import type { CellSample, CubeWire } from "./cube";
+import { scoped } from "./choices";
 
 const DATA = "https://data.singlet.bio";
 
@@ -22,7 +23,7 @@ export interface FindAnswer {
   query: { where: unknown };
   question?: { q: string; readings: Reading[]; unparsed: string[]; source: string; note?: string };
   totals: { cells: number; samples: number; studies: number };
-  filters: { field: string; values: { value: string; ids?: string[]; labels?: (string | null)[] }[] }[];
+  filters: { field: string; values: { value: string; ids?: string[]; labels?: (string | null)[] }[]; exact?: boolean; covered?: string[] }[];
   relaxations?: { filter: string; alone: number; without: number }[];
   cube?: CubeWire | { skipped: string; rows: number };
   timing?: { total_ms: number; cube_ms?: number };
@@ -41,11 +42,11 @@ export class FindError extends Error {
 }
 
 /** One question (or filter) to an answer with its cube. `ai`: let the server's model read what the vocabulary cannot. */
-export async function ask(input: { q?: string; where?: unknown; ai: boolean; includeLowQc?: boolean }, signal?: AbortSignal): Promise<{ answer: FindAnswer; ms: number; quota: string | null }> {
+export async function ask(input: { q?: string; where?: unknown; ai: boolean; includeLowQc?: boolean; cube?: boolean }, signal?: AbortSignal): Promise<{ answer: FindAnswer; ms: number; quota: string | null }> {
   const p = new URLSearchParams();
   if (input.q) p.set("q", input.q);
   if (input.where) p.set("where", JSON.stringify(input.where));
-  p.set("cube", "1");
+  if (input.cube !== false) p.set("cube", "1");
   p.set("limit", "1");
   if (!input.ai) p.set("ai", "0");
   if (input.includeLowQc) p.set("include_low_qc", "1");
@@ -57,15 +58,15 @@ export async function ask(input: { q?: string; where?: unknown; ai: boolean; inc
 }
 
 /** A sample of up to 10,000 cells (from the 10 studies with most matching cells) with their counts, for the histograms. */
-export async function cellSample(cube: CubeWire, signal?: AbortSignal): Promise<{ sample: CellSample; ms: number }> {
-  if (!cube.scan) throw new FindError("no cell filter", 400);
+export async function cellSample(cube: CubeWire, scan: Record<string, unknown> | null, signal?: AbortSignal): Promise<{ sample: CellSample; ms: number }> {
+  if (!scan) throw new FindError("no cell filter", 400);
   const t0 = performance.now();
   const ask = async (maxStudies: number) =>
     fetch(`${DATA}/s1/cidx/query`, {
       method: "POST",
       signal,
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ version: cube.index_version, where: cube.scan, return: "cells", n: 10000, max_studies: maxStudies, study_rank: "cells", fields: ["ct", "umi_exon", "umi_intron", "feat_exon"] }),
+      body: JSON.stringify({ version: cube.index_version, where: scan, return: "cells", n: 10000, max_studies: maxStudies, study_rank: "cells", fields: ["ct", "umi_exon", "umi_intron", "feat_exon"] }),
     });
   let res = await ask(10);
   if (res.status === 413) res = await ask(2);
@@ -89,11 +90,12 @@ export async function cellSample(cube: CubeWire, signal?: AbortSignal): Promise<
 /** The exact count of cells inside the per-cell ranges, per (sample, cell type, sex). */
 export async function rangeCount(
   cube: CubeWire,
+  scan: Record<string, unknown> | null,
   umi: [number, number] | null,
   genes: [number, number] | null,
   signal?: AbortSignal
 ): Promise<{ groups: { sample?: string; cell_type?: string | null; sex?: string | null; n_cells: number }[]; complete: boolean; ms: number }> {
-  if (!cube.scan) throw new FindError("no cell filter", 400);
+  if (!scan) throw new FindError("no cell filter", 400);
   const ranges: Record<string, [number | null, number | null]> = {};
   if (umi) ranges.n_umi = umi;
   if (genes) ranges.n_genes = genes;
@@ -102,7 +104,7 @@ export async function rangeCount(
     method: "POST",
     signal,
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ version: cube.index_version, where: { ...cube.scan, ranges }, return: "count", by: ["sample", "cell_type", "sex"] }),
+    body: JSON.stringify({ version: cube.index_version, where: { ...scan, ranges }, return: "count", by: ["sample", "cell_type", "sex"] }),
   });
   const body = (await res.json().catch(() => ({}))) as { groups?: { sample?: string; cell_type?: string | null; sex?: string | null; n_cells: number }[]; complete?: boolean; message?: string };
   if (!res.ok) throw new FindError(body.message ?? `HTTP ${res.status}`, res.status);
@@ -120,6 +122,8 @@ export const FILE_LAYERS = ["ambiguous counts", "splice junctions", "poly(A) sit
 
 export interface Part {
   where: unknown;
+  /** count samples below the QC bar too */
+  low?: boolean;
   maxCells: number;
   groups?: { name: string; where: unknown; gsms?: string[] }[];
   /** the samples of the part and the cells wanted from each, so a part too big to read at once can be split */
@@ -178,15 +182,17 @@ export function overBudget(e: unknown): number {
 /** A part refused as over budget, as smaller parts: its samples in two halves, or one sample with fewer cells. */
 export function splitPart(p: Part, ratio: number): Part[] {
   // groups: a file for each group (each still carries its group's name)
-  if (p.groups && p.groups.length > 1) return p.groups.map((g) => ({ where: p.where, maxCells: p.maxCells, groups: [g] }));
+  if (p.groups && p.groups.length > 1) return p.groups.map((g) => ({ where: p.where, maxCells: p.maxCells, groups: [g], low: p.low }));
   if (p.groups) return p.maxCells > 1 ? [{ ...p, maxCells: Math.floor(p.maxCells / (ratio * 1.15)) }] : [];
   const ss = p.samples ?? [];
   const mk = (xs: { gsm: string; cells: number }[], max?: number): Part => ({
-    where: { and: [p.base, { field: "sample", any: xs.map((x) => x.gsm) }] },
+    where: scoped(p.base, xs.map((x) => x.gsm)),
     maxCells: Math.max(1, Math.round(max ?? xs.reduce((a, x) => a + x.cells, 0))),
     base: p.base,
+    low: p.low,
     samples: xs,
   });
+  if (ss.length > 4000) return []; // too many samples to name in one filter: the server's own spread decides
   if (ss.length > 1) {
     const total = ss.reduce((a, x) => a + x.cells, 0);
     let acc = 0;
@@ -204,6 +210,7 @@ export function splitPart(p: Part, ratio: number): Part[] {
 export async function downloadPart(part: Part, layer: string, onBytes: (n: number) => void, signal?: AbortSignal): Promise<{ blob: Blob; name: string; cells: number }> {
   const body: Record<string, unknown> = { where: part.where, max_cells: part.maxCells, modality: layer, format: "mtx" };
   if (part.groups) body.groups = part.groups;
+  if (part.low) body.include_low_qc = true;
   const res = await fetch(`${API_BASE}/api/cells/export`, { method: "POST", signal, credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   if (!res.ok || !res.body) {
     const t = await res.text().catch(() => "");
@@ -264,7 +271,7 @@ const bump = (k: string) => {
 };
 /** Downloads a signed-out visitor may make before the page asks them to sign in. Not said up front. */
 export const FREE_DOWNLOADS = 10;
-/** AI-read searches a signed-out visitor may make before the page asks them to sign in (searches without AI are not counted). */
+/** Searches a signed-out visitor may make before the page asks them to sign in (choosing values by hand is never counted). */
 export const FREE_AI_SEARCHES = 10;
 /** Cells one signed-out download may hold. */
 export const SIGNED_OUT_CELLS = 100_000;
