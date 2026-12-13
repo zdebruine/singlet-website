@@ -2,7 +2,7 @@
  * GET /api/gsm/:id
  * Sample detail: sample row + parent series (summary) + siblings (same GSE, up to 20).
  */
-import { sampleServedSql, studyServedSql } from "../../_shared/alpha";
+import { sampleServedSql, studyServedSql } from "../../_shared/withdrawals";
 import { serverError } from "../../_shared/errors";
 import { corsOk, corsErr, handleOptions } from "../../_shared/cors";
 import { safeJson, safeList } from "../../_shared/json";
@@ -12,7 +12,7 @@ interface Env {
   DB: D1Database;
 }
 
-/** Research Alpha: an excluded sample, or any sample of a withheld study, is not found. */
+/** Withdrawals: an excluded sample, or any sample of a withheld study, is not found. */
 const SERVED = `${sampleServedSql("gsm.gsm_id")} AND ${studyServedSql("gsm.gse_id")}`;
 
 export const onRequestGet: PagesFunction<Env> = async ({ env, params }) => {

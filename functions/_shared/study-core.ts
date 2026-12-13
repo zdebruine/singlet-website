@@ -7,7 +7,7 @@
  * (HEALTHY | WARN | LOW_QUALITY) and is null until the QC backfill has run for
  * that sample.
  *
- * Research Alpha (./alpha): a withheld study is not found (null, a 404), and samples that are not part of the atlas are
+ * Withdrawals (./withdrawals): a withheld study is not found (null, a 404), and samples that are not part of the atlas are
  * left out of the sample list, every count and the completeness ledger, as if GEO did not list them. Cells are cells
  * called in the file (sample_qc.n_cells_called), never the catalog's raw barcode count.
  */
@@ -25,7 +25,7 @@ import { organismToCommon } from "./vocab";
 import { getS1State, parseJsonObject } from "./s1-catalog";
 import { DATA_BASE, bundleUrl } from "./data-urls";
 import { legacyUrl, studyS1, type StudyS1 } from "./file-facts";
-import { excludedInStudy, isStudyWithheld, sampleServedSql } from "./alpha";
+import { excludedInStudy, isStudyWithheld, sampleServedSql } from "./withdrawals";
 
 // The legacy URL builder lives in data-urls.ts (no import cycle with the readers); kept importable from here.
 export { DATA_BASE, bundleUrl };

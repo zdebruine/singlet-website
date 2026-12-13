@@ -18,11 +18,10 @@
   with no accessions.
 - Panels (`ALPHA_PANELS` in `src/lib/alpha-benchmarks.ts`); each shows "Benchmark running" until one of its files exists:
   - concordance with the authors' Cell Ranger matrices: `alpha/alpha-cell-calling.json`, `alpha/alpha-gex-counts.json`;
-  - the previous engine at campaign settings on public 10x data: `alpha/alpha-engine-campaign.json`;
-  - the census of the previous catalog: `alpha/alpha-census.json` (no longer shown on the page).
+  - (the engine-campaign and census files were removed 2026-12-13; nothing read them).
 
-  The first three are results-contract 1.x documents from Singlet-Bio/singlet `bench/alpha/` (PR #52), rendered as conclusion,
-  supported figures, metric table (pooled rows first) and caveats. The census is a summary document
+  The first two are results-contract 1.x documents from Singlet-Bio/singlet `bench/alpha/` (PR #52), rendered as conclusion,
+  supported figures, metric table (pooled rows first) and caveats. The summary-document form
   (`{ title, conclusion | summary, measured_at?, headline?: [{label, value, detail?}], tables?: [{title, columns, rows, note?}],
   caveats?: [], source?: {repo, commit?, files?, code?} }`).
 - Before copying, reduce each file to the included atlas: drop `artifacts` that are not uploaded, and remove counts of samples or

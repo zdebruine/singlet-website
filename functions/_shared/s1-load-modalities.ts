@@ -36,7 +36,7 @@ export const LOAD_MODALITIES: LoadModality[] = [
 ];
 
 export const LOAD_MODALITY_NAMES = LOAD_MODALITIES.map((m) => m.name);
-/** The names Research Alpha offers (mt stays in the vocabulary because the clients take it, but no sample has it). */
+/** The names the atlas offers (mt stays in the vocabulary because the clients take it, but no sample has it). */
 export const OFFERED_LOAD_MODALITY_NAMES = LOAD_MODALITY_NAMES.filter((n) => n !== "mt");
 const BY_NAME = new Map(LOAD_MODALITIES.map((m) => [m.name, m]));
 const ALIASES: Record<string, string> = {

@@ -1,12 +1,12 @@
 /**
- * Files that are held back from the public product, and files that are not offered in Research Alpha.
+ * Files that are held back from the public product, and files that are not offered.
  *
  * 1. Restricted (private): outputs that carry per-donor germline information (genotype calls, read depth over a SNP
- *    panel, allele-specific counts, donor mitochondrial sequence, and in Alpha every mitochondrial allele layer and the
+ *    panel, allele-specific counts, donor mitochondrial sequence, and every mitochondrial allele layer and the
  *    ancestry call). They are kept in the pipeline and in private storage for internal tools and controlled-access
  *    accounts, but are not listed, served or counted by the public site, API or MCP server, and data.singlet.bio refuses
- *    range reads of them (workers/data-guard).
- * 2. Hidden (Alpha): layers that are in the legacy files but are not reliable yet (ambient RNA, doublet scores,
+ *    range reads of them (workers/data).
+ * 2. Hidden: layers that are in the legacy files but are not reliable yet (ambient RNA, doublet scores,
  *    per-cell non-host calls, the legacy percent-spliced-in matrix, mitochondrial event summaries, and the legacy
  *    pipeline sex call). The legacy 50-marker ancestry call is private (rule 1).
  *    The validated per-cell labels written by the s1 transcode (ancestry_hancestro / ancestry_prob, sex_chrom / sex_score,
@@ -17,22 +17,22 @@
  * Rules are written as an allowlist per directory so that a new output added to `donor/` or `mt/` is private
  * until someone decides otherwise. They are matched against the path *inside* `samples/<GSM>/`. The private rules
  * live in three places; keep them in step: here, the packer (`singlet-bio`, python/singlet/bundle.py
- * `is_restricted_member`) and the data.singlet.bio guard (workers/data-guard/src/policy.ts `isPrivateMember`).
+ * `is_restricted_member`) and the data Worker.
  *
  * `bundle_index` in D1 still holds the full listing of whatever file is stored (internal tools and the catalog
- * crank read it), so every public reader goes through `publicEntries` (or `servedEntries` in ./alpha, which also
+ * crank read it), so every public reader goes through `publicEntries` (or `servedEntries` in ./withdrawals, which also
  * drops samples that are not part of the atlas) instead of using the raw entries.
  */
 import { SAMPLE_RE } from "./bundle-reader";
 
 /** Stays public inside donor/: barcode → donor label, no genotypes. */
 const DONOR_PUBLIC = new Set(["donor_assignments.tsv"]);
-/** Stays public inside mt/: per-cell event counts (not offered in Alpha, see HIDDEN). */
+/** Stays public inside mt/: per-cell event counts (not offered, see HIDDEN). */
 const MT_PUBLIC = new Set(["mt_summary.tsv"]);
 /** Private members outside donor/ and mt/: allele-level or ancestry-identifying files. */
 const PRIVATE_NAMES = new Set(["ase_counts.tsv", "mt_heteroplasmy.1pz", "mt_variants.tsv", "ancestry_call.json"]);
 
-/** True for a path relative to `samples/<GSM>/`. Same rule as workers/data-guard `isPrivateMember`. */
+/** True for a path relative to `samples/<GSM>/`. Same rule as the data Worker. */
 export function isRestrictedMember(rel: string): boolean {
   if (rel.startsWith("donor/")) return !DONOR_PUBLIC.has(rel.slice("donor/".length));
   if (rel.startsWith("mt/")) return !MT_PUBLIC.has(rel.slice("mt/".length));
@@ -58,7 +58,7 @@ export function isRestrictedPath(path: string): boolean {
 }
 
 /**
- * Layers present in legacy files that Alpha does not offer (docs/RESEARCH_ALPHA_PLAN.md §2c), relative to
+ * Layers present in legacy files that the atlas does not offer (docs/RESEARCH_ALPHA_PLAN.md §2c), relative to
  * `samples/<GSM>/`. A layer is hidden by its file; columns inside a public table (`is_doublet` in a cells table,
  * `prob_doublet` in donor_assignments.tsv) cannot be, and the Known Issues page says so.
  */
@@ -81,7 +81,7 @@ const HIDDEN_MEMBERS = new Set([
   "sex_call.json",
 ]);
 
-/** Human-only layers: written for other species too, but without a usable call. None in Alpha (the legacy sex call is hidden for all). */
+/** Human-only layers: written for other species too, but without a usable call. None (the legacy sex call is hidden for all). */
 const HUMAN_ONLY_MEMBERS = new Set<string>([]);
 
 export interface EntryContext {
@@ -91,7 +91,7 @@ export interface EntryContext {
   excluded?: ReadonlySet<string>;
 }
 
-/** True for a member relative to `samples/<GSM>/` that Alpha does not list or offer. */
+/** True for a member relative to `samples/<GSM>/` that the atlas does not list or offer. */
 export function isHiddenMember(rel: string, ctx: Pick<EntryContext, "human"> = {}): boolean {
   if (HIDDEN_MEMBERS.has(rel)) return true;
   return HUMAN_ONLY_MEMBERS.has(rel) && ctx.human !== true;
@@ -100,7 +100,7 @@ export function isHiddenMember(rel: string, ctx: Pick<EntryContext, "human"> = {
 /**
  * The entries a visitor may see, in their original order: no restricted member, and, given a context, no hidden layer
  * and nothing of an excluded sample. Without a context only the restricted rule applies (callers that need the full
- * Alpha rule use servedEntries in ./alpha, which loads the context).
+ * withdrawal rule use servedEntries in ./withdrawals, which loads the context).
  */
 export function publicEntries<T extends { p: string }>(entries: T[], ctx?: EntryContext): T[] {
   return entries.filter((e) => {

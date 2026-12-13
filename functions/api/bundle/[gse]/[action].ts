@@ -13,11 +13,11 @@
  *
  * Edge-cache keys carry a version: bump it whenever cached answers may be wrong (v2 of `entry`
  * and v2 of `samples` drop the recipes cached from stale offsets; `index` was already v2; index v4, samples v3 and
- * entry v3 are the Research Alpha rule: no withheld study, excluded sample or hidden layer; index v5, samples v4 and entry v4
+ * entry v3 are the withdrawal rule: no withheld study, excluded sample or hidden layer; index v5, samples v4 and entry v4
  * drop the answers cached before the .s1 catalog load and release policy c).
  *
- * Research Alpha (../../../_shared/alpha): a withheld study answers 404 like an unknown one, and a sample that is not
- * part of the atlas, or a layer Alpha does not offer, is not listed and has no entry.
+ * Withdrawals (../../../_shared/withdrawals): a withheld study answers 404 like an unknown one, and a sample that is not
+ * part of the atlas, or a layer the atlas does not offer, is not listed and has no entry.
  */
 import { corsOk, corsErr, handleOptions, CORS_HEADERS } from "../../../_shared/cors";
 import { serverError } from "../../../_shared/errors";
@@ -26,7 +26,7 @@ import { CACHE_TTL_HEADER, cachedJson } from "../../../_shared/cache";
 import { GSE_RE, bundleUrl } from "../../../_shared/study-core";
 import { StaleBundleError, getBundleIndex, readEntry, entryRange, strongEtag, withIndexRetry, MAX_INFLATE_BYTES } from "../../../_shared/bundle-reader";
 import { isUnofferedMember } from "../../../_shared/restricted";
-import { entryContext, isStudyWithheld, servedEntries } from "../../../_shared/alpha";
+import { entryContext, isStudyWithheld, servedEntries } from "../../../_shared/withdrawals";
 import { bundleIndexResponse, loadSampleQc, publicQc, s1BundleIndexResponse } from "../../../_shared/bundle-core";
 import { getS1Presence, getS1Sample, parseMembers, servedState, type S1Presence } from "../../../_shared/s1-catalog";
 import { describeMember, findMember, sampleObjectUrl } from "../../../_shared/s1-serve";

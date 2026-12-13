@@ -1,31 +1,29 @@
 # Research Beta channel (beta.singlet.bio)
 
-Alpha (singlet.bio) and Beta (beta.singlet.bio) run the same code and the same package. The channels differ in configuration only.
-Beta updates continuously: each finished sample is piped into Beta's R2 and D1 in the final layout, so the website, the Python and R
-clients and the MCP server can be tested while the campaign runs. `.s1` (pz2 codec) is the only format. Genotypes and reads are never
-public. Code is MIT, data CC0.
+Since D-180 (2026-11-30) singlet.bio runs on the resources listed here and beta.singlet.bio redirects to it (see `docs/MIGRATION_LOG.md`). The earlier
+catalog and bucket (`singlet-catalog`, `singlet-data`) are not used by the site and are no longer supported. The campaign publishes each finished
+sample into R2 and D1 in the final layout, so the website, the Python and R clients and the MCP server stay current while it runs. `.s1` (pz2
+codec) is the only format. Genotypes and reads are never public. Code is MIT, data CC0.
 
 ## Resources (account 2f8a8cc95b6bc0be84ac611fe2e5c3c2)
 
-| What | Alpha | Beta |
-|---|---|---|
-| Pages project | `singlet` (branch `main`) | `singlet-beta` (branch `beta`), config `wrangler.beta.toml` |
-| Site | singlet.bio | beta.singlet.bio, through the Worker `beta-singlet-proxy` (`workers/beta-proxy`; the deploy token cannot edit DNS, a Workers Custom Domain creates its own record) |
-| D1 | `singlet-catalog` `fb42f359-92a0-452c-91e4-f630f627c4c7` | `singlet-beta-catalog` `75e54649-de1c-47c6-a242-718e2885748f` |
-| R2, public objects (binding `SINGLET_DATA`) | `singlet-data` | `singlet-beta-data` |
-| R2, dashboard JSON (binding `HPC_DASHBOARD`) | `singlet-hpc-dashboard` | `singlet-beta-dashboard` |
-| Data Worker | `singlet-data` on data.singlet.bio/s1/* | `singlet-data-beta` (`workers/data/wrangler.beta.toml`) on beta-data.singlet.bio |
-| `SINGLET_DATA_BASE` / `S1_ORIGIN` | https://data.singlet.bio | https://beta-data.singlet.bio |
-| `CHANNEL` var | unset | `beta` |
-| Account uploads (`USER_DATA`) | `singlet-user-data` | not bound |
+| What | Resource |
+|---|---|
+| Pages project | `singlet` (branch `main`) binds the Beta resources below; `singlet-beta` (branch `beta`, `wrangler.beta.toml`) still takes the shippers' ingest calls through `beta-singlet-proxy` (`workers/beta-proxy`) |
+| D1 | `singlet-beta-catalog` `75e54649-de1c-47c6-a242-718e2885748f` |
+| R2, public objects (binding `SINGLET_DATA`) | `singlet-beta-data` |
+| R2, dashboard JSON (binding `HPC_DASHBOARD`) | `singlet-beta-dashboard` |
+| Data Worker | `singlet-data` (`workers/data/wrangler.toml`) on data.singlet.bio; `singlet-data-beta` redirects beta-data.singlet.bio |
+| `SINGLET_DATA_BASE` / `S1_ORIGIN` | https://data.singlet.bio |
+| `CHANNEL` var | `production` on `singlet`, `beta` on `singlet-beta` |
 
 Beta's D1 is a clone of the production schema (`schema/beta-clone-of-production.sql`, read from `sqlite_master` on 2026-10-29: tables
 through migrations 032-041, FTS tables and indexes) with no production rows. `alpha_exclusions` and `alpha_withheld` are tables in the
-channel's own database, so each channel has its own lists and Beta starts with none. The Pages secret `INGEST_TOKEN_SHA256` is set on
+channel's own database, so each channel has its own lists (the tables keep their old names until a later migration). The Pages secret `INGEST_TOKEN_SHA256` is set on
 `singlet-beta` (digest of the Beta ingest token; the token is held by the owner and the GitHub secret `BETA_INGEST_TOKEN`).
 
 Why the data Worker has its own cache host: the Cache API is shared by every Worker on the zone and keys include the host, so
-`CACHE_ORIGIN` keeps Beta manifests from colliding with Alpha's.
+`CACHE_ORIGIN` keeps the two hosts' manifests apart.
 
 ## Deploy
 
@@ -60,7 +58,7 @@ Idempotent and resumable: a re-run uploads only what is missing, writes the mani
 unchanged rev (measured: 0 rows, 5 s). A re-run sample has a new digest, so a new key; the old object is harmless and unreferenced.
 `private/*` keys (restricted sidecar) are refused by the server and never go to the public bucket (`restricted.ts` `isPrivateKey`).
 Catalog metadata (`gse`, `gsm`, `sample_qc`, ...) goes through the existing `POST /api/ingest/<table>` and the `refresh-next` /
-`index-next` cranks, as on Alpha; run `refresh-next` after a publish so counts and `studies_with_files` update.
+`index-next` cranks; run `refresh-next` after a publish so counts and `studies_with_files` update.
 
 Cost, measured on Beta with GSE138867 stand-ins: publishing 3 new samples wrote 14 D1 rows; growing to 5 samples (replacing the
 3-sample rev) wrote 21; an unchanged re-publish wrote 0. That is about 3 rows per sample of the new rev, 1 per sample of the rev it
@@ -79,13 +77,13 @@ rev, the stats and study API, the SPA shell, the Python client (`SINGLET_DATA_BA
 
 ## Stand-ins
 
-Until Beta outputs exist, the validation uses three to five GSE138867 samples copied from Alpha's `.s1` objects with their catalog rows.
+Early validation used three to five GSE138867 samples copied from the earlier catalog's `.s1` objects with their catalog rows.
 They are test data, not Beta results, and are removed before the first real Beta sample is published.
 
 ## Release policy and clean-up (Beta)
 
-The data Worker's `src/policy.ts` imports `../policy/alpha-policy.json` (Alpha's withheld studies and excluded samples). `workers/data/wrangler.beta.toml`
-aliases that import to `policy/beta-policy.json` (no withheld studies, no excluded samples; Beta excludes on its own QC later), so Alpha's lists do not apply
+The data Worker's `src/policy.ts` imports `../policy/alpha-policy.json` (the earlier catalog's withheld studies and excluded samples; the file keeps its name until the worker is next deployed). `workers/data/wrangler.beta.toml`
+aliases that import to `policy/beta-policy.json` (no withheld studies, no excluded samples; Beta excludes on its own QC later), so those lists do not apply
 on beta-data.singlet.bio. The layers a public object may not carry (genotype, mtDNA alleles, ancestry call, ambient, doublet scores, per-cell non-host,
 legacy PSI and sex call) are removed when the object is written, by the producer's `--policy`; the Worker does not see layers.
 

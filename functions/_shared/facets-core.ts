@@ -15,7 +15,7 @@
  * `meta_cache` (keys `facets:gse:all*` / `facets:gsm:all*`) and refreshed when
  * older than a day, so no request ever runs an unfiltered GROUP BY over `gsm`.
  */
-import { sampleServedSql } from "./alpha";
+import { sampleServedSql } from "./withdrawals";
 import { metaCached } from "./cache";
 import {
   buildSampleWhere,

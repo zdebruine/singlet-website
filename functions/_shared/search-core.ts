@@ -13,7 +13,7 @@
  * 100-bound-parameter limit.
  */
 import { safeList } from "./json";
-import { sampleServedSql, studyServedSql } from "./alpha";
+import { sampleServedSql, studyServedSql } from "./withdrawals";
 import { LABEL_FILTERS, LABEL_FILTER_FIELDS, labelMatchSql, normalizeLabelValues, type LabelFilterField } from "./s1-labels";
 import { TYPE_FILTER_FIELDS, normalizeTypeValues, typeSampleClause, typeStudyClause, type TypeFilterField } from "./sample-type-filters";
 import { attachFileFacts, type StudyS1 } from "./file-facts";
@@ -940,7 +940,7 @@ interface StudyDbRow {
 
 /**
  * "Downloadable": a file exists, it holds at least one sample that passed QC (n_usable_samples counts those; low-QC
- * samples are in n_lowqc_samples), the reference matches the species, and the study is not withheld (./alpha). With `includeLow`, a study whose only
+ * samples are in n_lowqc_samples), the reference matches the species, and the study is not withheld (./withdrawals). With `includeLow`, a study whose only
  * samples are low QC counts too.
  */
 export function downloadableSql(includeLow = false): string {

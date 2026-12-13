@@ -1,6 +1,6 @@
 /**
  * GET /api/gse/:id/design
- * The curated study design for the study page's Design panel (_shared/design-view). Beta channel only: Alpha answers 404 so the page keeps its
+ * The curated study design for the study page's Design panel (_shared/design-view). Where the design tables are absent it answers 404 so the page keeps its
  * GEO-characteristics table. The sidecar written by POST /api/ingest/s1-design is read from the data bucket under the key recorded in
  * design_study; sample_status adds counts by processing state when it holds the study. 404 when the study has no design.
  */

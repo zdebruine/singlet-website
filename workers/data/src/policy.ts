@@ -1,6 +1,6 @@
-// Research Alpha release policy for /s1/* (and /v2/*): withheld studies and excluded samples are not served. The catalog never
-// lists them; this is the second line, for anyone who requests a key directly. policy/alpha-policy.json is the same file the
-// data-guard Worker (workers/data-guard) uses: update both together.
+// Release policy for /s1/* (and /v2/*): withheld studies and excluded samples are not served. The catalog never
+// lists them; this is the second line, for anyone who requests a key directly. The deployed builds alias the earlier catalog's
+// policy/alpha-policy.json to policy/beta-policy.json (wrangler.toml), so the lists in the former do not apply.
 import policy from "../policy/alpha-policy.json";
 
 export const POLICY_VERSION: string = policy.version;

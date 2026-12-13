@@ -1,7 +1,7 @@
 /**
  * MLCommons Croissant 1.1 metadata (JSON-LD, with the Responsible AI vocabulary `rai:`) for the singlet.bio atlas and for each
  * study, built from the catalog (D1) and the study manifest (data.singlet.bio/s1/m/<GSE>.json). docs/CROISSANT.md describes the
- * routes and record sets; docs/croissant/ holds rendered examples and the mlcroissant validator output.
+ * routes and record sets; `npm run croissant:render` renders examples and validates them with mlcroissant.
  *
  *   GET /croissant.json, /api/croissant          the atlas: aggregate counts (the /api/stats basis), the release policy id, one
  *                                                `studies` record set (studies.csv) and a file set over every study manifest
@@ -12,13 +12,13 @@
  *   GET /api/croissant/<GSE>/samples.csv         the samples record set: catalog metadata with ontology ids, QC and file links
  *   GET /api/croissant/features/<pack id>.csv    the genes of a reference (exon pack) and the matrix rows each one owns
  *
- * Served set (./alpha): a study that is withheld, not downloadable (DOWNLOADABLE_SQL) or not in the .s1 format is not found, and
+ * Served set (./withdrawals): a study that is withheld, not downloadable (DOWNLOADABLE_SQL) or not in the .s1 format is not found, and
  * only samples that are part of the atlas and passed QC (sample_qc.usable = 1, qc_tier 0: the samples every headline counts) are
  * described. Cells are cells called in the files (sample_qc.n_cells_called). Every number comes from D1 or the manifest; the
  * copy below only restates numbers that are published elsewhere on the site (known issues, llms.txt).
  */
 import { DOWNLOADABLE_SQL } from "./search-core";
-import { ALPHA_POLICY_VERSION, sampleServedSql } from "./alpha";
+import { WITHDRAWAL_POLICY_VERSION, sampleServedSql } from "./withdrawals";
 import { QC_LOW_MIN_GENES, QC_LOW_MIN_MAPPING, QC_REMOVED_MAX_GENES, QC_REMOVED_MAX_MAPPING } from "./qc-rules";
 import { HANCESTRO_LABELS } from "./hancestro";
 import { ANCESTRY_MIN_SHARE, CELL_TYPE_MIN_CELLS, CELL_TYPE_MIN_SHARE, MIN_CELLS, SEX_MIN_SHARE } from "./s1-labels";
@@ -143,7 +143,7 @@ export interface ReleasePolicy {
 let policyMemo: { at: number; value: ReleasePolicy } | null = null;
 
 /**
- * The Research Alpha release-policy id in force: the newest policy_version loaded into alpha_withheld / alpha_exclusions (the
+ * The release-policy id in force: the newest policy_version loaded into alpha_withheld / alpha_exclusions (the
  * loader stamps every row it writes with the policy file's `version`, e.g. alpha-2026-10-27e; ids sort by date and letter). Reads
  * all of alpha_withheld (about 1.4k rows) and the last row written to alpha_exclusions, memoised per isolate for ten minutes.
  */
@@ -159,7 +159,7 @@ export async function currentReleasePolicy(db: D1Database, now = Date.now()): Pr
     )
     .first<{ version: string | null; added_at: string | null }>()
     .catch(() => null);
-  const value: ReleasePolicy = row?.version ? { version: row.version, loaded_at: row.added_at ?? null } : { version: ALPHA_POLICY_VERSION, loaded_at: null };
+  const value: ReleasePolicy = row?.version ? { version: row.version, loaded_at: row.added_at ?? null } : { version: WITHDRAWAL_POLICY_VERSION, loaded_at: null };
   policyMemo = { at: now, value };
   return value;
 }

@@ -25,7 +25,7 @@ import {
   type S1State,
 } from "./s1-catalog";
 import { MODALITIES } from "./modalities";
-import { sampleServedSql, studyServedSql } from "./alpha";
+import { sampleServedSql, studyServedSql } from "./withdrawals";
 import { PackError, resolveBarcodeNames, resolveFeatureNames, resolvePackId, type PackFetcher, type PackIndexEntry } from "./s1-packs";
 import {
   S1FetchError,
@@ -310,7 +310,7 @@ export async function s1Modalities(ctx: S1ToolCtx, gse: string, gsm: string, sta
   if (!rows.length) {
     return gsm ? toolError(`${gsm} is not in ${gse}. Samples are listed by list_bundle_files.`) : toolError(`${gse} has no samples in the catalog.`);
   }
-  // only the modalities Alpha offers (./modalities): the catalog column also names layers that are not served, such as mt_variants
+  // only the modalities the atlas offers (./modalities): the catalog column also names layers that are not served, such as mt_variants
   const offered = new Set(MODALITIES.map((m) => m.name));
   const perSample = rows.map((r) => ({ gsm_id: r.gsm_id, modalities: parseModalities(r.modalities).filter((n) => offered.has(n)) }));
   const counts = new Map<string, number>();
@@ -622,7 +622,7 @@ export async function findCells(ctx: S1ToolCtx, args: Record<string, unknown>, o
     bind.push(...m.params);
   }
   where.push(`EXISTS (SELECT 1 FROM sample_qc q WHERE q.gsm_id = s.gsm_id AND q.usable = 1 AND COALESCE(q.qc_tier, 0) <= ${sf.include_low_qc === true ? 1 : 0})`);
-  // Samples that are not part of the atlas and withheld studies (./alpha) are never searched.
+  // Samples that are not part of the atlas and withheld studies (./withdrawals) are never searched.
   where.push(sampleServedSql("s.gsm_id"), studyServedSql("s.gse_id"));
   if (afterGse) {
     where.push(`(s.gse_id > ? OR (s.gse_id = ? AND s.gsm_id > ?))`);

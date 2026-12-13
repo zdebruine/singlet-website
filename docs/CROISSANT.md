@@ -66,22 +66,7 @@ read-only: D1 through `wrangler d1 execute --remote` (the script refuses anythin
 from data.singlet.bio. `--local` also writes the function CSVs and copies of the documents that point at them, so `mlcroissant load`
 works before the routes are deployed.
 
-`docs/croissant/` holds the documents rendered on 2026-10-28 (release policy `alpha-2026-10-27e`) with production URLs:
-
-| File | Study |
-|---|---|
-| `atlas.json` | the atlas (6,978 studies, 46,649 samples, 221,161,455 cells) |
-| `GSE138867.json`, `GSE138867.GSM4120733.json` | human, blood (8 samples) |
-| `GSE133773.json`, `GSE133773.GSM3927202.json` | mouse, brain (3 samples, MmusDv stages) |
-| `GSE221988.json`, `GSE221988.GSM6911290.json` | human, with genetic ancestry (HANCESTRO:0005) |
-
-`validation.txt`: `mlcroissant validate` (mlcroissant 1.1.1) on all seven: exit 0, no errors, one warning each: the version
-`alpha-2026-10-27e` is not semver. The release-policy id is kept as the version on purpose.
-
-`load.txt`: `mlcroissant load --num_records 5` on the `--local` copies: `samples` (three studies), `features`, `cells` of the three
-per-sample documents (sidecars downloaded from data.singlet.bio, sha256 checked) and the atlas `studies` load. `cells` of a study
-document fails in mlcroissant 1.1.1 (`Column "col" does not exist`): it does not read a FileSet whose members are plain files; use
-the per-sample documents (`samples.croissant_url`).
+The rendered examples of 2026-10-28 (earlier catalog) were removed 2026-12-13; render fresh ones with `npm run croissant:render -- --out <dir> <GSE>...`.
 
 ## After a deploy
 

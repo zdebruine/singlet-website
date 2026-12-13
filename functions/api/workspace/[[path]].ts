@@ -19,7 +19,7 @@ import type { AppEnv } from "../../_shared/env";
 import { isSignedIn, requireUser, resolveIdentity, type Identity } from "../../_shared/identity";
 import { runMeteredJson } from "../../_shared/ai-metered";
 import { aiConfigured } from "../../_shared/ai";
-import { sampleServedSql, studyServedSql } from "../../_shared/alpha";
+import { sampleServedSql, studyServedSql } from "../../_shared/withdrawals";
 import { fromModel, ROUTE_SCHEMA, ROUTE_SYSTEM, routeByRules, routeUserPrompt, type Routed } from "../../_shared/workspace/route";
 import { toolById } from "../../_shared/workspace/tools";
 

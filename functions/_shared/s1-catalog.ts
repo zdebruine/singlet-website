@@ -16,7 +16,7 @@
  * is "not migrated" and the legacy path answers.
  */
 import { isRestrictedMember, isUnofferedMember } from "./restricted";
-import { sampleServedSql } from "./alpha";
+import { sampleServedSql } from "./withdrawals";
 import { resolveModalities } from "./modalities";
 
 export const GSE_RE = /^GSE\d+$/;
@@ -85,7 +85,7 @@ const STUDY_COLUMNS =
   "gse_id, manifest_key, rev, bytes, n_samples, created_at, legacy_bytes, manifest_bytes, manifest_sha256, n_cells_called, reference_build, packs_json, pipeline_json, updated_at";
 /**
  * The legacy-bundle retirement switch (schema/038, `s1_flags.legacy_bundles`). While it says 'retired', a study whose migration is
- * `verified` is read as `retired`: no legacy URL is named, nothing reads its legacy file, and the data-guard Worker refuses it. One
+ * `verified` is read as `retired`: no legacy URL is named, nothing reads its legacy file, and nothing serves it. One
  * UPDATE flips it for every verified study at once and one flips it back (no deploy); the stored status is never changed.
  */
 export const LEGACY_RETIRED_FLAG_SQL = `EXISTS (SELECT 1 FROM s1_flags f WHERE f.name = 'legacy_bundles' AND f.value = 'retired')`;
@@ -662,7 +662,7 @@ export function parseJsonObject(json: string | null | undefined): Record<string,
   }
 }
 
-/** The members a visitor may see (restricted ones are refused at ingest; this is the second line; layers Alpha does not offer are not listed). */
+/** The members a visitor may see (restricted ones are refused at ingest; this is the second line; layers the atlas does not offer are not listed). */
 export function publicMemberNames(members: Record<string, unknown>): string[] {
   return Object.keys(members).filter((n) => !isUnofferedMember(n)).sort();
 }

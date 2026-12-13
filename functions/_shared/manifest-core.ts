@@ -10,7 +10,7 @@ import { bundleUrl } from "./study-core";
 import { organismToCommon } from "./vocab";
 import { exportStudyAccessions, type Ctx, type SearchFilters } from "./search-core";
 import { s1Facts } from "./s1-serve";
-import { studyServedSql } from "./alpha";
+import { studyServedSql } from "./withdrawals";
 
 export const MAX_MANIFEST_STUDIES = 2000;
 export const MANIFEST_FORMATS = ["tsv", "json", "curl", "wget", "python", "r"] as const;

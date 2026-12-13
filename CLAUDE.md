@@ -7,11 +7,12 @@ uploads, `singlet-hpc-dashboard`, `singlet-beta-dashboard` campaign feed), Worke
 anywhere — do not add either back.
 
 Since D-180 (2026-11-30) there is one site with no versioning: the campaign publishes sample by sample into `singlet-beta-catalog` /
-`singlet-beta-data` (internal names kept), and the words Alpha and Beta stay out of everything users see. Research Alpha's catalog is
-archived in `singlet-beta-private/archive/alpha/` and its count data is deleted; `singlet-catalog` and the `alpha_*` tables are legacy.
+`singlet-beta-data` (internal names kept), and the words Alpha and Beta stay out of everything users see. The earlier catalog
+(`singlet-catalog`) is no longer used by the site and is no longer supported (owner, 2026-12-13, D-200 in singlet-agents); its data is
+archived or deleted in steps the owner confirms item by item.
 beta.singlet.bio and beta-data.singlet.bio redirect (`workers/beta-proxy`), forwarding the shippers' ingest calls. The cell index and
 curated designs are refreshed daily by the Clipper job `cidx-daily` (singlet-agents `hpc/clipper/campaign/annotate/`). Cutover log:
-`docs/MIGRATION_LOG.md`. Sections below that describe Alpha-only behaviour are history.
+`docs/MIGRATION_LOG.md`. Sections below that still mention the earlier pipeline are history.
 
 ## Working rules
 - Branch + PR for every change. `main` auto-deploys to singlet.bio; PR branches get previews at
@@ -39,15 +40,16 @@ curated designs are refreshed daily by the Clipper job `cidx-daily` (singlet-age
   samples only: no low-QC, removed, failed or empty samples, toggles or counts. Show QC as gates crossed (`GateFunnel`), never as failures.
   Headline numbers count what a visitor can download: studies passing `DOWNLOADABLE_SQL` (`studies_with_files`), their usable samples and the cells called in them (`/api/stats` samples_in_files, cells_in_files). `files_published` is every file, `studies_withheld` the difference. Default searches total on the same basis (`totals.basis = "file"`), and `accounting` places every sample in exactly one bucket; label
   catalog metadata as such.
-- Research Alpha exclusions (`schema/035`, `functions/_shared/alpha.ts`): samples in `alpha_exclusions` and studies in
-  `alpha_withheld` are not part of singlet.bio. Every public query filters them (`sampleServedSql` / `studyServedSql`,
-  `DOWNLOADABLE_SQL`, `servedEntries`); a withheld study answers 404. Load lists with `npm run alpha:sql` (from the data-guard
-  policy JSON) and apply the files with wrangler; never hand-edit. Cells shown anywhere are cells called in files
+- Withdrawals (`schema/035`, `functions/_shared/withdrawals.ts`): samples in `alpha_exclusions` and studies in
+  `alpha_withheld` are not part of singlet.bio (the tables keep their old names until a later migration renames them; the
+  mechanism is live and campaign withdrawals write to it). Every public query filters them (`sampleServedSql` / `studyServedSql`,
+  `DOWNLOADABLE_SQL`, `servedEntries`); a withheld study answers 404. Load lists with `npm run withdrawals:sql` and apply the
+  files with wrangler; never hand-edit. Cells shown anywhere are cells called in files
   (`sample_qc.n_cells_called`, `gse_meta.n_usable_cells`), never `gsm.n_cells` / `gse.n_cells` (raw barcodes).
 - The data format is `.s1` (Singlet-Bio/singlet docs/format-s1.md): one immutable object per sample under R2 `s1/`, served by
   `workers/data` on `data.singlet.bio/s1/*`. Catalog tables `s1_study` / `s1_sample` / `s1_migration` (schema/038, written by the
   campaign's catalog SQL or `POST /api/ingest/s1-study`). Nothing is named "store". `s1_flags.legacy_bundles = 'retired'` makes every
-  verified study read as retired (no legacy URL anywhere; the data-guard Worker answers 410); `'served'` undoes it. Runbook: docs/S1-CUTOVER.md.
+  verified study read as retired (no legacy URL anywhere); `'served'` undoes it. Runbook: docs/S1-CUTOVER.md.
 - Cell type, chromosomal sex and genetic ancestry from the .s1 labeller are public, searchable cell metadata (only raw genotype inputs are
   private): `sample_attr` pipeline facts and `study_label` (schema/039, `npm run s1:labels-sql`), search/facet filters
   `cell_type_label` / `sex_genetic` / `ancestry_genetic`, and the cells tables' label columns for `find_cells`.
@@ -92,5 +94,5 @@ per write). Workers Paid includes 50M rows a month, then $1.00 per million. The 
 
 ## Style
 Match the surrounding code: comment density, naming, idioms. Keep copy short and factual — no superlatives.
-Examples use GSE138867 (flagship) and GSE144434 (modalities: CITE-seq, downloadable; GSE128639 is withheld in Alpha). Python install line:
+Examples use GSE138867 (flagship) and GSE144434 (modalities: CITE-seq, downloadable; GSE128639 is withheld). Python install line:
 `pip install singlet` (PyPI, 1.2.0 and later; extras as `pip install "singlet[mcp]"`).

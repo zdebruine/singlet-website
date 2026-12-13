@@ -1,5 +1,8 @@
 # Cutover to the .s1 format
 
+History: this runbook is complete (D-180, 2026-11-30). The `data-guard` Worker it mentions was deleted on 2026-12-01 and
+`workers/data-guard` has been removed from the repository.
+
 How singlet.bio moves from the legacy `.singlet` bundles to the per-sample `.s1` objects written by the transcode campaign
 (Singlet-Bio/singlet `scripts/s1_campaign.py`, PR #54 on top of the s1 rename #56). Nothing here runs on merge: every step is an
 owner action, in this order. Each step says how to roll it back.

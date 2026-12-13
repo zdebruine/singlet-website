@@ -95,7 +95,7 @@ smoke_bundle_offsets() { # gse
   rm -f "$tmp"
   if [ "$magic" = "TP1Z" ]; then ok "bundle offsets $gse (exon matrix starts with TP1Z)"; else bad "bundle offsets $gse (read '${magic:-nothing}' at the matrix start, want TP1Z)"; fi
 }
-# GSE111113 (a re-packed Alpha bundle) left with Alpha (D-180); legacy bundles are retired everywhere.
+# GSE111113 (a re-packed legacy bundle) left the catalog (D-180); legacy bundles are retired everywhere.
 smoke_bundle_offsets GSE138867
 
 # A retired study is one whose single .singlet file is deleted (s1_migration.status = 'retired'). It must answer from s1 and name no legacy URL:
@@ -113,7 +113,7 @@ smoke_retired() { # gse
   murl=$(printf '%s' "$flat" | grep -o '"manifest_url":"[^"]*"' | head -n 1 | sed 's/"manifest_url":"//; s/"$//')
   if [ -n "$murl" ] && [ "$(curl -s -o /dev/null -m 30 -I -w '%{http_code}' "$murl")" = 200 ]; then ok "retired $gse: manifest answers ($murl)"; else bad "retired $gse: manifest missing (${murl:-no manifest_url})"; fi
   legacy="https://data.singlet.bio/data/$gse/$gse.singlet"
-  # 404 once the bytes are archived and deleted, 410 from the data-guard Worker while s1_flags.legacy_bundles = 'retired'
+  # 404 once the bytes are archived and deleted, 410 while s1_flags.legacy_bundles = 'retired'
   case "$(curl -s -o /dev/null -m 30 -I -w '%{http_code}' "$legacy")" in 404|410) ok "retired $gse: legacy object is not served" ;; *) bad "retired $gse: legacy object still answers" ;; esac
   fetch "$BASE/api/bundle/$gse/index"
   flat=$(printf '%s' "$body" | tr -d ' \r\n')

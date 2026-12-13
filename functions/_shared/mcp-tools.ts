@@ -7,7 +7,7 @@
 import { GSE_RE, bundleUrl, loadStudy, type StudyDetail } from "./study-core";
 import { downloadUrl, studyS1Map } from "./file-facts";
 import { StaleBundleError, getBundleIndex, ensureSampleQcTable, entryRange, strongEtag, withIndexRetry, MAX_INFLATE_BYTES, type ZipEntry } from "./bundle-reader";
-import { sampleServedSql, servedEntries, studyIsHuman, studyServedSql } from "./alpha";
+import { sampleServedSql, servedEntries, studyIsHuman, studyServedSql } from "./withdrawals";
 import { bundleIndexResponse, loadSampleQc, normalizeQc, publicQc, SAMPLE_QC_COLUMNS, CAMPAIGN_QC_COLUMNS, s1BundleIndexResponse, type SampleQc } from "./bundle-core";
 import {
   buildManifestFromIds,
@@ -94,7 +94,7 @@ export async function getSampleQc(ctx: SampleQcArgs, args: Record<string, unknow
   const rev = await combineRev([(await fileRev(ctx.db, gse))?.rev, stamp?.n, stamp?.u]);
   if (knownRev(args) === rev) return toolResult(`${gse}: per-sample QC is unchanged since rev ${rev}.`, unchangedBody(gse, rev));
 
-  // median_mito_fraction is not reported: the Alpha pipeline never computed it (0 in every summary.json).
+  // median_mito_fraction is not reported: the previous pipeline never computed it (0 in every summary.json).
   const rows = (wanted ? samples.filter((s) => wanted.has(s.gsm_id)) : samples).map((s) => ({
     ...publicQc(s),
     uniquely_mapped_pct: pct(s.uniquely_mapped_pct),

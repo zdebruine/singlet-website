@@ -1,10 +1,10 @@
 /**
- * Research Alpha lists → idempotent SQL for D1 (schema/035). Pure functions, so the tests run the same SQL the
- * loader writes (src/test/alpha-exclusions.test.ts).
+ * Withdrawal lists → idempotent SQL for D1 (schema/035). Pure functions, so the tests run the same SQL the
+ * loader writes (src/test/withdrawals.test.ts).
  *
  * Inputs:
- *   policy JSON  the data.singlet.bio guard's list (workers/data-guard/policy/alpha-policy.json: version, excluded_samples,
- *                withheld_studies). It is authoritative, so the catalog and the guard hide exactly the same things, and its
+ *   policy JSON  the policy file (workers/data/policy/alpha-policy.json: version, excluded_samples,
+ *                withheld_studies). It is authoritative, so the catalog hides exactly the same things, and its
  *                version is stamped on every row as policy_version.
  *   samples TSVs the census lists the policy was built from (header with at least `gsm`, `gse`, `reasons`), for each
  *                sample's study and reasons. A policy sample with no TSV row takes its study from the catalog (gsm, then
@@ -20,7 +20,7 @@
  * Re-running is harmless: rows are upserted on their keys and the rollups are recomputed from scratch. Nothing is deleted
  * from alpha_* tables; removing a row from a list means an explicit DELETE (the trigger marks that study stale again).
  */
-import { ALPHA_POLICY_VERSION, META_DRIFT_SQL, hasFileSql, metaRollupSql } from "../../functions/_shared/alpha";
+import { WITHDRAWAL_POLICY_VERSION, META_DRIFT_SQL, hasFileSql, metaRollupSql } from "../../functions/_shared/withdrawals";
 
 export const EXCLUSION_ROWS = 400;
 export const STUDY_CHUNK = 150;
@@ -154,7 +154,7 @@ export function buildSqlFiles(
   lists: Pick<ParsedLists, "exclusions" | "withheld"> & { unresolved?: string[] },
   opts: { policy?: string; stamp?: string } = {}
 ): SqlFile[] {
-  const policy = opts.policy ?? ALPHA_POLICY_VERSION;
+  const policy = opts.policy ?? WITHDRAWAL_POLICY_VERSION;
   const stamp = opts.stamp ?? new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
   const files: SqlFile[] = [];
 

@@ -1,5 +1,5 @@
 # data.singlet.bio/s1/*: read-only front for the per-sample objects in R2 (docs/format-s1.md). See README.md.
-# Pattern: workers/alpha-proxy. Deployed by the owner, never by CI: `npx wrangler deploy` from this directory.
+# Deployed by the owner, never by CI: `npx wrangler deploy` from this directory.
 name = "singlet-data"
 main = "src/index.ts"
 compatibility_date = "2026-09-01"   # newest date the pinned wrangler 4.102 accepts; deployed 2026-10-22

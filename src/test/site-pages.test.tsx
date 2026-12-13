@@ -65,10 +65,6 @@ describe("benchmark files of the previous pipeline", () => {
       const text = read(`public/data/benchmarks/alpha/${f}`);
       expect(text, f).not.toMatch(/withheld|excluded|exclusion|alpha_samples\.csv/i);
     }
-    // The census shows the included atlas only, labelled as of the Alpha release.
-    const census = read("public/data/benchmarks/alpha/alpha-census.json");
-    expect(census).toMatch(/as of the Alpha release/);
-    expect(census).not.toMatch(/54,747|72,386|51,879|249\.7M|305\.5M|239\.6M/);
   });
 
   it("accepts a summary or a results-contract document and rejects anything else", () => {
@@ -85,7 +81,7 @@ describe("benchmark files of the previous pipeline", () => {
 
 describe("/benchmarking", { timeout: 30_000 }, () => {
   it("shows what the files do well and no failing rules, with a short known-limits note", async () => {
-    stubFetch({ "/alpha/alpha-census.json": JSON.parse(read("public/data/benchmarks/alpha/alpha-census.json")) });
+    stubFetch();
     const { container } = renderPage(<Benchmarking />);
     expect(screen.getByText("Cells and genes you can trust")).toBeTruthy();
     for (const s of ALPHA_STRENGTHS) expect(screen.getByText(s.shown)).toBeTruthy();

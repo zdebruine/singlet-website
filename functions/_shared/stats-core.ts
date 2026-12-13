@@ -13,8 +13,8 @@
  *     yield. `SUM(gse.n_gsm_total)` is the number of samples GEO advertises for
  *     the studies we track, which is the honest denominator for coverage.
  *
- *  4. **Research Alpha.** Samples that are not part of the atlas and withheld
- *     studies (./alpha) are left out of every number here.
+ *  4. **Withdrawals.** Samples that are not part of the atlas and withheld
+ *     studies (./withdrawals) are left out of every number here.
  *
  *  3. **One headline definition.** The home page, /about and the MCP
  *     `get_atlas_stats` text lead with `studies_with_files`,
@@ -24,7 +24,7 @@
  *     labelled as such wherever it is shown.
  */
 import { DOWNLOADABLE_SQL } from "./search-core";
-import { sampleServedSql, studyServedSql } from "./alpha";
+import { sampleServedSql, studyServedSql } from "./withdrawals";
 import { QC_RULES } from "./qc-rules";
 
 /**

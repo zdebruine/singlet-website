@@ -1,6 +1,6 @@
 name: Catalog crank
 
-# Hourly freshness pass over the production catalog (D1 singlet-catalog),
+# Hourly freshness pass over the catalog (D1 singlet-beta-catalog),
 # following the ORCHESTRATOR CONTRACT in functions/api/ingest/[table].ts:
 #   1. GET /api/ingest/refresh-next until every `remaining` count is 0
 #      (gsm normalisation, usable flags, missing manifests, stale gse_meta;

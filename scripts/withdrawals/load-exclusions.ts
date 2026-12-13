@@ -1,15 +1,15 @@
 /**
- * Writes the Research Alpha exclusion lists as SQL batch files for D1 (see ./exclusion-sql.ts for what each file does).
+ * Writes the withdrawal lists as SQL batch files for D1 (see ./exclusion-sql.ts for what each file does).
  * It never talks to D1 itself: the files are applied with wrangler, in name order, by whoever runs the release.
  *
- * The data.singlet.bio guard's policy JSON is the authority (same lists, same version, so the catalog and the guard hide
+ * The data.singlet.bio guard's policy JSON is the authority (same lists, same version, so the catalog hides
  * the same things); the census TSVs give each sample's study and reasons:
  *
- *   npm run alpha:sql -- --policy workers/data-guard/policy/alpha-policy.json \
- *       --samples samples_excluded.tsv,samples_excluded_nonhuman_strand.tsv --out /tmp/alpha-sql
- *   for f in /tmp/alpha-sql/*.sql; do npx wrangler d1 execute singlet-catalog --remote --file="$f" || break; done
+ *   npm run withdrawals:sql -- --policy workers/data/policy/alpha-policy.json \
+ *       --samples samples_excluded.tsv,samples_excluded_nonhuman_strand.tsv --out /tmp/withdrawal-sql
+ *   for f in /tmp/withdrawal-sql/*.sql; do npx wrangler d1 execute singlet-beta-catalog --remote --file="$f" || break; done
  *
- * Census-only form (no JSON): --samples samples_excluded.tsv --studies studies_action.tsv [--version alpha-…].
+ * Census-only form (no JSON): --samples samples_excluded.tsv --studies studies_action.tsv [--version <id>].
  * Schema 035 must be applied first. Stops (exit 1) when any input line is rejected.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";

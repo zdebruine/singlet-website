@@ -13,7 +13,7 @@
  * assay_family, protocol, reference_build, year, cell_type, …) require the
  * `gse_meta` join and live on /api/search.
  */
-import { studyServedSql } from "../../_shared/alpha";
+import { studyServedSql } from "../../_shared/withdrawals";
 import { serverError } from "../../_shared/errors";
 import { corsOk, corsErr, handleOptions, intParam, clampPageSize } from "../../_shared/cors";
 import { cachedJson, CATALOG_CACHE_TTL } from "../../_shared/cache";
@@ -121,7 +121,7 @@ async function listSeries(env: Env, request: Request): Promise<Response> {
       ? `${sort} ${dir} NULLS LAST`
       : `(n_gsm_done > 0) DESC, n_cells DESC`;
 
-    // Build WHERE clauses. Research Alpha: a withheld study is never listed.
+    // Build WHERE clauses. Withdrawals: a withheld study is never listed.
     const conditions: string[] = [studyServedSql("gse.id")];
     const params: (string | number)[] = [];
 

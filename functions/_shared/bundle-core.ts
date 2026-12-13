@@ -3,7 +3,7 @@
  * HTTP Range requests, plus the D1 mirror of the per-sample QC summaries.
  */
 import { applyUsable, applyUsableS1, isUsable, matrixBytesByGsm } from "./catalog-refresh";
-import { entryContext, excludedInStudy, sampleServedSql } from "./alpha";
+import { entryContext, excludedInStudy, sampleServedSql } from "./withdrawals";
 import { isUnofferedMember, publicEntries } from "./restricted";
 import { getS1Samples, getS1State, listS1Samples, parseJsonObject, type S1State } from "./s1-catalog";
 import { readS1Summaries, s1MatrixBytes } from "./s1-summaries";
@@ -64,7 +64,7 @@ export async function bundleIndexResponse(
 
   const bySample = new Map<string, BundleFile[]>();
   const studyFiles: BundleFile[] = [];
-  // No restricted member, no layer Alpha does not offer, nothing of a sample that is not part of the atlas.
+  // No restricted member, no layer the atlas does not offer, nothing of a sample that is not part of the atlas.
   for (const e of publicEntries(index.entries, await entryContext(db, gse))) {
     const gsm = sampleOf(e.p);
     if (!gsm) {
@@ -192,7 +192,7 @@ export function normalizeQc<T extends Partial<SampleQc>>(r: T): T {
 }
 
 /**
- * The per-sample QC a visitor is shown. `median_mito_fraction` was never computed by the Alpha pipeline (0 in every
+ * The per-sample QC a visitor is shown. `median_mito_fraction` was never computed by the previous pipeline (0 in every
  * summary.json), so it is not reported; `singlet_version` here is the aligner's self-report in summary.json, not the
  * release that packed the file, and the study's one pipeline version comes from the file's manifest (bundle_manifest).
  */
