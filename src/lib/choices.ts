@@ -4,7 +4,7 @@
  * (choicesWhere), for the download, for Python and R, and for an assistant. Both directions follow the page's counting rules
  * (src/lib/cube.ts: samplePasses), so the cells downloaded are the cells counted.
  */
-import { ageText, FIELDS, NONE, noChoices, type Choices, type Cube } from "./cube";
+import { ageText, FIELDS, NONE, noChoices, type Choices, type Cube, type Recount } from "./cube";
 
 type Tree = Record<string, unknown>;
 type Leaf = { field: string; any?: string[]; min?: number | null; max?: number | null; exact?: boolean; is?: boolean };
@@ -216,19 +216,28 @@ function ageWhere(cube: Cube, c: Choices): Tree {
 }
 
 /** A few words for what the choices keep, for an assistant's prompt and the page's headline. */
-export function describeChoices(cube: Cube, c: Choices, max = 3): string[] {
+export function describeChoices(cube: Cube, c: Choices, max = 3, rc?: Recount): string[] {
   const out: string[] = [];
+  const cellsOf = (field: string) => new Map((rc?.fields[field] ?? []).map((v) => [v.key, v.cells]));
+  const list = (labels: string[], n: number) => (n > labels.length ? `${labels.join(", ")} and ${n - labels.length} more` : labels.join(", "));
   for (const f of FIELDS) {
     const o = c.out[f.key];
     if (!o?.size) continue;
     const vals = valueNames(cube, f.key);
-    const kept = vals.filter((v) => !o.has(v.key));
+    let kept = vals.filter((v) => !o.has(v.key));
     if (!kept.length) continue;
-    const labels = kept.map((v) => cube.label(f.key, v.key));
-    const dropped = vals.length - kept.length;
+    // cell types: the highest checked call of each checked branch (macrophage, not its twelve kinds)
+    if (f.key === "cell_type") {
+      const on = new Set(kept.map((v) => v.key));
+      kept = kept.filter((v) => !on.has(cube.ctParent[v.key]));
+    }
+    const cells = cellsOf(f.key);
+    const byCells = [...kept].sort((a, b) => (cells.get(b.key) ?? 0) - (cells.get(a.key) ?? 0));
+    const labels = byCells.map((v) => cube.label(f.key, v.key));
+    const dropped = vals.length - vals.filter((v) => !o.has(v.key)).length;
     if (kept.length <= max) out.push(`${f.title.toLowerCase()}: ${labels.join(", ")}`);
-    else if (dropped <= max) out.push(`${f.title.toLowerCase()}: not ${vals.filter((v) => o.has(v.key)).map((v) => cube.label(f.key, v.key)).join(", ")}`);
-    else out.push(`${f.title.toLowerCase()}: ${kept.length} of ${vals.length} values`);
+    else if (dropped <= max && f.key !== "cell_type") out.push(`${f.title.toLowerCase()}: not ${vals.filter((v) => o.has(v.key)).map((v) => cube.label(f.key, v.key)).join(", ")}`);
+    else out.push(`${f.title.toLowerCase()}: ${list(labels.slice(0, max), kept.length)}`);
   }
   if (c.age) out.push(`age ${ageText(c.age)}`);
   if (c.noAge) out.push("age recorded");

@@ -3,10 +3,18 @@ import { describe, expect, it } from "vitest";
 import { gzipSync, gunzipSync, strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { mergeParts, mtxShifter } from "../lib/merge-zip";
 
+// the export writes its gzip files as several members one after another (header, then the lines in blocks)
+const members = (...texts: string[]) => {
+  const gz = texts.map((t) => gzipSync(strToU8(t)));
+  const out = new Uint8Array(gz.reduce((a, g) => a + g.length, 0));
+  gz.reduce((o, g) => (out.set(g, o), o + g.length), 0);
+  return out;
+};
+
 const part = (dir: string, cols: number, lines: string[], obsRows: string[], obsHead = "cell\tgsm\tcolumn", layer = "counts", organism = "Homo sapiens") =>
   new Blob([
     zipSync({
-      [`${dir}/matrix.mtx.gz`]: gzipSync(strToU8(`%%MatrixMarket matrix coordinate integer general\n%metadata_json: {}\n3 ${cols} ${lines.length}\n${lines.join("\n")}\n`)),
+      [`${dir}/matrix.mtx.gz`]: members(`%%MatrixMarket matrix coordinate integer general\n%metadata_json: {}\n3 ${cols} ${lines.length}\n`, ...lines.map((l) => `${l}\n`)),
       [`${dir}/features.tsv.gz`]: gzipSync(strToU8("G1\tA\nG2\tB\nG3\tC\n")),
       [`${dir}/barcodes.tsv.gz`]: gzipSync(strToU8(obsRows.map((r) => r.split("\t")[0]).join("\n") + "\n")),
       [`${dir}/obs.tsv.gz`]: gzipSync(strToU8(`${obsHead}\n${obsRows.join("\n")}\n`)),

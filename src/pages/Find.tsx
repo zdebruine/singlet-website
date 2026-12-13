@@ -133,7 +133,7 @@ const plural = (n: number, one: string, many: string) => `${fmt(n)} ${n === 1 ? 
 
 /** What a question did, in a sentence: the boxes it checked and what they come to. */
 function replyFor(cube: Cube, c: Choices, rc: Recount, unplaced: string[]): string {
-  const words = describeChoices(cube, c, 3);
+  const words = describeChoices(cube, c, 3, rc);
   const head = words.length ? `Checked ${words.join("; ")}.` : "Nothing in that matched a box, so every box is still checked.";
   const tail = rc.cells ? ` That is ${fmt(rc.cells)} cells in ${plural(rc.samples, "sample", "samples")} from ${plural(rc.studies, "study", "studies")}.` : " No cells match all of that together.";
   const skip = unplaced.length ? ` Not matched to a box: ${unplaced.join("; ")}.` : "";
@@ -397,7 +397,7 @@ export default function Find() {
               <div className="headline">
                 <Num className="n" value={view.cells} />
                 <span className="of">
-                  cells · {fmt(view.samples)} samples · {plural(view.studies, "study", "studies").replace(/^[\d,]+ /, "")}
+                  cells · {fmt(view.samples)} samples · {plural(view.studies, "study", "studies")}
                   {cube?.qcBasis === "estimate" && " · about, until the cell index counts the ranges"}
                 </span>
                 {!rc ? (

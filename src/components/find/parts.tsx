@@ -271,7 +271,7 @@ export function Panel({ title, source, doc, values, total, onToggle, onAll, show
   const rest = rows.length - show;
   return (
     <div className="p">
-      <PanelHead title={title} source={source} doc={doc} all={allState(values)} onAll={values.length > 1 ? () => onAll(allState(values) !== "on") : undefined} />
+      <PanelHead title={title} source={source} doc={doc} all={allState(values)} onAll={values.length ? () => onAll(allState(values) !== "on") : undefined} />
       {children}
       {open && rows.length > 12 && <input className="pf" placeholder={`Find a ${title.toLowerCase()}`} value={find} onChange={(e) => setFind(e.target.value)} aria-label={`Find a ${title.toLowerCase()}`} />}
       <div className="bars" ref={box}>

@@ -5,7 +5,7 @@
  * every part shares a layer and a gene list, else a folder per layer (and per species), which read_cells() in Python and R
  * reads as one object. Matrices are rewritten with each part's cells after the last, in one gzip stream.
  */
-import { Gzip, unzipSync, Zip, ZipPassThrough } from "fflate";
+import { Gunzip, Gzip, gzipSync, unzipSync, Zip, ZipPassThrough } from "fflate";
 
 export interface PartFile {
   blob: Blob;
@@ -51,12 +51,31 @@ function members(buf: Uint8Array, only?: (name: string) => boolean): { dir: stri
   return { dir, files };
 }
 
+/**
+ * Gunzip in pieces through `emit`. The export writes its files as several gzip members one after another, which the
+ * browsers' own DecompressionStream refuses ("junk after end of compressed data"); fflate reads every member.
+ */
+function gunzipTo(data: Uint8Array, emit: (chunk: Uint8Array) => void): void {
+  const g = new Gunzip((chunk) => emit(chunk));
+  const STEP = 1 << 20;
+  for (let i = 0; i < data.length; i += STEP) g.push(data.subarray(i, Math.min(data.length, i + STEP)), i + STEP >= data.length);
+  if (!data.length) g.push(new Uint8Array(0), true);
+}
+
 async function gunzip(data: Uint8Array): Promise<Uint8Array> {
-  return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+  const parts: Uint8Array[] = [];
+  gunzipTo(data, (c) => parts.push(c));
+  const out = new Uint8Array(parts.reduce((a, c) => a + c.length, 0));
+  let o = 0;
+  for (const c of parts) {
+    out.set(c, o);
+    o += c.length;
+  }
+  return out;
 }
 
 async function gzip(data: Uint8Array): Promise<Uint8Array> {
-  return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+  return gzipSync(data, { level: 6 });
 }
 
 /**
@@ -245,12 +264,7 @@ export async function mergeParts(files: PartFile[], name: string, onProgress?: (
       if (f["barcodes.tsv.gz"]) barcodes.push(f["barcodes.tsv.gz"]);
       if (f["obs.tsv.gz"]) obs.push(f["obs.tsv.gz"]);
       const sh = mtxShifter(offset, (b) => gz.push(b));
-      const r = new Blob([f["matrix.mtx.gz"] ?? new Uint8Array(0)]).stream().pipeThrough(new DecompressionStream("gzip")).getReader();
-      for (;;) {
-        const { done, value } = await r.read();
-        if (done) break;
-        sh.push(value);
-      }
+      gunzipTo(f["matrix.mtx.gz"] ?? new Uint8Array(0), (b) => sh.push(b));
       sh.end();
       offset += p.cells;
       doneNnz += p.nnz;
