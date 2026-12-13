@@ -1,35 +1,13 @@
 # Benchmarking pages
 
-`/benchmarking` has two sections that are never mixed:
+`/benchmarking` has two parts that are never mixed:
 
-- **Files** (`#files`): measurements of the files of the previous pipeline, labelled as such until measurements of the current files
-  replace them. Data: `public/data/benchmarks/alpha/` (the directory keeps its old name).
+- **Annotations** (`#annotations`): per-cell label accuracy, shown with the .s1 format (`AnnotationsPanel`).
 - **Engine** (`/benchmarking/<capability>`): Singlet 1.0.0, a development build of the engine, under a banner (`EngineBanner`) saying
   it measures the engine on benchmark reads.
   Per-capability pages at `/benchmarking/<capability>`. Data: `public/data/benchmarks/<capability>.json` and `index.json`.
 
 `/benchmarks` and `/validation` redirect to `/benchmarking` (`public/_redirects` and `src/App.tsx`).
-
-## Files
-
-- `alpha/scbasecount.json` (schema `singlet.alpha.benchmark`): the scBaseCount and Cell Ranger comparison, built from
-  Singlet-Bio/singlet `docs/scbasecount-comparison/` (`atlaswide.json`, `coverage_headline.json`, `samples.tsv`; the commit is in the
-  file's `source`). The per-sample table keeps only the correctly stranded samples of the write-up's equal-depth table, by category,
-  with no accessions.
-- Panels (`ALPHA_PANELS` in `src/lib/alpha-benchmarks.ts`); each shows "Benchmark running" until one of its files exists:
-  - concordance with the authors' Cell Ranger matrices: `alpha/alpha-cell-calling.json`, `alpha/alpha-gex-counts.json`;
-  - (the engine-campaign and census files were removed 2026-12-13; nothing read them).
-
-  The first two are results-contract 1.x documents from Singlet-Bio/singlet `bench/alpha/` (PR #52), rendered as conclusion,
-  supported figures, metric table (pooled rows first) and caveats. The summary-document form
-  (`{ title, conclusion | summary, measured_at?, headline?: [{label, value, detail?}], tables?: [{title, columns, rows, note?}],
-  caveats?: [], source?: {repo, commit?, files?, code?} }`).
-- Before copying, reduce each file to the included atlas: drop `artifacts` that are not uploaded, and remove counts of samples or
-  studies outside the served set (before-exclusion totals, exclusions by reason, withheld studies). A test
-  (`src/test/site-pages.test.tsx`) fails on words such as "withheld" or "excluded".
-- Annotation accuracy (`AnnotationsPanel`, from singlet-bio `docs/cell_annotation.md`) shows only when `ANNOTATIONS_LIVE` in
-  `src/lib/release.ts` is true.
-- Never list, count or link samples or studies that are not served.
 
 ## Engine
 

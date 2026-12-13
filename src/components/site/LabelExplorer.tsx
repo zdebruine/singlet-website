@@ -62,7 +62,7 @@ function depth(name: string, what: string, preview?: boolean): LabelInfo {
       caption: "agree with the authors' labels",
       bars: DEPTHS.map(([k, d]) => ({ label: k, value: num(d), ours: k === name })),
     }),
-    more: { to: "/benchmarking#alpha-annotations", label: "How it was measured" },
+    more: { to: "/benchmarking#annotations", label: "How it was measured" },
   };
 }
 
