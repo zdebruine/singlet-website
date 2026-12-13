@@ -4,7 +4,7 @@
  * (choicesWhere), for the download, for Python and R, and for an assistant. Both directions follow the page's counting rules
  * (src/lib/cube.ts: samplePasses), so the cells downloaded are the cells counted.
  */
-import { FIELDS, NONE, noChoices, type Choices, type Cube } from "./cube";
+import { ageText, FIELDS, NONE, noChoices, type Choices, type Cube } from "./cube";
 
 type Tree = Record<string, unknown>;
 type Leaf = { field: string; any?: string[]; min?: number | null; max?: number | null; exact?: boolean; is?: boolean };
@@ -188,12 +188,31 @@ export function choicesWhere(cube: Cube, c: Choices): Tree | null {
     parts.push(kept.length <= dropped.length ? (kept.length ? anyOf("study", kept) : NOTHING) : { not: anyOf("study", dropped) });
   }
   if (c.keep) parts.push(anyOf("sample", cube.w.samples.gsm.filter((_, i) => c.keep!.has(i))));
-  if (c.age && c.noAge) parts.push({ field: "age_years", min: c.age[0], max: c.age[1] });
-  else if (c.age) parts.push({ or: [{ field: "age_years", min: c.age[0], max: c.age[1] }, { not: { field: "age_years", min: -1 } }] });
-  else if (c.noAge) parts.push({ field: "age_years", min: -1 });
+  if (c.age || c.noAge) parts.push(ageWhere(cube, c));
   if (c.umi) parts.push({ field: "n_umi", min: c.umi[0], max: c.umi[1] });
   if (c.genes) parts.push({ field: "n_genes", min: c.genes[0], max: c.genes[1] });
   return parts.length === 0 ? null : parts.length === 1 ? parts[0] : { and: parts };
+}
+
+/**
+ * An age choice as a filter. After birth an age is `age_years`; before birth a sample has none, and its development stage term
+ * (weeks post-fertilization) places it, so a range that reaches before birth names those terms.
+ */
+function ageWhere(cube: Cube, c: Choices): Tree {
+  const pre = [...cube.prenatal].map(([k, a]) => ({ id: cube.id("development_stage", k), a })).filter((x): x is { id: string; a: number } => !!x.id);
+  const allPre = pre.map((x) => x.id);
+  const or = (xs: Tree[]): Tree => (xs.length === 1 ? xs[0] : { or: xs });
+  const and = (xs: Tree[]): Tree => (xs.length === 1 ? xs[0] : { and: xs });
+  const hasAge = or([{ field: "age_years", min: -1 }, ...(allPre.length ? [anyOf("development_stage", allPre, true)] : [])]);
+  const noAge = and([{ not: { field: "age_years", min: -1 } }, ...(allPre.length ? [{ not: anyOf("development_stage", allPre, true) }] : [])]);
+  if (!c.age) return hasAge;
+  const [lo, hi] = c.age;
+  const inRange: Tree[] = [];
+  if (hi >= 0) inRange.push({ field: "age_years", min: Math.max(0, lo), max: hi });
+  const ids = pre.filter((x) => x.a >= lo && x.a <= hi).map((x) => x.id);
+  if (ids.length) inRange.push(anyOf("development_stage", ids, true));
+  const known = inRange.length ? or(inRange) : NOTHING;
+  return c.noAge ? known : or([known, noAge]);
 }
 
 /** A few words for what the choices keep, for an assistant's prompt and the page's headline. */
@@ -211,7 +230,8 @@ export function describeChoices(cube: Cube, c: Choices, max = 3): string[] {
     else if (dropped <= max) out.push(`${f.title.toLowerCase()}: not ${vals.filter((v) => o.has(v.key)).map((v) => cube.label(f.key, v.key)).join(", ")}`);
     else out.push(`${f.title.toLowerCase()}: ${kept.length} of ${vals.length} values`);
   }
-  if (c.age) out.push(`age ${c.age[0]}–${c.age[1]}`);
+  if (c.age) out.push(`age ${ageText(c.age)}`);
+  if (c.noAge) out.push("age recorded");
   if (c.studies.size) out.push(`${cube.nStudies - c.studies.size} of ${cube.nStudies} studies`);
   if (c.keep) out.push(`${c.keep.size} named samples`);
   return out;

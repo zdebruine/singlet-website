@@ -35,26 +35,76 @@ export interface FieldSpec {
 export const FIELDS: FieldSpec[] = [
   { key: "cell_type", title: "Cell type", level: "cell", source: "from expression", doc: "/docs/labels#cell-type" },
   { key: "tissue", title: "Tissue", level: "sample", source: "from GEO", doc: "/docs/labels#tissue" },
-  { key: "tissue_type", title: "Tissue type", level: "sample", source: "from GEO", doc: "/docs/labels#tissue" },
-  { key: "sample_kind", title: "Sample kind", level: "sample", source: "from GEO", doc: "/docs/labels#tissue" },
+  { key: "tissue_type", title: "Tissue type", level: "sample", source: "from GEO", doc: "/docs/labels#tissue-type" },
+  { key: "sample_kind", title: "Sample kind", level: "sample", source: "from GEO", doc: "/docs/labels#tissue-type" },
   { key: "disease", title: "Disease", level: "sample", source: "from GEO", doc: "/docs/labels#disease" },
-  { key: "donor_status", title: "Donor", level: "sample", source: "from GEO", doc: "/docs/labels#disease" },
+  { key: "donor_status", title: "Donor", level: "sample", source: "from GEO", doc: "/docs/labels#donor-status" },
   { key: "sex", title: "Sex", level: "cell", source: "from reads", doc: "/docs/labels#sex" },
-  { key: "development_stage", title: "Development stage", level: "sample", source: "from GEO", doc: "/docs/labels#development-stage" },
+  { key: "development_stage", title: "Development stage", level: "sample", source: "from GEO", doc: "/docs/labels#stage" },
   { key: "ancestry", title: "Ancestry", level: "cell", source: "from reads", doc: "/docs/labels#ancestry" },
-  { key: "assay", title: "Assay", level: "sample", source: "from GEO", doc: "/docs/processing#chemistry" },
-  { key: "chemistry", title: "Chemistry", level: "sample", source: "from reads", doc: "/docs/processing#chemistry" },
-  { key: "perturbation", title: "Perturbation", level: "sample", source: "from GEO", doc: "/docs/labels" },
-  { key: "cell_line", title: "Cell line", level: "sample", source: "from GEO", doc: "/docs/labels" },
-  { key: "tumor_sample_type", title: "Tumor sample", level: "sample", source: "from GEO", doc: "/docs/labels" },
-  { key: "sorted", title: "Sorted population", level: "sample", source: "from GEO", doc: "/docs/labels" },
-  { key: "organism", title: "Species", level: "sample", source: "from reads", doc: "/docs/processing" },
+  { key: "assay", title: "Assay", level: "sample", source: "from GEO", doc: "/docs/processing#made" },
+  { key: "chemistry", title: "Chemistry", level: "sample", source: "from reads", doc: "/docs/processing#made" },
+  { key: "perturbation", title: "Perturbation", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
+  { key: "cell_line", title: "Cell line", level: "sample", source: "from GEO", doc: "/docs/labels#cell-line" },
+  { key: "tumor_sample_type", title: "Tumor sample", level: "sample", source: "from GEO", doc: "/docs/labels#tumor" },
+  { key: "sorted", title: "Sorted population", level: "sample", source: "from GEO", doc: "/docs/labels#sorted" },
+  { key: "organism", title: "Species", level: "sample", source: "from reads", doc: "/docs/processing#made" },
 ];
 
 /** Sample fields holding several terms per sample (GEO text mapped to ontologies). The rest hold one code. */
 const TERM_FIELDS: Record<string, string> = { tissue: "tissue", disease: "disease", development_stage: "development_stage", cell_line: "cell_line", sorted: "cell_type" };
 const CODE_FIELDS = ["tissue_type", "sample_kind", "donor_status", "tumor_sample_type"] as const; // 0 unknown, else 1 + index
 const VOCAB_FIELDS = ["organism", "assay", "chemistry"] as const; // index, or null / -1 unknown
+
+/** Weeks from fertilization to birth, for placing prenatal stages on the age axis (years relative to birth). */
+const TERM_WEEKS = 38;
+const wpfYears = (w: number) => ((w - TERM_WEEKS) * 7) / 365.25;
+
+/**
+ * The age axis in stages, conception to old age: lower edges in years relative to birth (prenatal ages are negative), and the
+ * label of each bin. The last bin is open.
+ */
+export const AGE_BINS: { lo: number; label: string }[] = [
+  { lo: wpfYears(0), label: "1st trimester" },
+  { lo: wpfYears(13), label: "2nd trimester" },
+  { lo: wpfYears(27), label: "3rd trimester" },
+  { lo: 0, label: "under 1 y" },
+  { lo: 1, label: "1–4 y" },
+  { lo: 5, label: "5–11 y" },
+  { lo: 12, label: "12–17 y" },
+  { lo: 18, label: "18–29 y" },
+  { lo: 30, label: "30s" },
+  { lo: 40, label: "40s" },
+  { lo: 50, label: "50s" },
+  { lo: 60, label: "60s" },
+  { lo: 70, label: "70s" },
+  { lo: 80, label: "80s" },
+  { lo: 90, label: "90 and over" },
+];
+export const AGE_TOP = 130;
+
+/** An age range in words: by stage when it matches the stages ("30s to 50s"), else in years or weeks after fertilization. */
+export function ageText([lo, hi]: [number, number]): string {
+  const near = (a: number, b: number) => Math.abs(a - b) < 1e-3;
+  const a = AGE_BINS.findIndex((x) => near(x.lo, lo));
+  const b = AGE_BINS.findIndex((x, i) => near((AGE_BINS[i + 1]?.lo ?? AGE_TOP) - 1e-6, hi) || near((AGE_BINS[i + 1]?.lo ?? AGE_TOP) - 1, hi));
+  if (a >= 0 && b >= a) return a === b ? AGE_BINS[a].label : `${AGE_BINS[a].label} to ${AGE_BINS[b].label}`;
+  const one = (v: number) => (v < 0 ? `week ${Math.round((v * 365.25) / 7 + TERM_WEEKS)} after fertilization` : `${+v.toFixed(1)} y`);
+  if (hi >= AGE_TOP - 1) return `${one(lo)} and over`;
+  if (lo >= 0 && hi >= 0) return `${+lo.toFixed(1)}–${+hi.toFixed(1)} y`;
+  return `${one(lo)} to ${one(hi)}`;
+}
+
+/** Age in years relative to birth (negative before birth) of a development stage term's label, when the label gives one. */
+export function stageAge(label: string): number | null {
+  const wpf = /(\d+)(?:st|nd|rd|th) week post-fertilization/i.exec(label);
+  if (wpf) return wpfYears(Number(wpf[1]));
+  const cs = /^Carnegie stage (\d+)/i.exec(label);
+  if (cs) return wpfYears(Math.min(8, (Number(cs[1]) * 8) / 23));
+  const eday = /(?:embryonic day|^E)\s?(\d+(?:\.\d+)?)/i.exec(label); // mouse, birth at E19.5
+  if (eday) return (Number(eday[1]) - 19.5) / 365.25;
+  return null;
+}
 
 /** The key of "not recorded" in every sample field. */
 export const NONE = -1;
@@ -154,6 +204,8 @@ export class Cube {
   /** field -> per sample, its codes (term fields: several; others: one) */
   readonly sampleCodes: Record<string, Int32Array[]>;
   readonly ages: Float64Array;
+  /** development stage terms that place a sample before birth: term code -> age (years relative to birth) */
+  readonly prenatal: Map<number, number>;
   readonly qcTier: Uint8Array;
   readonly ctParent: Int32Array;
   /** cell types: children of each call (and of -1, the roots) */
@@ -198,6 +250,17 @@ export class Cube {
       });
     }
     this.ages = Float64Array.from((w.samples.age ?? []) as (number | null)[], (a) => (a == null ? NaN : a));
+    // before birth there is no age in years: the sample's development stage places it, when its label gives weeks
+    this.prenatal = new Map();
+    (w.terms.development_stage ?? []).forEach(([, label], k) => {
+      const a = stageAge(label ?? "");
+      if (a !== null && a < 0) this.prenatal.set(k, a);
+    });
+    if (this.prenatal.size)
+      this.sampleCodes.development_stage.forEach((codes, i) => {
+        if (!Number.isNaN(this.ages[i])) return;
+        for (const k of codes) if (this.prenatal.has(k)) this.ages[i] = this.prenatal.get(k)!;
+      });
     this.qcTier = Uint8Array.from((w.samples.qc_tier ?? []) as (number | null)[], (t) => (t ? 1 : 0));
     this.ctParent = Int32Array.from(w.cell_types.map((c, i) => (c.parent === i ? -1 : c.parent)));
     this.ctKids = new Map();
@@ -277,7 +340,7 @@ export class Cube {
     if (c.age || c.noAge)
       for (let i = 0; i < S; i++) {
         const a = this.ages[i];
-        if (!(a >= 0) ? c.noAge : c.age && !(a >= c.age[0] && a <= c.age[1])) fail(i, AGE);
+        if (Number.isNaN(a) ? c.noAge : c.age && !(a >= c.age[0] && a <= c.age[1])) fail(i, AGE);
       }
 
     const ctOut = this.ctOutMask(c);
@@ -368,31 +431,24 @@ export class Cube {
       studyRows.push({ i: g, gse: s.gse, title: s.title, year: s.year, pmid: x.pmid ?? null, authors: x.authors ?? null, samples: stSamples[g], cells: stCells[g], out: c.studies.has(g) });
     });
 
-    // ages: cells per year passing every other choice
-    const ageSums = new Map<number, number>();
+    // ages: cells per stage bin passing every other choice
+    const binCells = new Array<number>(AGE_BINS.length).fill(0);
     let known = 0;
     let unknown = 0;
-    let amin = Infinity;
-    let amax = -Infinity;
     for (let i = 0; i < S; i++) {
       const w = nearSample[i];
       const a = this.ages[i];
       if (!w || (sFail[i] !== -1 && sFail[i] !== AGE)) continue;
-      if (!(a >= 0)) {
+      if (Number.isNaN(a)) {
         unknown += w;
         continue;
       }
-      const y = Math.floor(a);
-      ageSums.set(y, (ageSums.get(y) ?? 0) + w);
+      let k = AGE_BINS.length - 1;
+      while (k > 0 && a < AGE_BINS[k].lo) k--;
+      binCells[k] += w;
       known += w;
-      amin = Math.min(amin, y);
-      amax = Math.max(amax, y);
     }
-    const age: Recount["age"] = { lo: [], cells: [], min: amin, max: amax, known, unknown };
-    if (known) for (let y = amin; y <= amax; y++) {
-      age.lo.push(y);
-      age.cells.push(ageSums.get(y) ?? 0);
-    }
+    const age: Recount["age"] = { lo: AGE_BINS.map((x) => x.lo), cells: binCells, min: AGE_BINS[0].lo, max: AGE_TOP, known, unknown };
 
     let samples = 0;
     const studies = new Set<number>();
@@ -403,6 +459,21 @@ export class Cube {
       }
     return { cells: Math.round(total), samples, studies: studies.size, fields, ctOwn: ctCells, ctTree, studyRows, age, perSample, ms: performance.now() - t0 };
   }
+}
+
+/** What to relax when nothing passes: each kind of choice reset on its own, with the cells it would give, most first. */
+export function relaxHints(cube: Cube, c: Choices): { what: string; cells: number; apply: (c: Choices) => Choices }[] {
+  const tries: { what: string; apply: (c: Choices) => Choices }[] = [];
+  for (const f of FIELDS) if (c.out[f.key]?.size) tries.push({ what: `any ${f.title.toLowerCase()}`, apply: (x) => ({ ...x, out: { ...x.out, [f.key]: new Set() } }) });
+  if (c.age || c.noAge) tries.push({ what: "any age", apply: (x) => ({ ...x, age: null, noAge: false }) });
+  if (c.studies.size) tries.push({ what: "every study", apply: (x) => ({ ...x, studies: new Set() }) });
+  if (c.keep) tries.push({ what: "every sample", apply: (x) => ({ ...x, keep: null }) });
+  if (!c.low) tries.push({ what: "low-QC samples", apply: (x) => ({ ...x, low: true }) });
+  return tries
+    .map((t) => ({ ...t, cells: cube.recount(t.apply(c)).cells }))
+    .filter((t) => t.cells > 0)
+    .sort((a, b) => b.cells - a.cells)
+    .slice(0, 4);
 }
 
 export function ancestryLabel(l: string): string {

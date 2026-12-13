@@ -101,7 +101,7 @@ function makeFacts() {
     terms: {
       tissue: { "UBERON:0002048": [0, 1], "UBERON:0002107": [2, 3] },
       disease: { "MONDO:0008903": [0], "PATO:0000461": [1] },
-      development_stage: { "HsapDv:0000267": [0], "HsapDv:0000266": [1] },
+      development_stage: { "HsapDv:0000267": [0], "HsapDv:0000266": [1], "HsapDv:0000055": [3] },
       cell_line: { CVCL_0004: [2] },
     },
     ancestors: {
@@ -111,6 +111,7 @@ function makeFacts() {
       "PATO:0000461": [],
       "HsapDv:0000267": ["HsapDv:0000258"],
       "HsapDv:0000266": ["HsapDv:0000258"],
+      "HsapDv:0000055": ["HsapDv:0000037"],
       // CL closure from D1: an ancestor the labeller's own levels do not list
       "CL:0000236": ["CL:0000945"],
     },
@@ -125,6 +126,8 @@ function makeFacts() {
       "HsapDv:0000258": "adult stage",
       "HsapDv:0000267": "middle aged stage",
       "HsapDv:0000266": "young adult stage",
+      "HsapDv:0000055": "18th week post-fertilization stage",
+      "HsapDv:0000037": "fetal stage",
       "CL:0000945": "lymphocyte of B lineage",
       CVCL_0004: "K-562",
     },
@@ -529,6 +532,14 @@ describe("atlas cube: the browser's recount and filters agree with the API", () 
     expect([st.title, st.pmid, st.authors]).toEqual(["A study", "12345", "Doe J, Roe R"]);
     expect(rc.fields.tissue.find((v) => v.label === "lung")!.cells).toBe(run({ tissue: "lung" }).totals.cells);
   });
+  it("places a sample before birth by its development stage", async () => {
+    const cube = await atlas();
+    const c = noChoices();
+    c.low = true;
+    const rc = cube.recount(c);
+    expect(rc.age.unknown).toBe(0);
+    expect(rc.age.cells[1]).toBe(7); // 2nd trimester: GSM5's 7 cells
+  });
   it("low-QC samples count only when asked", async () => {
     const cube = await atlas();
     const c = noChoices();
@@ -556,12 +567,18 @@ describe("atlas cube: the browser's recount and filters agree with the API", () 
       (c) => (c.keep = new Set([0])),
       (c) => (c.out.tissue = new Set([NONE, ...cube.w.terms.tissue.map((_, i) => i)])),
       (c) => (c.studies = new Set(cube.w.studies.map((_, i) => i))),
+      // before birth: the low-QC sample is at 18 weeks post-fertilization
+      (c) => ((c.low = true), (c.age = [-0.6, -0.1])),
+      (c) => ((c.low = true), (c.age = [-0.6, 40])),
+      (c) => ((c.low = true), (c.age = [-0.6, 40]), (c.noAge = true)),
+      (c) => ((c.low = true), (c.noAge = true)),
+      (c) => ((c.low = true), (c.age = [20, 70])),
     ];
     for (const set of cases) {
       const c = noChoices();
       set(c);
       const w = choicesWhere(cube, c);
-      expect([JSON.stringify(w), cube.recount(c).cells]).toEqual([JSON.stringify(w), run(w).totals.cells]);
+      expect([JSON.stringify(w), cube.recount(c).cells]).toEqual([JSON.stringify(w), run(w, c.low).totals.cells]);
     }
   });
   it("a question's filter checks the boxes that count the same cells", async () => {
@@ -605,5 +622,20 @@ describe("atlas cube: the browser's recount and filters agree with the API", () 
     expect(parts.every((p) => p.cells <= 200)).toBe(true);
     expect(parts.flatMap((p) => p.gsms).sort()).toEqual(["GSM1", "GSM2", "GSM3"]);
     expect(planParts(cube, rc, 10, 10_000, 1).length).toBe(3);
+  });
+});
+
+describe("round 2 helpers", () => {
+  it("writes counts in at most four characters", async () => {
+    const { fmtK } = await import("../components/find/parts");
+    expect([0, 999, 1000, 1234, 9_960, 12_345, 123_456, 999_600, 1_234_567, 131_449_761, 2_500_000_000].map(fmtK)).toEqual(["0", "999", "1k", "1.2k", "10k", "12k", "123k", "1M", "1.2M", "131M", "2.5B"]);
+  });
+  it("names age ranges by stage", async () => {
+    const { ageText, AGE_BINS, AGE_TOP } = await import("../lib/cube");
+    const top = (i: number) => (AGE_BINS[i + 1]?.lo ?? AGE_TOP) - 1e-6;
+    expect(ageText([AGE_BINS[8].lo, top(10)])).toBe("30s to 50s");
+    expect(ageText([AGE_BINS[1].lo, top(1)])).toBe("2nd trimester");
+    expect(ageText([80, 130])).toBe("80s to 90 and over");
+    expect(ageText([65, 72])).toBe("65–72 y");
   });
 });
