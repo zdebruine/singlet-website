@@ -240,7 +240,7 @@ export function describeChoices(cube: Cube, c: Choices, max = 3, rc?: Recount): 
     else out.push(`${f.title.toLowerCase()}: ${list(labels.slice(0, max), kept.length)}`);
   }
   if (c.age) out.push(`age ${ageText(c.age)}`);
-  if (c.noAge) out.push("age recorded");
+  if (c.noAge && !c.age) out.push("age recorded");
   if (c.studies.size) out.push(`${cube.nStudies - c.studies.size} of ${cube.nStudies} studies`);
   if (c.keep) out.push(`${c.keep.size} named samples`);
   return out;

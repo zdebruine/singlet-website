@@ -973,7 +973,7 @@ function Rail({ cube, rc, choices, setChoices, sample, sampleLoading, scanOk, ex
             <div className="sh">
               <span>
                 Cells{" "}
-                <i>
+                <i hidden={!rc.cells}>
                   · from {spread < rc.studies ? "about " : ""}
                   {fmt(spread)} of {fmt(rc.studies)} {rc.studies === 1 ? "study" : "studies"}
                 </i>
@@ -1079,7 +1079,7 @@ function Rail({ cube, rc, choices, setChoices, sample, sampleLoading, scanOk, ex
           </div>
           <div className="dock">
             <button type="button" className={`go${dl.kind === "done" ? " done" : ""}`} disabled={dl.kind === "getting" || dl.kind === "downloading" || dl.kind === "joining" || rc.cells === 0} onClick={download}>
-              {dl.kind === "idle" && <>Download {fmt(shown)} cells</>}
+              {dl.kind === "idle" && (rc.cells ? <>Download {fmt(shown)} cells</> : <>No cells to download</>)}
               {dl.kind === "error" && <>Try again</>}
               {dl.kind === "getting" && (
                 <>

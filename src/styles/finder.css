@@ -311,6 +311,7 @@ body:has(.fx){background:#fcfcfb}
 .fx .shim{background:linear-gradient(90deg,var(--none),#f6f7f7,var(--none));background-size:200% 100%;animation:fx-shim 1.2s linear infinite;border-radius:2px}
 @keyframes fx-shim{to{background-position:-200% 0}}
 .fx .go[disabled]{cursor:default}
+.fx .go[disabled]:not(:has(.smark)){background:var(--hair2);border-color:var(--hair2);color:var(--ink2)}
 .fx .go .hg{display:inline-block;animation:fx-flip 1.2s ease-in-out infinite}
 @keyframes fx-flip{0%,40%{transform:rotate(0)}50%,90%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
 .fx .go .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--reads);transition:width .3s}
