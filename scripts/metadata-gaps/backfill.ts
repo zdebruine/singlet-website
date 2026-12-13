@@ -23,7 +23,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { EXTRACTOR_VERSION, evidenceHolds, extractSampleAttrs, tissueInText, type AttrRow } from "../../functions/_shared/attr-extract";
 import { toGroup, type VocabRule } from "../../functions/_shared/vocab";
-import { sampleServedSql } from "../../functions/_shared/alpha";
+import { sampleServedSql } from "../../functions/_shared/withdrawals";
 
 const argv = process.argv.slice(2);
 const arg = (k: string, d: string) => {

@@ -67,7 +67,7 @@ function remoteD1(): D1Database {
   let rowsRead = 0;
   const run = (sql: string) => {
     if (!/^\s*SELECT/i.test(sql)) throw new Error("read-only: SELECT statements only");
-    const out = execFileSync(process.execPath, [join("node_modules", "wrangler", "bin", "wrangler.js"), "d1", "execute", "singlet-catalog", "--remote", "--json", "--command", sql.replace(/\s+/g, " ")], { maxBuffer: 1 << 30, encoding: "utf8" });
+    const out = execFileSync(process.execPath, [join("node_modules", "wrangler", "bin", "wrangler.js"), "d1", "execute", "singlet-beta-catalog", "--remote", "--json", "--command", sql.replace(/\s+/g, " ")], { maxBuffer: 1 << 30, encoding: "utf8" });
     const j = JSON.parse(out.slice(out.indexOf("[")));
     rowsRead += j[0].meta?.rows_read ?? 0;
     return j[0].results as Record<string, unknown>[];

@@ -3,7 +3,7 @@
  * tumor_sample_type (GDC sample_type) from sample_property, and cell_line (Cellosaurus) from sample_term. A study matches when any of
  * its served samples does.
  */
-import { sampleServedSql } from "./alpha";
+import { sampleServedSql } from "./withdrawals";
 import { TISSUE_TYPES, TUMOR_SAMPLE_TYPES } from "./sample-type";
 
 export const TYPE_FILTERS = {

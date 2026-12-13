@@ -94,7 +94,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     let checked = 0;
 
     if (study) {
-      // 0. Alpha lesson D3: a sample that calls no cells, or whose called cells hold no molecules (an empty matrix), is never published.
+      // 0. Lesson D3 from the previous pipeline: a sample that calls no cells, or whose called cells hold no molecules (an empty matrix), is never published.
       const empty = emptySamples(body.manifest);
       if (empty.length) return json({ error: "Samples with no called cells or an empty count matrix; nothing written", samples: empty.slice(0, 50), n_samples: empty.length }, 422);
 

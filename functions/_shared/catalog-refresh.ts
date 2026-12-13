@@ -18,7 +18,7 @@ import { loadRules, toGroup, organismToScientific } from "./vocab";
 import { effectiveTier } from "./qc-rules";
 import { legacyRetiredSql, s1Available } from "./s1-catalog";
 import { s1MatrixBytes } from "./s1-summaries";
-import { META_DRIFT_SQL, hasFileSql, metaRollupSql } from "./alpha";
+import { META_DRIFT_SQL, hasFileSql, metaRollupSql } from "./withdrawals";
 
 /** Minimum compressed exon+intron bytes for a sample to hold a real matrix. */
 export const MIN_MATRIX_BYTES = 400;
@@ -261,7 +261,7 @@ const DRIFT_EVERY_MS = 20 * 3600 * 1000;
 
 /**
  * Marks stale (n_usable_samples = NULL) the downloadable studies whose stored rollup no longer matches sample_qc, so
- * META_PENDING picks them up: rows moved to another study, an Alpha list loaded or removed without the schema/035
+ * META_PENDING picks them up: rows moved to another study, a withdrawal list loaded or removed without the schema/035
  * triggers. The scan reads every downloadable study's sample_qc rows (~300k rows), so it runs at most once every 20 h
  * (stamped in meta_cache) unless `force`. Returns how many studies were marked, or null when it did not run.
  */
@@ -422,7 +422,7 @@ export async function refreshNext(db: D1Database, n: number): Promise<{ done: Re
 /**
  * `has_bundle` is "a published file exists": the legacy single file (gse.r2_bundle_key, which a retirement leaves in place) or, for a
  * study served from v2, its sample objects. `v2` says whether the v2 tables exist (default: ask). Samples that are not part of the atlas
- * (alpha_exclusions) are left out of every rollup; the SQL is shared with the Alpha loader (metaRollupSql in ./alpha).
+ * (alpha_exclusions) are left out of every rollup; the SQL is shared with the withdrawals loader (metaRollupSql in ./withdrawals).
  */
 export async function recomputeMeta(db: D1Database, gse: string, stamp: string, v2?: boolean): Promise<void> {
   const withS1 = v2 ?? (await s1Available(db));

@@ -8,7 +8,7 @@
  * `singlet_read(...)`.
  *
  * Layers that carry per-donor germline information are not in this registry, and neither are the layers Research
- * Alpha does not offer (ambient RNA, doublet scores, legacy percent-spliced-in, mtDNA variants and heteroplasmy,
+ * the atlas does not offer (ambient RNA, doublet scores, legacy percent-spliced-in, mtDNA variants and heteroplasmy,
  * genetic ancestry, per-cell non-host, the legacy pipeline sex call): see ./restricted. They may still be inside a whole-file download.
  *
  * `members` lists candidate archive paths inside `samples/<GSM>/` in priority

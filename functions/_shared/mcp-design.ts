@@ -1,10 +1,10 @@
 /**
  * Read-only MCP tools over the curated design catalog (schema/042_design_catalog.sql): get_design, find_contrasts, get_contrast and
  * get_sample_status, plus the design summary that get_study adds. Every answer carries the study's tier, a one-line caveat and the
- * prompt version that produced the design. The tables may be absent (Alpha); each reader then says so, and get_study stays unchanged.
+ * prompt version that produced the design. The tables may be absent; each reader then says so, and get_study stays unchanged.
  */
 import { toolError, toolResult, type ToolResult } from "./mcp-core";
-import { isStudyWithheld, studyServedSql } from "./alpha";
+import { isStudyWithheld, studyServedSql } from "./withdrawals";
 
 const CAVEATS: Record<string, string> = {
   confirmed: "Tier confirmed: the design was checked against the study's own record.",

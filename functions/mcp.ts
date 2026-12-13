@@ -45,7 +45,7 @@ import { requestId } from "./_shared/errors";
 import { loadStudy, bundleUrl, GSE_RE, type StudyDetail } from "./_shared/study-core";
 import { legacyUrl } from "./_shared/file-facts";
 import { computeStats } from "./_shared/stats-core";
-import { alphaToolArgs, studyServedSql } from "./_shared/alpha";
+import { withdrawalToolArgs, studyServedSql } from "./_shared/withdrawals";
 import { TISSUE_GROUPS, DISEASE_GROUPS, ASSAY_FAMILIES, loadRules } from "./_shared/vocab";
 import { countUnmappedStudies, unclassifiedStudies, unmappedNote, type UnclassifiedStudy } from "./_shared/coverage-gaps";
 import { MANIFEST_FORMATS } from "./_shared/manifest-core";
@@ -1060,7 +1060,7 @@ async function getStudy(env: Env, args: Record<string, unknown>) {
     geo_url: `https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${d.series.id}`,
     ...LOADERS(d.series.id),
   };
-  // The curated design and sample status, when the design tables exist and hold this study (absent on Alpha).
+  // The curated design and sample status, when the design tables exist and hold this study (absent on older databases).
   const extra = await studyDesignSummary(env.DB, id);
   const designLines = designText(extra.design, extra.status_counts);
   return toolResult(designLines ? `${studyText(d)}
@@ -1229,8 +1229,8 @@ async function callToolInner(ctx: CallContext, params: Record<string, unknown>) 
 async function runTool(ctx: CallContext, name: string, args: Record<string, unknown>, meta: Record<string, unknown>, hasKey: boolean, uid: string | null) {
   const db = { db: ctx.env.DB, waitUntil: ctx.waitUntil };
   try {
-    // Research Alpha: a withheld study or an excluded sample is answered as not found, and dropped from id lists.
-    const alpha = await alphaToolArgs(ctx.env.DB, args);
+    // Withdrawals: a withheld study or an excluded sample is answered as not found, and dropped from id lists.
+    const alpha = await withdrawalToolArgs(ctx.env.DB, args);
     if (alpha.error) return { result: withQuota(toolError(alpha.error), meta) };
     args = alpha.args;
     switch (name) {

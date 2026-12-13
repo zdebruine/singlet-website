@@ -1,5 +1,5 @@
 /**
- * What the downloadable files hold beyond gene counts: for each layer Research Alpha offers, how many studies on
+ * What the downloadable files hold beyond gene counts: for each layer the atlas offers, how many studies on
  * DOWNLOADABLE_SQL carry it, read from the published file indexes (`bundle_index.entries`).
  *
  * One LIKE scan over bundle_index (no json_each), so it is computed at most every 12 h and shared
@@ -23,7 +23,7 @@ export interface LayerStats {
 }
 
 /**
- * Layer → a file name that only that layer writes (see ./modalities). Research Alpha counts only the layers it offers:
+ * Layer → a file name that only that layer writes (see ./modalities). only the layers the atlas offers are counted:
  * mtDNA variants and the legacy ancestry call are not released, and doublet scores and the legacy pipeline sex call are
  * not reliable (./restricted), so they are not counted even though the files are in many legacy bundles.
  */

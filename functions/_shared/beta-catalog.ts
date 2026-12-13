@@ -326,7 +326,7 @@ export async function syncStudies(
 }
 
 
-/** gsm.protocol_source_label: the chemistry label a sample arrived with (Alpha's read-derived inference) once Beta's own call replaces it. */
+/** gsm.protocol_source_label: the chemistry label a sample arrived with (the previous pipeline's read-derived inference) once Beta's own call replaces it. */
 async function ensureProtocolSourceColumn(db: D1Database): Promise<void> {
   try {
     await db.prepare(`ALTER TABLE gsm ADD COLUMN protocol_source_label TEXT`).run();
@@ -340,7 +340,7 @@ const ENGINE_PROTOCOL_DIFFERS = `FROM sample_qc q JOIN gsm g ON g.gsm_id = q.gsm
 
 /**
  * Beta's chemistry is the engine's own protocol call (summary.json protocol_name, which index-next keeps in sample_qc.protocol), never the
- * label inherited from Alpha. Rows whose catalog label differs are corrected in one UPDATE, with the inherited label kept in
+ * label inherited from the previous pipeline. Rows whose catalog label differs are corrected in one UPDATE, with the inherited label kept in
  * protocol_source_label. The rows are counted against the daily D1 write budget first; a run with nothing to correct writes nothing.
  */
 export async function applyEngineProtocol(db: D1Database, env: { D1_DAILY_WRITE_ROWS?: string }): Promise<{ updated: number; skipped?: string }> {

@@ -6,7 +6,7 @@
  * an answer said so. These helpers count those studies for a filter and, when asked, list the ones whose GEO text names the group,
  * flagged "unclassified" with the text that matched, so an agent sees them as candidates to check rather than as catalog facts.
  */
-import { studyServedSql } from "./alpha";
+import { studyServedSql } from "./withdrawals";
 import type { VocabRule } from "./vocab";
 
 export type GroupColumn = "tissue_groups" | "disease_groups";

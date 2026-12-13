@@ -23,7 +23,7 @@
  * Model calls are metered in tokens against the account's monthly allowance
  * (../_shared/spend); a refused call answers 429 with `allowance`.
  */
-import { studyServedSql } from "../_shared/alpha";
+import { studyServedSql } from "../_shared/withdrawals";
 import type { AppEnv } from "../_shared/env";
 import { CORS_HEADERS, handleOptions } from "../_shared/cors";
 import { sha256Hex } from "../_shared/hash";

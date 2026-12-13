@@ -10,12 +10,12 @@
  * Fields are the ones the index holds already: accession ids, catalog labels, QC tier and the downloadable flag.
  * Nothing private is exported. Each page is one D1 statement with two bound values.
  *
- * Research Alpha (./alpha): samples that are not part of the atlas and withheld studies are not exported, so the next
- * nightly build drops them from the cohort index; layers Alpha does not offer (mtDNA, doublets, the legacy sex call) are
+ * Withdrawals (./withdrawals): samples that are not part of the atlas and withheld studies are not exported, so the next
+ * nightly build drops them from the cohort index; layers the atlas does not offer (mtDNA, doublets, the legacy sex call) are
  * not listed. Pipeline facts `sex_genetic`, `ancestry_genetic` and `cell_type` (the s1 labeller's per-sample summaries, written to
  * sample_attr with source = pipeline by ./s1-labels) are exported, so the cohort index's attributes of those names fill in.
  */
-import { sampleServedSql, studyServedSql } from "./alpha";
+import { sampleServedSql, studyServedSql } from "./withdrawals";
 
 export const EXPORT_TABLES = ["samples", "studies", "sample_attr"] as const;
 export type ExportTable = (typeof EXPORT_TABLES)[number];
@@ -48,7 +48,7 @@ WHERE s.status = 'DONE' AND s.gsm_id > ? AND ${sampleServedSql("s.gsm_id")} AND 
 ORDER BY s.gsm_id
 LIMIT ?`;
 
-/** What each study's file holds (the per-study part of the old export-samples.sql). The legacy sex_call.json is not a layer in Alpha. */
+/** What each study's file holds (the per-study part of the old export-samples.sql). The legacy sex_call.json is not a layer. */
 const STUDIES_SQL = `
 SELECT b.gse_id,
   TRIM(

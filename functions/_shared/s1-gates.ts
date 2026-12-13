@@ -1,5 +1,5 @@
 /**
- * Publish gate for empty samples (Alpha defect D3: 6,321 published samples had nnz = 0). The manifest carries each sample's called-cell
+ * Publish gate for empty samples (defect D3 of the previous pipeline: 6,321 published samples had nnz = 0). The manifest carries each sample's called-cell
  * count and the median UMIs per called cell; a sample with no called cells, or with called cells whose median is 0, has nothing to serve.
  */
 export function emptySamples(manifest: unknown): { gsm: string; problem: string }[] {

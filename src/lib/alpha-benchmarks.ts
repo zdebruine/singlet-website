@@ -46,14 +46,6 @@ export const ALPHA_STRENGTHS = [
   },
 ] as const;
 
-/** The census panel: scale of the served atlas. Read usage is a known issue, so its tile is left out here. */
-export const CENSUS_PANEL = {
-  id: "census",
-  name: "Atlas census",
-  what: "Studies, samples, cells, species and chemistry across the catalog these measurements were made on.",
-  files: ["alpha-census"],
-} as const;
-
 export interface AlphaTable {
   title: string;
   columns: string[];

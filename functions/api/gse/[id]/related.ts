@@ -12,7 +12,7 @@
  * A failed query is a 500, never an empty list: cachedJson stores only 200s,
  * so a D1 hiccup must not leave the panel empty for the whole TTL.
  */
-import { studyServedSql } from "../../../_shared/alpha";
+import { studyServedSql } from "../../../_shared/withdrawals";
 import { serverError } from "../../../_shared/errors";
 import { corsOk, corsErr, handleOptions } from "../../../_shared/cors";
 import { cachedJson } from "../../../_shared/cache";

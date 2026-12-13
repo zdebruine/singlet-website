@@ -9,7 +9,7 @@
  *
  * Cached at the edge for CATALOG_CACHE_TTL seconds, keyed on the full URL.
  */
-import { sampleServedSql, studyServedSql } from "../../_shared/alpha";
+import { sampleServedSql, studyServedSql } from "../../_shared/withdrawals";
 import { serverError } from "../../_shared/errors";
 import { corsOk, corsErr, handleOptions, intParam, clampPageSize } from "../../_shared/cors";
 import { cachedJson, CATALOG_CACHE_TTL } from "../../_shared/cache";
@@ -69,7 +69,7 @@ async function listSamples(env: Env, request: Request): Promise<Response> {
       ? `${sort} ${dir} NULLS LAST`
       : `(status = 'DONE') DESC, n_cells DESC`;
 
-    // Research Alpha: excluded samples and the samples of withheld studies are never listed.
+    // Withdrawals: excluded samples and the samples of withheld studies are never listed.
     const conditions: string[] = [sampleServedSql("gsm.gsm_id"), studyServedSql("gsm.gse_id")];
     const bindParams: (string | number)[] = [];
 

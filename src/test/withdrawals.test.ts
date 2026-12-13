@@ -1,8 +1,8 @@
 // @vitest-environment node
 /**
- * Research Alpha: samples that are not part of singlet.bio (alpha_exclusions) and withheld studies (alpha_withheld) are
+ * Withdrawals: samples that are not part of singlet.bio (alpha_exclusions) and withheld studies (alpha_withheld) are
  * left out of every count, search, study page, manifest, sitemap and MCP answer, and the lists are loaded with the SQL the
- * loader writes (scripts/alpha/exclusion-sql.ts). One small catalog:
+ * loader writes (scripts/withdrawals/exclusion-sql.ts). One small catalog:
  *
  *   GSE10  human, file with GSM101 + GSM102 (120 cells each) and GSM103 (wrong strand, excluded)
  *   GSE20  mouse, file with GSM201 only (empty matrix, excluded) → withheld
@@ -18,13 +18,13 @@ import { computeStats } from "../../functions/_shared/stats-core";
 import { recomputeMeta } from "../../functions/_shared/catalog-refresh";
 import { manifestRows } from "../../functions/_shared/manifest-core";
 import { bundleIndexResponse } from "../../functions/_shared/bundle-core";
-import { alphaToolArgs, servedEntries } from "../../functions/_shared/alpha";
+import { withdrawalToolArgs, servedEntries } from "../../functions/_shared/withdrawals";
 import { isHiddenMember, isRestrictedMember, publicEntries } from "../../functions/_shared/restricted";
 import { MODALITIES, resolveModalities } from "../../functions/_shared/modalities";
 import { LAYER_FILES } from "../../functions/_shared/layers-core";
 import { sha256Hex } from "../../functions/_shared/hash";
 import { forgetKeyMemo } from "../../functions/_shared/identity";
-import { buildSqlFiles, parseLists, parsePolicy, EXCLUSION_ROWS } from "../../scripts/alpha/exclusion-sql";
+import { buildSqlFiles, parseLists, parsePolicy, EXCLUSION_ROWS } from "../../scripts/withdrawals/exclusion-sql";
 import { createTestD1 } from "./helpers/d1-sqlite";
 
 const KEY = "sk_live_" + "c".repeat(32);
@@ -140,7 +140,7 @@ describe("loader SQL", () => {
     expect(bad.exclusions).toEqual([{ gsm: "GSM1", gse: "GSE1", reason: "empty,non_rna,strand" }]);
   });
 
-  it("takes the guard's policy JSON as the authority and places samples the TSVs do not name from the catalog", async () => {
+  it("takes the policy JSON as the authority and places samples the TSVs do not name from the catalog", async () => {
     const policy = JSON.stringify({ version: "alpha-test-b", excluded_samples: ["GSM103", "GSM201", "GSM301"], withheld_studies: ["GSE20"] });
     const lists = parsePolicy(policy, [SAMPLES_TSV, "gsm\tgse\treasons\nGSM999\tGSE99\tstrand\n"]);
     expect(lists).toMatchObject({ version: "alpha-test-b", unresolved: ["GSM301"], withheld: ["GSE20"], ignored: 1, rejected: [] });
@@ -245,7 +245,7 @@ describe("study pages", () => {
     expect(mentions(j, "GSM103", "only-in-excluded")).toEqual([]);
   });
 
-  it("the file listing hides excluded samples, private members and layers Alpha does not offer", async () => {
+  it("the file listing hides excluded samples, private members and layers the atlas does not offer", async () => {
     const env = await world();
     const row = env.DB.raw.prepare("SELECT entries FROM bundle_index WHERE gse_id = 'GSE10'").get() as { entries: string };
     const idx = { entries: JSON.parse(row.entries), bytes: 7000, indexed_at: "x", etag: null } as never;
@@ -293,20 +293,20 @@ describe("MCP", () => {
 
   it("drops withheld studies from id lists", async () => {
     const env = await world();
-    expect((await alphaToolArgs(env.DB, { gse_ids: ["GSE10", "GSE20"] })).args.gse_ids).toEqual(["GSE10"]);
+    expect((await withdrawalToolArgs(env.DB, { gse_ids: ["GSE10", "GSE20"] })).args.gse_ids).toEqual(["GSE10"]);
     const m = await rpc(env, "export_manifest", { gse_ids: ["GSE10", "GSE20"], format: "json" });
     expect(m.structuredContent.studies).toEqual(["GSE10"]);
   });
 });
 
 describe("layers", () => {
-  it("restricted members match the data.singlet.bio guard (workers/data-guard policy.ts)", () => {
+  it("restricted members are never served", () => {
     for (const rel of ["mt_heteroplasmy.1pz", "mt_variants.tsv", "ancestry_call.json", "mt/donor0_mt_variants.vcf", "x/donor1_mt_consensus.fa", "donor/snp_ad.1pz", "ase_counts.tsv"])
       expect(isRestrictedMember(rel), rel).toBe(true);
     for (const rel of ["mt/mt_summary.tsv", "donor/donor_assignments.tsv", "sex_call.json", "exon_counts.1pz"]) expect(isRestrictedMember(rel), rel).toBe(false);
   });
 
-  it("hides the legacy layers Alpha does not offer, including the pipeline sex call, and not the s1 cell labels", () => {
+  it("hides the legacy layers the atlas does not offer, including the pipeline sex call, and not the s1 cell labels", () => {
     for (const rel of ["ambient_contamination.tsv", "ambient_contamination.json", "ambient_profile.tsv", "doublet_scores.tsv", "splice_psi.1pz", "nonhost/nonhost_per_cell.1pz", "mt/mt_summary.tsv"])
       expect(isHiddenMember(rel, { human: true }), rel).toBe(true);
     expect(isHiddenMember("sex_call.json", { human: true })).toBe(true);

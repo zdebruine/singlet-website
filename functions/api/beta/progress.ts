@@ -5,7 +5,7 @@
  *               the time of the newest publish, and the studies whose catalog rows are still being filled
  *   campaign    the public campaign summary the cluster posts every 15 minutes (beta/campaign-public.json in the dashboard bucket,
  *               written by singlet-agents hpc/clipper/campaign/public_feed.py): processed, shipped, held, excluded with reasons
- *   alpha       the coverage target: what Research Alpha served on its last day (studies with files, samples in files, cells)
+ *   alpha       the coverage target: what the previous catalog served on its last day (studies with files, samples in files, cells)
  *
  * Each block is null when its source is unavailable, so the page can show what it has.
  */
@@ -19,7 +19,7 @@ interface Env {
 const PUBLIC_FEED = "beta/campaign-public.json";
 
 /**
- * The coverage target: what Research Alpha served on its last day (singlet.bio/api/stats, 2026-11-30, before its count data was
+ * The coverage target: what the previous catalog served on its last day (singlet.bio/api/stats, 2026-11-30, before its count data was
  * deleted under D-180). Kept under the key `alpha` so the campaign page reads it unchanged.
  */
 const ALPHA_FINAL = { studies: 6978, samples: 46649, cells: 221161455 };

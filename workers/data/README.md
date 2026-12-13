@@ -3,7 +3,7 @@
 Read-only front for the per-sample objects in the R2 bucket `singlet-data` (layout: `docs/format-s1.md` in singlet-bio, section 2).
 
 It exists because our API token cannot edit zone cache rules but can deploy Workers routes (migration decision D9).
-It does not touch the legacy `data/<GSE>/<GSE>.singlet` objects: those stay on the R2 custom domain behind the data-guard Worker (`workers/data-guard`), which refuses them for every study with a verified .s1 migration once `s1_flags.legacy_bundles` is `retired` (D1 schema/038).
+It does not serve the legacy `data/<GSE>/<GSE>.singlet` objects (retired with the earlier catalog).
 
 Transition: the handler serves the same keys under `/s1/*` and the old `/v2/*` (sample objects `.s1` or `.s2`), and the cell-index POST endpoints answer under both prefixes. wrangler.toml routes only `/s1/*`; `/v2/*` stays on the old deployed script `singlet-data-v2` until a later cleanup.
 
@@ -153,7 +153,7 @@ quota Durable Object and the SELF fan-out (`--no-self` turns it off, `CIDX_FANOU
 
 ## Deploy (owner, once)
 
-1. `cd workers/data && npx wrangler deploy` (account `2f8a8cc95b6bc0be84ac611fe2e5c3c2`, as for `workers/alpha-proxy`).
+1. `cd workers/data && npx wrangler deploy` (account `2f8a8cc95b6bc0be84ac611fe2e5c3c2`).
 2. Check the route really wins over the R2 custom domain, which is a proxied record for the same hostname:
    `curl -sI https://data.singlet.bio/s1/ref/index.json | grep -i x-served-by` must print `x-served-by: singlet-data`
    (a 404 JSON body is expected until the first object is uploaded). Also check that

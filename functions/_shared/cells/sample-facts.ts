@@ -2,7 +2,7 @@
  * Every served sample's catalog facts in one snapshot, for cell search (./query.ts).
  *
  * Read from D1 once per colo and six hours (then kept in the Cache API and in the isolate), so a cell query touches no D1 rows at all:
- *   samples     s1_sample (current rev) of studies on DOWNLOADABLE_SQL, sample_qc usable with qc_tier <= 1, Alpha exclusions applied
+ *   samples     s1_sample (current rev) of studies on DOWNLOADABLE_SQL, sample_qc usable with qc_tier <= 1, withdrawals applied
  *               (the same basis as the site's headline numbers; tier 1 is only counted when a query asks for low-QC samples)
  *   gsm         organism_primary, assay_family, tissue_group, disease_group
  *   sample_qc   chemistry (protocol), median UMI / genes / mito fraction, cells called, mapping rate, qc_tier
@@ -15,7 +15,7 @@
  *               whole CL closure in D1 (cell-type filters match a call by its CL ancestors, not only the labeller's levels)
  * About 400k D1 rows per build ($0.0004 at the D1 list price), a few MB of JSON.
  */
-import { sampleServedSql } from "../alpha";
+import { sampleServedSql } from "../withdrawals";
 import { downloadableSql } from "../search-core";
 import { TISSUE_TYPES, TUMOR_SAMPLE_TYPES } from "../sample-type";
 
@@ -263,7 +263,7 @@ export function hydrateFacts(w: FactsWire, bytes: number, source: SampleFacts["s
   return { ...w, n: w.gsm.length, index, termSamples, descendants, idCase, bytes, source };
 }
 
-/** Six hours: the facts change with catalog loads and Alpha policy updates, a few times a week. */
+/** Six hours: the facts change with catalog loads and withdrawals, a few times a week. */
 const SNAPSHOT_TTL_S = 6 * 3600;
 /** Bump when buildFacts changes what the snapshot holds: the Cache API copy is keyed by it, so a deploy never reads an older layout. */
 export const FACTS_LAYOUT = 3;

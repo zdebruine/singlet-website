@@ -19,7 +19,7 @@
  *
  * Every statement takes an explicit list of studies (literal, validated accessions) so a load is chunked by study.
  */
-import { sampleServedSql } from "./alpha";
+import { sampleServedSql } from "./withdrawals";
 import { HANCESTRO_LABELS } from "./hancestro";
 
 export const LABEL_ATTRS = ["sex_genetic", "ancestry_genetic", "cell_type"] as const;

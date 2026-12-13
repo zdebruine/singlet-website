@@ -24,7 +24,7 @@
  * Failures throw ProductError (code, message, HTTP status, extra fields); the
  * routes turn it into {error, message, ...extra}. Anything else is a 500.
  */
-import { withheldAmong } from "./alpha";
+import { withheldAmong } from "./withdrawals";
 import { CORS_HEADERS } from "./cors";
 import { sha256Hex, timingSafeEqual } from "./hash";
 import { nowIso } from "./session";
@@ -464,7 +464,7 @@ export async function getCohort(ctx: ProductCtx, uid: string | null, body: Produ
       ).results
     : [];
   // Where each public study's file is: the legacy single file while it exists, the v2 manifest once it is retired.
-  // A withheld public study (./alpha) is not part of the atlas: it is left out of the cohort as listed.
+  // A withheld public study (./withdrawals) is not part of the atlas: it is left out of the cohort as listed.
   const all = (items.results ?? []) as Record<string, unknown>[];
   const withheld = await withheldAmong(db, all.map((r) => r.public_gse_id).filter((g): g is string => typeof g === "string" && !!g));
   const rows = all.filter((r) => !(typeof r.public_gse_id === "string" && withheld.has(r.public_gse_id)));

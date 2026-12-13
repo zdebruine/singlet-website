@@ -1,19 +1,17 @@
 /**
- * Research Alpha: what is not part of singlet.bio.
+ * Withdrawals: what is not part of singlet.bio.
  *
  * Samples that were processed incorrectly (wrong strand, a non-RNA library processed as RNA, an empty count matrix) are
  * listed in `alpha_exclusions`, and studies left with no sample in `alpha_withheld` (schema/035, loaded by
- * scripts/alpha/load-exclusions.ts). Nothing public refers to them: they are left out of every count, search, facet,
+ * scripts/withdrawals/load-exclusions.ts). Nothing public refers to them: they are left out of every count, search, facet,
  * study page, sample table, manifest, sitemap, MCP answer and download link, and a withheld study answers like an
  * unknown one. Every public reader goes through the fragments and helpers here so the rule is written once.
- *
- * The bytes themselves are refused by the data.singlet.bio guard (workers/data-guard) until the Alpha repack removes them.
  */
 import type { ZipEntry } from "./bundle-reader";
 import { publicEntries } from "./restricted";
 
 /** Default policy_version when a load names none; a load from the guard's policy JSON stamps that file's version. */
-export const ALPHA_POLICY_VERSION = "alpha-2026-10-26b";
+export const WITHDRAWAL_POLICY_VERSION = "alpha-2026-10-26b";
 
 /** SQL: true when the sample in `col` (a gsm_id expression) is not part of the atlas. */
 export const sampleExcludedSql = (col: string) => `EXISTS (SELECT 1 FROM alpha_exclusions ax WHERE ax.gsm_id = ${col})`;
@@ -90,14 +88,14 @@ export async function entryContext(db: D1Database, gse: string): Promise<{ human
   return { human, excluded };
 }
 
-/** A study's file entries as Alpha serves them: no restricted member, no hidden layer, nothing of an excluded sample. */
+/** A study's file entries as the atlas serves them: no restricted member, no hidden layer, nothing of an excluded sample. */
 export async function servedEntries<T extends Pick<ZipEntry, "p">>(db: D1Database, gse: string, entries: T[]): Promise<T[]> {
   return publicEntries(entries, await entryContext(db, gse));
 }
 
 /**
  * The rollup columns of `gse_meta` for every study `where` selects (`g` = gse), with excluded samples left out. One
- * definition for the catalog crank (recomputeMeta, one study) and the Alpha loader (every study touched by a list), so
+ * definition for the catalog crank (recomputeMeta, one study) and the withdrawals loader (every study touched by a list), so
  * the two cannot drift. `id` is the SQL expression of the study id inside the per-study subqueries: `?1` for one bound
  * study, `g.id` for a set. `hasFile` is the has_bundle expression over `g`.
  */
@@ -154,11 +152,11 @@ const GSE_ARG_RE = /^GSE\d+$/;
 const GSM_ARG_RE = /^GSM\d+$/;
 
 /**
- * The MCP tools' arguments as Alpha sees them. A single `gse_id` that is withheld, or a `gsm_id` that is not part of the
+ * The MCP tools' arguments as the atlas sees them. A single `gse_id` that is withheld, or a `gsm_id` that is not part of the
  * atlas, is answered as not found (`error`); withheld studies and excluded samples in `gse_ids` / `gsm_ids` lists are
  * dropped silently, so a tool never mentions them. Two indexed reads at most.
  */
-export async function alphaToolArgs(db: D1Database, args: Record<string, unknown>): Promise<{ args: Record<string, unknown>; error?: string }> {
+export async function withdrawalToolArgs(db: D1Database, args: Record<string, unknown>): Promise<{ args: Record<string, unknown>; error?: string }> {
   const one = (v: unknown, re: RegExp) => (typeof v === "string" && re.test(v.trim().toUpperCase()) ? v.trim().toUpperCase() : null);
   const list = (v: unknown, re: RegExp) => (Array.isArray(v) ? v.map((x) => String(x).trim().toUpperCase()).filter((x) => re.test(x)) : []);
   const gse = one(args.gse_id, GSE_ARG_RE);

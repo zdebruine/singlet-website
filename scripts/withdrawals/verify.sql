@@ -1,5 +1,5 @@
--- Read-only check after loading the Research Alpha lists (scripts/alpha/load-exclusions.ts):
---   npx wrangler d1 execute singlet-catalog --remote --file=scripts/alpha/verify.sql
+-- Read-only check after loading the Withdrawal lists (scripts/withdrawals/load-exclusions.ts):
+--   npx wrangler d1 execute singlet-beta-catalog --remote --file=scripts/withdrawals/verify.sql
 -- 1. what was loaded; 2. the headline the site serves, computed two ways (stats basis and search basis), which must agree;
 -- 3. downloadable studies whose rollup still disagrees with sample_qc (must be 0).
 SELECT policy_version, COUNT(*) AS excluded_samples, COUNT(DISTINCT gse_id) AS studies, SUM(reason = 'unspecified') AS placed_from_catalog
