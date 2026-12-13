@@ -3,7 +3,7 @@
  * nothing here touches D1. Zach reviews the CSV and applies the SQL.
  *
  * 1. Export (read-only; SV = the served-sample subquery of scripts/metadata-gaps/backfill.ts), each as
- *    `npx wrangler d1 execute singlet-catalog --remote --json --command "<sql>" > <in>/<name>.json`:
+ *    `npx wrangler d1 execute singlet-beta-catalog --remote --json --command "<sql>" > <in>/<name>.json`:
  *      samples  SELECT g.gsm_id, g.gse_id, g.organism_primary, g.source, g.characteristics FROM gsm g WHERE g.gsm_id IN ($SV)
  *      attrs    SELECT gsm_id, attr, value_raw, value_norm, ontology_id FROM sample_attr WHERE source='geo' AND gsm_id IN ($SV)
  *      props    SELECT gsm_id, gse_id, property, value, source, confidence, evidence, version FROM sample_property WHERE gsm_id IN ($SV)

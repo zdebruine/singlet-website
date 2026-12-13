@@ -13,7 +13,7 @@ const run = promisify(execFile);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
 const arg = (name, dflt) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : dflt; };
-const DB = arg("db", "singlet-catalog");
+const DB = arg("db", "singlet-beta-catalog");
 const N_EX = Number(arg("examples", 8));
 const WRANGLER = path.join(root, "node_modules/wrangler/bin/wrangler.js");
 

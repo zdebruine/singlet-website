@@ -1,6 +1,6 @@
 /**
  * Renders Croissant documents with the same code the Pages Functions run (functions/_shared/croissant.ts), from production data,
- * read-only: D1 through `wrangler d1 execute singlet-catalog --remote` (SELECT statements only; anything else is refused before
+ * read-only: D1 through `wrangler d1 execute singlet-beta-catalog --remote` (SELECT statements only; anything else is refused before
  * wrangler runs) and the manifests and packs from data.singlet.bio. Used to render examples and to validate with mlcroissant
  * before a deploy.
  *
@@ -30,7 +30,7 @@ import {
 import { computeStats } from "../../functions/_shared/stats-core";
 import { geneTable, type PackFetcher } from "../../functions/_shared/s1-packs";
 
-const DB_NAME = "singlet-catalog";
+const DB_NAME = "singlet-beta-catalog";
 
 type Bind = string | number | null;
 
