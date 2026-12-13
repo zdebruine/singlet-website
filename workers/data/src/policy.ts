@@ -2,9 +2,12 @@
 // lists them; this is the second line, for anyone who requests a key directly. policy/alpha-policy.json is the same file the
 // data-guard Worker (workers/data-guard) uses: update both together.
 import policy from "../policy/alpha-policy.json";
+// Withdrawn files, blocked by exact key (so a corrected reprocessing, with new keys, is served) and before the edge cache.
+import withdrawn from "../policy/withdrawn.json";
 
 export const POLICY_VERSION: string = policy.version;
-const WITHHELD = new Set<string>(policy.withheld_studies);
+const WITHHELD = new Set<string>([...policy.withheld_studies, ...withdrawn.withheld_studies]);
+const WITHDRAWN = new Set<string>(withdrawn.blocked_keys);
 const EXCLUDED = new Set<string>(policy.excluded_samples);
 
 const STUDY_RE = /^\/?(?:s1|v2)\/(?:m|cells)\/(GSE\d+)\.(?:json|cells)$/;
@@ -12,6 +15,7 @@ const SAMPLE_RE = /^\/?(?:s1|v2)\/[sa]\/(GSM\d+)\//;
 
 /** True when a path or R2 key names a withheld study's manifest or cell table, or an excluded sample's object or label sidecar. */
 export function isBlocked(path: string): boolean {
+  if (WITHDRAWN.has(path.replace(/^\//, "").replace(/^v2\//, "s1/"))) return true;
   const s = STUDY_RE.exec(path);
   if (s) return WITHHELD.has(s[1]);
   const m = SAMPLE_RE.exec(path);
