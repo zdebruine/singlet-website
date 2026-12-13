@@ -860,6 +860,13 @@ export function runCellQuery(q: CellQuery, idx: CellIndex, facts: SampleFacts): 
       exact: !!l.exact,
       terms_covered: r.covered.size,
       contributing: contributing.slice(0, 50),
+      // every term the filter matches (descendants included), for the search page to turn the filter into choices
+      covered:
+        r.subject === "ct" || r.subject === "anc"
+          ? (r.subject === "ct" ? idx.cellTypes : idx.ancestries).filter((e) => r.codeMask![e.code]).map((e) => e.id ?? "unknown").slice(0, 5000)
+          : r.def.kind === "ontology"
+            ? [...r.covered].slice(0, 5000)
+            : undefined,
     };
   });
 

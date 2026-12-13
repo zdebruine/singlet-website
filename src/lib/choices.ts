@@ -1,0 +1,218 @@
+/**
+ * Choices and filters, both ways. A question is read by the API into a filter (`where`); the page turns that filter into checked and
+ * unchecked values of its panels (whereToChoices), and turns the visitor's checkboxes back into a filter of metadata the API reads
+ * (choicesWhere), for the download, for Python and R, and for an assistant. Both directions follow the page's counting rules
+ * (src/lib/cube.ts: samplePasses), so the cells downloaded are the cells counted.
+ */
+import { FIELDS, NONE, noChoices, type Choices, type Cube } from "./cube";
+
+type Tree = Record<string, unknown>;
+type Leaf = { field: string; any?: string[]; min?: number | null; max?: number | null; exact?: boolean; is?: boolean };
+type Expr = { and: Expr[] } | { or: Expr[] } | { not: Expr } | Leaf;
+
+export interface FilterInfo {
+  field: string;
+  values: { value: string; ids?: string[]; labels?: (string | null)[] }[];
+  exact?: boolean;
+  covered?: string[];
+}
+
+/** Sample fields whose values are ontology terms, by the API's field name. */
+const TERM_API: Record<string, string> = { tissue: "tissue", disease: "disease", development_stage: "development_stage", cell_line: "cell_line", sorted: "sorted_cell_type" };
+const ENUM_API: Record<string, string> = { organism: "organism", assay: "assay", chemistry: "chemistry", donor_status: "donor_status", sample_kind: "sample_kind", tissue_type: "tissue_type", tumor_sample_type: "tumor_sample_type", perturbation: "perturbation" };
+const API_TO_PAGE: Record<string, string> = Object.fromEntries([...Object.entries(TERM_API), ...Object.entries(ENUM_API)].map(([k, v]) => [v, k]));
+const ORGANISMS: Record<string, string> = { human: "Homo sapiens", mouse: "Mus musculus", rat: "Rattus norvegicus", zebrafish: "Danio rerio", fly: "Drosophila melanogaster", "fruit fly": "Drosophila melanogaster", pig: "Sus scrofa", macaque: "Macaca mulatta" };
+
+const isLeaf = (e: unknown): e is Leaf => !!e && typeof (e as Leaf).field === "string";
+const norm = (s: string) => s.toLowerCase().replace(/_/g, " ").trim();
+
+/** Values of a field the page shows: key -> id or label as the API names it. */
+function valueNames(cube: Cube, field: string): { key: number; name: string | null }[] {
+  const w = cube.w;
+  if (field === "cell_type") return w.cell_types.map((t, i) => ({ key: i, name: t.id }));
+  if (field === "ancestry") return w.ancestries.map((a, i) => ({ key: i, name: i === 0 ? null : a.id }));
+  if (field === "sex") return w.sexes.map((l, i) => ({ key: i, name: l }));
+  const term = TERM_API[field];
+  if (term) {
+    const attr = field === "sorted" ? "cell_type" : field;
+    return [{ key: NONE, name: null }, ...(w.terms[attr] ?? []).map(([id], i) => ({ key: i, name: id }))];
+  }
+  return [{ key: NONE, name: null }, ...(w.vocab[field] ?? []).map((v, i) => ({ key: i, name: v }))];
+}
+
+const filterKey = (field: string, values: string[]) => `${field}|${[...values].map(norm).sort().join("|")}`;
+
+/**
+ * The page's choices for a filter the API read from a question. What a panel cannot hold (an OR across fields, a range of a sample
+ * median, ...) is returned in `unplaced`, in words, so the page can say so.
+ */
+export function whereToChoices(where: unknown, filters: FilterInfo[], cube: Cube): { choices: Choices; unplaced: string[] } {
+  const c = noChoices();
+  const unplaced: string[] = [];
+  const covered = new Map(filters.map((f) => [filterKey(f.field, f.values.map((v) => v.value)), f]));
+  const drop = (field: string, keys: Iterable<number>) => {
+    const s = (c.out[field] ??= new Set());
+    for (const k of keys) s.add(k);
+  };
+  const keysOf = (field: string, wanted: Set<string>) => valueNames(cube, field).filter((v) => v.name !== null && wanted.has(norm(v.name))).map((v) => v.key);
+  const allKeys = (field: string) => valueNames(cube, field).map((v) => v.key);
+  const wantedOf = (l: Leaf, page: string): Set<string> => {
+    const f = covered.get(filterKey(l.field, l.any ?? []));
+    let names = f?.covered?.length ? f.covered : [...(l.any ?? []), ...(f?.values.flatMap((v) => [v.value, ...(v.ids ?? []), ...(v.labels ?? []).filter((x): x is string => !!x)]) ?? [])];
+    if (page === "organism") names = names.map((v) => ORGANISMS[norm(v)] ?? v);
+    return new Set(names.map(norm));
+  };
+
+  const apply = (e: Expr, neg: boolean) => {
+    if (!isLeaf(e)) {
+      unplaced.push(describeExpr(e));
+      return;
+    }
+    const api = e.field;
+    const page = api === "cell_type" || api === "ancestry" || api === "sex" ? api : API_TO_PAGE[api];
+    if (page) {
+      const keys = keysOf(page, wantedOf(e, page));
+      if (!keys.length && !neg) {
+        // nothing in the atlas: the answer is empty
+        drop(page, allKeys(page));
+        return;
+      }
+      if (neg) drop(page, keys);
+      else {
+        const keep = new Set(keys);
+        drop(page, allKeys(page).filter((k) => !keep.has(k)));
+      }
+      return;
+    }
+    if (api === "age_years" && !neg) {
+      const lo = e.min ?? 0;
+      const hi = e.max ?? 150;
+      c.age = [Math.max(lo, c.age?.[0] ?? -Infinity), Math.min(hi, c.age?.[1] ?? Infinity)];
+      c.noAge = true;
+      return;
+    }
+    if ((api === "n_umi" || api === "n_genes") && !neg) {
+      const r: [number, number] = [e.min ?? 0, e.max ?? 1e9];
+      if (api === "n_umi") c.umi = r;
+      else c.genes = r;
+      return;
+    }
+    if (api === "study") {
+      const want = new Set((e.any ?? []).map((v) => v.toUpperCase()));
+      cube.w.studies.forEach((s, i) => {
+        if (want.has(s.gse) === neg) c.studies.add(i);
+      });
+      return;
+    }
+    if (api === "sample") {
+      const want = new Set((e.any ?? []).map((v) => v.toUpperCase()));
+      const keep = new Set<number>();
+      cube.w.samples.gsm.forEach((g, i) => {
+        if (want.has(g) !== neg && (!c.keep || c.keep.has(i))) keep.add(i);
+      });
+      c.keep = keep;
+      return;
+    }
+    if (api === "qc" && !neg && (e.any ?? []).some((v) => norm(v) === "low")) {
+      c.low = true;
+      return;
+    }
+    unplaced.push(describeExpr(neg ? { not: e } : e));
+  };
+
+  const top: Expr[] = !where ? [] : isLeaf(where) ? [where as Leaf] : "and" in (where as Tree) ? (where as { and: Expr[] }).and : [where as Expr];
+  for (const e of top) {
+    if (!isLeaf(e) && "not" in e && isLeaf(e.not)) apply(e.not, true);
+    else apply(e, false);
+  }
+  return { choices: c, unplaced };
+}
+
+function describeExpr(e: Expr): string {
+  if (isLeaf(e)) {
+    if (e.any) return `${e.field}: ${e.any.join(", ")}`;
+    if (e.min != null || e.max != null) return `${e.field} ${e.min ?? ""}–${e.max ?? ""}`;
+    return e.field;
+  }
+  if ("not" in e) return `not (${describeExpr(e.not)})`;
+  const kids = "and" in e ? e.and : e.or;
+  return kids.map(describeExpr).join("and" in e ? " and " : " or ");
+}
+
+// ── back to a filter ────────────────────────────────────────────────────────
+
+/** `{field, any}` with at most 100 values a leaf (the API's limit), as OR-ed leaves when there are more. */
+export function anyOf(field: string, values: string[], exact = false): Tree {
+  const leaves: Tree[] = [];
+  for (let i = 0; i < values.length; i += 100) leaves.push({ field, any: values.slice(i, i + 100), ...(exact ? { exact: true } : {}) });
+  return leaves.length === 1 ? leaves[0] : { or: leaves };
+}
+
+/** A filter no sample passes (every box of a field unchecked): every sample's QC tier is pass or low. */
+const NOTHING: Tree = { not: { field: "qc", any: ["pass", "low"] } };
+
+/** A filter narrowed to these samples (the samples alone when there is no filter). */
+export function scoped(base: unknown, gsms: string[]): Tree {
+  const s = anyOf("sample", gsms);
+  return base ? { and: [base, s] } : s;
+}
+
+/**
+ * The visitor's choices as a filter of metadata: per field, the checked values (when "not recorded" is unchecked) or NOT the
+ * unchecked ones, so it matches what the page counts. Null when nothing is unchecked.
+ */
+export function choicesWhere(cube: Cube, c: Choices): Tree | null {
+  const parts: Tree[] = [];
+  for (const f of FIELDS) {
+    const out = c.out[f.key];
+    if (!out?.size) continue;
+    const vals = valueNames(cube, f.key);
+    const present = new Set(vals.map((v) => v.key));
+    if (![...out].some((k) => present.has(k))) continue;
+    const api = f.key === "cell_type" || f.key === "ancestry" || f.key === "sex" ? f.key : (TERM_API[f.key] ?? ENUM_API[f.key]);
+    const exact = f.key === "cell_type" || f.key === "ancestry" || !!TERM_API[f.key];
+    const isNone = (v: { key: number; name: string | null }) => v.key === NONE || v.name === null;
+    const noneOut = vals.some((v) => isNone(v) && out.has(v.key));
+    const kept = vals.filter((v) => !out.has(v.key) && !isNone(v)).map((v) => v.name as string);
+    const dropped = vals.filter((v) => out.has(v.key) && !isNone(v)).map((v) => v.name as string);
+    if (f.key === "sex") {
+      parts.push({ field: "sex", any: vals.filter((v) => !out.has(v.key)).map((v) => v.name as string) });
+      continue;
+    }
+    if (noneOut) parts.push(kept.length ? anyOf(api, kept, exact) : NOTHING);
+    else if (dropped.length) parts.push({ not: anyOf(api, dropped, exact) });
+  }
+  if (c.studies.size) {
+    const kept = cube.w.studies.filter((_, i) => !c.studies.has(i)).map((s) => s.gse);
+    const dropped = cube.w.studies.filter((_, i) => c.studies.has(i)).map((s) => s.gse);
+    parts.push(kept.length <= dropped.length ? (kept.length ? anyOf("study", kept) : NOTHING) : { not: anyOf("study", dropped) });
+  }
+  if (c.keep) parts.push(anyOf("sample", cube.w.samples.gsm.filter((_, i) => c.keep!.has(i))));
+  if (c.age && c.noAge) parts.push({ field: "age_years", min: c.age[0], max: c.age[1] });
+  else if (c.age) parts.push({ or: [{ field: "age_years", min: c.age[0], max: c.age[1] }, { not: { field: "age_years", min: -1 } }] });
+  else if (c.noAge) parts.push({ field: "age_years", min: -1 });
+  if (c.umi) parts.push({ field: "n_umi", min: c.umi[0], max: c.umi[1] });
+  if (c.genes) parts.push({ field: "n_genes", min: c.genes[0], max: c.genes[1] });
+  return parts.length === 0 ? null : parts.length === 1 ? parts[0] : { and: parts };
+}
+
+/** A few words for what the choices keep, for an assistant's prompt and the page's headline. */
+export function describeChoices(cube: Cube, c: Choices, max = 3): string[] {
+  const out: string[] = [];
+  for (const f of FIELDS) {
+    const o = c.out[f.key];
+    if (!o?.size) continue;
+    const vals = valueNames(cube, f.key);
+    const kept = vals.filter((v) => !o.has(v.key));
+    if (!kept.length) continue;
+    const labels = kept.map((v) => cube.label(f.key, v.key));
+    const dropped = vals.length - kept.length;
+    if (kept.length <= max) out.push(`${f.title.toLowerCase()}: ${labels.join(", ")}`);
+    else if (dropped <= max) out.push(`${f.title.toLowerCase()}: not ${vals.filter((v) => o.has(v.key)).map((v) => cube.label(f.key, v.key)).join(", ")}`);
+    else out.push(`${f.title.toLowerCase()}: ${kept.length} of ${vals.length} values`);
+  }
+  if (c.age) out.push(`age ${c.age[0]}–${c.age[1]}`);
+  if (c.studies.size) out.push(`${cube.nStudies - c.studies.size} of ${cube.nStudies} studies`);
+  if (c.keep) out.push(`${c.keep.size} named samples`);
+  return out;
+}

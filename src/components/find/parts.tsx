@@ -1,11 +1,11 @@
 /**
- * The pieces of the search page (src/pages/Find.tsx), drawn after docs/website-beta-proposal/mockups-v7 in singlet-agents.
- * Light green = in your selection, light gray = left out; a bar's darker part is the value's share of the answer, and it slides
- * when that share changes. Rows keep their place while the visitor clicks, so the eye can follow a value.
+ * The pieces of the search page (src/pages/Find.tsx). Every value is a checkbox row: checked rows have a green bar (their cells in
+ * the current selection), unchecked rows a gray one (the cells they would add back). Checked rows sit above unchecked ones, each
+ * group by cells; rows glide to their new place when a click moves them, and bars and numbers run to their new values.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import type { Value } from "@/lib/cube";
+import type { Cube, Recount, Value } from "@/lib/cube";
 
 export const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
@@ -59,7 +59,7 @@ export function Q({ to, title }: { to: string; title?: string }) {
 // ── the prompt ───────────────────────────────────────────────────────────────
 
 /** One field: it grows from one line to four, then scrolls. Enter asks; Shift+Enter starts a new line. */
-export function Prompt({ value, onChange, onSubmit, ai, onAi, big, busy }: { value: string; onChange: (v: string) => void; onSubmit: () => void; ai: boolean; onAi: (v: boolean) => void; big?: boolean; busy?: boolean }) {
+export function Prompt({ value, onChange, onSubmit, big, busy }: { value: string; onChange: (v: string) => void; onSubmit: () => void; big?: boolean; busy?: boolean }) {
   const ta = useRef<HTMLTextAreaElement>(null);
   useIsoLayoutEffect(() => {
     const el = ta.current;
@@ -102,51 +102,95 @@ export function Prompt({ value, onChange, onSubmit, ai, onAi, big, busy }: { val
           </svg>
         </button>
       </form>
-      <div className="below">
-        <span>{busy ? "Reading your question…" : ""}</span>
-        <button type="button" className={`aitog${ai ? " on" : ""}`} onClick={() => onAi(!ai)} aria-pressed={ai} title={ai ? "A model reads what the vocabulary cannot place" : "Words are matched to the vocabulary only (no model)"} style={{ background: "none", border: 0 }}>
-          <span className="sw" aria-hidden="true" />
-          AI search {ai ? "on" : "off"}
-        </button>
-      </div>
+      {busy && <div className="below">Reading your question…</div>}
     </div>
   );
 }
 
 // ── panels ───────────────────────────────────────────────────────────────────
 
-/** The order rows were first shown in, kept while the visitor clicks (new values go at the end). */
-function useStableOrder(values: Value[]): Value[] {
-  const order = useRef<Map<number, number>>(new Map());
-  return useMemo(() => {
-    const m = order.current;
-    for (const v of values) if (!m.has(v.key)) m.set(v.key, m.size);
-    return [...values].sort((a, b) => m.get(a.key)! - m.get(b.key)!);
-  }, [values]);
+/** Rows glide from where they were to where they are when the order changes (FLIP), keyed by `data-k`. */
+function useGlide(dep: unknown) {
+  const box = useRef<HTMLDivElement>(null);
+  const last = useRef<Map<string, number>>(new Map());
+  useIsoLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const now = new Map<string, number>();
+    const rows = el.querySelectorAll<HTMLElement>("[data-k]");
+    rows.forEach((r) => now.set(r.dataset.k!, r.offsetTop));
+    const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (!reduce)
+      rows.forEach((r) => {
+        const was = last.current.get(r.dataset.k!);
+        const dy = was === undefined ? 0 : was - now.get(r.dataset.k!)!;
+        if (!dy) return;
+        r.style.transition = "none";
+        r.style.transform = `translateY(${dy}px)`;
+        requestAnimationFrame(() => {
+          r.style.transition = "transform .32s cubic-bezier(.2,.7,.2,1)";
+          r.style.transform = "";
+        });
+      });
+    last.current = now;
+  }, [dep]);
+  return box;
 }
 
-export function Row({ v, total, onToggle, onOnly, indent }: { v: Value; total: number; onToggle: () => void; onOnly?: () => void; indent?: number }) {
-  const w = total > 0 ? Math.max(v.cells > 0 ? 0.6 : 0, Math.min(100, (100 * v.cells) / total)) : 0;
+/** Checked values first, then unchecked, each by cells. */
+export const checkedFirst = <T extends { out: boolean; cells: number }>(a: T, b: T) => Number(a.out) - Number(b.out) || b.cells - a.cells;
+
+export function Check({ state }: { state: "on" | "off" | "some" }) {
+  return (
+    <span className={`cb ${state}`} aria-hidden="true">
+      {state === "on" && (
+        <svg width="10" height="10" viewBox="0 0 10 10">
+          <path d="M2 5.2l2 2 4-4.4" stroke="#fff" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )}
+      {state === "some" && <i />}
+    </span>
+  );
+}
+
+export function Row({ label, cells, total, state, onToggle, onOnly, depth = 0, caret, open, onOpen, title }: { label: string; cells: number; total: number; state: "on" | "off" | "some"; onToggle: () => void; onOnly?: () => void; depth?: number; caret?: boolean; open?: boolean; onOpen?: () => void; title?: string }) {
+  const w = total > 0 ? Math.max(cells > 0 ? 0.6 : 0, Math.min(100, (100 * cells) / total)) : 0;
   return (
     <div
-      className={`r${v.out ? " off" : ""}`}
-      role="button"
+      className={`r ${state}`}
+      role="checkbox"
       tabIndex={0}
-      aria-pressed={!v.out}
-      title={v.out ? "Left out: click to put it back" : "In your selection: click to leave it out"}
-      style={{ ["--w" as string]: `${w}%`, paddingLeft: indent ? 6 + indent * 12 : undefined }}
+      aria-checked={state === "on" ? true : state === "off" ? false : "mixed"}
+      title={title}
+      style={{ ["--w" as string]: `${w}%`, ["--d" as string]: depth }}
       onClick={onToggle}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           onToggle();
         }
+        if (caret && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+          e.preventDefault();
+          if ((e.key === "ArrowRight") !== !!open) onOpen?.();
+        }
       }}
     >
-      <span className="l">
-        {indent ? <span className="ind">›</span> : null}
-        {v.label}
-      </span>
+      {depth > 0 || caret !== undefined ? (
+        <span
+          className={`car${caret ? "" : " leaf"}`}
+          role={caret ? "button" : undefined}
+          aria-label={caret ? (open ? "Hide the types under it" : "Show the types under it") : undefined}
+          onClick={(e) => {
+            if (!caret) return;
+            e.stopPropagation();
+            onOpen?.();
+          }}
+        >
+          {caret ? (open ? "▾" : "▸") : ""}
+        </span>
+      ) : null}
+      <Check state={state} />
+      <span className="l">{label}</span>
       {onOnly && (
         <a
           className="o"
@@ -160,45 +204,146 @@ export function Row({ v, total, onToggle, onOnly, indent }: { v: Value; total: n
           only
         </a>
       )}
-      <Num className="v" value={v.cells} />
+      <Num className="v" value={cells} />
     </div>
   );
 }
 
-export function Panel({ title, source, doc, values, total, onToggle, onOnly, show = 8, tree, children }: { title: string; source: string; doc: string; values: Value[]; total: number; onToggle: (k: number) => void; onOnly: (k: number) => void; show?: number; tree?: boolean; children?: ReactNode }) {
-  const rows = useStableOrder(values);
+function PanelHead({ title, source, doc }: { title: string; source: string; doc: string }) {
+  return (
+    <h3>
+      <span>
+        {title}
+        <Q to={doc} />
+      </span>
+      <i>{source}</i>
+    </h3>
+  );
+}
+
+/** A field's values as checkbox rows: the first `show`, the rest on request (with a box to find one when there are many). */
+export function Panel({ title, source, doc, values, total, onToggle, onOnly, show = 5, children }: { title: string; source: string; doc: string; values: Value[]; total: number; onToggle: (k: number) => void; onOnly: (k: number) => void; show?: number; children?: ReactNode }) {
   const [open, setOpen] = useState(false);
-  if (!rows.length) return null;
-  const head = rows.slice(0, show);
-  const rest = rows.slice(show);
+  const [find, setFind] = useState("");
+  const rows = useMemo(() => [...values].sort(checkedFirst), [values]);
+  const order = rows.map((v) => v.key).join(",");
+  const box = useGlide(order);
+  const f = find.trim().toLowerCase();
+  const list = open ? (f ? rows.filter((v) => v.label.toLowerCase().includes(f)) : rows) : rows.slice(0, show);
+  const rest = rows.length - show;
   return (
     <div className="p">
-      <h3>
-        <span>
-          {title}
-          <Q to={doc} />
-        </span>
-        <i>{source}</i>
-      </h3>
+      <PanelHead title={title} source={source} doc={doc} />
       {children}
-      <div className="bars">
-        {head.map((v) => (
-          <Row key={v.key} v={v} total={total} indent={tree ? v.depth : 0} onToggle={() => onToggle(v.key)} onOnly={rows.length > 1 ? () => onOnly(v.key) : undefined} />
+      {open && rows.length > 12 && <input className="pf" placeholder={`Find a ${title.toLowerCase()}`} value={find} onChange={(e) => setFind(e.target.value)} aria-label={`Find a ${title.toLowerCase()}`} />}
+      <div className="bars" ref={box}>
+        {list.map((v) => (
+          <div key={v.key} data-k={v.key}>
+            <Row label={v.label} cells={v.cells} total={total} state={v.out ? "off" : "on"} onToggle={() => onToggle(v.key)} onOnly={rows.length > 1 ? () => onOnly(v.key) : undefined} />
+          </div>
         ))}
+        {!rows.length && <p className="none">No cells</p>}
       </div>
-      {rest.length > 0 && (
-        <>
-          {open && (
-            <div className="bars" style={{ marginTop: 2 }}>
-              {rest.map((v) => (
-                <Row key={v.key} v={v} total={total} indent={tree ? v.depth : 0} onToggle={() => onToggle(v.key)} onOnly={() => onOnly(v.key)} />
-              ))}
+      {rest > 0 && (
+        <button type="button" className="more" onClick={() => (setOpen(!open), setFind(""))}>
+          {open ? "fewer −" : `${rest} more +`}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Cell types as a tree: a call, and the calls under it when it is opened (only a call with calls under it has a caret). Checking a
+ * call checks everything under it; a call with some of its types checked shows a dash. Counts are the checked cells under a call,
+ * or, when none is checked, the cells it would add back.
+ */
+export function TreePanel({ cube, rc, total, onSet, onOnly, show = 10, opened, setOpened }: { cube: Cube; rc: Recount; total: number; onSet: (keys: number[], keep: boolean) => void; onOnly: (k: number) => void; show?: number; opened: Set<number>; setOpened: (f: (s: Set<number>) => Set<number>) => void }) {
+  const [more, setMore] = useState(false);
+  const out = useMemo(() => new Set((rc.fields.cell_type ?? []).filter((v) => v.out).map((v) => v.key)), [rc]);
+  const info = useMemo(() => {
+    const n = cube.w.cell_types.length;
+    const inC = new Float64Array(n);
+    const allC = new Float64Array(n);
+    const nOn = new Int32Array(n);
+    const nAll = new Int32Array(n);
+    const post: number[] = [];
+    const walk = (k: number) => {
+      for (const c of cube.ctKids.get(k) ?? []) walk(c);
+      if (k >= 0) post.push(k);
+    };
+    walk(-1);
+    for (const k of post) {
+      allC[k] += rc.ctOwn[k];
+      nAll[k] += 1;
+      if (!out.has(k)) {
+        inC[k] += rc.ctOwn[k];
+        nOn[k] += 1;
+      }
+      const p = cube.ctParent[k];
+      if (p >= 0) {
+        allC[p] += allC[k];
+        inC[p] += inC[k];
+        nOn[p] += nOn[k];
+        nAll[p] += nAll[k];
+      }
+    }
+    return { inC, allC, nOn, nAll };
+  }, [cube, rc, out]);
+  const state = (k: number): "on" | "off" | "some" => (info.nOn[k] === 0 ? "off" : info.nOn[k] === info.nAll[k] ? "on" : "some");
+  const shown = (k: number) => (state(k) === "off" ? info.allC[k] : info.inC[k]);
+  const kidsOf = (k: number) =>
+    (cube.ctKids.get(k) ?? [])
+      .filter((c) => info.allC[c] > 0 || state(c) !== "off")
+      .map((c) => ({ key: c, out: state(c) === "off", cells: shown(c) }))
+      .sort(checkedFirst)
+      .map((x) => x.key);
+  const lines: { k: number; depth: number }[] = [];
+  const roots = kidsOf(-1);
+  const emit = (k: number, depth: number) => {
+    lines.push({ k, depth });
+    if (opened.has(k)) for (const c of kidsOf(k)) emit(c, depth + 1);
+  };
+  for (const r of more ? roots : roots.slice(0, show)) emit(r, 0);
+  const order = lines.map((l) => l.k).join(",");
+  const box = useGlide(order);
+  return (
+    <div className="p">
+      <PanelHead title="Cell type" source="from expression" doc="/docs/labels#cell-type" />
+      <div className="bars tree" ref={box}>
+        {lines.map(({ k, depth }) => {
+          const kids = kidsOf(k).length > 0;
+          const st = state(k);
+          return (
+            <div key={k} data-k={k}>
+              <Row
+                label={cube.w.cell_types[k].label}
+                cells={shown(k)}
+                total={total}
+                state={st}
+                depth={depth}
+                caret={kids}
+                open={opened.has(k)}
+                onOpen={() =>
+                  setOpened((s) => {
+                    const n = new Set(s);
+                    if (n.has(k)) n.delete(k);
+                    else n.add(k);
+                    return n;
+                  })
+                }
+                onToggle={() => onSet(cube.subtree(k), st !== "on")}
+                onOnly={() => onOnly(k)}
+                title={kids ? undefined : "No cell types under this one"}
+              />
             </div>
-          )}
-          <button type="button" className="more" style={{ background: "none", border: 0, cursor: "pointer", padding: 0 }} onClick={() => setOpen(!open)}>
-            {open ? "fewer −" : `${rest.length} more +`}
-          </button>
-        </>
+          );
+        })}
+      </div>
+      {roots.length > show && (
+        <button type="button" className="more" onClick={() => setMore(!more)}>
+          {more ? "fewer −" : `${roots.length - show} more +`}
+        </button>
       )}
     </div>
   );

@@ -62,9 +62,10 @@ export async function buildCube(
   r: CellSearchResult,
   idx: CellIndex,
   facts: SampleFacts,
-  titles: (gses: string[]) => Promise<Map<string, string>>
+  titles: (gses: string[]) => Promise<Map<string, string>>,
+  maxRows = CUBE_MAX_ROWS
 ): Promise<CubeWire | { skipped: string; rows: number }> {
-  if (r.rows.length > CUBE_MAX_ROWS) return { skipped: "too_many_rows", rows: r.rows.length };
+  if (r.rows.length > maxRows) return { skipped: "too_many_rows", rows: r.rows.length };
   // local codes: samples, cell types, studies in order of first use
   const sLocal = new Map<number, number>();
   const ctLocal = new Map<number, number>();
