@@ -427,7 +427,7 @@ function Answer({ text, setText, submit, ai, setAi, answerQ, example, signedIn, 
     const f = FIELDS.find((x) => x.key === key)!;
     const vals = rc?.fields[key] ?? [];
     if (!vals.length || (vals.length === 1 && !vals[0].out && key !== "cell_type" && key !== "disease" && key !== "tissue")) return null;
-    return <Panel key={key} title={f.title} source={f.source} doc={f.doc} values={vals} total={total} onToggle={(k) => toggle(key, k)} onOnly={(k) => only(key, k)} show={opts.show} tree={opts.tree} />;
+    return <Panel key={key} title={f.title} source={f.source} doc={f.doc} values={vals} total={total} onToggle={(k) => toggle(key, k)} onOnly={(k) => only(key, k)} show={opts.show ?? 5} tree={opts.tree} />;
   };
   // fields where every cell shares one value: said once, under the panels
   const constant = rc
@@ -460,6 +460,9 @@ function Answer({ text, setText, submit, ai, setAi, answerQ, example, signedIn, 
                 {cube.qcBasis === "estimate" && " · about, until the cell index counts the ranges"}
               </span>
               <span className="t">
+                <span className="hint" title="Click a row again to put it back. only keeps one value.">
+                  <b>Click a row</b> to leave it out
+                </span>
                 <span>
                   <s style={{ background: "var(--inbar)" }} />
                   in your selection
@@ -482,9 +485,6 @@ function Answer({ text, setText, submit, ai, setAi, answerQ, example, signedIn, 
                 {answer.question?.source && answer.question.source !== "vocabulary" && <span className="tip">read with AI</span>}
               </div>
             )}
-            <p className="hint" style={{ marginTop: 10 }}>
-              <b>Click a row</b> to leave it out of the cells you download; click again to put it back. <b>only</b> keeps one value.
-            </p>
             <div className="panels">
               <div className="col">
                 {panel("cell_type", { show: 10, tree: true })}
@@ -492,11 +492,13 @@ function Answer({ text, setText, submit, ai, setAi, answerQ, example, signedIn, 
                 {panel("tissue_type")}
                 {panel("sample_kind")}
                 {panel("cell_line")}
+                {panel("sorted")}
               </div>
               <div className="col">
                 {panel("disease")}
                 {panel("donor_status")}
-                {panel("sex")}
+                {panel("tumor_sample_type")}
+                {panel("perturbation")}
                 {rc.age.known > 0 && (
                   <div className="p">
                     <h3>
@@ -527,14 +529,12 @@ function Answer({ text, setText, submit, ai, setAi, answerQ, example, signedIn, 
                   </div>
                 )}
                 {panel("development_stage")}
-                {panel("perturbation")}
               </div>
               <div className="col">
+                {panel("sex")}
                 {panel("ancestry")}
                 {panel("assay")}
                 {panel("chemistry")}
-                {panel("sorted")}
-                {panel("tumor_sample_type")}
                 {panel("organism")}
               </div>
             </div>
@@ -887,9 +887,12 @@ function Rail({ cube, rc, choices, setChoices, base, sample, sampleLoading, q, e
                 </label>
               ))}
             </div>
-            <p className="also">
-              Each layer is its own file. <b>Also in every sample's file</b>, through Python and R (<code>singlet.load</code>): {FILE_LAYERS.join(", ")}.
-            </p>
+            <details className="also">
+              <summary>
+                Each layer is its own file. <span>More in each sample's file</span>
+              </summary>
+              Through Python and R (<code>singlet.load</code>): {FILE_LAYERS.join(", ")}.
+            </details>
           </div>
           <div className="step">
             <div className="sh">
@@ -927,6 +930,7 @@ function Rail({ cube, rc, choices, setChoices, base, sample, sampleLoading, q, e
               <span />
             </label>
           </div>
+          <div className="dock">
           <button type="button" className={`go${dl.kind === "done" ? " done" : ""}`} disabled={dl.kind === "getting" || dl.kind === "downloading"} onClick={download}>
             {dl.kind === "idle" && <>Download {fmt(shown)} cells</>}
             {dl.kind === "error" && <>Try again</>}
@@ -952,6 +956,7 @@ function Rail({ cube, rc, choices, setChoices, base, sample, sampleLoading, q, e
               {layers.size} {layers.size === 1 ? "layer" : "layers"} · per-cell labels and sample facts
             </span>
             <span>{signedIn ? "CC0" : "no account · CC0"}</span>
+          </div>
           </div>
           <div className={`open${dl.kind === "done" ? " now" : ""}`}>
             <div className="sh">
