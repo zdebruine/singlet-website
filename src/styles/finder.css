@@ -433,4 +433,5 @@ body:has(.fx){background:#fcfcfb}
 .fx .studies tr{grid-template-columns:30px minmax(0,1fr) 82px}
 .fx .pager{flex-wrap:wrap}
 .fx .headline .load{margin-left:0;width:100%}
+.fx .studies td.ti{padding-top:0}
 }
