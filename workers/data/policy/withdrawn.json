@@ -1,9 +1,10 @@
 {
- "version": "withdrawn-2026-12-13+withdraw-private-20261214",
+ "version": "withdrawn-2026-12-13+withdraw-private-20261214+withdraw-species-20261214",
  "withheld_studies": [
   "GSE303934",
   "GSE350364",
-  "GSE273045"
+  "GSE273045",
+  "GSE204928"
  ],
  "blocked_keys": [
   "s1/s/GSM4423286/533953593d95f3430e2571904e87a062.s1",
@@ -342,6 +343,10 @@
   "s1/s/GSM8417616/5d7ff8ff2654b50884bb85e788f09780.s1",
   "s1/s/GSM8417617/a1061d6abcfdfc01462fd326b57d0964.s1",
   "s1/s/GSM8417619/f9a294624f5abd3247d1169be7118f23.s1",
-  "s1/s/GSM8417620/e9415753ec27442470e5af5a2ecbcdc4.s1"
+  "s1/s/GSM8417620/e9415753ec27442470e5af5a2ecbcdc4.s1",
+  "s1/a/GSM6202453/4e557b48b3bbd4f7fbe94b00833ac2eb.parquet",
+  "s1/a/GSM6533796/07aa2b508c773246b099a7863db80389.parquet",
+  "s1/s/GSM6202453/193ce708fcd862625cec94369928f35d.s1",
+  "s1/s/GSM6533796/72fed707a406e3cb7a9eb727836f484f.s1"
  ]
 }
