@@ -7,7 +7,11 @@ export const DESIGN_SCHEMA = "singlet-design-catalog-0.1";
 export const STUDY_RE = /^(GSE\d+|[SED]RP\d+)$/;
 export const TIERS = ["candidate", "unresolved", "confirmed"] as const;
 export const STATUSES = ["scheduled", "held", "running", "counts_available", "needs_debug"] as const;
-export const RELEASE_ROUTES = ["tag_demultiplexing", "author_labels", "not_pooled"] as const;
+export const RELEASE_ROUTES = ["tag_demultiplexing", "author_labels", "not_pooled", "reprocessed"] as const;
+/** `reprocessed` lifts only the hold of a sample withdrawn for the read-length fault, once its corrected rerun is published. */
+const REPROCESSED_LIFTS = "withdrawn: shifted UMI positions";
+/** What the row's reason says after a release; the route name stays the first word. */
+const releasedReason = (route: string) => `released: ${route}${route === "reprocessed" ? " with a corrected read encoder" : ""}`;
 export const MAX_RECORD_BYTES = 8 * 1024 * 1024;
 export const MAX_STATUS_UPDATES = 500;
 
@@ -123,16 +127,24 @@ export function parseStatus(body: unknown): StatusUpdate[] {
 export async function applyStatus(db: D1Database, updates: StatusUpdate[]): Promise<{ written: number; refused: { sample: string; error: string }[] }> {
   const ids = updates.map((u) => u.sample);
   const cur = new Map<string, string>();
+  const why = new Map<string, string | null>();
   for (let i = 0; i < ids.length; i += 90) {
     const part = ids.slice(i, i + 90);
-    const rs = await db.prepare(`SELECT sample_id, status FROM sample_status WHERE sample_id IN (${part.map(() => "?").join(",")})`).bind(...part).all<{ sample_id: string; status: string }>();
-    for (const r of rs.results ?? []) cur.set(r.sample_id, r.status);
+    const rs = await db.prepare(`SELECT sample_id, status, reason FROM sample_status WHERE sample_id IN (${part.map(() => "?").join(",")})`).bind(...part).all<{ sample_id: string; status: string; reason: string | null }>();
+    for (const r of rs.results ?? []) {
+      cur.set(r.sample_id, r.status);
+      why.set(r.sample_id, r.reason);
+    }
   }
   const refused: { sample: string; error: string }[] = [];
   const stmts: D1PreparedStatement[] = [];
   for (const u of updates) {
     if (cur.get(u.sample) === "held" && u.status !== "held" && !u.release) {
-      refused.push({ sample: u.sample, error: "a held sample moves on only with a release route (tag_demultiplexing, author_labels or not_pooled)" });
+      refused.push({ sample: u.sample, error: "a held sample moves on only with a release route (tag_demultiplexing, author_labels, not_pooled or reprocessed)" });
+      continue;
+    }
+    if (u.release === "reprocessed" && cur.get(u.sample) === "held" && why.get(u.sample) !== REPROCESSED_LIFTS) {
+      refused.push({ sample: u.sample, error: `reprocessed lifts only a hold marked "${REPROCESSED_LIFTS}"` });
       continue;
     }
     stmts.push(
@@ -142,7 +154,7 @@ export async function applyStatus(db: D1Database, updates: StatusUpdate[]): Prom
            ON CONFLICT(sample_id) DO UPDATE SET gse_id=COALESCE(excluded.gse_id,gse_id), status=excluded.status, reason=excluded.reason, object_url=excluded.object_url,
            assay=COALESCE(excluded.assay,assay), read_pairs=COALESCE(excluded.read_pairs,read_pairs), attempt=excluded.attempt, updated_at=excluded.updated_at`
         )
-        .bind(u.sample, u.gse ?? null, u.status, u.release ? `released: ${u.release}` : u.reason ?? null, u.object_url ?? null, u.assay ?? null, u.read_pairs ?? null, u.attempt ?? 0)
+        .bind(u.sample, u.gse ?? null, u.status, u.release ? releasedReason(u.release) : u.reason ?? null, u.object_url ?? null, u.assay ?? null, u.read_pairs ?? null, u.attempt ?? 0)
     );
     if (u.gse || cur.has(u.sample)) {
       stmts.push(db.prepare(`UPDATE design_unit SET status = ? WHERE gsm_id = ?`).bind(u.status, u.sample));
