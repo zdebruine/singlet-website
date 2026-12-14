@@ -289,7 +289,8 @@ html[data-shell] #root {
   .prose-doc td {
     @apply px-3 py-2 border-b border-border align-top;
   }
-  /* Long accessions, URLs and paths wrap; on a narrow screen a wide table scrolls inside the column instead of widening the page. */
+  /* Long accessions, URLs and paths wrap; on a narrow screen a wide table scrolls inside the column instead of widening the page
+     (such a table takes tabIndex={0}, so the keyboard can scroll it). */
   .prose-doc .code-inline {
     overflow-wrap: anywhere;
   }

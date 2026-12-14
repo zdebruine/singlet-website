@@ -240,7 +240,7 @@ export default function DocsMcp() {
           </Section>
 
           <Section id="ask" title="What you can ask">
-            <table>
+            <table tabIndex={0}>
               <thead>
                 <tr>
                   <th>Ask</th>
@@ -271,7 +271,7 @@ export default function DocsMcp() {
           </Section>
 
           <Section id="tools" title="Tool reference">
-            <table>
+            <table tabIndex={0}>
               <thead>
                 <tr>
                   <th>Tool</th>
@@ -298,7 +298,7 @@ export default function DocsMcp() {
               the same answer again.
             </p>
             <h3 className="mt-8" id="endpoints">Endpoints</h3>
-            <table>
+            <table tabIndex={0}>
               <thead>
                 <tr>
                   <th>Endpoint</th>
