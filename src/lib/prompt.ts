@@ -26,6 +26,39 @@ export function ageRange([lo, hi]: [number, number]): string {
   return `donor age from ${age(lo)} to ${top} years`;
 }
 
+/**
+ * Cell types in words, exact for any mix of boxes: whole branches kept ("T cell, with the types under it") and calls kept without
+ * their finer types ("cells called lymphocyte and nothing finer"), or the same for what is left out, whichever names fewer. Every cell
+ * has a call, so there is no "not recorded".
+ */
+export function cellTypeSentence(cube: Cube, o: Set<number>): string | null {
+  // 1: the whole branch is kept, -1: the whole branch is left out, 0: mixed
+  const whole = new Map<number, number>();
+  const walk = (k: number): number => {
+    let s = o.has(k) ? -1 : 1;
+    for (const ch of cube.ctKids.get(k) ?? []) if (walk(ch) !== s) s = 0;
+    whole.set(k, s);
+    return s;
+  };
+  const roots = cube.ctKids.get(-1) ?? [];
+  for (const r of roots) walk(r);
+  if (roots.every((r) => whole.get(r) === 1)) return null;
+  if (roots.every((r) => whole.get(r) === -1)) return "cell type: none at all (nothing matches)";
+  const top = (want: number) => [...whole].filter(([k, s]) => s === want && (cube.ctParent[k] < 0 || whole.get(cube.ctParent[k]) !== want)).map(([k]) => k);
+  const lab = (k: number) => cube.label("cell_type", k);
+  const words = (branches: number[], calls: number[]) => {
+    const b = branches.length ? `${orList(branches.map(lab))} (${branches.length > 1 ? "each " : ""}with the types under it)` : "";
+    const c = calls.length ? `cells called ${orList(calls.map(lab))} and nothing finer` : "";
+    return [b, c].filter(Boolean).join(", or ");
+  };
+  const mixed = [...whole].filter(([, s]) => s === 0).map(([k]) => k);
+  const inB = top(1);
+  const inC = mixed.filter((k) => !o.has(k));
+  const outB = top(-1);
+  const outC = mixed.filter((k) => o.has(k));
+  return inB.length + inC.length <= outB.length + outC.length ? `cell type: only ${words(inB, inC)}` : `cell type: anything except ${words(outB, outC)}`;
+}
+
 /** Each choice as a sentence, in the page's field order. */
 export function choiceSentences(cube: Cube, c: Choices): string[] {
   const out: string[] = [];
@@ -34,25 +67,22 @@ export function choiceSentences(cube: Cube, c: Choices): string[] {
     if (!o?.size) continue;
     const vals = valueNames(cube, f.key);
     if (![...o].some((k) => vals.some((v) => v.key === k))) continue;
+    if (f.key === "cell_type") {
+      const s = cellTypeSentence(cube, o);
+      if (s) out.push(s);
+      continue;
+    }
     const name = f.title.toLowerCase();
     const isNone = (k: number) => k === NONE || (f.key === "ancestry" && k === 0);
-    let kept = vals.filter((v) => !o.has(v.key) && !isNone(v.key)).map((v) => v.key);
-    let dropped = vals.filter((v) => o.has(v.key) && !isNone(v.key)).map((v) => v.key);
-    // cell types: the highest call of each branch (macrophage, not its kinds; the kinds come with it)
-    if (f.key === "cell_type") {
-      const on = new Set(kept);
-      const off = new Set(dropped);
-      kept = kept.filter((k) => !on.has(cube.ctParent[k]));
-      dropped = dropped.filter((k) => !off.has(cube.ctParent[k]));
-    }
+    const kept = vals.filter((v) => !o.has(v.key) && !isNone(v.key)).map((v) => v.key);
+    const dropped = vals.filter((v) => o.has(v.key) && !isNone(v.key)).map((v) => v.key);
     const lab = (k: number) => cube.label(f.key, k);
     const noneOut = vals.some((v) => isNone(v.key) && o.has(v.key));
-    const kinds = f.key === "cell_type" ? " (each with the types under it)" : "";
     if (f.key === "sex" || noneOut) {
       if (!kept.length) out.push(`no ${name} at all (nothing matches)`);
-      else out.push(`${name}: only ${orList(kept.map(lab))}${kinds}`);
+      else out.push(`${name}: only ${orList(kept.map(lab))}`);
     } else if (dropped.length) {
-      out.push(`${name}: anything except ${orList(dropped.map(lab))}${kinds} (samples where it is not recorded are included)`);
+      out.push(`${name}: anything except ${orList(dropped.map(lab))} (samples where it is not recorded are included)`);
     }
   }
   if (c.studies.size) {

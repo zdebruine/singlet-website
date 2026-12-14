@@ -14,7 +14,7 @@ import { Cube, exactQc, NONE, noChoices, planParts, type Choices, type CubeWire 
 import { anyOf, choicesWhere, scoped, whereToChoices, type FilterInfo } from "../lib/choices";
 import { decodeAtlas } from "../lib/atlas";
 import { atlasLevels, levelRows, NO_NOT_RECORDED, sortLevels, type SortBy } from "../lib/levels";
-import { promptFor } from "../lib/prompt";
+import { cellTypeSentence, promptFor } from "../lib/prompt";
 
 const cellTypes = [
   { code: 0, id: null, label: "unknown", anc: [] },
@@ -718,6 +718,23 @@ describe("search page, round 3: panels keep their order, the prompt is plain wor
     expect(p).toMatch(/liver/);
     const all = promptFor(c, ch, rc, { amount: rc.cells });
     expect(all).toMatch(/all .* of them/);
+  });
+
+  it("the prompt's cell types match the boxes: a chosen branch is named, never its parent left out", async () => {
+    const c = await cube();
+    const where = { field: "cell_type", any: ["T cell"] };
+    const { choices } = whereToChoices(where, run(where).filters as FilterInfo[], c);
+    expect(cellTypeSentence(c, choices.out.cell_type!)).toBe("cell type: only T cell (with the types under it)");
+    const id = (label: string) => c.w.cell_types.findIndex((_, i) => c.label("cell_type", i) === label);
+    // B cells and their kinds left out, everything else kept: the shorter side is what is left out
+    const b = id("B cell");
+    const off = new Set<number>();
+    const drop = (k: number) => (off.add(k), (c.ctKids.get(k) ?? []).forEach(drop));
+    drop(b);
+    expect(cellTypeSentence(c, off)).toBe("cell type: anything except B cell (with the types under it)");
+    // T cell's own call left out but its kinds kept: said as the call alone, not its branch
+    expect(cellTypeSentence(c, new Set([id("T cell")]))).toBe("cell type: anything except cells called T cell and nothing finer");
+    expect(cellTypeSentence(c, new Set())).toBeNull();
   });
 
   it("the chemistry panel reads 5' and 3'", async () => {
