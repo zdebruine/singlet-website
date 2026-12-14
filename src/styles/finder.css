@@ -414,6 +414,9 @@ body:has(.fx){background:#fcfcfb}
 .fx .p h3 .all:hover{color:var(--reads)}
 .fx .p h3 .all:focus-visible{outline:2px solid var(--vio);outline-offset:1px}
 .fx .p h3 > span:not(.all){padding-left:0}
+/* a fixed height: the all-box changes its content (check, dash, empty) and with it the line box, which moved every panel below */
+.fx .p h3{height:20px;align-items:center}
+.fx .p h3 .cb{flex:none}
 .fx .bars .r .v{min-width:34px;font-variant-numeric:tabular-nums}
 .fx .bars .r{padding-left:calc(4px + var(--d,0) * 14px)}
 .fx .studies .sck{width:30px;padding:0 0 0 8px;vertical-align:top}
