@@ -105,6 +105,17 @@ describe("s1-status", () => {
     expect(rows(e, "SELECT status, reason FROM sample_status WHERE sample_id='GSM1'")).toEqual([{ status: "scheduled", reason: "released: tag_demultiplexing" }]);
   });
 
+  it("releases a withdrawn sample as reprocessed, and no other hold", async () => {
+    const e = await env();
+    seed(e);
+    e.DB.raw.exec("INSERT INTO sample_status(sample_id,gse_id,status,reason) VALUES ('GSM3','GSE1','held','withdrawn: shifted UMI positions'),('GSM4','GSE1','held','withdrawn: source data not public at GEO or SRA')");
+    const post1 = (sample: string) => ({ sample, status: "counts_available", object_url: `https://beta-data.singlet.bio/s1/s/${sample}/${"b".repeat(32)}.s1`, release: "reprocessed" });
+    const out = (await (await upd(e, [post1("GSM3"), post1("GSM1"), post1("GSM4")])).json()) as { refused: { sample: string }[] };
+    expect(out.refused.map((r) => r.sample)).toEqual(["GSM1", "GSM4"]);
+    expect(rows(e, "SELECT status, reason FROM sample_status WHERE sample_id='GSM3'")).toEqual([{ status: "counts_available", reason: "released: reprocessed with a corrected read encoder" }]);
+    expect(rows(e, "SELECT status FROM sample_status WHERE sample_id IN ('GSM1','GSM4')").map((r) => r.status)).toEqual(["held", "held"]);
+  });
+
   it("validates updates", async () => {
     const e = await env();
     expect((await upd(e, [{ sample: "GSM1", status: "done" }])).status).toBe(400);
