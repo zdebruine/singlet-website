@@ -289,13 +289,15 @@ const StudyDetail = () => {
     // A clean 404 (or an id that is not a GSE accession) means the study is not in the atlas;
     // anything else is a failed request, which says so instead.
     const unreachable = !!error && !(isApiError(error) && error.status === 404);
+    // The server says so when a study is out only while its data is reprocessed.
+    const reprocessing = isApiError(error) && error.status === 404 && error.message.includes("withdrawn for reprocessing") ? error.message : null;
     return (
       <Shell>
         <div className="py-12 text-center">
-          <h1 className="text-2xl mb-2">{unreachable ? "Study unavailable" : "No such study"}</h1>
+          <h1 className="text-2xl mb-2">{reprocessing ? "Being reprocessed" : unreachable ? "Study unavailable" : "No such study"}</h1>
           <p className="text-muted-foreground mb-5">
             <span className="font-mono">{gseId || "This accession"}</span>
-            {unreachable ? " could not be loaded right now — the catalog may be unreachable. Try again in a minute." : " is not in the singlet.bio atlas."}
+            {reprocessing ? `: ${reprocessing}` : unreachable ? " could not be loaded right now — the catalog may be unreachable. Try again in a minute." : " is not in the singlet.bio atlas."}
           </p>
           <div className="flex justify-center gap-3">
             <Link to="/browse" className="btn-secondary btn-sm">Browse the atlas</Link>
