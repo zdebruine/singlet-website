@@ -9,7 +9,7 @@ export const TIERS = ["candidate", "unresolved", "confirmed"] as const;
 export const STATUSES = ["scheduled", "held", "running", "counts_available", "needs_debug"] as const;
 export const RELEASE_ROUTES = ["tag_demultiplexing", "author_labels", "not_pooled", "reprocessed"] as const;
 /** `reprocessed` lifts only the hold of a sample withdrawn for the read-length fault, once its corrected rerun is published. */
-const REPROCESSED_LIFTS = "withdrawn: shifted UMI positions";
+const REPROCESSED_LIFTS = "reads assigned to wrong cells";
 /** What the row's reason says after a release; the route name stays the first word. */
 const releasedReason = (route: string) => `released: ${route}${route === "reprocessed" ? " with a corrected read encoder" : ""}`;
 export const MAX_RECORD_BYTES = 8 * 1024 * 1024;
@@ -143,8 +143,8 @@ export async function applyStatus(db: D1Database, updates: StatusUpdate[]): Prom
       refused.push({ sample: u.sample, error: "a held sample moves on only with a release route (tag_demultiplexing, author_labels, not_pooled or reprocessed)" });
       continue;
     }
-    if (u.release === "reprocessed" && cur.get(u.sample) === "held" && why.get(u.sample) !== REPROCESSED_LIFTS) {
-      refused.push({ sample: u.sample, error: `reprocessed lifts only a hold marked "${REPROCESSED_LIFTS}"` });
+    if (u.release === "reprocessed" && cur.get(u.sample) === "held" && !why.get(u.sample)?.includes(REPROCESSED_LIFTS)) {
+      refused.push({ sample: u.sample, error: `reprocessed lifts only a hold saying "${REPROCESSED_LIFTS}"` });
       continue;
     }
     stmts.push(
