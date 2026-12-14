@@ -298,6 +298,7 @@ export default function Find() {
 
   // the layers of every download (the rail's and each sample's)
   const [layers, setLayers] = useState<Set<string>>(new Set(["counts"]));
+  const [moreFields, setMoreFields] = useState(false);
   const gateDownload = () => {
     if (!user && downloads.count() >= FREE_DOWNLOADS) {
       setGate("download");
@@ -389,8 +390,8 @@ export default function Find() {
                   )
                 )}
               </div>
-              <p className="hint">
-                {hints.length > 0 ? (
+              {hints.length > 0 && (
+                <p className="hint">
                   <span className="relax">
                     No cells match every box. You could allow{" "}
                     {hints.map((h, i) => (
@@ -404,36 +405,47 @@ export default function Find() {
                     ))}
                     .
                   </span>
-                ) : (
-                  <>The box by a field's name checks or unchecks all of it. Green counts are the cells in your selection; gray counts are what a value would add back.</>
-                )}
-              </p>
+                </p>
+              )}
+              {/* MOCKUP: six fields people ask by; the other twelve open on request, or when the question sets one of them */}
               <div className={`panels${rc && cube ? "" : " wait"}`} aria-busy={!rc}>
                 <div className="col">
                   <TreePanel cube={cube ?? snap.tree} rc={view} atlasTree={atlasRc.ctTree} total={total} onSet={setCalls} opened={opened} setOpened={setOpened} />
-                  {panel("organism")}
-                  {panel("tissue_type")}
-                  {panel("sample_kind")}
-                  {panel("cell_line")}
                 </div>
                 <div className="col">
                   {panel("tissue")}
                   {panel("disease")}
-                  {panel("donor_status")}
-                  {panel("tumor_sample_type")}
-                  {panel("perturbation")}
-                  {panel("sorted")}
                 </div>
                 <div className="col">
+                  {panel("organism")}
                   {panel("sex")}
-                  {panel("ancestry")}
                   <AgePanel rc={view} atlas={atlasRc} choices={choices} setChoices={setChoices} total={total} />
-                  <YearPanel rc={view} atlas={atlasRc} choices={choices} setChoices={setChoices} />
-                  {panel("development_stage")}
-                  {panel("assay")}
-                  {panel("chemistry")}
                 </div>
               </div>
+              {(() => {
+                const extra = ["donor_status", "tissue_type", "sample_kind", "perturbation", "tumor_sample_type", "cell_line", "sorted", "ancestry", "development_stage", "assay", "chemistry"];
+                const set = extra.filter((k) => (choices.out[k]?.size ?? 0) > 0);
+                const shown = moreFields ? extra : set;
+                const names = ["donor", "sample type", "treatment", "ancestry", "year", "assay"];
+                return (
+                  <>
+                    <button type="button" className="morefields" aria-expanded={moreFields} onClick={() => setMoreFields((m) => !m)}>
+                      <b>{moreFields ? "Fewer fields" : "More fields"}</b>
+                      {!moreFields && <span>{names.join(", ")} and {extra.length + 1 - names.length} more{set.length ? ` · ${set.length} set by your question` : ""}</span>}
+                    </button>
+                    {(shown.length > 0 || moreFields || choices.year) && (
+                      <div className="panels">
+                        <div className="col">{shown.filter((_, i) => i % 3 === 0).map((k) => panel(k))}</div>
+                        <div className="col">{shown.filter((_, i) => i % 3 === 1).map((k) => panel(k))}</div>
+                        <div className="col">
+                          {(moreFields || choices.year) && <YearPanel rc={view} atlas={atlasRc} choices={choices} setChoices={setChoices} />}
+                          {shown.filter((_, i) => i % 3 === 2).map((k) => panel(k))}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
             </div>
             {cube && rc ? (
               <Rail cube={cube} rc={rc} choices={choices} setChoices={setChoices} sample={sample} sampleLoading={!!scan && sampleQ.isLoading} scanOk={!!scanKey} example={example} signedIn={!!user} onGate={() => setGate("download")} gated={gateDownload} layers={layers} setLayers={setLayers} />
@@ -1195,6 +1207,9 @@ function Rail({
             </p>
           )}
         </div>
+        {/* MOCKUP: layers and quality ranges are options, not steps everyone takes */}
+        <details className="fopts">
+          <summary>File options · gene counts, any quality</summary>
         <div className="step">
           <div className="sh">
             <span>
@@ -1265,6 +1280,7 @@ function Rail({
             </p>
           )}
         </div>
+        </details>
         <button type="button" className={`go${dl.kind === "done" ? " done" : ""}`} disabled={busy(dl) || rc.cells === 0} onClick={download}>
           {dl.kind === "idle" && (rc.cells ? <>Download {fmt(shown)} cells</> : <>No cells to download</>)}
           {dl.kind === "error" && <>Try again</>}

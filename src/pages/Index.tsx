@@ -1,6 +1,6 @@
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { SITE_BASE } from "@/lib/channel";
-import Find from "./Find";
+import LandingProposal from "./LandingProposal";
 
 // The home page is a box to describe cells in, and the reasons to use it. Who arrives and what each part must do is in
 // docs/LANDING.md; how the data is made is on /data. The page is prerendered at build time
@@ -34,7 +34,7 @@ const JSON_LD = {
 
 const Index = () => {
   usePageMeta({ path: "/", jsonLd: JSON_LD });
-  return <Find />;
+  return <LandingProposal />; // MOCKUP: the calm home page; the explorer stays at /search
 };
 
 export default Index;

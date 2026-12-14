@@ -161,7 +161,7 @@ export function Row({ label, cells, total, state, onToggle, depth = 0, caret, op
   const w = total > 0 ? Math.max(cells > 0 ? 0.6 : 0, Math.min(100, (100 * cells) / total)) : 0;
   return (
     <div
-      className={`r ${state}${cells > 0 ? "" : " z"}`}
+      className={`r ${state}${cells > 0 ? "" : " z"}${/not recorded$/.test(label) ? " nr" : ""}`}
       role="checkbox"
       tabIndex={0}
       aria-checked={state === "on" ? true : state === "off" ? false : "mixed"}
