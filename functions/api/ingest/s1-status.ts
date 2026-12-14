@@ -5,8 +5,8 @@
  * Beta only, `X-Ingest-Token`. Body: { "updates": [ { "sample", "gse?", "status", "reason?", "object_url?", "assay?", "read_pairs?", "attempt?", "release?" } ] },
  * at most 500 per post. status is scheduled, held, running, counts_available or needs_debug. object_url goes only with counts_available.
  * A sample that is held (multiplexed or unknown pool, D-137) moves on only when the update names a release route:
- * tag_demultiplexing, author_labels, not_pooled or reprocessed (only for a sample withdrawn for shifted UMI positions, once its rerun
- * is published); other updates for it are refused and listed in `refused`.
+ * tag_demultiplexing, author_labels, not_pooled, donor_genotype (cells split by their variants, neutral donor names) or reprocessed (only
+ * for a sample withdrawn for shifted UMI positions, once its rerun is published); other updates for it are refused and listed in `refused`.
  * The campaign shipper calls this after fetch (running), after a verified s1-publish (counts_available), on a failed gate (needs_debug)
  * and when a hold is released.
  */
