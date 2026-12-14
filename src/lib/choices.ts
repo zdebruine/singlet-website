@@ -27,7 +27,7 @@ const isLeaf = (e: unknown): e is Leaf => !!e && typeof (e as Leaf).field === "s
 const norm = (s: string) => s.toLowerCase().replace(/_/g, " ").trim();
 
 /** Values of a field the page shows: key -> id or label as the API names it. */
-function valueNames(cube: Cube, field: string): { key: number; name: string | null }[] {
+export function valueNames(cube: Cube, field: string): { key: number; name: string | null }[] {
   const w = cube.w;
   if (field === "cell_type") return w.cell_types.map((t, i) => ({ key: i, name: t.id }));
   if (field === "ancestry") return w.ancestries.map((a, i) => ({ key: i, name: i === 0 ? null : a.id }));
@@ -89,6 +89,11 @@ export function whereToChoices(where: unknown, filters: FilterInfo[], cube: Cube
       const hi = e.max ?? 150;
       c.age = [Math.max(lo, c.age?.[0] ?? -Infinity), Math.min(hi, c.age?.[1] ?? Infinity)];
       c.noAge = true;
+      return;
+    }
+    if (api === "year" && !neg) {
+      const [a, b] = cube.yearSpan;
+      c.year = [Math.max(Math.ceil(e.min ?? a), a), Math.min(Math.floor(e.max ?? b), b)];
       return;
     }
     if ((api === "n_umi" || api === "n_genes") && !neg) {
@@ -189,6 +194,7 @@ export function choicesWhere(cube: Cube, c: Choices): Tree | null {
   }
   if (c.keep) parts.push(anyOf("sample", cube.w.samples.gsm.filter((_, i) => c.keep!.has(i))));
   if (c.age || c.noAge) parts.push(ageWhere(cube, c));
+  if (c.year) parts.push({ field: "year", min: c.year[0], max: c.year[1] });
   if (c.umi) parts.push({ field: "n_umi", min: c.umi[0], max: c.umi[1] });
   if (c.genes) parts.push({ field: "n_genes", min: c.genes[0], max: c.genes[1] });
   return parts.length === 0 ? null : parts.length === 1 ? parts[0] : { and: parts };
@@ -241,6 +247,7 @@ export function describeChoices(cube: Cube, c: Choices, max = 3, rc?: Recount): 
   }
   if (c.age) out.push(`age ${ageText(c.age)}`);
   if (c.noAge && !c.age) out.push("age recorded");
+  if (c.year) out.push(c.year[0] === c.year[1] ? `studies from ${c.year[0]}` : `studies from ${c.year[0]} to ${c.year[1]}`);
   if (c.studies.size) out.push(`${cube.nStudies - c.studies.size} of ${cube.nStudies} studies`);
   if (c.keep) out.push(`${c.keep.size} named samples`);
   return out;

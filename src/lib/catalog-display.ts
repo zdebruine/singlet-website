@@ -1,3 +1,5 @@
+import { chemistryLabel } from "../../functions/_shared/chemistry";
+
 /**
  * Display-layer rules for the catalog UI.
  * These never change stored values — they only affect what users see.
@@ -14,29 +16,9 @@ export const FLAGGED_CELLS_LABEL = "flagged — under review";
 /** Implausibly high, but no median-UMI value exists to confirm it either way. */
 export const UNVERIFIED_CELLS_LABEL = "unverified";
 
-/** Friendly label for protocol values whose stored form is opaque. */
-const PROTOCOL_LABELS: Record<string, string> = {
-  "10x_suspect": "10x (version unconfirmed)",
-  "10xv2": "10x 3' v2",
-  "10xv3": "10x 3' v3",
-  "10x-3p-v2": "10x 3' v2",
-  "10x-3p-v3": "10x 3' v3",
-  "10xv3_5prime": "10x 5'",
-  "10x-5p": "10x 5'",
-  dropseq: "Drop-seq",
-  indrop: "inDrop",
-  smartseq2: "Smart-seq2",
-  smartseq3: "Smart-seq3",
-  citeseq: "CITE-seq",
-  bd_rhapsody: "BD Rhapsody",
-  seqwell: "Seq-Well",
-  spatial: "Spatial",
-  unknown: "Unknown",
-};
-
+/** Readable label for a stored protocol (chemistry) code: 5' / 3' rather than the code's 5p / 3p (functions/_shared/chemistry.ts). */
 export function protocolLabel(protocol: string | null | undefined): string {
-  if (!protocol) return "—";
-  return PROTOCOL_LABELS[protocol] ?? protocol;
+  return chemistryLabel(protocol) || "—";
 }
 
 /**

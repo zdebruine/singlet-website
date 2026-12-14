@@ -129,6 +129,11 @@ export interface Part {
   /** the samples of the part and the cells wanted from each, so a part too big to read at once can be split */
   base?: unknown;
   samples?: { gsm: string; cells: number }[];
+  /**
+   * A file of the uniform sample (src/lib/uniform.ts): `total` cells in the whole download, `rest` this bin still gives after this file
+   * (more files continue the same draw with `after`, the previous file's X-Export-Draw-Next).
+   */
+  draw?: { total: number; rest: number; after?: string | null };
 }
 
 /** The non-zero values a file may hold (the data Worker refuses over 30 M), with room for the estimate's error. */
@@ -181,6 +186,11 @@ export function overBudget(e: unknown): number {
 
 /** A part refused as over budget, as smaller parts: its samples in two halves, or one sample with fewer cells. */
 export function splitPart(p: Part, ratio: number): Part[] {
+  // a file of the uniform sample: a smaller file, and the cells it no longer holds come in the next file of the same draw
+  if (p.draw) {
+    const n = Math.floor(p.maxCells / (ratio * 1.15));
+    return n >= 1 ? [{ ...p, maxCells: n, draw: { ...p.draw, rest: p.draw.rest + (p.maxCells - n) } }] : [];
+  }
   // groups: a file for each group (each still carries its group's name)
   if (p.groups && p.groups.length > 1) return p.groups.map((g) => ({ where: p.where, maxCells: p.maxCells, groups: [g], low: p.low }));
   if (p.groups) return p.maxCells > 1 ? [{ ...p, maxCells: Math.floor(p.maxCells / (ratio * 1.15)) }] : [];
@@ -207,10 +217,15 @@ export function splitPart(p: Part, ratio: number): Part[] {
 /**
  * Download one file of the export: the zip comes back as a stream; `onBytes` reports progress. Returns the blob and the file name.
  */
-export async function downloadPart(part: Part, layer: string, onBytes: (n: number) => void, signal?: AbortSignal): Promise<{ blob: Blob; name: string; cells: number }> {
+export async function downloadPart(part: Part, layer: string, onBytes: (n: number) => void, signal?: AbortSignal): Promise<{ blob: Blob; name: string; cells: number; next: string | null }> {
   const body: Record<string, unknown> = { where: part.where, max_cells: part.maxCells, modality: layer, format: "mtx" };
   if (part.groups) body.groups = part.groups;
   if (part.low) body.include_low_qc = true;
+  if (part.draw) {
+    body.sampling = "uniform";
+    body.total_cells = part.draw.total;
+    if (part.draw.after) body.after = part.draw.after;
+  }
   const res = await fetch(`${API_BASE}/api/cells/export`, { method: "POST", signal, credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   if (!res.ok || !res.body) {
     const t = await res.text().catch(() => "");
@@ -237,7 +252,7 @@ export async function downloadPart(part: Part, layer: string, onBytes: (n: numbe
     onBytes(got);
   }
   const cells = Number(res.headers.get("x-export-cells")) || part.maxCells * (part.groups?.length ?? 1);
-  return { blob: new Blob(chunks, { type: "application/zip" }), name, cells };
+  return { blob: new Blob(chunks, { type: "application/zip" }), name, cells, next: res.headers.get("x-export-draw-next") };
 }
 
 export function saveBlob(blob: Blob, name: string): void {
@@ -273,7 +288,5 @@ const bump = (k: string) => {
 export const FREE_DOWNLOADS = 10;
 /** Searches a signed-out visitor may make before the page asks them to sign in (choosing values by hand is never counted). */
 export const FREE_AI_SEARCHES = 10;
-/** Cells one signed-out download may hold. */
-export const SIGNED_OUT_CELLS = 100_000;
 export const downloads = { count: () => read(DL_KEY), bump: () => bump(DL_KEY) };
 export const aiSearches = { count: () => read(AI_KEY), bump: () => bump(AI_KEY) };

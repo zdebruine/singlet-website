@@ -1,0 +1,163 @@
+/**
+ * The site's download as a uniform random sample of the selection: every matching cell has the same chance to be in it, across
+ * studies, with no floor per study. At most DOWNLOAD_MAX cells, signed in or not (the server refuses a chain of files that says more).
+ *
+ * One file reads a few samples (each costs its headers and cell table, whatever it gives), so the samples are first put in bins a file
+ * can read (BIN_STUDIES studies, BIN_SAMPLES samples, BIN_SIZE cells; studies taken in turn so a bin mixes studies). With f = the cells
+ * wanted / the matching cells, a bin whose share f x cells fills a file (or all it has) is always drawn and gives that share; any other
+ * bin is drawn with chance share / what a file takes from it and then gives a full file. So a cell's chance is f in every bin. The bins
+ * drawn are chosen by systematic sampling with a seeded offset, then every bin's cells are scaled so the download holds exactly the
+ * number asked. Within a bin the cell index draws the cells (export `sampling: "uniform"`), whole chunks at a time, with a fixed seed.
+ *
+ * Pure: the page calls drawUniform with the browser's per-sample counts.
+ */
+
+/** Cells one download may hold, signed in or not (owner, 2026-12-14). The server's DOWNLOAD_MAX. */
+export const DOWNLOAD_MAX = 100_000;
+/** Cells one file holds at most (the export's cap). */
+export const FILE_CELLS = 10_000;
+export const BIN_STUDIES = 10;
+export const BIN_SAMPLES = 16;
+/** Cells (all of them, not only the matching ones) of the samples one file reads: what its read budget allows next to 10,000 cells. */
+export const BIN_SIZE = 60_000;
+
+export interface UniSample {
+  gsm: string;
+  study: number;
+  organism: number;
+  /** matching cells */
+  cells: number;
+  /** every cell of the sample */
+  size: number;
+}
+
+export interface Bin {
+  samples: UniSample[];
+  cells: number;
+}
+
+export interface DrawnBin extends Bin {
+  /** cells to take from the bin */
+  take: number;
+  /** its chance to be drawn */
+  p: number;
+}
+
+/** mulberry32: a small seeded generator in [0, 1). */
+export function rng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A seed from a string (the selection), so the same selection gives the same draw. */
+export function seedOf(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+/**
+ * The matching samples in bins a file can read: per organism, studies take turns (each study's samples by accession), and a bin closes
+ * at BIN_STUDIES studies, BIN_SAMPLES samples or BIN_SIZE cells (a larger sample has a bin to itself).
+ */
+export function binSamples(samples: UniSample[]): Bin[] {
+  const out: Bin[] = [];
+  const orgs = [...new Set(samples.filter((s) => s.cells > 0).map((s) => s.organism))].sort((a, b) => a - b);
+  for (const org of orgs) {
+    const studies = new Map<number, UniSample[]>();
+    for (const s of samples) if (s.cells > 0 && s.organism === org) (studies.get(s.study) ?? studies.set(s.study, []).get(s.study)!).push(s);
+    const lists = [...studies.entries()].sort((a, b) => a[0] - b[0]).map(([, l]) => l.sort((a, b) => (a.gsm < b.gsm ? -1 : a.gsm > b.gsm ? 1 : 0)));
+    const turns: UniSample[] = [];
+    for (let r = 0, more = true; more; r++) {
+      more = false;
+      for (const l of lists)
+        if (r < l.length) {
+          turns.push(l[r]);
+          more = true;
+        }
+    }
+    let cur: UniSample[] = [];
+    let size = 0;
+    const close = () => {
+      if (cur.length) out.push({ samples: cur, cells: cur.reduce((k, s) => k + s.cells, 0) });
+      cur = [];
+      size = 0;
+    };
+    for (const s of turns) {
+      const st = new Set(cur.map((x) => x.study));
+      const sz = Math.max(s.size, s.cells);
+      if (cur.length && (cur.length >= BIN_SAMPLES || (!st.has(s.study) && st.size >= BIN_STUDIES) || size + sz > BIN_SIZE)) close();
+      cur.push(s);
+      size += sz;
+    }
+    close();
+  }
+  return out;
+}
+
+/** Whole numbers summing to `total` in proportion to `w`, none above its cap (largest remainder). */
+function share(total: number, w: number[], cap: number[]): number[] {
+  const out = w.map(() => 0);
+  let rest = Math.min(total, cap.reduce((a, b) => a + b, 0));
+  for (let guard = 0; rest > 0 && guard < 50; guard++) {
+    const open = w.map((_, i) => i).filter((i) => out[i] < cap[i] && w[i] > 0);
+    if (!open.length) break;
+    const W = open.reduce((a, i) => a + w[i], 0);
+    const exact = open.map((i) => Math.min(cap[i] - out[i], (rest * w[i]) / W));
+    const base = exact.map(Math.floor);
+    open.forEach((i, k) => (out[i] += base[k]));
+    let left = rest - base.reduce((a, b) => a + b, 0);
+    const order = open.map((i, k) => ({ i, r: exact[k] - base[k] })).sort((a, b) => b.r - a.r || a.i - b.i);
+    for (const x of order) {
+      if (left <= 0) break;
+      if (out[x.i] < cap[x.i]) {
+        out[x.i]++;
+        left--;
+      }
+    }
+    rest = left;
+  }
+  return out;
+}
+
+/**
+ * The bins drawn and the cells each gives: exactly min(target, DOWNLOAD_MAX, matching cells) in all. `seed` fixes the draw (the page
+ * uses the selection's own, so the same selection gives the same cells).
+ */
+export function drawUniform(samples: UniSample[], target: number, seed: number): { bins: DrawnBin[]; total: number; f: number } {
+  const bins = binSamples(samples);
+  const C = bins.reduce((k, b) => k + b.cells, 0);
+  const T = Math.max(0, Math.min(Math.floor(target), DOWNLOAD_MAX, C));
+  if (!T) return { bins: [], total: 0, f: 0 };
+  const f = T / C;
+  const r = rng(seed);
+  const u = r();
+  let acc = 0;
+  const drawn: DrawnBin[] = [];
+  const room: number[] = [];
+  for (const b of bins) {
+    const want = f * b.cells;
+    const full = Math.min(FILE_CELLS, b.cells);
+    const p = Math.min(1, want / full);
+    // systematic sampling: the points u, u + 1, u + 2, ... ; a bin is drawn when one falls in its stretch of length p
+    const hit = Math.floor(acc + p - u) > Math.floor(acc - u) || p >= 1;
+    acc += p;
+    if (!hit) continue;
+    drawn.push({ ...b, take: p >= 1 ? want : full, p });
+    room.push(b.cells);
+  }
+  // exactly T: every drawn bin scaled alike (whole cells, none above what it holds)
+  const take = share(
+    T,
+    drawn.map((b) => b.take),
+    room
+  );
+  const out = drawn.map((b, i) => ({ ...b, take: take[i] })).filter((b) => b.take > 0);
+  return { bins: out, total: out.reduce((k, b) => k + b.take, 0), f };
+}

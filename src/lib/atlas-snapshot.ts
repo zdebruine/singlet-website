@@ -16,6 +16,9 @@ export interface Snapshot {
   cell_types: { label: string; parent: number }[];
   ctOwn: number[];
   age: Recount["age"];
+  year?: Recount["year"];
+  /** the examples the atlas answered when the page was built (src/lib/examples.ts) */
+  examples?: string[];
   studyRows: StudyRow[];
   nStudyRows: number;
 }
@@ -35,6 +38,7 @@ export function makeSnapshot(atlas: AtlasWire, studyRows = 100): Snapshot {
     cell_types: atlas.cell_types.map((t) => ({ label: t.label, parent: t.parent })),
     ctOwn: Array.from(rc.ctOwn, Math.round),
     age: rc.age,
+    year: rc.year,
     studyRows: rows.slice(0, studyRows).map((r) => ({ ...r, authors: null })),
     nStudyRows: rows.length,
   };
@@ -75,6 +79,6 @@ export function snapshotView(s: Snapshot): { tree: TreeSource; rc: Recount } {
       return out;
     },
   };
-  const rc: Recount = { cells: s.cells, samples: s.samples, studies: s.studies, fields: s.fields, ctOwn, ctTree, studyRows: s.studyRows, age: s.age, perSample: new Float64Array(0), ms: 0 };
+  const rc: Recount = { cells: s.cells, samples: s.samples, studies: s.studies, fields: s.fields, ctOwn, ctTree, studyRows: s.studyRows, age: s.age, year: s.year ?? { lo: [], cells: [], min: 0, max: 0, known: 0, unknown: 0 }, perSample: new Float64Array(0), ms: 0 };
   return { tree, rc };
 }

@@ -7,6 +7,7 @@
  * shows what it would add back. Per-cell ranges are not in the rows: `qc` holds, per (sample, cell type, sex), the share
  * of cells inside the ranges, first estimated from a sample of cells and then replaced by the cell index's exact count.
  */
+import { chemistryLabel } from "../../functions/_shared/chemistry";
 
 export interface CubeWire {
   v: 1;
@@ -117,6 +118,8 @@ export interface Choices {
   /** the only samples in play when a question named samples (null: every sample) */
   keep: Set<number> | null;
   age: [number, number] | null;
+  /** the studies' years (GEO public date), inclusive; samples of a study without a year are left out while a range is set */
+  year: [number, number] | null;
   /** leave out the samples with no exact age (kept by default, whatever the age range) */
   noAge?: boolean;
   umi: [number, number] | null;
@@ -125,7 +128,7 @@ export interface Choices {
   low: boolean;
 }
 
-export const noChoices = (): Choices => ({ out: {}, studies: new Set(), keep: null, age: null, umi: null, genes: null, low: false });
+export const noChoices = (): Choices => ({ out: {}, studies: new Set(), keep: null, age: null, year: null, umi: null, genes: null, low: false });
 
 export interface Value {
   key: number;
@@ -167,6 +170,8 @@ export interface Recount {
   ctTree: Float64Array;
   studyRows: StudyRow[];
   age: Hist & { known: number; unknown: number };
+  /** cells per study year (one bin a year), passing every other choice */
+  year: Hist & { known: number; unknown: number };
   /** cells per sample that pass every choice (local sample index) */
   perSample: Float64Array;
   ms: number;
@@ -204,6 +209,10 @@ export class Cube {
   /** field -> per sample, its codes (term fields: several; others: one) */
   readonly sampleCodes: Record<string, Int32Array[]>;
   readonly ages: Float64Array;
+  /** each sample's study year (GEO public date), 0 when not known */
+  readonly years: Int32Array;
+  /** the first and last study year in the atlas */
+  readonly yearSpan: [number, number];
   /** development stage terms that place a sample before birth: term code -> age (years relative to birth) */
   readonly prenatal: Map<number, number>;
   readonly qcTier: Uint8Array;
@@ -250,6 +259,14 @@ export class Cube {
       });
     }
     this.ages = Float64Array.from((w.samples.age ?? []) as (number | null)[], (a) => (a == null ? NaN : a));
+    this.years = Int32Array.from(w.samples.study, (g) => {
+      const y = Number(w.studies[g]?.year);
+      return y >= 1990 && y <= 2100 ? y : 0;
+    });
+    let y0 = Infinity;
+    let y1 = -Infinity;
+    for (const y of this.years) if (y) (y0 = Math.min(y0, y)), (y1 = Math.max(y1, y));
+    this.yearSpan = y0 <= y1 ? [y0, y1] : [0, 0];
     // before birth there is no age in years: the sample's development stage places it, when its label gives weeks
     this.prenatal = new Map();
     (w.terms.development_stage ?? []).forEach(([, label], k) => {
@@ -267,6 +284,16 @@ export class Cube {
     this.ctParent.forEach((p, i) => this.ctKids.set(p, [...(this.ctKids.get(p) ?? []), i]));
   }
 
+  private size: Float64Array | null = null;
+  /** Every cell of each sample (all its rows), whatever the choices. */
+  sampleSize(): Float64Array {
+    if (!this.size) {
+      this.size = new Float64Array(this.nSamples);
+      for (let r = 0; r < this.n; r++) this.size[this.s[r]] += this.cells[r];
+    }
+    return this.size;
+  }
+
   /** The label of a value of a field. */
   label(field: string, key: number): string {
     if (key === NONE) return field === "ancestry" ? "not called" : "not recorded";
@@ -275,6 +302,7 @@ export class Cube {
     if (field === "ancestry") return key === 0 ? "not called" : ancestryLabel(this.w.ancestries[key]?.label ?? "unknown");
     if (TERM_FIELDS[field]) return this.w.terms[TERM_FIELDS[field]]?.[key]?.[1] ?? "unknown";
     const list = this.w.vocab[field];
+    if (field === "chemistry") return chemistryLabel(list?.[key]) || "unknown";
     return (list?.[key] ?? "unknown").replace(/_/g, " ");
   }
 
@@ -322,6 +350,7 @@ export class Cube {
     // per sample: which sample-level choice it fails (-1 none, -2 more than one); field indices into sampleFields, then study, age
     const STUDY = sampleFields.length;
     const AGE = STUDY + 1;
+    const YEAR = STUDY + 2;
     const gone = this.gone(c);
     const sFail = new Int32Array(S).fill(-1);
     for (let i = 0; i < S; i++) if (gone[i]) sFail[i] = -3;
@@ -341,6 +370,11 @@ export class Cube {
       for (let i = 0; i < S; i++) {
         const a = this.ages[i];
         if (Number.isNaN(a) ? c.noAge : c.age && !(a >= c.age[0] && a <= c.age[1])) fail(i, AGE);
+      }
+    if (c.year)
+      for (let i = 0; i < S; i++) {
+        const y = this.years[i];
+        if (!y || y < c.year[0] || y > c.year[1]) fail(i, YEAR);
       }
 
     const ctOut = this.ctOutMask(c);
@@ -450,6 +484,23 @@ export class Cube {
     }
     const age: Recount["age"] = { lo: AGE_BINS.map((x) => x.lo), cells: binCells, min: AGE_BINS[0].lo, max: AGE_TOP, known, unknown };
 
+    // years: cells per study year passing every other choice
+    const [ya, yb] = this.yearSpan;
+    const yCells = new Array<number>(ya ? yb - ya + 1 : 0).fill(0);
+    let yKnown = 0;
+    let yUnknown = 0;
+    for (let i = 0; i < S; i++) {
+      const w = nearSample[i];
+      if (!w || (sFail[i] !== -1 && sFail[i] !== YEAR)) continue;
+      const y = this.years[i];
+      if (!y) yUnknown += w;
+      else {
+        yCells[y - ya] += w;
+        yKnown += w;
+      }
+    }
+    const year: Recount["year"] = { lo: yCells.map((_, k) => ya + k), cells: yCells, min: ya, max: ya ? yb + 1 : 0, known: yKnown, unknown: yUnknown };
+
     let samples = 0;
     const studies = new Set<number>();
     for (let i = 0; i < S; i++)
@@ -457,7 +508,7 @@ export class Cube {
         samples++;
         studies.add(study[i]);
       }
-    return { cells: Math.round(total), samples, studies: studies.size, fields, ctOwn: ctCells, ctTree, studyRows, age, perSample, ms: performance.now() - t0 };
+    return { cells: Math.round(total), samples, studies: studies.size, fields, ctOwn: ctCells, ctTree, studyRows, age, year, perSample, ms: performance.now() - t0 };
   }
 }
 
@@ -466,6 +517,7 @@ export function relaxHints(cube: Cube, c: Choices): { what: string; cells: numbe
   const tries: { what: string; apply: (c: Choices) => Choices }[] = [];
   for (const f of FIELDS) if (c.out[f.key]?.size) tries.push({ what: `any ${f.title.toLowerCase()}`, apply: (x) => ({ ...x, out: { ...x.out, [f.key]: new Set() } }) });
   if (c.age || c.noAge) tries.push({ what: "any age", apply: (x) => ({ ...x, age: null, noAge: false }) });
+  if (c.year) tries.push({ what: "any year", apply: (x) => ({ ...x, year: null }) });
   if (c.studies.size) tries.push({ what: "every study", apply: (x) => ({ ...x, studies: new Set() }) });
   if (c.keep) tries.push({ what: "every sample", apply: (x) => ({ ...x, keep: null }) });
   if (!c.low) tries.push({ what: "low-QC samples", apply: (x) => ({ ...x, low: true }) });
