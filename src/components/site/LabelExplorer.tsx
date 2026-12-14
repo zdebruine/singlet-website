@@ -4,7 +4,7 @@
  * src/lib/site-facts.ts (each with its source), coverage comes live from /api/cells/fields. A label with no measured check
  * says so.
  */
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { cellShare, useCellFields, type CellFieldInfo } from "@/lib/cell-fields";
@@ -125,7 +125,7 @@ export const LABELS: LabelInfo[] = [
     name: "Cells and QC",
     group: "reads",
     what: "Which barcodes are cells, with molecules, genes and mitochondrial share per cell.",
-    how: "A statistical test against empty droplets, barcode by barcode.",
+    how: "A knee call on molecules per barcode, with an EmptyDrops-style test against empty droplets alongside.",
     measure: `Recall and precision against published cell lists, on ${LABEL_CHECKS.cellsDatasets} reference datasets.`,
     figure: () => ({
       value: `${Math.round(LABEL_CHECKS.cellsRecall[0] * 100)}–${pct(LABEL_CHECKS.cellsRecall[1])}`,
@@ -179,19 +179,6 @@ export function LabelExplorer({ compact, className }: { compact?: boolean; class
   const fields = useCellFields();
   const [id, setId] = useState(LABELS[0].id);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const root = useRef<HTMLDivElement>(null);
-  // a link to /docs/labels#tissue (from the search page's ? marks) opens that label's tab
-  useEffect(() => {
-    const open = () => {
-      const h = decodeURIComponent(window.location.hash.slice(1));
-      if (!LABELS.some((l) => l.id === h)) return;
-      setId(h);
-      requestAnimationFrame(() => root.current?.scrollIntoView({ block: "start" }));
-    };
-    open();
-    window.addEventListener("hashchange", open);
-    return () => window.removeEventListener("hashchange", open);
-  }, []);
   const uid = useId();
   const label = LABELS.find((l) => l.id === id) ?? LABELS[0];
   const fig = label.figure(fields);
@@ -206,7 +193,7 @@ export function LabelExplorer({ compact, className }: { compact?: boolean; class
   };
 
   return (
-    <div ref={root} className={cn("site-card scroll-mt-20", compact ? "p-5" : "p-5 md:p-7", className)}>
+    <div className={cn("site-card scroll-mt-20", compact ? "p-5" : "p-5 md:p-7", className)}>
       <div role="tablist" aria-label="Labels" aria-orientation="horizontal" className="space-y-3">
         {GROUPS.map(([g, title]) => (
           <div key={g} role="presentation">

@@ -28,7 +28,6 @@ export const EXAMPLES: Example[] = [
   { q: "blood from donors aged 1 to 10" },
   { q: "heart cells from donors aged 40 to 60" },
   { q: "bone marrow from donors with leukemia" },
-  { q: "endothelial cells in glioblastoma" },
   { q: "monocytes from donors of East Asian ancestry" },
   {
     q: "week-21 cortical organoids, PTEN knockout vs wild type",

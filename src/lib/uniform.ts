@@ -127,8 +127,47 @@ function share(total: number, w: number[], cap: number[]): number[] {
 }
 
 /**
- * The bins drawn and the cells each gives: exactly min(target, DOWNLOAD_MAX, matching cells) in all. `seed` fixes the draw (the page
- * uses the selection's own, so the same selection gives the same cells).
+ * The common number of cells a drawn bin gives, and what each bin is: "all" bins (f x cells reaches it) give f x cells and are always
+ * drawn; "draw" bins (at least that many cells) are drawn with chance f x cells / m and give m; smaller bins are drawn with chance f and
+ * give all their cells. m starts at a full file and is lowered until the draw bins' chances add up to a whole number, so systematic
+ * sampling draws exactly that many of them (a fixed number keeps every cell's chance at f when the total is made exact below).
+ */
+function plan(bins: Bin[], f: number): { m: number; kind: ("all" | "draw" | "small")[] } {
+  let m = FILE_CELLS;
+  const kinds = (mm: number) => bins.map((b) => (f * b.cells >= mm ? "all" : b.cells >= mm ? "draw" : "small"));
+  let kind = kinds(m);
+  for (let guard = 0; guard < 64; guard++) {
+    const R = bins.reduce((k, b, i) => k + (kind[i] === "draw" ? f * b.cells : 0), 0);
+    let next: number;
+    if (R <= 0) {
+      // no bin is large enough: the largest of the small ones sets m
+      const small = bins.filter((_, i) => kind[i] === "small").map((b) => b.cells);
+      if (!small.length) break;
+      next = Math.max(...small);
+    } else next = R / Math.ceil(R / FILE_CELLS - 1e-9);
+    if (Math.abs(next - m) < 1e-9) break;
+    m = next;
+    kind = kinds(m);
+  }
+  return { m, kind };
+}
+
+/** Systematic sampling: which of the chances `p` (each at most 1) a random start `u` in [0, 1) picks. */
+function systematic(p: number[], u: number): boolean[] {
+  let acc = 0;
+  return p.map((x) => {
+    const hit = Math.floor(acc + x - u + 1e-12) > Math.floor(acc - u + 1e-12);
+    acc += x;
+    return hit;
+  });
+}
+
+/**
+ * The bins drawn and the cells each gives: exactly min(target, DOWNLOAD_MAX, matching cells) in all, and every matching cell with the
+ * same chance f = that total / the matching cells. Bins with f x cells of a full file or more are always read (f x cells, over several
+ * files when needed); smaller bins are drawn (see plan). What the small bins happen to give is balanced by the drawn large ones, whose
+ * number is fixed, so the total is exact and each cell's chance stays f on average. `seed` fixes the draw (the page uses the
+ * selection's own, so the same selection gives the same cells).
  */
 export function drawUniform(samples: UniSample[], target: number, seed: number): { bins: DrawnBin[]; total: number; f: number } {
   const bins = binSamples(samples);
@@ -137,26 +176,35 @@ export function drawUniform(samples: UniSample[], target: number, seed: number):
   if (!T) return { bins: [], total: 0, f: 0 };
   const f = T / C;
   const r = rng(seed);
-  const u = r();
-  let acc = 0;
+  const { m, kind } = plan(bins, f);
+  const p = bins.map((b, i) => (kind[i] === "all" ? 1 : kind[i] === "draw" ? Math.min(1, (f * b.cells) / m) : f));
+  const pickSmall = systematic(bins.map((_, i) => (kind[i] === "small" ? p[i] : 0)), r());
+  const pickDraw = systematic(bins.map((_, i) => (kind[i] === "draw" ? p[i] : 0)), r());
   const drawn: DrawnBin[] = [];
-  const room: number[] = [];
-  for (const b of bins) {
-    const want = f * b.cells;
-    const full = Math.min(FILE_CELLS, b.cells);
-    const p = Math.min(1, want / full);
-    // systematic sampling: the points u, u + 1, u + 2, ... ; a bin is drawn when one falls in its stretch of length p
-    const hit = Math.floor(acc + p - u) > Math.floor(acc - u) || p >= 1;
-    acc += p;
-    if (!hit) continue;
-    drawn.push({ ...b, take: p >= 1 ? want : full, p });
-    room.push(b.cells);
+  let fixed = 0;
+  const large: number[] = [];
+  bins.forEach((b, i) => {
+    if (kind[i] === "all") {
+      drawn.push({ ...b, take: f * b.cells, p: 1 });
+      fixed += f * b.cells;
+    } else if (kind[i] === "small" && pickSmall[i]) {
+      drawn.push({ ...b, take: b.cells, p: p[i] });
+      fixed += b.cells;
+    } else if (kind[i] === "draw" && pickDraw[i]) {
+      large.push(drawn.length);
+      drawn.push({ ...b, take: m, p: p[i] });
+    }
+  });
+  // the drawn large bins make up what the rest leaves to the total, alike (m on average)
+  if (large.length) {
+    const each = Math.max(0, (T - fixed) / large.length);
+    for (const j of large) drawn[j].take = Math.min(drawn[j].cells, each);
   }
-  // exactly T: every drawn bin scaled alike (whole cells, none above what it holds)
+  // whole cells, exactly T (only rounding, unless a large bin could not give its share)
   const take = share(
     T,
     drawn.map((b) => b.take),
-    room
+    drawn.map((b) => b.cells)
   );
   const out = drawn.map((b, i) => ({ ...b, take: take[i] })).filter((b) => b.take > 0);
   return { bins: out, total: out.reduce((k, b) => k + b.take, 0), f };

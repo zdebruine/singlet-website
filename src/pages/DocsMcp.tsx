@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { Logo } from "@/components/Logo";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import { DocsFrame } from "@/components/site/docs-shell";
 import { CodeBlock } from "@/components/CodeBlock";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -145,16 +144,8 @@ export default function DocsMcp() {
   const signIn = <>Sign in to {SITE_HOST} with Google or GitHub when the browser opens. The first sign-in creates your free account.</>;
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Navbar />
-      <main className="container-site flex-1 py-10 md:py-14">
+    <DocsFrame>
         <article className="prose-doc max-w-[760px]">
-          <p className="text-xs uppercase tracking-wider text-muted-foreground mb-2">
-            <Link to="/docs" className="hover:underline">
-              Docs
-            </Link>{" "}
-            / AI assistants
-          </p>
           <Logo variant="mark" height={28} link={false} className="docs-brand-mark mb-4" />
           <h1 className="text-[36px] md:text-[42px] mb-3">Ask your AI assistant for single-cell data</h1>
           <p className="text-lg text-muted-foreground">
@@ -334,6 +325,11 @@ export default function DocsMcp() {
                 on calls.
               </li>
               <li>
+                Cells drawn from the cell index (export_cells and downloads from the Search page) count against a daily
+                limit: 200,000 cells a day without an account, 2,000,000 a day signed in or with an API key, reset at 00:00 UTC.
+                One request returns at most 10,000 cells from 10 studies.
+              </li>
+              <li>
                 <code className="code-inline">search_datasets</code> reads questions with the built-in vocabulary by default and runs no
                 model: your assistant puts what it understood into the structured filters. With{" "}
                 <code className="code-inline">interpret: "ai"</code> the server's model reads what the vocabulary cannot. Those readings
@@ -401,8 +397,6 @@ export default function DocsMcp() {
             </p>
           </Section>
         </article>
-      </main>
-      <Footer />
-    </div>
+    </DocsFrame>
   );
 }

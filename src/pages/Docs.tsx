@@ -1,34 +1,16 @@
 import { createContext, useContext, useEffect } from "react";
 import { Logo } from "@/components/Logo";
 import { Link, useLocation } from "react-router-dom";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 import { CodeBlock } from "@/components/CodeBlock";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { DOC_TOPICS } from "@/components/site/docs-shell";
+import { DocsFrame } from "@/components/site/docs-shell";
+import { START_SECTIONS } from "@/lib/docs-nav";
 import { cn } from "@/lib/utils";
 import { SITE_BASE } from "@/lib/channel";
 import { MCP_URL } from "@/lib/mcp-snippets";
 import { BUILD_DEPS, EXAMPLE_GSE, GITHUB_ISSUES, GITHUB_REPO, DATA_BASE, PY_INSTALL, R_INSTALL_STANDALONE, pyInstallExtra } from "@/lib/install-snippets";
 
-const SECTIONS = [
-  { id: "start", label: "Get started" },
-  { id: "install", label: "Install" },
-  { id: "load", label: "Load a study" },
-  { id: "cells", label: "Find cells and load them" },
-  { id: "cohorts", label: "Load a saved cohort" },
-  { id: "formats", label: "Write the format you need" },
-  { id: "search", label: "Search from code" },
-  { id: "singlet-file", label: "What each sample carries" },
-  { id: "partial-download", label: "Download part of a study" },
-  { id: "bulk-manifests", label: "Bulk downloads and manifests" },
-  { id: "api-keys", label: "API keys" },
-  { id: "provenance", label: "Provenance and citation" },
-  { id: "comparison", label: "How singlet compares" },
-  { id: "python", label: "Python reference" },
-  { id: "r", label: "R reference" },
-  { id: "pipeline", label: "Run the pipeline (advanced)" },
-] as const;
+const SECTIONS = START_SECTIONS;
 
 const KEY_PLACEHOLDER = "sk_live_…";
 /** The example study (every sample usable) and its first sample. */
@@ -106,42 +88,7 @@ const Docs = () => {
   const next = SECTIONS[idx + 1];
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Navbar />
-      <main className="container-site flex-1 py-10 md:py-14">
-        <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[220px_minmax(0,1fr)] gap-10 xl:gap-16">
-          {/* Sidebar */}
-          <aside className="hidden lg:block">
-            <nav aria-label="Docs sections" className="sticky top-20">
-              <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-3">Docs</p>
-              <ul className="space-y-0.5 border-l border-border">
-                {SECTIONS.map((s) => (
-                  <li key={s.id}>
-                    <a
-                      href={`#${s.id}`}
-                      className={cn(
-                        "block -ml-px pl-3 py-1 text-[13px] border-l transition-colors",
-                        active === s.id
-                          ? "border-primary text-foreground font-medium"
-                          : "border-transparent text-muted-foreground hover:text-foreground",
-                      )}
-                    >
-                      {s.label}
-                    </a>
-                  </li>
-                ))}
-                {[{ to: "/docs/mcp", label: "AI assistants (MCP)" }, ...DOC_TOPICS].map((d) => (
-                  <li key={d.to}>
-                    <Link to={d.to} className="block -ml-px pl-3 py-1 text-[13px] border-l border-transparent text-muted-foreground hover:text-foreground">
-                      {d.label} →
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </aside>
-
-          {/* Content */}
+    <DocsFrame current={active}>
           <article className="prose-doc max-w-[760px] min-w-0">
             <header className="mb-10">
               <Logo variant="mark" height={28} link={false} className="docs-brand-mark mb-4" />
@@ -149,21 +96,6 @@ const Docs = () => {
               <p className="text-[17px] text-muted-foreground">
                 Use singlet.bio from your AI assistant, from Python or R, or on the website. One topic at a time.
               </p>
-              {/* Mobile TOC */}
-              <ul className="lg:hidden mt-5 flex flex-wrap gap-2 !list-none !pl-0 !space-y-0">
-                {SECTIONS.map((s) => (
-                  <li key={s.id}>
-                    <a href={`#${s.id}`} className={cn("chip", active === s.id && "chip-active")}>
-                      {s.label}
-                    </a>
-                  </li>
-                ))}
-                {[{ to: "/docs/mcp", label: "AI assistants (MCP)" }, ...DOC_TOPICS].map((d) => (
-                  <li key={d.to}>
-                    <Link to={d.to} className="chip">{d.label}</Link>
-                  </li>
-                ))}
-              </ul>
             </header>
             <SelectedSection.Provider value={active}>
 
@@ -930,10 +862,7 @@ sc.pp.highly_variable_genes(adata, batch_key="gsm_id")`}
               {next ? <a href={`#${next.id}`} className="text-primary hover:underline">{next.label} →</a> : <span />}
             </nav>
           </article>
-        </div>
-      </main>
-      <Footer />
-    </div>
+    </DocsFrame>
   );
 };
 

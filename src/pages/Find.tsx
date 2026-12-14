@@ -11,7 +11,7 @@ import { loadAtlas } from "@/lib/atlas";
 import { snapshotView, type Snapshot } from "@/lib/atlas-snapshot";
 import { choicesWhere, describeChoices, scoped, whereToChoices } from "@/lib/choices";
 import { AGE_BINS, AGE_TOP, ageText, cellHist, Cube, estimateQc, exactQc, FIELDS, logBins, NONE, noChoices, relaxHints, type CellSample, type Choices, type CubeWire, type Recount, type StudyRow } from "@/lib/cube";
-import { busy, runDownload, uniformParts, type DlState } from "@/lib/download";
+import { amountSteps, busy, runDownload, uniformParts, type DlState } from "@/lib/download";
 import { offeredExamples, pickExample, type Example } from "@/lib/examples";
 import { aiSearches, ask, cellSample, downloads, FILE_LAYERS, FindError, fitParts, FREE_AI_SEARCHES, FREE_DOWNLOADS, LAYERS, rangeCount, type Part } from "@/lib/find-api";
 import { GITHUB_REPO } from "@/lib/install-snippets";
@@ -982,8 +982,6 @@ function codeFor(lang: "python" | "r", files: { body: Record<string, unknown>; c
 
 // ── the rail: download cells ────────────────────────────────────────────────
 
-const STEPS = [1000, 2000, 5000, 10000, 20000, 50000, 100000];
-
 /** One part of the rail: a heading that opens and closes it. */
 function Section({ id, title, open, onToggle, children }: { id: string; title: string; open: boolean; onToggle: () => void; children: ReactNode }) {
   return (
@@ -1039,9 +1037,8 @@ function Rail({
   const [dl, setDl] = useState<DlState>({ kind: "idle" });
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
-  // at most DOWNLOAD_MAX cells, signed in or not (the server refuses more)
-  const cap = Math.min(rc.cells, DOWNLOAD_MAX);
-  const steps = [...STEPS.filter((s) => s < cap), cap];
+  const steps = amountSteps(rc.cells);
+  const cap = steps[steps.length - 1];
   const target = Math.min(want, cap);
   const pos = Math.max(0, steps.findIndex((s) => s >= target));
   // any change to the selection makes the last download stale

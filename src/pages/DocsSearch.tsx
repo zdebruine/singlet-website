@@ -6,6 +6,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { askCells } from "@/integrations/api/cells";
 import { useCellFields } from "@/lib/cell-fields";
 import { fmtCompact, fmtInt } from "@/lib/catalog-display";
+import { BIN_SAMPLES, BIN_STUDIES, DOWNLOAD_MAX, FILE_CELLS } from "@/lib/uniform";
 
 // How search works: where the home page's "Search every cell in under a second" leads. The searches below run in the
 // visitor's browser and show the time they took there (warm round trips measured 0.17 to 0.5 s on 2026-12-11).
@@ -51,7 +52,6 @@ const DocsSearch = () => {
   const fields = useCellFields();
   return (
     <DocsTopicPage
-      crumb="Search"
       title="How search works"
       lede={<>One question searches all {stats ? fmtCompact(stats.cells_in_files) : "the"} cells in the atlas at once. Answers come back in under half a second.</>}
     >
@@ -103,6 +103,37 @@ const DocsSearch = () => {
         )}
         <p>
           How each label is made and measured: <Link to="/docs/labels">Labels</Link>.
+        </p>
+      </TopicSection>
+
+      <TopicSection id="sample" title="How a download draws cells">
+        <p>
+          A download from <Link to="/search">Search</Link> holds up to {fmtInt(DOWNLOAD_MAX)} cells: all of the selection when it is smaller, otherwise a uniform random sample of it.
+          Every matching cell has the same chance to be drawn, whichever study it is in, and no study is given a minimum share.
+        </p>
+        <ul>
+          <li>
+            The chance is the same for every cell: the cells asked for divided by the cells that match. Larger studies give more cells because they have more cells, not because
+            they are favored.
+          </li>
+          <li>
+            The cells are read a file at a time. A file holds up to {fmtInt(FILE_CELLS)} cells from at most {BIN_STUDIES} studies and {BIN_SAMPLES} samples of one species, so the
+            samples are first put into groups a file can read, studies taking turns. Groups are drawn by systematic sampling with a chance in proportion to their matching cells, which
+            keeps each cell's chance the same.
+          </li>
+          <li>
+            Within a group the cell index draws cells in runs of about 35 cells that sit next to each other in the sample, ordered by a hash with a fixed seed. Cells from one run
+            come together, so the sample is clustered at that scale.
+          </li>
+          <li>The seed is fixed: the same selection, asked again, gives the same cells. The files are joined into one in your browser.</li>
+          <li>A study's samples (open its row in the Studies table) download the same way, one sample at a time.</li>
+        </ul>
+        <p>
+          From the API, <code className="code-inline">/api/cells/export</code> with <code className="code-inline">sampling=uniform</code> and{" "}
+          <code className="code-inline">total_cells</code> draws the same way, one file per request; each answer's{" "}
+          <code className="code-inline">X-Export-Draw-Next</code> header is the <code className="code-inline">after</code> of the next file. Without it, the export and the
+          connector's export_cells spread up to 10,000 cells over at most 10 studies, giving each study a share first. Every call counts toward a daily limit on cells (
+          <Link to="/docs/mcp#limits">Limits</Link>).
         </p>
       </TopicSection>
 

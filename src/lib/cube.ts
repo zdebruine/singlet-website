@@ -37,19 +37,19 @@ export const FIELDS: FieldSpec[] = [
   { key: "cell_type", title: "Cell type", level: "cell", source: "from expression", doc: "/docs/labels#cell-type" },
   { key: "tissue", title: "Tissue", level: "sample", source: "from GEO", doc: "/docs/labels#tissue" },
   { key: "tissue_type", title: "Tissue type", level: "sample", source: "from GEO", doc: "/docs/labels#tissue-type" },
-  { key: "sample_kind", title: "Sample kind", level: "sample", source: "from GEO", doc: "/docs/labels#tissue-type" },
+  { key: "sample_kind", title: "Sample kind", level: "sample", source: "from GEO", doc: "/docs/labels#sample-kind" },
   { key: "disease", title: "Disease", level: "sample", source: "from GEO", doc: "/docs/labels#disease" },
   { key: "donor_status", title: "Donor", level: "sample", source: "from GEO", doc: "/docs/labels#donor-status" },
   { key: "sex", title: "Sex", level: "cell", source: "from reads", doc: "/docs/labels#sex" },
   { key: "development_stage", title: "Development stage", level: "sample", source: "from GEO", doc: "/docs/labels#stage" },
   { key: "ancestry", title: "Ancestry", level: "cell", source: "from reads", doc: "/docs/labels#ancestry" },
-  { key: "assay", title: "Assay", level: "sample", source: "from GEO", doc: "/docs/processing#made" },
-  { key: "chemistry", title: "Chemistry", level: "sample", source: "from reads", doc: "/docs/processing#made" },
+  { key: "assay", title: "Assay", level: "sample", source: "from reads", doc: "/docs/labels#assay" },
+  { key: "chemistry", title: "Chemistry", level: "sample", source: "from reads", doc: "/docs/labels#chemistry" },
   { key: "perturbation", title: "Perturbation", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
   { key: "cell_line", title: "Cell line", level: "sample", source: "from GEO", doc: "/docs/labels#cell-line" },
   { key: "tumor_sample_type", title: "Tumor sample", level: "sample", source: "from GEO", doc: "/docs/labels#tumor" },
   { key: "sorted", title: "Sorted population", level: "sample", source: "from GEO", doc: "/docs/labels#sorted" },
-  { key: "organism", title: "Species", level: "sample", source: "from reads", doc: "/docs/processing#made" },
+  { key: "organism", title: "Species", level: "sample", source: "from GEO", doc: "/docs/labels#species" },
 ];
 
 /** Sample fields holding several terms per sample (GEO text mapped to ontologies). The rest hold one code. */
@@ -265,7 +265,11 @@ export class Cube {
     });
     let y0 = Infinity;
     let y1 = -Infinity;
-    for (const y of this.years) if (y) (y0 = Math.min(y0, y)), (y1 = Math.max(y1, y));
+    for (const y of this.years) {
+      if (!y) continue;
+      y0 = Math.min(y0, y);
+      y1 = Math.max(y1, y);
+    }
     this.yearSpan = y0 <= y1 ? [y0, y1] : [0, 0];
     // before birth there is no age in years: the sample's development stage places it, when its label gives weeks
     this.prenatal = new Map();

@@ -47,7 +47,7 @@ export const FIELDS: FieldDef[] = [
     level: "cell",
     kind: "ontology",
     ontology: ["HANCESTRO"],
-    description: "Genetic ancestry group inferred per cell (human donors with enough covered sites; HANCESTRO children of HANCESTRO:0004). Genotypes are never served.",
+    description: "Genetic ancestry group inferred per donor from its reads, carried by each of its cells (human donors with enough covered sites; HANCESTRO children of HANCESTRO:0004). Genotypes are never served.",
     source: "atlas cell index (ancestry)",
     aliases: ["ancestry_genetic", "genetic_ancestry"],
   },
@@ -127,7 +127,7 @@ export const FIELDS: FieldDef[] = [
   { name: "sample", level: "sample", kind: "accession", description: "GEO sample accessions (GSM).", source: "D1 s1_sample", aliases: ["gsm", "gsm_id"] },
   // ── per study
   { name: "study", level: "study", kind: "accession", description: "GEO series accessions (GSE).", source: "D1 s1_sample", aliases: ["gse", "gse_id"] },
-  { name: "year", level: "study", kind: "number", description: "Year the GEO series was submitted.", source: "D1 gse_meta.year" },
+  { name: "year", level: "study", kind: "number", description: "Year of the GEO series' public date (GEO DataSets pdat).", source: "D1 gse_meta.year" },
   { name: "has_publication", level: "study", kind: "boolean", description: "The series lists a PubMed id.", source: "D1 gse.pubmed_ids" },
 ];
 

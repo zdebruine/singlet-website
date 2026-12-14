@@ -5,7 +5,7 @@
  */
 import { downloadPart, overBudget, saveBlob, splitPart, type Part } from "./find-api";
 import { mergeInWorker } from "./merge-zip";
-import { drawUniform, FILE_CELLS, seedOf, type UniSample } from "./uniform";
+import { DOWNLOAD_MAX, drawUniform, FILE_CELLS, seedOf, type UniSample } from "./uniform";
 import { scoped } from "./choices";
 
 export type DlState =
@@ -15,6 +15,17 @@ export type DlState =
   | { kind: "joining"; share: number }
   | { kind: "done"; files: string[]; cells: number; apart?: boolean; name: string }
   | { kind: "error"; message: string };
+
+const STEPS = [1000, 2000, 5000, 10000, 20000, 50000, 100000];
+
+/**
+ * The amounts the download control offers for a selection: the steps below its size, then the size itself, never above
+ * DOWNLOAD_MAX. The same for every visitor, signed in or not (the server refuses a chain of files that says more).
+ */
+export function amountSteps(cells: number): number[] {
+  const cap = Math.max(0, Math.min(Math.floor(cells), DOWNLOAD_MAX));
+  return [...STEPS.filter((s) => s < cap), cap];
+}
 
 export const busy = (s: DlState) => s.kind === "getting" || s.kind === "downloading" || s.kind === "joining";
 

@@ -43,7 +43,6 @@ const DocsProcessing = () => {
   const low = stats?.qc?.rules?.low_qc;
   return (
     <DocsTopicPage
-      crumb="Processing"
       title="How the data is processed"
       lede={
         stats ? (
@@ -109,8 +108,12 @@ const DocsProcessing = () => {
       <TopicSection id="qc" title="Quality rules">
         <p>
           A sample is served when at least {Math.round((low?.min_mapping_rate ?? 0.2) * 100)}% of its reads map, its median cell shows at least {low?.min_median_genes ?? 30} genes
-          and at least {low?.min_cells_called ?? 20} cells are called. Cells are told apart from empty droplets barcode by barcode, and each sample's reads must match the species
-          it is filed under.
+          and at least {low?.min_cells_called ?? 20} cells are called. A study is served only when its reference covers the organism its GEO record names.
+        </p>
+        <p>
+          Each sample carries two cell calls: a knee call on molecules per barcode (the default) and an EmptyDrops-style test against the ambient pool, with its false discovery
+          rate. Each cell carries its molecules (exon and intron), the genes it shows (exon) and its mitochondrial share. On <Link to="/search">Search</Link>, the quality
+          filters keep cells by their molecules and genes.
         </p>
       </TopicSection>
 
