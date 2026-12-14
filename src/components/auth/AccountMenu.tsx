@@ -108,9 +108,6 @@ export function AccountMenu({ className, variant = "nav" }: { className?: string
 
   return (
     <span className={cn("inline-flex items-center gap-4", variant === "menu" && "flex-col items-start gap-3")}>
-    <Link to="/my-data" className={cn("text-[14px] text-muted-foreground hover:text-foreground transition-colors", className)}>
-      Your data
-    </Link>
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button

@@ -43,7 +43,9 @@ export function CodeBlock({
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
+      {/* A block that scrolls sideways takes focus, so the keyboard can scroll it. */}
       <pre
+        tabIndex={wrap ? undefined : 0}
         className={cn(
           "m-0",
           // break-words wraps at spaces first and only splits a token (a URL) when it must.

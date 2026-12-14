@@ -123,7 +123,7 @@ function ExpandedRow({ s, gseId, studyTitle, colSpan, qc }: { s: GsmRow; gseId: 
             <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
               <Detail label="Source">{s.source ?? "—"}</Detail>
               {ownTitle && <Detail label="Sample title">{ownTitle}</Detail>}
-              <Detail label="Assay">{s.assay_family ?? protocolLabel(s.protocol)}{s.protocol && s.assay_family ? <span className="text-muted-foreground"> · {s.protocol}</span> : null}</Detail>
+              <Detail label="Assay">{s.assay_family ?? protocolLabel(s.protocol)}{s.protocol && s.assay_family ? <span className="text-muted-foreground"> · {protocolLabel(s.protocol)}</span> : null}</Detail>
               {s.modality && <Detail label="Modality">{s.modality}</Detail>}
               {s.sex && <Detail label="Sex">{s.sex}</Detail>}
               {s.donor_id && <Detail label="Donor">{s.donor_id}</Detail>}

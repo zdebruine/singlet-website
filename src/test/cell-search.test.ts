@@ -13,6 +13,8 @@ import { buildAtlasCube } from "../../functions/_shared/cells/atlas-cube";
 import { Cube, exactQc, NONE, noChoices, planParts, type Choices, type CubeWire } from "../lib/cube";
 import { anyOf, choicesWhere, scoped, whereToChoices, type FilterInfo } from "../lib/choices";
 import { decodeAtlas } from "../lib/atlas";
+import { atlasLevels, levelRows, NO_NOT_RECORDED, sortLevels, type SortBy } from "../lib/levels";
+import { cellTypeSentence, promptFor } from "../lib/prompt";
 
 const cellTypes = [
   { code: 0, id: null, label: "unknown", anc: [] },
@@ -637,5 +639,108 @@ describe("round 2 helpers", () => {
     expect(ageText([AGE_BINS[1].lo, top(1)])).toBe("2nd trimester");
     expect(ageText([80, 130])).toBe("80s to 90 and over");
     expect(ageText([65, 72])).toBe("65–72 y");
+  });
+});
+
+describe("search page, round 3: panels keep their order, the prompt is plain words", () => {
+  const cube = async () => {
+    const info = async () => new Map([["GSE1", { title: "A study", year: 2021, pmid: "12345", authors: "Doe J, Roe R" }]]);
+    const built = await buildAtlasCube(idx, facts, info);
+    const raw = await new Response(new Blob([built.body]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    return new Cube(decodeAtlas(raw) as unknown as CubeWire);
+  };
+  const SORTED: SortBy[] = ["most", "fewest", "az", "za"];
+
+  it("a panel's rows keep their order whatever is checked, and values with no cells stay with 0", async () => {
+    const c = await cube();
+    const atlasRc = c.recount(noChoices());
+    for (const field of ["tissue", "sex", "ancestry", "chemistry", "tissue_type"]) {
+      const levels = atlasLevels(atlasRc.fields[field]);
+      for (const sort of SORTED) {
+        const base = levelRows(levels, atlasRc.fields[field], sort).map((r) => r.key);
+        expect(base.length, field).toBe(levels.length);
+        // uncheck each value in turn, and every value but one: same rows, same order
+        for (const k of levels.map((l) => l.key)) {
+          for (const out of [new Set([k]), new Set(levels.map((l) => l.key).filter((x) => x !== k))]) {
+            const ch = noChoices();
+            ch.out[field] = out;
+            const rows = levelRows(levels, c.recount(ch).fields[field], sort);
+            expect(rows.map((r) => r.key), `${field} ${sort}`).toEqual(base);
+          }
+        }
+      }
+    }
+    // a selection that leaves a value with no cells: the row stays, with 0
+    const ch = noChoices();
+    const liver = c.w.terms.tissue.findIndex((t) => t[1] === "liver");
+    ch.out.tissue = new Set([liver]);
+    const sexRows = levelRows(atlasLevels(atlasRc.fields.sex), c.recount(ch).fields.sex, "most");
+    expect(sexRows.length).toBe(atlasRc.fields.sex.length);
+    const lungOnly = levelRows(atlasLevels(atlasRc.fields.tissue), c.recount(ch).fields.tissue, "most");
+    expect(lungOnly.find((r) => r.key === liver)).toMatchObject({ out: true });
+    const organism = levelRows(atlasLevels(atlasRc.fields.organism), c.recount(ch).fields.organism, "most");
+    expect(organism.some((r) => r.cells === 0)).toBe(true);
+  });
+
+  it("sorts by the whole atlas, as chosen", async () => {
+    const c = await cube();
+    const levels = atlasLevels(c.recount(noChoices()).fields.sex);
+    const most = sortLevels(levels, "most").map((l) => l.atlas);
+    expect(most).toEqual([...most].sort((a, b) => b - a));
+    expect(sortLevels(levels, "fewest").map((l) => l.atlas)).toEqual([...most].reverse());
+    const az = sortLevels(levels, "az").map((l) => l.label.toLowerCase());
+    expect(az).toEqual([...az].sort());
+    expect(sortLevels(levels, "za").map((l) => l.label)).toEqual(sortLevels(levels, "az").map((l) => l.label).reverse());
+  });
+
+  it("not recorded is left out where it means 'not one', kept where it means unknown", () => {
+    for (const f of ["sorted", "cell_line", "perturbation", "tumor_sample_type"]) expect(NO_NOT_RECORDED.has(f), f).toBe(true);
+    for (const f of ["tissue", "disease", "donor_status", "development_stage", "tissue_type", "sample_kind"]) expect(NO_NOT_RECORDED.has(f), f).toBe(false);
+    const rows = levelRows([{ key: NONE, label: "not recorded", atlas: 5 }, { key: 0, label: "K-562", atlas: 3 }], [], "most", { hideNone: true });
+    expect(rows.map((r) => r.key)).toEqual([0]);
+  });
+
+  it("the prompt names the cells in words: no JSON, no 'In words', the amount and how it is drawn", async () => {
+    const c = await cube();
+    const ch = noChoices();
+    const liver = c.w.terms.tissue.findIndex((t) => t[1] === "liver");
+    ch.out.tissue = new Set([liver]);
+    ch.age = [20, 70];
+    ch.year = [2020, 2022];
+    const rc = c.recount(ch);
+    const p = promptFor(c, ch, rc, { amount: Math.max(1, Math.floor(rc.cells / 2)) });
+    expect(p).not.toMatch(/[{}[\]]/);
+    expect(p).not.toMatch(/In words/i);
+    expect(p).not.toMatch(/"field"|"where"/);
+    expect(p).toMatch(/uniform random sample/);
+    expect(p).toMatch(/aged 20 to 70|20 to 70/);
+    expect(p).toMatch(/2020 to 2022/);
+    expect(p).toMatch(/liver/);
+    const all = promptFor(c, ch, rc, { amount: rc.cells });
+    expect(all).toMatch(/all .* of them/);
+  });
+
+  it("the prompt's cell types match the boxes: a chosen branch is named, never its parent left out", async () => {
+    const c = await cube();
+    const where = { field: "cell_type", any: ["T cell"] };
+    const { choices } = whereToChoices(where, run(where).filters as FilterInfo[], c);
+    expect(cellTypeSentence(c, choices.out.cell_type!)).toBe("cell type: only T cell (with the types under it)");
+    const id = (label: string) => c.w.cell_types.findIndex((_, i) => c.label("cell_type", i) === label);
+    // B cells and their kinds left out, everything else kept: the shorter side is what is left out
+    const b = id("B cell");
+    const off = new Set<number>();
+    const drop = (k: number) => (off.add(k), (c.ctKids.get(k) ?? []).forEach(drop));
+    drop(b);
+    expect(cellTypeSentence(c, off)).toBe("cell type: anything except B cell (with the types under it)");
+    // T cell's own call left out but its kinds kept: said as the call alone, not its branch
+    expect(cellTypeSentence(c, new Set([id("T cell")]))).toBe("cell type: anything except cells called T cell and nothing finer");
+    expect(cellTypeSentence(c, new Set())).toBeNull();
+  });
+
+  it("the chemistry panel reads 5' and 3'", async () => {
+    const c = await cube();
+    const labels = c.recount(noChoices()).fields.chemistry.map((v) => v.label);
+    expect(labels).toContain("10x 3' v3");
+    expect(labels.join(" ")).not.toMatch(/\b10xv\d/);
   });
 });

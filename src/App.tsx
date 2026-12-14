@@ -41,12 +41,7 @@ const Brand = lazyRoute(() => import("./pages/Brand.tsx"));
 const AdminAnalytics = lazyRoute(() => import("./pages/AdminAnalytics.tsx"));
 const AdminMcp = lazyRoute(() => import("./pages/AdminMcp.tsx"));
 const HpcOps = lazyRoute(() => import("./pages/HpcOps.tsx"));
-const ProductHub = lazyRoute(() => import("./pages/ProductHub.tsx"));
-const ProjectDetail = lazyRoute(() => import("./pages/ProjectDetail.tsx"));
-const PrivateStudyDetail = lazyRoute(() => import("./pages/PrivateStudyDetail.tsx"));
 const CohortDetail = lazyRoute(() => import("./pages/CohortDetail.tsx"));
-const WorkspaceDetail = lazyRoute(() => import("./pages/WorkspaceDetail.tsx"));
-const JoinWorkspace = lazyRoute(() => import("./pages/JoinWorkspace.tsx"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -216,12 +211,13 @@ export const AppRoutes = () => (
               <Route path="/account" element={<Account />} />
               <Route path="/admin/analytics" element={<AdminAnalytics />} />
               <Route path="/admin/mcp" element={<AdminMcp />} />
-              <Route path="/my-data" element={<ProductHub />} />
-              <Route path="/projects/:id" element={<ProjectDetail />} />
-              <Route path="/p/:projectId/:studyId" element={<PrivateStudyDetail />} />
               <Route path="/c/:id" element={<CohortDetail />} />
-              <Route path="/workspaces/:slug" element={<WorkspaceDetail />} />
-              <Route path="/join/:token" element={<JoinWorkspace />} />
+              {/* "Your data" (private projects and workspaces) is off the site (owner, 2026-12-14); the API, tables and files stay. */}
+              <Route path="/my-data" element={<Navigate to="/account" replace />} />
+              <Route path="/projects/:id" element={<Navigate to="/account" replace />} />
+              <Route path="/p/:projectId/:studyId" element={<Navigate to="/account" replace />} />
+              <Route path="/workspaces/:slug" element={<Navigate to="/account" replace />} />
+              <Route path="/join/:token" element={<Navigate to="/account" replace />} />
 
               {/* Legal + technical reference (linked from footer / docs) */}
               <Route path="/data-license" element={<DataLicense />} />

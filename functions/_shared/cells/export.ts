@@ -11,6 +11,10 @@
  * with the cells per study. Its `next` link starts the walk through every matching cell: with a cursor the file is that page of
  * /api/cells/slice (./slice.ts, samples in accession order), and its `next` the page after.
  *
+ * `sampling=uniform` (what the site's download asks for, ./uniform.ts): every matching cell equally likely, no floor per study, from at
+ * most 10 studies per file; `after` continues the same draw (the previous file's X-Export-Draw-Next) and `total_cells` says how many
+ * cells the whole download holds (at most 100,000).
+ *
  * Groups: `groups=[{"name": "IPF", "where": {...}}, {"name": "Healthy", "where": {...}}]` (GET JSON or POST body, 1 to
  * MAX_EXPORT_GROUPS) puts a sample of every group into one zip, each spread across the group's own studies: one matrix for all of
  * them, `max_cells` per group (the file's 10,000-cell cap is shared, so each group gives at most 10,000 / groups). manifest.json's
@@ -21,6 +25,7 @@
  * against whoever opened it (their address, or their account when an MCP client asks) rather than against the site.
  */
 import { siteOrigin } from "../channel";
+import { chemistryLabel } from "../chemistry";
 import { CORS_HEADERS } from "../cors";
 import type { AppEnv, WaitUntil } from "../env";
 import type { CellIndex } from "./atlas-index";
@@ -33,6 +38,7 @@ import { DONOR_STATUS, TISSUE_TYPES, TUMOR_SAMPLE_TYPES, type SampleFacts } from
 import { cellLineOf, CULTURED_CELL } from "./cell-lines";
 import { PAGE_CELLS_MAX, slicePage, startCursor, type SlicePage } from "./slice";
 import { SPREAD_RULE, SPREAD_SEED, spreadCells, type SpreadGroupInput, type SpreadResult, type SpreadSample } from "./spread";
+import { parseTotal, UNIFORM_RULE, UNIFORM_SEED, uniformCells } from "./uniform";
 
 export const EXPORT_DEFAULT_CELLS = 2000;
 export const exportBase = () => `${siteOrigin()}/api/cells/export`;
@@ -46,6 +52,12 @@ export interface ExportRequest {
   format: "mtx" | "summary";
   /** Named filters exported together (one matrix, a group per cell); null for the usual one filter. */
   groups: ExportGroup[] | null;
+  /** "spread" (the default: ./spread.ts) or "uniform" (./uniform.ts: every matching cell equally likely; what the site asks for) */
+  sampling: "spread" | "uniform";
+  /** uniform: the previous file's X-Export-Draw-Next, to continue the same draw */
+  after: string | null;
+  /** cells of the whole download this file belongs to (the site's chain of files), at most DOWNLOAD_MAX */
+  total: number | null;
 }
 
 export interface ExportGroup {
@@ -97,7 +109,14 @@ export function parseExportRequest(url: URL, body: Record<string, unknown> | nul
   if (format !== "mtx" && format !== "summary") throw new QueryError("format is mtx (a zip of 10x-style files) or summary (JSON).");
   const groups = parseGroups(get("groups"));
   if (groups && format !== "mtx") throw new QueryError("Groups are exported as files (format=mtx).");
-  return { p: { ...p, pageCells: maxCells }, genes: genes.length ? genes : null, maxCells, modality, format, groups };
+  const sampling = String(get("sampling") ?? "spread");
+  if (sampling !== "spread" && sampling !== "uniform") throw new QueryError("sampling is spread (the default) or uniform.");
+  if (sampling === "uniform" && (groups || p.cursor)) throw new QueryError("A uniform sample is one filter without a cursor (continue it with `after`).");
+  const a = get("after");
+  const after = sampling === "uniform" && typeof a === "string" && a ? a : null;
+  const total = parseTotal(get("total_cells"));
+  if (total !== null && maxCells > total) throw new QueryError("max_cells is more than the download's total_cells.");
+  return { p: { ...p, pageCells: maxCells }, genes: genes.length ? genes : null, maxCells, modality, format, groups, sampling, after, total };
 }
 
 /** The link for a filter (canonical where), the same options, and a cursor. */
@@ -131,6 +150,7 @@ export function sampleColumns(facts: SampleFacts, gsms: string[]): Record<string
       organism: facts.vocab.organism[facts.organism[si]] ?? null,
       assay: facts.vocab.assay[facts.assay[si]] ?? null,
       chemistry: facts.vocab.chemistry[facts.chemistry[si]] ?? null,
+      chemistry_label: chemistryLabel(facts.vocab.chemistry[facts.chemistry[si]]) || null,
       age_years: facts.age[si],
       donor_status: facts.donor_status[si] ? DONOR_STATUS[facts.donor_status[si] - 1] : null,
       tissue_type: facts.tissue_type[si] ? TISSUE_TYPES[facts.tissue_type[si] - 1] : null,
@@ -174,6 +194,8 @@ export interface PlannedExport {
   inputs: Inputs;
   /** how the cells were chosen, for a file without a cursor (null for a page of the walk in accession order) */
   sampling: Record<string, unknown> | null;
+  /** uniform: the cursor that continues the draw (X-Export-Draw-Next), null when every matching cell was drawn */
+  drawNext?: string | null;
 }
 
 /**
@@ -252,8 +274,31 @@ export async function planExport(env: AppEnv, identity: Identity, waitUntil: Wai
   const headers = workerHeaders(env, request, identity);
   let page: SlicePage;
   let sampling: Record<string, unknown> | null = null;
+  let drawNext: string | null = null;
   if (er.p.cursor) {
     page = await slicePage(query, r, inputs.idx, inputs.facts, { pageCells: er.maxCells, cursor: er.p.cursor, modalities: null, authorization, headers });
+  } else if (er.sampling === "uniform") {
+    const t0 = Date.now();
+    const sp = spreadInputs([{ where, result: r }], inputs.idx, inputs.facts);
+    const g = sp.groups[0];
+    const res = await uniformCells(g.samples, er.maxCells, er.after, where, g.push, inputs.idx, inputs.facts, { headers });
+    const got = res.cells.reduce((n, [, c]) => n + c.length, 0);
+    drawNext = res.next;
+    const gse = Object.fromEntries(g.samples.map((s) => [s.gsm, s.gse]));
+    page = sampledPage(where, query, r, inputs.idx, res.cells, gse, er.maxCells, null, g.push ? "index" : "here", Date.now() - t0);
+    sampling = {
+      method: "uniform",
+      rule: UNIFORM_RULE,
+      seed: UNIFORM_SEED,
+      organism: sp.organism,
+      cells: got,
+      studies_in_file: Object.keys(res.studies).length,
+      samples_in_file: res.cells.length,
+      studies: Object.fromEntries(Object.entries(res.studies).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))),
+      continues: !!er.after,
+      ...(er.total ? { download_cells: er.total } : {}),
+      cells_matching: r.totals.cells,
+    };
   } else {
     const t0 = Date.now();
     const sp = spreadInputs([{ where, result: r }], inputs.idx, inputs.facts);
@@ -270,7 +315,7 @@ export async function planExport(env: AppEnv, identity: Identity, waitUntil: Wai
       next: next ? "`next` starts the walk through every matching cell in accession order, file by file; it holds this file's cells again." : null,
     });
   }
-  const name = `singlet_cells_${await hash8(canonicalWhere(where) + "|" + query.include_low_qc + "|" + (er.genes ?? []).join(","))}${er.p.cursor ? `_${await hash8(er.p.cursor)}` : ""}`;
+  const name = `singlet_cells_${await hash8(canonicalWhere(where) + "|" + query.include_low_qc + "|" + (er.genes ?? []).join(",") + (er.sampling === "uniform" ? "|uniform" : ""))}${er.p.cursor ? `_${await hash8(er.p.cursor)}` : er.after ? `_${await hash8(er.after)}` : ""}`;
   const gsms = page.cells.map((c) => c[0]);
   const body = {
     version: page.index_version,
@@ -295,7 +340,7 @@ export async function planExport(env: AppEnv, identity: Identity, waitUntil: Wai
       release_policy: inputs.facts.policy,
     },
   };
-  return { where, page, name, body, inputs, sampling };
+  return { where, page, name, body, inputs, sampling, drawNext };
 }
 
 /** What the export of one group took: its filter, how many cells match it, and the cells drawn from it. */
@@ -436,7 +481,7 @@ export async function exportResponse(env: AppEnv, request: Request, waitUntil: W
   let plan = await planOnce(false);
   const h = new Headers(CORS_HEADERS);
   h.set("Cache-Control", "no-store");
-  h.set("Access-Control-Expose-Headers", "Content-Disposition, X-Export-Cells, X-Export-Genes, X-Export-Nnz, X-Export-Ms, X-Export-Next, X-Export-Progress, X-Export-Groups, Link");
+  h.set("Access-Control-Expose-Headers", "Content-Disposition, X-Export-Cells, X-Export-Genes, X-Export-Nnz, X-Export-Ms, X-Export-Next, X-Export-Draw-Next, X-Export-Progress, X-Export-Groups, Link");
   const progress = (p: PlannedExport) => h.set("X-Export-Progress", `${p.page.progress.samples_done}/${p.page.progress.samples_total} samples, ${p.page.progress.cells_total} cells in all`);
   progress(plan);
   if (!plan.page.cells.length) {
@@ -444,7 +489,7 @@ export async function exportResponse(env: AppEnv, request: Request, waitUntil: W
     return new Response(JSON.stringify({ error: "no_cells", message: "No cells match this filter (or this page is past the last one).", progress: plan.page.progress }), { status: 404, headers: h });
   }
   let res = await callExport(env, request, identity, plan.body);
-  if (res.status === 413 && plan.sampling && (await overBudget(res))) {
+  if (res.status === 413 && plan.sampling && er.sampling !== "uniform" && (await overBudget(res))) {
     // too much to read for one file (dense cells in many large samples): the same cells from fewer studies and samples, once
     plan = await planOnce(true);
     progress(plan);
@@ -454,6 +499,7 @@ export async function exportResponse(env: AppEnv, request: Request, waitUntil: W
     const gs = (plan.body.provenance as { groups: { name: string; exported_cells: number }[] }).groups;
     h.set("X-Export-Groups", encodeURIComponent(JSON.stringify(gs.map((g) => ({ name: g.name, cells: g.exported_cells })))));
   }
+  if (plan.drawNext) h.set("X-Export-Draw-Next", plan.drawNext);
   const next = (plan.body.provenance as { next: string | null }).next;
   if (next) {
     h.set("X-Export-Next", next);

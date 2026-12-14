@@ -84,15 +84,8 @@ const Browse = () => {
   const aiMode = isAiMode(state);
   const studyCols = useColumnVisibility("singlet:cols:studies", STUDY_COLUMNS);
   const sampleCols = useColumnVisibility("singlet:cols:samples", SAMPLE_COLUMNS);
-  const [mine, setMine] = useState(false);
   const { user, openSignIn } = useAuth();
   const { signedIn, libraries } = useLibraries();
-  const privateResult = useQuery({
-    queryKey: ["private-studies", state.q],
-    queryFn: () => apiClient.product.privateStudies(state.q),
-    enabled: mine && !!user,
-  });
-  const privateStudies = (privateResult.data?.studies ?? []) as Array<Record<string, unknown>>;
   const stateKey = serializeBrowseState(state).toString();
 
   usePageMeta({
@@ -348,48 +341,7 @@ const Browse = () => {
             onFileSize={(n) => go({ ...explicitBase(), max_file_bytes: n })}
             onBoolean={onBoolean}
             library={signedIn && libraries.length > 0 ? <LibrarySection currentQuery={state.q} /> : undefined}
-            trailing={
-              user ? (
-                <button type="button" className="lp-pill" aria-pressed={mine} onClick={() => setMine((v) => !v)} title="Also search the studies in your private projects">
-                  Your private studies
-                </button>
-              ) : undefined
-            }
           />
-
-          {mine && (
-            <section className="mt-9" aria-labelledby="private-studies">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                <h2 id="private-studies" className="lp-h3 tabular">
-                  Your private studies{privateResult.isLoading ? "" : ` (${fmtInt(privateStudies.length)})`}
-                </h2>
-                <Link to="/my-data" className="lp-link text-[14.5px]">
-                  Manage your data
-                </Link>
-              </div>
-              {privateResult.isLoading ? (
-                <p className="lp-text mt-2">Searching your projects…</p>
-              ) : privateStudies.length ? (
-                <ul className="mt-1">
-                  {privateStudies.map((s) => {
-                    const project = s.projects as { name?: string } | undefined;
-                    return (
-                      <li key={String(s.id)} className="border-b py-4 lp-hair">
-                        <a href={`/p/${String(s.project_id)}/${encodeURIComponent(String(s.study_id))}`} className="text-[17px] font-semibold underline-offset-4 hover:underline">
-                          {String(s.title || "Untitled private study")}
-                        </a>
-                        <p className="mt-1 text-[14px] text-muted-foreground tabular">
-                          <span className="font-mono text-[13px]">{String(s.study_id)}</span> · {project?.name || "Private project"} · {fmtInt(Number(s.n_samples) || 0)} samples · {fmtCompact(Number(s.n_cells) || 0)} cells
-                        </p>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : (
-                <p className="lp-text mt-2">None of your private studies match. Add a file from Your data.</p>
-              )}
-            </section>
-          )}
 
           <section aria-label="Results" className="mt-9 min-w-0">
             {/* How many, and how to look at them */}

@@ -37,19 +37,21 @@ function renderHome() {
 }
 
 // The home page is the search page itself (owner, 2026-12-13): every cell of the atlas checked to start, the prompt (read by AI,
-// never said), one example to try (picked once a session), every field's checkboxes drawn at once from the build's counts, and a
-// footer with the licenses and the credit only (no counts).
+// never said above the panels), one example to try (a different one on each visit, owner 2026-12-14), every field's checkboxes
+// drawn at once from the build's counts, and a footer with the licenses and the credit only (no counts).
 describe("home page", () => {
   it("opens on the prompt and one example, with no AI toggle or keyword mode", () => {
-    sessionStorage.clear();
+    localStorage.clear();
     const { container } = renderHome();
     expect(container.querySelector('textarea[aria-label="Describe the cells you need"]')).not.toBeNull();
     const tries = [...container.querySelectorAll(".said .try a")].map((a) => a.textContent);
     expect(tries).toHaveLength(1);
+    // the next visit offers another example
     const again = renderHome().container.querySelector(".said .try a")?.textContent;
-    expect(again).toBe(tries[0]);
+    expect(again).not.toBe(tries[0]);
     expect(container.querySelector(".aitog")).toBeNull();
-    expect(container.textContent).not.toMatch(/research preview|preview|\bAI\b|keyword/i);
+    expect(container.querySelector(".top")?.textContent).not.toMatch(/research preview|preview|\bAI\b|keyword/i);
+    expect(container.textContent).not.toMatch(/research preview|keyword/i);
   });
 
   it("draws every field from the build's counts before the atlas loads", () => {

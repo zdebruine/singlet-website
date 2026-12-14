@@ -227,6 +227,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/** Whether someone is signed in, false outside the provider (prerendered pages, tests). */
+export function useSignedIn(): boolean {
+  return !!useContext(AuthContext)?.user;
+}
+
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error("useAuth must be used inside <AuthProvider>");

@@ -1,8 +1,9 @@
 /* The search page (src/pages/Find.tsx): ported from docs/website-beta-proposal/mockups-v7 (singlet-agents). Scoped under .fx. */
-.fx{--bg:#fcfcfb; --ink:#15181a; --ink2:#5b6166; --ink3:#8f959a; --hair:#e6e8e8; --hair2:#d3d6d7;
+.fx{--bg:#fcfcfb; --ink:#15181a; --ink2:#5b6166; --ink3:#686e73; --ink4:#a3a8ab; --hair:#e6e8e8; --hair2:#d3d6d7;
   --reads:#0e6b5b; --reads2:#7fb2a5; --geo:#b9bec2; --geo2:#d6dadd; --none:#eceeee; --sel:#f1f5f3;
   --in:#f1f7f4; --inbar:#8fc4b2; --inhist:#a9cfc2; --out:#f4f5f5; --outbar:#e4e6e7; --outhist:#dcdfe0;
   --vio:#5b3fd1; --vio2:#b9aaf0; --viobg:#f1eefc; --foot:47px;}
+/* --ink3 is the lightest colour that text may take (4.5:1 on the page); --ink4 is for disabled controls only. */
 .fx *{box-sizing:border-box;margin:0;padding:0}
 .fx{background:var(--bg);color:var(--ink);font:14px/20px "IBM Plex Sans",sans-serif;font-feature-settings:"tnum" 1,"ss02" 1;-webkit-font-smoothing:antialiased}
 .fx{display:flex;flex-direction:column}
@@ -414,6 +415,11 @@ body:has(.fx){background:#fcfcfb}
 .fx .p h3 .all:hover{color:var(--reads)}
 .fx .p h3 .all:focus-visible{outline:2px solid var(--vio);outline-offset:1px}
 .fx .p h3 > span:not(.all){padding-left:0}
+/* a fixed height: the all-box changes its content (check, dash, empty) and with it the line box, which moved every panel below */
+.fx .p h3{height:20px;align-items:center}
+/* the source sits at the right; the ? stays next to the title */
+.fx .p h3 > .q{margin-left:-4px;margin-right:auto}
+.fx .p h3 .cb{flex:none}
 .fx .bars .r .v{min-width:34px;font-variant-numeric:tabular-nums}
 .fx .bars .r{padding-left:calc(4px + var(--d,0) * 14px)}
 .fx .studies .sck{width:30px;padding:0 0 0 8px;vertical-align:top}
@@ -423,7 +429,7 @@ body:has(.fx){background:#fcfcfb}
 .fx .studies .k,.fx .studies .c{font-variant-numeric:tabular-nums}
 .fx .pager{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--ink2)}
 .fx .pager button{font:inherit;font-size:12px;background:#fff;border:1px solid var(--hair2);border-radius:6px;min-width:26px;height:24px;padding:0 7px;cursor:pointer;color:var(--ink)}
-.fx .pager button[disabled]{color:var(--ink3);cursor:default;background:transparent}
+.fx .pager button[disabled]{color:var(--ink4);cursor:default;background:transparent}
 .fx .pager .sz{margin-left:auto;display:inline-flex;align-items:center;gap:4px;color:var(--ink3)}
 .fx .pager .sz button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .fx .foot .r{color:var(--ink3)}
@@ -434,4 +440,72 @@ body:has(.fx){background:#fcfcfb}
 .fx .pager{flex-wrap:wrap}
 .fx .headline .load{margin-left:0;width:100%}
 .fx .studies td.ti{padding-top:0}
+}
+
+/* ── round 3: fixed boxes that scroll, the atlas's order, sort; one download area; studies open to their samples ── */
+.fx .bars.fix{height:calc(var(--rows) * 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--hair2) transparent;padding-right:2px}
+.fx .bars .r.z .l,.fx .bars .r.z .v{color:var(--ink3);opacity:.6}
+.fx .bars .r.z .cb{opacity:.6}
+.fx .tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:5px}
+.fx .tools .pf{margin-bottom:0}
+.fx .srt{font:inherit;font-size:11.5px;height:24px;border:1px solid var(--hair2);border-radius:4px;background:#fff;color:var(--ink2);padding:0 4px;cursor:pointer}
+.fx .srt:focus{outline:0;border-color:var(--ink)}
+.fx .p .live{font-size:11.5px;line-height:16px;color:var(--ink);margin:-3px 0 6px}
+@media (max-width:640px){.fx .bars.fix{height:calc(var(--rows) * 28px)}}
+.fx .said{display:flex;align-items:center;min-height:20px;white-space:nowrap;overflow:hidden}
+.fx .said .set,.fx .said .try{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fx .said .set{color:var(--ink2)}
+.fx .said .wait{display:inline-flex;align-items:center;gap:6px;color:var(--ink3)}
+.fx .said .err{color:#b3261e;overflow:hidden;text-overflow:ellipsis}
+.fx p.hint{min-height:32px;margin-top:6px}
+.fx p.hint .relax{display:block;margin:0;padding:0;background:none;color:var(--ink);font-size:11.5px;line-height:16px}
+.fx p.hint .relax a{color:var(--ink);font-weight:500}
+.fx .rh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.fx .rh h2{margin:0;font-size:14px;font-weight:600}
+.fx .rh .cnt{font-size:11.5px;color:var(--ink3);white-space:nowrap}
+.fx .rh .cnt b{font-weight:600;color:var(--ink)}
+.fx .acc{border-top:1px solid var(--hair2)}
+.fx .acc:last-child{border-bottom:1px solid var(--hair2)}
+.fx .acc h3 button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;background:none;border:0;padding:9px 0;font:inherit;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;text-align:left}
+.fx .acc h3 button:hover{color:var(--reads)}
+.fx .acc h3 button:focus-visible{outline:2px solid var(--vio);outline-offset:1px}
+.fx .acc h3 button[disabled]{cursor:default;color:var(--ink2)}
+.fx .acc h3 i{font-style:normal;color:var(--ink3);font-weight:400;width:14px;text-align:center}
+.fx .accb{padding:0 0 12px}
+.fx .accb .tabs{margin-top:2px}
+.fx .aiban{background:var(--viobg);color:var(--vio);border-radius:6px;padding:7px 10px;font-size:12.5px;line-height:18px;margin-bottom:12px}
+.fx .aiban a{color:var(--vio);text-decoration-color:var(--vio2);cursor:pointer;font-weight:500}
+.fx .accb .go{margin-top:14px}
+.fx .studies tbody tr.exp td{background:var(--in)}
+.fx .studies tbody tr.exp:hover td{background:var(--in)}
+.fx .studies td.sck{cursor:pointer}
+.fx .studies td.ti .car{background:none;border:0;padding:0;width:14px;margin-right:4px;font-size:10px;color:var(--ink3);cursor:pointer}
+.fx .studies td.ti .car:hover{color:var(--ink)}
+.fx .studies tr.kidrow td{padding:0 8px 10px 30px;white-space:normal;border-bottom:2px solid var(--bg)}
+.fx .kids table{width:100%;border-collapse:collapse;background:transparent}
+.fx .kids th{font-size:11px;color:var(--ink3);font-weight:400;padding:4px 0;border-top:0;border-bottom:1px solid var(--hair2);text-align:left}
+.fx .kids td{font-size:12px;padding:5px 0;border-bottom:1px solid var(--hair);vertical-align:top;background:transparent!important}
+.fx .kids tr:hover td{background:transparent!important}
+.fx .kids .gsm{width:96px;font-size:11.5px}
+.fx .kids td.ti{white-space:normal;padding-right:10px}
+.fx .kids td.ti .tt{display:block;color:var(--ink)}
+.fx .kids td.ti .tl{display:block;font-size:11.5px;line-height:16px;color:var(--ink3)}
+.fx .kids .c{width:62px;text-align:right;padding-right:8px;font-variant-numeric:tabular-nums}
+.fx .kids .dl{width:96px;text-align:right}
+.fx .kids .dl button{font:inherit;font-size:12px;background:none;border:0;padding:0;cursor:pointer;color:var(--ink)}
+.fx .kids .dl button[disabled]{color:var(--ink4);cursor:default;text-decoration:none}
+.fx .kids .dl .st{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink3)}
+.fx .kids .dl .st.ok{color:var(--reads)}
+.fx .kids .dl .err{display:block;margin-top:2px;font-size:11px}
+.fx .kids tr.z td{color:var(--ink3)}
+.fx .kids .none{padding:6px 0}
+@media (max-width:1099px){.fx .rail{columns:1}}
+@media (max-width:640px){
+.fx .studies tr.kidrow{display:block}
+.fx .studies tr.kidrow td{display:block;padding:0 4px 8px}
+.fx .kids table,.fx .kids thead,.fx .kids tbody{display:block}
+.fx .kids thead{display:none}
+.fx .kids tr{display:grid!important;grid-template-columns:minmax(0,1fr) 56px 56px 80px;background:transparent!important}
+.fx .kids td.ti{grid-column:1 / -1;grid-row:2}
+.fx .rh{flex-wrap:wrap}
 }

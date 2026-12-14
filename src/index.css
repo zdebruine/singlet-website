@@ -257,9 +257,10 @@ html[data-shell] #root {
     @apply text-[15px] leading-6 text-foreground;
     max-width: 66ch;
   }
+  /* body text a shade lighter than headings; a color, not opacity, so links inside keep their contrast */
   .prose-doc p {
-    @apply mb-4 text-foreground;
-    opacity: 0.9;
+    @apply mb-4;
+    color: color-mix(in srgb, var(--foreground) 90%, var(--background));
   }
   .prose-doc h2 {
     @apply text-[20px] leading-7 font-semibold mt-2 mb-3 scroll-mt-24;
@@ -268,12 +269,12 @@ html[data-shell] #root {
     @apply text-[15px] leading-[22px] font-semibold mt-8 mb-2 scroll-mt-24;
   }
   .prose-doc ul {
-    @apply list-disc pl-5 mb-4 space-y-1.5 text-foreground;
-    opacity: 0.9;
+    @apply list-disc pl-5 mb-4 space-y-1.5;
+    color: color-mix(in srgb, var(--foreground) 90%, var(--background));
   }
   .prose-doc ol {
-    @apply list-decimal pl-5 mb-4 space-y-1.5 text-foreground;
-    opacity: 0.9;
+    @apply list-decimal pl-5 mb-4 space-y-1.5;
+    color: color-mix(in srgb, var(--foreground) 90%, var(--background));
   }
   .prose-doc a {
     @apply text-primary underline underline-offset-2;
@@ -288,7 +289,8 @@ html[data-shell] #root {
   .prose-doc td {
     @apply px-3 py-2 border-b border-border align-top;
   }
-  /* Long accessions, URLs and paths wrap; on a narrow screen a wide table scrolls inside the column instead of widening the page. */
+  /* Long accessions, URLs and paths wrap; on a narrow screen a wide table scrolls inside the column instead of widening the page
+     (such a table takes tabIndex={0}, so the keyboard can scroll it). */
   .prose-doc .code-inline {
     overflow-wrap: anywhere;
   }
@@ -300,6 +302,76 @@ html[data-shell] #root {
   }
 
   .gradient-text { color: var(--primary); }
+
+  /* The docs frame's sidebar (src/components/site/docs-shell.tsx): every page, the current page's sections, the current
+     section's anchors. It stays in place while the page scrolls. */
+  .docs-side {
+    position: sticky;
+    top: 5rem;
+    max-height: calc(100vh - 6rem);
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .docs-nav,
+  .docs-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .docs-nav > li + li {
+    margin-top: 2px;
+  }
+  .docs-nav a {
+    display: block;
+    padding: 4px 0 4px 10px;
+    border-left: 2px solid transparent;
+    font-size: 13.5px;
+    line-height: 1.35;
+    color: var(--muted-foreground);
+    text-decoration: none;
+  }
+  .docs-nav a:hover {
+    color: var(--foreground);
+  }
+  .docs-nav .docs-nav-page {
+    color: var(--foreground);
+    font-weight: 500;
+  }
+  .docs-nav .docs-nav-page.on {
+    border-left-color: var(--primary);
+  }
+  .docs-nav ul {
+    margin: 2px 0 8px 10px;
+    border-left: 1px solid var(--border);
+  }
+  .docs-nav ul ul {
+    margin: 0 0 4px 10px;
+  }
+  .docs-nav ul a {
+    margin-left: -1px;
+    font-size: 13px;
+  }
+  .docs-nav ul a.on {
+    color: var(--foreground);
+    font-weight: 500;
+  }
+  .docs-nav ul a[aria-current="location"] {
+    border-left-color: var(--primary);
+  }
+  .docs-menu {
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .docs-menu > summary {
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 6px 0;
+  }
+  .docs-menu nav {
+    padding: 6px 0 8px;
+  }
 }
 
 @layer utilities {
