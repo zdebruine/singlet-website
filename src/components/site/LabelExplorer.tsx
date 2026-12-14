@@ -240,27 +240,30 @@ export function LabelExplorer({ compact, className }: { compact?: boolean; class
             <div className="mt-2 text-[14px] text-muted-foreground">{fig.caption}</div>
             {fig.bars && <div className="mt-4">{<Bars bars={fig.bars} />}</div>}
           </div>
-          <dl className="m-0 min-w-0 space-y-2.5 text-[14.5px] leading-snug">
-            {(
-              [
-                ["What", label.what],
-                ["How", label.how],
-                ["Measured by", label.measure],
-              ] as const
-            ).map(([k, v]) => (
-              <div key={k}>
-                <dt className="text-[12px] font-medium uppercase tracking-[0.06em] lp-accent">{k}</dt>
-                <dd className="m-0">{v}</dd>
-              </div>
-            ))}
+          <div className="min-w-0">
+            <dl className="m-0 space-y-2.5 text-[14.5px] leading-snug">
+              {(
+                [
+                  ["What", label.what],
+                  ["How", label.how],
+                  ["Measured by", label.measure],
+                ] as const
+              ).map(([k, v]) => (
+                <div key={k}>
+                  <dt className="text-[12px] font-medium uppercase tracking-[0.06em] lp-accent">{k}</dt>
+                  <dd className="m-0">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            {/* outside the list: a definition list holds only terms and their definitions */}
             {label.more && !compact && (
-              <div>
+              <p className="m-0 mt-2.5">
                 <Link to={label.more.to} className="lp-link text-[14px]">
                   {label.more.label} <ArrowRight size={14} aria-hidden="true" />
                 </Link>
-              </div>
+              </p>
             )}
-          </dl>
+          </div>
         </div>
       </div>
     </div>
