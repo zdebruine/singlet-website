@@ -28,6 +28,16 @@ export async function isStudyWithheld(db: D1Database, gse: string): Promise<bool
   return !!row;
 }
 
+/** What a study withdrawn for reprocessing says for itself; other withheld studies are answered like unknown ones. */
+export const REPROCESSING_NOTE =
+  "This study's data was withdrawn for reprocessing after we found a fault in how some reads were encoded. It will return once reprocessed.";
+
+/** True when the study is withheld because its reads are being reprocessed. */
+export async function isStudyReprocessing(db: D1Database, gse: string): Promise<boolean> {
+  const row = await db.prepare(`SELECT 1 AS w FROM alpha_withheld WHERE gse_id = ? AND reason LIKE 'withdrawn for reprocessing%'`).bind(gse).first<{ w: number }>();
+  return !!row;
+}
+
 /** True when the sample is not part of the atlas. */
 export async function isSampleExcluded(db: D1Database, gsm: string): Promise<boolean> {
   const row = await db.prepare(`SELECT 1 AS x FROM alpha_exclusions WHERE gsm_id = ?`).bind(gsm).first<{ x: number }>();

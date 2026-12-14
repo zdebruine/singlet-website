@@ -10,6 +10,7 @@ import { cachedJson } from "../../../_shared/cache";
 import { isRollingChannel } from "../../../_shared/channel";
 import { STUDY_RE } from "../../../_shared/design-catalog";
 import { designView } from "../../../_shared/design-view";
+import { isStudyWithheld } from "../../../_shared/withdrawals";
 
 interface Env {
   DB: D1Database;
@@ -21,6 +22,8 @@ const TTL = 300;
 const noTable = (e: unknown) => /no such table|no such column/i.test(String(e));
 
 export async function loadDesignView(env: Env, id: string) {
+  // A withheld study is not part of the atlas: its curated description is not served either.
+  if (await isStudyWithheld(env.DB, id)) return null;
   let row: { sidecar_key: string | null; rev: string | null } | null = null;
   try {
     row = await env.DB.prepare(`SELECT sidecar_key, rev FROM design_study WHERE gse_id = ?`).bind(id).first();

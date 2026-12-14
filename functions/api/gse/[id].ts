@@ -15,6 +15,7 @@ import { cachedJson } from "../../_shared/cache";
 import { resolveIdentity } from "../../_shared/identity";
 import { GSE_RE, loadStudy } from "../../_shared/study-core";
 import { configureS1 } from "../../_shared/s1-urls";
+import { isStudyReprocessing, REPROCESSING_NOTE } from "../../_shared/withdrawals";
 
 interface Env {
   DB: D1Database;
@@ -37,7 +38,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, params, request, w
         const id = ((params.id as string) ?? "").toUpperCase();
         if (!GSE_RE.test(id)) return corsErr("Invalid series id", 400);
         const detail = await loadStudy(env.DB, id);
-        if (!detail) return corsErr(`Series ${id} not found`, 404);
+        if (!detail) return corsErr((await isStudyReprocessing(env.DB, id)) ? REPROCESSING_NOTE : `Series ${id} not found`, 404);
         return corsOk(detail);
       } catch (e) {
         return serverError(e, "gse/[id]");
