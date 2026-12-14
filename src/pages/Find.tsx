@@ -794,7 +794,7 @@ function Studies({ rows: all, total, rc, cube, choices, onToggle, layers, gated 
           {shown.map((r) => {
             const isOpen = open.has(r.gse) && !!cube && !!onToggle;
             return [
-              <tr key={r.gse} className={`${r.out ? "off" : ""}${isOpen ? " exp" : ""}`} onClick={onToggle ? () => flip(r.gse) : undefined} aria-expanded={onToggle ? isOpen : undefined}>
+              <tr key={r.gse} className={`${r.out ? "off" : ""}${isOpen ? " exp" : ""}`} onClick={onToggle ? () => flip(r.gse) : undefined}>
                 <td
                   className="sck"
                   role="checkbox"
@@ -826,6 +826,7 @@ function Studies({ rows: all, total, rc, cube, choices, onToggle, layers, gated 
                     <button
                       type="button"
                       className="car"
+                      aria-expanded={isOpen}
                       aria-label={isOpen ? `Hide the samples of ${r.gse}` : `Show the samples of ${r.gse}`}
                       onClick={(e) => {
                         e.stopPropagation();

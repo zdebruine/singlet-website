@@ -220,8 +220,9 @@ function PanelHead({ title, source, doc, all, onAll }: { title: string; source: 
       >
         {onAll && <Check state={all ?? "on"} />}
         {title}
-        <Q to={doc} title={`How ${title.toLowerCase()} is recorded`} />
       </span>
+      {/* beside the all-box, not in it: a link inside a checkbox is a control inside a control */}
+      <Q to={doc} title={`How ${title.toLowerCase()} is recorded`} />
       <i>{source}</i>
     </h3>
   );

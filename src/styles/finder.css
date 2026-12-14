@@ -1,5 +1,5 @@
 /* The search page (src/pages/Find.tsx): ported from docs/website-beta-proposal/mockups-v7 (singlet-agents). Scoped under .fx. */
-.fx{--bg:#fcfcfb; --ink:#15181a; --ink2:#5b6166; --ink3:#8f959a; --hair:#e6e8e8; --hair2:#d3d6d7;
+.fx{--bg:#fcfcfb; --ink:#15181a; --ink2:#5b6166; --ink3:#686e73; --hair:#e6e8e8; --hair2:#d3d6d7;
   --reads:#0e6b5b; --reads2:#7fb2a5; --geo:#b9bec2; --geo2:#d6dadd; --none:#eceeee; --sel:#f1f5f3;
   --in:#f1f7f4; --inbar:#8fc4b2; --inhist:#a9cfc2; --out:#f4f5f5; --outbar:#e4e6e7; --outhist:#dcdfe0;
   --vio:#5b3fd1; --vio2:#b9aaf0; --viobg:#f1eefc; --foot:47px;}
@@ -416,6 +416,8 @@ body:has(.fx){background:#fcfcfb}
 .fx .p h3 > span:not(.all){padding-left:0}
 /* a fixed height: the all-box changes its content (check, dash, empty) and with it the line box, which moved every panel below */
 .fx .p h3{height:20px;align-items:center}
+/* the source sits at the right; the ? stays next to the title */
+.fx .p h3 > .q{margin-left:-4px;margin-right:auto}
 .fx .p h3 .cb{flex:none}
 .fx .bars .r .v{min-width:34px;font-variant-numeric:tabular-nums}
 .fx .bars .r{padding-left:calc(4px + var(--d,0) * 14px)}
