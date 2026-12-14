@@ -7,9 +7,10 @@ export const DESIGN_SCHEMA = "singlet-design-catalog-0.1";
 export const STUDY_RE = /^(GSE\d+|[SED]RP\d+)$/;
 export const TIERS = ["candidate", "unresolved", "confirmed"] as const;
 export const STATUSES = ["scheduled", "held", "running", "counts_available", "needs_debug"] as const;
-export const RELEASE_ROUTES = ["tag_demultiplexing", "author_labels", "not_pooled", "reprocessed"] as const;
+export const RELEASE_ROUTES = ["tag_demultiplexing", "author_labels", "not_pooled", "reprocessed", "donor_genotype"] as const;
 /** `reprocessed` lifts only the hold of a sample withdrawn for the read-length fault, once its corrected rerun is published. */
 const REPROCESSED_LIFTS = "reads assigned to wrong cells";
+/** `donor_genotype`: a pool whose cells are split by the variants in the RNA reads and carry neutral donor names. */
 /** What the row's reason says after a release; the route name stays the first word. */
 const releasedReason = (route: string) => `released: ${route}${route === "reprocessed" ? " with a corrected read encoder" : ""}`;
 export const MAX_RECORD_BYTES = 8 * 1024 * 1024;
@@ -140,7 +141,7 @@ export async function applyStatus(db: D1Database, updates: StatusUpdate[]): Prom
   const stmts: D1PreparedStatement[] = [];
   for (const u of updates) {
     if (cur.get(u.sample) === "held" && u.status !== "held" && !u.release) {
-      refused.push({ sample: u.sample, error: "a held sample moves on only with a release route (tag_demultiplexing, author_labels, not_pooled or reprocessed)" });
+      refused.push({ sample: u.sample, error: "a held sample moves on only with a release route (tag_demultiplexing, author_labels, not_pooled, reprocessed or donor_genotype)" });
       continue;
     }
     if (u.release === "reprocessed" && cur.get(u.sample) === "held" && !why.get(u.sample)?.includes(REPROCESSED_LIFTS)) {
