@@ -1,12 +1,14 @@
 import { Link } from "react-router-dom";
 import { FeedbackButton } from "@/components/FeedbackDialog";
 import { Logo } from "@/components/Logo";
+import { useSignedIn } from "@/components/auth/AuthProvider";
 import { GITHUB_ISSUES, GITHUB_REPO } from "@/lib/install-snippets";
 
 /** `reload`: a page served by Functions (the blog), so the link loads it in full instead of routing in the app. */
-const LINKS: { label: string; to?: string; href?: string; reload?: boolean }[] = [
+/** `guest`: shown only to a visitor who is not signed in. */
+const LINKS: { label: string; to?: string; href?: string; reload?: boolean; guest?: boolean }[] = [
   { label: "Search", to: "/search" },
-  { label: "Get started", to: "/#get-started" },
+  { label: "Get started", to: "/#get-started", guest: true },
   { label: "How search works", to: "/docs/search" },
   { label: "Processing", to: "/docs/processing" },
   { label: "Labels", to: "/docs/labels" },
@@ -22,7 +24,9 @@ const LINKS: { label: string; to?: string; href?: string; reload?: boolean }[] =
 
 const link = "inline-flex items-center min-h-7 text-[14px] text-muted-foreground hover:text-foreground transition-colors";
 
-const Footer = () => (
+const Footer = () => {
+  const signedIn = useSignedIn();
+  return (
   <footer className="mt-auto bg-background">
     <div className="container-site py-12 border-t border-[var(--hair,var(--border))]">
       <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
@@ -31,7 +35,7 @@ const Footer = () => (
           <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">Every public single-cell study, reprocessed one way and ready for your AI. Developed by the DeBruine Lab at Grand Valley State University. Data CC0, code MIT.</p>
         </div>
         <nav aria-label="Footer" className="flex max-w-[520px] flex-wrap gap-x-6 gap-y-1">
-          {LINKS.map((l) =>
+          {LINKS.filter((l) => !(l.guest && signedIn)).map((l) =>
             l.href ? (
               <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" className={link}>
                 {l.label}
@@ -55,6 +59,7 @@ const Footer = () => (
       </p>
     </div>
   </footer>
-);
+  );
+};
 
 export default Footer;

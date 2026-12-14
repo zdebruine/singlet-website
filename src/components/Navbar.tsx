@@ -4,11 +4,12 @@ import { Github, Menu, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { SearchBox } from "@/components/SearchBox";
 import { AccountMenu } from "@/components/auth/AccountMenu";
+import { useSignedIn } from "@/components/auth/AuthProvider";
 import { SiteNotice } from "@/components/SiteNotice";
 import { GITHUB_REPO } from "@/lib/install-snippets";
 import { cn } from "@/lib/utils";
 
-/** Public navigation. "Your data" lives in the account menu, not here. */
+/** Public navigation. */
 /** `reload`: a page served by Functions (the blog), not a route of this app, so the link loads it in full. */
 const NAV: { to: string; label: string; title?: string; wide?: boolean; reload?: boolean }[] = [
   { to: "/search", label: "Search" },
@@ -23,6 +24,7 @@ const NAV: { to: string; label: string; title?: string; wide?: boolean; reload?:
  */
 const Navbar = ({ search = true }: { search?: boolean }) => {
   const location = useLocation();
+  const signedIn = useSignedIn();
   const [open, setOpen] = useState(false);
   const isHome = location.pathname === "/";
   const showSearch = search && !isHome && location.pathname !== "/browse" && location.pathname !== "/search";
@@ -61,7 +63,8 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
             <Github size={18} aria-hidden="true" />
           </a>
           <AccountMenu className="navbar-account" />
-          {!isHome && (
+          {/* signed in, there is nothing left to get started with */}
+          {!isHome && !signedIn && (
             <Link to="/#get-started" className="lp-btn-primary !h-9 !px-4 !text-[14px]">
               Get started
             </Link>
@@ -93,9 +96,11 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
                 {l.label}
               </Link>
             ))}
-            <Link to="/#get-started" className="text-[15px] py-1 text-muted-foreground hover:text-foreground">
-              Get started
-            </Link>
+            {!signedIn && (
+              <Link to="/#get-started" className="text-[15px] py-1 text-muted-foreground hover:text-foreground">
+                Get started
+              </Link>
+            )}
             <div className="border-t border-border pt-3">
               <AccountMenu className="navbar-account text-sm" variant="menu" />
             </div>

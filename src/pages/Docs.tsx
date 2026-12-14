@@ -27,7 +27,6 @@ const SECTIONS = [
   { id: "comparison", label: "How singlet compares" },
   { id: "python", label: "Python reference" },
   { id: "r", label: "R reference" },
-  { id: "private-projects", label: "Private projects and workspaces" },
   { id: "pipeline", label: "Run the pipeline (advanced)" },
 ] as const;
 
@@ -910,23 +909,6 @@ sc.pp.highly_variable_genes(adata, batch_key="gsm_id")`}
               </ul>
             </Section>
 
-            {/* ── Private projects ── */}
-            <Section id="private-projects" title="Private projects, cohorts and workspaces">
-              <p>
-                Signed-in researchers can keep their own processed studies beside the public catalog without publishing them. Open{" "}
-                <Link to="/my-data">Your data</Link>, create a project, then upload a study file written by the singlet pipeline or
-                register a public HTTPS URL. singlet.bio validates the file and indexes its study metadata and per-sample QC.
-              </p>
-              <ul>
-                <li>Limits: 5 projects per account, 20 files per project, 2 GB per file, and 10 GB stored per account.</li>
-                <li>Uploads use resumable 50 MB parts. Registered URLs are read with HTTP ranges and do not count against your storage.</li>
-                <li>A project read token lets a script download a private file without your account session. Download it with the token first, then load the local path.</li>
-                <li>Cohorts can be private, shared by link, or attached to a workspace (up to 50 cohorts per account). See <a href="#cohorts">Load a saved cohort</a>.</li>
-                <li>Workspaces support owner and member collaboration, invite links, comments and activity, up to 10 members per workspace and 3 workspaces per user.</li>
-              </ul>
-              <p className="text-sm text-muted-foreground">These features are included with a free account.</p>
-            </Section>
-
             {/* ── Run the pipeline ── */}
             <Section id="pipeline" title="Run the pipeline yourself (advanced)">
               <p>
@@ -939,7 +921,6 @@ sc.pp.highly_variable_genes(adata, batch_key="gsm_id")`}
                 <li>Build the pipeline with CMake from the repository, following its README. You need a C++17 toolchain and the reference you map to (see <Link to="/docs/processing#made">How the data is made</Link> for the builds the atlas uses).</li>
                 <li>Plan for alignment-scale compute: tens of GB of memory for a human or mouse index, and hours per sample on a workstation.</li>
                 <li><Mono>singlet.run_pipeline("SRR…", output_dir="results/")</Mono> runs the binary from Python, and <Mono>singlet.load_dir()</Mono> reads its output as <Mono>AnnData</Mono>.</li>
-                <li>To keep private results next to the public catalog, add them under <a href="#private-projects">Private projects</a>.</li>
                 <li>Build steps and the CLI reference are on <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer">GitHub</a>; questions and bugs go to <a href={GITHUB_ISSUES} target="_blank" rel="noopener noreferrer">GitHub Issues</a>.</li>
               </ul>
             </Section>
