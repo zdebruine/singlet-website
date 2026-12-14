@@ -108,7 +108,7 @@ describe("s1-status", () => {
   it("releases a withdrawn sample as reprocessed, and no other hold", async () => {
     const e = await env();
     seed(e);
-    e.DB.raw.exec("INSERT INTO sample_status(sample_id,gse_id,status,reason) VALUES ('GSM3','GSE1','held','withdrawn: shifted UMI positions'),('GSM4','GSE1','held','withdrawn: source data not public at GEO or SRA')");
+    e.DB.raw.exec("INSERT INTO sample_status(sample_id,gse_id,status,reason) VALUES ('GSM3','GSE1','held','withdrawn: withdrawn for reprocessing: reads assigned to wrong cells'),('GSM4','GSE1','held','withdrawn: source data not public at GEO or SRA')");
     const post1 = (sample: string) => ({ sample, status: "counts_available", object_url: `https://beta-data.singlet.bio/s1/s/${sample}/${"b".repeat(32)}.s1`, release: "reprocessed" });
     const out = (await (await upd(e, [post1("GSM3"), post1("GSM1"), post1("GSM4")])).json()) as { refused: { sample: string }[] };
     expect(out.refused.map((r) => r.sample)).toEqual(["GSM1", "GSM4"]);
