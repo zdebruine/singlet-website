@@ -540,6 +540,7 @@ function RailWaiting() {
       </div>
       <Ways way="files" disabled />
       <div className="wayb">
+        <WayIntro way="files" />
         <div className="wcols">
           <div className="step" style={{ borderTop: 0, paddingTop: 0 }}>
             <div className="sh">
@@ -823,7 +824,7 @@ function Studies({ rows: all, total, rc, cube, choices, onToggle, layers, gated 
           Studies
           <Q to="/docs/processing#made" title="How studies are processed" />
         </span>
-        <i>{onToggle ? "click a study to see its samples; the box leaves it out" : "the largest, until the atlas loads"}</i>
+        {!onToggle && <i>the largest, until the atlas loads</i>}
       </h3>
       <table>
         <thead>
@@ -1146,39 +1147,30 @@ function Rail({
     <section className="get" aria-labelledby="get-h">
       <div className="geth">
         <h2 id="get-h">Get these cells</h2>
-        <span className="cnt">three ways, the same cells</span>
       </div>
       <Ways way={way} setWay={setWay} />
       <div className="wayb" role="tabpanel" id={`way-${way}`} aria-labelledby={`way-${way}-tab`}>
+        <WayIntro way={way} />
         {way === "files" && (
           <div className="wcols">
             <div>
               <div className="step" style={{ borderTop: 0, paddingTop: 0 }}>
                 <div className="sh">
-                  <span>
-                    How many cells{" "}
-                    <i hidden={!rc.cells}>
-                      · a random sample from {fmt(spread)} of {fmt(rc.studies)} {rc.studies === 1 ? "study" : "studies"}
-                    </i>
-                  </span>
+                  <span>How many cells</span>
                   <b>
                     <Num value={shown} />
                   </b>
                 </div>
                 <input type="range" className="one" min={0} max={steps.length - 1} value={pos} aria-label="Cells to download" style={{ ["--p" as string]: `${steps.length > 1 ? (100 * pos) / (steps.length - 1) : 100}%` }} onChange={(e) => setWant(steps[Number(e.target.value)])} />
-                <div className="ticks">
-                  <span>{fmt(steps[0])}</span>
-                  <span>{fmt(cap)}</span>
-                </div>
                 {groups ? (
                   <div className="cap" style={{ textAlign: "left" }}>
                     Groups: {groups.map((g) => g.name).join(" vs ")}
                     {example?.equal ? ", equal numbers" : ""}
                   </div>
                 ) : (
-                  <p className="tip">
-                    Every cell of your selection has the same chance to be drawn.
-                    <Q to="/docs/search#sample" title="How the cells are drawn" />
+                  <p className="tip" hidden={!rc.cells}>
+                    Drawn at random from {fmt(spread)} of {plural(rc.studies, "study", "studies")}
+                    <Q to="/docs/search#sample" title="Every cell of your selection has the same chance to be drawn" />
                   </p>
                 )}
               </div>
@@ -1283,12 +1275,6 @@ function Rail({
                 {dl.kind === "done" && <>✓ Downloaded · {fmt(dl.cells)} cells{dl.apart ? ` in ${dl.files.length} files` : " in one file"}</>}
               </button>
               {dl.kind === "error" && <p className="err">{dl.message}</p>}
-              <div className="fine2">
-                <span>
-                  {layers.size} {layers.size === 1 ? "layer" : "layers"} · per-cell labels and sample facts
-                </span>
-                <span>{signedIn ? "CC0" : "no account · CC0"}</span>
-              </div>
               <div className={`open${dl.kind === "done" ? " now" : ""}`}>
                 <div className="sh">
                   <span>
@@ -1301,11 +1287,10 @@ function Rail({
                   <code>{lines.install}</code>
                   <Copy text={lines.install} />
                 </div>
-                <div className="ln">
+                <div className="ln" title={lines.note}>
                   <code>{lines.read(file)}</code>
                   <Copy text={lines.read(file)} />
                 </div>
-                <p className="same">{lines.note}.</p>
               </div>
             </div>
           </div>
@@ -1315,6 +1300,9 @@ function Rail({
             <div className="how">
               <div className="hd">
                 <b>1. Add singlet.bio to your assistant</b>
+              </div>
+              <div className="ln">
+                <code>{MCP_URL}</code>
                 <Copy text={MCP_URL} />
               </div>
               <div className="tabs" role="tablist" aria-label="Assistant">
@@ -1325,7 +1313,6 @@ function Rail({
                   </a>
                 ))}
               </div>
-              <div className="box mono">{MCP_URL}</div>
               <p className="tip">
                 {tab === "claude" && "Claude: Settings → Connectors → Add custom connector. Sign in with Google or GitHub when asked."}
                 {tab === "chatgpt" && "ChatGPT: Settings → Connectors → Create (developer mode). Sign in with Google or GitHub when asked."}
@@ -1349,14 +1336,11 @@ function Rail({
         {way === "code" && (
           <div className="open code" style={{ borderTop: 0, marginTop: 0, paddingTop: 0 }}>
             <div className="sh">
-              <span>
-                The same cells from {lang === "python" ? "Python" : "R"}
-                <Q to="/docs#api-keys" title="API keys" />
-              </span>
               {langs}
+              <Copy text={code} />
             </div>
             <p className="same">
-              The same request as the Download button, so the same cells every time. It reads an API key from <code>SINGLET_API_KEY</code>:{" "}
+              Reads an API key from <code>SINGLET_API_KEY</code>:{" "}
               {signedIn ? (
                 <Link to="/account" className="u">
                   make one on your account page
@@ -1366,8 +1350,7 @@ function Rail({
                   sign in to make one
                 </a>
               )}
-              .{" "}
-              <Copy text={code} />
+              .<Q to="/docs#api-keys" title="API keys" />
             </p>
             <pre className="snippet fx-scroll">{code}</pre>
           </div>
@@ -1377,30 +1360,28 @@ function Rail({
   );
 }
 
-/** The three ways, side by side: what each gives, who it suits and what it needs. Choosing one opens its steps below. */
+/** The three ways, side by side: what each is and who it suits. Choosing one says what it gives and opens its steps below. */
 function Ways({ way, setWay, disabled }: { way: Way; setWay?: (w: Way) => void; disabled?: boolean }) {
   return (
     <div className="ways" role="tablist" aria-label="Ways to get the cells">
       {WAYS.map((w) => (
         <button key={w.key} type="button" role="tab" id={`way-${w.key}-tab`} aria-selected={way === w.key} aria-controls={`way-${w.key}`} className={`way${way === w.key ? " on" : ""}`} disabled={disabled} onClick={() => setWay?.(w.key)}>
-          <span className="wi">
-            {w.key === "files" ? <Download size={17} aria-hidden="true" /> : w.key === "ai" ? <MessageSquare size={17} aria-hidden="true" /> : <Code size={17} aria-hidden="true" />}
-            <span className="wl" aria-hidden="true">
-              {w.key === "ai" ? ASSISTANTS.map((a) => <Logo key={a.key} name={a.logo} size={14} />) : (
-                <>
-                  <Logo name="python" size={14} />
-                  <Logo name="r" size={14} />
-                </>
-              )}
-            </span>
-          </span>
+          <span className="wi">{w.key === "files" ? <Download size={17} aria-hidden="true" /> : w.key === "ai" ? <MessageSquare size={17} aria-hidden="true" /> : <Code size={17} aria-hidden="true" />}</span>
           <b className="wt">{w.title}</b>
           <em className="wb">{w.best}</em>
-          <span className="wd">{w.body}</span>
-          <span className="wn">{w.need}</span>
         </button>
       ))}
     </div>
+  );
+}
+
+/** What the chosen way gives and what it needs, once, above its steps. */
+function WayIntro({ way }: { way: Way }) {
+  const w = WAYS.find((x) => x.key === way)!;
+  return (
+    <p className="wayi">
+      {w.body} <span className="wn">{w.need}</span>
+    </p>
   );
 }
 

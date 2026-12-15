@@ -3,19 +3,19 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowUp } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { AtlasField, CELLS_PER_DOT } from "@/components/landing/AtlasField";
+import { CellWheel } from "@/components/landing/CellWheel";
 import { Mark, type MarkName } from "@/components/Marks";
 import { CopyField, LiveDot, useCorpusStats } from "@/components/site/kit";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { MCP_URL } from "@/lib/mcp-snippets";
 import { CITATION } from "@/lib/site-facts";
-import { CONTRASTS, HERO_ASKS, LEAD_SEARCH } from "@/lib/snapshot";
+import { CONTRASTS, HERO_ASKS } from "@/lib/snapshot";
 import "@/styles/home.css";
 
-// PROPOSAL (UX review, 2026-12-15): the home page as a picture of the atlas. One line of promise and a box to ask in, beside a map
-// of the atlas's cells (src/components/landing/AtlasField.tsx); four live numbers; where the cells can go, with the marks of the
-// assistants and languages; the citation. Every number is the atlas's: live counts from /api/stats, the rest from the snapshots
-// made at build time (src/lib/snapshot.ts). The search explorer is at /search, where a question from this page lands.
+// PROPOSAL (UX review, 2026-12-15): the home page as a figure of the atlas. One line of promise and a box to ask in, beside every
+// human cell in the atlas by cell type (src/components/landing/CellWheel.tsx); four live numbers; where the cells can go, with the
+// marks of the assistants and languages; the citation. Every number is the atlas's: live counts from /api/stats, the rest from the
+// snapshots made at build time (src/lib/snapshot.ts). The search explorer is at /search, where a question from this page lands.
 
 const toSearch = (q: string) => `/search?q=${encodeURIComponent(q)}`;
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
@@ -112,7 +112,7 @@ const LandingProposal = () => {
     <div className="hp min-h-screen flex flex-col">
       <Navbar />
       <main className="flex-1">
-        {/* the promise, the box, and the atlas as a map of its cells */}
+        {/* the promise, the box, and the atlas by cell type */}
         <section className="hp-hero">
           <div className="container-site hp-hero-grid">
             <div className="hp-hero-copy">
@@ -130,16 +130,9 @@ const LandingProposal = () => {
                 ))}
               </ul>
             </div>
-            <figure className="hp-map">
-              <AtlasField className="hp-field" />
-              <figcaption>
-                <span>
-                  <i className="hp-dot" /> one dot is {fmt(CELLS_PER_DOT)} cells
-                </span>
-                <Link to={toSearch(LEAD_SEARCH.q)}>
-                  <i className="hp-dot lit" /> lit: {LEAD_SEARCH.q}, {big(LEAD_SEARCH.cells)} cells from {fmt(LEAD_SEARCH.studies)} studies
-                </Link>
-              </figcaption>
+            <figure className="hp-fig">
+              <CellWheel />
+              <figcaption>Every human cell in the atlas, by the type called from its expression: broad types inside, finer ones outward. Click a type to ask for it.</figcaption>
             </figure>
           </div>
         </section>
@@ -232,7 +225,7 @@ const LandingProposal = () => {
         {/* who */}
         <section id="cite" className="hp-cite scroll-mt-20">
           <div className="container-site hp-cite-grid">
-            <p>Built in the open by the DeBruine Lab at Grand Valley State University. Data CC0, code MIT.</p>
+            <p className="hp-cite-h">Cite</p>
             <p className="hp-citation">{CITATION(2026)}</p>
           </div>
         </section>

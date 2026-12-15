@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent, render, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { seedLandingQueries } from "@/lib/snapshot";
@@ -60,8 +60,8 @@ function renderHome() {
   );
 }
 
-// The home page (UX proposal, 2026-12-15): one line of promise, one box, three questions to try, a map of the atlas's cells; four
-// numbers; where the cells go, with the assistants' and languages' marks; the citation. A question lands on /search.
+// The home page (UX proposal, 2026-12-15): one line of promise, one box, three questions to try, the atlas's human cells by cell
+// type; four numbers; where the cells go, with the assistants' and languages' marks; the citation. A question lands on /search.
 describe("home page", () => {
   it("opens on one heading and one box, and a question lands on the search page", () => {
     const { container, getByTestId } = renderHome();
@@ -81,6 +81,18 @@ describe("home page", () => {
     for (const a of tries) expect(a.getAttribute("href")).toMatch(/^\/search\?q=/);
   });
 
+  it("draws the atlas's cells by cell type, every type a search", async () => {
+    const { container } = renderHome();
+    await waitFor(() => expect(container.querySelectorAll(".cw-arc").length).toBeGreaterThan(50));
+    const names = [...container.querySelectorAll(".cw-names a")] as HTMLAnchorElement[];
+    expect(names.map((a) => a.querySelector("span")?.textContent)).toContain("hematopoietic cell");
+    for (const a of names) expect(a.getAttribute("href")).toMatch(/^\/search\?q=/);
+    expect(container.querySelector(".cw-mid")?.textContent).toMatch(/^\d+(\.\d)?Mhuman cells/);
+    // hovering a type reads out its cells
+    fireEvent.pointerEnter(names[0]);
+    expect(container.querySelector(".cw-mid")?.textContent).toMatch(/cells.*% of the atlas/);
+  });
+
   it("shows the atlas's numbers, live, and few words", () => {
     const { container } = renderHome();
     const stats = [...container.querySelectorAll(".hp-stats-row > div")].map((d) => [d.querySelector("dt")?.textContent, d.querySelector("dd")?.textContent]);
@@ -98,12 +110,12 @@ describe("home page", () => {
     expect(container.querySelector("#get-started")?.textContent).toMatch(/pip install singlet/);
   });
 
-  it("keeps the anchors the navbar and footer link to, and credits the DeBruine Lab", () => {
+  it("keeps the anchors the navbar and footer link to, and says how to cite it", () => {
     const { container } = renderHome();
     expect(container.querySelector("#get-started")).not.toBeNull();
     const cite = container.querySelector("#cite")?.textContent ?? "";
-    expect(cite).toMatch(/DeBruine Lab/);
-    expect(cite).toMatch(/CC0/);
+    expect(cite).toMatch(/DeBruine/);
+    expect(cite).toMatch(/singlet\.bio/);
     expect(container.textContent).not.toMatch(/research preview|keyword|\$\d/i);
   });
 });
@@ -154,15 +166,15 @@ describe("search page", () => {
     expect(head("Ancestry")).toBeDefined();
   });
 
-  it("offers three ways to get the cells, each saying what it gives, who it suits and what it needs", () => {
+  it("offers three ways to get the cells, each saying who it suits; the chosen one says what it gives and needs", () => {
     const { container } = renderSearch();
     const ways = [...container.querySelectorAll(".get .way")];
     expect(ways.map((w) => w.querySelector(".wt")?.textContent)).toEqual(["Download a file", "Ask your AI assistant", "Load in Python or R"]);
-    for (const w of ways) {
-      expect(w.querySelector(".wb")?.textContent).toMatch(/^Best for /);
-      expect(w.querySelector(".wd")?.textContent?.length).toBeGreaterThan(30);
-      expect(w.querySelector(".wn")?.textContent).toMatch(/Free/);
-    }
+    for (const w of ways) expect(w.querySelector(".wb")?.textContent).toMatch(/^Best for /);
+    const intro = container.querySelectorAll(".get .wayi");
+    expect(intro).toHaveLength(1);
+    expect(intro[0].textContent?.length).toBeGreaterThan(30);
+    expect(intro[0].querySelector(".wn")?.textContent).toMatch(/Free/);
   });
 
   it("says when the atlas cannot load", async () => {
