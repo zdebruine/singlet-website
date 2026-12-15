@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { fireEvent, render, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -84,6 +84,10 @@ describe("home page", () => {
   });
 
   it("draws every label as a ring, reads a value out on hover, and writes pinned values as the question", async () => {
+    // reduced motion draws the rings in place at once; the sweep would race waitFor on a slow runner
+    const mm = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ ...mm(q), matches: q.includes("prefers-reduced-motion") })) as typeof window.matchMedia;
+    onTestFinished(() => { window.matchMedia = mm; });
     const { container } = renderHome();
     await waitFor(() => expect(container.querySelectorAll(".ar-arc").length).toBeGreaterThan(100));
     const names = [...container.querySelectorAll(".ar-names button")].map((b) => b.textContent);
