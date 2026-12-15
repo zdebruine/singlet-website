@@ -1,21 +1,21 @@
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, ArrowUp } from "lucide-react";
+import { ArrowRight, ArrowUp, ChevronDown, Download } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { CellWheel } from "@/components/landing/CellWheel";
+import { AtlasRings } from "@/components/landing/AtlasRings";
 import { Mark, type MarkName } from "@/components/Marks";
 import { CopyField, LiveDot, useCorpusStats } from "@/components/site/kit";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { MCP_URL } from "@/lib/mcp-snippets";
 import { CITATION } from "@/lib/site-facts";
-import { CONTRASTS, HERO_ASKS } from "@/lib/snapshot";
+import { HERO_ASKS } from "@/lib/snapshot";
 import "@/styles/home.css";
 
-// PROPOSAL (UX review, 2026-12-15): the home page as a figure of the atlas. One line of promise and a box to ask in, beside every
-// human cell in the atlas by cell type (src/components/landing/CellWheel.tsx); four live numbers; where the cells can go, with the
-// marks of the assistants and languages; the citation. Every number is the atlas's: live counts from /api/stats, the rest from the
-// snapshots made at build time (src/lib/snapshot.ts). The search explorer is at /search, where a question from this page lands.
+// PROPOSAL (UX review, 2026-12-15): the home page in two screens. The first: one line of promise and a box to ask in, beside the atlas
+// by every label it publishes (src/components/landing/AtlasRings.tsx), where clicking values writes the question. The second: the
+// atlas in three numbers, how every study is made, where the cells go (the marks of the assistants and languages) and the citation.
+// Every number is the atlas's: live counts from /api/stats, the rest from the snapshots made at build time. A question lands on /search.
 
 const toSearch = (q: string) => `/search?q=${encodeURIComponent(q)}`;
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
@@ -33,15 +33,16 @@ const LANGUAGES: { mark: MarkName; name: string }[] = [
   { mark: "r", name: "R" },
 ];
 
-function Ask() {
+const reduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+function Ask({ q, setQ, wrote }: { q: string; setQ: (q: string) => void; wrote: number }) {
   const nav = useNavigate();
-  const [q, setQ] = useState("");
   const go = (e: FormEvent) => {
     e.preventDefault();
     if (q.trim()) nav(toSearch(q.trim()));
   };
   return (
-    <form onSubmit={go} className="hp-ask">
+    <form onSubmit={go} className="hp-ask" key={wrote} data-wrote={wrote > 0 || undefined}>
       <label htmlFor="ask" className="sr-only">
         Describe the cells you need
       </label>
@@ -62,45 +63,71 @@ function Ask() {
   );
 }
 
-/** Two sides of a question, as the connector answers it: cells and studies on each side. */
-function Answer() {
-  const c = CONTRASTS[0];
-  if (!c) return null;
-  const [left, right] = c.name.split(" and ");
-  const what = c.a.q.startsWith(left) ? c.a.q.slice(left.length).trim() : c.a.q;
-  const max = Math.max(c.a.cells, c.b.cells);
-  const sides: [string, typeof c.a][] = [
-    [left, c.a],
-    [right ?? "", c.b],
-  ];
+/** Children marked .rv fade in as they scroll into view (at once with reduced motion or without an observer). */
+function useReveal() {
+  const ref = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const els = [...root.querySelectorAll<HTMLElement>(".rv")];
+    if (reduced() || typeof IntersectionObserver === "undefined") {
+      els.forEach((e) => e.classList.add("in"));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (es) =>
+        es.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("in");
+            io.unobserve(e.target);
+          }
+        }),
+      { threshold: 0, rootMargin: "0px 0px -8% 0px" }
+    );
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, []);
+  return ref;
+}
+
+/** A number that counts up once it is seen. */
+function CountUp({ value, show }: { value: number; show: (n: number) => string }) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const [n, setN] = useState<number | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduced() || typeof IntersectionObserver === "undefined" || typeof requestAnimationFrame === "undefined") return;
+    let raf = 0;
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - t0) / 1100);
+        setN(value * (1 - Math.pow(1 - t, 4)));
+        if (t < 1) raf = requestAnimationFrame(step);
+        else setN(null);
+      };
+      setN(0);
+      raf = requestAnimationFrame(step);
+    });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [value]);
+  return <span ref={ref}>{show(n ?? value)}</span>;
+}
+
+function Way({ i, title, marks, children }: { i: number; title: string; marks: ReactNode; children: ReactNode }) {
   return (
-    <div className="hp-chat" aria-label="An example answer">
-      <div className="hp-chat-bar" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-        <span>your assistant, with singlet.bio connected</span>
+    <div className="hp-way rv" style={{ ["--i" as string]: i }}>
+      <div className="hp-way-marks" aria-hidden="true">
+        {marks}
       </div>
-      <p className="hp-you">
-        Compare {c.name} {what}.
-      </p>
-      <div className="hp-tool">
-        <span className="hp-tool-name">singlet.bio · find_cells</span>
-        {sides.map(([name, s]) => (
-          <div key={name} className="hp-side">
-            <span className="hp-side-name">{name}</span>
-            <span className="hp-side-bar">
-              <b style={{ width: `${(100 * s.cells) / max}%` }} />
-            </span>
-            <span className="hp-side-n">
-              {fmt(s.cells)} cells <i>{fmt(s.studies)} studies</i>
-            </span>
-          </div>
-        ))}
-      </div>
-      <Link to={toSearch(what)} className="hp-chat-link">
-        See {what} <ArrowRight size={14} />
-      </Link>
+      <h3>{title}</h3>
+      {children}
     </div>
   );
 }
@@ -108,18 +135,40 @@ function Answer() {
 const LandingProposal = () => {
   usePageMeta({ path: "/" });
   const stats = useCorpusStats();
+  const [q, setQ] = useState("");
+  const [wrote, setWrote] = useState(0);
+  const lastWritten = useRef("");
+  // the figure writes its pins into the box, unless the visitor has typed something of their own
+  const onQuestion = useCallback(
+    (text: string) => {
+      setQ((cur) => {
+        if (cur.trim() && cur !== lastWritten.current) return cur;
+        lastWritten.current = text;
+        return text;
+      });
+      if (text) setWrote((w) => w + 1);
+    },
+    []
+  );
+  const second = useReveal();
+  // the two screens snap gently into place
+  useEffect(() => {
+    const html = document.documentElement;
+    html.classList.add("hp-snap");
+    return () => html.classList.remove("hp-snap");
+  }, []);
   return (
     <div className="hp min-h-screen flex flex-col">
       <Navbar />
       <main className="flex-1">
-        {/* the promise, the box, and the atlas by cell type */}
+        {/* the first screen: the promise, the box, and the atlas by every label */}
         <section className="hp-hero">
           <div className="container-site hp-hero-grid">
             <div className="hp-hero-copy">
               <p className="hp-eyebrow">An open atlas of single-cell RNA-seq</p>
               <h1>Ask for cells.</h1>
-              <p className="hp-sub">Every public single-cell study, reprocessed one way and labelled the same way. Describe the cells you need and take exactly those.</p>
-              <Ask />
+              <p className="hp-sub">Every public single-cell study, reprocessed one way and labelled the same way. Describe the cells you need, or pick them in the rings.</p>
+              <Ask q={q} setQ={setQ} wrote={wrote} />
               <ul className="hp-try" aria-label="Questions to try">
                 {HERO_ASKS.slice(0, 3).map((x) => (
                   <li key={x}>
@@ -131,102 +180,103 @@ const LandingProposal = () => {
               </ul>
             </div>
             <figure className="hp-fig">
-              <CellWheel />
-              <figcaption>Every human cell in the atlas, by the type called from its expression: broad types inside, finer ones outward. Click a type to ask for it.</figcaption>
+              <AtlasRings onQuestion={onQuestion} />
             </figure>
           </div>
+          <a href="#more" className="hp-cue" aria-label="More about the atlas">
+            <ChevronDown size={20} />
+          </a>
         </section>
 
-        {/* the atlas today */}
-        <section className="hp-stats" aria-label="The atlas today">
-          <div className="container-site">
-            <dl className="hp-stats-row">
-              <div>
-                <dt>cells</dt>
-                <dd>
-                  {stats ? big(stats.cells_in_files) : "–"}
-                  <LiveDot className="hp-live" />
-                </dd>
-              </div>
-              <div>
-                <dt>studies</dt>
-                <dd>{stats ? fmt(stats.studies_with_files) : "–"}</dd>
-              </div>
-              <div>
-                <dt>samples</dt>
-                <dd>{stats ? fmt(stats.samples_in_files) : "–"}</dd>
-              </div>
-              <div>
-                <dt>pipeline, for every study</dt>
-                <dd>1</dd>
-              </div>
-            </dl>
-            <ol className="hp-chain" aria-label="How every study is made">
-              <li>
-                <Link to="/docs/processing">raw reads from SRA</Link>
-              </li>
-              <li>
-                <Link to="/docs/processing">one pipeline, one reference</Link>
-              </li>
-              <li>
-                <Link to="/docs/processing#qc">the same quality checks</Link>
-              </li>
-              <li>
-                <Link to="/docs/labels">labels called from the cells</Link>
-              </li>
-              <li>
-                <Link to="/benchmarking">benchmarked</Link>
-              </li>
-            </ol>
-          </div>
-        </section>
+        {/* the second screen: the atlas in numbers, how it is made, where the cells go, how to cite it */}
+        <section id="more" className="hp-two" ref={second}>
+          <div className="container-site hp-two-in">
+            <div id="atlas" className="hp-stats rv" aria-label="The atlas today">
+              <dl className="hp-stats-row">
+                <div>
+                  <dt>cells</dt>
+                  <dd>
+                    {stats ? <CountUp value={stats.cells_in_files} show={big} /> : "–"}
+                    <LiveDot className="hp-live" />
+                  </dd>
+                </div>
+                <div>
+                  <dt>studies</dt>
+                  <dd>{stats ? <CountUp value={stats.studies_with_files} show={fmt} /> : "–"}</dd>
+                </div>
+                <div>
+                  <dt>samples</dt>
+                  <dd>{stats ? <CountUp value={stats.samples_in_files} show={fmt} /> : "–"}</dd>
+                </div>
+              </dl>
+              <ol className="hp-chain" aria-label="How every study is made">
+                <li>
+                  <Link to="/docs/processing">raw reads from SRA</Link>
+                </li>
+                <li>
+                  <Link to="/docs/processing">one pipeline, one reference</Link>
+                </li>
+                <li>
+                  <Link to="/docs/processing#qc">the same quality checks</Link>
+                </li>
+                <li>
+                  <Link to="/docs/labels">labels called from the cells</Link>
+                </li>
+                <li>
+                  <Link to="/benchmarking">benchmarked</Link>
+                </li>
+              </ol>
+            </div>
 
-        {/* where the cells go */}
-        <section id="get-started" className="hp-take scroll-mt-20">
-          <div className="container-site hp-take-grid">
-            <div>
-              <h2>Take them where you work.</h2>
-              <p className="hp-lede">Connect your AI assistant once, or load cells in Python and R.</p>
-              <ul className="hp-logos" aria-label="Works with">
-                {ASSISTANTS.map((a) => (
-                  <li key={a.name}>
-                    <Mark name={a.mark} size={26} aria-hidden="true" />
-                    <span>{a.name}</span>
-                  </li>
-                ))}
-                <li className="hp-logos-gap" aria-hidden="true" />
-                {LANGUAGES.map((a) => (
-                  <li key={a.name}>
-                    <Mark name={a.mark} size={26} aria-hidden="true" />
-                    <span>{a.name}</span>
-                  </li>
+            <div id="get-started" className="hp-take scroll-mt-20">
+              <h2 className="rv">Take them where you work.</h2>
+              <div className="hp-ways">
+                <Way
+                  i={0}
+                  title="Your AI assistant"
+                  marks={ASSISTANTS.map((a) => (
+                    <span key={a.name} title={a.name}>
+                      <Mark name={a.mark} size={22} />
+                    </span>
+                  ))}
+                >
+                  <CopyField value={MCP_URL} label="the connector address" />
+                  <Link to="/docs/mcp" className="lp-link">
+                    Connect <ArrowRight size={15} />
+                  </Link>
+                </Way>
+                <Way
+                  i={1}
+                  title="Python and R"
+                  marks={LANGUAGES.map((a) => (
+                    <span key={a.name} title={a.name}>
+                      <Mark name={a.mark} size={22} />
+                    </span>
+                  ))}
+                >
+                  <CopyField value="pip install singlet" label="the Python install line" />
+                  <Link to="/docs#install" className="lp-link">
+                    Load cells <ArrowRight size={15} />
+                  </Link>
+                </Way>
+                <Way i={2} title="Your browser" marks={<Download size={22} />}>
+                  <p className="hp-way-p">Count any cells, then download them as files.</p>
+                  <Link to="/search" className="lp-link">
+                    Search the atlas <ArrowRight size={15} />
+                  </Link>
+                </Way>
+              </div>
+              <ul className="sr-only" aria-label="Works with">
+                {[...ASSISTANTS, ...LANGUAGES].map((a) => (
+                  <li key={a.name}>{a.name}</li>
                 ))}
               </ul>
-              <div className="hp-copies">
-                <CopyField value={MCP_URL} label="the connector address" />
-                <CopyField value="pip install singlet" label="the Python install line" />
-              </div>
-              <p className="hp-links">
-                <Link to="/docs/mcp" className="lp-link">
-                  Connect an assistant <ArrowRight size={15} />
-                </Link>
-                <Link to="/docs#install" className="lp-link">
-                  Python and R <ArrowRight size={15} />
-                </Link>
-                <Link to="/search" className="lp-link">
-                  Browse the atlas <ArrowRight size={15} />
-                </Link>
-              </p>
             </div>
-            <Answer />
-          </div>
-        </section>
 
-        {/* who */}
-        <section id="cite" className="hp-cite scroll-mt-20">
-          <div className="container-site hp-cite-grid">
-            <p className="hp-cite-h">Cite</p>
-            <p className="hp-citation">{CITATION(2026)}</p>
+            <div id="cite" className="hp-cite rv">
+              <p className="hp-cite-h">Cite</p>
+              <p className="hp-citation">{CITATION(2026)}</p>
+            </div>
           </div>
         </section>
       </main>

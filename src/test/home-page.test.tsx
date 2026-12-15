@@ -10,7 +10,8 @@ vi.mock("@/components/auth/AuthProvider", () => ({ useAuth: () => ({ user: null,
 vi.mock("@/components/auth/AccountMenu", () => ({ AccountMenu: () => null }));
 
 import Index from "../pages/Index";
-import Find from "../pages/Find";
+import Find, { activeFields } from "../pages/Find";
+import { noChoices } from "@/lib/cube";
 import DocsSearch from "../pages/DocsSearch";
 import DocsProcessing from "../pages/DocsProcessing";
 import DocsLabels from "../pages/DocsLabels";
@@ -60,8 +61,9 @@ function renderHome() {
   );
 }
 
-// The home page (UX proposal, 2026-12-15): one line of promise, one box, three questions to try, the atlas's human cells by cell
-// type; four numbers; where the cells go, with the assistants' and languages' marks; the citation. A question lands on /search.
+// The home page (UX proposal, 2026-12-15, round 4): two screens. One line of promise, one box, three questions to try, beside the atlas
+// by every label it publishes, where pinning values writes the question; then three numbers, where the cells go, with the assistants'
+// and languages' marks, and the citation. A question lands on /search.
 describe("home page", () => {
   it("opens on one heading and one box, and a question lands on the search page", () => {
     const { container, getByTestId } = renderHome();
@@ -81,30 +83,38 @@ describe("home page", () => {
     for (const a of tries) expect(a.getAttribute("href")).toMatch(/^\/search\?q=/);
   });
 
-  it("draws the atlas's cells by cell type, every type a search", async () => {
+  it("draws every label as a ring, reads a value out on hover, and writes pinned values as the question", async () => {
     const { container } = renderHome();
-    await waitFor(() => expect(container.querySelectorAll(".cw-arc").length).toBeGreaterThan(50));
-    const names = [...container.querySelectorAll(".cw-names a")] as HTMLAnchorElement[];
-    expect(names.map((a) => a.querySelector("span")?.textContent)).toContain("hematopoietic cell");
-    for (const a of names) expect(a.getAttribute("href")).toMatch(/^\/search\?q=/);
-    expect(container.querySelector(".cw-mid")?.textContent).toMatch(/^\d+(\.\d)?Mhuman cells/);
-    // hovering a type reads out its cells
-    fireEvent.pointerEnter(names[0]);
-    expect(container.querySelector(".cw-mid")?.textContent).toMatch(/cells.*% of the atlas/);
+    await waitFor(() => expect(container.querySelectorAll(".ar-arc").length).toBeGreaterThan(100));
+    const names = [...container.querySelectorAll(".ar-names button")].map((b) => b.textContent);
+    for (const n of ["Cell type", "Tissue", "Disease", "Sex", "Ancestry", "Age", "Species", "Assay", "Chemistry", "Donor", "Tissue type", "Sample kind", "Stage", "Treatment", "Cell line", "Tumor sample", "Sorted population", "Year"]) expect(names, n).toContain(n);
+    expect(container.querySelector(".ar-mid")?.textContent).toMatch(/^\d+(\.\d)?Mhuman cells18 labels/);
+    // every lineage colour has a name
+    expect([...container.querySelectorAll(".ar-legend li")].map((l) => l.textContent)).toContain("Blood and immune");
+    const female = container.querySelector('g[data-ring="sex"] path.ar-arc:nth-of-type(3)') as SVGPathElement;
+    fireEvent.pointerEnter(female);
+    expect(container.querySelector(".ar-mid")?.textContent).toMatch(/^Sexfemale[\d.]+M cells\d+% of all cells$/);
+    fireEvent.click(female);
+    expect((container.querySelector("textarea#ask") as HTMLTextAreaElement).value).toBe("female cells");
+    expect(container.querySelector(".ar-pins")?.textContent).toMatch(/female/);
   });
 
   it("shows the atlas's numbers, live, and few words", () => {
     const { container } = renderHome();
     const stats = [...container.querySelectorAll(".hp-stats-row > div")].map((d) => [d.querySelector("dt")?.textContent, d.querySelector("dd")?.textContent]);
-    expect(stats.map(([t]) => t)).toEqual(["cells", "studies", "samples", "pipeline, for every study"]);
+    expect(stats.map(([t]) => t)).toEqual(["cells", "studies", "samples"]);
     for (const [, n] of stats) expect(n).toMatch(/^\d[\d,.]*M?$/);
-    const words = (container.querySelector("main")?.textContent ?? "").split(/\s+/).filter(Boolean).length;
+    // the words a visitor reads (the figure's list for screen readers aside)
+    const main = container.querySelector("main")!.cloneNode(true) as HTMLElement;
+    main.querySelectorAll(".sr-only").forEach((e) => e.remove());
+    const words = (main.textContent ?? "").split(/\s+/).filter(Boolean).length;
     expect(words).toBeLessThan(300);
   });
 
   it("names where the cells go, with the assistants and languages", () => {
     const { container } = renderHome();
-    const names = [...container.querySelectorAll(".hp-logos li span")].map((s) => s.textContent);
+    const names = [...container.querySelectorAll('ul[aria-label="Works with"] li')].map((s) => s.textContent);
+    expect(container.querySelectorAll(".hp-way-marks svg").length).toBeGreaterThanOrEqual(7);
     for (const n of ["Claude", "ChatGPT", "Gemini", "Cursor", "Python", "R"]) expect(names).toContain(n);
     expect(container.querySelector("#get-started")?.textContent).toMatch(/https:\/\/singlet\.bio\/mcp/);
     expect(container.querySelector("#get-started")?.textContent).toMatch(/pip install singlet/);
@@ -121,8 +131,8 @@ describe("home page", () => {
 });
 
 // The search page is the atlas explorer: every cell checked to start, the prompt (read by AI, never said above the panels), one
-// example to try (a different one on each visit, owner 2026-12-14), the six fields most questions use drawn at once from the
-// build's counts with the rest one click away, and a footer with the licenses and the credit only (no counts).
+// example to try (a different one on each visit, owner 2026-12-14), every field listed and folded, cell type open from the build's
+// counts, a search's fields first and open (owner 2026-12-15), and a footer with the licenses and the credit only (no counts).
 describe("search page", () => {
   it("opens on the prompt and one example, with no AI toggle or keyword mode", () => {
     localStorage.clear();
@@ -138,12 +148,15 @@ describe("search page", () => {
     expect(container.textContent).not.toMatch(/research preview|keyword/i);
   });
 
-  it("folds every field to a line that says what is set, cell type open, the rest on request", () => {
+  it("lists every field folded to a line that says what is set, cell type open, with no way to hide fields", () => {
     const { container } = renderSearch();
     const heads = () => [...container.querySelectorAll(".side .p h3.fh button")] as HTMLButtonElement[];
     const head = (t: string) => heads().find((h) => h.querySelector(".ft")?.textContent === t);
-    for (const t of ["Cell type", "Tissue", "Disease", "Species", "Sex", "Age"]) expect(head(t)).toBeDefined();
-    expect(head("Ancestry")).toBeUndefined();
+    for (const t of ["Cell type", "Tissue", "Disease", "Species", "Sex", "Age", "Ancestry", "Donor", "Assay", "Year"]) expect(head(t), t).toBeDefined();
+    expect(heads().length).toBe(18);
+    expect(heads()[0].querySelector(".ft")?.textContent).toBe("Cell type");
+    expect(heads().filter((h) => h.getAttribute("aria-expanded") === "true")).toHaveLength(1);
+    expect(container.querySelector("button.morefields")).toBeNull();
     expect(container.querySelector(".headline .n")?.textContent).toMatch(/^\d{1,3}(,\d{3}){2,}$/);
     // cell type opens first, drawn from the build's counts; the others say "any" until something is set
     expect(head("Cell type")!.getAttribute("aria-expanded")).toBe("true");
@@ -159,22 +172,29 @@ describe("search page", () => {
     // studies a page at a time
     expect(container.querySelectorAll(".studies tbody tr").length).toBe(25);
     expect(container.textContent).not.toMatch(/\bonly\b/);
-    const more = container.querySelector("button.morefields") as HTMLButtonElement;
-    expect(more.getAttribute("aria-expanded")).toBe("false");
-    fireEvent.click(more);
-    expect(more.getAttribute("aria-expanded")).toBe("true");
-    expect(head("Ancestry")).toBeDefined();
   });
 
-  it("offers three ways to get the cells, each saying who it suits; the chosen one says what it gives and needs", () => {
+  it("offers three ways to get the cells, each a title and its logos; the chosen one says what it gives and needs", () => {
     const { container } = renderSearch();
     const ways = [...container.querySelectorAll(".get .way")];
     expect(ways.map((w) => w.querySelector(".wt")?.textContent)).toEqual(["Download a file", "Ask your AI assistant", "Load in Python or R"]);
-    for (const w of ways) expect(w.querySelector(".wb")?.textContent).toMatch(/^Best for /);
+    expect(container.querySelector(".get .way .wb")).toBeNull();
+    expect(container.textContent).not.toMatch(/Best for/);
+    expect(ways.map((w) => w.querySelectorAll(".wi img").length)).toEqual([0, 4, 2]);
     const intro = container.querySelectorAll(".get .wayi");
     expect(intro).toHaveLength(1);
     expect(intro[0].textContent?.length).toBeGreaterThan(30);
     expect(intro[0].querySelector(".wn")?.textContent).toMatch(/Free/);
+  });
+
+  it("knows which fields a search set, in the column's order", () => {
+    const c = noChoices();
+    expect(activeFields(c)).toEqual([]);
+    c.out.disease = new Set([1]);
+    c.out.cell_type = new Set([2]);
+    c.year = [2019, 2022];
+    c.age = [20, 60];
+    expect(activeFields(c)).toEqual(["cell_type", "disease", "age", "year"]);
   });
 
   it("says when the atlas cannot load", async () => {
