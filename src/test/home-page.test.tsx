@@ -11,7 +11,9 @@ vi.mock("@/components/auth/AccountMenu", () => ({ AccountMenu: () => null }));
 
 import Index from "../pages/Index";
 import Find, { activeFields } from "../pages/Find";
-import { noChoices } from "@/lib/cube";
+import { FIELDS, noChoices, type Cube } from "@/lib/cube";
+import { describeFields } from "@/lib/choices";
+import { FIGURE_LABELS } from "@/components/landing/AtlasFigure";
 import DocsSearch from "../pages/DocsSearch";
 import DocsProcessing from "../pages/DocsProcessing";
 import DocsLabels from "../pages/DocsLabels";
@@ -61,9 +63,9 @@ function renderHome() {
   );
 }
 
-// The home page (UX proposal, 2026-12-15, round 5): two screens. One line of promise, one box, three questions to try, beside the atlas
-// as a wheel by cell type that switches to any other label it publishes; then three numbers, where the cells go, with the assistants'
-// and languages' marks, and the citation. A question, or a second click on the wheel, lands on /search.
+// The home page (UX review, 2026-12-15, round 6): two screens. One line of promise, one box, three questions to try, beside the atlas
+// by cell type (a wheel) or by any other label it standardizes (all tagged), each in its own form; then three numbers, where the cells
+// go, with the assistants' and languages' marks, and the citation. A question, or a click on a value, lands on /search.
 describe("home page", () => {
   it("opens on one heading and one box, and a question lands on the search page", () => {
     const { container, getByTestId } = renderHome();
@@ -83,35 +85,43 @@ describe("home page", () => {
     for (const a of tries) expect(a.getAttribute("href")).toMatch(/^\/search\?q=/);
   });
 
-  it("draws the atlas by cell type, switches to every other label, reads a value out on hover and asks for it", async () => {
-    // reduced motion draws the wheel in place at once; the sweep would race waitFor on a slow runner
+  it("tags every standardized label and draws each in its own form; hovering reads a value out, a click asks for it", async () => {
+    // reduced motion draws the figure in place at once; the sweep would race waitFor on a slow runner
     const mm = window.matchMedia;
     window.matchMedia = ((q: string) => ({ ...mm(q), matches: q.includes("prefers-reduced-motion") })) as typeof window.matchMedia;
     onTestFinished(() => { window.matchMedia = mm; });
     const { container, getByTestId } = renderHome();
     expect(container.querySelector(".hp-eyebrow")).toBeNull();
+    // cell type: the wheel of its tree
     await waitFor(() => expect(container.querySelectorAll(".cw-arc").length).toBeGreaterThan(100));
-    const mid = () => container.querySelector(".cw-mid")?.textContent;
-    expect(mid()).toMatch(/^\d+(\.\d)?Mhuman cellsby cell type$/);
-    const tabs = [...container.querySelectorAll('[role="tablist"][aria-label="Show the atlas by"] [role="tab"]')] as HTMLButtonElement[];
-    expect(tabs.map((t) => t.textContent)).toEqual(["Cell type", "Tissue", "Disease", "Age", "Sex", "Ancestry", "Assay", "Year"]);
-    // the other labels wait under More
-    fireEvent.click(container.querySelector(".aw-more > button")!);
-    const more = [...container.querySelectorAll(".aw-menu button")] as HTMLButtonElement[];
-    expect(more.map((b) => b.textContent)).toEqual(["Stage", "Chemistry", "Sample kind", "Tissue type", "Donor", "Treatment", "Sorted population", "Cell line", "Tumor sample"]);
-    fireEvent.click(more.find((b) => b.textContent === "Sorted population")!);
-    expect(container.querySelector(".aw-menu")).toBeNull();
-    expect(container.querySelector(".aw-more > button")?.textContent).toBe("Sorted population");
-    // one ring per label, its values largest first, named beside it
-    fireEvent.click(tabs[1]);
-    expect(tabs[1].getAttribute("aria-selected")).toBe("true");
-    expect(mid()).toMatch(/^[\d.]+Mcells by tissue[\d.]+M not recorded$/);
-    expect([...container.querySelectorAll(".cw-names span")].map((s) => s.textContent)).toContain("blood");
-    const first = container.querySelector(".cw-arc") as SVGPathElement;
-    fireEvent.pointerEnter(first);
-    expect(mid()).toMatch(/^blood[\d.]+M cells[\d.]+% of [\d.]+M$/);
-    // a click on the value read out asks for it
-    fireEvent.click(first);
+    expect(container.querySelector(".cw-mid")?.textContent).toMatch(/^\d+(\.\d)?Mhuman cellsby cell type$/);
+    // a tag for every field the search page filters on, with age and year; none hidden behind a menu
+    const tags = [...container.querySelectorAll('[role="tablist"][aria-label="Show the atlas by"] [role="tab"]')] as HTMLButtonElement[];
+    expect(tags.map((t) => t.textContent)).toEqual(FIGURE_LABELS.map((l) => l.name));
+    expect(new Set(tags.map((t) => t.textContent))).toEqual(new Set([...FIELDS.map((f) => f.title), "Age", "Year"]));
+    const tag = (name: string) => tags.find((t) => t.textContent === name)!;
+    // many values: ranked bars, the rest on one line
+    fireEvent.click(tag("Tissue"));
+    expect(tag("Tissue").getAttribute("aria-selected")).toBe("true");
+    const read = () => container.querySelector(".af-read")?.textContent;
+    expect(read()).toMatch(/^[\d.]+Mcells by tissue · [\d.]+M not recorded$/);
+    const bars = [...container.querySelectorAll(".af-bars a")] as HTMLAnchorElement[];
+    expect(bars.length).toBe(10);
+    expect(bars[0].querySelector(".af-n")?.textContent).toBe("blood");
+    expect(container.querySelector(".af-bars .af-rest")?.textContent).toMatch(/^\d+ more/);
+    fireEvent.pointerEnter(bars[0]);
+    expect(read()).toMatch(/^blood[\d.]+M cells · [\d.]+% of [\d.]+M$/);
+    // values in order: columns
+    fireEvent.click(tag("Age"));
+    expect(container.querySelectorAll(".af-cols li").length).toBeGreaterThanOrEqual(10);
+    expect(container.querySelector(".af-cols .af-n")?.textContent).toBe("before birth");
+    // a few values: one bar split into them
+    fireEvent.click(tag("Sex"));
+    expect([...container.querySelectorAll(".af-legend span")].map((x) => x.textContent)).toEqual(["male", "female", "ambiguous"]);
+    expect(container.querySelectorAll(".af-seg a")).toHaveLength(3);
+    // a click asks the search page
+    fireEvent.click(tag("Tissue"));
+    fireEvent.click(container.querySelector(".af-bars a")!);
     expect(getByTestId("landed").textContent).toBe("?q=cells%20from%20blood");
   });
 
@@ -153,7 +163,8 @@ describe("search page", () => {
   it("opens on the prompt and one example, with no AI toggle or keyword mode", () => {
     localStorage.clear();
     const { container } = renderSearch();
-    expect(container.querySelector('textarea[aria-label="Describe the cells you need"]')).not.toBeNull();
+    // a chat box: two lines tall to start (it grows as you type)
+    expect(container.querySelector('textarea[aria-label="Describe the cells you need"]')?.getAttribute("rows")).toBe("2");
     const tries = [...container.querySelectorAll(".said .try a")].map((a) => a.textContent);
     expect(tries).toHaveLength(1);
     // the next visit offers another example
@@ -203,6 +214,30 @@ describe("search page", () => {
     expect(intro).toHaveLength(1);
     expect(intro[0].textContent?.length).toBeGreaterThan(30);
     expect(intro[0].querySelector(".wn")?.textContent).toMatch(/Free/);
+  });
+
+  it("puts the count straight over the studies, with a bar that jumps to each part on a phone", () => {
+    const { container } = renderSearch();
+    expect(container.querySelector(".studies h3")).toBeNull();
+    expect(container.querySelector(".studies th.acc")?.textContent).toMatch(/^Study/);
+    const jump = [...container.querySelectorAll('nav.jump[aria-label="On this page"] button')].map((b) => b.textContent);
+    expect(jump).toHaveLength(3);
+    expect(jump[0]).toBe("Fields");
+    expect(jump[1]).toMatch(/^Studies · [\d,]+$/);
+    expect(jump[2]).toBe("Get cells");
+  });
+
+  it("says what a search set, field by field, for its chips", () => {
+    const cube = { w: { sexes: ["male", "female", "ambiguous"], cell_types: [], ancestries: [], terms: {}, vocab: {} }, ctParent: [], nStudies: 40, label: (_f: string, k: number) => ["male", "female", "ambiguous"][k] } as unknown as Cube;
+    const c = noChoices();
+    c.out.sex = new Set([0, 2]);
+    c.year = [2019, 2022];
+    c.studies = new Set([3]);
+    expect(describeFields(cube, c)).toEqual([
+      { key: "sex", title: "Sex", text: "female" },
+      { key: "year", title: "Year", text: "2019–2022" },
+      { key: "studies", title: "Studies", text: "39 of 40" },
+    ]);
   });
 
   it("knows which fields a search set, in the column's order", () => {

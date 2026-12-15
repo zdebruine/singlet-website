@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowUp, ChevronDown, Download } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { AtlasWheel } from "@/components/landing/AtlasWheel";
+import { AtlasFigure } from "@/components/landing/AtlasFigure";
 import { Mark, type MarkName } from "@/components/Marks";
 import { CopyField, LiveDot, useCorpusStats } from "@/components/site/kit";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -12,8 +12,8 @@ import { CITATION } from "@/lib/site-facts";
 import { HERO_ASKS } from "@/lib/snapshot";
 import "@/styles/home.css";
 
-// PROPOSAL (UX review, 2026-12-15): the home page in two screens. The first: one line of promise and a box to ask in, beside the atlas
-// by cell type, or by any other label it publishes (src/components/landing/AtlasWheel.tsx). The second: the
+// The home page (UX review, 2026-12-15) in two screens. The first: one line of promise and a box to ask in, beside the atlas by
+// cell type or by any other label it standardizes, each in its own form (src/components/landing/AtlasFigure.tsx). The second: the
 // atlas in three numbers, how every study is made, where the cells go (the marks of the assistants and languages) and the citation.
 // Every number is the atlas's: live counts from /api/stats, the rest from the snapshots made at build time. A question lands on /search.
 
@@ -165,7 +165,7 @@ const LandingProposal = () => {
               </ul>
             </div>
             <figure className="hp-fig">
-              <AtlasWheel />
+              <AtlasFigure />
             </figure>
           </div>
           <a href="#more" className="hp-cue" aria-label="More about the atlas">

@@ -92,16 +92,16 @@ export function SearchMark({ size = 16, busy, light }: { size?: number; busy?: b
   );
 }
 
-/** One field: it grows from one line to four, then scrolls. Enter asks; Shift+Enter starts a new line. */
+/** One box, as in a chat: two lines tall, it grows to eight as the question does, then scrolls. Enter asks; Shift+Enter starts a new line. */
 export function Prompt({ value, onChange, onSubmit, busy, placeholder = "Describe the cells you need" }: { value: string; onChange: (v: string) => void; onSubmit: () => void; busy?: boolean; placeholder?: string }) {
   const ta = useRef<HTMLTextAreaElement>(null);
   useIsoLayoutEffect(() => {
     const el = ta.current;
     if (!el) return;
-    const line = parseFloat(getComputedStyle(el).lineHeight) || 28;
+    const line = parseFloat(getComputedStyle(el).lineHeight) || 24;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, line * 4)}px`;
-    el.style.overflowY = el.scrollHeight > line * 4 + 1 ? "auto" : "hidden";
+    el.style.height = `${Math.max(line * 2, Math.min(el.scrollHeight, line * 8))}px`;
+    el.style.overflowY = el.scrollHeight > line * 8 + 1 ? "auto" : "hidden";
   }, [value]);
   const ready = !!value.trim() && !busy;
   return (
@@ -115,7 +115,7 @@ export function Prompt({ value, onChange, onSubmit, busy, placeholder = "Describ
       <div className="ta">
         <textarea
           ref={ta}
-          rows={1}
+          rows={2}
           value={value}
           aria-label={placeholder}
           placeholder={placeholder}

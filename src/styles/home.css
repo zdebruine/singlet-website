@@ -1,5 +1,5 @@
 /* The home page proposal (src/pages/LandingProposal.tsx): two screens. The first is the promise and the box beside the atlas by one
-   label at a time (cw-*, aw-*: src/components/landing/AtlasWheel.tsx); the second the numbers, how every study is made, where the cells
+   label at a time (af-*, cw-*: src/components/landing/AtlasFigure.tsx); the second the numbers, how every study is made, where the cells
    go and the citation. Classes are hp-*. */
 
 html.hp-snap{scroll-snap-type:y proximity;scroll-padding-top:56px}
@@ -25,28 +25,84 @@ html.hp-snap{scroll-snap-type:y proximity;scroll-padding-top:56px}
 .hp-cue:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent)}
 @keyframes hp-cue{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,6px)}}
 
-/* the figure: the atlas by one label at a time (src/components/landing/AtlasWheel.tsx); cw-* is the wheel, aw-* the switch */
+/* the figure: the atlas by any label it standardizes (src/components/landing/AtlasFigure.tsx): af-* the tags and the bars, columns and
+   split bar; cw-* the cell-type wheel. Every form fills the same box, so a switch does not move the page. */
 .hp-fig{margin:0;min-width:0}
-.aw{width:100%}
-.aw-switch{position:relative;display:flex;justify-content:center;align-items:center;gap:4px 18px;flex-wrap:wrap;margin-bottom:6px}
-.aw-switch [role=tablist]{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px}
-.aw-switch button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:6px 0 5px;font-size:13.5px;line-height:1.2;color:var(--muted-text);border-bottom:1.5px solid transparent;transition:color .15s,border-color .15s}
-.aw-switch button:hover{color:var(--ink)}
-.aw-switch button.on{color:var(--ink);border-bottom-color:var(--primary)}
-.aw-switch button:focus-visible{outline:2px solid var(--primary);outline-offset:3px;border-radius:2px}
-.aw-more{position:relative}
-.aw-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:5;list-style:none;margin:0;padding:6px;min-width:180px;background:var(--surface,#fff);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px -18px rgba(7,11,10,.3);animation:aw-menu .14s ease-out}
-.aw-menu button{display:block;width:100%;box-sizing:border-box;padding:7px 10px;border:0;border-radius:7px}
-.aw-menu button:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
-.aw-menu button.on{border:0;background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--ink)}
-@keyframes aw-menu{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-/* a phone keeps the tabs on one line that scrolls sideways, with More beside it */
+.af{width:100%}
+.af-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:660px;margin:0 auto 10px}
+.af-tags button{all:unset;cursor:pointer;padding:4px 11px;border-radius:999px;font-size:12.5px;line-height:1.35;color:var(--ink-2);background:color-mix(in srgb,var(--ink) 3%,transparent);border:1px solid color-mix(in srgb,var(--ink) 11%,transparent);transition:color .15s,background .15s,border-color .15s}
+.af-tags button:hover{color:var(--ink);border-color:color-mix(in srgb,var(--ink) 32%,transparent)}
+.af-tags button.on{color:#fff;background:var(--primary);border-color:var(--primary)}
+.af-tags button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.af-box{position:relative;width:100%;aspect-ratio:1.5/1;display:flex;flex-direction:column;padding:6% 7% 3%;box-sizing:border-box}
+.af-read{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;min-height:44px;margin:0 0 14px;animation:cw-fade .4s ease backwards}
+.af-read b{font-size:clamp(24px,2.2vw,30px);line-height:1;font-weight:600;letter-spacing:-.03em;color:var(--ink)}
+.af-read b.af-read-name{font-size:18px;letter-spacing:-.01em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.af-read span{font:400 12px/1.3 "IBM Plex Mono",ui-monospace,monospace;color:var(--muted-text)}
+.af-box a{color:inherit;text-decoration:none}
+.af-box a:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:3px}
+/* ranked bars: the name, its bar on one baseline, the cells */
+.af-bars{flex:1;min-height:0;list-style:none;margin:0;padding:0;display:grid;grid-auto-rows:minmax(0,1fr);align-content:start}
+.af-bars li{min-height:22px;max-height:38px;transition:opacity .15s}
+.af-bars li.off{opacity:.35}
+.af-bars a,.af-bars li.af-rest{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.2em;align-items:center;column-gap:12px;height:100%;font-size:13px;line-height:1.2;cursor:pointer}
+.af-bars .af-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;color:var(--ink)}
+.af-bars a:hover .af-n{text-decoration:underline;text-underline-offset:3px}
+.af-bar{height:62%;max-height:18px;min-height:8px;display:flex}
+.af-bar i{width:calc(var(--v) * 100%);min-width:2px;border-radius:0 4px 4px 0;background:var(--primary);transform-origin:left;animation:af-grow-x .6s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--k) * 30ms)}
+.af-bars em,.af-cols em,.af-legend em{font:400 11.5px/1.2 "IBM Plex Mono",ui-monospace,monospace;font-style:normal;color:var(--muted-text);font-variant-numeric:tabular-nums}
+.af-bars li.af-rest{cursor:default}
+.af-bars li.af-rest .af-n{color:var(--muted-text)}
+/* columns in order: one baseline, the value over the one read out */
+.af-cols{flex:1;min-height:0;list-style:none;margin:0;padding:0;display:flex;align-items:stretch;gap:6px}
+.af-cols li{flex:1;min-width:0;transition:opacity .15s}
+.af-cols li.off{opacity:.4}
+.af-cols a{display:flex;flex-direction:column;height:100%;cursor:pointer}
+.af-col{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.af-col i{height:calc(var(--v) * 100%);min-height:1px;border-radius:4px 4px 0 0;background:var(--primary);transform-origin:bottom;animation:af-grow-y .6s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--k) * 30ms)}
+.af-col em{text-align:center;margin-bottom:4px;visibility:hidden}
+.af-cols li.on .af-col em{visibility:visible;color:var(--ink)}
+.af-cols .af-n{margin-top:7px;font-size:11.5px;line-height:1.2;text-align:center;color:var(--muted-text);overflow-wrap:anywhere}
+.af-cols li.on .af-n{color:var(--ink)}
+/* one whole split into its parts, named below */
+.af-split{flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px}
+.af-seg{display:flex;gap:2px;height:56px}
+.af-seg a{min-width:3px;cursor:pointer;transition:opacity .15s;transform-origin:left;animation:af-grow-x .6s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--k) * 60ms)}
+.af-seg a:first-child{border-radius:6px 0 0 6px}
+.af-seg a:last-child{border-radius:0 6px 6px 0}
+.af-seg a:only-child{border-radius:6px}
+.af-seg a.off,.af-legend li.off{opacity:.35}
+.af-legend{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px 28px}
+.af-legend li{transition:opacity .15s}
+.af-legend a{display:grid;grid-template-columns:10px auto;grid-template-areas:"dot name" ". n";column-gap:8px;align-items:center;font-size:14px;line-height:1.3;color:var(--ink);cursor:pointer}
+.af-legend a i{grid-area:dot;width:10px;height:10px;border-radius:2px}
+.af-legend a span{grid-area:name}
+.af-legend a em{grid-area:n}
+.af-legend a:hover span{text-decoration:underline;text-underline-offset:3px}
+.af-legend a.rest{cursor:default;color:var(--muted-text)}
+.af-legend a.rest:hover span{text-decoration:none}
+/* a phone: the box takes its content's height; columns turn into rows in the same order, each with its cells */
 @media (max-width:640px){
-  .aw-switch{flex-wrap:nowrap;gap:0 14px}
-  .aw-switch [role=tablist]{flex:1;min-width:0;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;gap:0 16px;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
-  .aw-switch [role=tablist]::-webkit-scrollbar{display:none}
-  .aw-switch button{flex:none;white-space:nowrap}
+  .af-tags{gap:5px;margin-bottom:14px}
+  .af-tags button{padding:4px 9px;font-size:12px}
+  .af-box{aspect-ratio:auto;padding:0}
+  .af-read{min-height:0}
+  .af-bars{grid-auto-rows:30px}
+  .af-bars li{max-height:none}
+  .af-bars a,.af-bars li.af-rest{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 3.6em;column-gap:10px}
+  .af-cols{flex-direction:column;gap:0}
+  .af-cols li{flex:none}
+  .af-cols a{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;column-gap:10px;height:28px}
+  .af-col{flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:8px;height:100%;border-bottom:0;border-left:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+  .af-col i{height:14px;min-height:0;width:calc(var(--v) * (100% - 4.5em));min-width:1px;border-radius:0 4px 4px 0;transform-origin:left;animation-name:af-grow-x}
+  .af-col em{visibility:visible;margin:0;flex:none}
+  .af-cols .af-n{grid-row:1;grid-column:1;margin:0;text-align:right;font-size:12.5px;color:var(--ink)}
+  .af-split{gap:16px}
+  .af-seg{height:44px}
+  .af-legend{gap:10px 20px}
 }
+@keyframes af-grow-x{from{transform:scaleX(0)}to{transform:none}}
+@keyframes af-grow-y{from{transform:scaleY(0)}to{transform:none}}
 .cw{position:relative;width:100%;aspect-ratio:1.5/1}
 .cw-svg{position:absolute;left:20%;top:5%;width:60%;height:90%;overflow:visible}
 .cw-wait{fill:none;stroke:var(--line);stroke-width:64}
@@ -75,7 +131,7 @@ html.hp-snap{scroll-snap-type:y proximity;scroll-padding-top:56px}
 .cw-names a.rest:hover span{text-decoration:none}
 .cw-names a:focus-visible{outline:2px solid var(--primary);outline-offset:3px;border-radius:3px}
 .cw-names a:hover span,.cw-names a:focus-visible span{text-decoration:underline;text-underline-offset:3px}
-@media (prefers-reduced-motion:reduce){.cw-arc,.cw-lead,.cw-names li,.aw-menu{animation:none}}
+@media (prefers-reduced-motion:reduce){.cw-arc,.cw-lead,.cw-names li,.af-read,.af-bar i,.af-col i,.af-seg a{animation:none}}
 
 /* ── second screen ────────────────────────────────────────────────────────── */
 .hp-two{min-height:calc(100svh - 56px);display:flex;align-items:center;padding:64px 0;background:color-mix(in srgb,var(--teal-50,#eaf6f3) 42%,var(--background));border-top:1px solid var(--line);scroll-snap-align:start}

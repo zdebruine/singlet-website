@@ -10,7 +10,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { apiClient } from "@/integrations/api/client";
 import { loadAtlas } from "@/lib/atlas";
 import { snapshotView, type Snapshot } from "@/lib/atlas-snapshot";
-import { choicesWhere, describeChoices, scoped, whereToChoices } from "@/lib/choices";
+import { choicesWhere, describeChoices, describeFields, scoped, whereToChoices } from "@/lib/choices";
 import { AGE_BINS, AGE_TOP, ageText, cellHist, Cube, estimateQc, exactQc, FIELDS, logBins, NONE, noChoices, relaxHints, type CellSample, type Choices, type CubeWire, type Recount, type StudyRow } from "@/lib/cube";
 import { amountSteps, busy, downloadReach, runDownload, uniformParts, type DlState } from "@/lib/download";
 import { offeredExamples, pickExample, type Example } from "@/lib/examples";
@@ -168,7 +168,7 @@ export default function Find() {
 
   const [choices, setChoices] = useState<Choices>(noChoices);
   const [opened, setOpened] = useState<Set<number>>(new Set());
-  const [said, setSaid] = useState<{ q: string; line: string } | null>(null);
+  const [said, setSaid] = useState<{ q: string; line: string; unplaced: string[] } | null>(null);
   const [again, setAgain] = useState(0);
   // fields fold to one line each; cell type opens first, and a search opens the fields it set
   const [unfolded, setUnfolded] = useState<Set<string>>(() => new Set(["cell_type"]));
@@ -194,7 +194,7 @@ export default function Find() {
     const act = activeFields(r.choices);
     setLead(act);
     setUnfolded(new Set(["cell_type", ...act]));
-    setSaid({ q, line: example?.where ? `Set ${example.groups?.map((g) => g.name).join(" vs ") ?? "the samples"}.` : setLine(cube, r.choices, r.unplaced) });
+    setSaid({ q, line: example?.where ? `Set ${example.groups?.map((g) => g.name).join(" vs ") ?? "the samples"}.` : setLine(cube, r.choices, r.unplaced), unplaced: example?.where ? [] : r.unplaced });
   }, [cube, q, readQ.data, example, again]);
   useEffect(() => {
     if (!q) {
@@ -324,6 +324,31 @@ export default function Find() {
       return { ...c, studies: s };
     });
 
+  // a chip clears its field, or opens it in the column
+  const clearField = (key: string) =>
+    setChoices((c) =>
+      key === "age"
+        ? { ...c, age: null, noAge: false }
+        : key === "year"
+          ? { ...c, year: null }
+          : key === "studies"
+            ? { ...c, studies: new Set() }
+            : key === "keep"
+              ? { ...c, keep: null }
+              : { ...c, out: { ...c.out, [key]: new Set<number>() } }
+    );
+  const sideRef = useRef<HTMLElement | null>(null);
+  const mainRef = useRef<HTMLDivElement | null>(null);
+  const getRef = useRef<HTMLDivElement | null>(null);
+  const showField = (key: string, title: string) => {
+    if (key === "studies" || key === "keep") return mainRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setUnfolded((u) => new Set(u).add(key));
+    requestAnimationFrame(() => {
+      const head = [...(sideRef.current?.querySelectorAll(".p h3.fh .ft") ?? [])].find((e) => e.textContent === title);
+      head?.closest(".p")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
+
   // the layers of every download (the rail's and each sample's)
   const [layers, setLayers] = useState<Set<string>>(new Set(["counts"]));
 
@@ -391,11 +416,15 @@ export default function Find() {
                       <SearchMark size={12} busy />
                       {reading ? "Reading your question…" : "Checking the boxes…"}
                     </span>
-                  ) : (
+                  ) : example?.where || !cube ? (
                     <span className="set" title={said?.line}>
                       {said?.line}
                     </span>
+                  ) : (
+                    <Chips words={describeFields(cube, choices, 2, rc ?? undefined)} unplaced={said?.unplaced ?? []} asked onOpen={showField} onClear={clearField} onReset={changed ? startOver : undefined} />
                   )
+                ) : changed && cube ? (
+                  <Chips words={describeFields(cube, choices, 2, rc ?? undefined)} unplaced={[]} onOpen={showField} onClear={clearField} onReset={startOver} />
                 ) : (
                   <span className="try" style={{ visibility: tryEx ? undefined : "hidden" }}>
                     Try{" "}
@@ -420,13 +449,7 @@ export default function Find() {
                       Loading the atlas · {Math.round(loaded * 100)}%
                     </span>
                   )
-                ) : (
-                  changed && (
-                    <a className="u reset" role="button" onClick={startOver}>
-                      Check every box
-                    </a>
-                  )
-                )}
+                ) : null}
               </div>
               {hints.length > 0 && (
                 <p className="hint">
@@ -446,8 +469,20 @@ export default function Find() {
                 </p>
               )}
             </div>
+            {/* on a phone the parts follow one another: one tap to each */}
+            <nav className="jump" aria-label="On this page">
+              <button type="button" onClick={() => sideRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+                Fields{activeFields(choices).length ? ` · ${activeFields(choices).length} set` : ""}
+              </button>
+              <button type="button" onClick={() => mainRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+                Studies · {fmt(view.studies)}
+              </button>
+              <button type="button" onClick={() => getRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+                Get cells
+              </button>
+            </nav>
             {/* fields in one column, each folded to a line that says what is set in it */}
-            <aside className={`side${rc && cube ? "" : " wait"}`} aria-busy={!rc} aria-label="Fields">
+            <aside ref={sideRef} className={`side${rc && cube ? "" : " wait"}`} aria-busy={!rc} aria-label="Fields">
               {[...lead, ...FIELD_ORDER.filter((k) => !lead.includes(k))].map((k) =>
                 k === "cell_type" ? (
                   <TreePanel key={k} cube={cube ?? snap.tree} rc={view} atlasTree={atlasRc.ctTree} total={total} onSet={setCalls} opened={opened} setOpened={setOpened} fold={foldOf("cell_type")} />
@@ -460,14 +495,14 @@ export default function Find() {
                 )
               )}
             </aside>
-            <div className="getcol">
+            <div className="getcol" ref={getRef}>
               {cube && rc ? (
                 <Rail cube={cube} rc={rc} choices={choices} setChoices={setChoices} sample={sample} sampleLoading={!!scan && sampleQ.isLoading} scanOk={!!scanKey} example={example} signedIn={!!user} onGate={() => setGate("download")} gated={gateDownload} layers={layers} setLayers={setLayers} />
               ) : (
                 <RailWaiting />
               )}
             </div>
-            <div className="main">
+            <div className="main" ref={mainRef}>
               <Studies rows={view.studyRows} total={rc ? view.studyRows.length : snapshot.nStudyRows} rc={view} cube={cube} choices={choices} onToggle={rc ? toggleStudy : undefined} layers={layers} gated={gateDownload} />
             </div>
           </div>
@@ -838,19 +873,15 @@ function Studies({ rows: all, total, rc, cube, choices, onToggle, layers, gated 
     });
   return (
     <div className="tb studies">
-      <h3>
-        <span>
-          Studies
-          <Q to="/docs/processing#made" title="How studies are processed" />
-        </span>
-        {!onToggle && <i>the largest, until the atlas loads</i>}
-      </h3>
       <table>
         <thead>
           <tr>
             <th className="sck" />
-            <th className="acc">Study</th>
-            <th className="ti" />
+            <th className="acc">
+              Study
+              <Q to="/docs/processing#made" title="How studies are processed" />
+            </th>
+            <th className="ti">{!onToggle && <i>the largest, until the atlas loads</i>}</th>
             <th className="k num">Samples</th>
             <th className="c num">Cells</th>
           </tr>
@@ -887,28 +918,33 @@ function Studies({ rows: all, total, rc, cube, choices, onToggle, layers, gated 
                   {r.year && <span>{r.year}</span>}
                 </td>
                 <td className="ti">
-                  {onToggle && (
-                    <button
-                      type="button"
-                      className="car"
-                      aria-expanded={isOpen}
-                      aria-label={isOpen ? `Hide the samples of ${r.gse}` : `Show the samples of ${r.gse}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        flip(r.gse);
-                      }}
-                    >
-                      {isOpen ? "▾" : "▸"}
-                    </button>
-                  )}
-                  {r.title ?? ""}
-                  {r.pmid && (
-                    <a className="pm" href={`https://pubmed.ncbi.nlm.nih.gov/${r.pmid}/`} target="_blank" rel="noreferrer" title={`PubMed ${r.pmid}`} aria-label={`The paper on PubMed (${r.pmid})`} onClick={(e) => e.stopPropagation()}>
-                      <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
-                        <path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.5 2.5 0 0 1 3.5 3.5L10.5 8M9 11.5l-1.2 1.2a2.5 2.5 0 0 1-3.5-3.5L5.5 8" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" />
-                      </svg>
-                    </a>
-                  )}
+                  <div className="tiw">
+                    {onToggle && (
+                      <button
+                        type="button"
+                        className="car"
+                        aria-expanded={isOpen}
+                        aria-label={isOpen ? `Hide the samples of ${r.gse}` : `Show the samples of ${r.gse}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          flip(r.gse);
+                        }}
+                      >
+                        {isOpen ? "▾" : "▸"}
+                      </button>
+                    )}
+                    {/* two lines until the row opens; the paper's link keeps its place at the end of the first */}
+                    <span className="tt" title={isOpen ? undefined : r.title ?? undefined}>
+                      {r.title ?? ""}
+                    </span>
+                    {r.pmid && (
+                      <a className="pm" href={`https://pubmed.ncbi.nlm.nih.gov/${r.pmid}/`} target="_blank" rel="noreferrer" title={`PubMed ${r.pmid}`} aria-label={`The paper on PubMed (${r.pmid})`} onClick={(e) => e.stopPropagation()}>
+                        <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
+                          <path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.5 2.5 0 0 1 3.5 3.5L10.5 8M9 11.5l-1.2 1.2a2.5 2.5 0 0 1-3.5-3.5L5.5 8" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+                        </svg>
+                      </a>
+                    )}
+                  </div>
                 </td>
                 <td className="k num" title={fmt(r.samples)}>
                   {fmtK(r.samples)}
@@ -1082,6 +1118,11 @@ function Rail({
   const [lang, setLang] = useState<"python" | "r">("python");
   const [want, setWant] = useState(10000);
   const [dl, setDl] = useState<DlState>({ kind: "idle" });
+  // how to open the file folds under the button, and opens once a download has started
+  const [openIt, setOpenIt] = useState(false);
+  useEffect(() => {
+    if (dl.kind !== "idle" && dl.kind !== "error") setOpenIt(true);
+  }, [dl.kind]);
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
   const where = useMemo(() => choicesWhere(cube, choices), [cube, choices]);
@@ -1242,24 +1283,22 @@ function Rail({
                 {dl.kind === "done" && <>✓ Downloaded · {fmt(dl.cells)} cells{dl.apart ? ` in ${dl.files.length} files` : " in one file"}</>}
               </button>
               {dl.kind === "error" && <p className="err">{dl.message}</p>}
-              <div className={`open${dl.kind === "done" ? " now" : ""}`}>
-                <div className="sh">
-                  <span>
-                    Then open it
-                    <Q to="/docs#cells" title="Reading the file" />
-                  </span>
-                  {langs}
-                </div>
-                <div className="ln">
-                  <code>{lines.install}</code>
-                  <Copy text={lines.install} />
-                </div>
-                <div className="ln" title={lines.note}>
-                  <code>{lines.read(file)}</code>
-                  <Copy text={lines.read(file)} />
-                </div>
-              </div>
             </div>
+            <details className={`open${dl.kind === "done" ? " now" : ""}`} open={openIt} onToggle={(e) => setOpenIt((e.target as HTMLDetailsElement).open)}>
+              <summary>Then open it in Python or R</summary>
+              <div className="sh">
+                {langs}
+                <Q to="/docs#cells" title="Reading the file" />
+              </div>
+              <div className="ln">
+                <code>{lines.install}</code>
+                <Copy text={lines.install} />
+              </div>
+              <div className="ln" title={lines.note}>
+                <code>{lines.read(file)}</code>
+                <Copy text={lines.read(file)} />
+              </div>
+            </details>
             {/* layers and quality ranges are options, not steps everyone takes */}
             <details className="fopts">
               <summary>File options · gene counts, any quality</summary>
@@ -1423,6 +1462,33 @@ function Ways({ way, setWay, disabled }: { way: Way; setWay?: (w: Way) => void; 
         </button>
       ))}
     </div>
+  );
+}
+
+/** What is set, one chip per field: a chip opens its field in the column, its × checks every box of it again. */
+function Chips({ words, unplaced, asked, onOpen, onClear, onReset }: { words: { key: string; title: string; text: string }[]; unplaced: string[]; asked?: boolean; onOpen: (key: string, title: string) => void; onClear: (key: string) => void; onReset?: () => void }) {
+  return (
+    <span className="chips">
+      {!words.length && asked && <span className="nm">Nothing in that matched a box.</span>}
+      {words.map((w) => (
+        <span key={w.key} className="chip">
+          <button type="button" className="chl" title={`${w.title}: ${w.text}`} onClick={() => onOpen(w.key, w.title)}>
+            <b>{w.title}</b> {w.text}
+          </button>
+          <button type="button" className="cx" aria-label={`Clear ${w.title.toLowerCase()}`} title="Check every box of it" onClick={() => onClear(w.key)}>
+            <svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true">
+              <path d="M2 2l6 6M8 2l-6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          </button>
+        </span>
+      ))}
+      {unplaced.length > 0 && <span className="nm">Not matched: {unplaced.join("; ")}</span>}
+      {onReset && (
+        <a className="u reset" role="button" onClick={onReset}>
+          Check every box
+        </a>
+      )}
+    </span>
   );
 }
 
