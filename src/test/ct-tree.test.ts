@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { acyclicParents } from "../../functions/_shared/cells/ct-tree";
+import { acyclicParents, nearestParents } from "../../functions/_shared/cells/ct-tree";
 import { snapshotView, type Snapshot } from "@/lib/atlas-snapshot";
 import raw from "@/generated/atlas-snapshot.json";
 
@@ -12,6 +12,18 @@ describe("the cell-type tree", () => {
       { label: "myofibroblast cell", parent: 1 },
     ];
     expect(Array.from(acyclicParents(types))).toEqual([-1, -1, 1, 1]);
+  });
+
+  it("puts the more general of two calls that list each other above the other", () => {
+    // the index listed "subepithelial intestinal fibroblast" among fibroblast's ancestors, and fibroblast with more ancestors than it
+    const entries = [
+      { id: "CL:0000499", label: "stromal cell", anc: [] },
+      { id: "CL:0000057", label: "fibroblast", anc: ["CL:1000226", "CL:0000499", "CL:0002320", "CL:0000548"] },
+      { id: "CL:1000226", label: "subepithelial intestinal fibroblast", anc: ["CL:0000057", "CL:0000499"] },
+      { id: "CL:0000186", label: "myofibroblast cell", anc: ["CL:0000057", "CL:0000499"] },
+      { id: "CL:0002620", label: "skin fibroblast", anc: ["CL:0000057", "CL:0000499"] },
+    ];
+    expect(Array.from(nearestParents(entries))).toEqual([-1, 0, 1, 1, 1]);
   });
 
   it("keeps a tree without loops as it is", () => {
