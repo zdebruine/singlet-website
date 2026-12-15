@@ -62,7 +62,7 @@ html.hp-snap{scroll-snap-type:y proximity;scroll-padding-top:56px}
 .af-col i{height:calc(var(--v) * 100%);min-height:1px;border-radius:4px 4px 0 0;background:var(--primary);transform-origin:bottom;animation:af-grow-y .6s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--k) * 30ms)}
 .af-col em{text-align:center;margin-bottom:4px;visibility:hidden}
 .af-cols li.on .af-col em{visibility:visible;color:var(--ink)}
-.af-cols .af-n{margin-top:7px;font-size:11.5px;line-height:1.2;text-align:center;color:var(--muted-text);overflow-wrap:anywhere}
+.af-cols .af-n{min-height:2.4em;margin-top:7px;font-size:11.5px;line-height:1.2;text-align:center;color:var(--muted-text);overflow-wrap:anywhere}
 .af-cols li.on .af-n{color:var(--ink)}
 /* one whole split into its parts, named below */
 .af-split{flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px}
@@ -96,7 +96,7 @@ html.hp-snap{scroll-snap-type:y proximity;scroll-padding-top:56px}
   .af-col{flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:8px;height:100%;border-bottom:0;border-left:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
   .af-col i{height:14px;min-height:0;width:calc(var(--v) * (100% - 4.5em));min-width:1px;border-radius:0 4px 4px 0;transform-origin:left;animation-name:af-grow-x}
   .af-col em{visibility:visible;margin:0;flex:none}
-  .af-cols .af-n{grid-row:1;grid-column:1;margin:0;text-align:right;font-size:12.5px;color:var(--ink)}
+  .af-cols .af-n{grid-row:1;grid-column:1;min-height:0;margin:0;text-align:right;font-size:12.5px;color:var(--ink)}
   .af-split{gap:16px}
   .af-seg{height:44px}
   .af-legend{gap:10px 20px}
