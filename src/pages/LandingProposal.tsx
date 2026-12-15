@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowUp, ChevronDown, Download } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { AtlasRings } from "@/components/landing/AtlasRings";
+import { AtlasWheel } from "@/components/landing/AtlasWheel";
 import { Mark, type MarkName } from "@/components/Marks";
 import { CopyField, LiveDot, useCorpusStats } from "@/components/site/kit";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -13,7 +13,7 @@ import { HERO_ASKS } from "@/lib/snapshot";
 import "@/styles/home.css";
 
 // PROPOSAL (UX review, 2026-12-15): the home page in two screens. The first: one line of promise and a box to ask in, beside the atlas
-// by every label it publishes (src/components/landing/AtlasRings.tsx), where clicking values writes the question. The second: the
+// by cell type, or by any other label it publishes (src/components/landing/AtlasWheel.tsx). The second: the
 // atlas in three numbers, how every study is made, where the cells go (the marks of the assistants and languages) and the citation.
 // Every number is the atlas's: live counts from /api/stats, the rest from the snapshots made at build time. A question lands on /search.
 
@@ -35,14 +35,15 @@ const LANGUAGES: { mark: MarkName; name: string }[] = [
 
 const reduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-function Ask({ q, setQ, wrote }: { q: string; setQ: (q: string) => void; wrote: number }) {
+function Ask() {
   const nav = useNavigate();
+  const [q, setQ] = useState("");
   const go = (e: FormEvent) => {
     e.preventDefault();
     if (q.trim()) nav(toSearch(q.trim()));
   };
   return (
-    <form onSubmit={go} className="hp-ask" key={wrote} data-wrote={wrote > 0 || undefined}>
+    <form onSubmit={go} className="hp-ask">
       <label htmlFor="ask" className="sr-only">
         Describe the cells you need
       </label>
@@ -135,21 +136,6 @@ function Way({ i, title, marks, children }: { i: number; title: string; marks: R
 const LandingProposal = () => {
   usePageMeta({ path: "/" });
   const stats = useCorpusStats();
-  const [q, setQ] = useState("");
-  const [wrote, setWrote] = useState(0);
-  const lastWritten = useRef("");
-  // the figure writes its pins into the box, unless the visitor has typed something of their own
-  const onQuestion = useCallback(
-    (text: string) => {
-      setQ((cur) => {
-        if (cur.trim() && cur !== lastWritten.current) return cur;
-        lastWritten.current = text;
-        return text;
-      });
-      if (text) setWrote((w) => w + 1);
-    },
-    []
-  );
   const second = useReveal();
   // the two screens snap gently into place
   useEffect(() => {
@@ -161,14 +147,13 @@ const LandingProposal = () => {
     <div className="hp min-h-screen flex flex-col">
       <Navbar />
       <main className="flex-1">
-        {/* the first screen: the promise, the box, and the atlas by every label */}
+        {/* the first screen: the promise, the box, and the atlas by one label at a time */}
         <section className="hp-hero">
           <div className="container-site hp-hero-grid">
             <div className="hp-hero-copy">
-              <p className="hp-eyebrow">An open atlas of single-cell RNA-seq</p>
               <h1>Ask for cells.</h1>
-              <p className="hp-sub">Every public single-cell study, reprocessed one way and labelled the same way. Describe the cells you need, or pick them in the rings.</p>
-              <Ask q={q} setQ={setQ} wrote={wrote} />
+              <p className="hp-sub">Every public single-cell study, reprocessed one way and labelled the same way.</p>
+              <Ask />
               <ul className="hp-try" aria-label="Questions to try">
                 {HERO_ASKS.slice(0, 3).map((x) => (
                   <li key={x}>
@@ -180,7 +165,7 @@ const LandingProposal = () => {
               </ul>
             </div>
             <figure className="hp-fig">
-              <AtlasRings onQuestion={onQuestion} />
+              <AtlasWheel />
             </figure>
           </div>
           <a href="#more" className="hp-cue" aria-label="More about the atlas">

@@ -39,9 +39,9 @@ const ASSISTANTS = [
 
 /** The three ways to take the cells: what each gives and what it needs. */
 const WAYS = [
-  { key: "files", title: "Download a file", body: "A zip you open in Python or R: gene counts, each cell's labels and its sample's facts.", need: `Free · ${FREE_DOWNLOADS} downloads without an account` },
-  { key: "ai", title: "Ask your AI assistant", body: "Add singlet.bio to your assistant once. It then loads these cells and can analyse them with you.", need: "Free · sign in with Google or GitHub" },
-  { key: "code", title: "Load in Python or R", body: "A short script that asks for these exact cells, so every run of a notebook gets the same cells.", need: "Free · an API key from your account" },
+  { key: "files", title: "Download a file", short: "Download", body: "A zip you open in Python or R: gene counts, each cell's labels and its sample's facts.", need: `Free · ${FREE_DOWNLOADS} downloads without an account` },
+  { key: "ai", title: "Ask your AI assistant", short: "AI assistant", body: "Add singlet.bio to your assistant once. It then loads these cells and can analyse them with you.", need: "Free · sign in with Google or GitHub" },
+  { key: "code", title: "Load in Python or R", short: "Python or R", body: "A short script that asks for these exact cells, so every run of a notebook gets the same cells.", need: "Free · an API key from your account" },
 ] as const;
 type Way = (typeof WAYS)[number]["key"];
 
@@ -460,12 +460,14 @@ export default function Find() {
                 )
               )}
             </aside>
-            <div className="main">
+            <div className="getcol">
               {cube && rc ? (
                 <Rail cube={cube} rc={rc} choices={choices} setChoices={setChoices} sample={sample} sampleLoading={!!scan && sampleQ.isLoading} scanOk={!!scanKey} example={example} signedIn={!!user} onGate={() => setGate("download")} gated={gateDownload} layers={layers} setLayers={setLayers} />
               ) : (
                 <RailWaiting />
               )}
+            </div>
+            <div className="main">
               <Studies rows={view.studyRows} total={rc ? view.studyRows.length : snapshot.nStudyRows} rc={view} cube={cube} choices={choices} onToggle={rc ? toggleStudy : undefined} layers={layers} gated={gateDownload} />
             </div>
           </div>
@@ -1213,80 +1215,6 @@ function Rail({
                   </p>
                 )}
               </div>
-              {/* layers and quality ranges are options, not steps everyone takes */}
-              <details className="fopts">
-                <summary>File options · gene counts, any quality</summary>
-                <div className="step">
-                  <div className="sh">
-                    <span>
-                      Layers
-                      <Q to="/docs/processing#layers" title="What each layer holds" />
-                    </span>
-                    <i>every gene, in every file</i>
-                  </div>
-                  <div className="layers">
-                    {LAYERS.map((l) => (
-                      <label key={l.key} title={l.gloss}>
-                        <input
-                          type="checkbox"
-                          className="ck"
-                          checked={layers.has(l.key)}
-                          onChange={() =>
-                            setLayers((s) => {
-                              const n = new Set(s);
-                              if (n.has(l.key)) {
-                                if (n.size > 1) n.delete(l.key);
-                              } else n.add(l.key);
-                              return n;
-                            })
-                          }
-                        />
-                        <span className="nm">{l.label}</span>
-                        <span className="cv">{l.gloss}</span>
-                      </label>
-                    ))}
-                  </div>
-                  <details className="also">
-                    <summary>
-                      One zip, a folder for each layer. <span>More in each sample's file</span>
-                    </summary>
-                    Through Python and R (<code>singlet.load</code>): {FILE_LAYERS.join(", ")}.
-                  </details>
-                </div>
-                <div className="step">
-                  <div className="sh">
-                    <span>
-                      Quality
-                      <Q to="/docs/processing#qc" title="How cells and samples are checked" />
-                    </span>
-                    <i>{cube.qcBasis === "exact" ? "counted exactly" : cube.qcBasis === "estimate" ? "estimated" : ""}</i>
-                  </div>
-                  <p className="qline">Every cell is a called cell.</p>
-                  {scanOk ? (
-                    <>
-                      <div className="hd" style={{ marginTop: 8 }}>
-                        <span>UMIs per cell</span>
-                        <span className="mono" style={{ fontSize: 11 }}>
-                          {choices.umi ? `${fmt(choices.umi[0])}–${fmt(choices.umi[1])}` : "any"}
-                        </span>
-                      </div>
-                      <RangeHist edges={umiEdges} cells={umiHist} range={choices.umi} onRange={(r) => setChoices((c) => ({ ...c, umi: r }))} loading={sampleLoading || !sample} height={36} fmtEdge={compact} />
-                      <div className="hd" style={{ marginTop: 8 }}>
-                        <span>Genes per cell</span>
-                        <span className="mono" style={{ fontSize: 11 }}>
-                          {choices.genes ? `${fmt(choices.genes[0])}–${fmt(choices.genes[1])}` : "any"}
-                        </span>
-                      </div>
-                      <RangeHist edges={geneEdges} cells={geneHist} range={choices.genes} onRange={(r) => setChoices((c) => ({ ...c, genes: r }))} loading={sampleLoading || !sample} height={36} fmtEdge={compact} />
-                      {sample && <p className="tip">Histograms drawn from {fmt(sample.s.length)} sampled cells; counts are the cell index's.</p>}
-                    </>
-                  ) : (
-                    <p className="tip">
-                      Ranges of UMIs and genes per cell open when your selection has {fmt(MAX_SCAN_SAMPLES)} samples or fewer (now {fmt(rc.samples)}).
-                    </p>
-                  )}
-                </div>
-              </details>
             </div>
             <div>
               <button type="button" className={`go${dl.kind === "done" ? " done" : ""}`} disabled={busy(dl) || rc.cells === 0} onClick={download}>
@@ -1332,6 +1260,80 @@ function Rail({
                 </div>
               </div>
             </div>
+            {/* layers and quality ranges are options, not steps everyone takes */}
+            <details className="fopts">
+              <summary>File options · gene counts, any quality</summary>
+              <div className="step">
+                <div className="sh">
+                  <span>
+                    Layers
+                    <Q to="/docs/processing#layers" title="What each layer holds" />
+                  </span>
+                  <i>every gene, in every file</i>
+                </div>
+                <div className="layers">
+                  {LAYERS.map((l) => (
+                    <label key={l.key} title={l.gloss}>
+                      <input
+                        type="checkbox"
+                        className="ck"
+                        checked={layers.has(l.key)}
+                        onChange={() =>
+                          setLayers((s) => {
+                            const n = new Set(s);
+                            if (n.has(l.key)) {
+                              if (n.size > 1) n.delete(l.key);
+                            } else n.add(l.key);
+                            return n;
+                          })
+                        }
+                      />
+                      <span className="nm">{l.label}</span>
+                      <span className="cv">{l.gloss}</span>
+                    </label>
+                  ))}
+                </div>
+                <details className="also">
+                  <summary>
+                    One zip, a folder for each layer. <span>More in each sample's file</span>
+                  </summary>
+                  Through Python and R (<code>singlet.load</code>): {FILE_LAYERS.join(", ")}.
+                </details>
+              </div>
+              <div className="step">
+                <div className="sh">
+                  <span>
+                    Quality
+                    <Q to="/docs/processing#qc" title="How cells and samples are checked" />
+                  </span>
+                  <i>{cube.qcBasis === "exact" ? "counted exactly" : cube.qcBasis === "estimate" ? "estimated" : ""}</i>
+                </div>
+                <p className="qline">Every cell is a called cell.</p>
+                {scanOk ? (
+                  <>
+                    <div className="hd" style={{ marginTop: 8 }}>
+                      <span>UMIs per cell</span>
+                      <span className="mono" style={{ fontSize: 11 }}>
+                        {choices.umi ? `${fmt(choices.umi[0])}–${fmt(choices.umi[1])}` : "any"}
+                      </span>
+                    </div>
+                    <RangeHist edges={umiEdges} cells={umiHist} range={choices.umi} onRange={(r) => setChoices((c) => ({ ...c, umi: r }))} loading={sampleLoading || !sample} height={36} fmtEdge={compact} />
+                    <div className="hd" style={{ marginTop: 8 }}>
+                      <span>Genes per cell</span>
+                      <span className="mono" style={{ fontSize: 11 }}>
+                        {choices.genes ? `${fmt(choices.genes[0])}–${fmt(choices.genes[1])}` : "any"}
+                      </span>
+                    </div>
+                    <RangeHist edges={geneEdges} cells={geneHist} range={choices.genes} onRange={(r) => setChoices((c) => ({ ...c, genes: r }))} loading={sampleLoading || !sample} height={36} fmtEdge={compact} />
+                    {sample && <p className="tip">Histograms drawn from {fmt(sample.s.length)} sampled cells; counts are the cell index's.</p>}
+                  </>
+                ) : (
+                  <p className="tip">
+                    Ranges of UMIs and genes per cell open when your selection has {fmt(MAX_SCAN_SAMPLES)} samples or fewer (now {fmt(rc.samples)}).
+                  </p>
+                )}
+              </div>
+            </details>
           </div>
         )}
         {way === "ai" && (
@@ -1414,7 +1416,10 @@ function Ways({ way, setWay, disabled }: { way: Way; setWay?: (w: Way) => void; 
               (["python", "r"] as const).map((n) => <Logo key={n} name={n} size={16} />)
             )}
           </span>
-          <b className="wt">{w.title}</b>
+          <b className="wt">
+            <span className="long">{w.title}</span>
+            <span className="short">{w.short}</span>
+          </b>
         </button>
       ))}
     </div>

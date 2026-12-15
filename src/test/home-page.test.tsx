@@ -61,9 +61,9 @@ function renderHome() {
   );
 }
 
-// The home page (UX proposal, 2026-12-15, round 4): two screens. One line of promise, one box, three questions to try, beside the atlas
-// by every label it publishes, where pinning values writes the question; then three numbers, where the cells go, with the assistants'
-// and languages' marks, and the citation. A question lands on /search.
+// The home page (UX proposal, 2026-12-15, round 5): two screens. One line of promise, one box, three questions to try, beside the atlas
+// as a wheel by cell type that switches to any other label it publishes; then three numbers, where the cells go, with the assistants'
+// and languages' marks, and the citation. A question, or a second click on the wheel, lands on /search.
 describe("home page", () => {
   it("opens on one heading and one box, and a question lands on the search page", () => {
     const { container, getByTestId } = renderHome();
@@ -83,24 +83,36 @@ describe("home page", () => {
     for (const a of tries) expect(a.getAttribute("href")).toMatch(/^\/search\?q=/);
   });
 
-  it("draws every label as a ring, reads a value out on hover, and writes pinned values as the question", async () => {
-    // reduced motion draws the rings in place at once; the sweep would race waitFor on a slow runner
+  it("draws the atlas by cell type, switches to every other label, reads a value out on hover and asks for it", async () => {
+    // reduced motion draws the wheel in place at once; the sweep would race waitFor on a slow runner
     const mm = window.matchMedia;
     window.matchMedia = ((q: string) => ({ ...mm(q), matches: q.includes("prefers-reduced-motion") })) as typeof window.matchMedia;
     onTestFinished(() => { window.matchMedia = mm; });
-    const { container } = renderHome();
-    await waitFor(() => expect(container.querySelectorAll(".ar-arc").length).toBeGreaterThan(100));
-    const names = [...container.querySelectorAll(".ar-names button")].map((b) => b.textContent);
-    for (const n of ["Cell type", "Tissue", "Disease", "Sex", "Ancestry", "Age", "Species", "Assay", "Chemistry", "Donor", "Tissue type", "Sample kind", "Stage", "Treatment", "Cell line", "Tumor sample", "Sorted population", "Year"]) expect(names, n).toContain(n);
-    expect(container.querySelector(".ar-mid")?.textContent).toMatch(/^\d+(\.\d)?Mhuman cells18 labels/);
-    // every lineage colour has a name
-    expect([...container.querySelectorAll(".ar-legend li")].map((l) => l.textContent)).toContain("Blood and immune");
-    const female = container.querySelector('g[data-ring="sex"] path.ar-arc:nth-of-type(3)') as SVGPathElement;
-    fireEvent.pointerEnter(female);
-    expect(container.querySelector(".ar-mid")?.textContent).toMatch(/^Sexfemale[\d.]+M cells\d+% of all cells$/);
-    fireEvent.click(female);
-    expect((container.querySelector("textarea#ask") as HTMLTextAreaElement).value).toBe("female cells");
-    expect(container.querySelector(".ar-pins")?.textContent).toMatch(/female/);
+    const { container, getByTestId } = renderHome();
+    expect(container.querySelector(".hp-eyebrow")).toBeNull();
+    await waitFor(() => expect(container.querySelectorAll(".cw-arc").length).toBeGreaterThan(100));
+    const mid = () => container.querySelector(".cw-mid")?.textContent;
+    expect(mid()).toMatch(/^\d+(\.\d)?Mhuman cellsby cell type$/);
+    const tabs = [...container.querySelectorAll('[role="tablist"][aria-label="Show the atlas by"] [role="tab"]')] as HTMLButtonElement[];
+    expect(tabs.map((t) => t.textContent)).toEqual(["Cell type", "Tissue", "Disease", "Age", "Sex", "Ancestry", "Assay", "Year"]);
+    // the other labels wait under More
+    fireEvent.click(container.querySelector(".aw-more > button")!);
+    const more = [...container.querySelectorAll(".aw-menu button")] as HTMLButtonElement[];
+    expect(more.map((b) => b.textContent)).toEqual(["Stage", "Chemistry", "Sample kind", "Tissue type", "Donor", "Treatment", "Sorted population", "Cell line", "Tumor sample"]);
+    fireEvent.click(more.find((b) => b.textContent === "Sorted population")!);
+    expect(container.querySelector(".aw-menu")).toBeNull();
+    expect(container.querySelector(".aw-more > button")?.textContent).toBe("Sorted population");
+    // one ring per label, its values largest first, named beside it
+    fireEvent.click(tabs[1]);
+    expect(tabs[1].getAttribute("aria-selected")).toBe("true");
+    expect(mid()).toMatch(/^[\d.]+Mcells with a tissue recorded[\d.]+M not recorded$/);
+    expect([...container.querySelectorAll(".cw-names span")].map((s) => s.textContent)).toContain("blood");
+    const first = container.querySelector(".cw-arc") as SVGPathElement;
+    fireEvent.pointerEnter(first);
+    expect(mid()).toMatch(/^blood[\d.]+M cells[\d.]+% of [\d.]+M$/);
+    // a click on the value read out asks for it
+    fireEvent.click(first);
+    expect(getByTestId("landed").textContent).toBe("?q=cells%20from%20blood");
   });
 
   it("shows the atlas's numbers, live, and few words", () => {
@@ -181,7 +193,9 @@ describe("search page", () => {
   it("offers three ways to get the cells, each a title and its logos; the chosen one says what it gives and needs", () => {
     const { container } = renderSearch();
     const ways = [...container.querySelectorAll(".get .way")];
-    expect(ways.map((w) => w.querySelector(".wt")?.textContent)).toEqual(["Download a file", "Ask your AI assistant", "Load in Python or R"]);
+    expect(ways.map((w) => w.querySelector(".wt .long")?.textContent)).toEqual(["Download a file", "Ask your AI assistant", "Load in Python or R"]);
+    // the narrow panel beside the studies uses the short names
+    expect(ways.map((w) => w.querySelector(".wt .short")?.textContent)).toEqual(["Download", "AI assistant", "Python or R"]);
     expect(container.querySelector(".get .way .wb")).toBeNull();
     expect(container.textContent).not.toMatch(/Best for/);
     expect(ways.map((w) => w.querySelectorAll(".wi img").length)).toEqual([0, 4, 2]);

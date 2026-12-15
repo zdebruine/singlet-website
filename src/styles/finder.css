@@ -591,3 +591,34 @@ body:has(.fx){background:#fcfcfb}
 .fx .wayi .wn{display:block;margin-top:2px}
 .fx .wayi .wn::before{content:none}
 }
+
+/* ── fields | the question, its count and its studies | the ways to get the cells, kept in view (UX proposal, round 5). The box is
+   as wide as the results it asks for; under 1240px the ways sit above the studies, and under 1100px everything is one column. ── */
+.fx .wt .short{display:none}
+.fx .wcols > .fopts{grid-column:1 / -1}
+.fx .getcol{grid-area:getcol;min-width:0;margin-top:22px}
+.fx .sheet{grid-template-columns:264px minmax(0,1fr);grid-template-rows:auto auto 1fr;grid-template-areas:"side top" "side getcol" "side main";column-gap:36px}
+.fx .side{margin-top:0}
+.fx .getcol + .main{margin-top:4px}
+.fx .getcol .wayb{padding-bottom:12px}
+@media (min-width:1240px){
+.fx .frame{width:min(1400px,calc(100% - 48px))}
+.fx .sheet{grid-template-columns:264px minmax(0,1fr) 348px;grid-template-rows:auto 1fr;grid-template-areas:"side top getcol" "side main getcol"}
+.fx .getcol + .main{margin-top:22px}
+.fx .getcol{margin-top:0;position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px}
+.fx .getcol .way{padding:11px 10px 10px;gap:6px}
+.fx .getcol .way .wi{gap:5px}
+.fx .getcol .wt{font-size:13px;line-height:17px}
+.fx .getcol .wt .long{display:none}
+.fx .getcol .wt .short{display:inline}
+.fx .getcol .wayi{margin-bottom:14px}
+.fx .getcol .wayi .wn{display:block;white-space:normal}
+.fx .getcol .wayi .wn::before{content:none}
+.fx .getcol .wcols{grid-template-columns:minmax(0,1fr);row-gap:16px}
+.fx .getcol .how + .how{margin-top:0}
+.fx .getcol .snippet{font-size:11px;line-height:16px;max-height:52vh}
+}
+@media (max-width:1099px){
+.fx .sheet{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"top" "side" "getcol" "main"}
+.fx .side{margin-top:22px}
+}
