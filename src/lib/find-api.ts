@@ -130,10 +130,10 @@ export interface Part {
   base?: unknown;
   samples?: { gsm: string; cells: number }[];
   /**
-   * A file of the uniform sample (src/lib/uniform.ts): `total` cells in the whole download, `rest` this bin still gives after this file
-   * (more files continue the same draw with `after`, the previous file's X-Export-Draw-Next).
+   * A file of the uniform sample (src/lib/uniform.ts): `total` cells in the whole download, drawn from `studies` studies, `rest` this
+   * bin still gives after this file (more files continue the same draw with `after`, the previous file's X-Export-Draw-Next).
    */
-  draw?: { total: number; rest: number; after?: string | null };
+  draw?: { total: number; studies?: number; rest: number; after?: string | null };
 }
 
 /** The non-zero values a file may hold (the data Worker refuses over 30 M), with room for the estimate's error. */
@@ -224,6 +224,7 @@ export async function downloadPart(part: Part, layer: string, onBytes: (n: numbe
   if (part.draw) {
     body.sampling = "uniform";
     body.total_cells = part.draw.total;
+    if (part.draw.studies) body.download_studies = part.draw.studies;
     if (part.draw.after) body.after = part.draw.after;
   }
   const res = await fetch(`${API_BASE}/api/cells/export`, { method: "POST", signal, credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });

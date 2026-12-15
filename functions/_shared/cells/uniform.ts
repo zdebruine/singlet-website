@@ -8,7 +8,8 @@
  * samples has the same chance. A file that should hold more than one request gives continues from the previous file's `after`
  * (the index's cursor, returned in X-Export-Draw-Next): the next cells in the same random order, none of them repeated.
  *
- * A site download is a chain of such files and says how many cells it holds in all (`total_cells`): more than DOWNLOAD_MAX is refused.
+ * A site download is a chain of such files and says how many cells it holds in all (`total_cells`, no cap) and how many studies it
+ * draws from (`download_studies`): more than DOWNLOAD_STUDIES is refused.
  */
 import { s1Url } from "../s1-urls";
 import type { CellIndex } from "./atlas-index";
@@ -16,8 +17,8 @@ import { filterCellRows, QueryError, type Expr } from "./query";
 import type { SampleFacts } from "./sample-facts";
 import { FILE_STUDIES, keepOrder, REQUEST_CELLS, type SpreadSample } from "./spread";
 
-/** Cells one site download may hold, signed in or not (owner, 2026-12-14). */
-export const DOWNLOAD_MAX = 100_000;
+/** Studies one site download may draw from, signed in or not (owner, 2026-12-15). Cells have no cap: a sample or a study downloads whole. */
+export const DOWNLOAD_STUDIES = 50;
 export const UNIFORM_SEED = 0;
 
 export const UNIFORM_RULE =
@@ -37,12 +38,20 @@ export interface UniformResult {
   next: string | null;
 }
 
-/** `total_cells` of a site download: a whole number up to DOWNLOAD_MAX, or null when not given. */
+/** `total_cells` of a site download: a whole number, or null when not given. */
 export function parseTotal(raw: unknown): number | null {
   if (raw === undefined || raw === null || raw === "") return null;
   const n = Number(raw);
   if (!Number.isFinite(n) || n < 1) throw new QueryError("total_cells is the number of cells of the whole download.");
-  if (n > DOWNLOAD_MAX) throw new QueryError(`A download holds at most ${DOWNLOAD_MAX.toLocaleString("en-US")} cells.`);
+  return Math.floor(n);
+}
+
+/** `download_studies` of a site download: the studies its files draw from, up to DOWNLOAD_STUDIES, or null when not given. */
+export function parseStudies(raw: unknown): number | null {
+  if (raw === undefined || raw === null || raw === "") return null;
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < 1) throw new QueryError("download_studies is the number of studies the whole download draws from.");
+  if (n > DOWNLOAD_STUDIES) throw new QueryError(`A download draws from at most ${DOWNLOAD_STUDIES} studies.`);
   return Math.floor(n);
 }
 

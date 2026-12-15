@@ -5,21 +5,21 @@ import { AccountMenu } from "@/components/auth/AccountMenu";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Logo as SiteLogo } from "@/components/Logo";
 import { Check, Copy, fmt, fmtK, FoldHead, Logo, Num, Panel, Prompt, Q, RangeHist, Row, SearchMark, TreePanel, type Fold } from "@/components/find/parts";
-import { Code, Download, MessageSquare } from "lucide-react";
+import { Download } from "lucide-react";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { apiClient } from "@/integrations/api/client";
 import { loadAtlas } from "@/lib/atlas";
 import { snapshotView, type Snapshot } from "@/lib/atlas-snapshot";
 import { choicesWhere, describeChoices, scoped, whereToChoices } from "@/lib/choices";
 import { AGE_BINS, AGE_TOP, ageText, cellHist, Cube, estimateQc, exactQc, FIELDS, logBins, NONE, noChoices, relaxHints, type CellSample, type Choices, type CubeWire, type Recount, type StudyRow } from "@/lib/cube";
-import { amountSteps, busy, runDownload, uniformParts, type DlState } from "@/lib/download";
+import { amountSteps, busy, downloadReach, runDownload, uniformParts, type DlState } from "@/lib/download";
 import { offeredExamples, pickExample, type Example } from "@/lib/examples";
 import { aiSearches, ask, cellSample, downloads, FILE_LAYERS, FindError, fitParts, FREE_AI_SEARCHES, FREE_DOWNLOADS, LAYERS, rangeCount, type Part } from "@/lib/find-api";
 import { GITHUB_REPO } from "@/lib/install-snippets";
 import { atlasLevels, NO_NOT_RECORDED, type Level } from "@/lib/levels";
 import { MCP_URL } from "@/lib/mcp-snippets";
 import { promptFor } from "@/lib/prompt";
-import { DOWNLOAD_MAX, FILE_CELLS, type UniSample } from "@/lib/uniform";
+import { DAILY_CELLS, DOWNLOAD_STUDIES, FILE_CELLS, type UniSample } from "@/lib/uniform";
 import SNAPSHOT from "@/generated/atlas-snapshot.json";
 import "@/styles/finder.css";
 
@@ -37,11 +37,11 @@ const ASSISTANTS = [
   { key: "cursor", label: "Cursor", logo: "cursor" as const },
 ];
 
-/** The three ways to take the cells: what each gives, who it suits and what it needs. */
+/** The three ways to take the cells: what each gives and what it needs. */
 const WAYS = [
-  { key: "files", title: "Download a file", best: "Best for a quick look", body: "A zip you open in Python or R: gene counts, each cell's labels and its sample's facts.", need: `Free · ${FREE_DOWNLOADS} downloads without an account` },
-  { key: "ai", title: "Ask your AI assistant", best: "Best for follow-up questions", body: "Add singlet.bio to your assistant once. It then loads these cells and can analyse them with you.", need: "Free · sign in with Google or GitHub" },
-  { key: "code", title: "Load in Python or R", best: "Best for analysis you will rerun", body: "A short script that asks for these exact cells, so every run of a notebook gets the same cells.", need: "Free · an API key from your account" },
+  { key: "files", title: "Download a file", body: "A zip you open in Python or R: gene counts, each cell's labels and its sample's facts.", need: `Free · ${FREE_DOWNLOADS} downloads without an account` },
+  { key: "ai", title: "Ask your AI assistant", body: "Add singlet.bio to your assistant once. It then loads these cells and can analyse them with you.", need: "Free · sign in with Google or GitHub" },
+  { key: "code", title: "Load in Python or R", body: "A short script that asks for these exact cells, so every run of a notebook gets the same cells.", need: "Free · an API key from your account" },
 ] as const;
 type Way = (typeof WAYS)[number]["key"];
 
@@ -106,12 +106,21 @@ function setLine(cube: Cube, c: Choices, unplaced: string[]): string {
 }
 
 /** The matching cells of each sample in play, for the uniform sample (src/lib/uniform.ts). */
-function uniSamples(cube: Cube, rc: Recount, only?: number): UniSample[] {
+/** Every field of the column, in its usual order (all always listed; only cell type opens by default). */
+const FIELD_ORDER = ["cell_type", "tissue", "disease", "organism", "sex", "age", "donor_status", "tissue_type", "sample_kind", "perturbation", "tumor_sample_type", "cell_line", "sorted", "ancestry", "development_stage", "assay", "chemistry", "year"];
+
+/** The fields with something set in them. */
+export function activeFields(c: Choices): string[] {
+  return FIELD_ORDER.filter((k) => (k === "age" ? !!(c.age || c.noAge) : k === "year" ? !!c.year : (c.out[k]?.size ?? 0) > 0));
+}
+
+/** The selection's matching cells per sample, for the download planner: every sample, one sample, or one study's. */
+function uniSamples(cube: Cube, rc: Recount, only?: { sample?: number; study?: number }): UniSample[] {
   const size = cube.sampleSize();
   const out: UniSample[] = [];
   const add = (i: number) => rc.perSample[i] > 0 && out.push({ gsm: cube.w.samples.gsm[i], study: cube.w.samples.study[i], organism: cube.sampleCodes.organism[i]?.[0] ?? -1, cells: rc.perSample[i], size: size[i] });
-  if (only !== undefined) add(only);
-  else for (let i = 0; i < cube.nSamples; i++) add(i);
+  if (only?.sample !== undefined) add(only.sample);
+  else for (let i = 0; i < cube.nSamples; i++) if (only?.study === undefined || cube.w.samples.study[i] === only.study) add(i);
   return out;
 }
 
@@ -161,6 +170,10 @@ export default function Find() {
   const [opened, setOpened] = useState<Set<number>>(new Set());
   const [said, setSaid] = useState<{ q: string; line: string } | null>(null);
   const [again, setAgain] = useState(0);
+  // fields fold to one line each; cell type opens first, and a search opens the fields it set
+  const [unfolded, setUnfolded] = useState<Set<string>>(() => new Set(["cell_type"]));
+  // the fields the last search set, first in the column (kept until the next search, so a field does not move under a click)
+  const [lead, setLead] = useState<string[]>([]);
   // a question's filter becomes choices once both the atlas and the reading are here (once per question, or when asked again)
   const applied = useRef<string | null>(null);
   useEffect(() => {
@@ -177,6 +190,10 @@ export default function Find() {
     const r = whereToChoices(where, filters, cube);
     setChoices(r.choices);
     setOpened(partialCalls(cube, r.choices));
+    // the fields the search set lead the column, open
+    const act = activeFields(r.choices);
+    setLead(act);
+    setUnfolded(new Set(["cell_type", ...act]));
     setSaid({ q, line: example?.where ? `Set ${example.groups?.map((g) => g.name).join(" vs ") ?? "the samples"}.` : setLine(cube, r.choices, r.unplaced) });
   }, [cube, q, readQ.data, example, again]);
   useEffect(() => {
@@ -271,6 +288,8 @@ export default function Find() {
   );
   const startOver = () => {
     applied.current = null;
+    setLead([]);
+    setUnfolded(new Set(["cell_type"]));
     setChoices(noChoices());
     setSaid(null);
     setOpened(new Set());
@@ -307,9 +326,7 @@ export default function Find() {
 
   // the layers of every download (the rail's and each sample's)
   const [layers, setLayers] = useState<Set<string>>(new Set(["counts"]));
-  const [moreFields, setMoreFields] = useState(false);
-  // fields fold to one line each; cell type opens first
-  const [unfolded, setUnfolded] = useState<Set<string>>(() => new Set(["cell_type"]));
+
   const foldOf = (key: string): Fold => ({
     open: unfolded.has(key),
     onToggle: () =>
@@ -431,35 +448,17 @@ export default function Find() {
             </div>
             {/* fields in one column, each folded to a line that says what is set in it */}
             <aside className={`side${rc && cube ? "" : " wait"}`} aria-busy={!rc} aria-label="Fields">
-              <TreePanel cube={cube ?? snap.tree} rc={view} atlasTree={atlasRc.ctTree} total={total} onSet={setCalls} opened={opened} setOpened={setOpened} fold={foldOf("cell_type")} />
-              {panel("tissue")}
-              {panel("disease")}
-              {panel("organism")}
-              {panel("sex")}
-              <AgePanel rc={view} atlas={atlasRc} choices={choices} setChoices={setChoices} total={total} fold={foldOf("age")} />
-              {(() => {
-                const extra = ["donor_status", "tissue_type", "sample_kind", "perturbation", "tumor_sample_type", "cell_line", "sorted", "ancestry", "development_stage", "assay", "chemistry"];
-                // a field the question set stays in view
-                const set = extra.filter((k) => (choices.out[k]?.size ?? 0) > 0);
-                const rest = extra.filter((k) => !set.includes(k));
-                const year = <YearPanel key="year" rc={view} atlas={atlasRc} choices={choices} setChoices={setChoices} fold={foldOf("year")} />;
-                return (
-                  <>
-                    {set.map((k) => panel(k))}
-                    {choices.year && year}
-                    {moreFields && (
-                      <>
-                        {rest.map((k) => panel(k))}
-                        {!choices.year && year}
-                      </>
-                    )}
-                    <button type="button" className="morefields" aria-expanded={moreFields} onClick={() => setMoreFields((m) => !m)}>
-                      <b>{moreFields ? "Fewer fields" : `${rest.length + (choices.year ? 0 : 1)} more fields`}</b>
-                      {!moreFields && <span>donor, sample type, treatment, ancestry, year, assay…</span>}
-                    </button>
-                  </>
-                );
-              })()}
+              {[...lead, ...FIELD_ORDER.filter((k) => !lead.includes(k))].map((k) =>
+                k === "cell_type" ? (
+                  <TreePanel key={k} cube={cube ?? snap.tree} rc={view} atlasTree={atlasRc.ctTree} total={total} onSet={setCalls} opened={opened} setOpened={setOpened} fold={foldOf("cell_type")} />
+                ) : k === "age" ? (
+                  <AgePanel key={k} rc={view} atlas={atlasRc} choices={choices} setChoices={setChoices} total={total} fold={foldOf("age")} />
+                ) : k === "year" ? (
+                  <YearPanel key={k} rc={view} atlas={atlasRc} choices={choices} setChoices={setChoices} fold={foldOf("year")} />
+                ) : (
+                  panel(k)
+                )
+              )}
             </aside>
             <div className="main">
               {cube && rc ? (
@@ -728,22 +727,44 @@ function StudySamples({ gse, study, cube, rc, choices, layers, gated }: { gse: s
   const [dl, setDl] = useState<{ gsm: string; s: DlState } | null>(null);
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
+  // a sample (its index) or the whole study (-1): every selected cell, with no cap
   const get = async (i: number) => {
     if (gated()) return;
-    const gsm = cube.w.samples.gsm[i];
-    const cells = Math.min(DOWNLOAD_MAX, Math.floor(rc.perSample[i]));
-    const plan = uniformParts(uniSamples(cube, rc, i), cells, where, choices.low);
+    const key = i < 0 ? gse : cube.w.samples.gsm[i];
+    const xs = uniSamples(cube, rc, i < 0 ? { study } : { sample: i });
+    const plan = uniformParts(xs, xs.reduce((k, x) => k + Math.floor(x.cells), 0), where, choices.low);
     const ctl = new AbortController();
     abort.current = ctl;
     try {
-      const done = await runDownload(plan, [...layers], ctl.signal, (s) => setDl({ gsm, s }));
+      const done = await runDownload(plan, [...layers], ctl.signal, (s) => setDl({ gsm: key, s }));
       downloads.bump();
-      setDl({ gsm, s: done });
+      setDl({ gsm: key, s: done });
     } catch (e) {
-      setDl({ gsm, s: (e as Error).name === "AbortError" ? { kind: "idle" } : { kind: "error", message: (e as Error).message } });
+      setDl({ gsm: key, s: (e as Error).name === "AbortError" ? { kind: "idle" } : { kind: "error", message: (e as Error).message } });
     }
   };
   const running = !!dl && busy(dl.s);
+  const all = idx.reduce((k, i) => k + rc.perSample[i], 0);
+  const state = (key: string, n: number, label: string, title: string, i: number) => {
+    const mine = dl?.gsm === key ? dl.s : null;
+    return (
+      <>
+        {mine && busy(mine) ? (
+          <span className="st">
+            <SearchMark size={11} busy />
+            {mine.kind === "joining" ? "joining" : mine.kind === "downloading" ? `${(mine.bytes / 1e6).toFixed(1)} MB` : mine.kind === "getting" && mine.parts > 1 ? `file ${mine.part} of ${mine.parts}` : "getting"}
+          </span>
+        ) : mine?.kind === "done" ? (
+          <span className="st ok">✓ {fmtK(mine.cells)}</span>
+        ) : (
+          <button type="button" className="u" disabled={n <= 0 || running} title={n > 0 ? title : "No cells in your selection"} onClick={() => void get(i)}>
+            {label}
+          </button>
+        )}
+        {mine?.kind === "error" && <span className="err" title={mine.message}>failed</span>}
+      </>
+    );
+  };
   return (
     <div className="kids">
       <table>
@@ -764,7 +785,6 @@ function StudySamples({ gse, study, cube, rc, choices, layers, gated }: { gse: s
           {idx.map((i) => {
             const gsm = cube.w.samples.gsm[i];
             const n = rc.perSample[i];
-            const mine = dl?.gsm === gsm ? dl.s : null;
             return (
               <tr key={gsm} className={n > 0 ? "" : "z"}>
                 <td className="gsm mono">{gsm}</td>
@@ -774,25 +794,22 @@ function StudySamples({ gse, study, cube, rc, choices, layers, gated }: { gse: s
                 </td>
                 <td className="c num">{fmtK(n)}</td>
                 <td className="c num">{fmtK(size[i])}</td>
-                <td className="dl">
-                  {mine && busy(mine) ? (
-                    <span className="st">
-                      <SearchMark size={11} busy />
-                      {mine.kind === "joining" ? "joining" : mine.kind === "downloading" ? `${(mine.bytes / 1e6).toFixed(1)} MB` : "getting"}
-                    </span>
-                  ) : mine?.kind === "done" ? (
-                    <span className="st ok">✓ {fmtK(mine.cells)}</span>
-                  ) : (
-                    <button type="button" className="u" disabled={n <= 0 || running} title={n > 0 ? `Download the ${fmt(Math.min(n, DOWNLOAD_MAX))} cells of ${gsm} in your selection` : "No cells of this sample in your selection"} onClick={() => void get(i)}>
-                      Download
-                    </button>
-                  )}
-                  {mine?.kind === "error" && <span className="err" title={mine.message}>failed</span>}
-                </td>
+                <td className="dl">{state(gsm, n, "Download", `Download the ${fmt(n)} cells of ${gsm} in your selection`, i)}</td>
               </tr>
             );
           })}
         </tbody>
+        {idx.length > 1 && (
+          <tfoot>
+            <tr>
+              <td className="gsm">All</td>
+              <td className="ti" />
+              <td className="c num">{fmtK(all)}</td>
+              <td className="c num" />
+              <td className="dl">{state(gse, all, "Download all", `Download the ${fmt(all)} cells of ${gse} in your selection, every sample`, -1)}</td>
+            </tr>
+          </tfoot>
+        )}
       </table>
       {!idx.length && <p className="none">No samples of this study pass the boxes above.</p>}
     </div>
@@ -959,7 +976,7 @@ function fileBodies(plan: Part[]): { body: Record<string, unknown>; cells: numbe
       where: p.where ?? null,
       ...(p.groups ? { groups: p.groups.map((g) => ({ name: g.name, where: g.where })) } : {}),
       ...(p.low ? { include_low_qc: true } : {}),
-      ...(p.draw ? { sampling: "uniform", total_cells: p.draw.total } : {}),
+      ...(p.draw ? { sampling: "uniform", total_cells: p.draw.total, ...(p.draw.studies ? { download_studies: p.draw.studies } : {}) } : {}),
     },
     cells: p.maxCells + (p.draw?.rest ?? 0),
   }));
@@ -1065,7 +1082,12 @@ function Rail({
   const [dl, setDl] = useState<DlState>({ kind: "idle" });
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
-  const steps = amountSteps(rc.cells);
+  const where = useMemo(() => choicesWhere(cube, choices), [cube, choices]);
+  const low = choices.low;
+  const uni = useMemo(() => uniSamples(cube, rc), [cube, rc]);
+  // a download draws from at most DOWNLOAD_STUDIES studies: what those hold is the most it offers
+  const reach = useMemo(() => downloadReach(uni, where, low), [uni, where, low]);
+  const steps = amountSteps(reach.cells);
   const cap = steps[steps.length - 1];
   const target = Math.min(want, cap);
   const pos = Math.max(0, steps.findIndex((s) => s >= target));
@@ -1086,8 +1108,6 @@ function Rail({
   const umiHist = useMemo(() => (sample ? cellHist(cube, sample, rc, noRange, "umi", umiEdges) : []), [sample, rc, umiEdges]); // eslint-disable-line react-hooks/exhaustive-deps
   const geneHist = useMemo(() => (sample ? cellHist(cube, sample, rc, noRange, "genes", geneEdges) : []), [sample, rc, geneEdges]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const where = useMemo(() => choicesWhere(cube, choices), [cube, choices]);
-  const low = choices.low;
   const groups = example?.groups && choices.keep ? example.groups : undefined;
   const gIdx = useMemo(() => new Map(cube.w.samples.gsm.map((g, i) => [g, i])), [cube]);
   const cellsOf = useCallback((gsm: string) => rc.perSample[gIdx.get(gsm) ?? -1] ?? 0, [rc, gIdx]);
@@ -1101,11 +1121,11 @@ function Rail({
     else if (groups && target <= FILE_CELLS) {
       // one file, a share for each group (split into a file per group if it is too much to read at once)
       parts = [{ where, maxCells: perGroup, low, groups: groups.map((g) => ({ name: g.name, where: scoped(where, g.gsms), gsms: g.gsms })) }];
-    } else parts = uniformParts(uniSamples(cube, rc), target, where, low);
+    } else parts = uniformParts(uni, target, where, low);
     // files the export would refuse for holding too many values (dense cells), split before asking
     const genesOf = (gsm: string) => Number(cube.w.samples.genes?.[gIdx.get(gsm) ?? -1]) || 2000;
     return fitParts(parts, genesOf, cellsOf, !!example?.equal);
-  }, [where, low, cube, rc, groups, target, perGroup, example, gIdx, cellsOf]);
+  }, [where, low, cube, rc, uni, groups, target, perGroup, example, gIdx, cellsOf]);
   // the studies the cells will come from
   const spread = useMemo(() => {
     const st = new Set<number>();
@@ -1169,8 +1189,27 @@ function Rail({
                   </div>
                 ) : (
                   <p className="tip" hidden={!rc.cells}>
-                    Drawn at random from {fmt(spread)} of {plural(rc.studies, "study", "studies")}
-                    <Q to="/docs/search#sample" title="Every cell of your selection has the same chance to be drawn" />
+                    Drawn at random from {fmt(spread)} of {plural(reach.of || rc.studies, "study", "studies")}
+                    {reach.of > DOWNLOAD_STUDIES && <> · {DOWNLOAD_STUDIES} at most</>}
+                    <Q
+                      to="/docs/search#sample"
+                      title={reach.of > DOWNLOAD_STUDIES ? `A download draws from at most ${DOWNLOAD_STUDIES} studies, picked at random; every cell of those has the same chance` : "Every cell of your selection has the same chance to be drawn"}
+                    />
+                  </p>
+                )}
+                {!groups && shown > (signedIn ? DAILY_CELLS.signedIn : DAILY_CELLS.anon) && (
+                  <p className="tip daily">
+                    {signedIn ? (
+                      <>More than the {fmt(DAILY_CELLS.signedIn)} cells a day an account downloads: the files stop there until midnight UTC.</>
+                    ) : (
+                      <>
+                        Without an account, {fmt(DAILY_CELLS.anon)} cells a day.{" "}
+                        <a className="u" onClick={onGate}>
+                          Sign in
+                        </a>{" "}
+                        for {fmt(DAILY_CELLS.signedIn)}.
+                      </>
+                    )}
                   </p>
                 )}
               </div>
@@ -1366,9 +1405,16 @@ function Ways({ way, setWay, disabled }: { way: Way; setWay?: (w: Way) => void; 
     <div className="ways" role="tablist" aria-label="Ways to get the cells">
       {WAYS.map((w) => (
         <button key={w.key} type="button" role="tab" id={`way-${w.key}-tab`} aria-selected={way === w.key} aria-controls={`way-${w.key}`} className={`way${way === w.key ? " on" : ""}`} disabled={disabled} onClick={() => setWay?.(w.key)}>
-          <span className="wi">{w.key === "files" ? <Download size={17} aria-hidden="true" /> : w.key === "ai" ? <MessageSquare size={17} aria-hidden="true" /> : <Code size={17} aria-hidden="true" />}</span>
+          <span className="wi" aria-hidden="true">
+            {w.key === "files" ? (
+              <Download size={17} />
+            ) : w.key === "ai" ? (
+              (["claude", "openai", "googlegemini", "cursor"] as const).map((n) => <Logo key={n} name={n} size={16} />)
+            ) : (
+              (["python", "r"] as const).map((n) => <Logo key={n} name={n} size={16} />)
+            )}
+          </span>
           <b className="wt">{w.title}</b>
-          <em className="wb">{w.best}</em>
         </button>
       ))}
     </div>

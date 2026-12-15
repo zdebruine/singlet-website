@@ -1,21 +1,22 @@
-// The search page's download (owner review 2026-12-14): at most 100,000 cells for every visitor, drawn as a uniform random sample;
-// chemistry read as 5' and 3'; a different example each visit.
+// The search page's download (owner review 2026-12-14, cap changed 2026-12-15): from at most 50 studies for every visitor, no cap on
+// cells, drawn as a uniform random sample; chemistry read as 5' and 3'; a different example each visit.
 import { describe, expect, it } from "vitest";
-import { binSamples, BIN_SAMPLES, BIN_SIZE, BIN_STUDIES, DOWNLOAD_MAX, drawUniform, FILE_CELLS, rng, type UniSample } from "../lib/uniform";
+import { binSamples, BIN_SAMPLES, BIN_SIZE, BIN_STUDIES, DAILY_CELLS, DOWNLOAD_STUDIES, drawUniform, FILE_CELLS, pickStudies, reachOf, rng, type UniSample } from "../lib/uniform";
 import { amountSteps } from "../lib/download";
-import { DOWNLOAD_MAX as SERVER_MAX, parseTotal } from "../../functions/_shared/cells/uniform";
+import { DOWNLOAD_STUDIES as SERVER_STUDIES, parseStudies, parseTotal } from "../../functions/_shared/cells/uniform";
 import { parseExportRequest } from "../../functions/_shared/cells/export";
+import { DEFAULT_LIMITS } from "../../workers/data/src/limits";
 import { QueryError } from "../../functions/_shared/cells/query";
 import { chemistryLabel } from "../../functions/_shared/chemistry";
 import { protocolLabel } from "../lib/catalog-display";
 import { EXAMPLES, offeredExamples, pickExample } from "../lib/examples";
 
 /** A made-up selection: studies of very different sizes, one species, one big sample. */
-function selection(): UniSample[] {
+function selection(nStudies = 40): UniSample[] {
   const r = rng(7);
   const xs: UniSample[] = [];
   let gsm = 0;
-  for (let study = 0; study < 40; study++) {
+  for (let study = 0; study < nStudies; study++) {
     const samples = 1 + Math.floor(r() * 6);
     for (let k = 0; k < samples; k++) {
       const size = 500 + Math.floor(r() * (study % 7 === 0 ? 40_000 : 6_000));
@@ -26,38 +27,70 @@ function selection(): UniSample[] {
 }
 
 describe("the download cap", () => {
-  it("offers at most 100,000 cells, the same for every visitor", () => {
-    expect(DOWNLOAD_MAX).toBe(100_000);
-    expect(SERVER_MAX).toBe(DOWNLOAD_MAX);
+  it("is 50 studies, the same for every visitor, with no cap on cells", () => {
+    expect(DOWNLOAD_STUDIES).toBe(50);
+    expect(SERVER_STUDIES).toBe(DOWNLOAD_STUDIES);
     for (const cells of [1, 999, 5_000, 99_999, 100_000, 100_001, 2_500_000, 130_000_000]) {
       const steps = amountSteps(cells);
-      expect(steps[steps.length - 1], String(cells)).toBe(Math.min(cells, DOWNLOAD_MAX));
-      expect(Math.max(...steps)).toBeLessThanOrEqual(DOWNLOAD_MAX);
+      expect(steps[steps.length - 1], String(cells)).toBe(cells);
       expect([...steps].sort((a, b) => a - b)).toEqual(steps);
     }
   });
 
-  it("the server refuses a chain of files that says more than 100,000 cells, signed in or not", () => {
+  it("the server takes any number of cells and refuses a chain that says more than 50 studies", () => {
     expect(parseTotal(100_000)).toBe(100_000);
+    expect(parseTotal(5_000_000)).toBe(5_000_000);
     expect(parseTotal(undefined)).toBeNull();
-    expect(() => parseTotal(100_001)).toThrow(QueryError);
-    expect(() => parseTotal(5_000_000)).toThrow(/at most 100,000/);
+    expect(() => parseTotal(0)).toThrow(QueryError);
+    expect(parseStudies(50)).toBe(50);
+    expect(parseStudies(undefined)).toBeNull();
+    expect(() => parseStudies(51)).toThrow(/at most 50 studies/);
     // the request parser takes no identity: the same rule holds for every caller of the site's chain
     const url = new URL("https://singlet.bio/api/cells/export");
     const ask = (body: Record<string, unknown>) => parseExportRequest(url, { cell_type: "T cell", ...body });
-    expect(() => ask({ sampling: "uniform", total_cells: 250_000, max_cells: 10_000 })).toThrow(QueryError);
+    expect(ask({ sampling: "uniform", total_cells: 250_000, max_cells: 10_000, download_studies: 12 })).toMatchObject({ total: 250_000, studies: 12 });
+    expect(() => ask({ sampling: "uniform", total_cells: 250_000, max_cells: 10_000, download_studies: 80 })).toThrow(QueryError);
     expect(() => ask({ sampling: "uniform", total_cells: 5_000, max_cells: 6_000 })).toThrow(QueryError);
-    expect(ask({ sampling: "uniform", total_cells: 100_000, max_cells: 10_000 })).toMatchObject({ sampling: "uniform", total: 100_000 });
   });
 
-  it("a uniform draw never holds more than asked, nor more than 100,000", () => {
+  it("a uniform draw never holds more than asked, and a selection of 50 studies or fewer can be had whole", () => {
     const xs = selection();
     const all = xs.reduce((k, s) => k + s.cells, 0);
-    for (const target of [1, 1_000, 10_000, 55_555, 100_000, 400_000]) {
+    for (const target of [1, 1_000, 10_000, 55_555, 100_000, 400_000, all]) {
       const d = drawUniform(xs, target, 3);
-      expect(d.total, String(target)).toBe(Math.min(target, DOWNLOAD_MAX, all));
+      expect(d.total, String(target)).toBe(Math.min(target, all));
       for (const b of d.bins) expect(b.take).toBeLessThanOrEqual(b.cells);
     }
+  });
+
+  it("a selection of more than 50 studies draws from 50 of them, the same 50 for the same seed", () => {
+    const xs = selection(180);
+    const picked = pickStudies(xs, 11);
+    expect(picked.size).toBe(50);
+    expect(pickStudies(xs, 11)).toEqual(picked);
+    expect(pickStudies(xs, 12)).not.toEqual(picked);
+    const r = reachOf(xs, 11);
+    expect(r).toMatchObject({ studies: 50, of: 180 });
+    expect(r.cells).toBe(xs.filter((s) => picked.has(s.study)).reduce((k, s) => k + s.cells, 0));
+    for (const target of [2_000, 50_000, r.cells, r.cells * 3]) {
+      const d = drawUniform(xs, target, 11);
+      expect(d.studies).toBeLessThanOrEqual(50);
+      expect(d.total).toBe(Math.min(target, r.cells));
+      for (const b of d.bins) for (const s of b.samples) expect(picked.has(s.study)).toBe(true);
+    }
+  });
+
+  it("the page quotes the data Worker's daily allowance", () => {
+    expect(DAILY_CELLS).toEqual({ anon: DEFAULT_LIMITS.anon.cellsPerDay, signedIn: DEFAULT_LIMITS.key.cellsPerDay });
+  });
+
+  it("each study is picked with the same chance", () => {
+    const xs = selection(120);
+    const hits = new Map<number, number>();
+    const runs = 3_000;
+    for (let seed = 1; seed <= runs; seed++) for (const st of pickStudies(xs, seed)) hits.set(st, (hits.get(st) ?? 0) + 1);
+    const p = 50 / 120;
+    for (let st = 0; st < 120; st++) expect(Math.abs((hits.get(st) ?? 0) / runs - p), String(st)).toBeLessThan(0.04);
   });
 });
 
