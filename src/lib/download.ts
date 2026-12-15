@@ -5,7 +5,7 @@
  */
 import { downloadPart, overBudget, saveBlob, splitPart, type Part } from "./find-api";
 import { mergeInWorker } from "./merge-zip";
-import { DOWNLOAD_MAX, drawUniform, FILE_CELLS, seedOf, type UniSample } from "./uniform";
+import { drawUniform, FILE_CELLS, reachOf, seedOf, type UniSample } from "./uniform";
 import { scoped } from "./choices";
 
 export type DlState =
@@ -16,16 +16,22 @@ export type DlState =
   | { kind: "done"; files: string[]; cells: number; apart?: boolean; name: string }
   | { kind: "error"; message: string };
 
-const STEPS = [1000, 2000, 5000, 10000, 20000, 50000, 100000];
+const STEPS = [1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1e6, 2e6, 5e6, 1e7, 2e7, 5e7];
 
 /**
- * The amounts the download control offers for a selection: the steps below its size, then the size itself, never above
- * DOWNLOAD_MAX. The same for every visitor, signed in or not (the server refuses a chain of files that says more).
+ * The amounts the download control offers: the steps below what the download can hold (the matching cells of the studies it draws
+ * from, uniform.ts reachOf), then all of them. No cap on cells, the same for every visitor.
  */
 export function amountSteps(cells: number): number[] {
-  const cap = Math.max(0, Math.min(Math.floor(cells), DOWNLOAD_MAX));
+  const cap = Math.max(0, Math.floor(cells));
   return [...STEPS.filter((s) => s < cap), cap];
 }
+
+/** The seed of a selection's draw: the same selection picks the same studies and the same cells. */
+export const drawSeed = (where: unknown, low: boolean) => seedOf(JSON.stringify(where ?? null) + (low ? "|low" : ""));
+
+/** What a download of the selection can hold (uniform.ts reachOf), with the selection's own seed. */
+export const downloadReach = (samples: UniSample[], where: unknown, low: boolean) => reachOf(samples, drawSeed(where, low));
 
 export const busy = (s: DlState) => s.kind === "getting" || s.kind === "downloading" || s.kind === "joining";
 
@@ -37,7 +43,7 @@ const filesOf = (p: Part) => 1 + Math.ceil((p.draw?.rest ?? 0) / FILE_CELLS);
 
 /** The files of a uniform sample of `samples` (the selection's matching cells per sample), `target` cells in all. */
 export function uniformParts(samples: UniSample[], target: number, where: unknown, low: boolean): Part[] {
-  const d = drawUniform(samples, target, seedOf(JSON.stringify(where ?? null) + (low ? "|low" : "")));
+  const d = drawUniform(samples, target, drawSeed(where, low));
   return d.bins.map((b) => {
     const first = Math.min(FILE_CELLS, b.take);
     return {
@@ -46,7 +52,7 @@ export function uniformParts(samples: UniSample[], target: number, where: unknow
       low,
       base: where,
       samples: b.samples.map((s) => ({ gsm: s.gsm, cells: s.cells })),
-      draw: { total: d.total, rest: b.take - first },
+      draw: { total: d.total, studies: d.studies, rest: b.take - first },
     };
   });
 }

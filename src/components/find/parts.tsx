@@ -92,16 +92,16 @@ export function SearchMark({ size = 16, busy, light }: { size?: number; busy?: b
   );
 }
 
-/** One field: it grows from one line to four, then scrolls. Enter asks; Shift+Enter starts a new line. */
+/** One box, as in a chat: two lines tall, it grows to eight as the question does, then scrolls. Enter asks; Shift+Enter starts a new line. */
 export function Prompt({ value, onChange, onSubmit, busy, placeholder = "Describe the cells you need" }: { value: string; onChange: (v: string) => void; onSubmit: () => void; busy?: boolean; placeholder?: string }) {
   const ta = useRef<HTMLTextAreaElement>(null);
   useIsoLayoutEffect(() => {
     const el = ta.current;
     if (!el) return;
-    const line = parseFloat(getComputedStyle(el).lineHeight) || 28;
+    const line = parseFloat(getComputedStyle(el).lineHeight) || 24;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, line * 4)}px`;
-    el.style.overflowY = el.scrollHeight > line * 4 + 1 ? "auto" : "hidden";
+    el.style.height = `${Math.max(line * 2, Math.min(el.scrollHeight, line * 8))}px`;
+    el.style.overflowY = el.scrollHeight > line * 8 + 1 ? "auto" : "hidden";
   }, [value]);
   const ready = !!value.trim() && !busy;
   return (
@@ -115,7 +115,7 @@ export function Prompt({ value, onChange, onSubmit, busy, placeholder = "Describ
       <div className="ta">
         <textarea
           ref={ta}
-          rows={1}
+          rows={2}
           value={value}
           aria-label={placeholder}
           placeholder={placeholder}
@@ -161,7 +161,7 @@ export function Row({ label, cells, total, state, onToggle, depth = 0, caret, op
   const w = total > 0 ? Math.max(cells > 0 ? 0.6 : 0, Math.min(100, (100 * cells) / total)) : 0;
   return (
     <div
-      className={`r ${state}${cells > 0 ? "" : " z"}`}
+      className={`r ${state}${cells > 0 ? "" : " z"}${/not recorded$/.test(label) ? " nr" : ""}`}
       role="checkbox"
       tabIndex={0}
       aria-checked={state === "on" ? true : state === "off" ? false : "mixed"}
@@ -200,8 +200,68 @@ export function Row({ label, cells, total, state, onToggle, depth = 0, caret, op
   );
 }
 
+/** A field that folds to one line: its name and what is set in it. */
+export type Fold = { open: boolean; onToggle: () => void };
+
+/** What a field is set to, in a few words: "any", or the first values checked and how many more. */
+export function setSummary(labels: string[], total: number): string {
+  if (labels.length === total) return "any";
+  if (!labels.length) return "none";
+  return labels.length <= 2 ? labels.join(", ") : `${labels.slice(0, 2).join(", ")} +${labels.length - 2}`;
+}
+
+/** The line a folded field shows: a caret, its name, and what is set in it (green when the field narrows the cells). */
+export function FoldHead({ title, summary, fold }: { title: string; summary: string; fold: Fold }) {
+  const set = summary !== "any";
+  return (
+    <h3 className="fh">
+      <button type="button" aria-expanded={fold.open} onClick={fold.onToggle}>
+        <svg className="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+          <path d="M3.5 2l3 3-3 3" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span className="ft">{title}</span>
+        <span className={`fs${set ? " set" : ""}`} title={summary}>
+          {summary}
+        </span>
+      </button>
+    </h3>
+  );
+}
+
 /** A panel's title, with a box that checks every value, or unchecks them all so you can check only the ones you want. */
-function PanelHead({ title, source, doc, all, onAll }: { title: string; source: string; doc: string; all?: "on" | "off" | "some"; onAll?: () => void }) {
+function PanelHead({ title, source, doc, all, onAll, fold, summary }: { title: string; source: string; doc: string; all?: "on" | "off" | "some"; onAll?: () => void; fold?: Fold; summary?: string }) {
+  if (fold)
+    return (
+      <>
+        <FoldHead title={title} summary={summary ?? "any"} fold={fold} />
+        {fold.open && (
+          <div className="fsub">
+            {onAll && (
+              <span
+                className="all"
+                role="checkbox"
+                tabIndex={0}
+                aria-checked={all === "on" ? true : all === "off" ? false : "mixed"}
+                onClick={onAll}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onAll();
+                  }
+                }}
+              >
+                <Check state={all ?? "on"} />
+                {all === "on" ? "Uncheck all" : "Check all"}
+              </span>
+            )}
+            <i>
+              {source}
+              <Q to={doc} title={`How ${title.toLowerCase()} is recorded`} />
+            </i>
+          </div>
+        )}
+      </>
+    );
   return (
     <h3>
       <span
@@ -259,16 +319,20 @@ function Tools({ title, find, setFind, sort, setSort }: { title: string; find: s
  * A field's values as checkbox rows: every value of the atlas (`levels`), in an order fixed by the atlas or the chosen sort, in a box
  * of PANEL_ROWS rows that scrolls. The counts (`values`, the current recount) change in place; a value with none shows 0, dimmed.
  */
-export function Panel({ title, source, doc, levels, values, total, onToggle, onAll, hideNone, children }: { title: string; source: string; doc: string; levels: Level[]; values: Value[]; total: number; onToggle: (k: number) => void; onAll: (on: boolean) => void; hideNone?: boolean; children?: ReactNode }) {
+export function Panel({ title, source, doc, levels, values, total, onToggle, onAll, hideNone, fold, children }: { title: string; source: string; doc: string; levels: Level[]; values: Value[]; total: number; onToggle: (k: number) => void; onAll: (on: boolean) => void; hideNone?: boolean; fold?: Fold; children?: ReactNode }) {
   const [find, setFind] = useState("");
   const [sort, setSort] = useState<SortBy>("most");
   const every = useMemo(() => levelRows(levels, values, sort, { hideNone }), [levels, values, sort, hideNone]);
   const rows = useMemo(() => (find.trim() ? levelRows(levels, values, sort, { hideNone, find }) : every), [every, levels, values, sort, hideNone, find]);
   const many = every.length > PANEL_ROWS;
   const st = allState(every);
+  const on = every.filter((v) => !v.out);
+  const summary = setSummary([...on].sort((a, b) => b.cells - a.cells).map((v) => v.label), every.length);
+  const head = <PanelHead title={title} source={source} doc={doc} all={st} onAll={every.length ? () => onAll(st !== "on") : undefined} fold={fold} summary={summary} />;
+  if (fold && !fold.open) return <div className="p folded">{head}</div>;
   return (
-    <div className="p">
-      <PanelHead title={title} source={source} doc={doc} all={st} onAll={every.length ? () => onAll(st !== "on") : undefined} />
+    <div className={`p${fold ? " unfolded" : ""}`}>
+      {head}
       {children}
       {many && <Tools title={title} find={find} setFind={setFind} sort={sort} setSort={setSort} />}
       <Fixed rows={Math.min(PANEL_ROWS, every.length)}>
@@ -288,7 +352,7 @@ export function Panel({ title, source, doc, levels, values, total, onToggle, onA
  * or, when none is checked, the cells it would add back. Calls keep the atlas's order (most cells first, or as sorted) whatever the
  * selection, in a box that scrolls; a call with no cells in the selection shows 0.
  */
-export function TreePanel({ cube, rc, atlasTree, total, onSet, opened, setOpened }: { cube: TreeSource; rc: Recount; atlasTree: ArrayLike<number>; total: number; onSet: (keys: number[], keep: boolean) => void; opened: Set<number>; setOpened: (f: (s: Set<number>) => Set<number>) => void }) {
+export function TreePanel({ cube, rc, atlasTree, total, onSet, opened, setOpened, fold }: { cube: TreeSource; rc: Recount; atlasTree: ArrayLike<number>; total: number; onSet: (keys: number[], keep: boolean) => void; opened: Set<number>; setOpened: (f: (s: Set<number>) => Set<number>) => void; fold?: Fold }) {
   const [find, setFind] = useState("");
   const [sort, setSort] = useState<SortBy>("most");
   const out = useMemo(() => new Set((rc.fields.cell_type ?? []).filter((v) => v.out).map((v) => v.key)), [rc]);
@@ -350,9 +414,24 @@ export function TreePanel({ cube, rc, atlasTree, total, onSet, opened, setOpened
   }
   const nAll = cube.w.cell_types.length;
   const all = out.size === 0 ? "on" : out.size >= nAll ? "off" : "some";
+  let summary = all === "on" ? "any" : all === "off" ? "none" : "some";
+  if (fold && all === "some") {
+    const tops: number[] = [];
+    const walk = (k: number) => {
+      for (const c of kidsOf(k)) {
+        const st = state(c);
+        if (st === "on") tops.push(c);
+        else if (st === "some") walk(c);
+      }
+    };
+    walk(-1);
+    if (tops.length) summary = setSummary(tops.sort((a, b) => info.inC[b] - info.inC[a]).map((k) => cube.w.cell_types[k].label), -1);
+  }
+  const head = <PanelHead title="Cell type" source="from expression" doc="/docs/labels#cell-type" all={all} onAll={() => onSet(cube.w.cell_types.map((_, i) => i), all !== "on")} fold={fold} summary={summary} />;
+  if (fold && !fold.open) return <div className="p folded">{head}</div>;
   return (
-    <div className="p">
-      <PanelHead title="Cell type" source="from expression" doc="/docs/labels#cell-type" all={all} onAll={() => onSet(cube.w.cell_types.map((_, i) => i), all !== "on")} />
+    <div className={`p${fold ? " unfolded" : ""}`}>
+      {head}
       <Tools title="Cell type" find={find} setFind={setFind} sort={sort} setSort={setSort} />
       <Fixed rows={PANEL_ROWS} tree>
         {lines.map(({ k, depth }) => {

@@ -1,6 +1,8 @@
 /**
  * The site's download as a uniform random sample of the selection: every matching cell has the same chance to be in it, across
- * studies, with no floor per study. At most DOWNLOAD_MAX cells, signed in or not (the server refuses a chain of files that says more).
+ * studies, with no floor per study. It draws from at most DOWNLOAD_STUDIES studies, signed in or not: a selection of more studies
+ * draws from that many of them, picked at random with equal chance (pickStudies). There is no cap on cells, so a whole sample or
+ * a whole study downloads in full.
  *
  * One file reads a few samples (each costs its headers and cell table, whatever it gives), so the samples are first put in bins a file
  * can read (BIN_STUDIES studies, BIN_SAMPLES samples, BIN_SIZE cells; studies taken in turn so a bin mixes studies). With f = the cells
@@ -12,8 +14,10 @@
  * Pure: the page calls drawUniform with the browser's per-sample counts.
  */
 
-/** Cells one download may hold, signed in or not (owner, 2026-12-14). The server's DOWNLOAD_MAX. */
-export const DOWNLOAD_MAX = 100_000;
+/** Studies one download may draw from, signed in or not (owner, 2026-12-15; no cap on cells). The server's DOWNLOAD_STUDIES. */
+export const DOWNLOAD_STUDIES = 50;
+/** Cells a visitor may download a day: the data Worker's daily allowance (workers/data/src/limits.ts DEFAULT_LIMITS cellsPerDay). */
+export const DAILY_CELLS = { anon: 200_000, signedIn: 2_000_000 };
 /** Cells one file holds at most (the export's cap). */
 export const FILE_CELLS = 10_000;
 export const BIN_STUDIES = 10;
@@ -162,18 +166,49 @@ function systematic(p: number[], u: number): boolean[] {
   });
 }
 
+/** A permutation of `xs` from the seed (Fisher-Yates). */
+function shuffled<T>(xs: T[], seed: number): T[] {
+  const r = rng(seed);
+  const out = [...xs];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
 /**
- * The bins drawn and the cells each gives: exactly min(target, DOWNLOAD_MAX, matching cells) in all, and every matching cell with the
- * same chance f = that total / the matching cells. Bins with f x cells of a full file or more are always read (f x cells, over several
+ * The studies a download draws from: all of the selection's studies when there are DOWNLOAD_STUDIES or fewer, otherwise that many
+ * picked at random, each study with the same chance (seeded: the same selection picks the same studies). Cells are then drawn at
+ * one rate across the picked studies, so every matching cell still has the same chance.
+ */
+export function pickStudies(samples: UniSample[], seed: number): Set<number> {
+  const all = [...new Set(samples.filter((s) => s.cells > 0).map((s) => s.study))].sort((a, b) => a - b);
+  if (all.length <= DOWNLOAD_STUDIES) return new Set(all);
+  return new Set(shuffled(all, seed ^ 0x5bd1e995).slice(0, DOWNLOAD_STUDIES));
+}
+
+/** What a download of the selection can hold: the matching cells of the studies it draws from, those studies, and the selection's. */
+export function reachOf(samples: UniSample[], seed: number): { cells: number; studies: number; of: number } {
+  const picked = pickStudies(samples, seed);
+  const of = new Set(samples.filter((s) => s.cells > 0).map((s) => s.study)).size;
+  const cells = samples.reduce((k, s) => k + (picked.has(s.study) ? s.cells : 0), 0);
+  return { cells, studies: picked.size, of };
+}
+
+/**
+ * The bins drawn and the cells each gives: exactly min(target, the matching cells of the picked studies) in all, and every matching
+ * cell of those studies with the same chance f = that total / their matching cells. Bins with f x cells of a full file or more are always read (f x cells, over several
  * files when needed); smaller bins are drawn (see plan). What the small bins happen to give is balanced by the drawn large ones, whose
  * number is fixed, so the total is exact and each cell's chance stays f on average. `seed` fixes the draw (the page uses the
  * selection's own, so the same selection gives the same cells).
  */
-export function drawUniform(samples: UniSample[], target: number, seed: number): { bins: DrawnBin[]; total: number; f: number } {
-  const bins = binSamples(samples);
+export function drawUniform(samples: UniSample[], target: number, seed: number): { bins: DrawnBin[]; total: number; f: number; studies: number } {
+  const picked = pickStudies(samples, seed);
+  const bins = binSamples(samples.filter((s) => picked.has(s.study)));
   const C = bins.reduce((k, b) => k + b.cells, 0);
-  const T = Math.max(0, Math.min(Math.floor(target), DOWNLOAD_MAX, C));
-  if (!T) return { bins: [], total: 0, f: 0 };
+  const T = Math.max(0, Math.min(Math.floor(target), C));
+  if (!T) return { bins: [], total: 0, f: 0, studies: 0 };
   const f = T / C;
   const r = rng(seed);
   const { m, kind } = plan(bins, f);
@@ -207,5 +242,5 @@ export function drawUniform(samples: UniSample[], target: number, seed: number):
     drawn.map((b) => b.cells)
   );
   const out = drawn.map((b, i) => ({ ...b, take: take[i] })).filter((b) => b.take > 0);
-  return { bins: out, total: out.reduce((k, b) => k + b.take, 0), f };
+  return { bins: out, total: out.reduce((k, b) => k + b.take, 0), f, studies: new Set(out.flatMap((b) => b.samples.map((x) => x.study))).size };
 }

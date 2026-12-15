@@ -221,9 +221,9 @@ function ageWhere(cube: Cube, c: Choices): Tree {
   return c.noAge ? known : or([known, noAge]);
 }
 
-/** A few words for what the choices keep, for an assistant's prompt and the page's headline. */
-export function describeChoices(cube: Cube, c: Choices, max = 3, rc?: Recount): string[] {
-  const out: string[] = [];
+/** What each set field holds, one entry per field in the column's words: the search page's chips, and describeChoices' parts. */
+export function describeFields(cube: Cube, c: Choices, max = 3, rc?: Recount): { key: string; title: string; text: string }[] {
+  const out: { key: string; title: string; text: string }[] = [];
   const cellsOf = (field: string) => new Map((rc?.fields[field] ?? []).map((v) => [v.key, v.cells]));
   const list = (labels: string[], n: number) => (n > labels.length ? `${labels.join(", ")} and ${n - labels.length} more` : labels.join(", "));
   for (const f of FIELDS) {
@@ -241,14 +241,32 @@ export function describeChoices(cube: Cube, c: Choices, max = 3, rc?: Recount): 
     const byCells = [...kept].sort((a, b) => (cells.get(b.key) ?? 0) - (cells.get(a.key) ?? 0));
     const labels = byCells.map((v) => cube.label(f.key, v.key));
     const dropped = vals.length - vals.filter((v) => !o.has(v.key)).length;
-    if (kept.length <= max) out.push(`${f.title.toLowerCase()}: ${labels.join(", ")}`);
-    else if (dropped <= max && f.key !== "cell_type") out.push(`${f.title.toLowerCase()}: not ${vals.filter((v) => o.has(v.key)).map((v) => cube.label(f.key, v.key)).join(", ")}`);
-    else out.push(`${f.title.toLowerCase()}: ${list(labels.slice(0, max), kept.length)}`);
+    const text =
+      kept.length <= max
+        ? labels.join(", ")
+        : dropped <= max && f.key !== "cell_type"
+          ? `not ${vals
+              .filter((v) => o.has(v.key))
+              .map((v) => cube.label(f.key, v.key))
+              .join(", ")}`
+          : list(labels.slice(0, max), kept.length);
+    out.push({ key: f.key, title: f.title, text });
   }
-  if (c.age) out.push(`age ${ageText(c.age)}`);
-  if (c.noAge && !c.age) out.push("age recorded");
-  if (c.year) out.push(c.year[0] === c.year[1] ? `studies from ${c.year[0]}` : `studies from ${c.year[0]} to ${c.year[1]}`);
-  if (c.studies.size) out.push(`${cube.nStudies - c.studies.size} of ${cube.nStudies} studies`);
-  if (c.keep) out.push(`${c.keep.size} named samples`);
+  if (c.age) out.push({ key: "age", title: "Age", text: ageText(c.age) });
+  else if (c.noAge) out.push({ key: "age", title: "Age", text: "recorded" });
+  if (c.year) out.push({ key: "year", title: "Year", text: c.year[0] === c.year[1] ? String(c.year[0]) : `${c.year[0]}–${c.year[1]}` });
+  if (c.studies.size) out.push({ key: "studies", title: "Studies", text: `${cube.nStudies - c.studies.size} of ${cube.nStudies}` });
+  if (c.keep) out.push({ key: "keep", title: "Samples", text: `${c.keep.size} named` });
   return out;
+}
+
+/** A few words for what the choices keep, for an assistant's prompt and the page's headline. */
+export function describeChoices(cube: Cube, c: Choices, max = 3, rc?: Recount): string[] {
+  return describeFields(cube, c, max, rc).map((w) => {
+    if (w.key === "age") return `age ${w.text}`;
+    if (w.key === "year") return c.year && c.year[0] === c.year[1] ? `studies from ${c.year[0]}` : `studies from ${c.year?.[0]} to ${c.year?.[1]}`;
+    if (w.key === "studies") return `${w.text} studies`;
+    if (w.key === "keep") return `${c.keep?.size} named samples`;
+    return `${w.title.toLowerCase()}: ${w.text}`;
+  });
 }

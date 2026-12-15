@@ -8,6 +8,7 @@
  * of cells inside the ranges, first estimated from a sample of cells and then replaced by the cell index's exact count.
  */
 import { chemistryLabel } from "../../functions/_shared/chemistry";
+import { acyclicParents } from "../../functions/_shared/cells/ct-tree";
 
 export interface CubeWire {
   v: 1;
@@ -283,7 +284,7 @@ export class Cube {
         for (const k of codes) if (this.prenatal.has(k)) this.ages[i] = this.prenatal.get(k)!;
       });
     this.qcTier = Uint8Array.from((w.samples.qc_tier ?? []) as (number | null)[], (t) => (t ? 1 : 0));
-    this.ctParent = Int32Array.from(w.cell_types.map((c, i) => (c.parent === i ? -1 : c.parent)));
+    this.ctParent = acyclicParents(w.cell_types);
     this.ctKids = new Map();
     this.ctParent.forEach((p, i) => this.ctKids.set(p, [...(this.ctKids.get(p) ?? []), i]));
   }

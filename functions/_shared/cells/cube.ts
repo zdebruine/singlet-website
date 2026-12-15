@@ -8,6 +8,7 @@
  * `scan` is the cell-index filter for those samples, which the page sends to the data Worker for an exact recount by
  * (sample, cell type, sex) and for a sample of cells to draw the histograms from.
  */
+import { nearestParents } from "./ct-tree";
 import type { CellIndex } from "./atlas-index";
 import { cellPushdown, type CellSearchResult, type Expr } from "./query";
 import { DONOR_STATUS, PERTURBATIONS, SAMPLE_KINDS, TISSUE_TYPES, TUMOR_SAMPLE_TYPES, type SampleFacts } from "./sample-facts";
@@ -115,24 +116,9 @@ export async function buildCube(
   // cell types: each call's parent is its nearest ancestor among the other calls of this answer
   const codes = [...ctLocal.keys()];
   const entries = codes.map((code) => idx.cellTypes.find((e) => e.code === code) ?? idx.cellTypes[code]);
-  const idLocal = new Map<string, number>();
-  entries.forEach((e, i) => e?.id && idLocal.set(e.id, i));
-  const parent = entries.map((e) => {
-    let best = -1;
-    let bestDepth = -1;
-    for (const a of e?.anc ?? []) {
-      const j = idLocal.get(a);
-      if (j === undefined || entries[j] === e) continue;
-      const d = entries[j]?.anc?.length ?? 0;
-      if (d > bestDepth) {
-        best = j;
-        bestDepth = d;
-      }
-    }
-    return best;
-  });
-  const depthOf = (i: number, seen = 0): number => (parent[i] < 0 || seen > 20 ? 0 : 1 + depthOf(parent[i], seen + 1));
-  const cell_types = entries.map((e, i) => ({ id: e?.id ?? null, label: e?.label ?? "unknown", parent: parent[i], depth: depthOf(i) }));
+  const parents = nearestParents(entries);
+  const depthOf = (i: number, seen = 0): number => (parents[i] < 0 || seen > 20 ? 0 : 1 + depthOf(parents[i], seen + 1));
+  const cell_types = entries.map((e, i) => ({ id: e?.id ?? null, label: e?.label ?? "unknown", parent: parents[i], depth: depthOf(i) }));
 
   const gses = [...stLocal.keys()];
   const t = await titles(gses).catch(() => new Map<string, string>());

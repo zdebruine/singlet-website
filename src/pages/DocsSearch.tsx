@@ -6,7 +6,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { askCells } from "@/integrations/api/cells";
 import { useCellFields } from "@/lib/cell-fields";
 import { fmtCompact, fmtInt } from "@/lib/catalog-display";
-import { BIN_SAMPLES, BIN_STUDIES, DOWNLOAD_MAX, FILE_CELLS } from "@/lib/uniform";
+import { BIN_SAMPLES, BIN_STUDIES, DOWNLOAD_STUDIES, FILE_CELLS } from "@/lib/uniform";
 
 // How search works: where the home page's "Search every cell in under a second" leads. The searches below run in the
 // visitor's browser and show the time they took there (warm round trips measured 0.17 to 0.5 s on 2026-12-11).
@@ -108,8 +108,9 @@ const DocsSearch = () => {
 
       <TopicSection id="sample" title="How a download draws cells">
         <p>
-          A download from <Link to="/search">Search</Link> holds up to {fmtInt(DOWNLOAD_MAX)} cells: all of the selection when it is smaller, otherwise a uniform random sample of it.
-          Every matching cell has the same chance to be drawn, whichever study it is in, and no study is given a minimum share.
+          A download from <Link to="/search">Search</Link> holds as many cells as you ask for, from at most {DOWNLOAD_STUDIES} studies: all of the selection, or a uniform random
+          sample of it. A selection of more than {DOWNLOAD_STUDIES} studies draws from {DOWNLOAD_STUDIES} of them, each study picked with the same chance. Every matching cell of
+          those studies has the same chance to be drawn, and no study is given a minimum share. A sample or a whole study (the studies table) downloads in full.
         </p>
         <ul>
           <li>

@@ -12,8 +12,8 @@
  * /api/cells/slice (./slice.ts, samples in accession order), and its `next` the page after.
  *
  * `sampling=uniform` (what the site's download asks for, ./uniform.ts): every matching cell equally likely, no floor per study, from at
- * most 10 studies per file; `after` continues the same draw (the previous file's X-Export-Draw-Next) and `total_cells` says how many
- * cells the whole download holds (at most 100,000).
+ * most 10 studies per file; `after` continues the same draw (the previous file's X-Export-Draw-Next), `total_cells` says how many
+ * cells the whole download holds and `download_studies` how many studies it draws from (at most 50).
  *
  * Groups: `groups=[{"name": "IPF", "where": {...}}, {"name": "Healthy", "where": {...}}]` (GET JSON or POST body, 1 to
  * MAX_EXPORT_GROUPS) puts a sample of every group into one zip, each spread across the group's own studies: one matrix for all of
@@ -38,7 +38,7 @@ import { DONOR_STATUS, TISSUE_TYPES, TUMOR_SAMPLE_TYPES, type SampleFacts } from
 import { cellLineOf, CULTURED_CELL } from "./cell-lines";
 import { PAGE_CELLS_MAX, slicePage, startCursor, type SlicePage } from "./slice";
 import { SPREAD_RULE, SPREAD_SEED, spreadCells, type SpreadGroupInput, type SpreadResult, type SpreadSample } from "./spread";
-import { parseTotal, UNIFORM_RULE, UNIFORM_SEED, uniformCells } from "./uniform";
+import { parseStudies, parseTotal, UNIFORM_RULE, UNIFORM_SEED, uniformCells } from "./uniform";
 
 export const EXPORT_DEFAULT_CELLS = 2000;
 export const exportBase = () => `${siteOrigin()}/api/cells/export`;
@@ -56,8 +56,10 @@ export interface ExportRequest {
   sampling: "spread" | "uniform";
   /** uniform: the previous file's X-Export-Draw-Next, to continue the same draw */
   after: string | null;
-  /** cells of the whole download this file belongs to (the site's chain of files), at most DOWNLOAD_MAX */
+  /** cells of the whole download this file belongs to (the site's chain of files) */
   total: number | null;
+  /** studies the whole download draws from, at most DOWNLOAD_STUDIES */
+  studies: number | null;
 }
 
 export interface ExportGroup {
@@ -116,7 +118,8 @@ export function parseExportRequest(url: URL, body: Record<string, unknown> | nul
   const after = sampling === "uniform" && typeof a === "string" && a ? a : null;
   const total = parseTotal(get("total_cells"));
   if (total !== null && maxCells > total) throw new QueryError("max_cells is more than the download's total_cells.");
-  return { p: { ...p, pageCells: maxCells }, genes: genes.length ? genes : null, maxCells, modality, format, groups, sampling, after, total };
+  const studies = parseStudies(get("download_studies"));
+  return { p: { ...p, pageCells: maxCells }, genes: genes.length ? genes : null, maxCells, modality, format, groups, sampling, after, total, studies };
 }
 
 /** The link for a filter (canonical where), the same options, and a cursor. */
@@ -297,6 +300,7 @@ export async function planExport(env: AppEnv, identity: Identity, waitUntil: Wai
       studies: Object.fromEntries(Object.entries(res.studies).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))),
       continues: !!er.after,
       ...(er.total ? { download_cells: er.total } : {}),
+      ...(er.studies ? { download_studies: er.studies } : {}),
       cells_matching: r.totals.cells,
     };
   } else {

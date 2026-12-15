@@ -46,11 +46,13 @@ const byLabel = (a: Level, b: Level) => a.label.localeCompare(b.label, "en", { s
 
 /** The order of the levels for a sort; it depends on the atlas alone, never on the current counts. */
 export function sortLevels<T extends Level>(levels: T[], sort: SortBy): T[] {
-  const xs = [...levels];
-  if (sort === "az") return xs.sort(byLabel);
-  if (sort === "za") return xs.sort((a, b) => byLabel(b, a));
-  if (sort === "fewest") return xs.sort((a, b) => a.atlas - b.atlas || byLabel(a, b));
-  return xs.sort((a, b) => b.atlas - a.atlas || byLabel(a, b));
+  const xs = levels.filter((l) => l.key !== NONE);
+  // MOCKUP: "not recorded" always last, whatever the sort: it is what is missing, not a value people come for
+  const none = levels.filter((l) => l.key === NONE);
+  if (sort === "az") return [...xs.sort(byLabel), ...none];
+  if (sort === "za") return [...xs.sort((a, b) => byLabel(b, a)), ...none];
+  if (sort === "fewest") return [...xs.sort((a, b) => a.atlas - b.atlas || byLabel(a, b)), ...none];
+  return [...xs.sort((a, b) => b.atlas - a.atlas || byLabel(a, b)), ...none];
 }
 
 /**
