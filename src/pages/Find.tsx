@@ -805,7 +805,7 @@ function StudySamples({ gse, study, cube, rc, choices, layers, gated }: { gse: s
               <td className="gsm">All</td>
               <td className="ti" />
               <td className="c num">{fmtK(all)}</td>
-              <td className="c num" />
+              <td className="c num">{fmtK(idx.reduce((k, i) => k + size[i], 0))}</td>
               <td className="dl">{state(gse, all, "Download all", `Download the ${fmt(all)} cells of ${gse} in your selection, every sample`, -1)}</td>
             </tr>
           </tfoot>

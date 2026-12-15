@@ -493,6 +493,7 @@ body:has(.fx){background:#fcfcfb}
 .fx .kids .c{width:62px;text-align:right;padding-right:8px;font-variant-numeric:tabular-nums}
 .fx .kids .dl{width:96px;text-align:right}
 .fx .kids tfoot td{border-bottom:0;font-weight:600;color:var(--ink)}
+.fx .kids .dl{white-space:nowrap}
 .fx .kids .dl button{font:inherit;font-size:12px;background:none;border:0;padding:0;cursor:pointer;color:var(--ink)}
 .fx .kids .dl button[disabled]{color:var(--ink4);cursor:default;text-decoration:none}
 .fx .kids .dl .st{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink3)}
