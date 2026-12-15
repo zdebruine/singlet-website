@@ -519,3 +519,77 @@ body:has(.fx){background:#fcfcfb}
 .fx details.fopts > summary{cursor:pointer;font-size:12.5px;color:var(--ink2);padding:10px 0;list-style:none;border-top:1px solid var(--hair)}
 .fx details.fopts > summary::after{content:" +"}
 .fx details.fopts[open] > summary::after{content:" −"}
+
+/* ── layout (2026-12-15): the question across the page; the fields in one column at the left, each folded to a line that says
+   what is set in it; beside them, the ways to get the cells and the studies they come from ── */
+.fx .sheet{grid-template-columns:288px minmax(0,1fr);grid-template-areas:"top top" "side main";column-gap:48px;row-gap:0}
+.fx .side{grid-area:side;min-width:0;margin-top:22px;border-top:1px solid var(--ink)}
+.fx .side.wait{cursor:progress}
+.fx .side.wait .p{pointer-events:none}
+.fx .side .p{margin:0;border-bottom:1px solid var(--hair)}
+.fx .side .p.unfolded{padding-bottom:14px}
+.fx .main{grid-area:main;min-width:0;margin-top:22px}
+.fx .main > .get + *{margin-top:30px}
+
+/* a folded field: caret, name, and what is set (green when it narrows the cells) */
+.fx .p h3.fh{display:block;height:auto;margin:0;white-space:normal}
+.fx .p h3.fh button{display:grid;grid-template-columns:12px auto minmax(0,1fr);align-items:center;column-gap:8px;width:100%;padding:11px 0;background:none;border:0;font:inherit;font-size:13px;line-height:18px;font-weight:500;color:var(--ink);cursor:pointer;text-align:left}
+.fx .p h3.fh .chev{color:var(--ink3);transition:transform .15s}
+.fx .p h3.fh button[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.fx .p h3.fh .fs{justify-self:end;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;font-size:12px;color:var(--ink3)}
+.fx .p h3.fh .fs.set{color:var(--reads);font-weight:500}
+.fx .p h3.fh button:hover .ft{text-decoration:underline;text-underline-offset:3px}
+.fx .p h3.fh button:focus-visible{outline:2px solid var(--vio);outline-offset:1px}
+.fx .fsub{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-3px 0 8px 20px;font-size:11.5px;line-height:16px;color:var(--ink3)}
+.fx .fsub .all{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink2)}
+.fx .fsub .all:hover{color:var(--reads)}
+.fx .fsub .all:focus-visible{outline:2px solid var(--vio);outline-offset:1px}
+.fx .fsub i{font-style:normal;display:inline-flex;align-items:center;gap:5px}
+.fx .side .p.unfolded > :not(h3):not(.fsub){margin-left:20px}
+.fx .side .morefields{flex-direction:column;align-items:flex-start;gap:1px;margin:0;padding:12px 0 12px 20px;border-top:0;font-size:13px}
+.fx .side .morefields b{font-weight:500}
+.fx .side .morefields span{font-size:12px}
+
+/* the three ways to get the cells: side by side, each saying what it gives, who it suits and what it needs */
+.fx .get{border-top:1px solid var(--ink);padding-top:12px}
+.fx .geth{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.fx .geth h2{font-size:15px;line-height:20px;font-weight:600}
+.fx .geth .cnt{font-size:12px;color:var(--ink3)}
+.fx .geth .cnt b{color:var(--ink);font-weight:600}
+.fx .ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--hair2);border-bottom:1px solid var(--hair2)}
+.fx .way{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:none;border:0;border-left:1px solid var(--hair);padding:14px 18px 16px;font:inherit;color:var(--ink);cursor:pointer;transition:background .15s}
+.fx .way:first-child{border-left:0}
+.fx .way::before{content:"";position:absolute;left:0;right:0;top:-1px;height:3px;background:transparent;transition:background .15s}
+.fx .way:hover{background:var(--out)}
+.fx .way.on{background:var(--in)}
+.fx .way.on::before{background:var(--reads)}
+.fx .way[disabled]{cursor:default}
+.fx .way:focus-visible{outline:2px solid var(--vio);outline-offset:-2px}
+.fx .way .wi{display:flex;align-items:center;justify-content:space-between;width:100%;color:var(--ink3);margin-bottom:8px}
+.fx .way.on .wi{color:var(--reads)}
+.fx .way .wl{display:flex;gap:6px}
+.fx .way .wt{font-size:14.5px;line-height:20px;font-weight:600}
+.fx .way .wb{font-style:normal;font-size:12px;line-height:17px;font-weight:500;color:var(--reads)}
+.fx .way .wd{font-size:12.5px;line-height:18px;color:var(--ink2);margin-top:6px}
+.fx .way .wn{font-size:11.5px;line-height:16px;color:var(--ink3);margin-top:auto;padding-top:10px}
+.fx .wayb{padding:18px 0 20px;border-bottom:1px solid var(--hair2)}
+.fx .wcols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:40px;align-items:start}
+.fx .wcols .go{margin-top:2px}
+.fx .wayb .how{margin-top:0}
+.fx .wayb .tabs{margin:6px 0 10px}
+.fx .wayb details.fopts > summary{margin-top:12px}
+
+@media (max-width:1099px){
+.fx .sheet{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "side" "main"}
+.fx .side{columns:2;column-gap:40px;border-top:1px solid var(--ink)}
+.fx .side .p,.fx .side .morefields{break-inside:avoid}
+}
+@media (max-width:760px){
+.fx .side{columns:1}
+.fx .ways{grid-template-columns:minmax(0,1fr)}
+.fx .way{border-left:0;border-top:1px solid var(--hair);padding:12px 4px 12px 14px}
+.fx .way:first-child{border-top:0}
+.fx .way::before{top:0;bottom:0;right:auto;width:3px;height:auto}
+.fx .way:not(.on) .wd,.fx .way:not(.on) .wn{display:none}
+.fx .wcols{grid-template-columns:minmax(0,1fr);row-gap:16px}
+}

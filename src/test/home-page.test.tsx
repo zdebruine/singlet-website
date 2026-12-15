@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { seedLandingQueries } from "@/lib/snapshot";
 
 vi.mock("@/components/Navbar", () => ({ default: () => null }));
 vi.mock("@/components/Footer", () => ({ default: () => null }));
@@ -46,6 +47,7 @@ function Landed() {
 function renderHome() {
   vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 503 })));
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  seedLandingQueries(qc);
   return render(
     <QueryClientProvider client={qc}>
       <MemoryRouter initialEntries={["/"]}>
@@ -58,12 +60,12 @@ function renderHome() {
   );
 }
 
-// The home page (UX proposal, 2026-12-14): one promise, one box, three examples, and no counts beyond the one sentence that says
-// what is searched. A question lands on /search, the atlas explorer.
+// The home page (UX proposal, 2026-12-15): one line of promise, one box, three questions to try, a map of the atlas's cells; four
+// numbers; where the cells go, with the assistants' and languages' marks; the citation. A question lands on /search.
 describe("home page", () => {
   it("opens on one heading and one box, and a question lands on the search page", () => {
     const { container, getByTestId } = renderHome();
-    expect(container.querySelectorAll("h1")).toHaveLength(1);
+    expect([...container.querySelectorAll("h1")].map((h) => h.textContent)).toEqual(["Ask for cells."]);
     const box = container.querySelector("textarea#ask") as HTMLTextAreaElement;
     expect(box).not.toBeNull();
     expect(container.querySelector("button[type=submit]")?.hasAttribute("disabled")).toBe(true);
@@ -72,11 +74,28 @@ describe("home page", () => {
     expect(getByTestId("landed").textContent).toBe("?q=microglia%20in%20mouse%20brain");
   });
 
-  it("offers three examples, each a search", () => {
+  it("offers three questions to try, each a search", () => {
     const { container } = renderHome();
-    const tries = [...container.querySelectorAll("a.lp-ask")] as HTMLAnchorElement[];
+    const tries = [...container.querySelectorAll("a.hp-try-q")] as HTMLAnchorElement[];
     expect(tries).toHaveLength(3);
     for (const a of tries) expect(a.getAttribute("href")).toMatch(/^\/search\?q=/);
+  });
+
+  it("shows the atlas's numbers, live, and few words", () => {
+    const { container } = renderHome();
+    const stats = [...container.querySelectorAll(".hp-stats-row > div")].map((d) => [d.querySelector("dt")?.textContent, d.querySelector("dd")?.textContent]);
+    expect(stats.map(([t]) => t)).toEqual(["cells", "studies", "samples", "pipeline, for every study"]);
+    for (const [, n] of stats) expect(n).toMatch(/^\d[\d,.]*M?$/);
+    const words = (container.querySelector("main")?.textContent ?? "").split(/\s+/).filter(Boolean).length;
+    expect(words).toBeLessThan(300);
+  });
+
+  it("names where the cells go, with the assistants and languages", () => {
+    const { container } = renderHome();
+    const names = [...container.querySelectorAll(".hp-logos li span")].map((s) => s.textContent);
+    for (const n of ["Claude", "ChatGPT", "Gemini", "Cursor", "Python", "R"]) expect(names).toContain(n);
+    expect(container.querySelector("#get-started")?.textContent).toMatch(/https:\/\/singlet\.bio\/mcp/);
+    expect(container.querySelector("#get-started")?.textContent).toMatch(/pip install singlet/);
   });
 
   it("keeps the anchors the navbar and footer link to, and credits the DeBruine Lab", () => {
@@ -107,13 +126,22 @@ describe("search page", () => {
     expect(container.textContent).not.toMatch(/research preview|keyword/i);
   });
 
-  it("draws the main fields from the build's counts before the atlas loads, and the rest on request", () => {
+  it("folds every field to a line that says what is set, cell type open, the rest on request", () => {
     const { container } = renderSearch();
-    const heads = () => [...container.querySelectorAll(".p h3")].map((h) => h.textContent ?? "");
-    for (const t of ["Cell type", "Tissue", "Disease", "Sex", "Age", "Species"]) expect(heads().some((h) => h.startsWith(t))).toBe(true);
-    expect(heads().some((h) => h.startsWith("Ancestry"))).toBe(false);
+    const heads = () => [...container.querySelectorAll(".side .p h3.fh button")] as HTMLButtonElement[];
+    const head = (t: string) => heads().find((h) => h.querySelector(".ft")?.textContent === t);
+    for (const t of ["Cell type", "Tissue", "Disease", "Species", "Sex", "Age"]) expect(head(t)).toBeDefined();
+    expect(head("Ancestry")).toBeUndefined();
     expect(container.querySelector(".headline .n")?.textContent).toMatch(/^\d{1,3}(,\d{3}){2,}$/);
-    expect(container.querySelectorAll(".bars .r").length).toBeGreaterThan(40);
+    // cell type opens first, drawn from the build's counts; the others say "any" until something is set
+    expect(head("Cell type")!.getAttribute("aria-expanded")).toBe("true");
+    expect(container.querySelectorAll(".bars .r").length).toBeGreaterThan(5);
+    expect(head("Tissue")!.getAttribute("aria-expanded")).toBe("false");
+    expect(head("Tissue")!.querySelector(".fs")?.textContent).toBe("any");
+    const before = container.querySelectorAll(".bars .r").length;
+    fireEvent.click(head("Tissue")!);
+    expect(head("Tissue")!.getAttribute("aria-expanded")).toBe("true");
+    expect(container.querySelectorAll(".bars .r").length).toBeGreaterThan(before);
     // counts in at most four characters, the exact number on hover
     for (const v of container.querySelectorAll(".bars .r .v")) expect((v.textContent ?? "").length).toBeLessThanOrEqual(4);
     // studies a page at a time
@@ -123,7 +151,18 @@ describe("search page", () => {
     expect(more.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(more);
     expect(more.getAttribute("aria-expanded")).toBe("true");
-    expect(heads().some((h) => h.startsWith("Ancestry"))).toBe(true);
+    expect(head("Ancestry")).toBeDefined();
+  });
+
+  it("offers three ways to get the cells, each saying what it gives, who it suits and what it needs", () => {
+    const { container } = renderSearch();
+    const ways = [...container.querySelectorAll(".get .way")];
+    expect(ways.map((w) => w.querySelector(".wt")?.textContent)).toEqual(["Download a file", "Ask your AI assistant", "Load in Python or R"]);
+    for (const w of ways) {
+      expect(w.querySelector(".wb")?.textContent).toMatch(/^Best for /);
+      expect(w.querySelector(".wd")?.textContent?.length).toBeGreaterThan(30);
+      expect(w.querySelector(".wn")?.textContent).toMatch(/Free/);
+    }
   });
 
   it("says when the atlas cannot load", async () => {
