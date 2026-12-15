@@ -5,6 +5,7 @@
  */
 import { Cube, noChoices, type Recount, type StudyRow, type Value } from "./cube";
 import type { AtlasWire } from "./atlas-decode";
+import { acyclicParents } from "../../functions/_shared/cells/ct-tree";
 
 export interface Snapshot {
   built_at: string;
@@ -53,7 +54,7 @@ export interface TreeSource {
 }
 
 export function snapshotView(s: Snapshot): { tree: TreeSource; rc: Recount } {
-  const ctParent = Int32Array.from(s.cell_types.map((c, i) => (c.parent === i ? -1 : c.parent)));
+  const ctParent = acyclicParents(s.cell_types);
   const ctKids = new Map<number, number[]>();
   ctParent.forEach((p, i) => ctKids.set(p, [...(ctKids.get(p) ?? []), i]));
   const ctOwn = Float64Array.from(s.ctOwn);
