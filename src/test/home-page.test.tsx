@@ -105,7 +105,7 @@ describe("home page", () => {
     // one ring per label, its values largest first, named beside it
     fireEvent.click(tabs[1]);
     expect(tabs[1].getAttribute("aria-selected")).toBe("true");
-    expect(mid()).toMatch(/^[\d.]+Mcells with a tissue recorded[\d.]+M not recorded$/);
+    expect(mid()).toMatch(/^[\d.]+Mcells by tissue[\d.]+M not recorded$/);
     expect([...container.querySelectorAll(".cw-names span")].map((s) => s.textContent)).toContain("blood");
     const first = container.querySelector(".cw-arc") as SVGPathElement;
     fireEvent.pointerEnter(first);

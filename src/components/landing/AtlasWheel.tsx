@@ -327,11 +327,6 @@ function Switch({ value, onChange }: { value: string; onChange: (k: string) => v
   );
 }
 
-const noun = (key: string) => {
-  const l = WHEEL_LABELS.find((x) => x.key === key)?.name.toLowerCase() ?? key;
-  return key === "ancestry" ? "ancestry called" : `${/^[aeiou]/.test(l) ? "an" : "a"} ${l} recorded`;
-};
-
 export function AtlasWheel({ className = "" }: { className?: string }) {
   const nav = useNavigate();
   const [snap, setSnap] = useState<Snap | null>(null);
@@ -407,7 +402,7 @@ export function AtlasWheel({ className = "" }: { className?: string }) {
           ) : (
             <>
               <b className="cw-mid-total">{wheel ? compactCells(wheel.total) : "–"}</b>
-              <span className="cw-mid-n">{key === "cell_type" || !wheel?.missing ? "human cells" : `cells with ${noun(key)}`}</span>
+              <span className="cw-mid-n">{key === "cell_type" || !wheel?.missing ? "human cells" : `cells by ${by}`}</span>
               <span className="cw-mid-share">{key === "cell_type" || !wheel?.missing ? `by ${by}` : `${compactCells(wheel.missing)} not ${key === "ancestry" ? "called" : "recorded"}`}</span>
             </>
           )}

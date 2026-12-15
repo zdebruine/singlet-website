@@ -40,6 +40,13 @@ html.hp-snap{scroll-snap-type:y proximity;scroll-padding-top:56px}
 .aw-menu button:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
 .aw-menu button.on{border:0;background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--ink)}
 @keyframes aw-menu{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+/* a phone keeps the tabs on one line that scrolls sideways, with More beside it */
+@media (max-width:640px){
+  .aw-switch{flex-wrap:nowrap;gap:0 14px}
+  .aw-switch [role=tablist]{flex:1;min-width:0;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;gap:0 16px;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+  .aw-switch [role=tablist]::-webkit-scrollbar{display:none}
+  .aw-switch button{flex:none;white-space:nowrap}
+}
 .cw{position:relative;width:100%;aspect-ratio:1.5/1}
 .cw-svg{position:absolute;left:20%;top:5%;width:60%;height:90%;overflow:visible}
 .cw-wait{fill:none;stroke:var(--line);stroke-width:64}
