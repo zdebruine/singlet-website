@@ -642,7 +642,7 @@ high-fat-diet text producing false adipose calls, and **"blood-related terms wer
 | **Assay** | EFO, not OBI | OBI has **zero** 10x terms. Chemistry is already the leaf level of the EFO assay tree, which independently confirms the merge in section 2 |
 | **Cell line** | Cellosaurus | **`cellosaurus.obo` contains 0 `is_a` axioms** — there is no hierarchy to show. Cell line can be a searchable leaf space with categories, never a tree |
 | **Ancestry** | HANCESTRO + AfPO | a real 13-deep hierarchy and almost no data: ~1-3% of GEO single-cell studies report ancestry at all. This catalog's 88% is *called from reads*, which is why it is unusual — and why benchmarking it matters more here than anywhere else |
-| **Cells vs nuclei** | no ontology; CELLxGENE's 3-value enum | the spec's 30-row table **determines** the value from the assay for about half of assays. Derive where it is determined; infer from text only where the assay permits both |
+| **Cells vs nuclei** | no ontology; CELLxGENE's 3-value enum | the spec's **26-row** table determines the value from the assay for about half the assays *in the spec* — but in **this** catalog that buys almost nothing, because nearly every reads-proven assay here is 10x, which permits both. In practice the derivation yields Visium → `na` and little else, so the 23M ambiguous cells need the classifier, not the table |
 | **Perturbation** | **no ontology exists** | see 14.5 |
 
 ### 14.5 Perturbation: nothing exists, so define it

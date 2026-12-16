@@ -570,7 +570,7 @@ that absorbs it is documented.
 The three-level perturbation model of §4, crosswalked to 7.1.0's own enums (whose L2 is only five
 Discover-computed values — `chemical`, `diet`, `genetic`, `protein`, `temperature` — so ours is the finer
 grain and maps onto theirs for export). Four-value status, `control_label_source`, the `tissue_type` enum, the
-suspension derivation from the spec's 30-row assay table, `sampled_site_condition`, and a decision on
+suspension derivation from the spec's 26-row assay table, `sampled_site_condition`, and a decision on
 `is_primary_data`. Closes G4, G6, G7, G25, G26, G46, G55, G56.
 
 ### S2 — Trees and the facet rail
@@ -747,3 +747,53 @@ Five methodological problems, all worth fixing before anyone runs it:
 genotype in both lines; if it was intended to mean sites where the two lines *differ*, the per-1,000 margin
 thresholds would need rescaling. The thresholds themselves were fixed before any data was seen and must not be
 tuned afterwards, so this needs settling before the first run, not after.
+
+## 12. S1 findings: the vocabulary, built
+
+`perturbation_status`, `perturbation_modality` (15 values) and `control_label_source` are computed in
+`sample-facts.ts` from rows already loaded — **zero D1 writes** — with `FACTS_LAYOUT` bumped to 5. The wire
+layout is unchanged: `PERTURBATIONS`, the bitmask, `cube.ts`, `contrast.ts`, `workers/data/src/cidx.ts` and the
+clients were all verified untouched, and `perturbation` is marked deprecated rather than altered.
+
+**`none` is unreachable until someone licenses it**, which is the intended behaviour. It requires a row in a new
+optional table `study_design_class` (`schema/048_study_design_class.sql`, written and **not applied**, ~3,144
+rows). Until that table is applied and filled by an annotation job over study text and curated designs, **no
+sample is `none`** — absence stays `unknown`. The only other write needed is a `facts_epoch` bump afterwards.
+`control_label_source` needed no write at all: a control row's `agent` column already holds the cleaned
+control-level text, normalized (DMSO appears as "dimethyl sulfoxide").
+
+**One behaviour change to watch at review:** samples whose only perturbation rows are natural genetic variants,
+*including their wild-type controls*, drop from `control` to unknown. That is correct — they were never an
+intervention — but it will move counts.
+
+### 12.1 What is actually inside the 19.5M-cell `other` bucket
+
+Read from the live facets rather than D1, so it is sample-level and the top 40 agents only. Of the 2,862
+samples holding any `other` row, 12.3M cells are untreated control and 7.2M perturbed — **most of the bucket is
+controls of an unclassified agent**, which is why it inflates so fast.
+
+- **Mistyped but already grounded** (they carry a ChEBI or PR id): retinoic acid, cannabidiol, tacrolimus,
+  azithromycin, dexamethasone, sirolimus, BMP4, IL1a, TNF. These belong under small molecule or cytokine and
+  can be reclassified by id prefix alone — no model, no judgement.
+- **Needs the new types**: CD3/CD28 (~450k cells) is antibody stimulation; axi-cel and tisa-cel are cell
+  therapy; sleeve gastrectomy is surgery; hyperoxia, E2 depletion and perfused-vs-not are physical.
+- **Not agents at all**, and this is the interesting part: "culture condition A/B/D (undefined code)", "regimen
+  BD (code not expanded)", "naive", "culture", "chemotreated", "HEP14", disease states ("inactive ulcerative
+  colitis", "del(5q)", "non-del(5q)"), genotypes ("TTNtv/+"), and "oligomeric tau". These are not
+  under-classified agents — they are *the wrong kind of thing in the field*, and no vocabulary extension fixes
+  them. They need either a disease/genotype home or removal.
+
+The reclassification is a re-annotation rather than a mapping change and was deliberately not done here. A
+row-level count needs D1.
+
+### 12.2 Two corrections to this proposal
+
+- The CELLxGENE suspension table has **26 rows, not 30**. Schema 7.1.0 was fetched and the MUST list in §3
+  matches it.
+- **The suspension derivation buys far less than §3 implies.** The table determines a value for about half the
+  assays *in the spec*, but nearly every reads-proven assay in this catalog is 10x, which permits both cell and
+  nucleus. In practice the derivation resolves Visium → `na` and almost nothing else. The 23M ambiguous cells
+  therefore still need the expression classifier; the table does not close them. §9's reading of this was
+  optimistic.
+- `perturbation_status` stores no `unknown` value on purpose: set fields already treat "unknown" as "no value",
+  so a stored one would collide. The facet renders it as "not recorded".
