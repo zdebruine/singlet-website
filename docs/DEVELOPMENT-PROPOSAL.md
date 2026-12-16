@@ -1060,3 +1060,47 @@ The 15 anchors the plan specified (`#anatomy` and so on) do not exist as ids; th
 and maps each section to its axis file internally. Disease headings and stage bands remain keyword-matched
 (§15.1). A stated-vs-called **ancestry** check is possible against `donor_ancestry` (662 samples) and was not
 run — it is the cheapest remaining measurement and should be next.
+
+## 17. Measured on the preview, after integration
+
+Both numbers nobody could check before the branch deployed.
+
+### 17.1 The wire cost of synonyms: +2.3%
+
+`/api/cells/atlas`, gzipped, measured on the same minute:
+
+| | gzipped |
+|---|---|
+| production | 2,405,692 B |
+| this branch | 2,461,677 B |
+| **growth** | **+55,985 B, +2.3%** |
+
+S2's caps did their job — at most 8 synonyms per term, 48 characters each, 6 ancestors. 2.3% is a cheap price
+for the change the usability review called worth more than every tree in the plan combined, and no further
+trimming is needed.
+
+### 17.2 G1 resolved: coverage is 98.3%, and the 91.9% was an artefact
+
+`/api/cells/fields` on the preview, where the fix is deployed, over 155,434,928 cells:
+
+| axis | cells with a value | share |
+|---|---|---|
+| cell type | 152,817,474 | **98.32%** |
+| sex | 145,562,814 | 93.65% |
+| ancestry | 136,993,328 | 88.14% |
+
+So the register's original 98.3% was right. The three figures in circulation resolve as:
+
+- **73.6%** — the bug. Summed from a facet truncated at 100 values, discarding a tail of tens of millions of
+  cells. Disregard it; it is gone from this branch.
+- **91.9%** — S4's workaround, not a wrong measurement but a *lower bound*. It filtered to root terms and
+  counted what matched, which cannot reach a call that sits outside the chosen roots. The gap to 98.3% is
+  roughly those cells.
+- **98.32%** — counted over the whole dictionary excluding `unknown` and `ambiguous`, which is what coverage
+  means. This is the number to publish.
+
+§16.3's "unresolved until the branch deploys" is now closed. Note the corollary: high coverage and the sorted
+gate's 0% results are both true at once — nearly every cell *has* a call, and for several populations that
+call is `CL:0000010 cultured cell`. Coverage measures presence; the gate measures whether presence is useful.
+Any documentation page quoting 98.3% must say so on the same screen, or it will read as a quality claim that
+§16.2 does not support.
