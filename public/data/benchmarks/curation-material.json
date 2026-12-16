@@ -1,0 +1,106 @@
+{
+ "schema": "singlet.benchmark.capability",
+ "schema_version": "1.1.0",
+ "capability": "curation-material",
+ "kind": "curation",
+ "title": "Material: curation",
+ "conclusion": "Not yet measured. No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
+ "methods": "No measurement. No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
+ "status": "draft",
+ "generated_at": "2026-12-16T19:39:43.859Z",
+ "owner": "curation-benchmark",
+ "singlet": {
+  "version": "site",
+  "commit": "15901cc3e22e41dd88c6df67d2f5682235abdb2b",
+  "binary": "catalog index 20261216T1320Z-6ff95e11"
+ },
+ "tools": [
+  {
+   "name": "singlet.bio catalog",
+   "version": "20261216T1320Z-6ff95e11",
+   "role": "singlet"
+  },
+  {
+   "name": "GEO record",
+   "version": "as stored in the catalog",
+   "role": "truth"
+  }
+ ],
+ "datasets": [],
+ "metrics": [],
+ "resources": [],
+ "code": [
+  {
+   "path": "scripts/benchmarks/curation-checks.mjs",
+   "url": "https://github.com/zdebruine/singlet-website/blob/main/scripts/benchmarks/curation-checks.mjs",
+   "role": "harness"
+  },
+  {
+   "path": "scripts/benchmarks/build-curation.mjs",
+   "url": "https://github.com/zdebruine/singlet-website/blob/main/scripts/benchmarks/build-curation.mjs",
+   "role": "metric"
+  }
+ ],
+ "caveats": [
+  "No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet."
+ ],
+ "curation": {
+  "axis": "material",
+  "label": "Material",
+  "question": "What the sample material was: tissue, organoid, culture or line.",
+  "state": "not-yet-measured",
+  "state_label": "not yet measured",
+  "provenance": {
+   "classes": [
+    {
+     "class": "matched",
+     "share": null
+    },
+    {
+     "class": "derived",
+     "share": null
+    }
+   ],
+   "note": "tissue_type and sample_kind are derived from sample source. The class of each value is not stored, so the share of each class cannot be reported yet (gaps G39, G48)."
+  },
+  "coverage": {
+   "as_of": "2026-12-16",
+   "index_version": "20261216T1320Z-6ff95e11",
+   "totals": {
+    "cells": 155434928,
+    "samples": 23182,
+    "studies": 3094
+   },
+   "fields": [
+    {
+     "name": "sample_source",
+     "label": "Sample source",
+     "cells": 112337787,
+     "cells_share": 0.7227319396319983,
+     "samples": 16212,
+     "samples_share": 0.6993356914847727,
+     "studies": 2358,
+     "studies_share": 0.762120232708468
+    },
+    {
+     "name": "cell_line",
+     "label": "Cell line",
+     "cells": 10001568,
+     "cells_share": 0.06434569197986183,
+     "samples": 1397,
+     "samples_share": 0.060262272452765074,
+     "studies": null,
+     "studies_share": null
+    }
+   ]
+  },
+  "absence": {
+   "meaning": "Not recorded: none of the source rules matched the record. A cell line has a value only for cell-line samples."
+  },
+  "how_well": {
+   "state": "not-yet-measured",
+   "reason": "No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
+   "checks": []
+  }
+ }
+}

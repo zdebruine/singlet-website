@@ -326,5 +326,179 @@
    "n_fail": 0,
    "n_na": 0
   }
- ]
+ ],
+ "curation": {
+  "n_axes": 15,
+  "n_measured": 4,
+  "n_not_yet_measured": 11,
+  "n_gates": 0,
+  "n_gates_pass": 0,
+  "axes": [
+   {
+    "axis": "anatomy",
+    "label": "Anatomy",
+    "file": "curation-anatomy.json",
+    "sha256": "11bd2733e8dfa0cf470cea5a90e8486524971e3d77d0eae3ea9973f8dcf78cf5",
+    "state": "not-yet-measured",
+    "generated_at": "2026-12-16T19:39:43.859Z",
+    "conclusion": "Not yet measured. No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
+    "n_gates": 0,
+    "n_gates_pass": 0
+   },
+   {
+    "axis": "ancestry",
+    "label": "Ancestry",
+    "file": "curation-ancestry.json",
+    "sha256": "58237d31367031407278338d4bb529e0f07baf7e39ed79fd50dbbe22c26b5702",
+    "state": "not-yet-measured",
+    "generated_at": "2026-12-16T19:39:43.859Z",
+    "conclusion": "Not yet measured. No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet. A stated-against-called check is possible (donor_ancestry covers 662 samples) and has not been run.",
+    "n_gates": 0,
+    "n_gates_pass": 0
+   },
+   {
+    "axis": "assay",
+    "label": "Assay",
+    "file": "curation-assay.json",
+    "sha256": "6dc2ac32da63ce0c697e44a56d993ec2899ee29c719143dd1b2afa125497a984",
+    "state": "not-yet-measured",
+    "generated_at": "2026-12-16T19:39:43.859Z",
+    "conclusion": "Not yet measured. The one check available, assay as stated against detected, was run and is not informative: the stated value is not independent of the reads. A hand-labelled set is needed.",
+    "n_gates": 0,
+    "n_gates_pass": 0
+   },
+   {
+    "axis": "cell-type",
+    "label": "Cell type",
+    "file": "curation-cell-type.json",
+    "sha256": "f2d86ecd76f9de0f4676ee31a1b8928c92b06b4444eeb80cef7c1bfc3f31caef",
+    "state": "measured",
+    "generated_at": "2026-12-16T19:39:43.859Z",
+    "conclusion": "Cell type: where a sample states its sorted type, 88.8% of T cell gate cells are called that type or finer, 89.2% for leukocyte, 0.0% for pluripotent stem cell (94.6% are called cultured cell instead). Consistency check, measured 2026-12-16; both sources can be wrong.",
+    "n_gates": 0,
+    "n_gates_pass": 0
+   },
+   {
+    "axis": "cells-or-nuclei",
+    "label": "Cells or nuclei",
+    "file": "curation-cells-or-nuclei.json",
+    "sha256": "56aeda6a3e5bfb7ba3d4fea1db78e8f786f82322acdd1dfa91353d40603b894a",
+    "state": "measured",
+    "generated_at": "2026-12-16T19:39:43.859Z",
+    "conclusion": "Cells or nuclei: 93.1% of 1,080 samples are called nucleus, 6.9% are not called, and none is called cell. Consistency check, measured 2026-12-16; both sources can be wrong.",
+    "n_gates": 0,
+    "n_gates_pass": 0
+   },
+   {
+    "axis": "disease",
+    "label": "Disease",
+    "file": "curation-disease.json",
+    "sha256": "7ef1af86d404c24c33756126f8568e6d3493406997ed23708ee725aed693823c",
+    "state": "not-yet-measured",
+    "generated_at": "2026-12-16T19:39:43.859Z",
+    "conclusion": "Not yet measured. No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
+    "n_gates": 0,
+    "n_gates_pass": 0
+   },
+   {
+    "axis": "life-stage",
+    "label": "Life stage",
+    "file": "curation-life-stage.json",
+    "sha256": "6d1056a0b56d2ca2ae6fd00e828e2ad578701b087e67785d951e6a59140da993",
+    "state": "not-yet-measured",
+    "generated_at": "2026-12-16T19:39:43.859Z",
+    "conclusion": "Not yet measured. No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
+    "n_gates": 0,
+    "n_gates_pass": 0
+   },
+   {
+    "axis": "material",
+    "label": "Material",
+    "file": "curation-material.json",
+    "sha256": "4bd2bd0b7bb393e1c4ee06aceb983a2e3aa92037a0469502f1fe9eab69424b42",
+    "state": "not-yet-measured",
+    "generated_at": "2026-12-16T19:39:43.859Z",
+    "conclusion": "Not yet measured. No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
+    "n_gates": 0,
+    "n_gates_pass": 0
+   },
+   {
+    "axis": "perturbation",
+    "label": "Perturbation",
+    "file": "curation-perturbation.json",
+    "sha256": "ad51e40652b0610cf42577a9f5cbc8c5bda9ab89d2560f9b3288126e87a0040c",
+    "state": "not-yet-measured",
+    "generated_at": "2026-12-16T19:39:43.859Z",
+    "conclusion": "Not yet measured. No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
+    "n_gates": 0,
+    "n_gates_pass": 0
+   },
+   {
+    "axis": "sex",
+    "label": "Sex",
+    "file": "curation-sex.json",
+    "sha256": "9f2779f1f67ab8d6f274b7343e882babd1310d78c9a62d04120f348957947dfd",
+    "state": "measured",
+    "generated_at": "2026-12-16T19:39:43.859Z",
+    "conclusion": "Sex: 3.3% of 4,292 samples (141 samples); 65 of 411 studies (15.8%) have at least one. Consistency check, measured 2026-12-16; both sources can be wrong.",
+    "n_gates": 0,
+    "n_gates_pass": 0
+   },
+   {
+    "axis": "sorted-population",
+    "label": "Sorted population",
+    "file": "curation-sorted-population.json",
+    "sha256": "a2044f61c6c1fcebd3774d75968424623a63b27fd493a3fa77153f3b759f3462",
+    "state": "measured",
+    "generated_at": "2026-12-16T19:39:43.859Z",
+    "conclusion": "Sorted population: where a sample states its sorted type, 88.8% of T cell gate cells are called that type or finer, 89.2% for leukocyte, 0.0% for pluripotent stem cell (94.6% are called cultured cell instead). Consistency check, measured 2026-12-16; both sources can be wrong.",
+    "n_gates": 0,
+    "n_gates_pass": 0
+   },
+   {
+    "axis": "species",
+    "label": "Species",
+    "file": "curation-species.json",
+    "sha256": "fb783c0e08d51354969ea50b23d794a78151cf1c5a601b980aba2fb585b76dcb",
+    "state": "not-yet-measured",
+    "generated_at": "2026-12-16T19:39:43.859Z",
+    "conclusion": "Not yet measured. No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
+    "n_gates": 0,
+    "n_gates_pass": 0
+   },
+   {
+    "axis": "study-design",
+    "label": "Study design",
+    "file": "curation-study-design.json",
+    "sha256": "17eb473ab24e032c9f06e5f5a5a8ff86f1a023528c1c265c4a25728f3f4a4dc1",
+    "state": "not-yet-measured",
+    "generated_at": "2026-12-16T19:39:43.859Z",
+    "conclusion": "Not yet measured. No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
+    "n_gates": 0,
+    "n_gates_pass": 0
+   },
+   {
+    "axis": "tumour-role",
+    "label": "Tumour role",
+    "file": "curation-tumour-role.json",
+    "sha256": "5f027e25bb1552191bfcfb65aeb158d121cddba772cacee714c27c730301848a",
+    "state": "not-yet-measured",
+    "generated_at": "2026-12-16T19:39:43.859Z",
+    "conclusion": "Not yet measured. No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
+    "n_gates": 0,
+    "n_gates_pass": 0
+   },
+   {
+    "axis": "year",
+    "label": "Year",
+    "file": "curation-year.json",
+    "sha256": "aaecda9b8be0b90af6c8e93aeae3427f9b086fc6c923c48d06bd2cf92a023c17",
+    "state": "not-yet-measured",
+    "generated_at": "2026-12-16T19:39:43.859Z",
+    "conclusion": "Not yet measured. No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
+    "n_gates": 0,
+    "n_gates_pass": 0
+   }
+  ]
+ }
 }

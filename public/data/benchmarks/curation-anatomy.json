@@ -1,0 +1,120 @@
+{
+ "schema": "singlet.benchmark.capability",
+ "schema_version": "1.1.0",
+ "capability": "curation-anatomy",
+ "kind": "curation",
+ "title": "Anatomy: curation",
+ "conclusion": "Not yet measured. No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
+ "methods": "No measurement. No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
+ "status": "draft",
+ "generated_at": "2026-12-16T19:39:43.859Z",
+ "owner": "curation-benchmark",
+ "singlet": {
+  "version": "site",
+  "commit": "15901cc3e22e41dd88c6df67d2f5682235abdb2b",
+  "binary": "catalog index 20261216T1320Z-6ff95e11"
+ },
+ "tools": [
+  {
+   "name": "singlet.bio catalog",
+   "version": "20261216T1320Z-6ff95e11",
+   "role": "singlet"
+  },
+  {
+   "name": "GEO record",
+   "version": "as stored in the catalog",
+   "role": "truth"
+  }
+ ],
+ "datasets": [],
+ "metrics": [],
+ "resources": [],
+ "code": [
+  {
+   "path": "scripts/benchmarks/curation-checks.mjs",
+   "url": "https://github.com/zdebruine/singlet-website/blob/main/scripts/benchmarks/curation-checks.mjs",
+   "role": "harness"
+  },
+  {
+   "path": "scripts/benchmarks/build-curation.mjs",
+   "url": "https://github.com/zdebruine/singlet-website/blob/main/scripts/benchmarks/build-curation.mjs",
+   "role": "metric"
+  }
+ ],
+ "caveats": [
+  "No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet."
+ ],
+ "curation": {
+  "axis": "anatomy",
+  "label": "Anatomy",
+  "question": "Where in the body the sample came from.",
+  "state": "not-yet-measured",
+  "state_label": "not yet measured",
+  "provenance": {
+   "classes": [
+    {
+     "class": "matched",
+     "share": null
+    },
+    {
+     "class": "tabled",
+     "share": null
+    },
+    {
+     "class": "model-reviewed",
+     "share": null
+    },
+    {
+     "class": "derived",
+     "share": null
+    }
+   ],
+   "note": "Organ is derived from tissue by a fixed roll-up. The class of each value is not stored, so the share of each class cannot be reported yet (gaps G39, G48)."
+  },
+  "coverage": {
+   "as_of": "2026-12-16",
+   "index_version": "20261216T1320Z-6ff95e11",
+   "totals": {
+    "cells": 155434928,
+    "samples": 23182,
+    "studies": 3094
+   },
+   "fields": [
+    {
+     "name": "tissue",
+     "label": "Tissue",
+     "cells": 85705384,
+     "cells_share": 0.5513907659158822,
+     "samples": 12757,
+     "samples_share": 0.550297644724355,
+     "studies": 1577,
+     "studies_share": 0.5096961861667744
+    },
+    {
+     "name": "tissue_general",
+     "label": "Organ",
+     "cells": 83040864,
+     "cells_share": 0.5342484155170065,
+     "samples": 12299,
+     "samples_share": 0.530540936933828,
+     "studies": null,
+     "studies_share": null
+    }
+   ]
+  },
+  "absence": {
+   "meaning": "Not recorded: the sample's GEO record does not state the value in a form these rules accept. It does not mean the sample has none.",
+   "geo_states": {
+    "value": 0.999,
+    "n": 2168620,
+    "scope": "human samples",
+    "citation": "Huang et al., Genome Biology 26:274, 2025"
+   }
+  },
+  "how_well": {
+   "state": "not-yet-measured",
+   "reason": "No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
+   "checks": []
+  }
+ }
+}

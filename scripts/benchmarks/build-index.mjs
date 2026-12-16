@@ -16,10 +16,16 @@ const order = prev.capabilities.map((c) => c.capability);
 
 const files = readdirSync(DIR).filter((f) => f.endsWith(".json") && f !== "index.json");
 const docs = new Map();
+const curationDocs = [];
 for (const f of files) {
   const raw = readFileSync(join(DIR, f));
   const d = JSON.parse(raw.toString("utf8"));
   if (d.schema !== "singlet.benchmark.capability") continue;
+  // curation-<axis>.json (scripts/benchmarks/build-curation.mjs) is summarised under `curation`, never counted with the pipeline capabilities
+  if (d.kind === "curation") {
+    curationDocs.push({ d, file: f, sha256: createHash("sha256").update(raw).digest("hex") });
+    continue;
+  }
   docs.set(d.capability, { d, file: f, sha256: createHash("sha256").update(raw).digest("hex") });
   if (!order.includes(d.capability)) order.push(d.capability);
 }
@@ -62,6 +68,25 @@ for (const { d } of docs.values()) commits.set(d.singlet.commit, d.singlet.versi
 const n_pass = capabilities.filter((c) => c.status === "pass").length;
 const latest = [...docs.values()].map(({ d }) => d.generated_at).sort().pop() ?? new Date().toISOString();
 
+// Curation: measured / not yet measured per axis, and gates as "n of m passed" instead of one word (gap G42). A consistency check has no
+// agreed pass mark, so an axis with checks and no gates counts as measured with 0 gates.
+const curation = curationDocs
+  .map(({ d, file, sha256 }) => {
+    const g = d.metrics.filter(gating);
+    return {
+      axis: d.curation.axis,
+      label: d.curation.label,
+      file,
+      sha256,
+      state: d.curation.state,
+      generated_at: d.generated_at,
+      conclusion: d.conclusion,
+      n_gates: g.length,
+      n_gates_pass: g.filter((m) => m.pass === "pass").length,
+    };
+  })
+  .sort((a, b) => a.axis.localeCompare(b.axis));
+
 const index = {
   schema: "singlet.benchmark.index",
   schema_version: prev.schema_version ?? "1.1.0",
@@ -71,6 +96,14 @@ const index = {
   n_capabilities: capabilities.length,
   n_pass,
   capabilities,
+  curation: {
+    n_axes: curation.length,
+    n_measured: curation.filter((c) => c.state === "measured").length,
+    n_not_yet_measured: curation.filter((c) => c.state !== "measured").length,
+    n_gates: curation.reduce((a, c) => a + c.n_gates, 0),
+    n_gates_pass: curation.reduce((a, c) => a + c.n_gates_pass, 0),
+    axes: curation,
+  },
 };
 writeFileSync(join(DIR, "index.json"), JSON.stringify(index, null, 1) + "\n");
 console.log(`index.json: ${capabilities.length} capabilities, ${docs.size} with results, ${n_pass} passing`);

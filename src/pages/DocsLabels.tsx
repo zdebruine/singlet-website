@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { DocsTopicPage, TopicPart, TopicSection } from "@/components/site/docs-shell";
 import { LabelExplorer } from "@/components/site/LabelExplorer";
+import { AxisBlocks } from "@/components/site/AxisBlocks";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
 // Every label the atlas assigns and how each is gathered: where the home page's "Labels your AI can trust" leads and where every "?"
@@ -55,6 +56,17 @@ const DocsLabels = () => {
             <strong>Unknown</strong> means the cell stayed at the root or shows fewer than 100 genes. A whole sample has none when its species is not human or mouse or labelling
             did not finish. Agreement with authors' labels: <Link to="/benchmarking#annotations">Benchmarks</Link>.
           </p>
+          <AxisBlocks
+            axis="cell-type"
+            field="cell_type"
+            source={"The pipeline's labeller (Singlet-Bio/singlet python/singlet/celllabels), run on each sample's called cells. The sample's GEO source, tissue, diagnosis and series title only narrow which branches are allowed; a cell-line sample takes its line from the record's cell line characteristic."}
+            failures={[
+              "Every cell of a cell-line sample is labelled with its line or 'cultured cell', whatever the cell is: in samples whose authors sorted pluripotent stem cells, almost no cell is called that type for this reason.",
+              "The marker hierarchy has 513 types for human and mouse; a cell stays at the parent type when no child scores 0.02 and beats the next by 0.01.",
+              "A cell with fewer than 100 genes is unknown, and a species other than human or mouse has no labels.",
+              "Cell type and subtype are previews: the markers separate lineages well and neighbouring subtypes poorly."
+            ]}
+          />
         </TopicPart>
 
         <TopicPart id="sex" title="Sex">
@@ -71,6 +83,17 @@ const DocsLabels = () => {
             <strong>Unknown</strong> means no sex was stored for the cell (species other than human and mouse, or a sample not labelled). Agreement with the sex GEO records:{" "}
             <Link to="/benchmarking/chromosomal-sex">Benchmark</Link>.
           </p>
+          <AxisBlocks
+            axis="sex"
+            field="sex"
+            source={"The pipeline's labeller: XIST molecules against those of Y-chromosome genes outside the pseudoautosomal regions, per cell, pooled per donor or per sample. The donor sex a record states is a separate field, donor sex, read from the sample's GEO characteristics."}
+            failures={[
+              "A pooled sample of donors of both sexes cannot be split without genotypes: its cells stay ambiguous.",
+              "A cell with both XIST and Y signal is ambiguous, as is a cell with neither in a mixed group.",
+              "A sample whose record states one sex and whose reads are the other is reported as called, not corrected; the record can be wrong, the sample can be swapped, or the call can be.",
+              "Species other than human and mouse have no call."
+            ]}
+          />
         </TopicPart>
 
         <TopicPart id="ancestry" title="Ancestry">
@@ -94,6 +117,17 @@ const DocsLabels = () => {
             one code for all of these, so the reason is not shown. In the atlas today a sample's cells are either all called or none are. Accuracy on single-cell donors has not
             yet been benchmarked.
           </p>
+          <AxisBlocks
+            axis="ancestry"
+            field="ancestry"
+            source={"The pipeline's labeller, from read depths at 1000 Genomes phase 3 variants in each human donor's reads. A donor's ancestry stated in the record is a separate field, donor ancestry, from the sample's GEO characteristics."}
+            failures={[
+              "A sample of pooled donors shows many sites at intermediate allele fractions and is not called.",
+              "A donor with fewer than 300 covered sites is not called; the atlas stores one code for every reason, so the reason is not shown.",
+              "Five continental groups only: a donor between groups is called admixed, and finer ancestry is not offered.",
+              "No benchmark on single-cell donors yet, and every non-human sample is outside the model."
+            ]}
+          />
         </TopicPart>
       </TopicSection>
 
@@ -103,6 +137,15 @@ const DocsLabels = () => {
             The organism the sample's GEO record names. Every sample of a species is aligned to that species' one reference (
             <Link to="/docs/processing#made">references</Link>). A study whose reference does not cover the organism its record names is not served.
           </p>
+          <AxisBlocks
+            axis="species"
+            field="organism"
+            source={"The organism named in the sample's GEO record, with ENA's where GEO's is missing. A bare genus is not a species."}
+            failures={[
+              "A record that names two organisms takes the first that names a known species.",
+              "A study whose reference does not cover the organism its record names is not served."
+            ]}
+          />
         </TopicPart>
 
         <TopicPart id="assay" title="Assay">
@@ -111,6 +154,16 @@ const DocsLabels = () => {
             chemistry with no exact EFO term takes its parent, so 10x 5' v3 is filed as 10x 5'. The assay the GEO record states is kept apart as <strong>assay as stated</strong>,
             so a record and the reads can be compared.
           </p>
+          <AxisBlocks
+            axis="assay"
+            field="assay"
+            source={"The pipeline's chemistry call from each sample's reads (barcode length and list, template-switch sequence, poly(A) or poly(T) runs), mapped to an EFO term. Assay as stated is the assay family on the catalog's sample record."}
+            failures={[
+              "A chemistry with no exact EFO term takes its parent: 10x 5' v3 is filed as 10x 5'.",
+              "Assay as stated is not an independent record of what the authors wrote: the catalog fills it from the sample's protocol, which the pipeline overwrites with the detected chemistry, so the two agree by construction.",
+              "A stated family cannot show a version mistake (v2 for v3)."
+            ]}
+          />
         </TopicPart>
 
         <TopicPart id="suspension" title="Cells or nuclei">
@@ -119,6 +172,17 @@ const DocsLabels = () => {
             in 3' chemistries (two in five in 5' chemistries), while whole cells sit well below a third. A sample between the two marks is called from its GEO record when the
             record says nuclei, and is otherwise not called. Multiome samples are nuclei; spatial samples are neither.
           </p>
+          <AxisBlocks
+            axis="cells-or-nuclei"
+            field="suspension_type"
+            source={"The share of each sample's reads that fall in introns (sample QC), by chemistry. Where the share is in the middle band, the words in the sample's title, source name and characteristics: nuclei, snRNA, single nucleus, snSeq."}
+            failures={[
+              "A sample between the cell and nucleus marks whose record does not say nuclei is not called.",
+              "A sample whose record says nuclei but whose reads sit in the cell range is not called, never called a cell.",
+              "Multiome gene expression is called nuclei by rule, and Visium is 'na'.",
+              "Mononuclear and nucleated are not read as nuclei."
+            ]}
+          />
         </TopicPart>
 
         <TopicPart id="chemistry" title="Chemistry">
@@ -130,6 +194,15 @@ const DocsLabels = () => {
               Shown as 10x 3' v3, 10x 5' v2 and so on. The codes in the files and the API stay as they are (<Mono>10xv3</Mono>, <Mono>10xv2-5p</Mono>).
             </li>
           </ul>
+          <AxisBlocks
+            axis="assay"
+            field="chemistry"
+            source={"The pipeline's call from each sample's reads, kept as the code in the files and the API (10xv3, 10xv2-5p)."}
+            failures={[
+              "Every code maps to one assay term; the same facts appear under Assay and are counted once.",
+              "Visium and multiome libraries are detected as their own chemistries (10x-visium, 10x-arc-gex), not as a 3' or 5' version."
+            ]}
+          />
         </TopicPart>
       </TopicSection>
 
@@ -149,6 +222,17 @@ const DocsLabels = () => {
             tissue. Words such as tumor, normal or a region code are not read as tissues. For an organoid, the tissue is the one it came from. Searching a tissue also finds the
             tissues that are part of it or a kind of it.
           </p>
+          <AxisBlocks
+            axis="anatomy"
+            field="tissue"
+            source={"The sample's own GEO record: a characteristic whose key names the tissue (tissue, organ, tissue type and similar), or the source name when it names exactly one known tissue. Never the sample title, the series text or other samples of the study."}
+            failures={[
+              "'cortex' alone is ambiguous (brain, kidney, adrenal, thymus) and is left unmapped on purpose.",
+              "PBMC is not anatomy: it is filed as blood for tissue, with the cell type left to the labeller.",
+              "A bare 'tumor' or 'biopsy' carries no tissue and maps to nothing.",
+              "Organoid, iPSC-derived and cell-line material is Material, not Tissue; an organoid keeps the tissue it came from."
+            ]}
+          />
         </TopicPart>
 
         <TopicPart id="organ" title="Organ">
@@ -156,6 +240,15 @@ const DocsLabels = () => {
             The organ-level UBERON term of the sample's tissue, from one fixed list of organs and systems, so a bronchus, an alveolus and a lung lobe are all filed under lung.
             The most specific term that contains the tissue wins.
           </p>
+          <AxisBlocks
+            axis="anatomy"
+            field="tissue_general"
+            source={"Computed from the tissue term and its UBERON ancestors, against one fixed list of organs and systems."}
+            failures={[
+              "A tissue that sits under none of the listed organs has no organ.",
+              "Organ adds no value Tissue lacks: it is a roll-up, not a second reading of the record."
+            ]}
+          />
         </TopicPart>
 
         <TopicPart id="sample-source" title="Sample source">
@@ -176,6 +269,17 @@ const DocsLabels = () => {
             and a stem cell line is a cell line in the CELLxGENE terms, and tissue and primary cultures are both primary as a sample kind.
           </p>
           <p id="sample-kind">None of the rules: not recorded.</p>
+          <AxisBlocks
+            axis="material"
+            field="sample_source"
+            source={"The sample's own GEO source name and characteristics (tissue, cell line, cell type and similar), by the first rule that matches. Never the title."}
+            failures={[
+              "A named cell line grown in an animal and sampled from it is a xenograft; the same line in a dish is a cell line.",
+              "Embryonic or induced pluripotent cells that were derived or differentiated are a stem cell line, not a tissue.",
+              "A record with a tissue and any word for culture, in vitro or differentiation is never 'tissue'.",
+              "An organoid word anywhere wins: an assembloid or gastruloid is an organoid."
+            ]}
+          />
         </TopicPart>
 
         <TopicPart id="disease" title="Disease">
@@ -188,10 +292,30 @@ const DocsLabels = () => {
             <li>Abbreviations (IPF, COPD, AML, …) map only through a curated list, never through a synonym that happens to share the letters.</li>
             <li>Infections that name a disease (COVID-19, HIV, tuberculosis) are diseases. At most three terms per sample; a record that says both healthy and a disease gets none.</li>
           </ul>
+          <AxisBlocks
+            axis="disease"
+            field="disease"
+            source={"The sample's own GEO characteristics: disease, diagnosis, disease state; generic keys (condition, group, status) only when the value is a known disease or says healthy."}
+            failures={[
+              "'Control' and 'normal' under a non-disease key do not mean healthy and are not read as such.",
+              "An abbreviation such as IPF or AML maps only through the curated list, never through a synonym that shares the letters.",
+              "A record that says both healthy and a disease gets no term; at most three terms are kept per sample.",
+              "A sample taken next to a tumour can read as healthy: no field records the condition of the site that was sampled."
+            ]}
+          />
         </TopicPart>
 
         <TopicPart id="donor-status" title="Donor">
           <p>Healthy when the disease term is normal, diseased when it is a MONDO disease. Not recorded when the sample has no disease term.</p>
+          <AxisBlocks
+            axis="disease"
+            field="donor_status"
+            source={"Computed from the sample's disease term: healthy when it is normal, diseased when it is a MONDO disease."}
+            failures={[
+              "It is a function of Disease and adds no reading of the record.",
+              "A sample with no disease term has no donor status, so a missing disease is not evidence of health: most tumour samples have none."
+            ]}
+          />
         </TopicPart>
 
         <TopicPart id="stage" title="Development stage">
@@ -199,6 +323,17 @@ const DocsLabels = () => {
             HsapDv for human and MmusDv for mouse, from the record's age and life-stage fields. Life-stage words map to fixed terms; a stated age is placed in the narrowest stage
             that contains it. Human ages in days or weeks are placed only when the record says prenatal or postnatal. Other species are not placed.
           </p>
+          <AxisBlocks
+            axis="life-stage"
+            field="development_stage"
+            source={"The sample's own GEO age and life-stage characteristics."}
+            failures={[
+              "Human ages in days or weeks are placed only when the record says prenatal or postnatal.",
+              "Species other than human and mouse are not placed.",
+              "HsapDv's adult stage starts at 15 years, not 18, so a 16-year-old is an adult here.",
+              "A stage adds almost no cells beyond Age: the two fields describe the same records."
+            ]}
+          />
         </TopicPart>
 
         <TopicPart id="age" title="Age">
@@ -207,6 +342,16 @@ const DocsLabels = () => {
             its midpoint. A number with no unit counts as years only for human samples, up to 110. Embryonic and postnatal days and post-conception weeks have no age in years;
             the age chart places those samples by their development stage. The chart's scale is always the whole atlas's.
           </p>
+          <AxisBlocks
+            axis="life-stage"
+            field="age_years"
+            source={"The sample's own GEO age characteristics, converted to years."}
+            failures={[
+              "A range is stored as its midpoint, so a study-wide range of 20 to 70 becomes 45 for every sample that carries it.",
+              "A number with no unit counts as years only for a human sample up to 110.",
+              "Embryonic and postnatal days and post-conception weeks have no age in years."
+            ]}
+          />
         </TopicPart>
 
         <TopicPart id="treatment" title="Perturbation">
@@ -220,6 +365,17 @@ const DocsLabels = () => {
             The panel's treated, genetically perturbed and control are a summary of those rows. A sample with no rows is not a perturbation sample, so that panel has no "not
             recorded".
           </p>
+          <AxisBlocks
+            axis="perturbation"
+            field="perturbation"
+            source={"The study's curated design (model-curated) and the sample's own GEO treatment, genotype and agent characteristics."}
+            failures={[
+              "The authors' words for a control (DMSO_TF, non-targeting, NTC) are mapped to a role, and the original string is not kept, so the mapping cannot be audited.",
+              "An agent is a ChEBI compound or an Ensembl gene only on an exact match; the rest keep the written name.",
+              "The treated, genetic and control values are projections of one set of rows, so choosing one moves the others.",
+              "Curated designs are candidates until confirmed."
+            ]}
+          />
         </TopicPart>
 
         <TopicPart id="design" title="Study design">
@@ -227,6 +383,15 @@ const DocsLabels = () => {
             Each curated study's factors, the levels of each factor and the role of each level (test or reference), and the curated contrasts built from them. They let two
             groups be drawn as the authors compared them. Designs are model-curated and marked as candidates until confirmed.
           </p>
+          <AxisBlocks
+            axis="study-design"
+            field="design_factor"
+            source={"Curated by a model from the study's GEO series and sample records, and marked as candidates until confirmed."}
+            failures={[
+              "Designs are model-curated, so a factor or the role of a level can be wrong until a person confirms it.",
+              "Curated designs cover about 90% of studies; the share a person has confirmed is not reported."
+            ]}
+          />
         </TopicPart>
 
         <TopicPart id="cell-line" title="Cell line">
@@ -235,6 +400,16 @@ const DocsLabels = () => {
             exactly one Cellosaurus line of the sample's species by its identifier or an exact synonym; an ambiguous name gets none. Only cell-line samples have a value, so the
             panel has no "not recorded".
           </p>
+          <AxisBlocks
+            axis="material"
+            field="cell_line"
+            source={"The sample's own GEO 'cell line' characteristic, or a type field that says cell line, matched to Cellosaurus."}
+            failures={[
+              "Mouse strains and genotypes written under 'cell line' are skipped.",
+              "A name shared by two Cellosaurus lines of the sample's species gets none.",
+              "Cellosaurus has no is_a hierarchy, so a line cannot be browsed as a tree."
+            ]}
+          />
         </TopicPart>
 
         <TopicPart id="tumor" title="Tumor sample">
@@ -243,6 +418,16 @@ const DocsLabels = () => {
             whose whole value is one of these phrases ("pre-metastatic" and "non-metastatic" are not). Not set for cell lines. The cancer itself is the disease term and the
             site the tissue term.
           </p>
+          <AxisBlocks
+            axis="tumour-role"
+            field="tumor_sample_type"
+            source={"The sample's own GEO characteristics (tissue, sample type, tumor status): the first whose whole value is one of the GDC sample types."}
+            failures={[
+              "'pre-metastatic' and 'non-metastatic' are not read as metastatic.",
+              "Not set for cell lines.",
+              "The values are not disjoint: a primary tumour is also a tumour."
+            ]}
+          />
         </TopicPart>
 
         <TopicPart id="sorted" title="Sorted population">
@@ -250,6 +435,17 @@ const DocsLabels = () => {
             Cell Ontology. The population the authors sorted or enriched, from characteristics such as cell type, sorted population or FACS gate. Values that name no population
             (all cells, live, unsorted) are dropped. Mapped by label or synonym, allowing plurals and common shorthand such as "CD4 T".
           </p>
+          <AxisBlocks
+            axis="sorted-population"
+            field="sorted_cell_type"
+            source={"The sample's own GEO characteristics (cell type, sorted population, FACS gate), mapped to Cell Ontology by label or synonym."}
+            failures={[
+              "Values that name no population (all cells, live, unsorted) are dropped.",
+              "A gate such as PBMC or bone marrow cells is a mixture, so a sample sorted that way agrees with no single called type.",
+              "A sort is never pure: a stated gate and the cells called in it differ by design.",
+              "Sorted pluripotent stem cells are called cultured cell by the labeller, so the two sources disagree for all of them."
+            ]}
+          />
         </TopicPart>
       </TopicSection>
 
@@ -259,12 +455,25 @@ const DocsLabels = () => {
             The year of the series' public date on GEO (the date NCBI's GEO DataSets summary gives), not the date it was submitted. While a year range is set, studies with no
             date are left out.
           </p>
+          <AxisBlocks
+            axis="year"
+            field="year"
+            source={"The series' public date on GEO as NCBI's GEO DataSets summary gives it."}
+            failures={[
+              "A series with no date is left out while a year range is set.",
+              "It is the public date, not the date of submission."
+            ]}
+          />
         </TopicPart>
       </TopicSection>
 
       <TopicSection id="reading" title="Reading the numbers">
         <ul>
           <li>Agreement with authors' labels is not accuracy against an independent truth: authors' labels have errors too.</li>
+          <li>
+            Under each label, Method, Coverage and How well are generated from the benchmark files at <Mono>/data/benchmarks/curation-&lt;axis&gt;.json</Mono>. "Not yet measured"
+            means no check exists for that label yet. A check is a consistency check, not accuracy: both sources can be wrong.
+          </li>
           <li>Cell type and subtype are previews. Filter on compartment or lineage, and check finer labels against your own markers.</li>
           <li>Coverage is the share of cells that carry a value. Sample facts come only from each sample's own GEO record, so a record that does not say leaves it empty.</li>
         </ul>

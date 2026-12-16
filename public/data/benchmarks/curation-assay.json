@@ -1,0 +1,274 @@
+{
+ "schema": "singlet.benchmark.capability",
+ "schema_version": "1.1.0",
+ "capability": "curation-assay",
+ "kind": "curation",
+ "title": "Assay: curation",
+ "conclusion": "Not yet measured. The one check available, assay as stated against detected, was run and is not informative: the stated value is not independent of the reads. A hand-labelled set is needed.",
+ "methods": "No measurement. The one check available, assay as stated against detected, was run and is not informative: the stated value is not independent of the reads. A hand-labelled set is needed.",
+ "status": "draft",
+ "generated_at": "2026-12-16T19:39:43.859Z",
+ "owner": "curation-benchmark",
+ "singlet": {
+  "version": "site",
+  "commit": "15901cc3e22e41dd88c6df67d2f5682235abdb2b",
+  "binary": "catalog index 20261216T1320Z-6ff95e11"
+ },
+ "tools": [
+  {
+   "name": "singlet.bio catalog",
+   "version": "20261216T1320Z-6ff95e11",
+   "role": "singlet"
+  },
+  {
+   "name": "GEO record",
+   "version": "as stored in the catalog",
+   "role": "truth"
+  }
+ ],
+ "datasets": [
+  {
+   "id": "assay_stated_detected",
+   "title": "Samples with a stated assay family",
+   "truth": "assay_family on the catalog record (grouped from gsm.protocol, which the pipeline overwrites with the detected chemistry)",
+   "data_kind": "real",
+   "n_cells": 153235673,
+   "accessions": {
+    "url": "https://singlet.bio/api/cells?assay_stated=10x%203'&limit=1"
+   }
+  }
+ ],
+ "metrics": [
+  {
+   "id": "assay_disagreement",
+   "name": "Detected assay family differs from the stated family",
+   "unit": "fraction",
+   "category": "agreement",
+   "dataset": "assay_stated_detected",
+   "direction": "lower",
+   "singlet": {
+    "value": 0
+   },
+   "rule": {
+    "type": "informational",
+    "rationale": "the two sources are not independent"
+   },
+   "pass": "na",
+   "notes": "153,235,673 cells with a stated family; 2026-12-16"
+  }
+ ],
+ "resources": [],
+ "code": [
+  {
+   "path": "scripts/benchmarks/curation-checks.mjs",
+   "url": "https://github.com/zdebruine/singlet-website/blob/main/scripts/benchmarks/curation-checks.mjs",
+   "role": "harness"
+  },
+  {
+   "path": "scripts/benchmarks/build-curation.mjs",
+   "url": "https://github.com/zdebruine/singlet-website/blob/main/scripts/benchmarks/build-curation.mjs",
+   "role": "metric"
+  }
+ ],
+ "caveats": [
+  "The one check available, assay as stated against detected, was run and is not informative: the stated value is not independent of the reads. A hand-labelled set is needed."
+ ],
+ "curation": {
+  "axis": "assay",
+  "label": "Assay",
+  "question": "How the library was measured.",
+  "state": "not-yet-measured",
+  "state_label": "not yet measured",
+  "provenance": {
+   "classes": [
+    {
+     "class": "measured",
+     "share": 1
+    }
+   ],
+   "note": "Detected from the reads."
+  },
+  "coverage": {
+   "as_of": "2026-12-16",
+   "index_version": "20261216T1320Z-6ff95e11",
+   "totals": {
+    "cells": 155434928,
+    "samples": 23182,
+    "studies": 3094
+   },
+   "fields": [
+    {
+     "name": "assay",
+     "label": "Assay (from reads)",
+     "cells": 155434928,
+     "cells_share": 1,
+     "samples": 23182,
+     "samples_share": 1,
+     "studies": null,
+     "studies_share": null
+    },
+    {
+     "name": "chemistry",
+     "label": "Chemistry",
+     "cells": 155434928,
+     "cells_share": 1,
+     "samples": 23182,
+     "samples_share": 1,
+     "studies": null,
+     "studies_share": null
+    },
+    {
+     "name": "assay_stated",
+     "label": "Assay as stated",
+     "cells": 154999952,
+     "cells_share": 0.9972015556246149,
+     "samples": 22955,
+     "samples_share": 0.9902079199378828,
+     "studies": null,
+     "studies_share": null
+    }
+   ]
+  },
+  "absence": {
+   "meaning": "Every served sample has a detected chemistry; assay as stated is Unknown where the record gives none."
+  },
+  "how_well": {
+   "state": "not-yet-measured",
+   "reason": "The one check available, assay as stated against detected, was run and is not informative: the stated value is not independent of the reads. A hand-labelled set is needed.",
+   "checks": [
+    {
+     "id": "assay_stated_vs_detected",
+     "name": "Samples whose detected assay family differs from the family the catalog states",
+     "kind": "consistency",
+     "independent": false,
+     "date": "2026-12-16",
+     "n": 22434,
+     "n_unit": "sample-rows with a stated family (parent terms may count a sample once per family)",
+     "value": 0,
+     "summary": "0.0% disagreement across 153,235,673 cells. The check is not informative: the stated value is not independent of the reads.",
+     "details": {
+      "cross_tab": [
+       {
+        "stated": "10x 3'",
+        "detected": "EFO:0009922",
+        "detected_label": "10x 3' v3",
+        "detected_family": "10x 3'",
+        "cells": 108898030,
+        "samples": 14966,
+        "studies": 2193
+       },
+       {
+        "stated": "10x 3'",
+        "detected": "EFO:0009899",
+        "detected_label": "10x 3' v2",
+        "detected_family": "10x 3'",
+        "cells": 19979637,
+        "samples": 3934,
+        "studies": 598
+       },
+       {
+        "stated": "10x 3'",
+        "detected": "EFO:0022604",
+        "detected_label": "10x 3' v4",
+        "detected_family": "10x 3'",
+        "cells": 1829384,
+        "samples": 156,
+        "studies": 40
+       },
+       {
+        "stated": "10x 5'",
+        "detected": "EFO:0009900",
+        "detected_label": "10x 5' v2",
+        "detected_family": "10x 5'",
+        "cells": 21869839,
+        "samples": 3224,
+        "studies": 389
+       },
+       {
+        "stated": "10x 5'",
+        "detected": "EFO:0022605",
+        "detected_label": "10x 5' v3",
+        "detected_family": "10x 5'",
+        "cells": 30926,
+        "samples": 3,
+        "studies": 1
+       },
+       {
+        "stated": "10x (version unconfirmed)",
+        "detected": "EFO:0030059",
+        "detected_label": "10x multiome",
+        "detected_family": "10x multiome",
+        "cells": 1760369,
+        "samples": 288,
+        "studies": 58
+       },
+       {
+        "stated": "Spatial",
+        "detected": "EFO:0010961",
+        "detected_label": "Visium Spatial Gene Expression",
+        "detected_family": "Spatial",
+        "cells": 627857,
+        "samples": 151,
+        "studies": 40
+       },
+       {
+        "stated": "Unknown",
+        "detected": "EFO:0009922",
+        "detected_label": "10x 3' v3",
+        "detected_family": "10x 3'",
+        "cells": 249989,
+        "samples": 24,
+        "studies": 21
+       },
+       {
+        "stated": "Unknown",
+        "detected": "EFO:0009900",
+        "detected_label": "10x 5' v2",
+        "detected_family": "10x 5'",
+        "cells": 147198,
+        "samples": 9,
+        "studies": 9
+       },
+       {
+        "stated": "Unknown",
+        "detected": "EFO:0009899",
+        "detected_label": "10x 3' v2",
+        "detected_family": "10x 3'",
+        "cells": 37789,
+        "samples": 9,
+        "studies": 8
+       }
+      ],
+      "not_comparable": [
+       {
+        "stated": "10x (version unconfirmed)",
+        "detected": "10x multiome",
+        "cells": 1760369,
+        "samples": 288
+       },
+       {
+        "stated": "Unknown",
+        "detected": "10x 3'",
+        "cells": 249989,
+        "samples": 24
+       },
+       {
+        "stated": "Unknown",
+        "detected": "10x 5'",
+        "cells": 147198,
+        "samples": 9
+       },
+       {
+        "stated": "Unknown",
+        "detected": "10x 3'",
+        "cells": 37789,
+        "samples": 9
+       }
+      ]
+     },
+     "reading": "Not independent. In the catalog code (functions/_shared/beta-catalog.ts, catalog-refresh.ts) gsm.protocol is overwritten with the detected chemistry (sample_qc.protocol) and assay_family is grouped from gsm.protocol once, then never rewritten. So assay_stated is mostly the detected chemistry in family form, and the residual disagreement measures stale or older values, not the authors' words."
+    }
+   ]
+  }
+ }
+}

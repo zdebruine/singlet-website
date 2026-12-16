@@ -1,0 +1,202 @@
+{
+ "schema": "singlet.benchmark.capability",
+ "schema_version": "1.1.0",
+ "capability": "curation-cells-or-nuclei",
+ "kind": "curation",
+ "title": "Cells or nuclei: curation",
+ "conclusion": "Cells or nuclei: 93.1% of 1,080 samples are called nucleus, 6.9% are not called, and none is called cell. Consistency check, measured 2026-12-16; both sources can be wrong.",
+ "methods": "Two sources already in the catalog are compared; no labels were written by hand. Samples whose record says nuclei that are called nucleus. These are consistency checks, not accuracy: both sources can be wrong, a sorted gate is never pure, and a disagreement does not say which source is at fault.",
+ "status": "draft",
+ "generated_at": "2026-12-16T19:39:43.859Z",
+ "owner": "curation-benchmark",
+ "singlet": {
+  "version": "site",
+  "commit": "15901cc3e22e41dd88c6df67d2f5682235abdb2b",
+  "binary": "catalog index 20261216T1320Z-6ff95e11"
+ },
+ "tools": [
+  {
+   "name": "singlet.bio catalog",
+   "version": "20261216T1320Z-6ff95e11",
+   "role": "singlet"
+  },
+  {
+   "name": "GEO record",
+   "version": "as stored in the catalog",
+   "role": "truth"
+  }
+ ],
+ "datasets": [
+  {
+   "id": "suspension_text",
+   "title": "Samples whose record says nuclei",
+   "truth": "the words nuclei, snRNA, single nucleus or snSeq in the sample's title, source name or characteristics",
+   "data_kind": "real",
+   "n_cells": 7986813,
+   "accessions": {
+    "url": "https://singlet.bio/api/search?level=gsm&suspension_type=nucleus"
+   }
+  }
+ ],
+ "metrics": [
+  {
+   "id": "nuclei_text_called_nucleus",
+   "name": "Record says nuclei: called nucleus",
+   "unit": "fraction",
+   "category": "agreement",
+   "dataset": "suspension_text",
+   "direction": "higher",
+   "singlet": {
+    "value": 0.9315
+   },
+   "rule": {
+    "type": "informational",
+    "rationale": "partly independent: the record's words settle the call in the middle band"
+   },
+   "pass": "na",
+   "notes": "1,006 of 1,080 samples; 2026-12-16"
+  },
+  {
+   "id": "nuclei_text_not_called",
+   "name": "Record says nuclei: call withheld",
+   "unit": "fraction",
+   "category": "agreement",
+   "dataset": "suspension_text",
+   "direction": "lower",
+   "singlet": {
+    "value": 0.0685
+   },
+   "rule": {
+    "type": "informational"
+   },
+   "pass": "na",
+   "notes": "74 samples whose reads sit in the cell range or whose call is missing; 2026-12-16"
+  }
+ ],
+ "resources": [],
+ "code": [
+  {
+   "path": "scripts/benchmarks/curation-checks.mjs",
+   "url": "https://github.com/zdebruine/singlet-website/blob/main/scripts/benchmarks/curation-checks.mjs",
+   "role": "harness"
+  },
+  {
+   "path": "scripts/benchmarks/build-curation.mjs",
+   "url": "https://github.com/zdebruine/singlet-website/blob/main/scripts/benchmarks/build-curation.mjs",
+   "role": "metric"
+  }
+ ],
+ "caveats": [
+  "Consistency, not accuracy. A disagreement does not say which source is wrong.",
+  "The call is withheld, never set to cell, where the reads contradict the record's words, so a disagreement shows up as not called. Partly independent. The reads decide the call outside the middle band; the record's words only settle a sample in the middle band and raise confidence at the extremes. Where the text settled the call, agreement is by construction; the informative figure is the share of text-says-nuclei samples whose reads were clearly intronic-poor (not called)."
+ ],
+ "curation": {
+  "axis": "cells-or-nuclei",
+  "label": "Cells or nuclei",
+  "question": "Whether whole cells or isolated nuclei went through the machine.",
+  "state": "measured",
+  "state_label": "measured",
+  "provenance": {
+   "classes": [
+    {
+     "class": "measured",
+     "share": null
+    },
+    {
+     "class": "stated",
+     "share": null
+    }
+   ],
+   "note": "From the share of intronic reads; the record's words settle a sample in the middle band. The class of each value is not stored, so the share of each class cannot be reported yet (gaps G39, G48)."
+  },
+  "coverage": {
+   "as_of": "2026-12-16",
+   "index_version": "20261216T1320Z-6ff95e11",
+   "totals": {
+    "cells": 155434928,
+    "samples": 23182,
+    "studies": 3094
+   },
+   "fields": [
+    {
+     "name": "suspension_type",
+     "label": "Cells or nuclei",
+     "cells": 132436625,
+     "cells_share": 0.8520390281906265,
+     "samples": 19574,
+     "samples_share": 0.8443620050038824,
+     "studies": 2938,
+     "studies_share": 0.9495798319327731
+    }
+   ]
+  },
+  "absence": {
+   "meaning": "Not called: the reads sit between the cell and nucleus ranges and the record does not say nuclei, or the reads sit in the cell range while the record says nuclei. Spatial samples are not applicable (na)."
+  },
+  "how_well": {
+   "state": "measured",
+   "reason": null,
+   "checks": [
+    {
+     "id": "suspension_text_vs_reads",
+     "name": "Samples whose record says nuclei that are called nucleus",
+     "kind": "consistency",
+     "independent": true,
+     "partial": true,
+     "date": "2026-12-16",
+     "n": 1080,
+     "n_unit": "samples whose title, source or characteristics say nuclei or snRNA-seq",
+     "value": 0.9314814814814815,
+     "summary": "93.1% of 1,080 samples are called nucleus, 6.9% are not called, and none is called cell.",
+     "details": {
+      "text_says_nuclei": {
+       "samples": 1080,
+       "cells": 7986813,
+       "called": {
+        "nucleus": {
+         "samples": 1006,
+         "cells": 7175179
+        },
+        "cell": {
+         "samples": 0,
+         "cells": 0
+        },
+        "na": {
+         "samples": 0,
+         "cells": 0
+        },
+        "not_called": {
+         "samples": 74,
+         "cells": 811634
+        }
+       }
+      },
+      "text_silent": {
+       "samples": 22181,
+       "cells": 150730873,
+       "called": {
+        "nucleus": {
+         "samples": 1676,
+         "cells": 11355986
+        },
+        "cell": {
+         "samples": 16769,
+         "cells": 113450790
+        },
+        "na": {
+         "samples": 151,
+         "cells": 398797
+        },
+        "not_called": {
+         "samples": 3585,
+         "cells": 25525300
+        }
+       }
+      }
+     },
+     "reading": "The call is withheld, never set to cell, where the reads contradict the record's words, so a disagreement shows up as not called. Partly independent. The reads decide the call outside the middle band; the record's words only settle a sample in the middle band and raise confidence at the extremes. Where the text settled the call, agreement is by construction; the informative figure is the share of text-says-nuclei samples whose reads were clearly intronic-poor (not called)."
+    }
+   ]
+  }
+ }
+}

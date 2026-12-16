@@ -5,6 +5,7 @@ import { FeedbackButton } from "@/components/FeedbackDialog";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { ANNOTATIONS_LIVE } from "@/lib/release";
 import { AnnotationsPanel } from "@/components/benchmarks/AnnotationsPanel";
+import { CurationPanel } from "@/components/benchmarks/CurationPanel";
 
 /** Per-cell label accuracy and a short pointer to the known limits. The engine results are on /benchmarking/<capability>. */
 const Benchmarking = () => {
@@ -24,6 +25,8 @@ const Benchmarking = () => {
         </p>
 
         {ANNOTATIONS_LIVE && <AnnotationsPanel />}
+
+        <CurationPanel />
 
         <section id="limits" className="mt-12 max-w-3xl rounded-lg border border-border p-5 scroll-mt-20" aria-labelledby="limits-h">
           <h2 id="limits-h" className="text-[17px] font-semibold text-foreground">Known limits</h2>
