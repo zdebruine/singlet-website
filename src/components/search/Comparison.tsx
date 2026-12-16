@@ -8,6 +8,7 @@ import { groupColor, MAX_GROUPS, type Group } from "@/lib/groups";
 import { groupBundle } from "@/lib/group-bundle";
 import { describeCells } from "@/lib/reply";
 import { writeStoredZip } from "@/lib/zip";
+import { ContrastDesign } from "./ContrastDesign";
 import { AMOUNTS, AssistantWay, CodeToCopy, FormChoice, saveBlob, type Form } from "./GetCells";
 
 /** How a group's cells divide on a field that differs between groups: a thin bar, largest part first. */
@@ -46,6 +47,8 @@ export function Comparison({
   onOpen,
   onMatch,
   onClear,
+  onAdd,
+  onSet,
 }: {
   groups: Group[];
   /** The answer for each group's filter, in the same order; undefined while it loads. */
@@ -56,6 +59,10 @@ export function Comparison({
   /** Add a condition to every group. */
   onMatch: (clause: Clause, said: string) => void;
   onClear: () => void;
+  /** Add a group (a suggested or matched control). */
+  onAdd?: (d: { name: string; where: unknown }) => void;
+  /** Replace the groups (a curated contrast, or the groups kept to the studies that hold both). */
+  onSet?: (d: { name: string; where: unknown }[]) => void;
 }) {
   const [form, setForm] = useState<Form>("files");
   const [amount, setAmount] = useState(5000);
@@ -136,6 +143,8 @@ export function Comparison({
           ))}
         </ul>
         {groups.length >= MAX_GROUPS && <p className="border-t pt-3 text-[13.5px] text-muted-foreground lp-hair">{MAX_GROUPS} groups at most.</p>}
+
+        {onAdd && onSet && <ContrastDesign groups={groups} onAdd={onAdd} onSet={onSet} />}
 
         {several && (
           <section aria-label="What else differs" className="mt-2 border-t pt-4 lp-hair">

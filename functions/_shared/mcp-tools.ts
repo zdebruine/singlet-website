@@ -484,6 +484,8 @@ export async function exportManifest(
     push("cell_type_label", f.cell_type_label);
     push("tissue_type", f.tissue_type);
     push("tumor_sample_type", f.tumor_sample_type);
+    push("sample_source", f.sample_source);
+    push("suspension_type", f.suspension_type);
     push("cell_line", f.cell_line);
     if (f.min_cells != null && Number.isFinite(Number(f.min_cells))) url.searchParams.set("min_cells", String(Math.floor(Number(f.min_cells))));
     if (f.year_min != null && Number.isFinite(Number(f.year_min))) url.searchParams.set("year_min", String(Math.floor(Number(f.year_min))));

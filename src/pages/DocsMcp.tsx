@@ -73,6 +73,11 @@ const EXAMPLES: { ask: string; tools: string; gets: string }[] = [
     gets: "Candidate studies with the reason they match, plus caveats about study-level labels.",
   },
   {
+    ask: "Compare lung samples treated with dexamethasone to their vehicle controls.",
+    tools: "build_contrast",
+    gets: "The two groups, the studies that hold both, a suggested control when one side is left open, and the fields where the groups differ.",
+  },
+  {
     ask: `Compare ${GSE} and ${GSE_2}: what would confound merging them?`,
     tools: "compare_studies",
     gets: "A side-by-side table and an explicit list of the fields where they disagree.",
@@ -95,7 +100,7 @@ const TOOLS: { name: string; input: string; returns: string }[] = [
   { name: "export_cells", input: "where? / question?, include_low_qc?, genes?, max_cells?, modality?, cursor?", returns: "A plain download link (no account needed) to the matching cells as a 10x-style zip with each cell's labels; up to 10,000 cells from 10 studies a link. With up to 20 genes, also each gene's mean and fraction expressing per cell type." },
   { name: "get_cells_page", input: "where? / question?, include_low_qc?, page_cells?, cursor?, modalities?", returns: "One page (up to 10,000 cells) of the cells a search matches, with the byte ranges of their matrix chunks; singlet.atlas.gather turns it into AnnData." },
   { name: "list_cell_fields", input: "fields?", returns: "Every field search_cells accepts, with its ontology, coverage and most common values." },
-  { name: "search_datasets", input: "query, interpret?, level?, limit?, page?, organism?, tissue?, disease?, assay?, min_cells?, cell_type_label?, sex_genetic?, ancestry_genetic?, tissue_type?, tumor_sample_type?, cell_line?, include_unbuilt?, include_low_qc?, include_unclassified?", returns: "Studies or samples matching a question or filters, each with the reason it matched, the download link and loaders." },
+  { name: "search_datasets", input: "query, interpret?, level?, limit?, page?, organism?, tissue?, disease?, assay?, min_cells?, cell_type_label?, sex_genetic?, ancestry_genetic?, sample_source?, suspension_type?, tissue_type?, tumor_sample_type?, cell_line?, include_unbuilt?, include_low_qc?, include_unclassified?", returns: "Studies or samples matching a question or filters, each with the reason it matched, the download link and loaders." },
   { name: "get_study", input: "gse_id, known_rev?", returns: "Everything known about one study: title, abstract, groups, conditions, samples, file link and loaders." },
   { name: "assess_study", input: "gse_id, purpose?", returns: "A deterministic usability report: what the files contain, QC, missing metadata and fit checks for your purpose." },
   { name: "get_sample_qc", input: "gse_id, gsm_ids?, known_rev?", returns: "Per-sample QC read from the study's own files, with study totals and warnings." },
@@ -107,6 +112,7 @@ const TOOLS: { name: string; input: string; returns: string }[] = [
   { name: "slice_cells", input: "gse_id, gsm_id, file?, runs? / indices? / range?, max_ranges?, modalities?", returns: "The byte ranges that cover just those cells in a sample's count matrices." },
   { name: "resolve_features", input: "indices, pack? / gse_id, gsm_id, file?, axis?", returns: "Feature names for matrix row numbers (or barcodes for column numbers)." },
   { name: "find_matched_controls", input: "gse_id, min_samples?, same_assay?, tissue?, include_unclassified?", returns: "Candidate control studies for a study, with reasons and caveats." },
+  { name: "build_contrast", input: "a, b?, scope?, names?, include_low_qc?, limit?", returns: "Two groups of samples from any two filters: whether they meet within one study or only across studies, the control the first group suggests, curated contrasts that match, and the fields where the groups differ." },
   { name: "compare_studies", input: "gse_ids (2 to 8)", returns: "A side-by-side comparison and the fields where the studies differ." },
   { name: "get_design", input: "study", returns: "A study's curated experimental design: factors, levels, units and the contrasts it supports." },
   { name: "find_contrasts", input: "factor_type?, term?, tissue?, min_grade?, status?, include_candidate?, limit?", returns: "Test-versus-reference contrasts across curated designs. Designs are model-curated candidates until confirmed; pass include_candidate to search them." },

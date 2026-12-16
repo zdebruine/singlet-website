@@ -4,7 +4,8 @@
  * (choicesWhere), for the download, for Python and R, and for an assistant. Both directions follow the page's counting rules
  * (src/lib/cube.ts: samplePasses), so the cells downloaded are the cells counted.
  */
-import { ageText, FIELDS, NONE, noChoices, type Choices, type Cube, type Recount } from "./cube";
+import { SAMPLE_SOURCES, SOURCE_TO_SAMPLE_KIND, SOURCE_TO_TISSUE_TYPE } from "../../functions/_shared/ontology-fields";
+import { ageText, FIELDS, NONE, noChoices, SET_FIELDS, TERM_FIELDS, type Choices, type Cube, type Recount } from "./cube";
 
 type Tree = Record<string, unknown>;
 type Leaf = { field: string; any?: string[]; min?: number | null; max?: number | null; exact?: boolean; is?: boolean };
@@ -18,8 +19,10 @@ export interface FilterInfo {
 }
 
 /** Sample fields whose values are ontology terms, by the API's field name. */
-const TERM_API: Record<string, string> = { tissue: "tissue", disease: "disease", development_stage: "development_stage", cell_line: "cell_line", sorted: "sorted_cell_type" };
-const ENUM_API: Record<string, string> = { organism: "organism", assay: "assay", chemistry: "chemistry", donor_status: "donor_status", sample_kind: "sample_kind", tissue_type: "tissue_type", tumor_sample_type: "tumor_sample_type", perturbation: "perturbation" };
+const TERM_API: Record<string, string> = { tissue: "tissue", tissue_general: "tissue_general", disease: "disease", development_stage: "development_stage", cell_line: "cell_line", sorted: "sorted_cell_type", assay: "assay" };
+/** Multi-valued enum fields: the API names them as the page does, and their values are keys of a closed list. */
+const SET_API: Record<string, string> = Object.fromEntries([...SET_FIELDS].map((f) => [f, f]));
+const ENUM_API: Record<string, string> = { organism: "organism", assay_stated: "assay_stated", chemistry: "chemistry", donor_status: "donor_status", sample_kind: "sample_kind", tissue_type: "tissue_type", tumor_sample_type: "tumor_sample_type", perturbation: "perturbation", ...SET_API };
 const API_TO_PAGE: Record<string, string> = Object.fromEntries([...Object.entries(TERM_API), ...Object.entries(ENUM_API)].map(([k, v]) => [v, k]));
 const ORGANISMS: Record<string, string> = { human: "Homo sapiens", mouse: "Mus musculus", rat: "Rattus norvegicus", zebrafish: "Danio rerio", fly: "Drosophila melanogaster", "fruit fly": "Drosophila melanogaster", pig: "Sus scrofa", macaque: "Macaca mulatta" };
 
@@ -33,8 +36,8 @@ export function valueNames(cube: Cube, field: string): { key: number; name: stri
   if (field === "ancestry") return w.ancestries.map((a, i) => ({ key: i, name: i === 0 ? null : a.id }));
   if (field === "sex") return w.sexes.map((l, i) => ({ key: i, name: l }));
   const term = TERM_API[field];
-  if (term) {
-    const attr = field === "sorted" ? "cell_type" : field;
+  if (term || SET_FIELDS.has(field)) {
+    const attr = TERM_FIELDS[field] ?? field;
     return [{ key: NONE, name: null }, ...(w.terms[attr] ?? []).map(([id], i) => ({ key: i, name: id }))];
   }
   return [{ key: NONE, name: null }, ...(w.vocab[field] ?? []).map((v, i) => ({ key: i, name: v }))];
@@ -67,6 +70,12 @@ export function whereToChoices(where: unknown, filters: FilterInfo[], cube: Cube
     if (!isLeaf(e)) {
       unplaced.push(describeExpr(e));
       return;
+    }
+    // the older tissue_type and sample_kind are views of the sample source: place them on its panel
+    if ((e.field === "tissue_type" || e.field === "sample_kind") && e.any) {
+      const map: Record<string, string> = e.field === "tissue_type" ? SOURCE_TO_TISSUE_TYPE : SOURCE_TO_SAMPLE_KIND;
+      const want = new Set(e.any.map(norm));
+      e = { field: "sample_source", any: SAMPLE_SOURCES.filter((src) => want.has(norm(map[src]))) };
     }
     const api = e.field;
     const page = api === "cell_type" || api === "ancestry" || api === "sex" ? api : API_TO_PAGE[api];

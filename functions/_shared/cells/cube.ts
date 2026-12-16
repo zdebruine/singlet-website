@@ -16,7 +16,11 @@ import { DONOR_STATUS, PERTURBATIONS, SAMPLE_KINDS, TISSUE_TYPES, TUMOR_SAMPLE_T
 /** Above this many matching summary rows the answer is too broad to recount in the browser; the page then asks the API. */
 export const CUBE_MAX_ROWS = 150_000;
 
-const TERM_ATTRS = ["tissue", "disease", "development_stage", "sex", "ancestry", "cell_type", "cell_line"] as const;
+const TERM_ATTRS = ["tissue", "disease", "development_stage", "sex", "ancestry", "cell_type", "cell_line", "tissue_general", "assay"] as const;
+/** The term attrs sent under another name, where the plain name is already a column of codes (assay: the GEO-stated family). */
+const WIRE_NAME: Record<string, string> = { assay: "assay_efo" };
+/** Multi-valued enum fields of the snapshot (SampleFacts.sets) the page shows as panels: sent like term attrs, as [key, label]. */
+export const CUBE_SETS = ["sample_source", "suspension_type", "perturbation_type", "perturbation_role", "perturbation_agent"] as const;
 
 let termsMemo: { key: string; bySample: Map<string, number[][]> } | null = null;
 
@@ -40,6 +44,25 @@ function sampleTerms(facts: SampleFacts): { bySample: Map<string, number[][]>; n
     termsMemo = { key: facts.built_at, bySample };
   }
   return { bySample: termsMemo.bySample, names };
+}
+
+let setsMemo: { key: string; m: Map<string, { per: number[][]; keys: string[] }> } | null = null;
+
+/** field -> per sample index, the indices (into `keys`) of the set values it carries. Memoised per facts build. */
+function sampleSets(facts: SampleFacts, field: string): { per: number[][]; keys: string[] } {
+  if (setsMemo?.key !== facts.built_at) setsMemo = { key: facts.built_at, m: new Map() };
+  let e = setsMemo.m.get(field);
+  if (!e) {
+    const sets = facts.sets?.[field] ?? {};
+    const keys = Object.keys(sets);
+    const per: number[][] = Array.from({ length: facts.n }, () => []);
+    keys.forEach((k, t) => {
+      for (const i of sets[k]) per[i]?.push(t);
+    });
+    e = { per, keys };
+    setsMemo.m.set(field, e);
+  }
+  return e;
 }
 
 export interface CubeWire {
@@ -100,18 +123,32 @@ export async function buildCube(
     const per = bySample.get(a)!;
     const all = names.get(a)!;
     const local = new Map<number, number>();
-    samples[a] = sis.map((si) =>
+    const name = WIRE_NAME[a] ?? a;
+    samples[name] = sis.map((si) =>
       per[si].map((t) => {
         let k = local.get(t);
         if (k === undefined) local.set(t, (k = local.size));
         return k;
       })
     );
-    terms[a] = [...local.keys()].map((t) => [all[t], label(all[t])]);
+    terms[name] = [...local.keys()].map((t) => [all[t], label(all[t])]);
+  }
+  for (const f of CUBE_SETS) {
+    const { per, keys } = sampleSets(facts, f);
+    const local = new Map<number, number>();
+    samples[f] = sis.map((si) =>
+      (per[si] ?? []).map((t) => {
+        let k = local.get(t);
+        if (k === undefined) local.set(t, (k = local.size));
+        return k;
+      })
+    );
+    terms[f] = [...local.keys()].map((t) => [keys[t], facts.set_labels?.[keys[t]] ?? keys[t].replace(/_/g, " ")]);
   }
   const col = (arr: (number | null)[] | undefined) => sis.map((si) => (arr ? (arr[si] ?? null) : null));
   for (const k of ["organism", "assay", "chemistry", "age", "year", "pub", "donor_status", "sample_kind", "tissue_type", "tumor_sample_type", "perturbation", "umi", "genes", "mito", "mapping", "called", "qc_tier"] as const)
     samples[k] = col((facts as unknown as Record<string, (number | null)[]>)[k]);
+  samples.assay_stated = samples.assay;
 
   // cell types: each call's parent is its nearest ancestor among the other calls of this answer
   const codes = [...ctLocal.keys()];
@@ -137,7 +174,7 @@ export async function buildCube(
     samples,
     studies: gses.map((g) => ({ gse: g, title: t.get(g) ?? null, year: yearOf.get(g) ?? null })),
     terms,
-    vocab: { organism: facts.vocab.organism, assay: facts.vocab.assay, chemistry: facts.vocab.chemistry, donor_status: DONOR_STATUS, sample_kind: SAMPLE_KINDS, tissue_type: TISSUE_TYPES, tumor_sample_type: TUMOR_SAMPLE_TYPES, perturbation: PERTURBATIONS },
+    vocab: { organism: facts.vocab.organism, assay: facts.vocab.assay, assay_stated: facts.vocab.assay, chemistry: facts.vocab.chemistry, donor_status: DONOR_STATUS, sample_kind: SAMPLE_KINDS, tissue_type: TISSUE_TYPES, tumor_sample_type: TUMOR_SAMPLE_TYPES, perturbation: PERTURBATIONS },
     cell_types,
     sexes: idx.sexes.map((e) => e.label),
     ancestries: idx.ancestries.map((e) => ({ id: e.id, label: e.label })),

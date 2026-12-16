@@ -12,14 +12,6 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 const Mono = ({ children }: { children: React.ReactNode }) => <code className="code-inline">{children}</code>;
 
 /** The difference between the two sample-type fields, said the same way under both. */
-const TypeOrKind = () => (
-  <p>
-    <strong>Tissue type or sample kind?</strong> Both come from the same evidence. Tissue type says what the material was when it was sequenced, in the CELLxGENE
-    terms: a xenograft is tissue, a culture derived from stem cells is a cell line. Sample kind says where the cells came from: xenografts and stem-cell-derived material are
-    kinds of their own, and tissue and primary cultures are both primary.
-  </p>
-);
-
 const DocsLabels = () => {
   usePageMeta({
     title: "Labels and how we measure them",
@@ -115,8 +107,17 @@ const DocsLabels = () => {
 
         <TopicPart id="assay" title="Assay">
           <p>
-            The family of the sample's chemistry, such as 10x 3', 10x 5' or Smart-seq, grouped from the chemistry the pipeline detects (below) by the catalog's grouping rules.
-            A sample catalogued before the pipeline's own call was used keeps the family it had then. <strong>Unknown</strong> means the chemistry is in no family.
+            The EFO term of the chemistry the pipeline detects in the reads (below), such as 10x 3' v3 or 10x multiome. Searching 10x 3' also finds every version of it. A
+            chemistry with no exact EFO term takes its parent, so 10x 5' v3 is filed as 10x 5'. The assay the GEO record states is kept apart as <strong>assay as stated</strong>,
+            so a record and the reads can be compared.
+          </p>
+        </TopicPart>
+
+        <TopicPart id="suspension" title="Cells or nuclei">
+          <p>
+            Whether whole cells or nuclei were sequenced, from the share of reads that fall in introns. Nuclei hold unspliced RNA, so at least half of their reads are intronic
+            in 3' chemistries (two in five in 5' chemistries), while whole cells sit well below a third. A sample between the two marks is called from its GEO record when the
+            record says nuclei, and is otherwise not called. Multiome samples are nuclei; spatial samples are neither.
           </p>
         </TopicPart>
 
@@ -150,32 +151,31 @@ const DocsLabels = () => {
           </p>
         </TopicPart>
 
-        <TopicPart id="tissue-type" title="Tissue type">
-          <p>The CELLxGENE schema's tissue type: tissue, organoid, primary cell culture or cell line. The first of these rules that matches decides:</p>
+        <TopicPart id="organ" title="Organ">
+          <p>
+            The organ-level UBERON term of the sample's tissue, from one fixed list of organs and systems, so a bronchus, an alveolus and a lung lobe are all filed under lung.
+            The most specific term that contains the tissue wins.
+          </p>
+        </TopicPart>
+
+        <TopicPart id="sample-source" title="Sample source">
+          <p>
+            What the material was: tissue, xenograft, primary cell culture, organoid, cell line or stem cell line. One closed list, read from the same evidence by the first rule
+            that matches:
+          </p>
           <ol>
             <li>An organoid word (organoid, assembloid, gastruloid, embryoid body, tumoroid, enteroid, colonoid, blastoid): organoid.</li>
-            <li>A xenograft word (xenograft, PDX, CDX): tissue.</li>
-            <li>A named cell line grown in an animal and sampled from it (a tumor, injected, implanted, in vivo): tissue.</li>
-            <li>A named cell line (Cellosaurus), a culture derived from stem cells, or the words "cell line": cell line.</li>
+            <li>A xenograft word (xenograft, PDX, CDX), or a named cell line grown in an animal and sampled from it: xenograft.</li>
+            <li>A stem cell line by its Cellosaurus category, or embryonic or induced pluripotent stem cells that were derived or differentiated: stem cell line.</li>
+            <li>Any other named cell line (Cellosaurus), or the words "cell line": cell line.</li>
             <li>Words for a primary culture (primary culture, cultured fibroblasts, in vitro cultured and similar): primary cell culture.</li>
             <li>A tissue, organ or source field naming a tissue, with no word anywhere for culture, in vitro or differentiation: tissue.</li>
           </ol>
-          <p>None of these: not recorded.</p>
-          <TypeOrKind />
-        </TopicPart>
-
-        <TopicPart id="sample-kind" title="Sample kind">
-          <p>Where the cells came from: primary, cell line, stem cell, organoid or xenograft. From the same evidence, the first rule that matches:</p>
-          <ol>
-            <li>A xenograft word: xenograft.</li>
-            <li>An organoid word: organoid.</li>
-            <li>A named line grown in an animal: no kind.</li>
-            <li>A stem cell line (by its Cellosaurus category), or embryonic or induced pluripotent stem cells that were derived or differentiated: stem cell.</li>
-            <li>Any other named line, or the words "cell line": cell line.</li>
-            <li>Tissue or a primary culture (by the tissue type rules): primary.</li>
-          </ol>
-          <p>Values set before these rules were written are kept. None of these: not recorded.</p>
-          <TypeOrKind />
+          <p id="tissue-type">
+            The older <Mono>tissue_type</Mono> (the CELLxGENE terms) and <Mono>sample_kind</Mono> are computed from it and still accepted everywhere: a xenograft is tissue
+            and a stem cell line is a cell line in the CELLxGENE terms, and tissue and primary cultures are both primary as a sample kind.
+          </p>
+          <p id="sample-kind">None of the rules: not recorded.</p>
         </TopicPart>
 
         <TopicPart id="disease" title="Disease">
@@ -211,8 +211,21 @@ const DocsLabels = () => {
 
         <TopicPart id="treatment" title="Perturbation">
           <p>
-            Treated, genetically perturbed (knockout, transgenic, CRISPR or RNAi) or control, as recorded in the catalog for the sample. A sample with none of these is not a
-            perturbation sample, so the panel has no "not recorded".
+            One row per agent applied to the sample, from the study's curated design and the sample's own GEO fields. Each row has a type from one closed list (small
+            molecule, CRISPR knockout, interference or activation, base editing, RNAi, overexpression, germline knockout or knock-in, natural genetic variant, cytokine,
+            antibody, infection, vaccine, cell therapy, irradiation, diet, injury or surgery, co-culture, other physical, other), the agent (a ChEBI compound or an Ensembl
+            gene where one matches exactly), its dose and time in UO units, and its role: perturbed, or a control (vehicle, untreated, mock, non-targeting or wild type).
+          </p>
+          <p>
+            The panel's treated, genetically perturbed and control are a summary of those rows. A sample with no rows is not a perturbation sample, so that panel has no "not
+            recorded".
+          </p>
+        </TopicPart>
+
+        <TopicPart id="design" title="Study design">
+          <p>
+            Each curated study's factors, the levels of each factor and the role of each level (test or reference), and the curated contrasts built from them. They let two
+            groups be drawn as the authors compared them. Designs are model-curated and marked as candidates until confirmed.
           </p>
         </TopicPart>
 

@@ -37,26 +37,46 @@ export interface FieldSpec {
 export const FIELDS: FieldSpec[] = [
   { key: "cell_type", title: "Cell type", level: "cell", source: "from expression", doc: "/docs/labels#cell-type" },
   { key: "tissue", title: "Tissue", level: "sample", source: "from GEO", doc: "/docs/labels#tissue" },
-  { key: "tissue_type", title: "Tissue type", level: "sample", source: "from GEO", doc: "/docs/labels#tissue-type" },
-  { key: "sample_kind", title: "Sample kind", level: "sample", source: "from GEO", doc: "/docs/labels#sample-kind" },
+  { key: "tissue_general", title: "Organ", level: "sample", source: "from GEO", doc: "/docs/labels#tissue" },
+  { key: "sample_source", title: "Sample source", level: "sample", source: "from GEO", doc: "/docs/labels#sample-source" },
   { key: "disease", title: "Disease", level: "sample", source: "from GEO", doc: "/docs/labels#disease" },
   { key: "donor_status", title: "Donor", level: "sample", source: "from GEO", doc: "/docs/labels#donor-status" },
   { key: "sex", title: "Sex", level: "cell", source: "from reads", doc: "/docs/labels#sex" },
   { key: "development_stage", title: "Development stage", level: "sample", source: "from GEO", doc: "/docs/labels#stage" },
   { key: "ancestry", title: "Ancestry", level: "cell", source: "from reads", doc: "/docs/labels#ancestry" },
   { key: "assay", title: "Assay", level: "sample", source: "from reads", doc: "/docs/labels#assay" },
+  { key: "assay_stated", title: "Assay as stated", level: "sample", source: "from GEO", doc: "/docs/labels#assay" },
   { key: "chemistry", title: "Chemistry", level: "sample", source: "from reads", doc: "/docs/labels#chemistry" },
+  { key: "suspension_type", title: "Cells or nuclei", level: "sample", source: "from reads", doc: "/docs/labels#suspension" },
   { key: "perturbation", title: "Perturbation", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
+  { key: "perturbation_type", title: "Perturbation type", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
+  { key: "perturbation_agent", title: "Agent", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
+  { key: "perturbation_role", title: "Control kind", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
   { key: "cell_line", title: "Cell line", level: "sample", source: "from GEO", doc: "/docs/labels#cell-line" },
   { key: "tumor_sample_type", title: "Tumor sample", level: "sample", source: "from GEO", doc: "/docs/labels#tumor" },
   { key: "sorted", title: "Sorted population", level: "sample", source: "from GEO", doc: "/docs/labels#sorted" },
   { key: "organism", title: "Species", level: "sample", source: "from GEO", doc: "/docs/labels#species" },
 ];
 
-/** Sample fields holding several terms per sample (GEO text mapped to ontologies). The rest hold one code. */
-const TERM_FIELDS: Record<string, string> = { tissue: "tissue", disease: "disease", development_stage: "development_stage", cell_line: "cell_line", sorted: "cell_type" };
+/** Sample fields holding several values per sample: ontology terms, and the multi-valued enum fields (sample source, perturbation, ...). */
+export const TERM_FIELDS: Record<string, string> = {
+  tissue: "tissue",
+  tissue_general: "tissue_general",
+  disease: "disease",
+  development_stage: "development_stage",
+  cell_line: "cell_line",
+  sorted: "cell_type",
+  assay: "assay_efo",
+  sample_source: "sample_source",
+  suspension_type: "suspension_type",
+  perturbation_type: "perturbation_type",
+  perturbation_agent: "perturbation_agent",
+  perturbation_role: "perturbation_role",
+};
+/** Of those, the ones whose values are keys of a closed list, not ontology ids. */
+export const SET_FIELDS = new Set(["sample_source", "suspension_type", "perturbation_type", "perturbation_agent", "perturbation_role"]);
 const CODE_FIELDS = ["tissue_type", "sample_kind", "donor_status", "tumor_sample_type"] as const; // 0 unknown, else 1 + index
-const VOCAB_FIELDS = ["organism", "assay", "chemistry"] as const; // index, or null / -1 unknown
+const VOCAB_FIELDS = ["organism", "assay_stated", "chemistry"] as const; // index, or null / -1 unknown
 
 /** Weeks from fertilization to birth, for placing prenatal stages on the age axis (years relative to birth). */
 const TERM_WEEKS = 38;

@@ -138,7 +138,8 @@ export const LABELS: LabelInfo[] = [
     more: { to: "/benchmarking/cell-calling", label: "Benchmark" },
   },
   fact("tissue", "Tissue", "tissue", "The organ or tissue sampled, such as lung or blood.", "UBERON"),
-  fact("tissue-type", "Tissue type", "tissue_type", "Tissue, organoid, primary cell culture or cell line.", "the CELLxGENE terms"),
+  fact("organ", "Organ", "tissue_general", "The organ the tissue belongs to, such as lung for a bronchus.", "an UBERON organ slim"),
+  fact("sample-source", "Sample source", "sample_source", "Tissue, xenograft, primary cell culture, organoid, cell line or stem cell line.", "one closed list"),
   fact("disease", "Disease", "disease", "The donor's disease, or normal for a healthy donor.", "MONDO"),
   fact("donor-status", "Donor status", "donor_status", "Healthy or diseased, from the disease term.", ""),
   fact("cell-line", "Cell line", "cell_line", "The named cell line, such as K-562.", "Cellosaurus"),
@@ -146,6 +147,7 @@ export const LABELS: LabelInfo[] = [
   fact("stage", "Stage", "development_stage", "Developmental stage, such as adult or fetal.", "HsapDv or MmusDv"),
   fact("age", "Age", "age_years", "Donor age, in years.", ""),
   fact("treatment", "Treatment", "perturbation", "Treated, genetically perturbed or control.", ""),
+  fact("perturbation-agent", "Perturbation agent", "perturbation_agent", "The drug, gene or other agent applied, one row per agent with dose and time.", "ChEBI, Ensembl and UO"),
   fact("sorted", "Sorted cells", "sorted_cell_type", "The population the authors sorted or enriched, such as PBMC.", "Cell Ontology"),
 ];
 

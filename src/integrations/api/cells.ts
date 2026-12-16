@@ -4,6 +4,9 @@
  * flattens the common case, a list of AND-ed clauses, so the page can show each as something to remove or add.
  */
 import { API_BASE } from "./client";
+import type { ContrastResult } from "../../../functions/_shared/cells/contrast";
+
+export type { ContrastResult };
 
 export interface FacetValue {
   id?: string | null;
@@ -133,6 +136,18 @@ const FIELD_NAMES: Record<string, string> = {
   assay: "assay",
   chemistry: "chemistry",
   sample_kind: "sample",
+  sample_source: "sample source",
+  tissue_general: "organ",
+  assay_stated: "assay as stated",
+  suspension_type: "cells or nuclei",
+  perturbation_type: "perturbation type",
+  perturbation_agent: "agent",
+  perturbation_role: "control kind",
+  donor_id: "donor",
+  design_factor: "study factor",
+  design_level: "study group",
+  design_role: "group role",
+  contrast_group: "curated contrast arm",
   sorted_cell_type: "sorted for",
   donor_sex: "recorded sex",
   donor_ancestry: "recorded ancestry",
@@ -247,4 +262,18 @@ export async function fetchGroupExport(groups: { name: string; where: unknown }[
     throw Object.assign(new Error(j?.message ?? "The download did not start. Try fewer cells, or name a few genes."), { status: res.status });
   }
   return { bytes: new Uint8Array(await res.arrayBuffer()), cells: Number(res.headers.get("X-Export-Cells") ?? 0) };
+}
+
+
+/** How two filters meet as a comparison: within studies or between them, a suggested control, curated contrasts and other differences. */
+export async function fetchContrast(a: unknown, b: unknown | null, o: { names?: [string, string]; scope?: "any" | "within" | "between" } = {}, signal?: AbortSignal): Promise<ContrastResult> {
+  const r = await fetch(`${API_BASE}/api/cells/contrast`, {
+    method: "POST",
+    signal,
+    headers: { "content-type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ a, ...(b ? { b } : {}), ...(o.names ? { names: o.names } : {}), scope: o.scope ?? "any", limit: 50 }),
+  });
+  const j = (await r.json().catch(() => null)) as (ContrastResult & { error?: string; message?: string }) | null;
+  if (!r.ok || !j || j.error) throw Object.assign(new Error(j?.message ?? `The contrast answered ${r.status}.`), { status: r.status });
+  return j;
 }

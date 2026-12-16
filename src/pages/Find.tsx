@@ -108,7 +108,7 @@ function setLine(cube: Cube, c: Choices, unplaced: string[]): string {
 
 /** The matching cells of each sample in play, for the uniform sample (src/lib/uniform.ts). */
 /** Every field of the column, in its usual order (all always listed; only cell type opens by default). */
-const FIELD_ORDER = ["cell_type", "tissue", "disease", "organism", "sex", "age", "donor_status", "tissue_type", "sample_kind", "perturbation", "tumor_sample_type", "cell_line", "sorted", "ancestry", "development_stage", "assay", "chemistry", "year"];
+const FIELD_ORDER = ["cell_type", "tissue", "tissue_general", "disease", "organism", "sex", "age", "donor_status", "sample_source", "perturbation", "perturbation_type", "perturbation_agent", "perturbation_role", "tumor_sample_type", "cell_line", "sorted", "ancestry", "development_stage", "assay", "assay_stated", "chemistry", "suspension_type", "year"];
 
 /** The fields with something set in them. */
 export function activeFields(c: Choices): string[] {
@@ -730,7 +730,7 @@ function YearPanel({ rc, atlas, choices, setChoices, fold }: { rc: Recount; atla
 const PAGE_SIZES = [25, 50, 100];
 
 /** Sample fields whose values tell a study's samples apart, in the order they are named. */
-const TELL_FIELDS = ["disease", "donor_status", "tissue", "sample_kind", "tissue_type", "perturbation", "cell_line", "tumor_sample_type", "sorted", "development_stage", "chemistry"];
+const TELL_FIELDS = ["disease", "donor_status", "tissue", "sample_source", "perturbation_agent", "perturbation", "cell_line", "tumor_sample_type", "sorted", "development_stage", "chemistry"];
 
 /** For each sample, the values that differ between the samples listed (at most three fields), and the age when it differs. */
 function tellApart(cube: Cube, idx: number[]): Map<number, string[]> {

@@ -1,0 +1,2105 @@
+{
+"chebi|1,25-dihydroxyvitamin d": null,
+"chebi|1-deoxysphinganine (1-dsa": null,
+"chebi|10x genomics' chromium nextgem 3' v3.1": null,
+"chebi|10x genomics' chromium nextgem 5′ v2": null,
+"chebi|12 weeks": null,
+"chebi|1d11 (as titled": null,
+"chebi|2 cycles": null,
+"chebi|24h": null,
+"chebi|24s,25-epoxycholesterol": null,
+"chebi|3-dose bbibp-corv": null,
+"chebi|35 degc": null,
+"chebi|35dpt": null,
+"chebi|37 degc": null,
+"chebi|4 circles therapy of camrelizumab combined with anlotinib": null,
+"chebi|4-hydroxytamoxifen": [
+"CHEBI:231618",
+"4-hydroxytamoxifen"
+],
+"chebi|40 hz flicker": null,
+"chebi|40 transcription factors": null,
+"chebi|42 tf": null,
+"chebi|4f cycle factors": null,
+"chebi|4su labeling": null,
+"chebi|5 small molecule factors": null,
+"chebi|5azac omitted": null,
+"chebi|5m (4m": null,
+"chebi|6'sln-cd": null,
+"chebi|6'sln-cd (sialylated cyclodextrin": null,
+"chebi|8dpt": null,
+"chebi|8h": null,
+"chebi|a1 (pda83": null,
+"chebi|aav 4ii combination": null,
+"chebi|aav crx rescue": null,
+"chebi|aav lk03c": null,
+"chebi|aav lk03c/redhv, post-engraftment": null,
+"chebi|aav lk03v": null,
+"chebi|aav lk03v/redhc, post-engraftment": null,
+"chebi|aav spk100-cag-gfp": null,
+"chebi|aav vector library": null,
+"chebi|aav2-cag-gfp": null,
+"chebi|aav9, cag-gaa": null,
+"chebi|aav9, cag-gfp": null,
+"chebi|aav9-cag-gfp": null,
+"chebi|abatacept, post": null,
+"chebi|abemaciclib": [
+"CHEBI:233362",
+"Abemaciclib"
+],
+"chebi|abpj medium": null,
+"chebi|abt263": [
+"CHEBI:131174",
+"navitoclax"
+],
+"chebi|acalabrutinib": [
+"CHEBI:167707",
+"acalabrutinib"
+],
+"chebi|acbi1": null,
+"chebi|ace medium": null,
+"chebi|acetaminophen": [
+"CHEBI:46195",
+"paracetamol"
+],
+"chebi|acid adaptation": null,
+"chebi|acidic media": null,
+"chebi|acme hs dissociation": null,
+"chebi|acoustic streaming dissociation": null,
+"chebi|acth": [
+"CHEBI:3892",
+"corticotropin"
+],
+"chebi|active covid": null,
+"chebi|ad": [
+"CHEBI:73803",
+"Ala-Asp"
+],
+"chebi|adalimumab": [
+"CHEBI:749494",
+"adalimumab"
+],
+"chebi|adenomyosis tissue1(pain": null,
+"chebi|adenomyosis tissue1(painfree": null,
+"chebi|adenomyosis tissue2(pain": null,
+"chebi|adenomyosis tissue2(painfree": null,
+"chebi|adenosine": [
+"CHEBI:16335",
+"adenosine"
+],
+"chebi|adjacent tissue": null,
+"chebi|adu-s100": [
+"CHEBI:757145",
+"adu-s100"
+],
+"chebi|aerosolized ad5-ncov booster": null,
+"chebi|afatinib": [
+"CHEBI:61390",
+"afatinib"
+],
+"chebi|after checkpoint therapy": null,
+"chebi|after chemotherapy": null,
+"chebi|after chemotherapy, four cycles": null,
+"chebi|after convalescent plasma transfusion": null,
+"chebi|after cusatuzumab monotherapy": null,
+"chebi|after dexamethasone": null,
+"chebi|after fm": null,
+"chebi|after glucocorticoid steroids": null,
+"chebi|after gmsc infusion": null,
+"chebi|after infliximab": null,
+"chebi|after ivig , recovery": null,
+"chebi|after laser": null,
+"chebi|after neoadjuvant chemotherapy": null,
+"chebi|after nmp": null,
+"chebi|after pfspz priming dose": null,
+"chebi|after taking sr": null,
+"chebi|agent not stated": null,
+"chebi|aki": null,
+"chebi|akt inhibitor": null,
+"chebi|albendazole": [
+"CHEBI:16664",
+"albendazole"
+],
+"chebi|alefacept": [
+"CHEBI:749492",
+"alefacept"
+],
+"chebi|alk inhibitor": [
+"CHEBI:62434",
+"EC 2.7.10.1 (receptor protein-tyrosine kinase) inhibitor"
+],
+"chebi|all-trans retinoic acid (atra": null,
+"chebi|allo15mcar-nkt": null,
+"chebi|alpha-synuclein fibril": null,
+"chebi|amg510": [
+"CHEBI:178199",
+"sotorasib"
+],
+"chebi|amino acids": [
+"CHEBI:749563",
+"amino acids"
+],
+"chebi|amino acids (original concentration": null,
+"chebi|amlodipine": [
+"CHEBI:2668",
+"amlodipine"
+],
+"chebi|ammonium pyrrolidinedithiocarbamate": [
+"CHEBI:234321",
+"ammonium pyrrolidinedithiocarbamate"
+],
+"chebi|amrt (amt": null,
+"chebi|amt (as2863619, anti-tnfr2, tgfbeta": null,
+"chebi|androgen deprivation therapy": null,
+"chebi|ang2": null,
+"chebi|anti-beta1 integrin 4b4": null,
+"chebi|anti-cd3/anti-cd28": null,
+"chebi|anti-cd3/cd28": null,
+"chebi|anti-cd3/cd28 commercial beads": null,
+"chebi|anti-cd3/cd28 graphene oxide platform": null,
+"chebi|anti-cd3/cd28/cd2 re": null,
+"chebi|anti-ctla4": null,
+"chebi|anti-igg": null,
+"chebi|anti-il-12/23": null,
+"chebi|anti-pd-1": null,
+"chebi|anti-pd-1 monotherapy": null,
+"chebi|anti-pd-1 therapy": null,
+"chebi|anti-pd-1/pd-l1 therapy and chemotherapy": null,
+"chebi|anti-pd-l1": [
+"CHEBI:755740",
+"atezolizumab"
+],
+"chebi|anti-pd1 therapy": null,
+"chebi|anti-qbeta": null,
+"chebi|anti-qbeta (inactive odn": null,
+"chebi|anti-tnf": null,
+"chebi|anti-vegf": null,
+"chebi|antigen encounter": null,
+"chebi|aoos": null,
+"chebi|aortic stenosis": null,
+"chebi|apc feeder": null,
+"chebi|apd-1 immune checkpoint blockade": null,
+"chebi|apheresis": null,
+"chebi|ars-1620 dosage series": null,
+"chebi|art": null,
+"chebi|art over 1 year": null,
+"chebi|art under": null,
+"chebi|artemether": [
+"CHEBI:195280",
+"artemether"
+],
+"chebi|ascl1": null,
+"chebi|ascl1 and dlx2": null,
+"chebi|aspirin": [
+"CHEBI:15365",
+"acetylsalicylic acid"
+],
+"chebi|at relapse in the oasis trial": null,
+"chebi|atf5, prox1 and cyp3a4 activation": null,
+"chebi|ato and dac co": null,
+"chebi|atorvastatin": [
+"CHEBI:39548",
+"atorvastatin"
+],
+"chebi|avapritinib": [
+"CHEBI:756628",
+"avapritinib"
+],
+"chebi|azacitidine": [
+"CHEBI:2038",
+"5-azacytidine"
+],
+"chebi|azd1775": [
+"CHEBI:91414",
+"adavosertib"
+],
+"chebi|azd1775 (wee1 inhibitor": null,
+"chebi|azd4205": [
+"CHEBI:757725",
+"golidocitinib"
+],
+"chebi|azd5582": null,
+"chebi|azithromycin": [
+"CHEBI:2955",
+"azithromycin"
+],
+"chebi|azt/nvp": null,
+"chebi|baf312 (siponimod": null,
+"chebi|bap(j) medium": null,
+"chebi|baricitinib": [
+"CHEBI:95341",
+"baricitinib"
+],
+"chebi|bay 60-6583 m2 (bay-m": null,
+"chebi|bcl6 and ezh2 inhibitors": null,
+"chebi|before dexamethasone": null,
+"chebi|before inclusion in the oasis trial": null,
+"chebi|before taking sr": null,
+"chebi|before venetoclax": null,
+"chebi|bevacizumab": [
+"CHEBI:749495",
+"bevacizumab"
+],
+"chebi|bevacizumab (anti-vegf": null,
+"chebi|bexmarilimab": [
+"CHEBI:758017",
+"bexmarilimab"
+],
+"chebi|bfgf": null,
+"chebi|bintrafusp alfa": [
+"CHEBI:757448",
+"bintrafusp alfa"
+],
+"chebi|bintrafusp alfa alone": null,
+"chebi|bioprinted peg matrix": null,
+"chebi|bioprinted tissue": null,
+"chebi|bioprinting": null,
+"chebi|bioreactor cardiac organoids": null,
+"chebi|bioreactor differentiation": null,
+"chebi|blu9931": null,
+"chebi|blu9931 then release": null,
+"chebi|bme": null,
+"chebi|bme coat": null,
+"chebi|bortezomib": [
+"CHEBI:52717",
+"bortezomib"
+],
+"chebi|bortezomib-melphalan-prednisolone": null,
+"chebi|brefeldin a": [
+"CHEBI:48080",
+"brefeldin A"
+],
+"chebi|btk inhibitor": [
+"CHEBI:76617",
+"EC 2.7.10.2 (non-specific protein-tyrosine kinase) inhibitor"
+],
+"chebi|butyrate": [
+"CHEBI:17968",
+"butyrate"
+],
+"chebi|bxb1 integrase transfected": null,
+"chebi|c. neoformans": null,
+"chebi|c1q": null,
+"chebi|c59": [
+"CHEBI:235513",
+"Wnt-C59"
+],
+"chebi|c6 culture": null,
+"chebi|c70 (kdm5 inhibitor": null,
+"chebi|camp": [
+"CHEBI:17489",
+"3',5'-cyclic AMP"
+],
+"chebi|canakinumab, on": null,
+"chebi|cannabidiol, in vivo": null,
+"chebi|cantharidin": [
+"CHEBI:64213",
+"cantharidin"
+],
+"chebi|carboplatin": [
+"CHEBI:31355",
+"carboplatin"
+],
+"chebi|carfilzomib": [
+"CHEBI:65347",
+"carfilzomib"
+],
+"chebi|carmofur": [
+"CHEBI:31360",
+"Carmofur"
+],
+"chebi|castration": null,
+"chebi|cat allergen challenge": null,
+"chebi|cbfbi inhibitor": null,
+"chebi|cd144+ facs sorted": null,
+"chebi|cd3/cd28": null,
+"chebi|cd3/cd28 +cbd -tac": null,
+"chebi|cd3/cd28 activated": null,
+"chebi|cd4+ and cd8+ tcr-t combination": null,
+"chebi|cd4+ tcr-t only": null,
+"chebi|cd8+ tcr-t only": null,
+"chebi|cddo-me": [
+"CHEBI:177406",
+"Bardoxolone methyl"
+],
+"chebi|cdk7i for": null,
+"chebi|ceapin-a7": [
+"CHEBI:747296",
+"Ceapin-A7"
+],
+"chebi|cerebral organoid differentiation": null,
+"chebi|ceria-tpp": null,
+"chebi|ceritinib-resistant": null,
+"chebi|cesarean section": null,
+"chebi|cetuximab": [
+"CHEBI:749550",
+"cetuximab"
+],
+"chebi|chadox1 two doses": null,
+"chebi|chemoradiotherapy": null,
+"chebi|chemotherapy": null,
+"chebi|chemotherapy-naïve": null,
+"chebi|chemotreated": null,
+"chebi|chi3l1 , 500 ng recombinant": null,
+"chebi|chir": null,
+"chebi|chir (nrcsi medium": null,
+"chebi|chir99021": [
+"CHEBI:91091",
+"CHIR 99021"
+],
+"chebi|chloro (as written": null,
+"chebi|cholecystokinin": null,
+"chebi|ciclosporin, mycophenolate, steroids": null,
+"chebi|cigarette smoke": null,
+"chebi|cinobufotalin": [
+"CHEBI:80806",
+"Cinobufotalin"
+],
+"chebi|cisplatin": [
+"CHEBI:27899",
+"cisplatin"
+],
+"chebi|cisplatin, 3 treatments": null,
+"chebi|cisplatin, 5 treatments": null,
+"chebi|cisplatin, relapsed": null,
+"chebi|cisplatin, then holiday": null,
+"chebi|cite-seq antibody panel, 1/25 recommended concentration": null,
+"chebi|cite-seq antibody panel, 1/5 recommended concentration": null,
+"chebi|cite-seq antibody panel, 2x recommended concentration": null,
+"chebi|cite-seq antibody panel, recommended concentration": null,
+"chebi|cl307": null,
+"chebi|cl307 (tlr7": null,
+"chebi|cldn2 inhibitor (ym201636": null,
+"chebi|clofarabine": [
+"CHEBI:681569",
+"clofarabine"
+],
+"chebi|clofazimine": [
+"CHEBI:3749",
+"clofazimine"
+],
+"chebi|cmp-001": null,
+"chebi|cobimetinib (double resistant": null,
+"chebi|cocaine": [
+"CHEBI:27958",
+"cocaine"
+],
+"chebi|cocl2": [
+"CHEBI:29365",
+"phosgene"
+],
+"chebi|collagen i": null,
+"chebi|collagenase: invading": null,
+"chebi|combination therapy": null,
+"chebi|complete medium": null,
+"chebi|concanavalin a": [
+"CHEBI:232423",
+"concanavalin A"
+],
+"chebi|concentrated using arthrex angel system at hematocrit": null,
+"chebi|concurrent chemoradiotherapy": null,
+"chebi|contact inhibition": null,
+"chebi|continuous antigen": null,
+"chebi|conval covid": null,
+"chebi|cortical differentiation": null,
+"chebi|cpg-a": null,
+"chebi|cpg-a odn 2216": null,
+"chebi|crizotinib withdrawn, day 16": null,
+"chebi|crizotinib, day 8": null,
+"chebi|cryoperserved after thawing": null,
+"chebi|cryopreserved at -80c then thawed": null,
+"chebi|cryostor": null,
+"chebi|culture": null,
+"chebi|culture condition 1": null,
+"chebi|culture condition 2": null,
+"chebi|culture condition a (undefined code": null,
+"chebi|culture condition b (undefined code": null,
+"chebi|culture condition c (undefined code": null,
+"chebi|culture condition d (undefined code": null,
+"chebi|culture for": null,
+"chebi|culture with stressor": null,
+"chebi|cultured": null,
+"chebi|cultured in mammosphere conditions": null,
+"chebi|cultured with additional cholesterol": null,
+"chebi|current smoker": null,
+"chebi|current smoker, copd": null,
+"chebi|cyclopamine a": null,
+"chebi|cyclophosphamide": [
+"CHEBI:4027",
+"cyclophosphamide"
+],
+"chebi|cytarabine": [
+"CHEBI:28680",
+"cytarabine"
+],
+"chebi|cytarabine (arac": null,
+"chebi|d14": null,
+"chebi|dab solution (0, dab, 0, h2o2 in 0.1m tris-hcl buffer": null,
+"chebi|dabrafenib": [
+"CHEBI:75045",
+"dabrafenib"
+],
+"chebi|dac": [
+"CHEBI:749378",
+"decitabine"
+],
+"chebi|daclatasvir": [
+"CHEBI:82977",
+"daclatasvir"
+],
+"chebi|dapt (notch inhibition": null,
+"chebi|dapt (notch inhibitor": null,
+"chebi|dasatinib": [
+"CHEBI:49375",
+"dasatinib (anhydrous)"
+],
+"chebi|dasatinib and prednisone": null,
+"chebi|dasatinib, abl001 and prednisone": null,
+"chebi|day 0": null,
+"chebi|day 14": null,
+"chebi|day 16 of differentiation": null,
+"chebi|day 21": null,
+"chebi|day 28 of differentiation": null,
+"chebi|day 62 of differentiation": null,
+"chebi|day1": null,
+"chebi|day8": null,
+"chebi|deab": [
+"CHEBI:86195",
+"3-allyl-2-[2-(diethylamino)ethoxy]benzaldehyde"
+],
+"chebi|decellularized spinal cord matrix": null,
+"chebi|decitabine": [
+"CHEBI:749378",
+"decitabine"
+],
+"chebi|decitabine (dac": null,
+"chebi|deferasirox": [
+"CHEBI:49005",
+"deferasirox"
+],
+"chebi|dehydrated rbcs in healthy rbcs": null,
+"chebi|delanzomib": [
+"CHEBI:141530",
+"delanzomib"
+],
+"chebi|den-181, 0.3 ml": null,
+"chebi|den-181, 1 ml": null,
+"chebi|den-181, 3 ml": null,
+"chebi|denosumab": [
+"CHEBI:749681",
+"denosumab"
+],
+"chebi|designer peptide k90-114tat": null,
+"chebi|dexamethasone": [
+"CHEBI:41879",
+"dexamethasone"
+],
+"chebi|differentiated": null,
+"chebi|differentiated for": null,
+"chebi|differentiation": null,
+"chebi|differentiation according to protocol": null,
+"chebi|differentiation in ivc1-ivc2 media": null,
+"chebi|differentiation media": null,
+"chebi|differentiation medium": null,
+"chebi|differentiation medium (dm": null,
+"chebi|differentiation medium (faf": null,
+"chebi|differentiation medium washout": null,
+"chebi|digoxin": [
+"CHEBI:4551",
+"digoxin"
+],
+"chebi|dihydrotestosterone": [
+"CHEBI:16330",
+"17beta-hydroxy-5alpha-androstan-3-one"
+],
+"chebi|dimerizer (dd": null,
+"chebi|directed maturation": null,
+"chebi|disease": null,
+"chebi|diseased": null,
+"chebi|dmem with fbs": null,
+"chebi|docetaxel": [
+"CHEBI:755540",
+"docetaxel"
+],
+"chebi|domatinostat (hdac inhibitor": null,
+"chebi|donor heart": null,
+"chebi|dopamine": [
+"CHEBI:18243",
+"dopamine"
+],
+"chebi|dot1l inhibition": null,
+"chebi|dot1l inhibitor pre": null,
+"chebi|dox": null,
+"chebi|dox, tra-1-60 negative sorted": null,
+"chebi|doxorubicin": [
+"CHEBI:28748",
+"doxorubicin"
+],
+"chebi|doxorubicin then recovery": null,
+"chebi|doxorubicin, then holiday": null,
+"chebi|doxycycline": [
+"CHEBI:50845",
+"doxycycline"
+],
+"chebi|doxycycline (sox10 induction": null,
+"chebi|doxycycline , brm induced": null,
+"chebi|doxycycline from day 0": null,
+"chebi|doxycycline from day 14": null,
+"chebi|doxycycline regimen 1": null,
+"chebi|doxycycline regimen 3": null,
+"chebi|doxycycline regimen 3 then without doxycycline": null,
+"chebi|doxycycline, (brm induction": null,
+"chebi|doxycycline, days 5 to 18": null,
+"chebi|doxycycline-induced hrasv12": null,
+"chebi|dual smad inhibition": null,
+"chebi|dupilumab": [
+"CHEBI:753623",
+"dupilumab"
+],
+"chebi|durvalumab": [
+"CHEBI:755270",
+"durvalumab"
+],
+"chebi|durvalumab (anti-pd-l1": null,
+"chebi|dy131": [
+"CHEBI:228584",
+"DY131"
+],
+"chebi|dznep": null,
+"chebi|e coli lysate": null,
+"chebi|e2 depletion": null,
+"chebi|e2 deprivation": null,
+"chebi|e2 supplement (no deprivation": null,
+"chebi|ebv-positive hk1 exosomes, 50 ug": null,
+"chebi|egcg, 600 mg daily for two weeks": null,
+"chebi|egfp only": null,
+"chebi|egfr-tki resistant": null,
+"chebi|elacestrant, /day": null,
+"chebi|eltrombopag": [
+"CHEBI:85010",
+"eltrombopag"
+],
+"chebi|emb": [
+"CHEBI:4877",
+"ethambutol"
+],
+"chebi|emm1 maturation strategy": null,
+"chebi|emm2/1 maturation strategy": null,
+"chebi|empty construct, igg": null,
+"chebi|empty vector": null,
+"chebi|endoderm promoted": null,
+"chebi|endometriosis": null,
+"chebi|endurance exercise, at vo2max": null,
+"chebi|engrafted, no aav vector": null,
+"chebi|entinostat": [
+"CHEBI:132082",
+"entinostat"
+],
+"chebi|enzalutamide": [
+"CHEBI:68534",
+"enzalutamide"
+],
+"chebi|enzalutamide (adt and androgen receptor antagonist": null,
+"chebi|enzalutamide for": null,
+"chebi|enzalutamide maintained (resistant lines": null,
+"chebi|enzymatic dissociation": null,
+"chebi|enzymatic dissociation (shaker-based": null,
+"chebi|eps medium (lcdm": null,
+"chebi|erdafitinib": [
+"CHEBI:232556",
+"Erdafitinib"
+],
+"chebi|erlotinib": [
+"CHEBI:114785",
+"erlotinib"
+],
+"chebi|erlotinib, (pc9 persister": null,
+"chebi|esk1* drug": null,
+"chebi|estradiol": [
+"CHEBI:23965",
+"estradiol"
+],
+"chebi|estradiol (e2": null,
+"chebi|estradiol (e2), 1 mg pellet": null,
+"chebi|estradiol (e2), chronic": null,
+"chebi|estrogen pellet": null,
+"chebi|ethanol": [
+"CHEBI:16236",
+"ethanol"
+],
+"chebi|eto": [
+"CHEBI:27561",
+"oxirane"
+],
+"chebi|etoposide": [
+"CHEBI:4911",
+"etoposide"
+],
+"chebi|evt differentiation": null,
+"chebi|ex smoker, copd": null,
+"chebi|expanded": null,
+"chebi|expansion medium": null,
+"chebi|experimental endovascular device": null,
+"chebi|ezh2 inhibitor": [
+"CHEBI:167694",
+"EC 2.1.1.43 (enhancer of zeste homolog 2) inhibitor"
+],
+"chebi|ezh2 inhibitor (gsk126": null,
+"chebi|ezh2 inhibitor unc1999": null,
+"chebi|facs sorting": null,
+"chebi|fast relaxing collagen matrix": null,
+"chebi|fentanyl withdrawal": null,
+"chebi|fentanyl, acute": null,
+"chebi|fentanyl, chronic": null,
+"chebi|fentanyl, for": null,
+"chebi|fialuridine": [
+"CHEBI:748854",
+"fialuridine"
+],
+"chebi|fibril": null,
+"chebi|fibroblasts alone": null,
+"chebi|fluphenazine": [
+"CHEBI:5123",
+"fluphenazine"
+],
+"chebi|folfox": null,
+"chebi|followup": null,
+"chebi|forskolin, alternate day": null,
+"chebi|forskolin, daily": null,
+"chebi|foxo inhibitor": null,
+"chebi|fresh": null,
+"chebi|fresh tumor": null,
+"chebi|freshly harvested, not cultured": null,
+"chebi|freshly isolated": null,
+"chebi|freshly isolated cd8 t": null,
+"chebi|freshly-isolated": null,
+"chebi|frozen": null,
+"chebi|frozen/thawed": null,
+"chebi|fsk": null,
+"chebi|full medium": null,
+"chebi|fulvestrant for": null,
+"chebi|fumonisin b1": [
+"CHEBI:38221",
+"fumonisin B1"
+],
+"chebi|g10 (naked tlr9 agonist": null,
+"chebi|gaba": [
+"CHEBI:16865",
+"gamma-aminobutyric acid"
+],
+"chebi|gamma secretase inhibitor": null,
+"chebi|gamma secretase inhibitor (gsi": null,
+"chebi|gastrin": [
+"CHEBI:75436",
+"gastrin"
+],
+"chebi|gdf11": null,
+"chebi|gdf11 during induction": null,
+"chebi|gdf11, 100": null,
+"chebi|gdf11, 50": null,
+"chebi|gelnb-ch click hydrogel": null,
+"chebi|gemcitabine": [
+"CHEBI:175901",
+"gemcitabine"
+],
+"chebi|gene-edited (3xnls": null,
+"chebi|gilteritinib, daily": null,
+"chebi|giredestrant": [
+"CHEBI:758216",
+"giredestrant"
+],
+"chebi|glp1ra": null,
+"chebi|glucocorticoids": [
+"CHEBI:24261",
+"glucocorticoid"
+],
+"chebi|glucocorticoids alone": null,
+"chebi|glutamate": [
+"CHEBI:16015",
+"L-glutamic acid"
+],
+"chebi|gm-csf and pembrolizumab": null,
+"chebi|goserelin": [
+"CHEBI:5523",
+"Goserelin"
+],
+"chebi|gpv/rtv drug on": null,
+"chebi|grass pollen allergics": null,
+"chebi|grass pollen slit": null,
+"chebi|gravity-driven flow": null,
+"chebi|grown in 6-well plate": null,
+"chebi|grown in culture": null,
+"chebi|grown in matrigel/collagen matrix": null,
+"chebi|gut-on-a-chip, mechanodynamic culture": null,
+"chebi|gw3965": null,
+"chebi|gw843682x": [
+"CHEBI:91334",
+"GW843682X"
+],
+"chebi|h1n1 antigen": null,
+"chebi|harmine": [
+"CHEBI:28121",
+"harmine"
+],
+"chebi|hep14": null,
+"chebi|hepatic stellate differentiation": null,
+"chebi|hg1e-gata1 transgene": null,
+"chebi|high kyn": null,
+"chebi|high retinoic acid": null,
+"chebi|hma-ven (hypomethylating agent": null,
+"chebi|homocysteine with vitamin b12, day 21": null,
+"chebi|house dust mite allergen challenge": null,
+"chebi|hras v12 transformed": null,
+"chebi|human embryonic stem exosomes": null,
+"chebi|human gastric ecm, with matrigel": null,
+"chebi|human patient": null,
+"chebi|hyaluronan 35 kda": null,
+"chebi|hyaluronic acid-coated fibrin microbead scaffold": null,
+"chebi|hydrocortisone": [
+"CHEBI:17650",
+"cortisol"
+],
+"chebi|hyperoxia": null,
+"chebi|hyperoxia, chronic": null,
+"chebi|hypomethylating agent": null,
+"chebi|i-brd9": [
+"CHEBI:747477",
+"I-BRD9"
+],
+"chebi|ibd, engineered ev": null,
+"chebi|ibd, no ev": null,
+"chebi|ibet151": null,
+"chebi|iblastoid medium": null,
+"chebi|iblastoid medium with hydrogel": null,
+"chebi|ibrutinib": [
+"CHEBI:76612",
+"ibrutinib"
+],
+"chebi|idoxuridine (idu": null,
+"chebi|img": null,
+"chebi|immtac": null,
+"chebi|immune checkpoint inhibitor": null,
+"chebi|immunomagnetic c-kit selection": null,
+"chebi|immunosuppressant": [
+"CHEBI:35705",
+"immunosuppressive agent"
+],
+"chebi|in vitro": null,
+"chebi|inactive ulcerative colitis (human": null,
+"chebi|inarigivir soproxil": [
+"CHEBI:749132",
+"inarigivir soproxil"
+],
+"chebi|incubation": null,
+"chebi|inflammatory bowel disease (ibd": null,
+"chebi|inhibitor": [
+"CHEBI:35222",
+"inhibitor"
+],
+"chebi|initial carboplatin and etoposide": null,
+"chebi|intact pfor protein": null,
+"chebi|intense light (32k lux": null,
+"chebi|interleukin 1 beta": null,
+"chebi|interleukin 11": null,
+"chebi|interleukin 27 m2 (27-mac": null,
+"chebi|interleukin 6 m2 (6-m": null,
+"chebi|interleukin-1 beta": null,
+"chebi|interleukin-13": null,
+"chebi|interleukin-17": null,
+"chebi|interleukin-17a": null,
+"chebi|interleukin-22": null,
+"chebi|interleukin-4": null,
+"chebi|interstitial flow": null,
+"chebi|intesticult ogm (human": null,
+"chebi|intesticult plus": null,
+"chebi|iodoacetamide conversion": null,
+"chebi|ipilimumab": [
+"CHEBI:231679",
+"ipilimumab"
+],
+"chebi|ipilimumab, week 6": null,
+"chebi|ipsc-derived islets": null,
+"chebi|isolated": null,
+"chebi|isrib": [
+"CHEBI:232338",
+"ISRIB"
+],
+"chebi|isx-9 (bimdp medium": null,
+"chebi|isx9": null,
+"chebi|ivermectin": [
+"CHEBI:6078",
+"ivermectin"
+],
+"chebi|iwp-2": [
+"CHEBI:125649",
+"IWP-2"
+],
+"chebi|iwp2": [
+"CHEBI:125649",
+"IWP-2"
+],
+"chebi|iwp2 , final": null,
+"chebi|iwr": null,
+"chebi|iwr1": null,
+"chebi|ixa4": null,
+"chebi|ixazomib citrate": [
+"CHEBI:90939",
+"ixazomib citrate"
+],
+"chebi|jak inhibitor": null,
+"chebi|jnk-in-8": null,
+"chebi|jnkin8 omitted": null,
+"chebi|jq1": [
+"CHEBI:137113",
+"JQ1"
+],
+"chebi|jq1 (bet inhibitor": null,
+"chebi|jrd-sik1/2i-3": null,
+"chebi|jte-607": [
+"CHEBI:167629",
+"JTE-607 dihydrochloride"
+],
+"chebi|jte-607 (cpa inhibition": null,
+"chebi|jurkat line mixture": null,
+"chebi|k18 tau fibrils, 1.5 ug": null,
+"chebi|k18 tau fibrils, 3 ug": null,
+"chebi|k21 (silane derivative": null,
+"chebi|k562 aml line challenge": null,
+"chebi|k562 antigen challenge": null,
+"chebi|ketorolac": [
+"CHEBI:6129",
+"ketorolac"
+],
+"chebi|kidney organoid protocol": null,
+"chebi|kirigami electronics integrated": null,
+"chebi|laminin-111 defined culture": null,
+"chebi|larry barcode injection": null,
+"chebi|laser panretinal photocoagulation": null,
+"chebi|laser panretinal photocoagulation alone": null,
+"chebi|ldn induction": null,
+"chebi|ldn-193189": [
+"CHEBI:747377",
+"LDN-193189"
+],
+"chebi|lenalidomide": [
+"CHEBI:63791",
+"lenalidomide"
+],
+"chebi|leptin": [
+"CHEBI:81571",
+"Leptin"
+],
+"chebi|levothyroxine only (no ici": null,
+"chebi|lfa-1 inhibitor": null,
+"chebi|light-induction": null,
+"chebi|lipopolysaccharide": [
+"CHEBI:16412",
+"lipopolysaccharide"
+],
+"chebi|liproxstatin-1": [
+"CHEBI:173097",
+"liproxstatin-1"
+],
+"chebi|lithium": [
+"CHEBI:30145",
+"lithium atom"
+],
+"chebi|lmq adjuvant, culture": null,
+"chebi|long-covid": null,
+"chebi|long-term e2 deprivation (lted": null,
+"chebi|low crp": null,
+"chebi|low-intensity pulsed ultrasound": null,
+"chebi|low-quality feeder (stressed": null,
+"chebi|lps": [
+"CHEBI:89981",
+"LPS with O-antigen"
+],
+"chebi|lps and nigericin": null,
+"chebi|lps tolerance ( lps, rest, restimulation": null,
+"chebi|lsd1 inhibition": null,
+"chebi|luspatercept": [
+"CHEBI:755086",
+"luspatercept"
+],
+"chebi|lv-19bbz with pd1 knockout": null,
+"chebi|lv_not uf": null,
+"chebi|lv_uf": null,
+"chebi|lxra": null,
+"chebi|ly364947": [
+"CHEBI:91198",
+"LY 364947"
+],
+"chebi|lytic reactivation, doxycycline": null,
+"chebi|mab13, integrin beta-1 inhibition": null,
+"chebi|macitentan": [
+"CHEBI:76607",
+"macitentan"
+],
+"chebi|macrophages": null,
+"chebi|manganese": [
+"CHEBI:18291",
+"manganese atom"
+],
+"chebi|matrigel": null,
+"chebi|mcm": null,
+"chebi|mcmp-001": null,
+"chebi|medroxyprogesterone acetate (mpa": null,
+"chebi|mek inhibitor": [
+"CHEBI:79091",
+"EC 2.7.11.24 (mitogen-activated protein kinase) inhibitor"
+],
+"chebi|metabolic targeting": null,
+"chebi|metformin": [
+"CHEBI:6801",
+"metformin"
+],
+"chebi|methamphetamine": [
+"CHEBI:6809",
+"methamphetamine"
+],
+"chebi|methanol": [
+"CHEBI:17790",
+"methanol"
+],
+"chebi|methanol fixation for": null,
+"chebi|methotrexate": [
+"CHEBI:44185",
+"methotrexate"
+],
+"chebi|methotrexate 15 mg weekly": null,
+"chebi|methylmercury": [
+"CHEBI:49747",
+"methylmercury(1+)"
+],
+"chebi|mgt133": null,
+"chebi|microglial differentiation": null,
+"chebi|midostaurin": [
+"CHEBI:63452",
+"midostaurin"
+],
+"chebi|minimal medium": null,
+"chebi|mir-200b-3p inhibitor": null,
+"chebi|mir-874 transfection": null,
+"chebi|mm maturation strategy": null,
+"chebi|monolayer differentiation": null,
+"chebi|monomeric crp": null,
+"chebi|motolimod (tlr8 agonist": null,
+"chebi|mox (as written": null,
+"chebi|moxifloxacin": [
+"CHEBI:63611",
+"moxifloxacin"
+],
+"chebi|mpa": [
+"CHEBI:138016",
+"5-(N-methyl-N-propyl)amiloride"
+],
+"chebi|mr1/5-op-ru tetramer": null,
+"chebi|mrna transfections": null,
+"chebi|mrp8/14": null,
+"chebi|mrtx1133 (kras g inhibitor), resistant": null,
+"chebi|ms": [
+"CHEBI:73613",
+"Met-Ser"
+],
+"chebi|msc2581131": null,
+"chebi|mscyap-psma administration": null,
+"chebi|mtesr-1 medium": null,
+"chebi|mvac chemotherapy": null,
+"chebi|mycophenolate mofetil": [
+"CHEBI:8764",
+"mycophenolate mofetil"
+],
+"chebi|myosin activator amg2591713": null,
+"chebi|naive": null,
+"chebi|natural killer": null,
+"chebi|navitoclax": [
+"CHEBI:131174",
+"navitoclax"
+],
+"chebi|naïve": null,
+"chebi|nct-503 (phgdh inhibitor": null,
+"chebi|neca": [
+"CHEBI:73284",
+"N-ethyl-5'-carboxamidoadenosine"
+],
+"chebi|neca alone": null,
+"chebi|neoadjuvant chemotherapy": null,
+"chebi|neoadjuvant chemotherapy (carboplatin": null,
+"chebi|neoadjuvant chemotherapy, fp": null,
+"chebi|neocuproine": [
+"CHEBI:91222",
+"neocuproine"
+],
+"chebi|neural differentiation": null,
+"chebi|neural induction": null,
+"chebi|neurod1": null,
+"chebi|neurod1 induction": null,
+"chebi|neurogenic differentiation": null,
+"chebi|never smoker": null,
+"chebi|never smoker, healthy": null,
+"chebi|newly diagnosed gbm": null,
+"chebi|nf": [
+"CHEBI:141424",
+"Asn-Phe"
+],
+"chebi|niclosamide": [
+"CHEBI:7553",
+"niclosamide"
+],
+"chebi|nicotine": [
+"CHEBI:18723",
+"nicotine"
+],
+"chebi|nilotinib": [
+"CHEBI:52172",
+"nilotinib"
+],
+"chebi|nilotinib, each": null,
+"chebi|nirsevimab": [
+"CHEBI:757050",
+"nirsevimab"
+],
+"chebi|nivolumab": [
+"CHEBI:231614",
+"Nivolumab"
+],
+"chebi|nivolumab (anti-pd-1": null,
+"chebi|nivolumab (anti-pd1": null,
+"chebi|nmma": null,
+"chebi|nmp, day 0": null,
+"chebi|nms-p715 for": null,
+"chebi|nocodazole": [
+"CHEBI:34892",
+"nocodazole"
+],
+"chebi|normoglycemic donor exosomes": null,
+"chebi|not applicable (adjacent normal": null,
+"chebi|not perfused": null,
+"chebi|nuclei extraction": null,
+"chebi|nucleoside analogues": [
+"CHEBI:60783",
+"nucleoside analogue"
+],
+"chebi|octanoic acid": [
+"CHEBI:28837",
+"octanoic acid"
+],
+"chebi|odontogenic differentiation": null,
+"chebi|oestrogen deprived": null,
+"chebi|of adipogenic differentiation": null,
+"chebi|ohsv": null,
+"chebi|olaparib": [
+"CHEBI:83766",
+"olaparib"
+],
+"chebi|oligomeric amyloid beta": null,
+"chebi|oligomeric tau": null,
+"chebi|om-85 with anti-tlr2/tlr4 blockade": null,
+"chebi|on >20 mg prednisone": null,
+"chebi|on biologics": null,
+"chebi|on ibrutinib (day +1": null,
+"chebi|on immunosuppressant": null,
+"chebi|on tebentafusp": null,
+"chebi|one year after slit": null,
+"chebi|opc differentiation": null,
+"chebi|orbital mixing": null,
+"chebi|organoid": null,
+"chebi|organoids alone": null,
+"chebi|ory-1001": [
+"CHEBI:234592",
+"Iadademstat"
+],
+"chebi|osimertinib": [
+"CHEBI:90943",
+"osimertinib"
+],
+"chebi|other": null,
+"chebi|other therapy": null,
+"chebi|otic differentiation": null,
+"chebi|ovariectomy, estradiol withdrawal": null,
+"chebi|oxldl incubation": null,
+"chebi|p. vivax plasma-derived evs": null,
+"chebi|paclitaxel": [
+"CHEBI:45863",
+"paclitaxel"
+],
+"chebi|palbociclib": [
+"CHEBI:85993",
+"palbociclib"
+],
+"chebi|palbociclib for": null,
+"chebi|palivizumab": [
+"CHEBI:749496",
+"palivizumab"
+],
+"chebi|palmitic acid": [
+"CHEBI:15756",
+"hexadecanoic acid"
+],
+"chebi|pan-caspase inhibitor idn-6556": null,
+"chebi|pancreatic progenitor differentiation": null,
+"chebi|panobinostat": [
+"CHEBI:85990",
+"panobinostat"
+],
+"chebi|panobinostat (hdac inhibitor": null,
+"chebi|panobinostat (lbh-589": null,
+"chebi|parent line, not labelled": null,
+"chebi|pbmcs alone": null,
+"chebi|pcl-pvac-peg 3a medium": null,
+"chebi|pd03": null,
+"chebi|pd0325901": [
+"CHEBI:88249",
+"PD 0325901"
+],
+"chebi|pda83": null,
+"chebi|pda83 then n2b27": null,
+"chebi|pde5 inhibitor": [
+"CHEBI:71942",
+"EC 3.1.4.35 (3',5'-cyclic-GMP phosphodiesterase) inhibitor"
+],
+"chebi|pelabresib (bet inhibitor), twice daily": null,
+"chebi|pembrolizumab": null,
+"chebi|pembrolizumab 200mg q3w": null,
+"chebi|pembrolizumab, carboplatin, paclitaxel and anthracycline": null,
+"chebi|pep": [
+"CHEBI:18021",
+"phosphoenolpyruvate"
+],
+"chebi|peptide expansion": null,
+"chebi|perfused": null,
+"chebi|perfused chip": null,
+"chebi|peri-gastruloid formation protocol": null,
+"chebi|pericyte assembloid": null,
+"chebi|persister": null,
+"chebi|pevonedistat hydrochloride": [
+"CHEBI:754983",
+"pevonedistat hydrochloride"
+],
+"chebi|pf0517515 (acc inhibitor": null,
+"chebi|pf4 phage": null,
+"chebi|pff alpha-synuclein": null,
+"chebi|pfi-90": null,
+"chebi|pgclc protocol": null,
+"chebi|ph ranging 7.2-7.6": null,
+"chebi|phentolamine": [
+"CHEBI:8081",
+"phentolamine"
+],
+"chebi|physiologic flow": null,
+"chebi|physoxia (necmphys": null,
+"chebi|pi3k inhibitor": [
+"CHEBI:50914",
+"EC 2.7.1.137 (phosphatidylinositol 3-kinase) inhibitor"
+],
+"chebi|pm2.5 particulate matter": null,
+"chebi|pma/ionomycin": null,
+"chebi|pnipaam-peg hydrogel present": null,
+"chebi|poly(i:c": null,
+"chebi|polya rna": null,
+"chebi|post": null,
+"chebi|post anti-pd-1 therapy": null,
+"chebi|post hcw9218 (cycle 3": null,
+"chebi|post paraquat-poisoning": null,
+"chebi|post-bmt": null,
+"chebi|post-chemotherapy": null,
+"chebi|post-engraftment, no vector": null,
+"chebi|post-neoadjuvant chemotherapy": null,
+"chebi|post-wgd": null,
+"chebi|pp121 ( , d15-d20": null,
+"chebi|prexasertib, relapsed": null,
+"chebi|primary": null,
+"chebi|primary culture": null,
+"chebi|primary rcc tumor thrombus": null,
+"chebi|primed": null,
+"chebi|primed medium": null,
+"chebi|prior chemotherapy": null,
+"chebi|prior immune checkpoint blockade therapy": null,
+"chebi|progesterone (p4": null,
+"chebi|progressed on carboplatin-irinotecan": null,
+"chebi|proinflammatory macrophage": null,
+"chebi|proliferation media": null,
+"chebi|propofol": [
+"CHEBI:44915",
+"propofol"
+],
+"chebi|prostratin": [
+"CHEBI:69818",
+"prostratin"
+],
+"chebi|prv": null,
+"chebi|ptri": null,
+"chebi|pu-h71": [
+"CHEBI:42928",
+"8-[(6-IODO-1,3-BENZODIOXOL-5-YL)THIO]-9-[3-(ISOPROPYLAMINO)PROPYL]-9H-PURIN-6-AMINE"
+],
+"chebi|pu.1, irf8, batf3 (pib": null,
+"chebi|pulmonary metastasis": null,
+"chebi|purmorphamine gradient": null,
+"chebi|pxgl medium": null,
+"chebi|pxgl naive culture": null,
+"chebi|quercetin, 500 mg twice daily": null,
+"chebi|quizartinib": [
+"CHEBI:90217",
+"quizartinib"
+],
+"chebi|r-spondin1": null,
+"chebi|r848": [
+"CHEBI:36706",
+"resiquimod"
+],
+"chebi|r848 (tlr7 agonist": null,
+"chebi|r848 (tlr7/8 agonist": null,
+"chebi|rac1 inhibitor": [
+"CHEBI:197347",
+"Rac1 inhibitor"
+],
+"chebi|rac1 inhibitor (nsc23766": null,
+"chebi|radiofrequency": null,
+"chebi|rankl": null,
+"chebi|rapalink-1 (mtor inhibitor": null,
+"chebi|rapamycin": [
+"CHEBI:9168",
+"sirolimus"
+],
+"chebi|rapamycin (cr": null,
+"chebi|rcl medium": null,
+"chebi|recombinant human tpo": null,
+"chebi|recovery": null,
+"chebi|recovery after pf0517515": null,
+"chebi|recurrent gbm, immunotherapy-naive": null,
+"chebi|recurrent gbm, neoadjuvant anti-pd-1": null,
+"chebi|recurrent gic xenograft": null,
+"chebi|redhc": null,
+"chebi|redhv": null,
+"chebi|reduced flow": null,
+"chebi|regimen bcd (code not expanded in bundle": null,
+"chebi|regimen bd (code not expanded in bundle": null,
+"chebi|regimen btd (code not expanded in bundle": null,
+"chebi|regimen pbd (code not expanded in bundle": null,
+"chebi|regimen rbd (code not expanded in bundle": null,
+"chebi|regular medium (dmem, fbs": null,
+"chebi|relapsed": null,
+"chebi|remdesivir pretreatment": null,
+"chebi|reprogrammed from human fibroblasts": null,
+"chebi|reprogramming": null,
+"chebi|retinal (ral": null,
+"chebi|retinoic acid": [
+"CHEBI:26536",
+"retinoic acid"
+],
+"chebi|retinoic acid (ra": null,
+"chebi|retinoic acid and sag": null,
+"chebi|retinoic acid at day 12": null,
+"chebi|revumenib": [
+"CHEBI:758410",
+"revumenib"
+],
+"chebi|ribociclib": [
+"CHEBI:230905",
+"Ribociclib"
+],
+"chebi|ripk1 inhibitor gsk'547": null,
+"chebi|ripk1 inhibitor gsk'547 alone": null,
+"chebi|rock inhibitor y-27632": null,
+"chebi|romiplostim": [
+"CHEBI:749606",
+"romiplostim"
+],
+"chebi|rpmi": null,
+"chebi|rsl3 (gpx4 inhibitor": null,
+"chebi|rsv": null,
+"chebi|ruxolitinib": [
+"CHEBI:66919",
+"ruxolitinib"
+],
+"chebi|rvf": null,
+"chebi|s63845": [
+"CHEBI:234577",
+"S63845"
+],
+"chebi|sag": [
+"CHEBI:138438",
+"3-chloro-N-[trans-4-(methylamino)cyclohexyl]-N-[3-(pyridin-4-yl)benzyl]-1-benzothiophene-2-carboxamide"
+],
+"chebi|sb431542": [
+"CHEBI:91108",
+"SB 431542"
+],
+"chebi|sb939": [
+"CHEBI:95071",
+"pracinostat"
+],
+"chebi|scf": null,
+"chebi|scramble lna": null,
+"chebi|scrambled": null,
+"chebi|scrambled aβ1-42": null,
+"chebi|sendai oskm, day 0": null,
+"chebi|sendai oskm, day 10": null,
+"chebi|sendai oskm, day 3": null,
+"chebi|sendai oskm, day 7": null,
+"chebi|senolytic, abt-263": null,
+"chebi|separate cultures mixed at processing": null,
+"chebi|separately cultured": null,
+"chebi|sepsis-ards": null,
+"chebi|serglycin": null,
+"chebi|sev-oskl": null,
+"chebi|sev-osklh": null,
+"chebi|sevoflurane": [
+"CHEBI:9130",
+"sevoflurane"
+],
+"chebi|shield-1 present": null,
+"chebi|sildenafil": [
+"CHEBI:9139",
+"sildenafil"
+],
+"chebi|simurosertib": [
+"CHEBI:233316",
+"Simurosertib"
+],
+"chebi|sirolimus": [
+"CHEBI:9168",
+"sirolimus"
+],
+"chebi|sitagliptin": [
+"CHEBI:40237",
+"sitagliptin"
+],
+"chebi|sivelestat": [
+"CHEBI:135704",
+"sivelestat"
+],
+"chebi|sleeve gastrectomy": null,
+"chebi|slow relaxing collagen matrix": null,
+"chebi|small molecule differentiation": null,
+"chebi|small molecules": null,
+"chebi|so-l1 oligonucleotide": null,
+"chebi|sodium": [
+"CHEBI:26708",
+"sodium atom"
+],
+"chebi|soluble dlk1": null,
+"chebi|sorted": null,
+"chebi|sotorasib": [
+"CHEBI:178199",
+"sotorasib"
+],
+"chebi|sotorasib , resistant": null,
+"chebi|sphere-forming culture": null,
+"chebi|spheroid culture": null,
+"chebi|spinal cord differentiation": null,
+"chebi|spk100, cag-gfp": null,
+"chebi|spk100, cag-luc": null,
+"chebi|spk100, haat-gfp": null,
+"chebi|sr-18292": null,
+"chebi|sr-18293": null,
+"chebi|standard of care": null,
+"chebi|standard pted embryoid": null,
+"chebi|standard retinoic acid": null,
+"chebi|static culture": null,
+"chebi|static flow": null,
+"chebi|stemline ii medium with human scf, tpo, flt3l": null,
+"chebi|stemspan with sr-1": null,
+"chebi|stemspan with um171": null,
+"chebi|stimulated": null,
+"chebi|streptozotocin": [
+"CHEBI:9288",
+"streptozocin"
+],
+"chebi|subab": null,
+"chebi|subab toxin": null,
+"chebi|sunitinib": [
+"CHEBI:38940",
+"sunitinib"
+],
+"chebi|super-charged nk": null,
+"chebi|surface t- engager, anti-mif": null,
+"chebi|surface t- engager, igg": null,
+"chebi|sv": [
+"CHEBI:74823",
+"Ser-Val"
+],
+"chebi|synthetic aβ1-42": null,
+"chebi|t , direct contact (tco": null,
+"chebi|t , insert (tcm": null,
+"chebi|t0901317": null,
+"chebi|tacrolimus": [
+"CHEBI:756389",
+"tacrolimus"
+],
+"chebi|tacrolimus, mycophenolate, steroids": null,
+"chebi|tak-931": null,
+"chebi|talazoparib": [
+"CHEBI:231344",
+"talazoparib"
+],
+"chebi|talazoparib, relapsed": null,
+"chebi|tamoxifen": [
+"CHEBI:41774",
+"tamoxifen"
+],
+"chebi|tamoxifen citrate": [
+"CHEBI:9397",
+"tamoxifen citrate"
+],
+"chebi|tamoxifen for": null,
+"chebi|tas1440": null,
+"chebi|tas1440 (lsd1 inhibition": null,
+"chebi|tbx20": null,
+"chebi|tcdd": [
+"CHEBI:28119",
+"2,3,7,8-tetrachlorodibenzodioxine"
+],
+"chebi|tcdd transformed": null,
+"chebi|tcs": null,
+"chebi|tcs and ci": null,
+"chebi|tead inhibitor": null,
+"chebi|telaprevir": [
+"CHEBI:68595",
+"telaprevir"
+],
+"chebi|temozolomide": [
+"CHEBI:72564",
+"temozolomide"
+],
+"chebi|tenofovir": [
+"CHEBI:63625",
+"tenofovir (anhydrous)"
+],
+"chebi|teratoma": null,
+"chebi|testosterone": [
+"CHEBI:17347",
+"testosterone"
+],
+"chebi|tf induction, doxycycline": null,
+"chebi|thalidomide": [
+"CHEBI:9513",
+"thalidomide"
+],
+"chebi|thiomyristoyl (tm": null,
+"chebi|thioridazine": [
+"CHEBI:9566",
+"thioridazine"
+],
+"chebi|thyroxine (t4": null,
+"chebi|tigit-fc igg1-light": null,
+"chebi|tigit-fc igg4-light": null,
+"chebi|time point 0": null,
+"chebi|time point 0 - batch 2": null,
+"chebi|time point 1": null,
+"chebi|timosaponin aiii": null,
+"chebi|tipifarnib": [
+"CHEBI:141969",
+"tipifarnib"
+],
+"chebi|tisagenlecleucel (tisa-cel, cd19/4-1bb": null,
+"chebi|tka": null,
+"chebi|tlr": null,
+"chebi|tlr4-ack": null,
+"chebi|tmzrt": null,
+"chebi|tmzrt (naive": null,
+"chebi|tmzrt (resistant": null,
+"chebi|tocilizumab (anti-il-6 receptor": null,
+"chebi|tocilizumab (il-6r blockade": null,
+"chebi|tofacitinib": [
+"CHEBI:71200",
+"tofacitinib"
+],
+"chebi|tofacitinib 5 mg twice daily": null,
+"chebi|tofacitinib, follow-up": null,
+"chebi|topical fluocinonide": null,
+"chebi|topical glucocorticoid": null,
+"chebi|torin1": [
+"CHEBI:84327",
+"torin 1"
+],
+"chebi|total rna": null,
+"chebi|total: non-invading and invading": null,
+"chebi|tpf": null,
+"chebi|tra1-60 negative": null,
+"chebi|trabectedin": [
+"CHEBI:84050",
+"trabectedin"
+],
+"chebi|trametinib": [
+"CHEBI:75998",
+"trametinib"
+],
+"chebi|trametinib (double resistant": null,
+"chebi|trametinib, (dtep": null,
+"chebi|trametinib, (persister": null,
+"chebi|trametinib, high dose": null,
+"chebi|trametinib, low dose": null,
+"chebi|trametinib, low dose then high dose": null,
+"chebi|transduction with gdnf lentivirus": null,
+"chebi|tranyl omitted": null,
+"chebi|trastuzumab": [
+"CHEBI:231601",
+"trastuzumab"
+],
+"chebi|treated": null,
+"chebi|tremelimumab": [
+"CHEBI:753608",
+"tremelimumab"
+],
+"chebi|tri-ad5": null,
+"chebi|tri-specific t engager (tri-tce": null,
+"chebi|troponin modulator amg3360355": null,
+"chebi|trypsinized: non-invading": null,
+"chebi|tsz": null,
+"chebi|tubal sterilization": null,
+"chebi|tumor necrosis factor alpha": null,
+"chebi|tumor tissue": null,
+"chebi|tunicamycin": [
+"CHEBI:29699",
+"tunicamycin"
+],
+"chebi|two years after dupilumab": null,
+"chebi|type 2 diabetic donor exosomes": null,
+"chebi|tz": [
+"CHEBI:43732",
+"thiazole"
+],
+"chebi|ulcerative colitis": null,
+"chebi|um171": null,
+"chebi|um171-expanded cord blood cd34+ (day 7": null,
+"chebi|unactivated": null,
+"chebi|unc 0 to 2": null,
+"chebi|unc 0 to 4": null,
+"chebi|unc0224 (g9a/glp inhibitor": null,
+"chebi|undifferentiated hpsc": null,
+"chebi|unengrafted": null,
+"chebi|unperturbed": null,
+"chebi|unsorted": null,
+"chebi|untransduced": null,
+"chebi|uropathogenic e. coli": null,
+"chebi|valproic acid": [
+"CHEBI:39867",
+"valproic acid"
+],
+"chebi|vascular factors": null,
+"chebi|vascularized kidney organoid": null,
+"chebi|vasculogenic differentiation": null,
+"chebi|vedolizumab (vdz) for": null,
+"chebi|vemurafenib": [
+"CHEBI:63637",
+"vemurafenib"
+],
+"chebi|vemurafenib (resistant": null,
+"chebi|vemurafenib , discontinuous cycles": null,
+"chebi|venetoclax": [
+"CHEBI:133021",
+"venetoclax"
+],
+"chebi|ventral patterning (sag and purmorphamine": null,
+"chebi|vertical mixing": null,
+"chebi|vorinostat, post": null,
+"chebi|vortioxetine": [
+"CHEBI:76016",
+"vortioxetine"
+],
+"chebi|vpx": null,
+"chebi|w-7": null,
+"chebi|were sorted by facs": null,
+"chebi|white adipogenic differentiation": null,
+"chebi|wild type": null,
+"chebi|with scar tissue": null,
+"chebi|wk0": null,
+"chebi|wk1": null,
+"chebi|wk10": null,
+"chebi|wk12": null,
+"chebi|wk2": null,
+"chebi|wk4": null,
+"chebi|wk6": null,
+"chebi|wk8": null,
+"chebi|x2a culture": null,
+"chebi|x2b culture": null,
+"chebi|yst-like differentiation": null,
+"chebi|zinc supplementation": null,
+"chebi|~62.33 years old": null,
+"chebi|~64.14 years old": null,
+"ncbitaxon|aav, moi 625": null,
+"ncbitaxon|aspergillus fumigatus b5233": null,
+"ncbitaxon|c. jejuni ciac deletion mutant": null,
+"ncbitaxon|c. jejuni wild type": null,
+"ncbitaxon|chikv, moi 0.01": null,
+"ncbitaxon|chikv, moi 0.1": null,
+"ncbitaxon|chikv, moi 10": null,
+"ncbitaxon|chlamydia trachomatis l2": null,
+"ncbitaxon|chlamydia trachomatis l2 infection": null,
+"ncbitaxon|clinical rebound": null,
+"ncbitaxon|cmv seronegative": null,
+"ncbitaxon|cmv seropositive": null,
+"ncbitaxon|coccidioides posadasii silveira": null,
+"ncbitaxon|covid-19 recovered": null,
+"ncbitaxon|coxsackievirus b3, moi 20": null,
+"ncbitaxon|coxsackievirus b4": [
+"NCBITaxon:12073",
+"Coxsackievirus B4"
+],
+"ncbitaxon|coxsackievirus b4 infection": null,
+"ncbitaxon|cvb4": [
+"NCBITaxon:12073",
+"Coxsackievirus B4"
+],
+"ncbitaxon|cvb4 infection, time not stated": null,
+"ncbitaxon|d614g": null,
+"ncbitaxon|delta": [
+"NCBITaxon:998453",
+"Delta"
+],
+"ncbitaxon|denv-1 controlled human challenge": null,
+"ncbitaxon|denv-2": null,
+"ncbitaxon|denv-2 infected": null,
+"ncbitaxon|early acute": null,
+"ncbitaxon|early acute infection": null,
+"ncbitaxon|ebv": [
+"NCBITaxon:10376",
+"human gammaherpesvirus 4"
+],
+"ncbitaxon|ebv strain b95-8": null,
+"ncbitaxon|ebv strain m81": null,
+"ncbitaxon|ebv-": null,
+"ncbitaxon|ebv-infected": null,
+"ncbitaxon|efz antiretroviral": null,
+"ncbitaxon|ev-a lentiviral vector": null,
+"ncbitaxon|ev-a71": [
+"NCBITaxon:39054",
+"Enterovirus A71"
+],
+"ncbitaxon|ev-a71 strain tainan/4643/1998": null,
+"ncbitaxon|ev-d68": [
+"NCBITaxon:42789",
+"enterovirus D68"
+],
+"ncbitaxon|ev-d68 strain 18952": null,
+"ncbitaxon|ev-d68 strain 23089": null,
+"ncbitaxon|exposed": null,
+"ncbitaxon|fusobacterium": [
+"NCBITaxon:848",
+"Fusobacterium"
+],
+"ncbitaxon|fusobacterium negative": null,
+"ncbitaxon|fusobacterium positive": null,
+"ncbitaxon|gbs": null,
+"ncbitaxon|gbs infection": null,
+"ncbitaxon|h. pylori": null,
+"ncbitaxon|h. pylori negative": null,
+"ncbitaxon|h. pylori positive": null,
+"ncbitaxon|h1n1 (cal07": null,
+"ncbitaxon|h1n1 a/duck/alberta/35/1976": null,
+"ncbitaxon|h1n1 a/hawaii/70/2019": null,
+"ncbitaxon|h1n1 influenza antigen": null,
+"ncbitaxon|h3n2 (perth09": null,
+"ncbitaxon|h3n2 influenza": null,
+"ncbitaxon|h3n2 influenza infection (a/perth/16/2009": null,
+"ncbitaxon|hcmv non-transmitter": null,
+"ncbitaxon|hcmv tb40/e-gfp": null,
+"ncbitaxon|hcmv tb40/e-gfp infected": null,
+"ncbitaxon|hcmv transmitter": null,
+"ncbitaxon|heat-killed f. nucleatum": null,
+"ncbitaxon|hev delta-orf2": null,
+"ncbitaxon|hev delta-orf2 infection": null,
+"ncbitaxon|hhv-6a integrated (icihhv-6a": null,
+"ncbitaxon|hhv-6b integrated (icihhv-6b": null,
+"ncbitaxon|hiv": [
+"NCBITaxon:11676",
+"Human immunodeficiency virus 1"
+],
+"ncbitaxon|hiv infection": null,
+"ncbitaxon|hiv-": null,
+"ncbitaxon|hiv-1": [
+"NCBITaxon:11676",
+"Human immunodeficiency virus 1"
+],
+"ncbitaxon|hiv-1 bal": null,
+"ncbitaxon|hiv-1 bal infected": null,
+"ncbitaxon|hiv-1 infection on antiretroviral": null,
+"ncbitaxon|hiv-1 nl-ad8": null,
+"ncbitaxon|hiv-cftr transduction": null,
+"ncbitaxon|hiv-gfp transduction": null,
+"ncbitaxon|hiv-infected": null,
+"ncbitaxon|hiv-infected, art": null,
+"ncbitaxon|hiv-positive": null,
+"ncbitaxon|hpv": null,
+"ncbitaxon|hpv negative": null,
+"ncbitaxon|hpv p16": null,
+"ncbitaxon|hpv p16 negative": null,
+"ncbitaxon|hpv p16 positive": null,
+"ncbitaxon|hpv positive": null,
+"ncbitaxon|hpv-": null,
+"ncbitaxon|hpv-negative": null,
+"ncbitaxon|hpv-positive": null,
+"ncbitaxon|hsv-1": [
+"NCBITaxon:10298",
+"Human alphaherpesvirus 1"
+],
+"ncbitaxon|hsv-1 infection": null,
+"ncbitaxon|human astrovirus 1": [
+"NCBITaxon:12456",
+"Human astrovirus 1"
+],
+"ncbitaxon|human astrovirus 1 infection": null,
+"ncbitaxon|igg": null,
+"ncbitaxon|igg negative": null,
+"ncbitaxon|igg positive": null,
+"ncbitaxon|infected (ha and/or m2 positive": null,
+"ncbitaxon|infected macrophages": null,
+"ncbitaxon|infected macrophages alone": null,
+"ncbitaxon|infected with mers-cov": null,
+"ncbitaxon|infection with influenza virus": null,
+"ncbitaxon|influenza a": null,
+"ncbitaxon|influenza a cal07 (h1n1": null,
+"ncbitaxon|influenza a perth09 (h3n2": null,
+"ncbitaxon|influenza a virus": [
+"NCBITaxon:11320",
+"Influenza A virus"
+],
+"ncbitaxon|influenza a virus infected": null,
+"ncbitaxon|influenza pr8-ns1-gfp, moi 0.2": null,
+"ncbitaxon|influenza pr8-ns1-gfp, moi 2.0": null,
+"ncbitaxon|jc": null,
+"ncbitaxon|jc virus deltaagno": null,
+"ncbitaxon|kshv": [
+"NCBITaxon:37296",
+"Human gammaherpesvirus 8"
+],
+"ncbitaxon|kshv (rkshv.219": null,
+"ncbitaxon|kshv infection": null,
+"ncbitaxon|kshv-": null,
+"ncbitaxon|kshv-infected (rkshv.219": null,
+"ncbitaxon|la crosse": null,
+"ncbitaxon|la crosse virus infection": null,
+"ncbitaxon|late acute": null,
+"ncbitaxon|late acute infection": null,
+"ncbitaxon|latent tb": null,
+"ncbitaxon|latent tb infection": null,
+"ncbitaxon|lentiviral transfection of cdk4(r24c)-ras(g12v": null,
+"ncbitaxon|lentiviral vector transduction": null,
+"ncbitaxon|lentivirus": [
+"NCBITaxon:11646",
+"Lentivirus"
+],
+"ncbitaxon|lentivirus infection and sorting": null,
+"ncbitaxon|lentivirus infection, sorting and differentiation": null,
+"ncbitaxon|live f. nucleatum": null,
+"ncbitaxon|mcpyv": null,
+"ncbitaxon|mcpyv negative": null,
+"ncbitaxon|mcpyv positive": null,
+"ncbitaxon|measles virus": [
+"NCBITaxon:11234",
+"Measles morbillivirus"
+],
+"ncbitaxon|moi 0.5": null,
+"ncbitaxon|moi 5.0": null,
+"ncbitaxon|mtb h37rv": null,
+"ncbitaxon|mtb h37rv challenged": null,
+"ncbitaxon|mtb h37rv infection": null,
+"ncbitaxon|mtb lysate": null,
+"ncbitaxon|mutant rabv (tha2p4m": null,
+"ncbitaxon|mutated cmv antigen": null,
+"ncbitaxon|mv1": null,
+"ncbitaxon|mv1 infection": null,
+"ncbitaxon|mv2": null,
+"ncbitaxon|mv2 infection": null,
+"ncbitaxon|mva": [
+"NCBITaxon:467144",
+"Modified Vaccinia Ankara virus"
+],
+"ncbitaxon|mva infected": null,
+"ncbitaxon|natural denv-1": null,
+"ncbitaxon|natural denv-1 infection": null,
+"ncbitaxon|omicron": [
+"NCBITaxon:2613138",
+"Omicron"
+],
+"ncbitaxon|p. falciparum": null,
+"ncbitaxon|p. falciparum infection": null,
+"ncbitaxon|pb1 delvg pb1_177_385": null,
+"ncbitaxon|pb1 delvg pb1_177_385 infection": null,
+"ncbitaxon|plasmodium falciparum malaria": null,
+"ncbitaxon|plasmodium falciparum malaria infection": null,
+"ncbitaxon|pooled candidate tf adenovirus library": null,
+"ncbitaxon|post": null,
+"ncbitaxon|post infection": null,
+"ncbitaxon|post-viral blip": null,
+"ncbitaxon|rhinovirus 1a, moi 0.1, day 5": null,
+"ncbitaxon|rsv": [
+"NCBITaxon:12814",
+"Respiratory syncytial virus"
+],
+"ncbitaxon|rsv infected": null,
+"ncbitaxon|rsv infection": null,
+"ncbitaxon|s. epidermidis, moi 0.25": null,
+"ncbitaxon|sars cov 2": null,
+"ncbitaxon|sars-cov-2": [
+"NCBITaxon:2697049",
+"Severe acute respiratory syndrome coronavirus 2"
+],
+"ncbitaxon|sars-cov-2 infected": null,
+"ncbitaxon|sars-cov-2 infection": null,
+"ncbitaxon|sars-cov-2 negative": null,
+"ncbitaxon|sars-cov-2 peptides": null,
+"ncbitaxon|sars-cov-2 positive": null,
+"ncbitaxon|sars-cov-2 positive, severe": null,
+"ncbitaxon|sars-cov-2 pseudo-entry": null,
+"ncbitaxon|sars-cov-2 pseudo-entry virus infection": null,
+"ncbitaxon|sars-cov-2 spike peptides": null,
+"ncbitaxon|sars-cov-2, post": null,
+"ncbitaxon|sars-cov-2, post infection": null,
+"ncbitaxon|sars-cov-2, post-": null,
+"ncbitaxon|sars-cov-2, post-infection": null,
+"ncbitaxon|sendai": null,
+"ncbitaxon|sendai virus infection": null,
+"ncbitaxon|t. b. gambiense co-culture": null,
+"ncbitaxon|tb resister": null,
+"ncbitaxon|test": null,
+"ncbitaxon|toxoplasma gondii": [
+"NCBITaxon:5811",
+"Toxoplasma gondii"
+],
+"ncbitaxon|toxoplasma gondii infection": null,
+"ncbitaxon|uncultured, day 0": null,
+"ncbitaxon|viral blip": null,
+"ncbitaxon|vpx": null,
+"ncbitaxon|wild-type ebv": null,
+"ncbitaxon|wild-type ebv infection": null,
+"ncbitaxon|wild-type hev": null,
+"ncbitaxon|wild-type hev infection": null,
+"ncbitaxon|wild-type rabv (tha": null,
+"ncbitaxon|wt influenza": null,
+"ncbitaxon|wt influenza infection": null,
+"ncbitaxon|zika": null,
+"ncbitaxon|zika virus infected": null,
+"ncbitaxon|zika virus infection": null,
+"ncbitaxon|zika virus, african lineage (uganda": null,
+"ncbitaxon|zika virus, american lineage (puerto rico": null,
+"ncbitaxon|zika virus, asian lineage (malaysia": null,
+"ncbitaxon|zika virus, brazilian isolate": null,
+"ncbitaxon|zika virus, moi 1": null,
+"ncbitaxon|zika virus, moi 10": null,
+"pr,chebi|activin 100": null,
+"pr,chebi|activin a": [
+"CHEBI:81351",
+"Activin A"
+],
+"pr,chebi|activin a inhibitor sb431542": null,
+"pr,chebi|bgj398, pan-fgfr inhibitor": null,
+"pr,chebi|bmp and nodal inhibition at": null,
+"pr,chebi|bmp and nodal inhibitors, delay": null,
+"pr,chebi|bmp inhibitor (sb431542": null,
+"pr,chebi|bmp4": [
+"PR:000072771",
+"bone morphogenetic protein 4, mature form (human)"
+],
+"pr,chebi|bmp4 (eb medium": null,
+"pr,chebi|bmp4 10 at": null,
+"pr,chebi|bmp4 10, sustained": null,
+"pr,chebi|bmp4 10, then bmp4 50 at": null,
+"pr,chebi|bmp4 50, sustained": null,
+"pr,chebi|bmp4 50, then activin 100": null,
+"pr,chebi|bmp4 induction": null,
+"pr,chebi|ccl21 vector transduction": null,
+"pr,chebi|chir (wnt agonist": null,
+"pr,chebi|chir99021 (wnt agonist": null,
+"pr,chebi|chir99021 and bmp4 pulse": null,
+"pr,chebi|combined dual smad and wnt inhibition": null,
+"pr,chebi|culture il-4 and gm-csf": null,
+"pr,chebi|culture m-csf, il-3, gm-csf": null,
+"pr,chebi|cytokine": null,
+"pr,chebi|cytokine cocktail": null,
+"pr,chebi|dorsal patterning (bmp4": null,
+"pr,chebi|dual smad inhibition (sb-431542 and noggin": null,
+"pr,chebi|egf": [
+"CHEBI:140739",
+"Glu-Gly-Phe"
+],
+"pr,chebi|egf depletion": null,
+"pr,chebi|fgf2": [
+"PR:P09038",
+"fibroblast growth factor 2 (human)"
+],
+"pr,chebi|fgf2 alone": null,
+"pr,chebi|fgf8": [
+"PR:000061044",
+"fibroblast growth factor 8, signal peptide removed form (human)"
+],
+"pr,chebi|g-csf": [
+"PR:000005932",
+"granulocyte colony-stimulating factor"
+],
+"pr,chebi|gm-csf": [
+"CHEBI:752923",
+"regramostim"
+],
+"pr,chebi|growth factors": null,
+"pr,chebi|growth factors only": null,
+"pr,chebi|growth factors present": null,
+"pr,chebi|growth factors withdrawn": null,
+"pr,chebi|high glucose and tnf": null,
+"pr,chebi|high glucose and tnf-alpha": null,
+"pr,chebi|human recombinant ifn-β": null,
+"pr,chebi|ifn-gamma": [
+"PR:000000017",
+"interferon gamma"
+],
+"pr,chebi|ifn-gamma and tnf-alpha": null,
+"pr,chebi|ifn-gamma, ifn-beta, tnf-alpha": null,
+"pr,chebi|ifnb 100 iu/ml": null,
+"pr,chebi|il-1 beta": [
+"PR:000001136",
+"interleukin-1 beta"
+],
+"pr,chebi|il-12": null,
+"pr,chebi|il-12, il-15 and il-18": null,
+"pr,chebi|il-13": [
+"PR:P20109",
+"interleukin-13 (mouse)"
+],
+"pr,chebi|il-15": [
+"CHEBI:757416",
+"interleukin 15, recombinant non-glycosylated"
+],
+"pr,chebi|il-15 nk": null,
+"pr,chebi|il-15 nk alone (baseline": null,
+"pr,chebi|il-1b and lps": null,
+"pr,chebi|il-1beta": null,
+"pr,chebi|il-2 cultured nk": null,
+"pr,chebi|il-2 with il-12 and il-18": null,
+"pr,chebi|il-2, 30 u/ml": null,
+"pr,chebi|il-21 nk": null,
+"pr,chebi|il-21 nk alone (baseline": null,
+"pr,chebi|il-23": null,
+"pr,chebi|il-3": [
+"PR:P01586",
+"interleukin-3 (mouse)"
+],
+"pr,chebi|il-3 only": null,
+"pr,chebi|il-34, m-csf, tgf-beta and il-4 cytokine mix": null,
+"pr,chebi|il-36": null,
+"pr,chebi|il-6": [
+"PR:P08505",
+"interleukin-6 (mouse)"
+],
+"pr,chebi|il-6 with serum starvation": null,
+"pr,chebi|il1a": [
+"PR:P01583",
+"interleukin-1 alpha (human)"
+],
+"pr,chebi|induced by growth factors": null,
+"pr,chebi|inflammatory csf-exposed": null,
+"pr,chebi|interferon alpha": [
+"PR:000024938",
+"interferon alpha"
+],
+"pr,chebi|interferon gamma": [
+"CHEBI:5939",
+"Interferon gamma-1b"
+],
+"pr,chebi|interferon lambda": [
+"PR:000001362",
+"interferon lambda"
+],
+"pr,chebi|lif": [
+"PR:P15018",
+"leukemia inhibitory factor (human)"
+],
+"pr,chebi|lif, bmp4 and fgf1": null,
+"pr,chebi|low dose cytokines (crcy": null,
+"pr,chebi|m-csf": [
+"CHEBI:753239",
+"cilmostim"
+],
+"pr,chebi|m-csf differentiated, oxldl incubation for": null,
+"pr,chebi|m1 (ifn-gamma": null,
+"pr,chebi|m2 macrophage, m-csf only": null,
+"pr,chebi|m2a (il-4": null,
+"pr,chebi|m2c (il-10": null,
+"pr,chebi|multiple sclerosis patient csf": null,
+"pr,chebi|noggin": [
+"PR:000000021",
+"noggin"
+],
+"pr,chebi|of bmp-7": null,
+"pr,chebi|pma/ionomycin and il-2": null,
+"pr,chebi|rhg-csf mobilized blood": null,
+"pr,chebi|shh at day14-22": null,
+"pr,chebi|shh, day 12-20": null,
+"pr,chebi|shh, day 14-22": null,
+"pr,chebi|shh, day 8-16": null,
+"pr,chebi|tcr tgfb": null,
+"pr,chebi|tgf beta 2": null,
+"pr,chebi|tgf-b1": null,
+"pr,chebi|tgf-beta": [
+"PR:000000046",
+"TGF-beta"
+],
+"pr,chebi|tgf-beta 1": [
+"PR:000000182",
+"TGF-beta 1"
+],
+"pr,chebi|tgf-beta 100 pm": null,
+"pr,chebi|tgf-beta 12.5 pm": null,
+"pr,chebi|tgf-beta 200 pm": null,
+"pr,chebi|tgf-beta 25 pm": null,
+"pr,chebi|tgf-beta 400 pm": null,
+"pr,chebi|tgf-beta 50 pm": null,
+"pr,chebi|tgf-beta 800 pm": null,
+"pr,chebi|tgf-beta emt induction": null,
+"pr,chebi|tgf-beta then tie2 inhibitor, c2 caf": null,
+"pr,chebi|tgf-beta, 100 pm": null,
+"pr,chebi|tgf-beta, 12.5 pm": null,
+"pr,chebi|tgf-beta, 200 pm": null,
+"pr,chebi|tgf-beta, 25 pm": null,
+"pr,chebi|tgf-beta, 400 pm": null,
+"pr,chebi|tgf-beta, 50 pm": null,
+"pr,chebi|tgf-beta, 800 pm": null,
+"pr,chebi|tgf-beta1": null,
+"pr,chebi|tgf-beta1 medium": null,
+"pr,chebi|tgf-beta2": null,
+"pr,chebi|tgfb1": [
+"PR:P01137",
+"transforming growth factor beta-1 (human)"
+],
+"pr,chebi|tgfb1 (title code": null,
+"pr,chebi|tgfbeta": null,
+"pr,chebi|tgfbri (title code": null,
+"pr,chebi|tgfβ1": null,
+"pr,chebi|tnf": [
+"PR:P01375",
+"tumor necrosis factor (human)"
+],
+"pr,chebi|tnf-alpha": [
+"PR:000000134",
+"tumor necrosis factor"
+],
+"pr,chebi|tnf-alpha, ifn-gamma and il-1beta (3ck": null,
+"pr,chebi|tsz (tnf, smac mimetic, zvad": null,
+"pr,chebi|vegfa": [
+"PR:P15692",
+"vascular endothelial growth factor A, long form (human)"
+],
+"pr,chebi|vegfa alone": null,
+"pr,chebi|vegfc": [
+"PR:000076094",
+"vascular endothelial growth factor C, mature form (human)"
+],
+"pr,chebi|wnt activation (chir99021": null,
+"pr,chebi|wnt agonist (chir99021": null,
+"pr,chebi|wnt inhibition (iwp2": null,
+"pr,chebi|wnt inhibitor": null,
+"pr,chebi|wnt inhibitor (xav939": null,
+"pr,chebi|wnt-trip (tri-phasic wnt, iwp-2": null,
+"vo,chebi|3-dose inactivated vaccine": null,
+"vo,chebi|after bcg": null,
+"vo,chebi|after neoadjuvant vaccine": null,
+"vo,chebi|before bcg": null,
+"vo,chebi|bnt162b2 two doses": null,
+"vo,chebi|chadox1 then bnt162b2 (heterologous": null,
+"vo,chebi|h5n1 vaccine with as03 adjuvant": null,
+"vo,chebi|h5n1 vaccine, unadjuvanted": null,
+"vo,chebi|influenza vaccine, prior": null,
+"vo,chebi|personalized cancer vaccine": null,
+"vo,chebi|tri-ad5 vaccine": null
+}

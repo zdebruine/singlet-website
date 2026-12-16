@@ -57,6 +57,8 @@ export interface FacetsResponse {
   /** Structured sample type facts (./sample-type-filters), counted over served samples. */
   tissue_type: FacetOption[];
   tumor_sample_type: FacetOption[];
+  sample_source: FacetOption[];
+  suspension_type: FacetOption[];
   cell_line: FacetOption[];
   year: FacetOption[];
   reference_build: FacetOption[];
@@ -291,6 +293,8 @@ function emptyFacets(level: Level): FacetsResponse {
     cell_type_label: [],
     tissue_type: [],
     tumor_sample_type: [],
+    sample_source: [],
+    suspension_type: [],
     cell_line: [],
     year: [],
     reference_build: [],
