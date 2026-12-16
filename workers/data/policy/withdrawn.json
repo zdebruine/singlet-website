@@ -1,5 +1,5 @@
 {
- "version": "withdrawn-2026-12-13+withdraw-private-20261214+withdraw-species-20261214+withdraw-librarytype-20261214",
+ "version": "withdrawn-2026-12-13+withdraw-private-20261214+withdraw-species-20261214+withdraw-librarytype-20261214+withhold-nonhost-reads-20261216",
  "withheld_studies": [
   "GSE303934",
   "GSE350364",
@@ -449,6 +449,35 @@
   "s1/s/GSM9131825/4cf87d2a949ac21ab098b2a454edd3a2.s1",
   "s1/s/GSM9131826/557edd42194bbcca61bb435b6d85e587.s1",
   "s1/s/GSM9131827/d4afb2f719a3eb956bcbd690b6702b50.s1",
-  "s1/s/GSM9131828/50b1c10a96de7b3b891b586a00f7dfee.s1"
+  "s1/s/GSM9131828/50b1c10a96de7b3b891b586a00f7dfee.s1",
+  "s1/s/GSM5682484/7bc54ddbe346a5d2621929a265e3c401.s1",
+  "s1/s/GSM5819047/a860dbdd91fe7a8f5d7e6bc6b02e7322.s1",
+  "s1/s/GSM5969952/16217bc19bbe4c9136dde75c2845899c.s1",
+  "s1/s/GSM5969953/889d7fc8f3969e773d755205cb7b881e.s1",
+  "s1/s/GSM6019628/bcad6f8a1a8532e5f720d95502724eaf.s1",
+  "s1/s/GSM6019629/31faccc9277854d37c8a1c85bdd2cfd7.s1",
+  "s1/s/GSM6019633/e8554fedf3eb279299161f1879c44255.s1",
+  "s1/s/GSM8005412/0229f87fe5e5ed3b5f4e5ae55cda5e02.s1",
+  "s1/s/GSM8024417/1cb45ab982384d740a3fde6d9b9d3ac1.s1",
+  "s1/s/GSM8024418/47daa039d863bc8797338eabbc0fce1a.s1",
+  "s1/s/GSM8367691/2ef8071dac5bb22a724e30c9d1424631.s1",
+  "s1/s/GSM8112587/09e7d6c37d37809a46a0dfd5f61495ab.s1",
+  "s1/s/GSM8173767/3dfc294ea1893771ca09289a7f93b23b.s1",
+  "s1/s/GSM8173768/7e31bc43ca79c4e8ce98ff31d4a0d7fb.s1",
+  "s1/s/GSM8173775/f7a93429e1439d1aa0f67b9a510166ea.s1",
+  "s1/s/GSM8314115/9f6c422b238397c83a3ce3b78d2c7d88.s1",
+  "s1/s/GSM8314116/c7981887311745f27d0517215ad49b9f.s1",
+  "s1/s/GSM8376317/7b5e8f7861519d0164e2f5e381479bba.s1",
+  "s1/s/GSM8376318/8e6fe2cb5eec4168b35c0ec65dca1f0c.s1",
+  "s1/s/GSM8376319/c5d89e9bb1ff711c5facd0cff0b2f41f.s1",
+  "s1/s/GSM8630042/c0ab62eb0560b6669e13b8d62408eeb1.s1",
+  "s1/s/GSM8632173/47c9e8ebbce38e73e10eeed37cd664ec.s1",
+  "s1/s/GSM8632174/72ab0946cc6f12db40ec5371bcb216ab.s1",
+  "s1/s/GSM8632176/c50ed9f4c89680c16d628baff64f0c67.s1",
+  "s1/s/GSM8740725/c370ff1e655ac1d6a765e9cf970f1174.s1",
+  "s1/s/GSM9964752/af2c86f23dfeaebf95fc4f836f27475b.s1",
+  "s1/s/GSM9964753/c1f9afd9579ebd235f9f595186aba5a7.s1",
+  "s1/s/GSM9964754/87b1ac1c351fd523dc0f3a21ac2a6501.s1",
+  "s1/s/GSM9964755/5b2f311cfde499c62100a59151f5cbbc.s1"
  ]
 }
