@@ -250,6 +250,7 @@ describe("perturbation status in the snapshot", async () => {
     expect(facts.perturbation[facts.index.get("GSM2")!]).toBe(0);
     expect(gsms({ perturbation: "genetic" }, facts)).toEqual(["GSM4"]);
     expect(gsms({ perturbation: "control" }, facts)).toEqual(["GSM5"]);
+    expect(gsms({ perturbation: "unknown" }, facts)).toEqual(["GSM1", "GSM2", "GSM3"]);
     expect(gsms({ perturbation_modality: "crispr_ko" }, facts)).toEqual(["GSM4", "GSM5"]);
     expect(gsms({ perturbation_type: "natural genetic variant" }, facts)).toEqual(["GSM2"]);
   });

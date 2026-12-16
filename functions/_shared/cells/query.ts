@@ -498,12 +498,14 @@ export function resolveLeaf(leaf: Leaf, idx: CellIndex, facts: SampleFacts): Res
     }
     case "perturbation": {
       let bits = 0;
+      let unk = false;
       for (const v of vals) {
         const b = (PERTURBATIONS as readonly string[]).indexOf(v.toLowerCase());
-        if (b < 0) r.unknown.push(v);
+        if (v.toLowerCase() === "unknown") unk = true;
+        else if (b < 0) r.unknown.push(v);
         else bits |= 1 << b;
       }
-      r.sampleMask = sampleMask((i) => (facts.perturbation[i] & bits) !== 0);
+      r.sampleMask = sampleMask((i) => (facts.perturbation[i] === 0 ? unk : (facts.perturbation[i] & bits) !== 0));
       break;
     }
     case "qc": {
