@@ -624,3 +624,64 @@ records of reading and belongs to whoever owns the mapping rules after S1.
    long, under what controls. §5.8 has the five questions for the institution, and the first concerns data
    already held rather than anything proposed.
 7. **ChEBI's licence** (BY vs BY-SA) needs one email before any compound vocabulary ships.
+
+## 10. Decisions taken during the campaign
+
+Three design reviews ran before implementation. Where a review contradicted the proposal, the review won and
+the sections above were corrected. Recorded here so the reasoning survives.
+
+### 10.1 Perturbation vocabulary
+
+- **`none` must be earned, never inferred from absent rows.** The single most consequential correction in the
+  campaign. ~97.2M cells have no `sample_perturbation` row, and that means either "observational study" or
+  "the annotator found nothing". Labelling them all `none` would convert every recall miss into a false claim
+  that cells are untreated, silently contaminating other people's control sets — and `none` would be the
+  largest value in the field, the one users reach for as a clean baseline. So `none` is assigned only where a
+  study is positively determined to be observational; everything else is `unknown`.
+- **The existing `perturbation` field keeps its value space.** `perturbation_status` is added beside it and
+  `perturbation` becomes a deprecated computed alias. Changing it in place would break saved URLs, the Python
+  and R clients, the MCP field description, the `"control"` and `"genetic"` string matches in `contrast.ts`,
+  the cube vocab, and the wire bitmask that is indexed by position in `PERTURBATIONS`.
+- **The eleven-value L2 list was wrong.** It left germline knockout/knock-in, antibody, cell therapy, vaccine,
+  injury-or-surgery and co-culture with no home, which would have inflated `other` — already the largest
+  bucket at 19.5M cells. `environmental` is dropped as too vague in favour of `diet` and `physical`, and
+  `antibody`, `germline_model` and `vaccine` are added. All 19 stored types are kept; L2 is a *grouping* over
+  them rather than a replacement, so the fine grain survives.
+- **`natural genetic variant` leaves the perturbation axis.** It is a genotype, not an intervention, and it
+  was the root cause of the ~3.9M-cell defect fixed in this branch.
+- **Almost none of this needs a D1 write.** Status, modality, the alias and the CELLxGENE export strings are
+  all computable where the rows are already loaded. Only the study-level observational determination (~3,144
+  rows) and possibly `control_label_source` need writing.
+- Status is the *sample's arm*, not the cell's — pooled Perturb-seq samples hold perturbed and non-targeting
+  cells in one GSM, while CELLxGENE's equivalent fields are per cell. This is documented rather than solved.
+
+### 10.2 Search usability
+
+- **The rail is already folded**, one line per panel. So 23 panels to 14 saves nine one-line rows, and the
+  real gain is removing filters that silently narrow each other — not decluttering. The merge rationale in
+  §2 stands, but its stated benefit was overclaimed.
+- **Synonym- and id-aware type-ahead is worth more than every tree in the plan combined**, and it displaced
+  the `parent` index as the keystone change. Find is currently a substring match on the label alone, so
+  "Treg" finds nothing. One search box with synonyms, ids, cell counts and a one-line ancestor path fixes
+  multi-parent terms, the names lost to panel merges, and unfamiliar ontologies at once.
+- **Trees only for cell type and anatomy, and shallow** — the curated roll-up, then terms that have data,
+  skipping intermediate nodes holding no cells. Trees for disease, life stage, assay and sorted population
+  are named as the likeliest waste in the plan: a MONDO tree's upper levels are not how anyone looks up IPF,
+  assay has eight values, and HsapDv per-year nodes would hide an age slider that already works.
+- **Do not merge Cell line under Material.** "Is there K562 data" is a top-level question and three clicks
+  down is where it goes to die. §4's Material row is amended accordingly.
+- **Ontology ids belong in hover and copy, not beside every row** — in a narrow rail an id displaces the
+  label and the count.
+- **Provenance marks: per panel, not per value.** Seven classes is curator vocabulary; a user needs three
+  (authors said it, measured from the data, inferred by a model). A "model-proposed" badge scattered across
+  rows reads as contamination; a whole panel labelled that way reads as honest. And a sharp observation that
+  the plan had not reckoned with: **cell type, the flagship axis, is itself model-called**, so calling it
+  "measured" while flagging study design as "model" will not survive a sceptical reader.
+- **Rescale the value bars against recorded cells.** A direct consequence of the not-recorded fix in this
+  branch: otherwise every bar in Age (16% coverage) and Cell line (6%) collapses to a sliver.
+- **The checkbox model is the real hazard.** Every box starts checked, so a user who unchecks all and picks
+  "liver" silently drops 45% of the catalog. Say so once near the total.
+
+### 10.3 Governance
+
+See §5.6 for the verdicts, §5.7 for the finding that outranks them, and §5.8 for the questions.
