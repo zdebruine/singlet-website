@@ -85,9 +85,10 @@ describe("docs links", { timeout: 60_000 }, () => {
     for (const f of FIELDS) expect(f.doc, f.key).toMatch(/^\/docs\/labels#/);
   });
 
-  it("tissue type and sample kind each explain the difference between them", () => {
+  it("sample source explains the older tissue type and sample kind, and their links still land", () => {
     const { container } = show("/docs/labels");
-    for (const id of ["tissue-type", "sample-kind"]) expect(container.querySelector(`#${id}`)?.textContent ?? "", id).toMatch(/Tissue type or sample kind\?/);
+    expect(container.querySelector("#sample-source")?.textContent ?? "").toMatch(/tissue_type.*sample_kind/s);
+    for (const id of ["tissue-type", "sample-kind"]) expect(container.querySelector(`#${id}`), id).not.toBeNull();
   });
 
   it("every docs page keeps the sidebar, with every page listed and the current one marked", () => {

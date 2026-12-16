@@ -654,7 +654,7 @@ describe("search page, round 3: panels keep their order, the prompt is plain wor
   it("a panel's rows keep their order whatever is checked, and values with no cells stay with 0", async () => {
     const c = await cube();
     const atlasRc = c.recount(noChoices());
-    for (const field of ["tissue", "sex", "ancestry", "chemistry", "tissue_type"]) {
+    for (const field of ["tissue", "sex", "ancestry", "chemistry", "sample_source"]) {
       const levels = atlasLevels(atlasRc.fields[field]);
       for (const sort of SORTED) {
         const base = levelRows(levels, atlasRc.fields[field], sort).map((r) => r.key);

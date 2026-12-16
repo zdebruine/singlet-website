@@ -7,7 +7,7 @@
  *   initialize                → capabilities + serverInfo + instructions
  *   notifications/initialized → 202
  *   ping                      → {}
- *   tools/list                → the twenty-one tools below (find_cells, slice_cells, resolve_features, search_cells, get_cells_page, export_cells and list_cell_fields are s1-only)
+ *   tools/list                → the twenty-two tools below (find_cells, slice_cells, resolve_features, search_cells, get_cells_page, export_cells and list_cell_fields are s1-only)
  *   tools/call                → needs a free account: an OAuth access token
  *                               (Authorization: Bearer sat_…, from signing in
  *                               when the client connects; _shared/mcp-oauth) or
@@ -55,7 +55,7 @@ import { dietEnabled, diet, withDataText } from "./_shared/mcp-core";
 import { s1ToolsVisible } from "./_shared/s1-gate";
 import { findCells, resolveFeatures, sliceCells, s1DownloadUrl } from "./_shared/mcp-s1";
 import { DESIGN_TOOLS, designText, designToolsVisible, findContrasts, getContrast, getDesign, getSampleStatus, studyDesignSummary } from "./_shared/mcp-design";
-import { CELL_TOOLS, cellFieldsTool, cellsPageTool, exportCellsTool, searchCellsTool } from "./_shared/cells/mcp";
+import { buildContrastTool, CELL_TOOLS, cellFieldsTool, cellsPageTool, exportCellsTool, searchCellsTool } from "./_shared/cells/mcp";
 import { combineRev, fileRev, knownRev, unchangedBody } from "./_shared/rev";
 import { getS1State, isLegacyAlive } from "./_shared/s1-catalog";
 import { configureS1, s1ManifestUrl } from "./_shared/s1-urls";
@@ -161,6 +161,8 @@ const TOOLS = [
         cell_type_label: { type: "array", items: { type: "string" }, description: "Cell types called in the cells (Cell Ontology id or label, e.g. CL:0000084 or \"T cell\"; includes subtypes). Unlike the GEO-text cell type, this comes from the expression." },
         tissue_type: { type: "array", items: { type: "string", enum: ["tissue", "organoid", "primary cell culture", "cell line"] }, description: "CELLxGENE tissue_type from the sample's own GEO fields: tissue (xenografts included), organoid, primary cell culture or cell line (stem-cell-derived cultures included)." },
         tumor_sample_type: { type: "array", items: { type: "string", enum: ["tumor", "primary tumor", "metastatic", "recurrent tumor", "adjacent normal"] }, description: "Tumour or adjacent normal tissue (GDC sample_type vocabulary), when the sample's GEO fields say so." },
+        sample_source: { type: "array", items: { type: "string", enum: ["tissue", "primary cell culture", "organoid", "cell line", "stem cell line", "xenograft"] }, description: "What the sample is, one field for tissue_type and the older sample kind: tissue, primary cell culture, organoid, cell line, stem cell line or xenograft." },
+        suspension_type: { type: "array", items: { type: "string", enum: ["cell", "nucleus", "na"] }, description: "Whole cells or isolated nuclei (na for spatial spots), from the reads' intron share." },
         cell_line: { type: "array", items: { type: "string" }, description: "Cellosaurus cell line: accession (CVCL_0063) or name/synonym (\"HEK293T\")." },
         include_unbuilt: { type: "boolean", default: false, description: "Also return studies whose files are not published yet." },
         include_low_qc: { type: "boolean", default: false, description: "Also count and return samples singlet's QC flagged (few genes detected or few reads mapped). Left out by default; proceed with caution if you include them." },
@@ -292,6 +294,8 @@ const TOOLS = [
             cell_type_label: { type: "array", items: { type: "string" } },
             tissue_type: { type: "array", items: { type: "string", enum: ["tissue", "organoid", "primary cell culture", "cell line"] } },
             tumor_sample_type: { type: "array", items: { type: "string", enum: ["tumor", "primary tumor", "metastatic", "recurrent tumor", "adjacent normal"] } },
+            sample_source: { type: "array", items: { type: "string", enum: ["tissue", "primary cell culture", "organoid", "cell line", "stem cell line", "xenograft"] } },
+            suspension_type: { type: "array", items: { type: "string", enum: ["cell", "nucleus", "na"] } },
             cell_line: { type: "array", items: { type: "string" } },
             min_cells: { type: "integer", minimum: 0 },
             year_min: { type: "integer" },
@@ -860,7 +864,7 @@ async function searchDatasets(
   for (const v of strArray(args.disease)) url.searchParams.append("disease_group", v);
   for (const v of strArray(args.assay)) url.searchParams.append("assay_family", v);
   if (args.min_cells != null && Number.isFinite(Number(args.min_cells))) url.searchParams.set("min_cells", String(Math.max(0, Math.floor(Number(args.min_cells)))));
-  for (const k of ["sex_genetic", "ancestry_genetic", "cell_type_label", "tissue_type", "tumor_sample_type", "cell_line"] as const) for (const v of strArray(args[k])) url.searchParams.append(k, v);
+  for (const k of ["sex_genetic", "ancestry_genetic", "cell_type_label", "tissue_type", "tumor_sample_type", "sample_source", "suspension_type", "cell_line"] as const) for (const v of strArray(args[k])) url.searchParams.append(k, v);
   if (args.include_unbuilt === true) url.searchParams.set("has_bundle", "0");
   if (args.include_low_qc === true) url.searchParams.set("include_low_qc", "1");
   if (args.interpret !== "ai") url.searchParams.set("interpret", "vocab");
@@ -1268,6 +1272,8 @@ async function runTool(ctx: CallContext, name: string, args: Record<string, unkn
         return { result: withQuota(await searchCellsTool(ctx.env, ctx.identity, ctx.waitUntil, args), meta) };
       case "list_cell_fields":
         return { result: withQuota(await cellFieldsTool(ctx.env, ctx.waitUntil, args), meta) };
+      case "build_contrast":
+        return { result: withQuota(await buildContrastTool(ctx.env, ctx.waitUntil, args), meta) };
       case "get_cells_page":
         return { result: withQuota(await cellsPageTool(ctx.env, ctx.request, ctx.identity, ctx.waitUntil, args), meta) };
       case "export_cells":

@@ -5,10 +5,13 @@
  */
 import { sampleServedSql } from "./withdrawals";
 import { TISSUE_TYPES, TUMOR_SAMPLE_TYPES } from "./sample-type";
+import { SAMPLE_SOURCES, SUSPENSION_TYPES } from "./ontology-fields";
 
 export const TYPE_FILTERS = {
   tissue_type: { table: "property", values: TISSUE_TYPES },
   tumor_sample_type: { table: "property", values: TUMOR_SAMPLE_TYPES },
+  sample_source: { table: "property", values: SAMPLE_SOURCES },
+  suspension_type: { table: "property", values: SUSPENSION_TYPES },
   cell_line: { table: "term", values: null },
 } as const;
 export type TypeFilterField = keyof typeof TYPE_FILTERS;

@@ -20,7 +20,7 @@ import { configureS1, s1Url } from "../s1-urls";
 import { cellIndex, type CellIndex } from "./atlas-index";
 import { FIELDS, fieldDef, UNAVAILABLE } from "./fields";
 import { parseCellQuestion, toWhere, type Reading } from "./nl";
-import { canonicalWhere, cellPushdown, joinOf, labelIdsFor, leavesOf, parseWhere, QueryError, relaxations, rowScanWhere, runCellQuery, type CellQuery, type Expr } from "./query";
+import { canonicalWhere, cellPushdown, joinOf, labelIdsFor, leavesOf, parseWhere, QueryError, relaxations, rowScanWhere, runCellQuery, SET_FIELDS, type CellQuery, type Expr } from "./query";
 import { sampleFacts, type SampleFacts } from "./sample-facts";
 import { siteOrigin } from "../channel";
 import { PAGE_CELLS_MAX, slicePage, slicePython } from "./slice";
@@ -281,8 +281,9 @@ export async function sliceResponse(env: AppEnv, request: Request, waitUntil: Wa
 export const UNMAPPABLE = [
   "tissue", "disease", "development_stage", "donor_sex", "donor_ancestry", "sorted_cell_type", "age_years", "organism", "assay", "chemistry",
   "tissue_group", "disease_group", "donor_status", "perturbation", "sample_kind", "tissue_type", "tumor_sample_type", "cell_line",
+  "assay_stated", "tissue_general", ...SET_FIELDS,
 ] as const;
-const TERM_ATTR: Record<string, string> = { tissue: "tissue", disease: "disease", development_stage: "development_stage", donor_sex: "sex", donor_ancestry: "ancestry", sorted_cell_type: "cell_type", cell_line: "cell_line" };
+const TERM_ATTR: Record<string, string> = { tissue: "tissue", disease: "disease", development_stage: "development_stage", donor_sex: "sex", donor_ancestry: "ancestry", sorted_cell_type: "cell_type", cell_line: "cell_line", assay: "assay", tissue_general: "tissue_general" };
 
 /** Whether served sample i carries any value for a sample-level field; null for fields every sample has and for cell-level fields. */
 export function sampleFieldHas(name: string, facts: SampleFacts): ((i: number) => boolean) | null {
@@ -295,7 +296,7 @@ export function sampleFieldHas(name: string, facts: SampleFacts): ((i: number) =
   switch (name) {
     case "age_years": return (i) => facts.age[i] !== null;
     case "organism": return (i) => facts.organism[i] >= 0;
-    case "assay": return (i) => facts.assay[i] >= 0 && facts.vocab.assay[facts.assay[i]] !== "Unknown";
+    case "assay_stated": return (i) => facts.assay[i] >= 0 && facts.vocab.assay[facts.assay[i]] !== "Unknown";
     case "chemistry": return (i) => facts.chemistry[i] >= 0 && !/^(unknown|other)$/.test(facts.vocab.chemistry[facts.chemistry[i]]);
     case "tissue_group": return (i) => facts.tissue_group[i] >= 0;
     case "disease_group": return (i) => facts.disease_group[i] >= 0;
@@ -304,7 +305,12 @@ export function sampleFieldHas(name: string, facts: SampleFacts): ((i: number) =
     case "sample_kind": return (i) => facts.sample_kind[i] > 0;
     case "tissue_type": return (i) => (facts.tissue_type?.[i] ?? 0) > 0;
     case "tumor_sample_type": return (i) => (facts.tumor_sample_type?.[i] ?? 0) > 0;
-    default: return null;
+    default: {
+      if (!(SET_FIELDS as readonly string[]).includes(name)) return null;
+      const has = new Uint8Array(facts.n);
+      for (const list of Object.values(facts.sets?.[name] ?? {})) for (const i of list) has[i] = 1;
+      return (i) => has[i] === 1;
+    }
   }
 }
 
@@ -362,6 +368,7 @@ export function fieldsBody(inputs: Inputs): Record<string, unknown> {
     study: sampleCov(() => true),
     year: sampleCov((i) => facts.year[i] !== null),
     has_publication: sampleCov((i) => facts.pub[i] === 1),
+    is_primary_data: sampleCov(() => true),
   };
   const values = (name: string): unknown => {
     const f = r.facets[name];

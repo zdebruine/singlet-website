@@ -12,6 +12,7 @@ import { HANCESTRO_LABELS } from "../hancestro";
 import { organismToScientific } from "../vocab";
 import type { CellIndex, IndexDictEntry } from "./atlas-index";
 import { fieldDef, FIELDS, type FieldDef } from "./fields";
+import { ASSAY_ALIASES, ORGANISM_TAXON } from "../ontology-fields";
 import { DONOR_STATUS, normLabel, PERTURBATIONS, SAMPLE_KINDS, TISSUE_TYPES, TUMOR_SAMPLE_TYPES, type SampleFacts } from "./sample-facts";
 
 // ── the query ───────────────────────────────────────────────────────────────
@@ -311,7 +312,13 @@ const SAMPLE_TERM_FIELD: Record<string, string> = {
   donor_ancestry: "ancestry",
   sorted_cell_type: "cell_type",
   cell_line: "cell_line",
+  assay: "assay",
+  tissue_general: "tissue_general",
 };
+
+/** Multi-valued enum fields held as value -> samples in the snapshot (SampleFacts.sets). */
+export const SET_FIELDS = ["sample_source", "suspension_type", "perturbation_type", "perturbation_role", "perturbation_agent", "donor_id", "design_factor", "design_level", "design_role", "contrast_group"] as const;
+const isSetField = (name: string) => (SET_FIELDS as readonly string[]).includes(name);
 
 /** Sample properties stored as 0 (unknown) or 1 + index into a fixed list. */
 const CODE_FIELDS: Record<string, { list: readonly string[]; col: (f: SampleFacts) => number[] }> = {
@@ -387,7 +394,7 @@ export function resolveLeaf(leaf: Leaf, idx: CellIndex, facts: SampleFacts): Res
   const attr = SAMPLE_TERM_FIELD[def.name];
   if (attr) {
     const ont = def.ontology ?? [];
-    const extra = def.name === "development_stage" ? STAGE_ALIASES : def.name === "donor_ancestry" ? ANCESTRY_ALIASES : def.name === "sorted_cell_type" ? CELL_TYPE_ALIASES : {};
+    const extra = def.name === "development_stage" ? STAGE_ALIASES : def.name === "donor_ancestry" ? ANCESTRY_ALIASES : def.name === "sorted_cell_type" ? CELL_TYPE_ALIASES : def.name === "assay" ? ASSAY_ALIASES : {};
     const ids = new Set<string>();
     for (const v of vals) {
       const got = ID_RE.test(v) ? [canonId(facts, idx, v)] : labelIds(idx, facts, v, ont, extra);
@@ -405,6 +412,35 @@ export function resolveLeaf(leaf: Leaf, idx: CellIndex, facts: SampleFacts): Res
         r.covered.add(t);
         for (let k = 0; k < s.length; k++) m[s[k]] = 1;
       }
+    }
+    r.sampleMask = m;
+    return r;
+  }
+  if (isSetField(def.name)) {
+    const sets = facts.sets?.[def.name] ?? {};
+    const keys = Object.keys(sets);
+    const m = new Uint8Array(n);
+    let unknownLabel = false;
+    for (const v of vals) {
+      const lv = v.toLowerCase();
+      const nv = normLabel(v);
+      if (nv === "unknown" || nv === "not recorded") {
+        unknownLabel = true;
+        r.values.push({ value: v, ids: [] });
+        continue;
+      }
+      const hit = keys.filter((k) => k.toLowerCase() === lv || normLabel(facts.set_labels?.[k] ?? k) === nv);
+      if (!hit.length) r.unknown.push(v);
+      r.values.push({ value: v, ids: hit.slice(0, 50) });
+      for (const k of hit) {
+        r.covered.add(k);
+        for (const i of sets[k]) m[i] = 1;
+      }
+    }
+    if (unknownLabel) {
+      const any = new Uint8Array(n);
+      for (const list of Object.values(sets)) for (const i of list) any[i] = 1;
+      for (let i = 0; i < n; i++) if (!any[i]) m[i] = 1;
     }
     r.sampleMask = m;
     return r;
@@ -432,8 +468,12 @@ export function resolveLeaf(leaf: Leaf, idx: CellIndex, facts: SampleFacts): Res
     case "organism":
       r.sampleMask = enumCol("organism", facts.organism, (v) => organismToScientific(v) ?? v);
       break;
-    case "assay":
+    case "assay_stated":
       r.sampleMask = enumCol("assay", facts.assay);
+      break;
+    case "is_primary_data":
+      // every served sample is primary data: each GEO sample is served once and no run is shared between served samples (2026-12-16 check)
+      r.sampleMask = sampleMask(() => leaf.is !== false);
       break;
     case "chemistry":
       r.sampleMask = enumCol("chemistry", facts.chemistry);
@@ -781,8 +821,27 @@ export function runCellQuery(q: CellQuery, idx: CellIndex, facts: SampleFacts): 
     });
     return out.sort((a, b) => b.cells - a.cells).slice(0, TOP);
   };
-  facets.organism = vocabFacet("organism", facts.organism);
-  facets.assay = vocabFacet("assay", facts.assay);
+  facets.organism = vocabFacet("organism", facts.organism).map((v) => ({ ...v, id: ORGANISM_TAXON[v.value] ?? null }));
+  facets.assay_stated = vocabFacet("assay", facts.assay);
+  for (const field of SET_FIELDS) {
+    const sets = facts.sets?.[field] ?? {};
+    const out: FacetValue[] = [];
+    const covered = new Uint8Array(facts.n);
+    for (const [k, list] of Object.entries(sets)) {
+      let cells = 0;
+      let ns = 0;
+      for (const i of list) {
+        covered[i] = 1;
+        if (perSi[i]) (cells += perSi[i]), ns++;
+      }
+      if (cells) out.push({ id: /^[A-Za-z]+:\w|^ENSG/.test(k) ? k : null, value: k, label: facts.set_labels?.[k] ?? k, cells, samples: ns });
+    }
+    out.sort((a, b) => b.cells - a.cells);
+    let none = 0;
+    for (let i = 0; i < facts.n; i++) if (perSi[i] && !covered[i]) none += perSi[i];
+    if (none) out.push({ id: null, value: "unknown", label: "not recorded", cells: none });
+    facets[field] = out.slice(0, TOP);
+  }
   facets.chemistry = vocabFacet("chemistry", facts.chemistry);
   facets.tissue_group = vocabFacet("tissue_group", facts.tissue_group);
   facets.disease_group = vocabFacet("disease_group", facts.disease_group);

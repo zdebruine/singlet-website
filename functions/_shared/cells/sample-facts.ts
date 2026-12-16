@@ -10,7 +10,12 @@
  *   sample_term ontology terms per sample (tissue UBERON, disease MONDO/PATO, development_stage HsapDv/MmusDv, author sex PATO,
  *               author ancestry HANCESTRO, author-sorted cell type CL)
  *   sample_property  donor_status, perturbation, sample_kind, tissue_type (CELLxGENE 7.0.0), tumor_sample_type (GDC sample_type)
- *   sample_attr age (geo), converted to years
+ *   sample_attr age (geo), converted to years; donor identifiers (attr donor), kept per study
+ *   sample_property sample_source (one field for tissue / primary cell culture / organoid / cell line / stem cell line / xenograft; the
+ *               older tissue_type and sample_kind are computed from it) and suspension_type (cell / nucleus / na)
+ *   sample_perturbation  one row per agent: type, agent (ChEBI / PR / NCBITaxon / Ensembl id when resolved) and role
+ *   design_*    the curated study designs: factor types, levels and the two sides of each curated contrast
+ *   computed    assay as the EFO term of the chemistry the reads show; tissue_general, the organ-level UBERON term of the tissue
  *   ontology_closure / ontology_term / ontology_label  descendants, labels and synonyms of the terms the samples use, and the
  *               whole CL closure in D1 (cell-type filters match a call by its CL ancestors, not only the labeller's levels)
  * About 400k D1 rows per build ($0.0004 at the D1 list price), a few MB of JSON.
@@ -18,6 +23,17 @@
 import { sampleServedSql } from "../withdrawals";
 import { downloadableSql } from "../search-core";
 import { TISSUE_TYPES, TUMOR_SAMPLE_TYPES } from "../sample-type";
+import {
+  ASSAY_BY_CHEMISTRY,
+  EFO_TERMS,
+  efoAncestors,
+  perturbationSummary,
+  sampleSource,
+  SOURCE_TO_SAMPLE_KIND,
+  SOURCE_TO_TISSUE_TYPE,
+  tissueGeneral,
+  type SampleSource,
+} from "../ontology-fields";
 
 export const SAMPLE_TERM_ATTRS = ["tissue", "disease", "development_stage", "sex", "ancestry", "cell_type", "cell_line"] as const;
 export type SampleTermAttr = (typeof SAMPLE_TERM_ATTRS)[number];
@@ -58,6 +74,10 @@ export interface FactsWire {
   perturbation: number[];
   /** attr -> term -> sample indices */
   terms: Record<string, Record<string, number[]>>;
+  /** multi-valued enum fields (sample_source, suspension_type, perturbation_*, donor_id, design_*, contrast_group): field -> value -> sample indices */
+  sets: Record<string, Record<string, number[]>>;
+  /** labels of set values that are keys ("GSE1/F1.a" -> "vehicle (DMSO)", "CHEBI:41879" -> "dexamethasone") */
+  set_labels: Record<string, string>;
   /** term -> its ancestors (the closure, restricted to terms the samples use) */
   ancestors: Record<string, string[]>;
   labels: Record<string, string>;
@@ -106,6 +126,18 @@ async function pagedRows(db: D1Database, sql: (after: string) => string, key: st
     out.push(...rows);
     if (rows.length < page) return out;
     after = String(rows[rows.length - 1][key]);
+  }
+}
+
+/** All rows of a statement paged by an integer rowid (`rid`), bound as ?1 (after) and ?2 (page). */
+async function pagedRowid(db: D1Database, sql: string, page = 20000): Promise<Row[]> {
+  const out: Row[] = [];
+  let after = 0;
+  for (;;) {
+    const rows = (await db.prepare(sql).bind(after, page).all<Row>()).results ?? [];
+    out.push(...rows);
+    if (rows.length < page) return out;
+    after = Number(rows[rows.length - 1].rid);
   }
 }
 
@@ -172,11 +204,21 @@ export async function buildFacts(db: D1Database): Promise<FactsWire> {
     tumor_sample_type: new Array(n).fill(0),
     perturbation: new Array(n).fill(0),
     terms: {},
+    sets: {},
+    set_labels: {},
     ancestors: {},
     labels: {},
     synonyms: {},
   };
 
+  const opt = <T,>(p: Promise<T[]>): Promise<T[]> => p.catch(() => [] as T[]);
+  const [donors, perts, levels, units, contrasts] = await Promise.all([
+    opt(db.prepare(`SELECT gsm_id, value_norm FROM sample_attr WHERE attr = 'donor' AND source = 'geo'`).all<Row>().then((r) => r.results ?? [])),
+    opt(db.prepare(`SELECT gsm_id, perturbation_type, agent, agent_id, role FROM sample_perturbation`).all<Row>().then((r) => r.results ?? [])),
+    opt(db.prepare(`SELECT l.gse_id, l.factor_id || '/' || l.level_id AS level_id, l.label, l.standard, l.role, f.type FROM design_level l JOIN design_factor f ON f.gse_id = l.gse_id AND f.factor_id = l.factor_id`).all<Row>().then((r) => r.results ?? [])),
+    opt(pagedRowid(db, `SELECT ul.rowid AS rid, u.gsm_id, ul.gse_id, ul.factor_id, ul.factor_id || '/' || ul.level_id AS level_id FROM design_unit_level ul JOIN design_unit u ON u.gse_id = ul.gse_id AND u.unit_id = ul.unit_id WHERE u.gsm_id IS NOT NULL AND ul.rowid > ?1 ORDER BY ul.rowid LIMIT ?2`)),
+    opt(db.prepare(`SELECT gse_id, contrast_id, factor_id, test, reference, grade FROM design_contrast`).all<Row>().then((r) => r.results ?? [])),
+  ]);
   const [terms, props, ages, policy] = await Promise.all([
     db.prepare(`SELECT gsm_id, attr, term_id FROM sample_term`).all<Row>().then((r) => r.results ?? []),
     db.prepare(`SELECT gsm_id, property, value FROM sample_property`).all<Row>(),
@@ -193,10 +235,18 @@ export async function buildFacts(db: D1Database): Promise<FactsWire> {
     ((wire.terms[attr] ??= {})[t] ??= []).push(i);
     used.add(t);
   }
+  const addSet = (field: string, value: string, i: number, label?: string) => {
+    const l = ((wire.sets[field] ??= {})[value] ??= []);
+    if (l[l.length - 1] !== i && !l.includes(i)) l.push(i);
+    if (label && label !== value) wire.set_labels[value] ??= label;
+  };
+  const storedSource = new Map<number, string>();
   for (const r of props.results ?? []) {
     const i = index.get(String(r.gsm_id));
     if (i === undefined) continue;
     const v = String(r.value);
+    if (r.property === "sample_source") storedSource.set(i, v);
+    else if (r.property === "suspension_type") addSet("suspension_type", v, i);
     if (r.property === "donor_status") wire.donor_status[i] = (DONOR_STATUS as readonly string[]).indexOf(v) + 1;
     else if (r.property === "sample_kind") wire.sample_kind[i] = (SAMPLE_KINDS as readonly string[]).indexOf(v) + 1;
     else if (r.property === "tissue_type") wire.tissue_type[i] = (TISSUE_TYPES as readonly string[]).indexOf(v) + 1;
@@ -205,6 +255,88 @@ export async function buildFacts(db: D1Database): Promise<FactsWire> {
       const b = (PERTURBATIONS as readonly string[]).indexOf(v);
       if (b >= 0) wire.perturbation[i] |= 1 << b;
     }
+  }
+  // sample source: the stored value, else the one the older fields give; the older fields are then computed from it (aliases)
+  for (let i = 0; i < n; i++) {
+    const tt = wire.tissue_type[i] ? TISSUE_TYPES[wire.tissue_type[i] - 1] : null;
+    const sk = wire.sample_kind[i] ? SAMPLE_KINDS[wire.sample_kind[i] - 1] : null;
+    const src = (storedSource.get(i) as SampleSource | undefined) ?? sampleSource(tt, sk);
+    if (!src) continue;
+    addSet("sample_source", src, i);
+    wire.tissue_type[i] = (TISSUE_TYPES as readonly string[]).indexOf(SOURCE_TO_TISSUE_TYPE[src]) + 1;
+    wire.sample_kind[i] = (SAMPLE_KINDS as readonly string[]).indexOf(SOURCE_TO_SAMPLE_KIND[src]) + 1;
+  }
+  // assay: the EFO term of the chemistry the reads show (the GEO claim stays in vocab.assay as assay_stated)
+  keep.forEach((r, i) => {
+    const t = ASSAY_BY_CHEMISTRY[String(r.chemistry ?? "")];
+    if (t) ((wire.terms.assay ??= {})[t] ??= []).push(i);
+  });
+  for (const [t, def] of Object.entries(EFO_TERMS)) {
+    wire.labels[t] = def.label;
+    wire.ancestors[t] = efoAncestors(t);
+  }
+  for (const r of donors) {
+    const i = index.get(String(r.gsm_id));
+    if (i === undefined) continue;
+    const v = String(r.value_norm ?? "").trim();
+    if (v) addSet("donor_id", `${wire.gse[i]}/${v}`, i, `${v} (${wire.gse[i]})`);
+  }
+  // perturbations: type, agent and role per sample; the three-value summary is computed from them where a sample has rows
+  const pertBy = new Map<number, { type: string; role: string }[]>();
+  for (const r of perts) {
+    const i = index.get(String(r.gsm_id));
+    if (i === undefined) continue;
+    const type = String(r.perturbation_type);
+    const role = String(r.role);
+    addSet("perturbation_type", type, i);
+    addSet("perturbation_role", role, i);
+    const agent = String(r.agent ?? "").trim();
+    if (agent && role === "perturbed") {
+      const key = r.agent_id ? String(r.agent_id) : normLabel(agent);
+      addSet("perturbation_agent", key, i, agent);
+    }
+    const l = pertBy.get(i) ?? [];
+    l.push({ type, role });
+    pertBy.set(i, l);
+  }
+  for (const [i, rows] of pertBy) {
+    const s = perturbationSummary(rows);
+    if (s) wire.perturbation[i] = 1 << (PERTURBATIONS as readonly string[]).indexOf(s);
+  }
+  // curated designs: factor types, levels, and both sides of every curated contrast
+  const levelInfo = new Map<string, { label: string; role: string | null; type: string }>();
+  for (const r of levels) levelInfo.set(`${r.gse_id}/${r.level_id}`, { label: String(r.standard ?? r.label ?? r.level_id), role: r.role ? String(r.role) : null, type: String(r.type ?? "other") });
+  const unitsByLevel = new Map<string, number[]>();
+  const levelsByFactor = new Map<string, string[]>();
+  for (const r of units) {
+    const i = index.get(String(r.gsm_id));
+    if (i === undefined) continue;
+    const key = `${r.gse_id}/${r.level_id}`;
+    const info = levelInfo.get(key);
+    const type = info?.type ?? "other";
+    addSet("design_factor", type, i);
+    addSet("design_level", key, i, info?.label);
+    if (info?.role === "reference" || info?.role === "test") addSet("design_role", `${type}:${info.role}`, i);
+    const l = unitsByLevel.get(key) ?? [];
+    l.push(i);
+    unitsByLevel.set(key, l);
+    const fk = `${r.gse_id}/${r.factor_id}`;
+    const fl = levelsByFactor.get(fk) ?? [];
+    if (!fl.includes(key)) fl.push(key);
+    levelsByFactor.set(fk, fl);
+  }
+  for (const c of contrasts) {
+    const fk = `${c.gse_id}/${c.factor_id}`;
+    const lv = levelsByFactor.get(fk) ?? [];
+    const named = (want: unknown) => (want === null || want === undefined || want === "" ? [] : lv.filter((k) => normLabel(levelInfo.get(k)?.label ?? "") === normLabel(String(want)) || k.endsWith(`/${String(want)}`)));
+    const test = named(c.test);
+    let ref = named(c.reference);
+    if (!ref.length && (c.reference === null || c.reference === undefined || c.reference === "")) ref = lv.filter((k) => !test.includes(k));
+    if (!test.length || !ref.length) continue;
+    const id = String(c.contrast_id);
+    const said = `${levelInfo.get(test[0])?.label ?? c.test} vs ${c.reference ? (levelInfo.get(ref[0])?.label ?? c.reference) : "the rest"}`;
+    for (const [side, keys] of [["test", test], ["reference", ref]] as const)
+      for (const k of keys) for (const i of unitsByLevel.get(k) ?? []) addSet("contrast_group", `${id}:${side}`, i, `${id} ${side} (${said}${c.grade ? `, grade ${c.grade}` : ""})`);
   }
   for (const r of ages.results ?? []) {
     const i = index.get(String(r.gsm_id));
@@ -233,6 +365,13 @@ export async function buildFacts(db: D1Database): Promise<FactsWire> {
     const k = normLabel(String(r.label_norm));
     const l = (wire.synonyms[k] ??= []);
     if (!l.includes(t)) l.push(t);
+  }
+  // tissue_general: the organ-level term of each sample's tissue terms
+  for (const [t, list] of Object.entries(wire.terms.tissue ?? {})) {
+    const g = tissueGeneral(t, wire.ancestors[t] ?? []);
+    if (!g) continue;
+    const dst = ((wire.terms.tissue_general ??= {})[g] ??= []);
+    for (const i of list) if (!dst.includes(i)) dst.push(i);
   }
   return wire;
 }
@@ -266,7 +405,7 @@ export function hydrateFacts(w: FactsWire, bytes: number, source: SampleFacts["s
 /** Six hours: the facts change with catalog loads and withdrawals, a few times a week. */
 const SNAPSHOT_TTL_S = 6 * 3600;
 /** Bump when buildFacts changes what the snapshot holds: the Cache API copy is keyed by it, so a deploy never reads an older layout. */
-export const FACTS_LAYOUT = 3;
+export const FACTS_LAYOUT = 4;
 const SNAPSHOT_URL = "https://singlet.bio/__internal/cell-search/sample-facts";
 /**
  * A metadata backfill bumps `meta_cache.facts_epoch` (any new value), and every isolate and colo moves to a fresh snapshot within

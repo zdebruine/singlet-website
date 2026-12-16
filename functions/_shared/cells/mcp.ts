@@ -9,6 +9,7 @@ import { fmt, fmtBytes, toolError, toolResult, type ToolResult } from "../mcp-co
 import { cellSearchResponse, fieldsBody, loadInputs, parseCellRequest, sliceResponse } from "./http";
 import { FIELDS } from "./fields";
 import { siteOrigin } from "../channel";
+import { buildContrast, parseContrastRequest } from "./contrast";
 import { callExport, exportBase, exportLink, overBudget, parseExportRequest, planExport } from "./export";
 
 const FIELD_LIST = FIELDS.map((f) => `${f.name} (${f.level}${f.ontology ? `, ${f.ontology.join("/")}` : ""})`).join(", ");
@@ -75,6 +76,26 @@ export const CELL_TOOLS = [
       additionalProperties: false,
     },
     annotations: { title: "Export matching cells as a download link", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: "build_contrast",
+    title: "Build a natural contrast from any two filters",
+    description:
+      "Two groups of cells, each a search_cells filter over any field (tissue, disease, cell type, sample_source, assay, perturbation_agent, design_level, contrast_group, ...): where both groups occur in the same study (a within-study contrast, same lab and protocol) and where only one does (between studies). Give `b` too, or leave it out to have the control suggested (healthy donors for a disease, vehicle or untreated rows for a treatment, non-targeting or wild-type for a genetic perturbation, the reference side of a curated contrast). Returns per group cells, samples and studies; the studies holding both, with filters restricted to them; a matched control for between-study groups; the curated contrasts the studies already hold (as ready filters); and what else differs between the groups. Pass the returned filters to search_cells, get_cells_page or export_cells. The Python and R clients call the same endpoint (singlet.contrast / singlet::contrast). Not metered; no model.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        a: { ...WHERE_PROP, description: "Group A (the case). " + WHERE_PROP.description },
+        b: { ...WHERE_PROP, description: "Group B (the reference). Leave out to have the control of A suggested. Same syntax as a." },
+        scope: { type: "string", enum: ["any", "within", "between"], description: "within: only studies holding both groups; between: list single-group studies too (default any)." },
+        names: { type: "array", items: { type: "string" }, minItems: 2, maxItems: 2, description: "Names of the two groups (default A, B)." },
+        include_low_qc: { type: "boolean" },
+        limit: { type: "integer", minimum: 1, maximum: 500, description: "Studies listed (default 50)." },
+      },
+      required: ["a"],
+      additionalProperties: false,
+    },
+    annotations: { title: "Build a natural contrast", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: "list_cell_fields",
@@ -330,5 +351,46 @@ export function exportCellsText(j: Record<string, any>): string {
     L.push("Cell-type labels below lineage level are previews (agreement with authors' own labels, measured once on 16 studies of an earlier release and not yet remeasured on current samples: compartment 0.84, lineage 0.75, cell type 0.43, subtype 0.32).");
   } else if (j.summary_error) L.push("", `The gene summary could not be computed: ${j.summary_error}`);
   else if (j.query?.genes?.length) L.push("", `Per-cell-type means of these genes (JSON): ${j.summary_link}`);
+  return L.join("\n");
+}
+
+export async function buildContrastTool(env: AppEnv, waitUntil: WaitUntil, args: Record<string, unknown>): Promise<ToolResult> {
+  let j: Record<string, any>;
+  try {
+    const req = parseContrastRequest(new URL(`${siteOrigin()}/api/cells/contrast`), args);
+    const inputs = await loadInputs(env, waitUntil);
+    j = buildContrast(req, inputs.idx, inputs.facts) as unknown as Record<string, any>;
+  } catch (e) {
+    return toolError(e instanceof Error ? e.message : String(e));
+  }
+  return toolResult(contrastText(j), j, undefined, { textHasData: true });
+}
+
+/** The text of a build_contrast answer: the numbers quoted as computed, and the filters to call next. */
+export function contrastText(j: Record<string, any>): string {
+  const L: string[] = [];
+  const [a, b] = j.groups;
+  L.push(`${a.name}: ${fmt(a.cells)} cells in ${fmt(a.samples)} samples of ${fmt(a.studies)} studies. ${b.name}: ${fmt(b.cells)} cells in ${fmt(b.samples)} samples of ${fmt(b.studies)} studies.`);
+  if (j.suggested_control) L.push(`${b.name} was suggested: ${j.suggested_control.why}. Filter: ${JSON.stringify(j.suggested_control.where)}`);
+  const w = j.within_study;
+  const design = { within: "Every study holding a group holds both: a within-study contrast.", between: "No study holds both groups: a between-study contrast, so correct for study.", mixed: "Some studies hold both groups.", empty: "One group matches no cells." }[j.design as string];
+  L.push("", design ?? "");
+  if (w.studies) {
+    L.push(`Within study: ${fmt(w.studies)} studies, ${fmt(w.a.cells)} vs ${fmt(w.b.cells)} cells.`);
+    for (const r of w.rows.slice(0, 15)) L.push(`- ${r.gse_id}: ${fmt(r.a.cells)} cells in ${r.a.samples} samples vs ${fmt(r.b.cells)} cells in ${r.b.samples} samples`);
+    if (w.where) L.push(`Within-study filters: a = ${JSON.stringify(w.where.a)}; b = ${JSON.stringify(w.where.b)}`);
+  }
+  const bt = j.between_study;
+  if (bt.a_only_studies || bt.b_only_studies) L.push(`Only one group: ${fmt(bt.a_only_studies)} studies with ${a.name} only (${fmt(bt.a.cells)} cells), ${fmt(bt.b_only_studies)} with ${b.name} only (${fmt(bt.b.cells)} cells).`);
+  if (j.matched_control) L.push(`Matched control: ${j.matched_control.why}. Filter: ${JSON.stringify(j.matched_control.where)}`);
+  if (j.curated?.length) {
+    L.push("", "Curated contrasts in these studies (test vs reference; pass `where` as a and b):");
+    for (const c of j.curated.slice(0, 10)) L.push(`- ${c.contrast_id}: ${c.label}; ${fmt(c.test.cells)} vs ${fmt(c.reference.cells)} cells. a = ${JSON.stringify(c.where.a)}, b = ${JSON.stringify(c.where.b)}`);
+  }
+  if (j.differences?.length) {
+    L.push("", "Also differs between the groups:");
+    for (const d of j.differences) L.push(`- ${d.field}: ${a.name} ${d.a.map((x: any) => `${x.label} ${Math.round(100 * x.share)}%`).join(", ")}; ${b.name} ${d.b.map((x: any) => `${x.label} ${Math.round(100 * x.share)}%`).join(", ")}${d.common ? `. Keep only ${d.common.label} in both to even it out.` : "."}`);
+  }
+  for (const n of j.notes ?? []) L.push(n);
   return L.join("\n");
 }

@@ -52,7 +52,7 @@ export function exclusiveGroups(answer: CellAnswer): GroupDraft[] | null {
 }
 
 /** Fields whose values make sense as the two sides of a comparison. */
-const COMPARABLE = new Set(["cell_type", "tissue", "tissue_group", "disease", "disease_group", "donor_status", "sex", "perturbation", "development_stage", "ancestry", "assay", "sample_kind", "tissue_type", "tumor_sample_type", "organism"]);
+const COMPARABLE = new Set(["cell_type", "tissue", "tissue_group", "disease", "disease_group", "donor_status", "sex", "perturbation", "development_stage", "ancestry", "assay", "sample_source", "sample_kind", "tissue_type", "tissue_general", "tumor_sample_type", "organism", "perturbation_type", "perturbation_agent", "perturbation_role", "suspension_type", "design_level", "design_role", "contrast_group"]);
 
 /** A condition that names two to four values ("lung or liver") is a comparison waiting to be made. */
 export function namedSeveral(clauses: Clause[]): Clause | null {
@@ -90,13 +90,15 @@ export interface Finding {
 }
 
 /** Sample properties that can differ between groups without being the question. Cell type is left out: it is biology. */
-const CHECKED = ["tissue", "assay", "sex", "perturbation", "donor_status", "sample_kind", "tissue_type", "organism"];
+const CHECKED = ["tissue", "assay", "sex", "perturbation", "donor_status", "sample_source", "suspension_type", "organism"];
 /** Fields that describe the same thing at different grain: groups told apart by one are not reported as differing on another. */
 const FAMILIES = [
-  ["tissue", "tissue_group"],
+  ["tissue", "tissue_group", "tissue_general"],
   ["disease", "disease_group", "donor_status"],
-  ["tissue_type", "sample_kind", "cell_line"],
-  ["assay", "chemistry"],
+  ["sample_source", "tissue_type", "sample_kind", "cell_line"],
+  ["assay", "assay_stated", "chemistry"],
+  ["perturbation", "perturbation_type", "perturbation_agent", "perturbation_role"],
+  ["design_factor", "design_level", "design_role", "contrast_group"],
   ["sex", "donor_sex"],
   ["ancestry", "donor_ancestry"],
 ];

@@ -18,6 +18,7 @@ type Form = "wheel" | "bars" | "columns" | "split";
 export const FIGURE_LABELS: { key: string; name: string; form: Form }[] = [
   { key: "cell_type", name: "Cell type", form: "wheel" },
   { key: "tissue", name: "Tissue", form: "bars" },
+  { key: "tissue_general", name: "Organ", form: "bars" },
   { key: "disease", name: "Disease", form: "bars" },
   { key: "age", name: "Age", form: "columns" },
   { key: "sex", name: "Sex", form: "split" },
@@ -28,10 +29,14 @@ export const FIGURE_LABELS: { key: string; name: string; form: Form }[] = [
   { key: "sorted", name: "Sorted population", form: "bars" },
   { key: "cell_line", name: "Cell line", form: "bars" },
   { key: "tumor_sample_type", name: "Tumor sample", form: "split" },
-  { key: "sample_kind", name: "Sample kind", form: "split" },
-  { key: "tissue_type", name: "Tissue type", form: "split" },
+  { key: "sample_source", name: "Sample source", form: "split" },
+  { key: "suspension_type", name: "Cells or nuclei", form: "split" },
+  { key: "perturbation_type", name: "Perturbation type", form: "bars" },
+  { key: "perturbation_agent", name: "Agent", form: "bars" },
+  { key: "perturbation_role", name: "Control kind", form: "split" },
   { key: "organism", name: "Species", form: "split" },
   { key: "assay", name: "Assay", form: "bars" },
+  { key: "assay_stated", name: "Assay as stated", form: "bars" },
   { key: "chemistry", name: "Chemistry", form: "bars" },
   { key: "year", name: "Year", form: "columns" },
 ];
@@ -141,7 +146,15 @@ function cellTypeWheel(s: Snap): Wheel {
 function question(key: string, v: string, range?: [number, number]): string {
   switch (key) {
     case "tissue":
+    case "tissue_general":
       return `cells from ${v}`;
+    case "suspension_type":
+      return v === "nucleus" ? "single-nucleus cells" : v === "cell" ? "whole cells" : `cells from ${v} samples`;
+    case "perturbation_type":
+    case "perturbation_agent":
+      return `cells perturbed by ${v}`;
+    case "perturbation_role":
+      return `${v} control cells`;
     case "disease":
       return v === "normal" ? "cells from healthy donors" : `cells from donors with ${v}`;
     case "sex":
@@ -153,6 +166,7 @@ function question(key: string, v: string, range?: [number, number]): string {
     case "year":
       return `cells from studies published in ${v}`;
     case "assay":
+    case "assay_stated":
     case "chemistry":
       return `cells sequenced with ${v}`;
     case "development_stage":

@@ -29,7 +29,7 @@ import { cn } from "@/lib/utils";
 // accession, or words of its title) brings that study to the top. docs/LANDING.md has the reasoning.
 
 /** The fields offered for narrowing, most useful first. A field appears only when the answer splits on it. */
-const NARROW_ORDER = ["cell_type", "tissue", "disease", "donor_status", "perturbation", "sex", "development_stage", "ancestry", "assay", "sample_kind", "sorted_cell_type", "organism"];
+const NARROW_ORDER = ["cell_type", "tissue", "disease", "donor_status", "perturbation", "sex", "development_stage", "ancestry", "assay", "sample_source", "perturbation_type", "suspension_type", "sorted_cell_type", "organism"];
 
 /** Studies listed per answer: enough to tell which studies two groups have in common. */
 const STUDY_ROWS = 200;
@@ -342,6 +342,11 @@ const Search = () => {
   const kept = answer ? groups.find((g) => sameWhere(g.where, answer.query.where)) : undefined;
   const editing = state.editing ? groups.find((g) => g.id === state.editing) : undefined;
   const openGroup = (g: Group) => navigate(hrefFor(g.where), { state: { said: `Open ${g.name}`, editing: g.id } });
+  // a curated contrast or a design fix sets the groups whole: names and filters, cells counted again when read
+  const setGroups = (drafts: { name: string; where: unknown }[]) => {
+    clear();
+    add(drafts);
+  };
   const matchAll = (clause: Clause) => replaceAll(groups.map((g) => ({ ...g, where: withClause(g.where, clause) })));
   const contrasts = settled && clauses ? naturalContrasts(answer!, clauses) : [];
   // the side of a contrast the answer does not count yet (healthy donors, for a question about one disease)
@@ -400,7 +405,7 @@ const Search = () => {
 
   const panel =
     groups.length > 0 ? (
-      <Comparison groups={groups} answers={groupAnswers.map((r) => r.data)} onRename={rename} onRemove={remove} onOpen={openGroup} onMatch={matchAll} onClear={clear} />
+      <Comparison groups={groups} answers={groupAnswers.map((r) => r.data)} onRename={rename} onRemove={remove} onOpen={openGroup} onMatch={matchAll} onClear={clear} onAdd={(d) => add([d])} onSet={setGroups} />
     ) : settled && answer!.totals.cells > 0 ? (
       <GetCells answer={answer!} described={described} wanted={wanted} />
     ) : null;

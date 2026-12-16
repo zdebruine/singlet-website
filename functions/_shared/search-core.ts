@@ -51,6 +51,9 @@ export interface SearchFilters {
   /** Structured sample type facts (./sample-type-filters): CELLxGENE tissue_type, GDC tumor sample type, Cellosaurus cell line. */
   tissue_type: string[];
   tumor_sample_type: string[];
+  /** One field for what the sample is (./ontology-fields), and cell or nucleus. */
+  sample_source: string[];
+  suspension_type: string[];
   cell_line: string[];
   min_cells: number | null;
   has_bundle: boolean | null;
@@ -396,6 +399,8 @@ export function emptyFilters(): SearchFilters {
     cell_type_label: [],
     tissue_type: [],
     tumor_sample_type: [],
+    sample_source: [],
+    suspension_type: [],
     cell_line: [],
     min_cells: null,
     has_bundle: null,
@@ -441,6 +446,8 @@ export function parseSearchParams(url: URL): SearchParams {
     cell_type_label: multi(url, "cell_type_label"),
     tissue_type: multi(url, "tissue_type"),
     tumor_sample_type: multi(url, "tumor_sample_type"),
+    sample_source: multi(url, "sample_source"),
+    suspension_type: multi(url, "suspension_type"),
     cell_line: multi(url, "cell_line"),
     min_cells: intOrNull(url.searchParams.get("min_cells")),
     has_bundle,
@@ -502,6 +509,8 @@ export function normalizeFilters<T extends SearchFilters>(f: T, rules: VocabRule
       cell_type_label: normalizeLabelValues(f.cell_type_label ?? []),
       tissue_type: normalizeTypeValues("tissue_type", f.tissue_type ?? []),
       tumor_sample_type: normalizeTypeValues("tumor_sample_type", f.tumor_sample_type ?? []),
+      sample_source: normalizeTypeValues("sample_source", f.sample_source ?? []),
+      suspension_type: normalizeTypeValues("suspension_type", f.suspension_type ?? []),
       cell_line: normalizeTypeValues("cell_line", f.cell_line ?? []),
     },
     dropped,
@@ -1883,6 +1892,8 @@ export function pickFilters(p: SearchFilters): SearchFilters {
     cell_type_label: p.cell_type_label ?? [],
     tissue_type: p.tissue_type ?? [],
     tumor_sample_type: p.tumor_sample_type ?? [],
+    sample_source: p.sample_source ?? [],
+    suspension_type: p.suspension_type ?? [],
     cell_line: p.cell_line ?? [],
     min_cells: p.min_cells,
     has_bundle: p.has_bundle,
