@@ -2,6 +2,7 @@
  * Rolling ingest, step 1: PUT one immutable object into the Beta bucket (binding SINGLET_DATA). Beta channel only (403 elsewhere).
  *
  *   HEAD/GET /api/ingest/s1-object?key=s1/s/GSM…/<d16>.s1      → {exists, bytes, sha256}  (404 when absent)
+ *   GET      /api/ingest/s1-object?key=s1/s/…&download=1    → the stored bytes (sample objects only; for repair jobs)
  *   PUT      /api/ingest/s1-object?key=…   X-Content-SHA256: <64 hex>   body = the object (at most 90 MiB)
  *   Larger objects use R2 multipart, 32 MiB parts:
  *   POST     ?key=…&action=mpu-create                       → {upload_id}
@@ -61,6 +62,15 @@ const stat = (o: R2Object) => ({ exists: true, key: o.key, bytes: o.size, sha256
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const g = await gate(request, env);
   if (g instanceof Response) return g;
+  // ?download=1 (GET only): the stored bytes of a sample object, for repair jobs that must read an object the public data host withholds.
+  if (request.method.toUpperCase() === "GET" && new URL(request.url).searchParams.get("download") === "1") {
+    if (g.kind !== "sample") return json({ error: "download is offered for sample objects (s1/s/...) only" }, 422);
+    const obj = await env.SINGLET_DATA!.get(g.key);
+    if (!obj) return json({ exists: false, key: g.key }, 404);
+    const h = new Headers({ "Content-Type": "application/octet-stream", "Content-Length": String(obj.size), "Cache-Control": "no-store" });
+    if (obj.customMetadata?.sha256) h.set("X-Content-SHA256", obj.customMetadata.sha256);
+    return new Response(obj.body, { status: 200, headers: h });
+  }
   const head = await env.SINGLET_DATA!.head(g.key);
   return head ? json(stat(head)) : json({ exists: false, key: g.key }, 404);
 };
