@@ -140,13 +140,37 @@ export const FIELDS: FieldDef[] = [
   { name: "tissue_group", level: "sample", kind: "enum", description: "Older hand-made tissue group of the catalog search, kept for existing queries. tissue_general is the ontology-backed replacement.", source: "D1 gsm.tissue_group" },
   { name: "disease_group", level: "sample", kind: "enum", description: "Coarse disease group of the catalog search.", source: "D1 gsm.disease_group" },
   { name: "donor_status", level: "sample", kind: "enum", values: ["healthy", "diseased"], description: "Healthy (disease PATO:0000461 normal, from explicit text such as \"healthy donor\") or diseased (a MONDO disease term) donor, as CELLxGENE's disease field. Never inferred from silence.", source: "D1 sample_property", aliases: ["disease_status"] },
-  { name: "perturbation", level: "sample", kind: "enum", values: ["treated", "genetic", "control"], description: "Summary of the sample's perturbations: genetic (CRISPR, RNAi, overexpression, engineered knockout), treated (any other agent) or control (only control rows). Computed from perturbation_type and perturbation_role where a sample has them.", source: "D1 sample_perturbation, else sample_property" },
+  {
+    name: "perturbation_status",
+    level: "sample",
+    kind: "enum",
+    values: ["perturbed", "control", "none"],
+    description:
+      "The arm the sample is in, read from its perturbation rows. perturbed: a row says it received an intervention. control: it has control rows and no perturbed row. none: the sample's study is positively determined to be observational, so there is no intervention to be a control for (not \"untreated control\"). unknown (a sample with none of these): no rows, in a study not known to be observational; this holds most of the atlas and is never read as none or control, so a recall miss does not become a claim that cells are untreated. A natural genetic variant is a genotype, not an intervention, and does not count. Status is the sample's, not the cell's: a pooled Perturb-seq sample holds perturbed and non-targeting cells under one status, where CELLxGENE's equivalent fields are per cell.",
+    source: "computed from D1 sample_perturbation rows; none from D1 study_design_class (observational)",
+  },
+  {
+    name: "perturbation",
+    level: "sample",
+    kind: "enum",
+    values: ["treated", "genetic", "control"],
+    description: "Deprecated: use perturbation_status (with perturbation_modality). Three-value summary of the sample's perturbations: genetic (CRISPR, RNAi, overexpression, engineered knockout), treated (any other agent) or control (only control rows). Natural genetic variants do not count. Computed from perturbation_type and perturbation_role where a sample has rows.",
+    source: "D1 sample_perturbation, else sample_property",
+  },
+  {
+    name: "perturbation_modality",
+    level: "sample",
+    kind: "enum",
+    values: ["crispr_ko", "crispri", "crispra", "base_editing", "rnai", "overexpression", "germline_model", "chemical", "cytokine_ligand", "antibody", "infection", "vaccine", "physical", "diet", "other"],
+    description: "Grouping of perturbation_type, which stays available at the finer grain: CRISPRko crispr_ko, CRISPRi crispri, CRISPRa crispra, base editing, siRNA or shRNA rnai, overexpression, germline knockout or knock-in germline_model, small molecule chemical, cytokine or growth factor cytokine_ligand, antibody, infection, vaccine, irradiation and other physical physical, diet; cell therapy, injury or surgery, co-culture and other are other. A sample with several agents carries several. For CELLxGENE export, genetic modalities are genetic, chemical chemical, cytokine_ligand and antibody protein, diet diet; the rest have no value there.",
+    source: "computed from D1 sample_perturbation.perturbation_type",
+  },
   {
     name: "perturbation_type",
     level: "sample",
     kind: "enum",
     values: ["CRISPRko", "CRISPRi", "CRISPRa", "base editing", "siRNA or shRNA", "overexpression", "germline knockout or knock-in", "natural genetic variant", "small molecule", "cytokine or growth factor", "antibody", "cell therapy", "infection", "vaccine", "irradiation", "other physical", "diet", "injury or surgery", "co-culture", "other"],
-    description: "Kind of each agent the sample was exposed to, from a closed list (each anchored to an EFO or OBI term). A control row (vehicle, untreated, non-targeting guide, wild type, mock) carries the type of what it controls for; combine with perturbation_role.",
+    description: "Kind of each agent the sample was exposed to, from a closed list (each anchored to an EFO or OBI term). A control row (vehicle, untreated, non-targeting guide, wild type, mock) carries the type of what it controls for; combine with perturbation_role. natural genetic variant is a genotype, not an intervention: it stays filterable here but does not drive perturbation_status or perturbation_modality.",
     source: "D1 sample_perturbation (curated designs, then GEO treatment / genotype / agent / infection fields)",
   },
   {
@@ -157,6 +181,13 @@ export const FIELDS: FieldDef[] = [
     description: "The agent of a perturbed row: a compound (ChEBI id), protein (PR), pathogen (NCBITaxon) or target gene (Ensembl id), else its name. Values are ids or names (\"dexamethasone\", \"CHEBI:41879\", \"TP53\").",
     source: "D1 sample_perturbation.agent_id / agent",
     aliases: ["agent", "treatment_agent", "target_gene"],
+  },
+  {
+    name: "control_label_source",
+    level: "sample",
+    kind: "enum",
+    description: "For a control sample, the text of the study's control level its role was read from (\"non-targeting control\", \"PBS\", \"untreated\"); a vehicle is named by the vehicle (\"dimethyl sulfoxide\"). Lets a control set be audited string by string.",
+    source: "D1 sample_perturbation.agent of control rows",
   },
   { name: "perturbation_role", level: "sample", kind: "enum", values: ["perturbed", "vehicle control", "untreated control", "non-targeting guide control", "wild-type control", "mock control"], description: "Role of the sample in its perturbation: perturbed, or which kind of control.", source: "D1 sample_perturbation.role" },
   {

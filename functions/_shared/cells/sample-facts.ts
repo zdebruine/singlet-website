@@ -13,7 +13,11 @@
  *   sample_attr age (geo), converted to years; donor identifiers (attr donor), kept per study
  *   sample_property sample_source (one field for tissue / primary cell culture / organoid / cell line / stem cell line / xenograft; the
  *               older tissue_type and sample_kind are computed from it) and suspension_type (cell / nucleus / na)
- *   sample_perturbation  one row per agent: type, agent (ChEBI / PR / NCBITaxon / Ensembl id when resolved) and role
+ *   sample_perturbation  one row per agent: type, agent (ChEBI / PR / NCBITaxon / Ensembl id when resolved) and role. From these rows, with
+ *               no further D1 rows: perturbation_status (perturbed / control; `none` only where study_design_class says the study is
+ *               observational, else the sample has no status), perturbation_modality (the 19 stored types grouped), control_label_source
+ *               (the string a control row matched on) and the old three-value perturbation, kept as a deprecated alias
+ *   study_design_class  gse_id -> observational | perturbation | mixed, set by a study-level determination (schema/048); optional table
  *   design_*    the curated study designs: factor types, levels and the two sides of each curated contrast
  *   computed    assay as the EFO term of the chemistry the reads show; tissue_general, the organ-level UBERON term of the tissue
  *   ontology_closure / ontology_term / ontology_label  descendants, labels and synonyms of the terms the samples use, and the
@@ -27,6 +31,8 @@ import {
   ASSAY_BY_CHEMISTRY,
   EFO_TERMS,
   efoAncestors,
+  perturbationModalities,
+  perturbationStatus,
   perturbationSummary,
   sampleSource,
   SOURCE_TO_SAMPLE_KIND,
@@ -40,6 +46,7 @@ export type SampleTermAttr = (typeof SAMPLE_TERM_ATTRS)[number];
 
 export const DONOR_STATUS = ["healthy", "diseased"] as const;
 export const SAMPLE_KINDS = ["primary", "cell_line", "stem_cell", "organoid", "xenograft"] as const;
+/** The deprecated three-value `perturbation` (a bitmask on the wire, indexed by position here). perturbation_status replaces it. */
 export const PERTURBATIONS = ["treated", "genetic", "control"] as const;
 export { TISSUE_TYPES, TUMOR_SAMPLE_TYPES };
 
@@ -74,7 +81,7 @@ export interface FactsWire {
   perturbation: number[];
   /** attr -> term -> sample indices */
   terms: Record<string, Record<string, number[]>>;
-  /** multi-valued enum fields (sample_source, suspension_type, perturbation_*, donor_id, design_*, contrast_group): field -> value -> sample indices */
+  /** multi-valued enum fields (sample_source, suspension_type, perturbation_*, control_label_source, donor_id, design_*, contrast_group): field -> value -> sample indices */
   sets: Record<string, Record<string, number[]>>;
   /** labels of set values that are keys ("GSE1/F1.a" -> "vehicle (DMSO)", "CHEBI:41879" -> "dexamethasone") */
   set_labels: Record<string, string>;
@@ -212,13 +219,15 @@ export async function buildFacts(db: D1Database): Promise<FactsWire> {
   };
 
   const opt = <T,>(p: Promise<T[]>): Promise<T[]> => p.catch(() => [] as T[]);
-  const [donors, perts, levels, units, contrasts] = await Promise.all([
+  const [donors, perts, levels, units, contrasts, observationalRows] = await Promise.all([
     opt(db.prepare(`SELECT gsm_id, value_norm FROM sample_attr WHERE attr = 'donor' AND source = 'geo'`).all<Row>().then((r) => r.results ?? [])),
     opt(db.prepare(`SELECT gsm_id, perturbation_type, agent, agent_id, role FROM sample_perturbation`).all<Row>().then((r) => r.results ?? [])),
     opt(db.prepare(`SELECT l.gse_id, l.factor_id || '/' || l.level_id AS level_id, l.label, l.standard, l.role, f.type FROM design_level l JOIN design_factor f ON f.gse_id = l.gse_id AND f.factor_id = l.factor_id`).all<Row>().then((r) => r.results ?? [])),
     opt(pagedRowid(db, `SELECT ul.rowid AS rid, u.gsm_id, ul.gse_id, ul.factor_id, ul.factor_id || '/' || ul.level_id AS level_id FROM design_unit_level ul JOIN design_unit u ON u.gse_id = ul.gse_id AND u.unit_id = ul.unit_id WHERE u.gsm_id IS NOT NULL AND ul.rowid > ?1 ORDER BY ul.rowid LIMIT ?2`)),
     opt(db.prepare(`SELECT gse_id, contrast_id, factor_id, test, reference, grade FROM design_contrast`).all<Row>().then((r) => r.results ?? [])),
+    opt(db.prepare(`SELECT gse_id FROM study_design_class WHERE design_class = 'observational'`).all<Row>().then((r) => r.results ?? [])),
   ]);
+  const observational = new Set(observationalRows.map((r) => String(r.gse_id)));
   const [terms, props, ages, policy] = await Promise.all([
     db.prepare(`SELECT gsm_id, attr, term_id FROM sample_term`).all<Row>().then((r) => r.results ?? []),
     db.prepare(`SELECT gsm_id, property, value FROM sample_property`).all<Row>(),
@@ -281,7 +290,7 @@ export async function buildFacts(db: D1Database): Promise<FactsWire> {
     const v = String(r.value_norm ?? "").trim();
     if (v) addSet("donor_id", `${wire.gse[i]}/${v}`, i, `${v} (${wire.gse[i]})`);
   }
-  // perturbations: type, agent and role per sample; the three-value summary is computed from them where a sample has rows
+  // perturbations: type, agent and role per sample; status, modality and the three-value alias are computed from them
   const pertBy = new Map<number, { type: string; role: string }[]>();
   for (const r of perts) {
     const i = index.get(String(r.gsm_id));
@@ -295,9 +304,18 @@ export async function buildFacts(db: D1Database): Promise<FactsWire> {
       const key = r.agent_id ? String(r.agent_id) : normLabel(agent);
       addSet("perturbation_agent", key, i, agent);
     }
+    // a control row's agent is the text of the study's control level ("non-targeting", "PBS", "untreated"): the string the role was read from
+    if (agent && role !== "perturbed" && type !== "natural genetic variant") addSet("control_label_source", normLabel(agent), i, agent);
     const l = pertBy.get(i) ?? [];
     l.push({ type, role });
     pertBy.set(i, l);
+  }
+  // status exists only where the rows (or an observational study) say so; a sample with neither has no status, which is `unknown`
+  for (let i = 0; i < n; i++) {
+    const rows = pertBy.get(i) ?? [];
+    const status = perturbationStatus(rows, observational.has(wire.gse[i]));
+    if (status) addSet("perturbation_status", status, i);
+    for (const m of perturbationModalities(rows)) addSet("perturbation_modality", m, i);
   }
   for (const [i, rows] of pertBy) {
     const s = perturbationSummary(rows);
@@ -408,7 +426,7 @@ export function hydrateFacts(w: FactsWire, bytes: number, source: SampleFacts["s
 /** Six hours: the facts change with catalog loads and withdrawals, a few times a week. */
 const SNAPSHOT_TTL_S = 6 * 3600;
 /** Bump when buildFacts changes what the snapshot holds: the Cache API copy is keyed by it, so a deploy never reads an older layout. */
-export const FACTS_LAYOUT = 4;
+export const FACTS_LAYOUT = 5;
 const SNAPSHOT_URL = "https://singlet.bio/__internal/cell-search/sample-facts";
 /**
  * A metadata backfill bumps `meta_cache.facts_epoch` (any new value), and every isolate and colo moves to a fresh snapshot within

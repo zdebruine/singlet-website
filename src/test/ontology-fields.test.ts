@@ -8,7 +8,7 @@ import { parseWhere, QueryError, runCellQuery, type Expr } from "../../functions
 import { buildContrast, parseContrastRequest, suggestControl } from "../../functions/_shared/cells/contrast";
 import { fieldsBody } from "../../functions/_shared/cells/http";
 import { fieldDef, FIELDS } from "../../functions/_shared/cells/fields";
-import { perturbationSummary, sampleSource, SOURCE_TO_SAMPLE_KIND, SOURCE_TO_TISSUE_TYPE, tissueGeneral } from "../../functions/_shared/ontology-fields";
+import { CXG_PERTURBATION_TYPE, cxgPerturbationTypes, MODALITY_BY_TYPE, PERTURBATION_MODALITIES, PERTURBATION_TYPES, perturbationModalities, perturbationStatus, perturbationSummary, sampleSource, SOURCE_TO_SAMPLE_KIND, SOURCE_TO_TISSUE_TYPE, tissueGeneral } from "../../functions/_shared/ontology-fields";
 import { buildCube, type CubeWire } from "../../functions/_shared/cells/cube";
 import { Cube, noChoices } from "../lib/cube";
 import { choicesWhere, whereToChoices } from "../lib/choices";
@@ -29,6 +29,7 @@ CREATE TABLE ontology_term (term_id TEXT PRIMARY KEY, ontology TEXT, label TEXT)
 CREATE TABLE ontology_closure (term_id TEXT, ancestor_id TEXT, distance INTEGER);
 CREATE TABLE ontology_label (label_norm TEXT, term_id TEXT);
 CREATE TABLE sample_perturbation (gsm_id TEXT, gse_id TEXT, idx INTEGER, perturbation_type TEXT, agent TEXT, agent_id TEXT, role TEXT);
+CREATE TABLE study_design_class (gse_id TEXT PRIMARY KEY, design_class TEXT);
 CREATE TABLE design_factor (gse_id TEXT, factor_id TEXT, name TEXT, type TEXT);
 CREATE TABLE design_level (gse_id TEXT, factor_id TEXT, level_id TEXT, label TEXT, standard TEXT, role TEXT);
 CREATE TABLE design_unit (gse_id TEXT, unit_id TEXT, gsm_id TEXT);
@@ -174,6 +175,75 @@ describe("perturbation summary", () => {
     expect(perturbationSummary([{ type: "small molecule", role: "perturbed" }])).toBe("treated");
     expect(perturbationSummary([{ type: "small molecule", role: "vehicle control" }])).toBe("control");
     expect(perturbationSummary([{ type: "natural genetic variant", role: "perturbed" }])).toBeNull();
+  });
+});
+
+describe("perturbation status and modality", () => {
+  const P = (type: string, role = "perturbed") => ({ type, role });
+  it("earns none from the study, never from absent rows", () => {
+    expect(perturbationStatus([], false)).toBeNull();
+    expect(perturbationStatus([], true)).toBe("none");
+    expect(perturbationStatus([P("small molecule")], true)).toBe("perturbed");
+    expect(perturbationStatus([P("small molecule", "vehicle control")], false)).toBe("control");
+    expect(perturbationStatus([P("CRISPRko"), P("CRISPRko", "non-targeting guide control")], false)).toBe("perturbed");
+  });
+  it("takes natural genetic variants off the axis", () => {
+    expect(perturbationStatus([P("natural genetic variant")], false)).toBeNull();
+    expect(perturbationStatus([P("natural genetic variant", "wild-type control")], false)).toBeNull();
+    expect(perturbationStatus([P("natural genetic variant")], true)).toBe("none");
+    expect(perturbationSummary([P("natural genetic variant"), P("natural genetic variant", "wild-type control")])).toBeNull();
+    expect(perturbationModalities([P("natural genetic variant")])).toEqual([]);
+  });
+  it("groups every stored type except the natural variant, deterministically", () => {
+    expect(Object.keys(MODALITY_BY_TYPE).sort()).toEqual(Object.keys(PERTURBATION_TYPES).filter((t) => t !== "natural genetic variant").sort());
+    expect(new Set(Object.values(MODALITY_BY_TYPE))).toEqual(new Set(PERTURBATION_MODALITIES));
+    expect(MODALITY_BY_TYPE["germline knockout or knock-in"]).toBe("germline_model");
+    expect(["irradiation", "other physical"].map((t) => MODALITY_BY_TYPE[t])).toEqual(["physical", "physical"]);
+    expect(["cell therapy", "injury or surgery", "co-culture", "other"].map((t) => MODALITY_BY_TYPE[t])).toEqual(["other", "other", "other", "other"]);
+  });
+  it("exports CELLxGENE perturbation_types", () => {
+    expect(CXG_PERTURBATION_TYPE.antibody).toBe(CXG_PERTURBATION_TYPE.cytokine_ligand);
+    expect(cxgPerturbationTypes(perturbationModalities([P("CRISPRi"), P("antibody"), P("small molecule", "vehicle control"), P("infection")]))).toBe("chemical || genetic || protein");
+    expect(cxgPerturbationTypes(["infection", "other"])).toBe("");
+  });
+});
+
+describe("perturbation status in the snapshot", async () => {
+  const db = createTestD1(SCHEMA);
+  const run = (sql: string, ...v: unknown[]) => db.raw.prepare(sql).run(...(v as never[]));
+  // GSE1 is determined observational (GSM1 has no rows, GSM2 only a natural variant); GSE2 has no determination (GSM3, no rows);
+  // GSE3 is a pooled CRISPR screen (GSM4 perturbed, GSM5 non-targeting)
+  const samples: [string, string][] = [["GSM1", "GSE1"], ["GSM2", "GSE1"], ["GSM3", "GSE2"], ["GSM4", "GSE3"], ["GSM5", "GSE3"]];
+  for (const g of ["GSE1", "GSE2", "GSE3"]) {
+    run(`INSERT INTO s1_study VALUES (?, 'r1')`, g);
+    run(`INSERT INTO gse_meta VALUES (?, 2024, 1, 2, 0, 0)`, g);
+    run(`INSERT INTO gse VALUES (?, '[]')`, g);
+  }
+  for (const [gsm, gse] of samples) {
+    run(`INSERT INTO s1_sample VALUES (?, ?, 'k', 'r1')`, gse, gsm);
+    run(`INSERT INTO gsm VALUES (?, ?, 'Homo sapiens', ?, 'Lung', NULL)`, gsm, gse, "10x 3'");
+    run(`INSERT INTO sample_qc VALUES (?, ?, '10xv3', 0, 100, 3000, 1000, 0.05, 0.9, 1)`, gsm, gse);
+  }
+  run(`INSERT INTO study_design_class VALUES ('GSE1', 'observational')`);
+  run(`INSERT INTO sample_perturbation VALUES ('GSM2', 'GSE1', 0, 'natural genetic variant', 'APOE E3/E3', NULL, 'perturbed')`);
+  run(`INSERT INTO sample_perturbation VALUES ('GSM4', 'GSE3', 0, 'CRISPRko', 'TP53', 'ENSG00000141510', 'perturbed')`);
+  run(`INSERT INTO sample_perturbation VALUES ('GSM5', 'GSE3', 0, 'CRISPRko', 'Non-targeting control', NULL, 'non-targeting guide control')`);
+  const facts = hydrateFacts(await buildFacts(db), 0, "d1");
+  it("labels none only in the observational study, and leaves other rowless samples unknown", () => {
+    expect(gsms({ perturbation_status: "none" }, facts)).toEqual(["GSM1", "GSM2"]);
+    expect(gsms({ perturbation_status: "perturbed" }, facts)).toEqual(["GSM4"]);
+    expect(gsms({ perturbation_status: "control" }, facts)).toEqual(["GSM5"]);
+    expect(gsms({ perturbation_status: "unknown" }, facts)).toEqual(["GSM3"]);
+  });
+  it("keeps the natural variant off modality and the deprecated alias, and the alias itself unchanged", () => {
+    expect(facts.perturbation[facts.index.get("GSM2")!]).toBe(0);
+    expect(gsms({ perturbation: "genetic" }, facts)).toEqual(["GSM4"]);
+    expect(gsms({ perturbation: "control" }, facts)).toEqual(["GSM5"]);
+    expect(gsms({ perturbation_modality: "crispr_ko" }, facts)).toEqual(["GSM4", "GSM5"]);
+    expect(gsms({ perturbation_type: "natural genetic variant" }, facts)).toEqual(["GSM2"]);
+  });
+  it("records the control string", () => {
+    expect(gsms({ control_label_source: "Non-targeting control" }, facts)).toEqual(["GSM5"]);
   });
 });
 
