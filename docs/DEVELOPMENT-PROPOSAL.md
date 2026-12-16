@@ -935,3 +935,47 @@ is ahead of the panel. The MCP `build_contrast` description and the Python and R
 Returned filters split long value lists over an `or`, because `parseWhere` caps a leaf at 100 values and a
 client must be able to send the filter back. The recurrence browser is at `/contrasts`
 (`src/pages/RecurringContrasts.tsx`), reached by one lazy route line in `src/App.tsx`.
+
+## 15. S2: the rail, rebuilt around search
+
+**Synonyms never reached the client** — they lived in `facts.synonyms` server-side and stopped there, which is
+why "Treg" found nothing. The atlas header now carries, per term the page lists, `term_syn` (synonyms that
+differ from the label, at most 8 per term and 48 characters each), `term_anc` (ancestors, general first, at
+most 6) and `anc_labels`. Ancestors are ordered by how many in-use terms sit below them, because the closure
+carries no depth. **The payload growth on the real atlas is unmeasured and must be checked on the first
+preview.**
+
+Find now ranks label, then id, then synonym: "cytotoxic" reaches the CD8 call, `CL:0000625` and `CVCL_0004`
+resolve as ids, each hit shows its cell count and a line like `matches "treg" · T cell`, and Enter opens the
+tree at that call. It spans cell type, tissue, organ, disease, cell line, agent and sorted population.
+"healthy" now finds `PATO:0000461`, relabelled "healthy donors (normal)".
+
+The rest, in brief order: coverage sub-lines on each folded head ("recorded for 16% of cells"), shown only
+while nothing is set; **bars rescaled against recorded cells** — an Age bin holding 8% of all cells was an 8%
+bar and is now 50%, with the not-recorded row still measured against the whole; absence split into three kinds
+with the row always present and last, the 96.7M-cell Perturbation row now visible, the four `NO_NOT_RECORDED`
+fields no longer hiding theirs, and a note under the headline naming what a selection excludes; shallow trees
+for cell type (empty calls skipped and children promoted, a two-parent call listed under both with the second
+marked "also under X", counts de-duplicated) and anatomy; disease as 11 keyword headings rather than a MONDO
+tree; development stage as 6 ordered bands beside the unchanged histogram; assay and sorted population left
+flat; ids in the hover title only; no provenance markers.
+
+### 15.1 Five things to look at before this ships
+
+1. **Disease headings and stage bands are matched by keywords in labels and ancestor labels, not by
+   hand-picked MONDO and HsapDv ids.** Ids could not be verified offline. This is the crudest part of the
+   change and needs a pass against live data — a mis-bucketed disease is worse than no heading.
+2. **The Organ panel is now redundant on the page.** Tissue lists values under checkable organ rows, so Organ
+   duplicates it — a direct consequence of my instruction to remove no panel until the docs land. One of the
+   two should go in the next pass, and §2 already says which.
+3. **An organ's "checked cells" can read 0 while the organ is partly checked**, because a sample with any
+   unchecked value is out under the existing rule. That is the existing semantics applied consistently to a
+   new row type, and it will read as a bug to users.
+4. **Unchecking "not recorded" on cell line and perturbation is now possible** where it was not before. Round
+   trip tests were added to the filter-equals-count test.
+5. The new UI uses inline styles in `parts.tsx` because `src/styles/finder.css` was outside the owned set.
+   Works, untidy, should move.
+
+Not built, and deliberately: no "Any disease" pin, no chemistry kit relabelling (`chemistryLabel` already reads
+3' and 5'), no copy-id button, no nesting of tissue below organ level, and no panel removed. Nothing was
+checked in a browser.
