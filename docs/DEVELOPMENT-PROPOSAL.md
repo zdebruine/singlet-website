@@ -1,0 +1,128 @@
+# Metadata, ontologies and contrasts: a development proposal
+
+Companion to `docs/METADATA-AXES-PLAN.md`, which audits what `/search` exposes today and designs the target.
+This document is the work register: every gap found, what closes it, and in what order.
+
+Evidence is from the live catalog on 2026-12-16 (157,215,367 cells / 23,034 samples / 3,144 studies), from
+ontology release files and the CELLxGENE schema source checked the same day, and from four research threads
+whose load-bearing citations are named inline.
+
+## 1. The three things that change the design
+
+**CELLxGENE Discover schema 7.1.0 is the standard, and it is two months old.** Approved, CLI v7.1.2 published
+2026-10-14. It is the first version with perturbation fields, and **9 of ~2,308 public datasets use them**.
+Adopting it now is a rename and an enum; adopting it in two years is a migration of 23,000 samples. Every
+field below is named to match it wherever it has a name. Where it does not — dose, concentration, timepoint,
+duration, and any non-CRISPR genetic modality — this catalog already stores more than the standard does, and
+those extensions are kept as additive columns rather than bent to fit.
+
+**No perturbation ontology exists.** A sweep of OLS4 (296 ontologies), BioPortal (1,326) and OBO Foundry (269)
+returns zero. `EFO:0000727` treatment has eight thin children and no compound-treatment subtree; OBI's
+intervention-design branch is about ten abstract terms whose two useful members are childless leaves, and its
+most-cited anchor `OBI:0000011` is now obsolete in favour of `COB:0000082`. This is the one axis that has to
+be defined here rather than adopted, and §4 defines it.
+
+**The curation is unmeasured.** The repo has a mature benchmark framework — 22 capabilities, gating metrics,
+pass/fail, published at `/benchmarking` and in `croissant.json` — and **every capability measures the
+pipeline, not the curation**. Tissue, disease, age, sample source, perturbation, cell line, tumour role,
+sorted population and development stage are all published with no accuracy figure of any kind, and genetic
+ancestry has no capability entry at all. That is also the opening: CELLxGENE, HCA, Single Cell Portal,
+Expression Atlas, DISCO and scBaseCount publish no accuracy number either.
+
+## 2. The gap register
+
+54 items. The ID is used in commit messages and session briefs.
+
+### Live defects — wrong numbers on the site
+
+| | Gap | Evidence | State |
+|---|---|---|---|
+| G1 | `/api/cells/fields` summed a facet cut at 100 values, understating cell type by 38.5M cells (73.6% reported vs 98.3% actual) | `http.ts` `cellCov` over `query.ts:770` | **fixed** |
+| G2 | Facets dropped the not-recorded row for any field with ≥40 values, so tissue read as complete when 44.9% is missing | `termFacet`, `SET_FIELDS`, `vocabFacet` | **fixed** |
+| G3 | A sample whose only perturbed row is a natural genetic variant kept a stale legacy `sample_property` and read as a control (~3.9M cells) | `perturbationSummary` returns null, caller only overrode on truthy | **fixed** |
+| G4 | Sex has no "not called" row: uncalled cells render as "ambiguous"; PATO ids are dropped from the cube wire | `fromCodes` vs `buildCube` | open |
+| G5 | `scripts/atlas-snapshot.ts` ships a stale or empty snapshot when a fetch flakes, instead of failing the build — seven panels went blank | snapshot script | open |
+| G6 | `perturbation=unknown` is not an accepted filter value, and the legacy `\|=` lets one sample match both `treated` and `control` | `sample-facts.ts:254`, `query.ts:502` | open |
+| G7 | Tumour role values are not disjoint, and 76% of tumour samples carry donor status "not recorded" — an empty disease field is not evidence of health | cross-tab | open |
+| G8 | Study design (`design_factor`, `design_level`, `design_role`, `contrast_group`) is 90-92% covered and has no panel | `SET_FIELDS` | open |
+| G9 | `Cube.id()` is computed for every value and `Row` never receives it, so no ontology id is visible anywhere | `cube.ts:334`, `parts.tsx:160` | open |
+| G10 | The cube wire ships `parent` only for cell type; `terms` is flat, so six ontology-backed axes cannot render as trees | `cube.ts:18,20` | open |
+| G11 | `docs/DENSE-METADATA.md` describes an ancestry method (50 AIM SNPs, five continental populations, most human studies with no genotype layer) that no longer matches the 88%-coverage field being served | doc vs live | open |
+
+### Redundancy — panels computed from other panels
+
+| | Gap | Evidence |
+|---|---|---|
+| G12 | Donor status is a pure function of the disease term: healthy 7,590,957 = disease `normal` 7,590,957 | exact to the cell |
+| G13 | Organ is a 66-term curated roll-up of Tissue and never adds a value Tissue lacks | `ontology-fields.ts:147` |
+| G14 | Chemistry ≡ Assay: 8 values each, identical coverage, value-for-value identical counts, `10xv3` ⇔ `EFO:0009922` | identical facets |
+| G15 | Development stage adds 314,013 cells (33 samples) beyond Age — 1.2% of its own coverage | 26,062,295 vs 25,807,913 |
+| G16 | Cell line is a 6%-coverage top-level panel that only has a value when sample source is a line | coverage |
+| G17 | `tissue_type` and `sample_kind` are projections of `sample_source` | `SOURCE_TO_*` maps |
+| G18 | Four perturbation panels each project one column of one row model, so toggling one moves the others | `sample_perturbation` |
+
+### Coverage and recall
+
+| | Gap | Evidence |
+|---|---|---|
+| G19 | **Tissue is read for 55% of cells. GEO states it for 99.9% of human samples** (Huang et al., *Genome Biology* 26:274, 2025, n=2,168,620). The 45% is a normalization gap, not an absence gap — the largest single recall opportunity on the site | 85,705,384 cells |
+| G20 | Sample source unknown for 43,089,961 cells, of which **11,211,205 (1,698 samples) already carry an anatomical term**. A guard is firing; this is a rule review, not a model | cross-tab |
+| G21 | Of 27,146,099 control-role cells only 756,274 carry `normal`. But a control role is not evidence of a healthy donor: 9,741,145 are cell lines/organoids and 2,008,513 are controls in diseased donors. "Normal" is a recall problem; controls are not the fix | cross-tab |
+| G22 | Cells-or-nuclei "not recorded" for 22,991,123 cells (3,191 samples) in the ambiguous intronic band; `na` = 627,857 = exactly the Visium count | facet |
+| G23 | Ancestry not called for ~18M cells | facet |
+| G24 | Age recorded for 25,807,913 of 157M cells (16.4%) — consistent with MetaSRA's 16.9% in 2017 and GEOMeta's 15.7% in 2026 | facet |
+
+### Ontology and vocabulary
+
+| | Gap | Evidence |
+|---|---|---|
+| G25 | **No perturbation ontology exists in any registry.** Levels 1 and 2 must be defined here | OLS4 / BioPortal / OBO sweep |
+| G26 | CELLxGENE 7.1.0 not adopted: perturbation fields, `tissue_type` enum, suspension enum, `is_primary_data` | schema diff |
+| G27 | **35.6% of live CL terms have more than one `is_a` parent** — a third of the ontology has no unique path from the root, so a tree UI must choose and declare a display parent | CL release |
+| G28 | **`cellosaurus.obo` contains zero `is_a` axioms.** Cell line can never be a tree | release file |
+| G29 | HsapDv/MmusDv are flat under `is_a`; the tree is in `part_of`. CZI's prepackaged assets strip the `start_ypb`/`end_ypb` bounds by schema design, and the released artifact is 23 months stale with two numeric bugs fixed on master (`MmusDv:0000146`, `HsapDv:0000247`). `adult stage` starts at 15 ypb, not 18 | raw OBO |
+| G30 | UBERON `organ` and `tissue` are disjoint sibling subtrees covering 36% of UBERON between them, and `UBERON:0000178` blood is in neither. HCA split them and got 40% value overlap | release file |
+| G31 | `OBI:0000011` is deprecated; the live class is `COB:0000082` | OLS4 |
+| G32 | ChEBI's `LICENSE` says CC BY 4.0 and its README says CC BY-**SA** 4.0 — unresolved, and it decides whether a derived vocabulary must share-alike | release files |
+| G33 | Ontology releases are not pinned, so re-annotation diffs are not reviewable | — |
+| G34 | ChEBI's role hierarchy (`CHEBI:50906`, 1,649 terms) is the browsable tree users want ("kinase inhibitor"); the structural branch (211,016 descendants) is unbrowsable. Only the latter is used | release file |
+
+### Benchmarks and provenance
+
+| | Gap | Evidence |
+|---|---|---|
+| G35 | Zero curation benchmarks; all 22 capabilities are pipeline capabilities | `benchmarks/index.json` |
+| G36 | `genetic-ancestry` has no capability entry; `chromosomal-sex` is incomplete; `cell-type` is failing; `overall: "fail"`, `n_pass: 0` | same |
+| G37 | No gold set exists | — |
+| G38 | Inter-curator agreement has never been measured — the denominator every other number is reported against | — |
+| G39 | Provenance class is not exposed per value, so a panel tag cannot distinguish a GEO-stated value from a model-proposed one | API |
+| G40 | Four consistency checks are available for the cost of one query each and none is implemented: sorted-gate agreement, assay stated-vs-detected, suspension text-vs-reads, sex stated-vs-called | §6 |
+| G41 | Cross-study neighbour agreement — seqout's idea, needs no gold standard, measures whether a harmonised label means the same thing in two studies — not implemented | seqout |
+| G42 | `overall: "fail"` is a strict gate that reads as a verdict on the resource | framework |
+
+### Natural contrasts
+
+| | Gap | Evidence |
+|---|---|---|
+| G43 | `suggestControl` picks *a* control; relevance is not ranked, so a DMSO vehicle arm and an unrelated healthy donor are not distinguished | `contrast.ts` |
+| G44 | No discovery of shared groupings across studies — the case-control capability stops at the study boundary | — |
+| G45 | Curated designs cover 90-92% of studies and are not surfaced anywhere a user can act on them | G8 |
+| G46 | `control_label_source` is not recorded, so the mapping from the authors' control string (`DMSO_TF`, `non-targeting`, `NTC`) to a role is unauditable without re-ingest | schema |
+
+### Pipeline hardening
+
+| | Gap | Evidence |
+|---|---|---|
+| G47 | `/api/ingest/*` does not validate that submitted annotations conform to the vocabulary or that ontology ids are live | ingest routes |
+| G48 | Provenance class is not recorded at write time, so it cannot be reported later | schema |
+| G49 | Mapping rules drop silently: nothing records that a guard fired, so G20's 11.2M cells are invisible as a class | mapping rules |
+| G50 | ~60% of human GEO samples state age only as a study-wide range; the pipeline has no censored-likelihood handling, so a binned age is either discarded or flattened to a point | Huang 2025 |
+
+### Models and imputation
+
+| | Gap | Evidence |
+|---|---|---|
+| G51 | Age imputation: feasibility now established (§7) — realistic at 7-9 y MAE on held-out studies, per cell type, interval-reported, in a separate opt-in field; irresponsible as a point estimate or merged into the recorded-age filter | §7 |
+| G52 | Sex called-from-reads vs stated has never been compared, and **~1-2% of public transcriptomic samples carry a wrong sex label** (Toker et al., *F1000Research* 5:2103, 46% of 70 studies had ≥1; Lohr 2015; Javed 2020). **No systematic audit of sex misannotation in public scRNA-seq exists** — this catalog could produce that number cheaply and it doubles as per-study QC | literature |
+| G53 | Cells-or-nuclei classifier for G22's ambiguous band: binary label, feature already computed, thousands of confidently-called samples either side | §6 |
+| G54 | Per-donor variant calling: establish what the pipeline actually genotypes before any ancestry-admixture or variant-clock claim. Decides G23 and bounds §7 | to investigate |
