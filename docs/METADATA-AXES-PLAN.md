@@ -552,3 +552,148 @@ Gemma study found 247 errors, ~2%, in its own gold standard): any model pass her
 comparison table, MetaSRA's 0.845 and Database 2026's 77%/59% were verified against the papers directly;
 Elucidata's "93%" is abstract-only, GEOMeta's figures are the authors' own development set, and Pan-human
 Azimuth's accuracy exists only as a figure. Treat those three as unverified.*
+
+## 14. The ontology stack, verified
+
+Ontology facts below were checked against live release files, OLS4, the CELLxGENE schema source and the
+CELLxGENE and HCA production APIs on 2026-12-16.
+
+### 14.1 The standard to align to is CELLxGENE Discover schema 7.1.0
+
+Approved, CLI v7.1.2 published 2026-10-14. It is the first version with **perturbation fields** — the hardest
+axis on this list acquired a published standard two months ago, and **9 of ~2,308 public datasets are
+annotated with it**. Aligning now is nearly free; aligning in two years is not.
+
+The fields it added: `experimental_condition_ontology_term_id`, `genetic_perturbation_id`,
+`genetic_perturbation_strategy`, `perturbation_types`, and a guide-level `uns['genetic_perturbations']`
+registry with protospacer sequences. Three gaps worth knowing: **no dose, no concentration, no timepoint**
+anywhere in the spec, and `genetic_perturbation_strategy` is CRISPR-only — no RNAi, no overexpression, no
+base editing. This catalog already stores dose and time in UO units, so on that point it is ahead of the
+standard, not behind it.
+
+### 14.2 Correction: Organ is not a level inside UBERON
+
+Section 2 called Organ a roll-up of Tissue. That is true of **this repository's implementation** —
+`tissueGeneral()` picks from 66 hand-checked terms that are ancestors of the tissue term — but it is not true
+of UBERON, and the distinction matters for anyone extending it:
+
+```
+UBERON:0010000 multicellular anatomical structure
+├─ UBERON:0000062 organ    — 3,419 descendants
+└─ UBERON:0000479 tissue   — 2,029 descendants
+```
+
+They are **disjoint siblings**: only 89 terms descend from both, and together they cover 36% of UBERON.
+**`UBERON:0000178` blood is in neither** — it is an organism substance, not an anatomical structure. So a
+filter built on the UBERON `organ` subtree and a filter built on the `tissue` subtree would return
+non-overlapping answers for reasons that are ontological accidents, and neither would find blood.
+
+HCA split them and the result is live: its `organ` facet has 210 values, `organPart` 487, and **84 of the 210
+(40%) appear in both**. HCA has since removed the `organ` label from its UI, and HCA Tier 1 has collapsed to
+one anatomy field. CELLxGENE never split them: there is no `organ` field in the schema at all, only a single
+`TISSUE_CALCULATED` filter with three panels (System 17 terms / Organ 28 / Tissue), where the Organ panel is
+a curated list that **deliberately breaks the UBERON subtree** — blood, bone marrow and adipose tissue are in
+it and are not organ descendants.
+
+So: one anatomy axis, rooted at `UBERON:0001062`, traversing `is_a ∪ part_of` (a pure `part_of` walk reaches
+530 terms and **none** of the 23 major organs), with the curated roll-up as pinned panels inside it. This
+repo's 66-term list is already that; it just needs to be a level in one filter rather than a second filter.
+
+### 14.3 Tissue's gap is normalization, not absence
+
+Huang et al., *Genome Biology* 26:274 (2025), over 61,950 GEO studies and 2,168,620 samples: **99.9% of human
+samples report tissue** — against age 19%, sex 13.8%, ancestry 4.2% — but "frequently labeled in
+non-standardized ways."
+
+This catalog has a tissue term for **55%** of cells. The missing 45% is not records that stay silent; it is
+records this pipeline declines to read. That reframes section 6.1 from a nice-to-have into the largest single
+recall gap on the site, and it sets the gold set's first job: measure how far below 99.9% the recall actually
+is.
+
+The best published mapping benchmark to measure against: Hawkins et al., *Nat Commun* 13:6736 (2022), gold
+standard 11,618 samples / 153 terms, median auPRC under dataset-level cross-validation **0.74 for NLP-ML vs
+0.48 for MetaSRA**, 0.93 combined, 0.97 adding expression. Their documented failure modes are this catalog's:
+high-fat-diet text producing false adipose calls, and **"blood-related terms were the hardest to predict."**
+
+### 14.4 Per-axis verdicts
+
+| Axis | Verdict | The thing that bites |
+|---|---|---|
+| **Anatomy** | UBERON, one field, root `UBERON:0001062` | organ/tissue are disjoint siblings; blood is in neither (14.2) |
+| **Cell type** | CL | **35.6% of live CL terms have more than one `is_a` parent** — a third of the ontology has no unique path from the root, so a strict tree UI must pick a display parent and say so |
+| **Disease** | MONDO, `PATO:0000461` for normal | MONDO carries rare and common in one tree (16,370 of 31,828 classes tagged rare). EFO has stopped competing — it obsoleted its own disease root and now imports MONDO |
+| **Life stage** | HsapDv + MmusDv | **the tree is in `part_of`, not `is_a`** — every one of the 239 live HsapDv terms is a flat `is_a` child of the root. The `part_of` graph is a clean mono-hierarchy, 8 levels, zero multi-parenting, fertilization to 114 years, one term per year |
+| **Assay** | EFO, not OBI | OBI has **zero** 10x terms. Chemistry is already the leaf level of the EFO assay tree, which independently confirms the merge in section 2 |
+| **Cell line** | Cellosaurus | **`cellosaurus.obo` contains 0 `is_a` axioms** — there is no hierarchy to show. Cell line can be a searchable leaf space with categories, never a tree |
+| **Ancestry** | HANCESTRO + AfPO | a real 13-deep hierarchy and almost no data: ~1-3% of GEO single-cell studies report ancestry at all. This catalog's 88% is *called from reads*, which is why it is unusual — and why benchmarking it matters more here than anywhere else |
+| **Cells vs nuclei** | no ontology; CELLxGENE's 3-value enum | the spec's 30-row table **determines** the value from the assay for about half of assays. Derive where it is determined; infer from text only where the assay permits both |
+| **Perturbation** | **no ontology exists** | see 14.5 |
+
+### 14.5 Perturbation: nothing exists, so define it
+
+An exhaustive registry sweep — OLS4 (296 ontologies), BioPortal (1,326), OBO Foundry (269) — returns **zero**
+ontologies for experimental perturbation. The EFO and OBI branches that look promising are not: `EFO:0000727`
+treatment has 8 thin children and **no compound-treatment subtree**; OBI's whole intervention-design branch is
+about ten abstract terms, and the two most useful are childless leaves. (`OBI:0000011` is also now
+*obsolete* — the live class is `COB:0000082`. Worth grepping for.)
+
+So the three levels have to be defined here. The shape the field has converged on, from CELLxGENE 7.1.0,
+PerturBase's 2 × 8 × 4 factorization, LINCS's 14 `pert_type` values and LaminDB's `pertdb`:
+
+- **Level 1, status — four values, not three**: `perturbed`, `control`, `none`, `unknown`. The current panel
+  has three and conflates the last two. `none` (an observational study) and `control` (the DMSO arm of a
+  screen) are completely different user intents, and `unknown` is not optional for reprocessed GEO. Carry a
+  `control_label_source` string recording the raw value matched (`DMSO_TF`, `non-targeting`, `NTC`) so the
+  mapping is auditable without re-ingest — the community's control strings do not agree with each other.
+- **Level 2, modality — about eleven values**, hand-maintained. Every serious project in this space has
+  independently converged on a hand-maintained enum of roughly this size. Keep `crispri`/`crispra` separate
+  from `crispr_ko`; keep `cytokine_ligand` out of `chemical`; `infection` has no home in any existing
+  vocabulary and is common in public data. Make it multi-valued — a combination screen is genuinely both.
+- **Level 3, agent — an external id, so nothing is maintained here**: ChEBI for compounds, HGNC (plus Ensembl)
+  for genes, UniProt for proteins with CELLxGENE's `uniprot:` / `anti-uniprot:` prefixes, NCBITaxon for
+  pathogens, EFO for diet and temperature.
+
+One navigation insight worth taking: **ChEBI's structural hierarchy is unbrowsable (211,016 descendants under
+molecular entity) but its role hierarchy is 1,649 terms.** "Kinase inhibitor" and "antineoplastic agent" are
+what users click; compounds reach the role tree through `has_role`. CELLxGENE excludes the role branch from
+what you may *store* — it says nothing about what you may *navigate*.
+
+This maps onto what is already built: the 19-value `perturbation_type` is level 2 at finer grain, and the
+agent field is already level 3. The work is reconciling the type list with the names above and splitting
+level 1 into four.
+
+### 14.6 This ships as about 1,500 nodes, not as ontologies
+
+The ancestor closure of every tissue term in CELLxGENE's entire 322M-cell corpus is **1,193 UBERON terms,
+7.9% of UBERON**; for cell type, 1,439 CL terms. CELLxGENE's whole corpus uses only 720 distinct UBERON
+terms. Parse the large files at build time, ship the closure.
+
+CZI already publishes exactly these, MIT-licensed and versioned with the schema, at
+`raw.githubusercontent.com/chanzuckerberg/cellxgene-ontology-guide/main/ontology-assets/`: `organ_list.json`
+(28), `system_list.json` (17), `cell_class_list.json` (23), `cell_subclass_list.json` (74),
+`tissue_descendants.json` (30 KB), `cell_type_descendants.json` (68 KB), and per-ontology `.json.zst` graphs
+(UBERON 1.01 MB, CL 191 KB, CVCL 726 KB). Two of the three roll-up levels this plan needs already exist as
+files someone else maintains.
+
+**One exception:** do not use CZI's assets for anything age-numeric. Their asset schema sets
+`additionalProperties: false` and drops HsapDv's `start_ypb`/`end_ypb` bounds by design. Parse the raw OBO.
+Note also that the HsapDv release the PURL serves (and CELLxGENE pins) is 23 months old and carries two
+numeric bugs that `master` has fixed — `MmusDv:0000146` and `HsapDv:0000247` centenarian.
+
+### 14.7 Licensing
+
+Everything recommended is permissive: CC BY 4.0 (CL, MONDO, Cellosaurus, HANCESTRO, ChEBI, UniProt), CC BY 3.0
+(UBERON, PATO, HsapDv, MmusDv), Apache 2.0 (EFO), and HGNC's blanket "no restrictions imposed."
+
+**Three to resolve before shipping**, and one to avoid:
+
+- ChEBI's `LICENSE` says CC BY 4.0 while its README prose says CC BY-**SA** 4.0. BY vs BY-SA is the difference
+  between embedding freely and share-aliking a derived vocabulary. One email.
+- EFO's and HsapDv's licenses exist only in a header or a registry entry, with no LICENSE file.
+- Cellosaurus publishes **no archive** — mirror the release being pinned, or reproducibility is impossible.
+- **Do not plan on DrugBank** (CC BY-NC, and downloads are currently paused), Cell Model Passports
+  (CC BY-NC-ND) or DepMap after 24Q4 (Broad stated the new terms are incompatible with CC BY 4.0). ChEMBL is
+  the practical free substitute, at CC BY-**SA** 3.0.
+
+And pin every ontology by release date, as CELLxGENE does — re-annotation diffs are only reviewable if the
+version is fixed.
