@@ -3,6 +3,7 @@
  * get_sample_status, plus the design summary that get_study adds. Every answer carries the study's tier, a one-line caveat and the
  * prompt version that produced the design. The tables may be absent; each reader then says so, and get_study stays unchanged.
  */
+import { studyAnnotation } from "./annotation-state";
 import { toolError, toolResult, type ToolResult } from "./mcp-core";
 import { isStudyWithheld, studyServedSql } from "./withdrawals";
 
@@ -325,8 +326,10 @@ export async function getSampleStatus(db: D1Database, args: Record<string, unkno
       if (!r) return toolError(`${sample} has no processing status.`);
       if (r.gse_id && (await isStudyWithheld(db, String(r.gse_id)))) return toolError(`${sample} is not in the atlas.`);
       const s = r.gse_id ? await studyRow(db, String(r.gse_id)) : null;
-      const structured = { sample: r.sample_id, study: r.gse_id, ...r, design: s ? provenance(s) : null, tier: s?.tier ?? null, caveat: caveat(s?.tier), prompt_version: s?.prompt_version ?? null };
-      return toolResult(`${sample}: ${r.status}${r.reason ? ` (${r.reason})` : ""}${r.object_url ? `, counts at ${r.object_url}` : ""}. ${caveat(s?.tier)}`, structured);
+      const ann = r.gse_id ? (await studyAnnotation(db, String(r.gse_id)))?.by_sample[String(r.sample_id)] ?? null : null;
+      const structured = { sample: r.sample_id, study: r.gse_id, ...r, annotation: ann, design: s ? provenance(s) : null, tier: s?.tier ?? null, caveat: caveat(s?.tier), prompt_version: s?.prompt_version ?? null };
+      const annText = ann && ann.labels !== "ready" ? ` Labels ${ann.labels === "pending" ? "pending (added to search within a day of processing)" : "unavailable"}.` : "";
+      return toolResult(`${sample}: ${r.status}${r.reason ? ` (${r.reason})` : ""}${r.object_url ? `, counts at ${r.object_url}` : ""}.${annText} ${caveat(s?.tier)}`, structured);
     }
     if (await isStudyWithheld(db, study)) return toolError(`${study} is not in the atlas.`);
     const s = await studyRow(db, study);
@@ -334,8 +337,11 @@ export async function getSampleStatus(db: D1Database, args: Record<string, unkno
     if (!counts) return toolError(`${study} has no sample status rows.`);
     const rs = await db.prepare(`SELECT sample_id, status, reason, object_url, assay, read_pairs, attempt, updated_at FROM sample_status WHERE gse_id = ? ORDER BY sample_id LIMIT ${limit}`).bind(study).all<Record<string, unknown>>();
     const total = Object.values(counts).reduce((a, b) => a + b, 0);
-    const structured = { study, ...(s ? provenance(s) : { tier: null, caveat: caveat(null), prompt_version: null }), status_counts: counts, n_samples: total, samples: rs.results ?? [], truncated: total > (rs.results ?? []).length };
-    return toolResult(`${study}: ${Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(", ")}. ${structured.caveat}`, structured);
+    const ann = await studyAnnotation(db, study);
+    const samples = (rs.results ?? []).map((x) => ({ ...x, annotation: ann?.by_sample[String(x.sample_id)] ?? null }));
+    const structured = { study, ...(s ? provenance(s) : { tier: null, caveat: caveat(null), prompt_version: null }), status_counts: counts,
+      annotation: ann ? { labels: ann.labels, sample_facts: ann.sample_facts, note: ann.note } : null, n_samples: total, samples, truncated: total > samples.length };
+    return toolResult(`${study}: ${Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(", ")}.${ann?.note ? ` ${ann.note}` : ""} ${structured.caveat}`, structured);
   } catch (e) {
     if (noTable(e)) return toolError(ABSENT);
     throw e;
@@ -385,7 +391,7 @@ export const DESIGN_TOOLS = [
   {
     name: "get_sample_status",
     title: "Sample processing status",
-    description: `Where samples stand in the reprocessing campaign (scheduled, held, running, counts_available, needs_debug). Give a study for counts and a sample list, or a sample for its row with the counts object URL once available. ${TIER_NOTE}`,
+    description: `Where samples stand in the reprocessing campaign (scheduled, held, running, counts_available, needs_debug), and for a processed sample whether its searchable labels and GEO sample facts have landed (ready, pending, unavailable). Give a study for counts and a sample list, or a sample for its row with the counts object URL once available. ${TIER_NOTE}`,
     inputSchema: {
       type: "object",
       properties: {

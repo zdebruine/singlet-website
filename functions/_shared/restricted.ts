@@ -34,6 +34,10 @@ const PRIVATE_NAMES = new Set(["ase_counts.tsv", "mt_heteroplasmy.1pz", "mt_vari
 
 /** True for a path relative to `samples/<GSM>/`. Same rule as the data Worker. */
 export function isRestrictedMember(rel: string): boolean {
+  // The pipeline's own private tree and withheld read-level files: never inside a public object (upload review 2026-12-16; the shipper
+  // refuses them too, ship.private_members in singlet-agents).
+  if (rel === "private" || rel.startsWith("private/") || rel.startsWith("restricted/")) return true;
+  if (/(^|\/)nonhost_confirmed_reads\b/.test(rel) || /\.(bam|1fq|fastq|fq)(\.gz)?$/i.test(rel)) return true;
   if (rel.startsWith("donor/")) return !DONOR_PUBLIC.has(rel.slice("donor/".length));
   if (rel.startsWith("mt/")) return !MT_PUBLIC.has(rel.slice("mt/".length));
   if (PRIVATE_NAMES.has(rel)) return true;
