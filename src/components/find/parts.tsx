@@ -260,10 +260,11 @@ export function coverText(field: string | undefined, noneCells: number | undefin
   return `${a.cover} ${pctText(Math.max(0, atlasCells - noneCells) / atlasCells)} of cells`;
 }
 
-/** The line a folded field shows: a caret, its name, and what is set in it (green when the field narrows the cells); with nothing set, how many cells have it. */
+/** The line a folded field shows: a caret, its name, and what is set in it (green when the field narrows the cells); with nothing set, "any" and how many cells have it. */
 export function FoldHead({ title, summary, fold, cover }: { title: string; summary: string; fold: Fold; cover?: string }) {
   const set = summary !== "any";
-  const text = set || !cover ? summary : cover;
+  // with nothing set the line keeps saying so and adds the coverage: the coverage alone reads as a filter
+  const text = set || !cover ? summary : `${summary} \u00b7 ${cover}`;
   return (
     <h3 className="fh">
       <button type="button" aria-expanded={fold.open} onClick={fold.onToggle}>

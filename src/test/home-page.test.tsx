@@ -189,7 +189,8 @@ describe("search page", () => {
     expect(head("Cell type")!.getAttribute("aria-expanded")).toBe("true");
     expect(container.querySelectorAll(".bars .r").length).toBeGreaterThan(5);
     expect(head("Tissue")!.getAttribute("aria-expanded")).toBe("false");
-    expect(head("Tissue")!.querySelector(".fs")?.textContent).toBe("any");
+    // unset fields still announce it, and add their coverage after it
+    expect(head("Tissue")!.querySelector(".fs")?.textContent).toMatch(/^any( \u00b7 recorded for .+ of cells)?$/);
     const before = container.querySelectorAll(".bars .r").length;
     fireEvent.click(head("Tissue")!);
     expect(head("Tissue")!.getAttribute("aria-expanded")).toBe("true");

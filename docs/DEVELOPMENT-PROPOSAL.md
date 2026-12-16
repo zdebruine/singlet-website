@@ -979,3 +979,84 @@ flat; ids in the hover title only; no provenance markers.
 Not built, and deliberately: no "Any disease" pin, no chemistry kit relabelling (`chemistryLabel` already reads
 3' and 5'), no copy-id button, no nesting of tissue below organ level, and no panel removed. Nothing was
 checked in a browser.
+
+## 16. S4: the four checks, measured — and one of them retracted
+
+### 16.1 The assay check is not a check (G40 and §15.3 retracted)
+
+The plan proposed comparing "assay as stated" against the assay detected from the reads, and called it a free
+independent check. **It is not independent, and the measured 0.0% disagreement over 153,235,673 cells is a
+tautology.** Verified in the code:
+
+- `functions/_shared/beta-catalog.ts:237` writes
+  `protocol = COALESCE((SELECT q.protocol FROM sample_qc q WHERE ... AND q.protocol <> ''), excluded.protocol)`
+  — so `gsm.protocol` *prefers the chemistry detected from the reads*.
+- `catalog-refresh.ts` then groups `assay_family` from `gsm.protocol`.
+- And the comment at `beta-catalog.ts:329` is explicit: `protocol_source_label` is "the chemistry label a
+  sample arrived with (**the previous pipeline's read-derived inference**) once Beta's own call replaces it."
+
+So both sides of the comparison descend from read detection, and even the field that looks like the stated
+value is a *prior inference*, not an author claim. **There is no author-stated assay field in the catalog.**
+
+Two consequences beyond the retraction. First, this explains the audit finding in §2 that Assay and Chemistry
+have identical counts across all eight values — they are the same measurement, which strengthens the case for
+collapsing them. Second, and user-facing: **the panel labelled "assay as stated" is mislabelled.** It does not
+carry what the authors said. That should be renamed or removed before anything else in this proposal ships,
+because it is a claim about provenance that the data does not support.
+
+A real stated-assay check needs the GEO text, which the catalog does not keep in a field. The assay axis is
+therefore recorded as **not yet measured**.
+
+### 16.2 What the other three checks measured
+
+**Sorted gate — the problem is much wider than the three cells I sampled.** All 40 gates with >= 100k cells
+were run and the three hand-computed ones reproduce exactly. Only **9 of 40 gates reach 80%**, and **5 sit at
+0%**:
+
+| gate | same-or-finer | the sink |
+|---|---|---|
+| leukocyte | 89.2% | — |
+| T cell | 88.8% | — |
+| microglia | **7.5%** | 80.8% `cultured cell` |
+| pluripotent stem cell | **0%** | 94.6% `cultured cell` |
+| embryonic stem cell (CL:0002322) | **0%** | 92.7% `cultured cell` |
+| goblet cell | **0%** | 100% `cultured cell` |
+
+`CL:0000010 cultured cell` is a systematic sink, not a quirk of stem cells. Three PBMC and bone-marrow gates
+are composite and were flagged as such rather than counted as failures.
+
+**Sex stated vs called — 3.3%, above the literature.** 4,350 samples across 415 studies state a sex; of 4,292
+decisive samples (>= 90% of >= 50 sexed cells agreeing), **141 are called the opposite sex**, and **65 of 411
+studies have at least one**. The cell-level opposite rate is 3.9%. Published label-error rates run 1-2%, so
+this is high, and it is consistent with the existing benchmark's 97.0% sample agreement. The 141 are listed in
+`scripts/benchmarks/out/curation-checks.json`. A disagreement does not say which side is wrong. Per donor is
+impossible — `donor_id` covers 11% of cells — so the unit is the sample.
+
+**Suspension text vs reads — 93.1%, and only partly independent.** Of 1,080 samples whose text says nuclei,
+1,006 are called nucleus and 74 (811,634 cells) are not called; **none is called cell**. That is because
+`build.py` withholds the call when text contradicts the reads rather than overriding it, so a true
+disagreement surfaces as absence. Honest reading: the check confirms the rule is applied, not that the calls
+are right.
+
+### 16.3 Corrections to the register
+
+- **G40 and the assay row of §15.3 are withdrawn** (§16.1).
+- **G1's "98.3% actual" does not match the measured 91.9%.** Live `/api/cells/fields` still reports 73.6%
+  because the fix in this branch is not deployed; the root-term filter gives 142.8M cells, 91.9%. Which of
+  91.9% and 98.3% is right turns on whether unspecific calls such as `cultured cell` count as coverage —
+  exactly the sink §16.2 found. **Unresolved until the branch deploys**, after which
+  `coverage.cell_type` answers it directly. The 73.6% figure is the bug and should be disregarded.
+- There are **15 axes, not 14** — study design was added as its own file. Four are measured (cell type, sorted
+  population, sex, cells-or-nuclei) and eleven are "not yet measured", each saying why.
+- No gate carries a pass mark, so `/benchmarking` reports "0 of 0 gates passed". That is deliberate: a
+  consistency check has no pass threshold, and inventing one would be the same error as the 22 capabilities
+  sitting at `overall: "fail"`.
+- Method-class shares are null except sex, ancestry and assay, because provenance is not stored per value
+  (G39, G48). The JSON says so rather than implying completeness.
+
+### 16.4 Open
+
+The 15 anchors the plan specified (`#anatomy` and so on) do not exist as ids; the page keeps its current ids
+and maps each section to its axis file internally. Disease headings and stage bands remain keyword-matched
+(§15.1). A stated-vs-called **ancestry** check is possible against `donor_ancestry` (662 samples) and was not
+run — it is the cheapest remaining measurement and should be next.
