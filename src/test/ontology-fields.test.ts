@@ -3,7 +3,7 @@
 // cells/contrast.ts): a small catalog in SQLite goes through the real snapshot build, then filters and contrasts run over it.
 import { describe, expect, it } from "vitest";
 import type { CellIndex } from "../../functions/_shared/cells/atlas-index";
-import { buildFacts, hydrateFacts } from "../../functions/_shared/cells/sample-facts";
+import { buildFacts, hydrateFacts, PERTURBATIONS } from "../../functions/_shared/cells/sample-facts";
 import { parseWhere, QueryError, runCellQuery, type Expr } from "../../functions/_shared/cells/query";
 import { buildContrast, parseContrastRequest, suggestControl } from "../../functions/_shared/cells/contrast";
 import { fieldsBody } from "../../functions/_shared/cells/http";
@@ -329,5 +329,28 @@ describe("the search page's panels", async () => {
   it("says in words where two groups meet", () => {
     const res = buildContrast({ a: parseWhere({ disease: "COVID-19" }), b: parseWhere({ donor_status: "healthy" }), scope: "any", include_low_qc: false, limit: 50 }, index(), facts);
     expect(designText(res, "COVID-19", "Healthy")).toMatch(/one study holds both groups/i);
+  });
+});
+
+describe("a sample's perturbation rows replace the legacy property", () => {
+  it("a genotype row alone does not leave the sample reading as a control", async () => {
+    const db = createTestD1(SCHEMA);
+    const run = (sql: string, ...v: unknown[]) => db.raw.prepare(sql).run(...(v as never[]));
+    run(`INSERT INTO s1_study VALUES ('GSE9', 'r1')`);
+    run(`INSERT INTO gse_meta VALUES ('GSE9', 2024, 1, 2, 0, 0)`);
+    run(`INSERT INTO gse VALUES ('GSE9', '[]')`);
+    for (const gsm of ["GSM9", "GSM10"]) {
+      run(`INSERT INTO s1_sample VALUES ('GSE9', ?, 'k', 'r1')`, gsm);
+      run(`INSERT INTO gsm VALUES (?, 'GSE9', 'Homo sapiens', ?, NULL, NULL)`, gsm, "10x 3'");
+      run(`INSERT INTO sample_qc VALUES (?, 'GSE9', '10xv3', 0, 100, 3000, 1000, 0.05, 0.9, 1)`, gsm);
+      run(`INSERT INTO sample_property VALUES (?, 'GSE9', 'perturbation', 'control', 'geo', 0.9, NULL, 'v')`, gsm);
+    }
+    // GSM10 also carries a genotype row, which the three-value summary deliberately cannot place: the rows are the
+    // record, so the stale legacy "control" must not survive them
+    run(`INSERT INTO sample_perturbation VALUES ('GSM10', 'GSE9', 0, 'natural genetic variant', 'APOE E3/E3', NULL, 'perturbed')`);
+    const facts = hydrateFacts(await buildFacts(db), 0, "d1");
+    const bit = (g: string) => facts.perturbation[facts.gsm.indexOf(g)];
+    expect(bit("GSM9")).toBe(1 << (PERTURBATIONS as readonly string[]).indexOf("control"));
+    expect(bit("GSM10")).toBe(0);
   });
 });
