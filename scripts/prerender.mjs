@@ -38,16 +38,21 @@ function withMeta(html, meta) {
   return out;
 }
 
+// The totals this build was made with, for functions/index.ts to swap for live ones (and for the app's first render, src/lib/snapshot.ts).
+const built = JSON.parse(await fs.readFile(path.resolve("src/generated/landing-snapshot.json"), "utf8")).stats ?? {};
+const totalsTag = `<script type="application/json" id="atlas-stats">${JSON.stringify({ cells_in_files: built.cells_in_files, samples_in_files: built.samples_in_files, studies_with_files: built.studies_with_files })}</script>`;
+
 const { render, routes } = await import(pathToFileURL(path.resolve("dist-ssr/entry-server.js")).href);
 let done = 0;
 for (const route of routes) {
   try {
     const { html, meta } = await render(route);
     if (!html || html.length < 500) throw new Error(`only ${html?.length ?? 0} bytes of markup`);
-    const page = withMeta(
+    let page = withMeta(
       shell.replace("<html ", `<html data-page="${route}" `).replace('<div id="root"></div>', `<div id="root" data-prerendered="${route}">${html}</div>`),
       meta
     );
+    if (route === "/") page = page.replace("</head>", `  ${totalsTag}\n</head>`);
     // /about is served from about.html (no trailing slash); / from index.html.
     const file = route === "/" ? "index.html" : `${route.slice(1)}.html`;
     await fs.mkdir(path.dirname(path.join(DIST, file)), { recursive: true });

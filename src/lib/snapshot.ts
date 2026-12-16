@@ -31,7 +31,24 @@ interface Snapshot {
   search: { lead: AskedQuestion & { readings: { text: string; field: string; label: string }[]; divisions?: Division[] }; examples: string[]; asks?: string[]; contrasts: { name: string; a: AskedQuestion; b: AskedQuestion }[] };
 }
 
-export const SNAPSHOT = raw as unknown as Snapshot;
+export const SNAPSHOT = withServedTotals(raw as unknown as Snapshot);
+
+/**
+ * The home page's HTML is served with live totals (functions/index.ts), written into <script id="atlas-stats">. The first render
+ * uses those, so it matches the text the server sent and hydration finds no difference.
+ */
+function withServedTotals(s: Snapshot): Snapshot {
+  if (typeof document === "undefined") return s;
+  try {
+    const served = JSON.parse(document.getElementById("atlas-stats")?.textContent ?? "null") as Record<string, unknown> | null;
+    if (!served) return s;
+    const stats = { ...(s.stats as Record<string, unknown>) };
+    for (const k of ["cells_in_files", "samples_in_files", "studies_with_files"]) if (typeof served[k] === "number") stats[k] = served[k];
+    return { ...s, stats };
+  } catch {
+    return s;
+  }
+}
 /** The example in the search box. */
 export const LEAD_SEARCH = SNAPSHOT.search.lead;
 /** Two more questions the atlas answers well today. */
