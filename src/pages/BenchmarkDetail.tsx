@@ -47,7 +47,7 @@ const BenchmarkDetail = () => {
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {!isLoading && <StateBadge state={docStatus(doc ?? null)} />}
             {doc?.status === "draft" && <span className="text-[12.5px] text-muted-foreground">Draft results</span>}
-            <span className="text-[12.5px] text-muted-foreground">Compared with {cap.competitors.join(", ")}</span>
+            {cap.competitors.length > 0 && <span className="text-[12.5px] text-muted-foreground">Compared with {cap.competitors.join(", ")}</span>}
           </div>
         </header>
 
