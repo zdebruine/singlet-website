@@ -321,8 +321,10 @@ From `singlet/docs/pipeline-outputs.md` and the pileup headers:
 - **Allele-specific expression**, **RNA editing** over REDIportal (15.6M human sites), and **HLA genotypes**
   from T1K per sample and per donor — the last validated at 268/268 two-field accuracy on Geuvadis.
 
-And the governing rule, stated in that document: *"Genotypes are never stored in public objects or served."*
-Everything above is under `private/`, mirrored by `_restricted.py` and `run_provenance.h::is_private_output`.
+And the governing rule, from `singlet/CLAUDE.md` line 16: *"Genotypes are never stored in public objects or
+served; inferred ancestry and chromosomal sex labels may be."* Everything above is under `private/`, mirrored by
+`_restricted.py` and `run_provenance.h::is_private_output`. (The output table is at
+`docs/pipeline-outputs.md` on that repository's default branch; it is not checked out in the main working tree.)
 
 That reframes three things:
 
@@ -344,10 +346,97 @@ That reframes three things:
   reference to fingerprint against. Resolving those two is a day of work and yields the first measured accuracy
   number for any curated field in the catalog.
 
-**What crosses the boundary.** The proposal is that a derived, non-reconstructive summary may: a donor-identity
-*hash* for linkage, an admixture vector, a `same_donor_as` edge. A genotype, an allele depth and a callable map
-may not. Nothing here changes `private/` — it adds summaries computed inside it, and the rule above is why that
-distinction has to be designed rather than assumed.
+### 5.6 What crosses the boundary: the verdicts
+
+An independent governance review of the three candidate summaries returned three refusals and one
+recommendation. Its reasoning is adopted here, and it overrides the earlier draft of this section.
+
+**Donor-identity hash — do not publish, in any form.** The attack is not inversion, it is **recomputation**.
+Anyone holding an independent genotype of a target — a consumer-genomics file, a clinical exome, a discarded
+cup sent to a testing service — reproduces the catalog's own documented hash procedure and looks the digest up
+in the public index. That is a searchable biometric, and it answers the question that actually causes harm:
+*membership*. "This person's cells are in GSE-X, a lupus cohort", returned to anyone with a browser and no
+sequencing. There is no constrained form that keeps the linkage utility and removes the lookup capability,
+because **they are the same capability**: a salt the catalog can still compute is a lookup oracle if it is ever
+disclosed or the service is queryable, and truncation trades precision for a collision rate that makes the
+result simultaneously re-identifying and scientifically unreliable.
+
+**Per-sample `same_donor_as` edge — do not publish.** It supports no external lookup, which makes it the least
+disclosive of the three, but it publishes the *partition* of samples into donors. That lets anyone merge one
+donor's phenotypes across studies — a donor appearing in both a healthy-control study and a disease cohort is a
+disease disclosure about an individual who is unnamed and now richly characterised — and in a small study with
+distinctive metadata the merged profile approaches identifiability on metadata alone.
+
+**Duplicate-donor rate as a published statistic — build this, and it is sufficient.** The decisive observation:
+**the scientific need is a rate, not a mapping.** Compute the linkage entirely inside `private/` and publish only
+aggregates — a catalog-level percentage with a confidence interval and a stated method, a distribution of donors
+by number of studies contributed to, and a per-study count of affected samples that never names the partner and
+is suppressed below five. That fixes the headline counts, bounds the independence violation, and lets any
+per-donor model carry a correction factor or a study-clustered variance inflation. Validate it with the
+threshold-fixed design already written in `singlet-agents/bench/atlas-finding/`.
+
+The honest framing of what is lost: **paired-donor contrasts are a feature request; the duplicate rate is a
+correctness requirement.** Only the second needs anything to move. Tier 4 of §5.3 stays unreachable, and the
+route to it is controlled access with a signed use agreement, not a public field.
+
+**Admixture vector — not yet.** Low individual risk; arguably *less* misleading than the present five-way
+assignment, since `EUR` at 0.6 confidence is a false crispness. But it is the wrong frame: the real issue is
+group-level. Continental proportions make quantitative and plottable exactly the misuse the ancestry-inference
+literature documents — genetic ancestry read as race or as self-identified population, and "population X has
+more of disease Y" claims assembled across 3,144 heterogeneous studies with no cohort context. It also does not
+map onto HANCESTRO, which is a vocabulary of populations rather than a continuous simplex, so it would need a
+parallel field — itself a signal that it is a different kind of claim. Against that, suppressing ancestry
+information is also a harm; it is how the field acquired atlases that are 80% European with no way to notice.
+Verdict: eligible after a governance statement and the HANCESTRO question are settled, shipped *alongside* the
+assignment rather than replacing it, with posterior intervals rather than a point simplex, a marker-coverage
+floor, and **not** exposed as a facet or a stratification variable in the comparison panel, which is where the
+misuse happens. And never by NMF over the 50 AIMs — §5.4 is right that those components are not identifiable,
+which is a correctness error independent of any privacy question.
+
+### 5.7 The larger finding: the private store itself
+
+This outranks every publishing question above, and it is live today.
+
+The pipeline generates and retains, for ~3,144 open-access public GEO deposits, genome-wide per-cell allele
+depths over the 1000G panel, per-donor VCFs, per-donor callable maps, mitochondrial haplotypes and HLA types,
+covering an unknown number of individuals whose original consents are unavailable and mostly predate any
+contemplation of cross-study genotypic linkage. That store is a re-identification database held by a single
+lab. This review found no documented access control, encryption-at-rest policy, retention limit or breach plan
+for it.
+
+The question "may a hash be published?" is downstream of "**who may read `private/`, for how long, under what
+controls?**" That one should be answered first, and it is not an engineering decision.
+
+### 5.8 Questions for the institution
+
+Phrased so they can be answered, and in priority order. The first is about what already exists, not about
+anything proposed.
+
+1. We hold, in restricted storage, genome-wide germline genotypes and HLA types derived from ~3,144
+   open-access public GEO single-cell deposits, covering an unknown number of individuals whose original
+   consents are unavailable. Is retaining this derived store human-subjects research requiring review, and what
+   access controls, retention limit and breach obligations attach to it?
+2. Does publishing a one-way donor-identity hash computed from those genotypes — which lets anyone holding an
+   independent genotype of an individual determine whether that individual's cells appear in our catalog and in
+   which studies — constitute disclosure of identifiable private information, given that the underlying reads
+   are already openly available in SRA?
+3. Does publishing a sample-to-sample `same_donor_as` graph, with no allele, constitute identifiable
+   disclosure, and does the answer differ within versus across studies?
+4. We already publish a five-population continental ancestry assignment. Does refining it to continental
+   proportions change our obligations, and what labelling does the office require?
+5. These are secondary analyses of open deposits with unavailable consents. What is the office's position on
+   our scope of permitted derivation, and what opt-out obligation do we have to original submitters or their
+   IRBs?
+
+On the "it is already public" argument, both sides honestly: the marginal information is near zero, and
+refusing to publish a convenience summary protects no one against a determined adversary while taxing
+legitimate researchers. But risk is a function of cost, skill and discoverability rather than of information
+content, and converting a weeks-long conspicuous bioinformatics project into one public index lookup changes
+the adversary population from "has a cluster and knows what `cellsnp-lite` is" to "has a browser." That is the
+basis on which controlled access for summary statistics was established after Homer 2008, where every input was
+also already public. The cross-study linkage does not exist anywhere today, and "someone else could have built
+it" is not a defence an institution accepts for a tool published under its own name whose primary novel
+capability is re-identification.
 
 ### 5.5 What this is not
 
@@ -529,7 +618,9 @@ records of reading and belongs to whoever owns the mapping rules after S1.
 4. **Show `model-candidate` values?** Study designs are 90-92% covered and invisible. Showing them marked is
    more useful and more honest than hiding them, but it puts model-proposed values into facet counts.
 5. **The gold set is a person's week**, and it cannot be delegated to a model without defeating its purpose.
-6. **What may cross the `private/` boundary** (§5.4). The current rule is absolute and was chosen
-   deliberately; a donor hash and an admixture vector are derived summaries, not genotypes, but that is a
-   judgement about re-identification risk and it is the owner's to make, not a developer's.
+6. **The `private/` store's governance** (§5.7) — not the publishing question, which §5.6 now answers. The
+   hash and the per-sample edge are refused on review; the duplicate-donor *rate* is approved and is being
+   built; admixture waits. What remains is prior to all of it and is live: who may read that store, for how
+   long, under what controls. §5.8 has the five questions for the institution, and the first concerns data
+   already held rather than anything proposed.
 7. **ChEBI's licence** (BY vs BY-SA) needs one email before any compound vocabulary ships.
