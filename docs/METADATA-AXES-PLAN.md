@@ -15,7 +15,7 @@ expression*, *from reads*, *from GEO*.
 
 | # | Panel | Tag | Ontology on the backend | Shown as | Coverage (cells) |
 |---|---|---|---|---|---|
-| 1 | Cell type | from expression | CL + Cellosaurus | **tree** | 74% |
+| 1 | Cell type | from expression | CL + Cellosaurus | **tree** | 98% † |
 | 2 | Tissue | from GEO | UBERON | flat list | 55% |
 | 3 | Organ | from GEO | UBERON | flat list | 53% |
 | 4 | Disease | from GEO | MONDO + PATO | flat list | 16% |
@@ -368,3 +368,102 @@ agreement figure.
 It also shows what the gold set in section 5 is for: this method can only check the axes where two
 independent sources exist in the catalog. For Tissue, Disease, Age and Sample source there is no second
 source, so accuracy there needs the hand-labelled set and nothing else will substitute.
+
+## 12. Defects found while auditing
+
+These are not design questions. Each is a wrong number or a wrong behaviour on the live site today, and most
+are small fixes. They are listed before the ontology work because an ontology laid over bad counts is worse
+than no ontology.
+
+### 12.1 The field catalog understates cell type by 38.5M cells
+
+`/api/cells/fields` computes coverage by summing the `cell_type` facet (`http.ts:351-354`), but that facet is
+`.slice(0, 100)` (`query.ts:770`). It reports 114,322,898 cells / 73.6%. The true figure is
+155,427,748 − 2,617,448 unknown = **152,810,300 cells, 98.3%**. The endpoint that describes the vocabulary to
+assistants and clients is wrong about its most important field, and understates it by a quarter.
+
+† The coverage column in section 1 is read from this endpoint, so every figure there inherits its limits.
+Cell type is corrected above; the others are the facet-sum and should be re-derived once 12.2 is fixed.
+
+### 12.2 Facets silently drop the "not recorded" bucket
+
+For any field with 40 or more values, the none-row is appended *after* sorting and then cut by
+`.slice(0, TOP)` (`query.ts:803-806, 840-843`, `TOP = 40`). Live, this hides the gap for tissue, disease,
+development stage, cell line, sorted population, perturbation agent, donor id, design level and contrast
+group.
+
+The consequence is the opposite of a rounding error: an assistant or script reading facets to judge how
+complete a field is concludes there is **no** missing data, when tissue is 44.9% missing. The none-row must
+be exempt from the cut.
+
+### 12.3 The Perturbation panel contradicts the rows beneath it
+
+`perturbationSummary` returns `null` when a sample's only perturbed rows are `natural genetic variant`: the
+type is in `GENETIC_PERTURBATIONS` so it fails the "treated" test, and it is explicitly excluded from the
+"genetic" test (`ontology-fields.ts:260-265`). The sample then falls back to whatever the legacy
+`sample_property` held (`sample-facts.ts:302-305`).
+
+Measured: within `perturbation_type=natural genetic variant` (14,297,011 cells, the second-largest type in
+the atlas), the Perturbation panel reads control 7,416,587 / not recorded 3,637,377 / treated 2,207,539 /
+genetic 1,035,508, while `perturbation_role` in the same selection says perturbed 7,116,102. **About 3.9M
+cells carry a perturbed row and show as control or not recorded.** A user filtering for controls gets
+perturbed cells.
+
+Related: one sample can match both `perturbation=treated` and `perturbation=control`, because the mask is a
+bitwise AND over a bitmask `sample_property` can set more than one bit in. And `?perturbation=unknown`
+answers HTTP 400 while every sibling enum accepts it — the one field whose 62% gap cannot be queried.
+
+### 12.4 Sex has no "not called" row
+
+Live: male 85,366,434 / female 60,189,200 / ambiguous 9,872,114, and no unknown bucket. `fields` counts
+ambiguous as *not covered* while the page shows it as a value, so the same 9.87M cells are a value in one
+place and a gap in the other. They also mix genuinely ambiguous cells with cells that had no signal. These
+are two different statements and need two rows.
+
+Sex also loses its PATO ids at the cube boundary (`cells/cube.ts:179`) while ancestry keeps HANCESTRO ids on
+the next line.
+
+### 12.5 "Disease: not recorded" does not mean "no disease"
+
+Of the 3,232,951 cells in samples typed as tumour (tumor, primary tumor, metastatic, recurrent), **76% have
+donor status "not recorded"** and only 776,872 read as diseased. A tumour sample usually carries no MONDO
+term. Any filter or documentation that treats an empty disease field as "healthy" is wrong, and the Donor
+panel's three-way split invites exactly that reading.
+
+### 12.6 The committed first-paint snapshot is stale
+
+`src/generated/atlas-snapshot.json` is from 2026-12-15 and still carries the old field set: it has
+`tissue_type` and `sample_kind`, which are no longer panels, and lacks `tissue_general`, `sample_source`,
+`assay_stated`, `suspension_type`, `perturbation_type`, `perturbation_agent` and `perturbation_role`. A build
+refreshes it, but "a failed fetch keeps the committed file, so a build never fails here"
+(`scripts/atlas-snapshot.ts:2`) — so one flaky fetch ships seven empty panels on first paint, silently. The
+build should fail instead.
+
+### 12.7 The provenance line is wrong on several panels
+
+Three strings — "from GEO", "from reads", "from expression" — stand in for at least five methods. "from GEO"
+is shown for Organ (computed here from the UBERON closure), Donor (computed from the disease term),
+Development stage (rules plus a reviewed model pass) and all four perturbation panels (model-curated designs,
+plus OLS lookups, plus a model pass). This is the gap section 3's classes close, and it is the one the owner
+asked about directly.
+
+### 12.8 Smaller things
+
+- `/api/cells` threw three transient 5xx in 17 calls, all on broad cell-type or enum queries.
+- `/api/cells/fields` reports 22,948 served samples; `/api/cells` totals 22,765. 183 served samples have no
+  rows in the cell index.
+- `samples.assay_stated` is literally the same array as `samples.assay` (`cells/cube.ts:151`), told apart only
+  by which vocabulary the browser reads. One rename collapses two panels.
+- Assay as stated shows both a literal GEO string "Unknown" (310,321 cells) and "not recorded" (268,544) as
+  separate rows, with nothing saying they differ.
+- "not recorded" is hidden on four panels (`levels.ts:25`) but shown on their siblings. For Perturbation that
+  hides a 96.7M-cell gap while Perturbation type, Agent and Control kind all show theirs.
+- Of the 18,272,096 cells whose material is a cell line or stem cell line, **45-56% carry no Cellosaurus id**.
+- 2,664,520 cells (3.1% of tissue-known) have a UBERON tissue that none of the 66 organ terms covers.
+
+### 12.9 The highest-coverage metadata in the catalog is not on the page
+
+`design_factor`, `design_level`, `design_role` and `contrast_group` run at 90-92% coverage — higher than any
+panel except Assay, Chemistry and Year — and have no panel at all. They are model-curated and marked as
+candidates, which is a good reason to label them, not a reason to hide them. Section 3's `model-candidate`
+class exists precisely so they can be shown honestly.
