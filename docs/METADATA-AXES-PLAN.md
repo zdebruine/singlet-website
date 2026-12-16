@@ -104,27 +104,43 @@ because a user reading "1.5M cells" cannot tell that some of them are guesses.
 
 ## 4. The target: 23 panels become 13 axes
 
-Each axis answers one question, and no axis is computable from another.
+Each axis answers one question, and no axis is computable from another. Names and value spaces follow
+CELLxGENE Discover schema 7.1.0 wherever it has one (§14.1), so that alignment is a rename rather than a
+migration later.
 
 | Axis | Ontology | The question | Absorbs |
 |---|---|---|---|
 | Cell type | CL, Cellosaurus under `cultured cell` | what the cell is | — |
 | Sorted population | CL | what the experimenter selected | — |
-| Anatomy | UBERON tree | where in the body it came from | Tissue + Organ |
-| Material | 2 levels, leaves bound to Cellosaurus | what the material was | Sample source + Cell line (+ tissue_type, sample_kind as API views) |
-| Disease | MONDO, `normal` as PATO | the donor's condition | Disease + Donor |
-| Tumour role | GDC enum | the sample's role in a tumour | Tumor sample, with disjoint values |
-| Life stage | HsapDv / MmusDv tree, numeric age as a refinement inside a node | how old the donor was | Age + Development stage |
+| Anatomy | UBERON, one field with curated roll-up panels | where in the body it came from | Tissue + Organ |
+| Material | CELLxGENE `tissue_type` enum, Cellosaurus at the leaf | what the material was | Sample source + Cell line (+ `tissue_type`, `sample_kind` as API views) |
+| Disease | MONDO, `PATO:0000461` for normal | the donor's condition | Disease + Donor |
+| Tumour role | GDC enum, values made disjoint | the sample's role in a tumour | Tumor sample |
+| Life stage | HsapDv / MmusDv `part_of` tree, numeric age as a refinement inside a node | how old the donor was | Age + Development stage |
 | Sex | PATO | — | — |
-| Ancestry | HANCESTRO, with admixture proportions | — | — |
+| Ancestry | HANCESTRO + AfPO | — | — |
 | Species | NCBITaxon | — | — |
-| Perturbation | 3 levels: role → type → agent (ChEBI / Ensembl) | what was done to the sample | Perturbation + Perturbation type + Agent + Control kind |
-| Assay | EFO tree, suspension and chemistry as properties of the node | how it was measured | Assay + Chemistry + Cells or nuclei |
+| Perturbation | 3 levels: status → modality → agent id (§14.5) | what was done to the sample | Perturbation + Perturbation type + Agent + Control kind |
+| Assay | EFO tree | how it was measured | Assay + Chemistry |
+| Cells or nuclei | CELLxGENE 3-value enum | what was put through the machine | — |
 | Year | number | — | — |
+
+That is 14 rows for 23 panels, because two of the merges in section 2 were wrong on closer reading and one
+axis has to stay:
+
+- **Cells or nuclei stays its own axis.** It looked like a property of the assay, and for about half of
+  assays the CELLxGENE spec does determine it from the assay term. But it is the one preparation property EFO
+  does not encode, which is exactly why CELLxGENE carries it separately. Derive it where the assay determines
+  it; infer from text only where the assay permits both.
+- **Cell line cannot be a tree.** `cellosaurus.obo` contains zero `is_a` axioms (§14.4). It is a searchable
+  leaf space with categories, sitting under Material, not a drill-down hierarchy.
 
 **Assay as stated** leaves the filter rail. It is not a property of the sample; it is a disagreement between
 the record and the reads, which belongs on the study page and in a QC view where that disagreement is the
-point.
+point — and it is a free consistency measurement (§15.3).
+
+**Study design** (`design_factor`, `design_level`, `design_role`, `contrast_group`) should *gain* a panel, at
+90-92% coverage, marked `model-candidate` (§12.9).
 
 ### Why Material absorbs Cell line rather than the other way round
 
@@ -697,3 +713,223 @@ Everything recommended is permissive: CC BY 4.0 (CL, MONDO, Cellosaurus, HANCEST
 
 And pin every ontology by release date, as CELLxGENE does — re-annotation diffs are only reviewable if the
 version is fixed.
+
+## 15. The per-filter documentation spec
+
+Every axis gets one page section at `/docs/labels#<axis>`, reachable from that panel's `?`. The method prose
+already exists and is good. What follows is the full template, and the rule is that **the five numbered
+blocks are generated from data, not written by hand** — a hand-written accuracy number goes stale silently,
+and a stale accuracy number is worse than none.
+
+### 15.1 The template
+
+```
+<Axis name>
+
+  <one sentence: what this field answers, and what one value means>
+
+1 SOURCE
+  Which GEO fields, or which pipeline step. Named, not described.
+  The evidence string is stored per value and shown on hover.
+
+2 METHOD                                            [generated]
+  The provenance classes of §3, with the share of values in each:
+    matched 71% · tabled 12% · model-reviewed 9% · stated 8%
+  Each class links to what it means.
+
+3 COVERAGE                                          [generated]
+  cells · samples · studies carrying a value, each as a count and a share.
+  And one sentence saying what absence means for THIS field:
+    "not recorded" = the record does not state it in a form these rules accept
+    "na"           = the question does not apply to this sample
+    "unknown"      = the measurement ran and did not resolve
+  These three are different and no axis may use one to mean another.
+
+4 HOW WELL                                          [generated]
+  Against the gold set (§5): precision, recall, n, and the date.
+  Plus any free consistency check that exists for this axis (§15.3).
+  Against a curator ceiling where one has been measured (§13.3).
+  If there is no measurement yet, this block says exactly that,
+  in those words, and links to the issue that will produce it.
+
+5 KNOWN FAILURE MODES
+  In the field's own words, from the code and from the error audit.
+  Every entry names a concrete case, not a category.
+
+ONTOLOGY
+  Name, id prefix, pinned release date, licence, link to the term browser.
+```
+
+Block 4 saying "not yet measured" is not a failure of the page. It is the honest state for nine axes today
+(§5), and writing it down is what makes the roadmap legible to a user instead of looking like an omission.
+
+### 15.2 A worked example: Tissue
+
+```
+Tissue
+
+  Where in the body the sample came from. One UBERON term; searching a
+  term also finds every tissue that is part of it or a kind of it.
+
+1 SOURCE
+  The sample's own GEO record: a characteristic whose key names the
+  tissue (tissue, organ, tissue type and similar), or the source name
+  when it names exactly one known tissue. Never the sample title, the
+  series text, or other samples of the study.
+
+2 METHOD
+  matched 71% · tabled 12% · model-reviewed 9% · stated 8%     [generated]
+
+3 COVERAGE
+  85,705,384 cells (55.1%) · 12,757 samples (55.6%)            [generated]
+  "not recorded" means the record does not name a tissue in a form these
+  rules accept. It does not mean the sample has no tissue: 99.9% of GEO
+  human samples state one somewhere (Huang 2025), so this number is a
+  measure of our reading, not of GEO's silence.
+
+4 HOW WELL
+  Not yet measured. The gold set that will measure it: <issue link>.
+  For scale, the best published comparator on this task reaches auPRC
+  0.74 under dataset-level cross-validation (Hawkins 2022).
+
+5 KNOWN FAILURE MODES
+  · "cortex" alone is ambiguous (brain, kidney, adrenal, thymus) and is
+    left unmapped on purpose.
+  · PBMC is not anatomy. It maps to tissue = blood, cell type = CL:2000001.
+  · A bare "tumor" or "biopsy" carries no tissue and maps to nothing.
+  · Blood-derived terms are the hardest class in every published
+    benchmark of this task.
+  · Organoid, iPSC-derived and cell-line material is Material, not Tissue.
+
+ONTOLOGY
+  UBERON · UBERON: · release 2026-11-05 · CC BY 3.0 · browse
+```
+
+Note what block 3 does there: it turns "45% missing" from an apology into a measurement with a known
+denominator. That is the difference the owner is asking for across the board.
+
+### 15.3 What can be measured without hand-labelling
+
+Three axes have a second independent source already in the catalog, so they can carry a real number in block
+4 before the gold set exists:
+
+| Axis | The free check | Status |
+|---|---|---|
+| Cell type | called type vs the authors' sorted gate, where a sample states one | **measured**: 88.8% for T cell, 89.2% for leukocyte, 0% for pluripotent stem cell (§11) |
+| Assay | detected chemistry vs the assay the GEO record states | available now: both fields are 100% covered, and the disagreement is the measurement |
+| Cells or nuclei | intronic-share call vs the record's own "snRNA-seq"/"nuclei" words | available now, on the subset where the record says |
+| Sex | called from reads vs the sex the record states | available now, and the standard easy case — it also bounds what to expect elsewhere |
+
+Each is a *consistency* check, not accuracy: both sources can be wrong, and sorted gates are never pure. Say
+so on the page. They still beat an unmeasured claim, they run on every release, and three of the four cost
+one query.
+
+The fourth measurement worth building, from seqout (§13.3): **cross-study neighbour agreement** — integrate,
+take each cell's nearest neighbours in *other* studies, and report the share sharing the raw label, the
+ontology term, and the rolled-up lineage. It needs no gold standard and it measures the only thing that
+matters for a harmonised label: whether it means the same thing in two different studies.
+
+### 15.4 Machine-readable
+
+Blocks 2-4 are generated from one file per axis at `public/data/benchmarks/curation-<axis>.json`, on the
+existing benchmark schema that already carries 22 pipeline capabilities with gating metrics and pass/fail.
+The page reads those files; nothing is typed twice. `/benchmarking` gains a Curation section beside the
+pipeline one, and `/croissant.json` gains the same numbers so a dataset consumer sees them without scraping.
+
+One change to the existing framework: its `overall: "fail"` is a strict gate that reads as a verdict (§12).
+The curation section should report "n of m gates passed" rather than a word.
+
+## 16. Sequence
+
+Ordered so that each phase is independently shippable and each one makes the next cheaper. Phases 0-2 are
+presentation and correction over data that already exists. Phase 3 is the only one needing new human work,
+and it is the one that makes everything above it defensible.
+
+### Phase 0 — fix what is wrong (days)
+
+Nothing else should ship on top of these, because they make every count on the page untrustworthy.
+
+1. Exempt the none-row from the facet cut (§12.2). One line; it is currently hiding a 45% gap on tissue.
+2. Fix `cellCov` to not sum a truncated facet (§12.1). Cell type coverage goes from 73.6% to 98.3%.
+3. Fix `perturbationSummary` so `natural genetic variant` does not fall through to a stale legacy value
+   (§12.3). ~3.9M cells currently show as control while carrying a perturbed row.
+4. Split Sex's "ambiguous" into *ambiguous* and *not called* (§12.4), and keep PATO ids on the wire.
+5. Make `scripts/atlas-snapshot.ts` fail the build instead of silently shipping a stale snapshot (§12.6).
+6. Accept `perturbation=unknown`, and stop one sample matching both `treated` and `control` (§12.3).
+
+### Phase 1 — show the ontologies that are already there (1-2 weeks)
+
+7. Give `terms` a `parent` index on the cube wire, from the ancestors the server already holds (§10). This
+   is the single change that unlocks everything below it.
+8. Render the id beside every value and link it to a term browser. `Cube.id()` already exists and `Row`
+   simply never receives it (§12, item 7).
+9. Anatomy becomes one tree and absorbs Organ, with the existing 66-term roll-up as a pinned panel — not as
+   a UBERON subtree, for the reason in §14.2.
+10. Life stage becomes the HsapDv `part_of` tree and absorbs Age as a within-node refinement (§9, §14.4).
+11. Disease and Sorted population render as trees. Cell type gains a stated display parent, since 35.6% of
+    CL has more than one.
+
+### Phase 2 — one question per panel (2-3 weeks)
+
+12. Remove the Donor panel; document `PATO:0000461` on Disease (§2).
+13. Merge Chemistry into Assay; move Assay as stated to the study page as a QC comparison (§2, §15.3).
+14. Perturbation becomes one nested panel, status → modality → agent, with status split into four values and
+    `control_label_source` recorded (§14.5). Agent labels switch to the matched term's label, with the
+    authors' string as evidence (§7).
+15. Material absorbs Cell line; its values align to CELLxGENE's `tissue_type` enum (§4).
+16. Tumour role values made disjoint (§2).
+17. Study design gains a panel, marked `model-candidate` (§12.9).
+18. Provenance class per value in the API and a marker in the UI (§3). This is the column that makes the
+    panel tag honest (§12.7).
+
+### Phase 3 — measure (4-6 weeks, mostly waiting on people)
+
+19. Ship the free consistency checks: sorted-gate agreement, assay stated-vs-detected, suspension
+    text-vs-reads, sex stated-vs-called (§15.3). Four numbers, each one query, published per release.
+20. Build the gold set: 1,000 samples, ≤2 per study, stratified by whether each field is filled, labelled
+    from the GEO record alone by a person blind to the pipeline's output, frozen and versioned (§5).
+21. Measure inter-curator agreement on a subset of it. This is the denominator everything else is reported
+    against, and almost nobody publishes it (§13.3).
+22. Generate blocks 2-4 of every docs section from `curation-<axis>.json` (§15.4).
+
+### Phase 4 — fill the gaps, in the order the evidence supports
+
+23. **Sample source rule review** (§6.1): 11.2M cells have anatomy but no material class. Read 50 records,
+    find which guard fires, decide whether it should. Largest recoverable block, and it is a rule fix.
+24. **Tissue recall** (§14.3): GEO states tissue for 99.9% of human samples; this catalog reads it for 55%.
+    The gold set says how much of that 45% is readable. Expect this to be the biggest single win on the site.
+25. **Cells-or-nuclei classifier** (§6.3): 23M cells in the ambiguous intronic band. Binary label, continuous
+    feature already computed, known confound, thousands of confidently-called samples either side. Build it
+    calibrated and abstaining — report a probability, do not just move the threshold.
+26. **Disease recall** (§6.2): measure how many records state non-disease in a form the rules decline, and
+    cross-check against CELLxGENE and HCA for studies in both.
+27. **Ancestry**: first correct the method description, which `docs/DENSE-METADATA.md` no longer describes
+    (§8). Then establish how many sites the current pipeline genotypes, which decides whether an admixture
+    vector is possible at all.
+
+### What is deliberately not in this sequence
+
+**Cell-type depth.** The owner asked how far classification can go against the full extent of the ontology.
+CL has 3,689 live terms and a maximum depth of 12, so the ontology is not the limit — the measurement is:
+agreement with authors' labels runs 0.84 at compartment, 0.75 at lineage, 0.43 at cell type and 0.32 at
+subtype, on 16 studies of a release that is no longer current. The honest next step is to remeasure that on
+the current release before going deeper, not to add depth and hope. (The question said Cellosaurus; that is
+the cell-*line* registry, which is a different axis and has no hierarchy at all — §14.4.)
+
+**An age clock.** Held pending the feasibility review still in flight.
+
+## 17. What needs the owner's decision
+
+1. **Align to CELLxGENE 7.1.0 now?** Adoption is ~9 datasets out of 2,308, so the cost today is a rename and
+   an enum. In two years it is a migration. This is the highest-leverage decision in the document.
+2. **Four-value perturbation status.** `none` and `control` are different user intents and the current panel
+   conflates them. Splitting changes what existing filters return.
+3. **Does Donor come off the page?** It carries no information, but it is also the most legible phrasing of
+   "healthy vs diseased" for a non-expert. The alternative is to keep the words as a shortcut *inside*
+   Disease rather than as a panel.
+4. **Show `model-candidate` values at all?** Study designs are 90-92% covered and currently invisible.
+   Showing them marked is more useful and more honest than hiding them; it also means facet counts include
+   values a model proposed.
+5. **The gold set is a person's week.** Everything in §15 block 4 depends on it, and it cannot be delegated
+   to a model without defeating its purpose. Who does it, and when.
+6. **ChEBI's licence** (BY vs BY-SA) needs one email before any compound vocabulary ships (§14.7).
