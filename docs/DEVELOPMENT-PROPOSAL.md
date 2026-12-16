@@ -867,3 +867,71 @@ it fires.
   23,125 samples, so isolate memory is not a concern and was never the cause.
 
 Deploy surface: **Pages only.** Nothing in `workers/data` changed.
+
+## 14. S3: contrasts, and an honest recurrence count
+
+### 14.1 Built
+
+`differences()`, `FAMILIES`, `matchedOn`, `curatedOffers` and the `design` logic are untouched, as intended.
+`suggestControl` is now a thin wrapper over a new `suggestControls` that accumulates every candidate instead of
+returning the first, so the old behaviour and the old test survive unchanged. All new response fields are
+additive: `controls[]` (rank, tier, tier_name, why, where, confounds, cells, samples, studies, design,
+shared_studies), a `confounds[]` list of `{id, severity, note}` over the four ids `study`, `vehicle_exposure`,
+`donor_pool` and `donor_status_unreliable`, and a `donor_pairing` block. The `"control"` and `"genetic"` string
+matches were left exactly as they were, so S1's deprecated alias keeps working.
+
+Two behaviour changes worth watching at review:
+
+- **A filter naming both a disease and a perturbation used to return healthy donors; it now ranks the vehicle
+  control first and healthy donors second.** That is the right order — the vehicle arm differs in the
+  intervention alone — but it changes what the panel suggests for a real class of queries.
+- **A candidate naming a value the catalog lacks is now trimmed or dropped rather than fatal.** The old code
+  threw when, say, no "mock control" existed. If no candidate survives, the original error is rethrown.
+
+Tier 4 is implemented **within a study only**: it takes donors with a sample in the case group and another
+outside it, carries cell-level filters over and negates sample-level ones. It needs a sample-level filter in
+the case group, or there is no "other arm" to find. Cross-study pairing returns an explicit
+`{available: false, reason, requires}` rather than silently empty, as briefed — the key does not exist and §5.6
+refuses to publish one.
+
+### 14.2 The recurrence numbers, and what they do to §5's claim
+
+Measured on a **sample** — 1,657 curated contrasts from 786 studies, harvested through the live
+`/api/workspace/contrasts` over about 100 keyword queries, not the full catalog — with dose and time stripped
+and the obvious synonyms folded:
+
+| | count |
+|---|---|
+| distinct contrasts | 712 |
+| recurring in >= 2 studies | 19 |
+| recurring in >= 3 studies | 5 |
+| recurring in >= 5 studies | 4 |
+
+Top groups: **tumour vs adjacent normal, 10 studies**; idiopathic pulmonary fibrosis vs healthy, 7; COVID-19 vs
+healthy, 7; Alzheimer's disease vs healthy, 5; after vs before chemotherapy, 3. Dexamethasone vs vehicle
+recurs in only 2.
+
+**This is more modest than §5 claimed.** That section was written as though replicated contrasts were abundant
+and reached for "a contrast replicated in nine independent studies" as the motivating example; in a broad
+sample only four reach five studies and only one reaches ten. The matching is deliberately conservative —
+"COVID-19 severe" and "severe COVID-19" still land apart — and the full catalog will be higher, so this is a
+floor rather than an estimate. But the honest framing is that the capability is valuable for a **handful of
+heavily replicated contrasts**, led by tumour vs adjacent normal, rather than a broad layer over the catalog.
+The long tail of 712 distinct contrasts is itself the finding: most curated designs are unique to their study.
+
+### 14.3 A better key already exists in the data
+
+`design_contrast` already stores `factor_type`, `kind` and `status`, and there is a `design_contrast_attr`
+table holding shared and differing attribute relations per contrast. The current aggregation does not use any
+of it, because the facts snapshot does not carry those columns and `sample-facts.ts` belonged to another
+workstream. **Keying recurrence on factor type plus normalised levels, and taking match/differ from the curated
+relations rather than recomputing them, is the obvious next step** and would raise the counts above. Nothing
+needs to be invented for it; it needs plumbing through the snapshot.
+
+### 14.4 Left for follow-up
+
+`ContrastDesign.tsx` is unchanged and does not yet render `controls`, `confounds` or `donor_pairing` — the API
+is ahead of the panel. The MCP `build_contrast` description and the Python and R clients are not updated.
+Returned filters split long value lists over an `or`, because `parseWhere` caps a leaf at 100 values and a
+client must be able to send the filter back. The recurrence browser is at `/contrasts`
+(`src/pages/RecurringContrasts.tsx`), reached by one lazy route line in `src/App.tsx`.

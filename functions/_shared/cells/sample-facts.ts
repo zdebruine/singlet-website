@@ -431,12 +431,24 @@ export function clearFactsMemo(): void {
 /** The current facts_epoch (cached per isolate for EPOCH_CHECK_S); edge-cached answers built on the facts put it in their cache key. */
 export async function factsEpoch(db: D1Database, now = Date.now()): Promise<string> {
   if (epochMemo && now - epochMemo.at < EPOCH_CHECK_S * 1000) return epochMemo.epoch;
+  // The epoch this isolate last read, captured before the memo below overwrites it. The catch must not return
+  // the promise it is settling: by the time it runs, epochMemo.epoch is that promise, and returning it is a
+  // chaining cycle, which rejects and is then memoized for EPOCH_CHECK_S -- so one D1 hiccup became five
+  // minutes of bare 1101s on /api/cells. It must not reject either, for the same reason.
+  const prev = epochMemo;
   const p = db
     .prepare(`SELECT value FROM meta_cache WHERE key = ?`)
     .bind(FACTS_EPOCH_KEY)
     .first<{ value: string }>()
     .then((r) => String(r?.value ?? "0"))
-    .catch(() => epochMemo?.epoch ?? Promise.resolve("0"));
+    .catch(async () => {
+      if (!prev) return "0";
+      try {
+        return await prev.epoch;
+      } catch {
+        return "0";
+      }
+    });
   epochMemo = { at: now, epoch: p };
   return p;
 }
