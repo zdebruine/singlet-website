@@ -31,7 +31,8 @@ Expression Atlas, DISCO and scBaseCount publish no accuracy number either.
 
 ## 2. The gap register
 
-54 items. The ID is used in commit messages and session briefs.
+57 items. The ID is used in commit messages and session briefs. G11 is retracted below after reading the
+pipeline source; G1-G3 are fixed in this branch.
 
 ### Live defects — wrong numbers on the site
 
@@ -47,7 +48,7 @@ Expression Atlas, DISCO and scBaseCount publish no accuracy number either.
 | G8 | Study design (`design_factor`, `design_level`, `design_role`, `contrast_group`) is 90-92% covered and has no panel | `SET_FIELDS` | open |
 | G9 | `Cube.id()` is computed for every value and `Row` never receives it, so no ontology id is visible anywhere | `cube.ts:334`, `parts.tsx:160` | open |
 | G10 | The cube wire ships `parent` only for cell type; `terms` is flat, so six ontology-backed axes cannot render as trees | `cube.ts:18,20` | open |
-| G11 | `docs/DENSE-METADATA.md` describes an ancestry method (50 AIM SNPs, five continental populations, most human studies with no genotype layer) that no longer matches the 88%-coverage field being served | doc vs live | open |
+| G11 | ~~`DENSE-METADATA.md` is stale on ancestry~~ — **retracted.** `singlet/include/singlet/pileup/ancestry.h` confirms the doc exactly: 50 AIMs, five continental populations, maximum likelihood, `ambiguous` below 5 informative markers. The doc is accurate; the consequence is §5.4 | code read | **not a defect** |
 
 ### Redundancy — panels computed from other panels
 
@@ -125,7 +126,10 @@ Expression Atlas, DISCO and scBaseCount publish no accuracy number either.
 | G51 | Age imputation: feasibility now established (§7) — realistic at 7-9 y MAE on held-out studies, per cell type, interval-reported, in a separate opt-in field; irresponsible as a point estimate or merged into the recorded-age filter | §7 |
 | G52 | Sex called-from-reads vs stated has never been compared, and **~1-2% of public transcriptomic samples carry a wrong sex label** (Toker et al., *F1000Research* 5:2103, 46% of 70 studies had ≥1; Lohr 2015; Javed 2020). **No systematic audit of sex misannotation in public scRNA-seq exists** — this catalog could produce that number cheaply and it doubles as per-study QC | literature |
 | G53 | Cells-or-nuclei classifier for G22's ambiguous band: binary label, feature already computed, thousands of confidently-called samples either side | §6 |
-| G54 | Per-donor variant calling: establish what the pipeline actually genotypes before any ancestry-admixture or variant-clock claim. Decides G23 and bounds §7 | to investigate |
+| G54 | Per-donor variant calling **exists and is richer than assumed** — the question is a policy one, not an investigation. See §5.4 | code read |
+| G55 | `is_primary_data` is reported as 100% covered and is a stub. Without it, a meta-analysis that reuses cells inflates every count on the site — which is why CELLxGENE made it a required boolean | `http.ts:369` |
+| G56 | **No `sampled_site_condition`** (HCA's `healthy` / `diseased` / **`adjacent`**). Neither this catalog nor CELLxGENE has it, and tumour-adjacent normal is the worst silent error on the disease axis — it is the mechanism behind G7 | HCA |
+| G57 | The gene-annotation reference version is not published per matrix. 7.1.0 pins GENCODE v48/vM37; for a reprocessing catalog this is the single most important reproducibility fact about the matrices | schema |
 
 ## 3. Adopting the CZI schema, and what is still missing from it
 
@@ -236,83 +240,119 @@ from what may be *stored*; it says nothing about what may be *navigated*.
 It does not make perturbation a tree in the UI. Level 2 is a flat enum by design, and level 3's id space is
 211,016 ChEBI structural descendants. The tree is the role hierarchy, reached sideways.
 
-## 5. Natural contrasts as a first-class capability
+## 5. Natural contrasts
 
-This is not a filter and should not be built as one. A filter answers "which cells match?"; a contrast answers
-"which cells should these be compared against, and what else differs between them?" The second question has a
-ranked answer, not a single one, and the ranking is the product.
+### 5.1 Correction: most of this is already built
 
-### 5.1 A contrast is a pair plus a reason
+`functions/_shared/cells/contrast.ts` is 343 lines and does considerably more than the audit credited. Read in
+full, it already provides:
 
-`suggestControl` currently picks *a* control (G43). The capability needs to return *all* of them, each with a
-tier and an explicit statement of what is not held fixed.
+- **A priority order for choosing the control**, which is close to the tiering proposed below:
+  curated contrast side → curated design-level reference → disease to `PATO:0000461` → perturbation to control
+  roles → tumour to adjacent normal. It even distinguishes **genetic from treatment controls**, picking
+  non-targeting-guide and wild-type for a CRISPR case and vehicle/untreated/mock for a chemical one. That is
+  precisely the DMSO-sham-versus-CRISPR-knockout distinction the owner described, already implemented.
+- **`differences()`** — per-field total-variation distance between the two groups over ten checked fields, with
+  a suggested `common` value that evens a confounded field out. This is a *quantitative* version of the
+  covariate key, better than the match-key sketch it replaces.
+- **`FAMILIES`** — an explicit encoding of which fields describe the same thing at different grain. It lists
+  exactly the redundancies G12-G18 found independently, which means the overlap was already known here; it was
+  only the facet rail that never acted on it.
+- **`within_study` / `between_study` / `design: within|between|mixed`**, and a note emitted verbatim when no
+  study holds both groups: *a between-study contrast confounds the groups with the studies; correct for study.*
+  The confounding caveat is already in the product.
+- **`matched_control`** — restricts the control group to the tissue, sample source and assay that most of the
+  case group has.
+- **`curatedOffers()`** — surfaces the study's own curated contrasts, ranked by the smaller side's cell count.
 
-| Tier | The control | What differs from the case | Strength |
+So G43 and G45 as originally written were wrong. The capability exists, it is good, and it is reachable at
+`/api/cells/contrast`, through the MCP tool `build_contrast`, and in `ContrastDesign.tsx`.
+
+### 5.2 What is actually missing
+
+Four things, and they are narrower and more tractable than a rebuild.
+
+1. **One control, not a ranked set.** `suggestControl` returns the first match in its priority order and stops.
+   The owner's point is that the other controls exist and are worth offering at lower relevance. Return the
+   whole ranked list — each with the tier it came from and its `why` string — rather than the winner alone.
+   The ordering logic is already written; it needs to yield instead of return.
+2. **No tier label on the wire.** `why` is prose. A machine-readable tier (1-7) and an explicit `confounds`
+   list are what let a client sort, filter and caveat. A user comparing across studies should see the
+   confounding as a field, not as a sentence in `notes`.
+3. **No donor-level pairing.** `donor_id` exists as a facet and nothing uses it to find the same donor on both
+   sides of a contrast. This is the strongest comparison available and it is currently unreachable (§5.4).
+4. **No cross-study aggregation of recurring contrasts.** `curatedOffers` works within the studies at hand.
+   Nothing asks the complementary question: which contrasts recur *across* studies, and how many times? A
+   contrast replicated in nine independent studies is a far stronger object than any single study's arms, this
+   catalog holds the curated designs to find them (90-92% coverage), and no other resource publishes them.
+   This is the most distinctive thing on the whole proposal.
+
+`control_label_source` (G46) stays as written: the raw control string is not retained, so the mapping from
+`DMSO_TF` or `NTC` to a role cannot be audited without re-ingest.
+
+### 5.3 Tiering, as an addition to what exists
+
+| Tier | Control | Source in today's code | Confounds |
 |---|---|---|---|
-| 1 | The study's own declared reference arm (`design_contrast.reference`, grade A) | the intervention only | the authors' own comparison |
-| 2 | Same-study vehicle or sham, modality-matched — DMSO for a chemical, non-targeting guide for a CRISPR screen | the intervention only | the example the owner named |
-| 3 | Same-study untreated control, no matching agent | intervention, and vehicle exposure | strong |
-| 4 | **Same donor, different arm or different study** | intervention, and study if cross-study | strong, and rare |
-| 5 | Another arm of the same study, used as a comparator | two interventions, not one | situational |
-| 6 | Cross-study match on the covariate key, no perturbation | **study**, plus whatever the key does not cover | weak, and must say so |
-| 7 | Atlas background: everything matching species and tissue | everything | a sanity check, not a control |
+| 1 | The study's declared reference arm | `contrast_group` `:reference` | none beyond the intervention |
+| 2 | Curated design-level reference for the same factor | `design_level` + `design_role` | none beyond the intervention |
+| 3 | Modality-matched vehicle or non-targeting guide | `CONTROL_ROLES_GENETIC` / `_TREATMENT` | vehicle exposure |
+| 4 | **Same donor, other arm** | — **missing** | study, if cross-study |
+| 5 | Healthy donors, everything else equal | disease → `donor_status: healthy` | donor pool |
+| 6 | Adjacent normal | `tumor_sample_type` | field is unreliable: see G7, G56 |
+| 7 | Cross-study covariate match | `matched_control` | **study** — the dominant confounder |
 
-Tiers 1-3 differ in the intervention and nothing else. Tier 6 differs in study, and the literature is
-unambiguous about what that costs: a model can identify the submitting site at AUROC 0.964-0.998 (Howard et
-al., *Nat Commun* 12:4423, 2021) or the hospital system for 99.95% of images (Zech et al., *PLoS Med*
-15(11):e1002683, 2018), and when sites were confined to folds **51 of 56 predictable features degraded and 20
-became undetectable**. A cross-study control is therefore categorically weaker than a within-study one, and
-presenting the two alike is the mistake to avoid. The tier is the honest version of "not to the same level of
-relevance."
+Tier 7's cost is not a matter of opinion. A model identifies the submitting site at AUROC 0.964-0.998 (Howard
+et al., *Nat Commun* 12:4423, 2021); confining sites to folds made **20 of 56 predictable features
+undetectable**, age among them, falling from 0.605 to **0.479, below chance**. Zech et al. (*PLoS Med*
+15(11):e1002683, 2018) found that sorting by hospital system alone reached AUC 0.861 on a clinical label. The
+engine already says this in prose; the tier makes it actionable.
 
-### 5.2 The covariate key is both the ranking signal and the explanation
+### 5.4 Correction: the genotypes exist, and the question is policy
 
-Every contrast carries a **match key** — the tuple held fixed — and reports component by component which parts
-match and which differ:
+G54 asked whether per-donor variant calling happens. It does, and at a scale well beyond what was assumed.
+From `singlet/docs/pipeline-outputs.md` and the pileup headers:
 
-```
-species · tissue · cell type · assay · chemistry · suspension · material
-· sex · age band · ancestry · disease (for non-disease contrasts) · study · donor
-```
+- **The SNP panel is 1000 Genomes phase 3 at AF ≥ 5%, genome-wide** (`genome1K.phase3.SNP_AF5e2.chr1toX.hg38`),
+  not a small panel. Per-cell alt and total depth are written as `private/snp_ad.*` and `private/snp_dp.*`.
+- **Per-donor genotypes from demultiplexing**: `private/donor/donorN.vcf`, plus `donorN_callable.rle.gz` — a
+  run-length map of exactly where that donor's summed depth supports a confident genotype.
+- **Mitochondrial haplotypes per donor**: `donorN_mt_variants.vcf`, `donorN_mt_consensus.fa`, heteroplasmy.
+- **Allele-specific expression**, **RNA editing** over REDIportal (15.6M human sites), and **HLA genotypes**
+  from T1K per sample and per donor — the last validated at 268/268 two-field accuracy on Geuvadis.
 
-Rank by tier first, then by how much of the key matches, then by cells. Render the mismatching components,
-always: a user who sees "matches on everything except chemistry and study" can judge the comparison
-themselves, and a user who sees only "control: 1.2M cells" cannot. This is the "shared groupings" the capability
-is for — a grouping *is* a set of key components held fixed.
+And the governing rule, stated in that document: *"Genotypes are never stored in public objects or served."*
+Everything above is under `private/`, mirrored by `_restricted.py` and `run_provenance.h::is_private_output`.
 
-### 5.3 Recurring natural experiments
+That reframes three things:
 
-Aggregate the other way and the catalog's distinctive asset appears: the contrasts that recur across studies.
-"COVID-19 lung vs normal lung, 10x 3' v3, adult, cells" is a natural experiment present in *n* studies, and
-*n* independent replications of a contrast is a far stronger object than any one study's arms. Publish them as
-first-class, countable, linkable objects with their replication count. Nobody else does this, and this
-catalog already holds the curated designs needed to build it (90-92% coverage, G45) and is currently showing
-none of them (G8).
+- **Ancestry (G23) is not a rerun.** The 88%-covered public field comes from the 50-AIM maximum-likelihood
+  classifier in `ancestry.h`, which returns one of five continental populations or `ambiguous`. Fifty markers
+  support a continental *assignment*; they do not support **admixture proportions**, and an NMF over 50 AIMs
+  would produce components that look like proportions and are not identifiable. The genome-wide panel *could*
+  support admixture — the depth is already written per cell — so this is a question of what may cross the
+  public boundary, not of whether the data is there.
+- **Donor identity across studies is reachable** (tier 4, §5.2). `donorN_callable.rle.gz` plus the panel depths
+  are exactly an identity key. Two consequences: paired contrasts become possible, and **duplicate donors
+  become measurable** — cellNexus found one donor contributing 1.5M cells across three studies, and any
+  headline count or per-donor model here is wrong by however often that happens in this catalog. Nobody has
+  measured it.
+- **A cell-line authentication study is already written and unrun.** `singlet-agents/bench/atlas-finding/`
+  holds the full design — thresholds fixed before seeing data, controls on K562/HEK293/Jurkat/HeLa and on
+  Cellosaurus "problematic" lines, Wilson and study-clustered bootstrap intervals — with `04_genotype.py` a
+  stub blocked on two unresolved inputs: where the private sidecars actually live, and which public germline
+  reference to fingerprint against. Resolving those two is a day of work and yields the first measured accuracy
+  number for any curated field in the catalog.
 
-### 5.4 Genotype as the donor-identity key
-
-The owner's recollection that the pipeline does per-donor variant calling over a panel is the open question
-with the largest consequence here (G54), because a per-donor genotype is an **identity key**, and that unlocks
-tier 4 — the only tier where the same donor appears on both sides.
-
-Three things follow if the variants are there:
-
-1. **Paired contrasts across studies.** The strongest comparison in the catalog, and currently unreachable
-   because donor identity does not survive the study boundary.
-2. **Duplicate-donor detection, which is a correctness problem now.** cellNexus found a single donor
-   contributing 1.5M cells across three studies. Any headline count, any per-donor model and any contrast that
-   treats studies as independent is wrong by however much that happens here, and nobody has measured it.
-3. **It bounds the ancestry work.** Whether an admixture vector is possible at all (G23) depends on how many
-   sites are genotyped — thousands, not the dozens `DENSE-METADATA.md` describes (G11).
-
-This is an investigation of the processing pipeline, not of this repository, and it must come before any
-ancestry-admixture or variant-clock claim.
+**What crosses the boundary.** The proposal is that a derived, non-reconstructive summary may: a donor-identity
+*hash* for linkage, an admixture vector, a `same_donor_as` edge. A genotype, an allele depth and a callable map
+may not. Nothing here changes `private/` — it adds summaries computed inside it, and the rule above is why that
+distinction has to be designed rather than assumed.
 
 ### 5.5 What this is not
 
-Not a filter in the rail. The entry points are the study page ("this study's contrasts"), a contrast browser
-for the recurring experiments, and an API (`/api/contrasts`) that takes a case set and returns ranked controls.
-Nothing about it belongs in the facet list.
+Not a filter in the rail. The entry points stay the study page, the comparison panel, and
+`/api/cells/contrast`, plus one new browser for the recurring cross-study experiments of §5.2 item 4.
 
 ## 6. Hardening the pipeline so this cannot recur
 
