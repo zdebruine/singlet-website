@@ -1,0 +1,2890 @@
+{
+ "1,25-dihydroxyvitamin D": {
+  "agent_id": "CHEBI:17823",
+  "agent_label": "calcitriol",
+  "confidence": 0.85,
+  "note": "1,25-dihydroxyvitamin D",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "24S,25-epoxycholesterol": {
+  "agent_id": "CHEBI:41633",
+  "agent_label": "24(S),25-epoxycholesterol",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "4sU labeling": {
+  "agent_id": "CHEBI:20480",
+  "agent_label": "4-thiouridine",
+  "confidence": 0.85,
+  "note": "4sU",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "ALS C9orf72": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.7,
+  "note": null,
+  "target_gene_id": "ENSG00000147894",
+  "target_gene_symbol": "C9orf72"
+ },
+ "ANG2": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.7,
+  "note": null,
+  "target_gene_id": "ENSG00000091879",
+  "target_gene_symbol": "ANGPT2"
+ },
+ "APOE 3/3": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": "APOE genotype",
+  "target_gene_id": "ENSG00000130203",
+  "target_gene_symbol": "APOE"
+ },
+ "APOE 3/4": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": "APOE genotype",
+  "target_gene_id": "ENSG00000130203",
+  "target_gene_symbol": "APOE"
+ },
+ "APOE E2/E4": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": "ENSG00000130203",
+  "target_gene_symbol": "APOE"
+ },
+ "APOE E3/E3": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": "APOE genotype",
+  "target_gene_id": "ENSG00000130203",
+  "target_gene_symbol": "APOE"
+ },
+ "APOE E3/E4": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": "APOE genotype",
+  "target_gene_id": "ENSG00000130203",
+  "target_gene_symbol": "APOE"
+ },
+ "APOE E4/E4": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": "APOE genotype",
+  "target_gene_id": "ENSG00000130203",
+  "target_gene_symbol": "APOE"
+ },
+ "APOE3 Christchurch (R136S": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": "APOE3 Christchurch variant",
+  "target_gene_id": "ENSG00000130203",
+  "target_gene_symbol": "APOE"
+ },
+ "APOE3 genotype": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000130203",
+  "target_gene_symbol": "APOE"
+ },
+ "APOE3 microglia": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000130203",
+  "target_gene_symbol": "APOE"
+ },
+ "APOE3/3": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": "APOE genotype",
+  "target_gene_id": "ENSG00000130203",
+  "target_gene_symbol": "APOE"
+ },
+ "APOE4 genotype": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000130203",
+  "target_gene_symbol": "APOE"
+ },
+ "APOE4 microglia": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000130203",
+  "target_gene_symbol": "APOE"
+ },
+ "APOE4/4": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": "APOE genotype",
+  "target_gene_id": "ENSG00000130203",
+  "target_gene_symbol": "APOE"
+ },
+ "ASCL1": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.6,
+  "note": "likely overexpression",
+  "target_gene_id": "ENSG00000139352",
+  "target_gene_symbol": "ASCL1"
+ },
+ "AZD1775 (WEE1 inhibitor": {
+  "agent_id": "CHEBI:91414",
+  "agent_label": "adavosertib",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": "ENSG00000166483",
+  "target_gene_symbol": "WEE1"
+ },
+ "Activin A inhibitor SB431542": {
+  "agent_id": "CHEBI:91108",
+  "agent_label": "SB 431542",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "Aspergillus fumigatus B5233": {
+  "agent_id": "NCBITaxon:746128",
+  "agent_label": "Aspergillus fumigatus",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "B2M-targeting guide": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000166710",
+  "target_gene_symbol": "B2M"
+ },
+ "BAF312 (siponimod": {
+  "agent_id": "CHEBI:754951",
+  "agent_label": "siponimod",
+  "confidence": 0.85,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "BGJ398, pan-FGFR inhibitor": {
+  "agent_id": "CHEBI:63451",
+  "agent_label": "BGJ-398",
+  "confidence": 0.9,
+  "note": "infigratinib; pan-FGFR",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "BMP inhibitor (SB431542": {
+  "agent_id": "CHEBI:91108",
+  "agent_label": "SB 431542",
+  "confidence": 0.7,
+  "note": "listed as BMP inhibitor but SB431542 inhibits TGF-beta/activin receptors",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "BMP4 (EB medium": {
+  "agent_id": "ENSG00000125378",
+  "agent_label": "BMP4",
+  "confidence": 0.8,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "BMP4 10 at": {
+  "agent_id": "ENSG00000125378",
+  "agent_label": "BMP4",
+  "confidence": 0.7,
+  "note": "HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "BMP4 10, sustained": {
+  "agent_id": "ENSG00000125378",
+  "agent_label": "BMP4",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "BMP4 50, sustained": {
+  "agent_id": "ENSG00000125378",
+  "agent_label": "BMP4",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "BMP4 induction": {
+  "agent_id": "ENSG00000125378",
+  "agent_label": "BMP4",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "C. jejuni ciaC deletion mutant": {
+  "agent_id": "NCBITaxon:197",
+  "agent_label": "Campylobacter jejuni",
+  "confidence": 0.7,
+  "note": "ciaC deletion mutant",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "C. jejuni wild type": {
+  "agent_id": "NCBITaxon:197",
+  "agent_label": "Campylobacter jejuni",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "C9orf72 repeat expansion carrier": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000147894",
+  "target_gene_symbol": "C9orf72"
+ },
+ "C9orf72 repeat expansion mutant": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": "ENSG00000147894",
+  "target_gene_symbol": "C9orf72"
+ },
+ "CCL21 vector transduction": {
+  "agent_id": "ENSG00000137077",
+  "agent_label": "CCL21",
+  "confidence": 0.7,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "CHI3L1 , 500 ng recombinant": {
+  "agent_id": "ENSG00000133048",
+  "agent_label": "CHI3L1",
+  "confidence": 0.85,
+  "note": "recombinant protein: HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "CHIKV, MOI 0.01": {
+  "agent_id": "NCBITaxon:37124",
+  "agent_label": "Chikungunya virus",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "CHIKV, MOI 0.1": {
+  "agent_id": "NCBITaxon:37124",
+  "agent_label": "Chikungunya virus",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "CHIKV, MOI 10": {
+  "agent_id": "NCBITaxon:37124",
+  "agent_label": "Chikungunya virus",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "CHIR": {
+  "agent_id": "CHEBI:91091",
+  "agent_label": "CHIR 99021",
+  "confidence": 0.6,
+  "note": "CHIR assumed CHIR99021",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "CHIR (NRCSI medium": {
+  "agent_id": "CHEBI:91091",
+  "agent_label": "CHIR 99021",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "CHIR (WNT agonist": {
+  "agent_id": "CHEBI:91091",
+  "agent_label": "CHIR 99021",
+  "confidence": 0.7,
+  "note": "CHIR assumed CHIR99021",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "CHIR99021 (Wnt agonist": {
+  "agent_id": "CHEBI:91091",
+  "agent_label": "CHIR 99021",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "CL307": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.6,
+  "note": "TLR7 agonist CL307",
+  "target_gene_id": "ENSG00000196664",
+  "target_gene_symbol": "TLR7"
+ },
+ "CL307 (TLR7": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.6,
+  "note": "TLR7 agonist CL307",
+  "target_gene_id": "ENSG00000196664",
+  "target_gene_symbol": "TLR7"
+ },
+ "CMV seropositive": {
+  "agent_id": "NCBITaxon:10359",
+  "agent_label": "Human betaherpesvirus 5",
+  "confidence": 0.6,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "Chlamydia trachomatis L2 infection": {
+  "agent_id": "NCBITaxon:813",
+  "agent_label": "Chlamydia trachomatis",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "Coccidioides posadasii Silveira": {
+  "agent_id": "NCBITaxon:199306",
+  "agent_label": "Coccidioides posadasii",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "D614G": {
+  "agent_id": "NCBITaxon:2697049",
+  "agent_label": "Severe acute respiratory syndrome coronavirus 2",
+  "confidence": 0.6,
+  "note": "D614G variant",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "DAPT (NOTCH inhibition": {
+  "agent_id": "CHEBI:86193",
+  "agent_label": "DAPT",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "DAPT (NOTCH inhibitor": {
+  "agent_id": "CHEBI:86193",
+  "agent_label": "DAPT",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "DENV-1 controlled human challenge": {
+  "agent_id": "NCBITaxon:11053",
+  "agent_label": "dengue virus type 1",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "DENV-2 infected": {
+  "agent_id": "NCBITaxon:11060",
+  "agent_label": "dengue virus type 2",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "DOT1L inhibition": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.6,
+  "note": null,
+  "target_gene_id": "ENSG00000104885",
+  "target_gene_symbol": "DOT1L"
+ },
+ "DZNep": {
+  "agent_id": "CHEBI:231299",
+  "agent_label": "3-Deazaneplanocin A",
+  "confidence": 0.85,
+  "note": "DZNep",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "E2 supplement (no deprivation": {
+  "agent_id": "CHEBI:16469",
+  "agent_label": "17beta-estradiol",
+  "confidence": 0.7,
+  "note": "E2",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "EBV-infected": {
+  "agent_id": "NCBITaxon:10376",
+  "agent_label": "human gammaherpesvirus 4",
+  "confidence": 0.85,
+  "note": "EBV",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "EFZ antiretroviral": {
+  "agent_id": "CHEBI:119486",
+  "agent_label": "efavirenz",
+  "confidence": 0.75,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "EGCG, 600 mg daily for two weeks": {
+  "agent_id": "CHEBI:4806",
+  "agent_label": "(-)-epigallocatechin 3-gallate",
+  "confidence": 0.9,
+  "note": "EGCG",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "EGF depletion": {
+  "agent_id": "ENSG00000138798",
+  "agent_label": "EGF",
+  "confidence": 0.6,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "EZH2 inhibitor (GSK126": {
+  "agent_id": "CHEBI:124921",
+  "agent_label": "GSK126",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": "ENSG00000106462",
+  "target_gene_symbol": "EZH2"
+ },
+ "EZH2 inhibitor UNC1999": {
+  "agent_id": "CHEBI:230504",
+  "agent_label": "UNC1999",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "Enzalutamide for": {
+  "agent_id": "CHEBI:68534",
+  "agent_label": "enzalutamide",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "FGF2 alone": {
+  "agent_id": "ENSG00000138685",
+  "agent_label": "FGF2",
+  "confidence": 0.9,
+  "note": "growth factor: HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "FSK": {
+  "agent_id": "CHEBI:42471",
+  "agent_label": "forskolin",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "GATA1s": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.7,
+  "note": null,
+  "target_gene_id": "ENSG00000102145",
+  "target_gene_symbol": "GATA1"
+ },
+ "GBS infection": {
+  "agent_id": "NCBITaxon:1311",
+  "agent_label": "Streptococcus agalactiae",
+  "confidence": 0.75,
+  "note": "GBS",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "GDF11": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000135414",
+  "target_gene_symbol": "GDF11"
+ },
+ "GDF11 during induction": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000135414",
+  "target_gene_symbol": "GDF11"
+ },
+ "GDF11, 100": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.85,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": "ENSG00000135414",
+  "target_gene_symbol": "GDF11"
+ },
+ "GDF11, 50": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.85,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": "ENSG00000135414",
+  "target_gene_symbol": "GDF11"
+ },
+ "GM3 synthase overexpression": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.9,
+  "note": "GM3 synthase",
+  "target_gene_id": "ENSG00000115525",
+  "target_gene_symbol": "ST3GAL5"
+ },
+ "GW3965": {
+  "agent_id": "CHEBI:232793",
+  "agent_label": "GW3965 hydrochloride",
+  "confidence": 0.6,
+  "note": "parent compound not found; salt form",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "Gb4 synthase overexpression": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.6,
+  "note": "Gb4 synthase",
+  "target_gene_id": "ENSG00000169255",
+  "target_gene_symbol": "B3GALNT1"
+ },
+ "Gemcitabine for several passages, until viable in approximately 10x the known IC50 value": {
+  "agent_id": "CHEBI:175901",
+  "agent_label": "gemcitabine",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "H. pylori": {
+  "agent_id": "NCBITaxon:210",
+  "agent_label": "Helicobacter pylori",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "H. pylori positive": {
+  "agent_id": "NCBITaxon:210",
+  "agent_label": "Helicobacter pylori",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "H1N1 (Cal07": {
+  "agent_id": "NCBITaxon:114727",
+  "agent_label": "H1N1 subtype",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "H1N1 A/Duck/Alberta/35/1976": {
+  "agent_id": "NCBITaxon:1323429",
+  "agent_label": "Influenza A virus (H1N1)",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "H1N1 A/Hawaii/70/2019": {
+  "agent_id": "NCBITaxon:114727",
+  "agent_label": "H1N1 subtype",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "H3N2 (Perth09": {
+  "agent_id": "NCBITaxon:119210",
+  "agent_label": "H3N2 subtype",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "H3N2 influenza infection (A/Perth/16/2009": {
+  "agent_id": "NCBITaxon:41857",
+  "agent_label": "Influenza A virus H3N2",
+  "confidence": 0.85,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "HCMV TB40/E-GFP infected": {
+  "agent_id": "NCBITaxon:10359",
+  "agent_label": "Human betaherpesvirus 5",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "HCMV non-transmitter": {
+  "agent_id": "NCBITaxon:10359",
+  "agent_label": "Human betaherpesvirus 5",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "HCMV transmitter": {
+  "agent_id": "NCBITaxon:10359",
+  "agent_label": "Human betaherpesvirus 5",
+  "confidence": 0.85,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "HEV delta-ORF2 infection": {
+  "agent_id": "NCBITaxon:291484",
+  "agent_label": "Hepatitis E virus",
+  "confidence": 0.6,
+  "note": "delta-ORF2 mutant",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "HGPS": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000160789",
+  "target_gene_symbol": "LMNA"
+ },
+ "HHV-6A integrated (iciHHV-6A": {
+  "agent_id": "NCBITaxon:32603",
+  "agent_label": "Human betaherpesvirus 6A",
+  "confidence": 0.6,
+  "note": "chromosomally integrated",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "HHV-6B integrated (iciHHV-6B": {
+  "agent_id": "NCBITaxon:32604",
+  "agent_label": "Human betaherpesvirus 6B",
+  "confidence": 0.6,
+  "note": "chromosomally integrated",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "HIV-1 BaL infected": {
+  "agent_id": "NCBITaxon:11676",
+  "agent_label": "Human immunodeficiency virus 1",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "HIV-1 NL-AD8": {
+  "agent_id": "NCBITaxon:11676",
+  "agent_label": "Human immunodeficiency virus 1",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "HIV-infected": {
+  "agent_id": "NCBITaxon:11676",
+  "agent_label": "Human immunodeficiency virus 1",
+  "confidence": 0.6,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "HIV-positive": {
+  "agent_id": "NCBITaxon:11676",
+  "agent_label": "Human immunodeficiency virus 1",
+  "confidence": 0.6,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "HRAS V12 transformed": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000174775",
+  "target_gene_symbol": "HRAS"
+ },
+ "Huntington disease (56 CAG": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.6,
+  "note": null,
+  "target_gene_id": "ENSG00000197386",
+  "target_gene_symbol": "HTT"
+ },
+ "Huntington's disease (HD72": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.7,
+  "note": null,
+  "target_gene_id": "ENSG00000197386",
+  "target_gene_symbol": "HTT"
+ },
+ "IFNb 100 IU/mL": {
+  "agent_id": "ENSG00000171855",
+  "agent_label": "IFNB1",
+  "confidence": 0.85,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "IKKa knockout": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.9,
+  "note": "IKKa",
+  "target_gene_id": "ENSG00000213341",
+  "target_gene_symbol": "CHUK"
+ },
+ "IL-15 NK": {
+  "agent_id": "ENSG00000164136",
+  "agent_label": "IL15",
+  "confidence": 0.75,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "IL-15 NK alone (baseline": {
+  "agent_id": "ENSG00000164136",
+  "agent_label": "IL15",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "IL-1beta": {
+  "agent_id": "ENSG00000125538",
+  "agent_label": "IL1B",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "IL-2 cultured NK": {
+  "agent_id": "ENSG00000109471",
+  "agent_label": "IL2",
+  "confidence": 0.7,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "IL-2, 30 U/ml": {
+  "agent_id": "ENSG00000109471",
+  "agent_label": "IL2",
+  "confidence": 0.9,
+  "note": "cytokine: HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "IL-21 NK": {
+  "agent_id": "ENSG00000138684",
+  "agent_label": "IL21",
+  "confidence": 0.75,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "IL-21 NK alone (baseline": {
+  "agent_id": "ENSG00000138684",
+  "agent_label": "IL21",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "IL-3 only": {
+  "agent_id": "ENSG00000164399",
+  "agent_label": "IL3",
+  "confidence": 0.9,
+  "note": "cytokine: HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "IL-6 with serum starvation": {
+  "agent_id": "ENSG00000136244",
+  "agent_label": "IL6",
+  "confidence": 0.6,
+  "note": "with serum starvation",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "INS C109Y mutation": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.85,
+  "note": null,
+  "target_gene_id": "ENSG00000254647",
+  "target_gene_symbol": "INS"
+ },
+ "IPTG, ALK1 knockdown": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.6,
+  "note": null,
+  "target_gene_id": "ENSG00000139567",
+  "target_gene_symbol": "ACVRL1"
+ },
+ "IWP2 , final": {
+  "agent_id": "CHEBI:125649",
+  "agent_label": "IWP-2",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "Infected with MERS-CoV": {
+  "agent_id": "NCBITaxon:1335626",
+  "agent_label": "Middle East respiratory syndrome-related coronavirus",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "JC virus deltaAgno": {
+  "agent_id": "NCBITaxon:10632",
+  "agent_label": "JC polyomavirus",
+  "confidence": 0.6,
+  "note": "deltaAgno mutant",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "JQ1 (BET inhibitor": {
+  "agent_id": "CHEBI:137113",
+  "agent_label": "JQ1",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "JTE-607 (CPA inhibition": {
+  "agent_id": "CHEBI:167629",
+  "agent_label": "JTE-607 dihydrochloride",
+  "confidence": 0.6,
+  "note": "ChEBI has the dihydrochloride salt only",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "KSHV (rKSHV.219": {
+  "agent_id": "NCBITaxon:37296",
+  "agent_label": "Human gammaherpesvirus 8",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "KSHV-infected (rKSHV.219": {
+  "agent_id": "NCBITaxon:37296",
+  "agent_label": "Human gammaherpesvirus 8",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "LFA-1 inhibitor": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.7,
+  "note": "agent unspecified",
+  "target_gene_id": "ENSG00000005844",
+  "target_gene_symbol": "ITGAL"
+ },
+ "LILRB3-4SNPs risk allele carrier": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.6,
+  "note": null,
+  "target_gene_id": "ENSG00000204577",
+  "target_gene_symbol": "LILRB3"
+ },
+ "LPS tolerance ( LPS, rest, restimulation": {
+  "agent_id": "CHEBI:16412",
+  "agent_label": "lipopolysaccharide",
+  "confidence": 0.85,
+  "note": "LPS tolerance protocol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "LSD1 inhibition": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.6,
+  "note": "LSD1 inhibition",
+  "target_gene_id": "ENSG00000004487",
+  "target_gene_symbol": "KDM1A"
+ },
+ "LV-19bbz with PD1 knockout": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": "PD1 knockout",
+  "target_gene_id": "ENSG00000188389",
+  "target_gene_symbol": "PDCD1"
+ },
+ "La Crosse virus infection": {
+  "agent_id": "NCBITaxon:11577",
+  "agent_label": "La Crosse virus",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "M1 (IFN-gamma": {
+  "agent_id": "ENSG00000111537",
+  "agent_label": "IFNG",
+  "confidence": 0.6,
+  "note": "M1 polarization; HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "M2 macrophage, M-CSF only": {
+  "agent_id": "ENSG00000184371",
+  "agent_label": "CSF1",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "M2a (IL-4": {
+  "agent_id": "ENSG00000113520",
+  "agent_label": "IL4",
+  "confidence": 0.6,
+  "note": "M2a polarization; HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "M2c (IL-10": {
+  "agent_id": "ENSG00000136634",
+  "agent_label": "IL10",
+  "confidence": 0.6,
+  "note": "M2c polarization; HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "MCL-1 knockout": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": "ENSG00000143384",
+  "target_gene_symbol": "MCL1"
+ },
+ "MCM2-2A mutant": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000073111",
+  "target_gene_symbol": "MCM2"
+ },
+ "MCPyV positive": {
+  "agent_id": "NCBITaxon:493803",
+  "agent_label": "Merkel cell polyomavirus",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "MELAS, m.3243A>G heteroplasmic": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": "m.3243A>G",
+  "target_gene_id": "ENSG00000209082",
+  "target_gene_symbol": "MT-TL1"
+ },
+ "MRTX1133 (KRAS G inhibitor), resistant": {
+  "agent_id": "CHEBI:746962",
+  "agent_label": "MRTX1133",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": "ENSG00000133703",
+  "target_gene_symbol": "KRAS"
+ },
+ "Mab13, integrin beta-1 inhibition": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.7,
+  "note": null,
+  "target_gene_id": "ENSG00000150093",
+  "target_gene_symbol": "ITGB1"
+ },
+ "Merlin-deficient": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000186575",
+  "target_gene_symbol": "NF2"
+ },
+ "Mtb H37Rv challenged": {
+  "agent_id": "NCBITaxon:83332",
+  "agent_label": "Mycobacterium tuberculosis H37Rv",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "Mtb H37Rv infection": {
+  "agent_id": "NCBITaxon:83332",
+  "agent_label": "Mycobacterium tuberculosis H37Rv",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "NECA alone": {
+  "agent_id": "CHEBI:73284",
+  "agent_label": "N-ethyl-5'-carboxamidoadenosine",
+  "confidence": 0.8,
+  "note": "NECA",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "OE-KLF7": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000118263",
+  "target_gene_symbol": "KLF7"
+ },
+ "P. falciparum": {
+  "agent_id": "NCBITaxon:5833",
+  "agent_label": "Plasmodium falciparum",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "P. falciparum infection": {
+  "agent_id": "NCBITaxon:5833",
+  "agent_label": "Plasmodium falciparum",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "P53 mutant (GBM1": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000141510",
+  "target_gene_symbol": "TP53"
+ },
+ "PB1 delVG PB1_177_385 infection": {
+  "agent_id": "NCBITaxon:11320",
+  "agent_label": "Influenza A virus",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "PD1-19bbz CAR T product (PD1 knockout": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": "PD1 knockout",
+  "target_gene_id": "ENSG00000188389",
+  "target_gene_symbol": "PDCD1"
+ },
+ "PDCD1-targeting guide": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.85,
+  "note": null,
+  "target_gene_id": "ENSG00000188389",
+  "target_gene_symbol": "PDCD1"
+ },
+ "PITX2c overexpression": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000164093",
+  "target_gene_symbol": "PITX2"
+ },
+ "PKM1 overexpression": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.85,
+  "note": "PKM1 isoform",
+  "target_gene_id": "ENSG00000067225",
+  "target_gene_symbol": "PKM"
+ },
+ "POLE-mutant, TMB-UH": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.7,
+  "note": null,
+  "target_gene_id": "ENSG00000177084",
+  "target_gene_symbol": "POLE"
+ },
+ "PP121 ( , D15-D20": {
+  "agent_id": "CHEBI:50915",
+  "agent_label": "PP121",
+  "confidence": 0.85,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "PS19 (tau": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.6,
+  "note": "PS19 = MAPT P301S transgene",
+  "target_gene_id": "ENSG00000186868",
+  "target_gene_symbol": "MAPT"
+ },
+ "PTHS patient": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000196628",
+  "target_gene_symbol": "TCF4"
+ },
+ "Palbociclib for": {
+  "agent_id": "CHEBI:85993",
+  "agent_label": "palbociclib",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "Pembrolizumab 200mg Q3W": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": "pembrolizumab; not in ChEBI",
+  "target_gene_id": "ENSG00000188389",
+  "target_gene_symbol": "PDCD1"
+ },
+ "Plasmodium falciparum malaria infection": {
+  "agent_id": "NCBITaxon:5833",
+  "agent_label": "Plasmodium falciparum",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "Proximal-biased: LY294002 between differentiation days 10 and 12": {
+  "agent_id": "CHEBI:65329",
+  "agent_label": "LY294002",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "Purmorphamine Gradient": {
+  "agent_id": "CHEBI:63053",
+  "agent_label": "purmorphamine",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "R-spondin1": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": "ENSG00000169218",
+  "target_gene_symbol": "RSPO1"
+ },
+ "R848 (TLR7 agonist": {
+  "agent_id": "CHEBI:36706",
+  "agent_label": "resiquimod",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "R848 (TLR7/8 agonist": {
+  "agent_id": "CHEBI:36706",
+  "agent_label": "resiquimod",
+  "confidence": 0.95,
+  "note": "R848",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "RAC1 inhibitor (NSC23766": {
+  "agent_id": "CHEBI:144984",
+  "agent_label": "NSC 23766",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": "ENSG00000136238",
+  "target_gene_symbol": "RAC1"
+ },
+ "ROCK inhibitor Y-27632": {
+  "agent_id": "CHEBI:75393",
+  "agent_label": "Y-27632",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "RSL3 (GPX4 inhibitor": {
+  "agent_id": "CHEBI:173109",
+  "agent_label": "RSL3",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": "ENSG00000167468",
+  "target_gene_symbol": "GPX4"
+ },
+ "RSV": {
+  "agent_id": "NCBITaxon:11250",
+  "agent_label": "human respiratory syncytial virus",
+  "confidence": 0.7,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "S. epidermidis, MOI 0.25": {
+  "agent_id": "NCBITaxon:1282",
+  "agent_label": "Staphylococcus epidermidis",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "SARS CoV 2": {
+  "agent_id": "NCBITaxon:2697049",
+  "agent_label": "Severe acute respiratory syndrome coronavirus 2",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "SARS-CoV-2, post infection": {
+  "agent_id": "NCBITaxon:2697049",
+  "agent_label": "Severe acute respiratory syndrome coronavirus 2",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "SARS-CoV-2, post-infection": {
+  "agent_id": "NCBITaxon:2697049",
+  "agent_label": "Severe acute respiratory syndrome coronavirus 2",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "SCF": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.85,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": "ENSG00000049130",
+  "target_gene_symbol": "KITLG"
+ },
+ "SHH at day14-22": {
+  "agent_id": "ENSG00000164690",
+  "agent_label": "SHH",
+  "confidence": 0.6,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "SHH, day 12-20": {
+  "agent_id": "ENSG00000164690",
+  "agent_label": "SHH",
+  "confidence": 0.8,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "SHH, day 14-22": {
+  "agent_id": "ENSG00000164690",
+  "agent_label": "SHH",
+  "confidence": 0.8,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "SHH, day 8-16": {
+  "agent_id": "ENSG00000164690",
+  "agent_label": "SHH",
+  "confidence": 0.8,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "SOX10-induced clone": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.6,
+  "note": null,
+  "target_gene_id": "ENSG00000100146",
+  "target_gene_symbol": "SOX10"
+ },
+ "SUV39H1-edited": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000101945",
+  "target_gene_symbol": "SUV39H1"
+ },
+ "Sendai virus infection": {
+  "agent_id": "NCBITaxon:3052731",
+  "agent_label": "Respirovirus muris",
+  "confidence": 0.7,
+  "note": "Sendai virus",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "T. b. gambiense co-culture": {
+  "agent_id": "NCBITaxon:31285",
+  "agent_label": "Trypanosoma brucei gambiense",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TAK-931": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.6,
+  "note": "CDC7 inhibitor TAK-931",
+  "target_gene_id": "ENSG00000097046",
+  "target_gene_symbol": "CDC7"
+ },
+ "TAS1440": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.7,
+  "note": "LSD1 inhibitor, agent not in ChEBI",
+  "target_gene_id": "ENSG00000004487",
+  "target_gene_symbol": "KDM1A"
+ },
+ "TAS1440 (LSD1 inhibition": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.7,
+  "note": "LSD1 inhibitor, agent not in ChEBI",
+  "target_gene_id": "ENSG00000004487",
+  "target_gene_symbol": "KDM1A"
+ },
+ "TCDD transformed": {
+  "agent_id": "CHEBI:28119",
+  "agent_label": "2,3,7,8-tetrachlorodibenzodioxine",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TF induction, doxycycline": {
+  "agent_id": "CHEBI:50845",
+  "agent_label": "doxycycline",
+  "confidence": 0.7,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGF beta 2": {
+  "agent_id": "ENSG00000092969",
+  "agent_label": "TGFB2",
+  "confidence": 0.9,
+  "note": "cytokine: HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGF-b1": {
+  "agent_id": "ENSG00000105329",
+  "agent_label": "TGFB1",
+  "confidence": 0.9,
+  "note": "cytokine: HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGF-beta 100 pM": {
+  "agent_id": "ENSG00000105329",
+  "agent_label": "TGFB1",
+  "confidence": 0.6,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGF-beta 12.5 pM": {
+  "agent_id": "ENSG00000105329",
+  "agent_label": "TGFB1",
+  "confidence": 0.6,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGF-beta 200 pM": {
+  "agent_id": "ENSG00000105329",
+  "agent_label": "TGFB1",
+  "confidence": 0.6,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGF-beta 25 pM": {
+  "agent_id": "ENSG00000105329",
+  "agent_label": "TGFB1",
+  "confidence": 0.6,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGF-beta 400 pM": {
+  "agent_id": "ENSG00000105329",
+  "agent_label": "TGFB1",
+  "confidence": 0.6,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGF-beta 50 pM": {
+  "agent_id": "ENSG00000105329",
+  "agent_label": "TGFB1",
+  "confidence": 0.6,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGF-beta 800 pM": {
+  "agent_id": "ENSG00000105329",
+  "agent_label": "TGFB1",
+  "confidence": 0.6,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGF-beta EMT induction": {
+  "agent_id": "ENSG00000105329",
+  "agent_label": "TGFB1",
+  "confidence": 0.6,
+  "note": "TGFbeta isoform unspecified",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGF-beta, 100 pM": {
+  "agent_id": "ENSG00000105329",
+  "agent_label": "TGFB1",
+  "confidence": 0.6,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGF-beta, 12.5 pM": {
+  "agent_id": "ENSG00000105329",
+  "agent_label": "TGFB1",
+  "confidence": 0.6,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGF-beta, 200 pM": {
+  "agent_id": "ENSG00000105329",
+  "agent_label": "TGFB1",
+  "confidence": 0.6,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGF-beta, 25 pM": {
+  "agent_id": "ENSG00000105329",
+  "agent_label": "TGFB1",
+  "confidence": 0.6,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGF-beta, 400 pM": {
+  "agent_id": "ENSG00000105329",
+  "agent_label": "TGFB1",
+  "confidence": 0.6,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGF-beta, 50 pM": {
+  "agent_id": "ENSG00000105329",
+  "agent_label": "TGFB1",
+  "confidence": 0.6,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGF-beta, 800 pM": {
+  "agent_id": "ENSG00000105329",
+  "agent_label": "TGFB1",
+  "confidence": 0.6,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGF-beta1": {
+  "agent_id": "ENSG00000105329",
+  "agent_label": "TGFB1",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGF-beta1 medium": {
+  "agent_id": "ENSG00000105329",
+  "agent_label": "TGFB1",
+  "confidence": 0.6,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGF-beta2": {
+  "agent_id": "ENSG00000092969",
+  "agent_label": "TGFB2",
+  "confidence": 0.9,
+  "note": "cytokine: HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGFB1 (title code": {
+  "agent_id": "ENSG00000105329",
+  "agent_label": "TGFB1",
+  "confidence": 0.8,
+  "note": "cytokine: HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGFbeta": {
+  "agent_id": "ENSG00000105329",
+  "agent_label": "TGFB1",
+  "confidence": 0.6,
+  "note": "TGFbeta isoform unspecified",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TGFβ1": {
+  "agent_id": "ENSG00000105329",
+  "agent_label": "TGFB1",
+  "confidence": 0.9,
+  "note": "cytokine: HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "TTNtv/+ (titin truncating variant": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.85,
+  "note": null,
+  "target_gene_id": "ENSG00000155657",
+  "target_gene_symbol": "TTN"
+ },
+ "Tamoxifen for": {
+  "agent_id": "CHEBI:41774",
+  "agent_label": "tamoxifen",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "VEGFA alone": {
+  "agent_id": "ENSG00000112715",
+  "agent_label": "VEGFA",
+  "confidence": 0.8,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "WNT activation (CHIR99021": {
+  "agent_id": "CHEBI:91091",
+  "agent_label": "CHIR 99021",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "WNT agonist (CHIR99021": {
+  "agent_id": "CHEBI:91091",
+  "agent_label": "CHIR 99021",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "WNT inhibition (IWP2": {
+  "agent_id": "CHEBI:125649",
+  "agent_label": "IWP-2",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "WNT inhibitor (XAV939": {
+  "agent_id": "CHEBI:62878",
+  "agent_label": "XAV939",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "WT influenza infection": {
+  "agent_id": "NCBITaxon:11320",
+  "agent_label": "Influenza A virus",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "Zika virus infected": {
+  "agent_id": "NCBITaxon:64320",
+  "agent_label": "Zika virus",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "Zika virus infection": {
+  "agent_id": "NCBITaxon:64320",
+  "agent_label": "Zika virus",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "Zika virus, African lineage (Uganda": {
+  "agent_id": "NCBITaxon:64320",
+  "agent_label": "Zika virus",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "Zika virus, American lineage (Puerto Rico": {
+  "agent_id": "NCBITaxon:64320",
+  "agent_label": "Zika virus",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "Zika virus, Asian lineage (Malaysia": {
+  "agent_id": "NCBITaxon:64320",
+  "agent_label": "Zika virus",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "Zika virus, Brazilian isolate": {
+  "agent_id": "NCBITaxon:64320",
+  "agent_label": "Zika virus",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "Zika virus, MOI 1": {
+  "agent_id": "NCBITaxon:64320",
+  "agent_label": "Zika virus",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "Zika virus, MOI 10": {
+  "agent_id": "NCBITaxon:64320",
+  "agent_label": "Zika virus",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "aPD-1 immune checkpoint blockade": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.7,
+  "note": "anti-PD-1",
+  "target_gene_id": "ENSG00000188389",
+  "target_gene_symbol": "PDCD1"
+ },
+ "after cusatuzumab monotherapy": {
+  "agent_id": "CHEBI:757329",
+  "agent_label": "cusatuzumab",
+  "confidence": 0.7,
+  "note": null,
+  "target_gene_id": "ENSG00000125726",
+  "target_gene_symbol": "CD70"
+ },
+ "after dexamethasone": {
+  "agent_id": "CHEBI:41879",
+  "agent_label": "dexamethasone",
+  "confidence": 0.85,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "after infliximab": {
+  "agent_id": "CHEBI:749571",
+  "agent_label": "infliximab",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": "ENSG00000232810",
+  "target_gene_symbol": "TNF"
+ },
+ "all-trans retinoic acid (ATRA": {
+  "agent_id": "CHEBI:15367",
+  "agent_label": "all-trans-retinoic acid",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "alpha-synuclein fibril": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.7,
+  "note": null,
+  "target_gene_id": "ENSG00000145335",
+  "target_gene_symbol": "SNCA"
+ },
+ "anti-CTLA4": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": "ENSG00000163599",
+  "target_gene_symbol": "CTLA4"
+ },
+ "anti-IL-12/23": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.7,
+  "note": "anti-IL-12/23 targets p40",
+  "target_gene_id": "ENSG00000113302",
+  "target_gene_symbol": "IL12B"
+ },
+ "anti-PD-1": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.95,
+  "note": "anti-PD-1 antibody",
+  "target_gene_id": "ENSG00000188389",
+  "target_gene_symbol": "PDCD1"
+ },
+ "anti-PD-1 monotherapy": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.7,
+  "note": "anti-PD-1",
+  "target_gene_id": "ENSG00000188389",
+  "target_gene_symbol": "PDCD1"
+ },
+ "anti-PD-1 therapy": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.7,
+  "note": "anti-PD-1",
+  "target_gene_id": "ENSG00000188389",
+  "target_gene_symbol": "PDCD1"
+ },
+ "anti-PD1 therapy": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.7,
+  "note": "anti-PD-1",
+  "target_gene_id": "ENSG00000188389",
+  "target_gene_symbol": "PDCD1"
+ },
+ "anti-TNF": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.85,
+  "note": null,
+  "target_gene_id": "ENSG00000232810",
+  "target_gene_symbol": "TNF"
+ },
+ "anti-VEGF": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.9,
+  "note": "antibody antigen; drug unspecified",
+  "target_gene_id": "ENSG00000112715",
+  "target_gene_symbol": "VEGFA"
+ },
+ "anti-beta1 integrin 4B4": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000150093",
+  "target_gene_symbol": "ITGB1"
+ },
+ "bFGF": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000138685",
+  "target_gene_symbol": "FGF2"
+ },
+ "bevacizumab (anti-VEGF": {
+  "agent_id": "CHEBI:749495",
+  "agent_label": "bevacizumab",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": "ENSG00000112715",
+  "target_gene_symbol": "VEGFA"
+ },
+ "canakinumab, on": {
+  "agent_id": "CHEBI:749608",
+  "agent_label": "canakinumab",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": "ENSG00000125538",
+  "target_gene_symbol": "IL1B"
+ },
+ "cannabidiol, in vivo": {
+  "agent_id": "CHEBI:69478",
+  "agent_label": "cannabidiol",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "cholecystokinin": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.6,
+  "note": null,
+  "target_gene_id": "ENSG00000187094",
+  "target_gene_symbol": "CCK"
+ },
+ "cisplatin, 3 treatments": {
+  "agent_id": "CHEBI:27899",
+  "agent_label": "cisplatin",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "cisplatin, 5 treatments": {
+  "agent_id": "CHEBI:27899",
+  "agent_label": "cisplatin",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "cisplatin, relapsed": {
+  "agent_id": "CHEBI:27899",
+  "agent_label": "cisplatin",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "cisplatin, then holiday": {
+  "agent_id": "CHEBI:27899",
+  "agent_label": "cisplatin",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "coxsackievirus B3, MOI 20": {
+  "agent_id": "NCBITaxon:12072",
+  "agent_label": "Coxsackievirus B3",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "crizotinib withdrawn, day 16": {
+  "agent_id": "CHEBI:64310",
+  "agent_label": "crizotinib",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "crizotinib, day 8": {
+  "agent_id": "CHEBI:64310",
+  "agent_label": "crizotinib",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "cyclopamine A": {
+  "agent_id": "CHEBI:4021",
+  "agent_label": "Cyclopamine",
+  "confidence": 0.75,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "cystic fibrosis (1288insTA/406-1G>A": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000001626",
+  "target_gene_symbol": "CFTR"
+ },
+ "cytarabine (AraC": {
+  "agent_id": "CHEBI:28680",
+  "agent_label": "cytarabine",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "decitabine (DAC": {
+  "agent_id": "CHEBI:50131",
+  "agent_label": "5-aza-2'-deoxycytidine",
+  "confidence": 0.9,
+  "note": "decitabine",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "domatinostat (HDAC inhibitor": {
+  "agent_id": "CHEBI:756661",
+  "agent_label": "domatinostat",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "dox": {
+  "agent_id": "CHEBI:50845",
+  "agent_label": "doxycycline",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "doxorubicin then recovery": {
+  "agent_id": "CHEBI:28748",
+  "agent_label": "doxorubicin",
+  "confidence": 0.85,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "doxorubicin, then holiday": {
+  "agent_id": "CHEBI:28748",
+  "agent_label": "doxorubicin",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "doxycycline (SOX10 induction": {
+  "agent_id": "CHEBI:50845",
+  "agent_label": "doxycycline",
+  "confidence": 0.7,
+  "note": "SOX10 induction",
+  "target_gene_id": "ENSG00000100146",
+  "target_gene_symbol": "SOX10"
+ },
+ "doxycycline , BRM induced": {
+  "agent_id": "CHEBI:50845",
+  "agent_label": "doxycycline",
+  "confidence": 0.9,
+  "note": "induction of an inducible construct",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "doxycycline from day 0": {
+  "agent_id": "CHEBI:50845",
+  "agent_label": "doxycycline",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "doxycycline from day 14": {
+  "agent_id": "CHEBI:50845",
+  "agent_label": "doxycycline",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "doxycycline regimen 1": {
+  "agent_id": "CHEBI:50845",
+  "agent_label": "doxycycline",
+  "confidence": 0.9,
+  "note": "induction of an inducible construct",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "doxycycline regimen 3": {
+  "agent_id": "CHEBI:50845",
+  "agent_label": "doxycycline",
+  "confidence": 0.9,
+  "note": "induction of an inducible construct",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "doxycycline regimen 3 then without doxycycline": {
+  "agent_id": "CHEBI:50845",
+  "agent_label": "doxycycline",
+  "confidence": 0.6,
+  "note": "regimen with withdrawal",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "doxycycline, (BRM induction": {
+  "agent_id": "CHEBI:50845",
+  "agent_label": "doxycycline",
+  "confidence": 0.9,
+  "note": "induction of an inducible construct",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "doxycycline, days 5 to 18": {
+  "agent_id": "CHEBI:50845",
+  "agent_label": "doxycycline",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "doxycycline-induced HRASV12": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": "doxycycline-induced HRAS V12",
+  "target_gene_id": "ENSG00000174775",
+  "target_gene_symbol": "HRAS"
+ },
+ "durvalumab (anti-PD-L1": {
+  "agent_id": "CHEBI:755270",
+  "agent_label": "durvalumab",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": "ENSG00000120217",
+  "target_gene_symbol": "CD274"
+ },
+ "elacestrant, /day": {
+  "agent_id": "CHEBI:229213",
+  "agent_label": "elacestrant",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "enzalutamide (ADT and androgen receptor antagonist": {
+  "agent_id": "CHEBI:68534",
+  "agent_label": "enzalutamide",
+  "confidence": 0.85,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "enzalutamide maintained (resistant lines": {
+  "agent_id": "CHEBI:68534",
+  "agent_label": "enzalutamide",
+  "confidence": 0.7,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "erlotinib, (PC9 persister": {
+  "agent_id": "CHEBI:114785",
+  "agent_label": "erlotinib",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "estradiol (E2": {
+  "agent_id": "CHEBI:23965",
+  "agent_label": "estradiol",
+  "confidence": 0.85,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "estradiol (E2), 1 mg pellet": {
+  "agent_id": "CHEBI:23965",
+  "agent_label": "estradiol",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "estradiol (E2), chronic": {
+  "agent_id": "CHEBI:23965",
+  "agent_label": "estradiol",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "fentanyl, acute": {
+  "agent_id": "CHEBI:119915",
+  "agent_label": "fentanyl",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "fentanyl, chronic": {
+  "agent_id": "CHEBI:119915",
+  "agent_label": "fentanyl",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "fentanyl, for": {
+  "agent_id": "CHEBI:119915",
+  "agent_label": "fentanyl",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "forskolin, alternate day": {
+  "agent_id": "CHEBI:42471",
+  "agent_label": "forskolin",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "forskolin, daily": {
+  "agent_id": "CHEBI:42471",
+  "agent_label": "forskolin",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "fragile X syndrome": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000102081",
+  "target_gene_symbol": "FMR1"
+ },
+ "gilteritinib, daily": {
+  "agent_id": "CHEBI:145372",
+  "agent_label": "gilteritinib",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "glucose": {
+  "agent_id": "CHEBI:17234",
+  "agent_label": "glucose",
+  "confidence": 0.7,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "heat-killed F. nucleatum": {
+  "agent_id": "NCBITaxon:851",
+  "agent_label": "Fusobacterium nucleatum",
+  "confidence": 0.85,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "high retinoic acid": {
+  "agent_id": "CHEBI:26536",
+  "agent_label": "retinoic acid",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "human recombinant IFN-β": {
+  "agent_id": "ENSG00000171855",
+  "agent_label": "IFNB1",
+  "confidence": 0.9,
+  "note": "recombinant IFN-beta",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "iBET151": {
+  "agent_id": "CHEBI:95083",
+  "agent_label": "I-BET151",
+  "confidence": 0.85,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "idoxuridine (IdU": {
+  "agent_id": "CHEBI:147675",
+  "agent_label": "5-iodo-2'-deoxyuridine",
+  "confidence": 0.85,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "infected with the human infecting species of microsporidia, Encephalitozoon intestinalis": {
+  "agent_id": "NCBITaxon:58839",
+  "agent_label": "Encephalitozoon intestinalis",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "influenza A Cal07 (H1N1": {
+  "agent_id": "NCBITaxon:11320",
+  "agent_label": "Influenza A virus",
+  "confidence": 0.7,
+  "note": "subtype not resolved",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "influenza A Perth09 (H3N2": {
+  "agent_id": "NCBITaxon:11320",
+  "agent_label": "Influenza A virus",
+  "confidence": 0.7,
+  "note": "subtype not resolved",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "influenza PR8-NS1-GFP, MOI 0.2": {
+  "agent_id": "NCBITaxon:211044",
+  "agent_label": "Influenza A virus (A/Puerto Rico/8/1934(H1N1))",
+  "confidence": 0.85,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "influenza PR8-NS1-GFP, MOI 2.0": {
+  "agent_id": "NCBITaxon:211044",
+  "agent_label": "Influenza A virus (A/Puerto Rico/8/1934(H1N1))",
+  "confidence": 0.85,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "interleukin 1 beta": {
+  "agent_id": "ENSG00000125538",
+  "agent_label": "IL1B",
+  "confidence": 0.9,
+  "note": "cytokine: HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "interleukin 11": {
+  "agent_id": "ENSG00000095752",
+  "agent_label": "IL11",
+  "confidence": 0.9,
+  "note": "cytokine: HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "interleukin 27 M2 (27-Mac": {
+  "agent_id": "ENSG00000197272",
+  "agent_label": "IL27",
+  "confidence": 0.7,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "interleukin 6 M2 (6-M": {
+  "agent_id": "ENSG00000136244",
+  "agent_label": "IL6",
+  "confidence": 0.7,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "interleukin-1 beta": {
+  "agent_id": "ENSG00000125538",
+  "agent_label": "IL1B",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "interleukin-13": {
+  "agent_id": "ENSG00000169194",
+  "agent_label": "IL13",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "interleukin-17": {
+  "agent_id": "ENSG00000112115",
+  "agent_label": "IL17A",
+  "confidence": 0.6,
+  "note": "IL-17 assumed IL17A",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "interleukin-17A": {
+  "agent_id": "ENSG00000112115",
+  "agent_label": "IL17A",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "interleukin-22": {
+  "agent_id": "ENSG00000127318",
+  "agent_label": "IL22",
+  "confidence": 0.8,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "interleukin-4": {
+  "agent_id": "ENSG00000113520",
+  "agent_label": "IL4",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "ipilimumab, week 6": {
+  "agent_id": "CHEBI:231679",
+  "agent_label": "ipilimumab",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": "ENSG00000163599",
+  "target_gene_symbol": "CTLA4"
+ },
+ "latent TB infection": {
+  "agent_id": "NCBITaxon:1773",
+  "agent_label": "Mycobacterium tuberculosis",
+  "confidence": 0.6,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "live F. nucleatum": {
+  "agent_id": "NCBITaxon:851",
+  "agent_label": "Fusobacterium nucleatum",
+  "confidence": 0.85,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "lytic reactivation, doxycycline": {
+  "agent_id": "CHEBI:50845",
+  "agent_label": "doxycycline",
+  "confidence": 0.7,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "m.3243A": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": "m.3243A>G",
+  "target_gene_id": "ENSG00000209082",
+  "target_gene_symbol": "MT-TL1"
+ },
+ "m.3243A>G heteroplasmic": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.7,
+  "note": "m.3243A>G",
+  "target_gene_id": "ENSG00000209082",
+  "target_gene_symbol": "MT-TL1"
+ },
+ "medroxyprogesterone acetate (MPA": {
+  "agent_id": "CHEBI:6716",
+  "agent_label": "medroxyprogesterone acetate",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "methotrexate 15 mg weekly": {
+  "agent_id": "CHEBI:44185",
+  "agent_label": "methotrexate",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "monomeric CRP": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.7,
+  "note": null,
+  "target_gene_id": "ENSG00000132693",
+  "target_gene_symbol": "CRP"
+ },
+ "motolimod (TLR8 agonist": {
+  "agent_id": "CHEBI:755299",
+  "agent_label": "motolimod",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "mutant RABV (Tha2P4M": {
+  "agent_id": "NCBITaxon:11292",
+  "agent_label": "Lyssavirus rabies",
+  "confidence": 0.7,
+  "note": "mutant rabies virus strain",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "natural DENV-1 infection": {
+  "agent_id": "NCBITaxon:11053",
+  "agent_label": "dengue virus type 1",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "nilotinib, each": {
+  "agent_id": "CHEBI:52172",
+  "agent_label": "nilotinib",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "nivolumab (anti-PD-1": {
+  "agent_id": "CHEBI:231614",
+  "agent_label": "Nivolumab",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": "ENSG00000188389",
+  "target_gene_symbol": "PDCD1"
+ },
+ "nivolumab (anti-PD1": {
+  "agent_id": "CHEBI:231614",
+  "agent_label": "Nivolumab",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": "ENSG00000188389",
+  "target_gene_symbol": "PDCD1"
+ },
+ "of BMP-7": {
+  "agent_id": "ENSG00000101144",
+  "agent_label": "BMP7",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "on >20 mg prednisone": {
+  "agent_id": "CHEBI:8382",
+  "agent_label": "prednisone",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "on ibrutinib (day +1": {
+  "agent_id": "CHEBI:76612",
+  "agent_label": "ibrutinib",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "pan-caspase inhibitor IDN-6556": {
+  "agent_id": "CHEBI:748721",
+  "agent_label": "emricasan",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "panobinostat (HDAC inhibitor": {
+  "agent_id": "CHEBI:85990",
+  "agent_label": "panobinostat",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "panobinostat (LBH-589": {
+  "agent_id": "CHEBI:85990",
+  "agent_label": "panobinostat",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "pelabresib (BET inhibitor), twice daily": {
+  "agent_id": "CHEBI:189653",
+  "agent_label": "pelabresib",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "pembrolizumab": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.95,
+  "note": "not in ChEBI via OLS",
+  "target_gene_id": "ENSG00000188389",
+  "target_gene_symbol": "PDCD1"
+ },
+ "poly(I:C": {
+  "agent_id": "CHEBI:84491",
+  "agent_label": "poly(I:C)",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "post anti-PD-1 therapy": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.7,
+  "note": "anti-PD-1",
+  "target_gene_id": "ENSG00000188389",
+  "target_gene_symbol": "PDCD1"
+ },
+ "progesterone (P4": {
+  "agent_id": "CHEBI:17026",
+  "agent_label": "progesterone",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "quercetin, 500 mg twice daily": {
+  "agent_id": "CHEBI:16243",
+  "agent_label": "quercetin",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "rapamycin (CR": {
+  "agent_id": "CHEBI:9168",
+  "agent_label": "sirolimus",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "recombinant human TPO": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000090534",
+  "target_gene_symbol": "THPO"
+ },
+ "recurrent GBM, neoadjuvant anti-PD-1": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.6,
+  "note": "anti-PD-1",
+  "target_gene_id": "ENSG00000188389",
+  "target_gene_symbol": "PDCD1"
+ },
+ "remdesivir pretreatment": {
+  "agent_id": "CHEBI:145994",
+  "agent_label": "remdesivir",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "retinal (RAL": {
+  "agent_id": "CHEBI:15035",
+  "agent_label": "retinal",
+  "confidence": 0.7,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "retinoic acid (RA": {
+  "agent_id": "CHEBI:26536",
+  "agent_label": "retinoic acid",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "retinoic acid at day 12": {
+  "agent_id": "CHEBI:26536",
+  "agent_label": "retinoic acid",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "rhinovirus 1A, MOI 0.1, day 5": {
+  "agent_id": "NCBITaxon:147711",
+  "agent_label": "Rhinovirus A",
+  "confidence": 0.7,
+  "note": "serotype 1A",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "senolytic, ABT-263": {
+  "agent_id": "CHEBI:131174",
+  "agent_label": "navitoclax",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "soluble DLK1": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.75,
+  "note": "cytokine/protein; Ensembl id to be filled from HGNC symbol",
+  "target_gene_id": "ENSG00000185559",
+  "target_gene_symbol": "DLK1"
+ },
+ "sotorasib , resistant": {
+  "agent_id": "CHEBI:178199",
+  "agent_label": "sotorasib",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": "ENSG00000133703",
+  "target_gene_symbol": "KRAS"
+ },
+ "standard retinoic acid": {
+  "agent_id": "CHEBI:26536",
+  "agent_label": "retinoic acid",
+  "confidence": 0.6,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "surface T- engager, anti-MIF": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": "ENSG00000240972",
+  "target_gene_symbol": "MIF"
+ },
+ "talazoparib, relapsed": {
+  "agent_id": "CHEBI:231344",
+  "agent_label": "talazoparib",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "thyroxine (T4": {
+  "agent_id": "CHEBI:18332",
+  "agent_label": "L-thyroxine",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "tocilizumab (IL-6R blockade": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.9,
+  "note": "tocilizumab; not found in ChEBI",
+  "target_gene_id": "ENSG00000160712",
+  "target_gene_symbol": "IL6R"
+ },
+ "tocilizumab (anti-IL-6 receptor": {
+  "agent_id": null,
+  "agent_label": null,
+  "confidence": 0.9,
+  "note": "tocilizumab; not found in ChEBI",
+  "target_gene_id": "ENSG00000160712",
+  "target_gene_symbol": "IL6R"
+ },
+ "tofacitinib 5 mg twice daily": {
+  "agent_id": "CHEBI:71200",
+  "agent_label": "tofacitinib",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "tofacitinib, follow-up": {
+  "agent_id": "CHEBI:71200",
+  "agent_label": "tofacitinib",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "topical fluocinonide": {
+  "agent_id": "CHEBI:5109",
+  "agent_label": "Fluocinonide",
+  "confidence": 0.85,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "trametinib, (DTEP": {
+  "agent_id": "CHEBI:75998",
+  "agent_label": "trametinib",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "trametinib, (persister": {
+  "agent_id": "CHEBI:75998",
+  "agent_label": "trametinib",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "trametinib, high dose": {
+  "agent_id": "CHEBI:75998",
+  "agent_label": "trametinib",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "trametinib, low dose": {
+  "agent_id": "CHEBI:75998",
+  "agent_label": "trametinib",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "trametinib, low dose then high dose": {
+  "agent_id": "CHEBI:75998",
+  "agent_label": "trametinib",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "tumor necrosis factor alpha": {
+  "agent_id": "ENSG00000232810",
+  "agent_label": "TNF",
+  "confidence": 0.95,
+  "note": "cytokine: HGNC symbol",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "two years after dupilumab": {
+  "agent_id": "CHEBI:753623",
+  "agent_label": "dupilumab",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": "ENSG00000077238",
+  "target_gene_symbol": "IL4R"
+ },
+ "uropathogenic E. coli": {
+  "agent_id": "NCBITaxon:562",
+  "agent_label": "Escherichia coli",
+  "confidence": 0.7,
+  "note": "uropathogenic strain",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "vemurafenib (resistant": {
+  "agent_id": "CHEBI:63637",
+  "agent_label": "vemurafenib",
+  "confidence": 0.6,
+  "note": "resistant state; drug exposure implied",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "vemurafenib , discontinuous cycles": {
+  "agent_id": "CHEBI:63637",
+  "agent_label": "vemurafenib",
+  "confidence": 0.95,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "vorinostat, post": {
+  "agent_id": "CHEBI:45716",
+  "agent_label": "vorinostat",
+  "confidence": 0.9,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "wild-type EBV infection": {
+  "agent_id": "NCBITaxon:10376",
+  "agent_label": "human gammaherpesvirus 4",
+  "confidence": 0.9,
+  "note": "EBV",
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "wild-type HEV infection": {
+  "agent_id": "NCBITaxon:291484",
+  "agent_label": "Hepatitis E virus",
+  "confidence": 0.8,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ },
+ "wild-type RABV (Tha": {
+  "agent_id": "NCBITaxon:11292",
+  "agent_label": "Lyssavirus rabies",
+  "confidence": 0.85,
+  "note": null,
+  "target_gene_id": null,
+  "target_gene_symbol": null
+ }
+}
