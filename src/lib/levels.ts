@@ -3,7 +3,7 @@
  * (most cells first by default, or as the visitor sorts), so checking and unchecking never moves a row; values with no cells in the
  * current selection stay, dimmed, with 0. Pure: src/components/find/parts.tsx draws the rows.
  */
-import { NONE, type Value } from "./cube";
+import { HEALTHY, NONE, type Value } from "./cube";
 
 export type SortBy = "most" | "fewest" | "az" | "za";
 
@@ -18,9 +18,9 @@ export const SORTS: { key: SortBy; label: string }[] = [
 export const PANEL_ROWS = 10;
 
 /**
- * Fields that name a kind of sample only some samples are (a sorted population, a cell line, a perturbation, a tumor sample): for
- * them "not recorded" means the sample is not one, so it is no value to choose and the panel leaves it out. Fields every sample has
- * (tissue, disease, donor status, stage, tissue type, sample kind) keep "not recorded": there it means the value is unknown.
+ * Fields that name a kind of sample only some samples are (a sorted population, a cell line, a perturbation, a tumor sample). Their
+ * "not recorded" row used to be left out of the panel, which hid 96.7M cells on Perturbation. The page now lists it, last, as "not a
+ * ..." (src/lib/cube.ts: ABSENCE), so this set no longer drives the page; `levelRows`' `hideNone` stays for callers that want it.
  */
 export const NO_NOT_RECORDED = new Set(["sorted", "cell_line", "perturbation", "tumor_sample_type"]);
 
@@ -141,4 +141,52 @@ export function levelRows(levels: Level[], values: Value[], sort: SortBy, o: { h
     .sort((a, b) => Math.floor(hit.get(a.r.key)!.rank) - Math.floor(hit.get(b.r.key)!.rank) || a.i - b.i)
     .map(({ r }) => ({ ...r, via: hit.get(r.key)!.via }));
   return [...rows, ...none];
+}
+
+// ── headings for the lists that are not trees ──────────────────────────────────
+
+/**
+ * Disease is a flat list, most cells first, under a few headings people look diseases up by. Not a MONDO tree: its upper levels are
+ * not how anyone finds IPF or AML (type a name or a synonym instead). A disease goes under the first heading whose words appear in
+ * its own name or in the names above it; "healthy donors" is PATO:0000461, pinned first.
+ */
+export const DISEASE_HEADINGS = ["Healthy", "Cancer", "Autoimmune", "Infectious", "Neurodegenerative", "Cardiovascular", "Lung and airway", "Metabolic and endocrine", "Kidney and liver", "Gut and digestive", "Other"];
+const DISEASE_RULES: [string, RegExp][] = [
+  ["Cancer", /\b(cancer|neoplasm|carcinoma|tumou?r|leuk(a)?emia|lymphoma|melanoma|sarcoma|glioma|glioblastoma|blastoma|myeloma|adenoma)\b/],
+  ["Autoimmune", /autoimmune|lupus|rheumatoid|multiple sclerosis|type 1 diabetes|crohn|ulcerative colitis|psoriasis|sjogren|celiac|graves/],
+  ["Infectious", /infectious|infection|\bviral\b|bacterial|covid|sars|tuberculosis|sepsis|malaria|\bhiv\b|influenza/],
+  ["Neurodegenerative", /neurodegenerative|alzheimer|parkinson|huntington|amyotrophic|dementia/],
+  ["Cardiovascular", /cardiovascular|\bheart\b|cardiomyopathy|myocardial|atheroscler|coronary|aortic|vascular/],
+  ["Lung and airway", /respiratory|\blung\b|pulmonary|asthma|fibrosis|\bcopd\b|bronch/],
+  ["Metabolic and endocrine", /metabolic|diabetes|obesity|endocrine|thyroid/],
+  ["Kidney and liver", /kidney|renal|nephr|\bliver\b|hepat|cirrhosis|steatosis/],
+  ["Gut and digestive", /digestive|intestin|colitis|gastr|bowel|colon|esophag/],
+];
+
+/** The heading of a disease (see DISEASE_HEADINGS). */
+export function diseaseHeading(l: Level): string {
+  if (l.id === HEALTHY) return "Healthy";
+  const text = fold([l.label, ...(l.path ?? [])].join(" "));
+  return DISEASE_RULES.find(([, re]) => re.test(text))?.[0] ?? "Other";
+}
+
+/** Life stage in bands, youngest first. The age histogram above them is the finer view; this is the coarse one. */
+export const STAGE_BANDS = ["Prenatal", "Infant", "Child", "Adolescent", "Adult", "Aged", "Other"];
+
+/** The band of a development stage term, from its name and the names above it (HsapDv, MmusDv); years or weeks in the name decide. */
+export function stageBand(l: Level, weeksOf: (label: string) => number | null = () => null): string {
+  const text = fold([l.label, ...(l.path ?? [])].join(" "));
+  if (/fetal|fetus|embryo|fertili[sz]ation|carnegie|trimester|prenatal|gestation|\bin utero\b/.test(text) || weeksOf(l.label) !== null) return "Prenatal";
+  const yr = /(\d+)(?:\s|-)*year(?:\s|-)*old/.exec(l.label.toLowerCase());
+  const mo = /(\d+)(?:\s|-)*(?:month|week|day)(?:\s|-)*old/.exec(l.label.toLowerCase());
+  if (mo || /newborn|neonat|infant|toddler/.test(text)) return "Infant";
+  if (yr) {
+    const n = Number(yr[1]);
+    return n < 12 ? "Child" : n < 18 ? "Adolescent" : n < 65 ? "Adult" : "Aged";
+  }
+  if (/adolescen|teen|pubert|pubescen/.test(text)) return "Adolescent";
+  if (/\bchild|juvenile|preschool|school age/.test(text)) return "Child";
+  if (/middle aged|young adult|\badult\b/.test(text)) return "Adult";
+  if (/\baged\b|elderly|senior|late adult|\bold\b/.test(text)) return "Aged";
+  return "Other";
 }

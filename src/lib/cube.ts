@@ -166,6 +166,7 @@ export const ABSENCE: Record<string, { kind: AbsenceKind; label: string; cover: 
   chemistry: absent("uncalled", "not called", "called for"),
   suspension_type: absent("uncalled", "not called", "called for"),
   cell_type: absent("uncalled", "not called", "called for"),
+  age: absent("unstated", "not stated by authors", "recorded for"),
 };
 /** The disease term for no disease: healthy donors. */
 export const HEALTHY = "PATO:0000461";
@@ -415,7 +416,11 @@ export class Cube {
     if (field === "cell_type") return this.w.cell_types[key]?.label ?? "unknown";
     if (field === "sex") return key === 0 ? absenceLabel("sex") : (this.w.sexes[key] ?? "unknown");
     if (field === "ancestry") return key === 0 ? absenceLabel("ancestry") : ancestryLabel(this.w.ancestries[key]?.label ?? "unknown");
-    if (TERM_FIELDS[field]) return this.w.terms[TERM_FIELDS[field]]?.[key]?.[1] ?? "unknown";
+    if (TERM_FIELDS[field]) {
+      const t = this.w.terms[TERM_FIELDS[field]]?.[key];
+      // "normal" is what people look for as healthy donors
+      return field === "disease" && t?.[0] === HEALTHY ? "healthy donors (normal)" : (t?.[1] ?? "unknown");
+    }
     const list = this.w.vocab[field];
     if (field === "chemistry") return chemistryLabel(list?.[key]) || "unknown";
     return (list?.[key] ?? "unknown").replace(/_/g, " ");
