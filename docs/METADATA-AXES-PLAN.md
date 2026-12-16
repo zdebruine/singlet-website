@@ -1,0 +1,370 @@
+# Metadata axes: one question per filter, every axis an ontology
+
+State on 2026-12-16, against `origin/main` at 8e69cc3 and the live atlas (157,215,367 cells, 23,034 samples,
+3,144 studies). Written after the owner's review of the search page. This is a plan, not code.
+
+The goal, in the owner's words: every filter carries unique, non-overlapping information; every filter has a
+clear set of categories and, where one exists, an ontology shown to the user; every filter has a
+documentation page saying how the value is called and how well; annotations are as detailed as possible while
+staying accurate.
+
+## 1. What `/search` offers today
+
+23 panels. The tag under each heading already says where the value comes from, in three classes: *from
+expression*, *from reads*, *from GEO*.
+
+| # | Panel | Tag | Ontology on the backend | Shown as | Coverage (cells) |
+|---|---|---|---|---|---|
+| 1 | Cell type | from expression | CL + Cellosaurus | **tree** | 74% |
+| 2 | Tissue | from GEO | UBERON | flat list | 55% |
+| 3 | Organ | from GEO | UBERON | flat list | 53% |
+| 4 | Disease | from GEO | MONDO + PATO | flat list | 16% |
+| 5 | Species | from GEO | NCBITaxon | flat list | 100% |
+| 6 | Sex | from reads | PATO | flat list | 94% |
+| 7 | Age | from GEO | — (number) | slider | 17% |
+| 8 | Donor | from GEO | — | flat list | 16% |
+| 9 | Sample source | from GEO | — | flat list | 72% |
+| 10 | Perturbation | from GEO | — | flat list | 38% |
+| 11 | Perturbation type | from GEO | — | flat list | 37% |
+| 12 | Agent | from GEO | ChEBI / PR / NCBITaxon / Ensembl | flat list | 23% |
+| 13 | Control kind | from GEO | — | flat list | 37% |
+| 14 | Tumor sample | from GEO | — (GDC enum) | flat list | 2% |
+| 15 | Cell line | from GEO | Cellosaurus | flat list | 6% |
+| 16 | Sorted population | from GEO | CL | flat list | 22% |
+| 17 | Ancestry | from reads | HANCESTRO | flat list | 88% |
+| 18 | Development stage | from GEO | HsapDv / MmusDv | flat list | 17% |
+| 19 | Assay | from reads | EFO | flat list | 100% |
+| 20 | Assay as stated | from GEO | — | flat list | 99% |
+| 21 | Chemistry | from reads | — (own codes) | flat list | 100% |
+| 22 | Cells or nuclei | from reads | — | flat list | 85% |
+| 23 | Year | from GEO | — (number) | slider | 95% |
+
+Coverage is `/api/cells/fields`, the share of cells carrying a value.
+
+**The first finding is not a missing ontology — it is a hidden one.** Eleven panels are already bound to a
+public ontology on the backend (UBERON, MONDO, PATO, HsapDv, MmusDv, EFO, CL, HANCESTRO, Cellosaurus, ChEBI,
+Ensembl, NCBITaxon). Only cell type renders as a tree with its ids. Every other one is flattened to a list of
+labels, so the user sees neither the hierarchy nor the identifier, and cannot tell that "blood" in Tissue and
+"blood" in Organ are the same UBERON term.
+
+The page already has the tree renderer this needs: `Panel`'s `tree` mode and `kidsOf` in
+`src/components/find/parts.tsx:294,391`, used today only for cell type.
+
+## 2. Where two panels carry the same information
+
+Four of these are not judgement calls. The code computes one field from the other, so the second panel adds
+no information at all.
+
+| Panel | Is computed from | Rule | Verdict |
+|---|---|---|---|
+| **Donor** (healthy / diseased / not recorded) | **Disease** | healthy when the disease term is `normal`, diseased when it is a MONDO term, not recorded when there is none (`DocsLabels.tsx`, "Donor") | Zero information. Live counts agree exactly: Donor healthy 7.6M = Disease normal 7.6M. Fold in. |
+| **Organ** | **Tissue** | the organ-level UBERON term containing the tissue, from one fixed list | Zero information. One UBERON axis, two depths. Merge. |
+| **Chemistry** | — | the detected chemistry code | **Assay** is the EFO term *of* that code. Identical counts across all values. One axis; the code is the id. |
+| **tissue_type**, **sample_kind** | **Sample source** | both computed from it for CELLxGENE compatibility | Already not shown as panels. Keep as API views only. |
+
+Three more overlap by construction rather than by rule:
+
+- **Age and Development stage** both come from the record's age and life-stage fields, both at 17% coverage.
+  Stage is placed from the age when there is one, and from life-stage words when there is not. They are two
+  renderings of one fact, except at the edges: prenatal samples have a stage and no age in years.
+- **Perturbation, Perturbation type, Agent and Control kind** are four views of one row-level structure that
+  already exists: one row per agent applied to a sample, each with a type from a closed list of 19, an agent
+  (ChEBI compound or Ensembl gene), dose and time in UO units, and a role (perturbed, or vehicle / untreated /
+  mock / non-targeting / wild-type control). The data model the owner asked for is already built. It is the
+  presentation that flattened it into four sibling panels, and the flattening is what makes toggling one
+  silently narrow another.
+- **Sorted population and Cell type** share an ontology (CL) but answer different questions: what the
+  experimenter selected, and what the pipeline called. Both are worth keeping, and they should look like one
+  ontology used twice rather than two unrelated lists.
+
+**Tumor sample** (2% coverage) overlaps Disease in a softer way: the cancer itself is the MONDO term and the
+site is the UBERON term, so this axis carries only the sample's role in the tumour (primary, metastatic,
+recurrent, adjacent normal). That is genuinely its own question. Its value list needs fixing though: "tumor"
+2.3M and "primary tumor" 277k are not disjoint categories.
+
+## 3. The provenance classes a user needs to see
+
+"From GEO" currently covers everything from a verbatim copy to a model-assigned term. That is the distinction
+the owner is asking for, and it is the difference between a value a user can cite and one they should check.
+Proposed classes, one per value, carried in the API and shown in the UI:
+
+| Class | Meaning | Example today |
+|---|---|---|
+| `stated` | the authors' own words, kept verbatim | Assay as stated |
+| `matched` | an authors' value mapped to an ontology term by exact label or synonym | most Tissue, Disease |
+| `tabled` | mapped through a reviewed table of written values | disease abbreviations (IPF, AML) |
+| `model-reviewed` | mapped by a model, the mapping checked by a person | the rarer tissue and agent mappings |
+| `model-candidate` | assigned by a model, not yet checked | curated study designs ("candidates until confirmed") |
+| `measured` | computed from the reads or the expression | Sex, Ancestry, Assay, Chemistry, Cells or nuclei, Cell type |
+| `derived` | computed from another field by a fixed rule | Organ, Donor, tissue_type, sample_kind |
+
+Two rules follow from this table. A `derived` value should never get a panel of its own — that is exactly the
+redundancy test. And a `model-candidate` value should never be mixed into a facet count without being marked,
+because a user reading "1.5M cells" cannot tell that some of them are guesses.
+
+## 4. The target: 23 panels become 13 axes
+
+Each axis answers one question, and no axis is computable from another.
+
+| Axis | Ontology | The question | Absorbs |
+|---|---|---|---|
+| Cell type | CL, Cellosaurus under `cultured cell` | what the cell is | — |
+| Sorted population | CL | what the experimenter selected | — |
+| Anatomy | UBERON tree | where in the body it came from | Tissue + Organ |
+| Material | 2 levels, leaves bound to Cellosaurus | what the material was | Sample source + Cell line (+ tissue_type, sample_kind as API views) |
+| Disease | MONDO, `normal` as PATO | the donor's condition | Disease + Donor |
+| Tumour role | GDC enum | the sample's role in a tumour | Tumor sample, with disjoint values |
+| Life stage | HsapDv / MmusDv tree, numeric age as a refinement inside a node | how old the donor was | Age + Development stage |
+| Sex | PATO | — | — |
+| Ancestry | HANCESTRO, with admixture proportions | — | — |
+| Species | NCBITaxon | — | — |
+| Perturbation | 3 levels: role → type → agent (ChEBI / Ensembl) | what was done to the sample | Perturbation + Perturbation type + Agent + Control kind |
+| Assay | EFO tree, suspension and chemistry as properties of the node | how it was measured | Assay + Chemistry + Cells or nuclei |
+| Year | number | — | — |
+
+**Assay as stated** leaves the filter rail. It is not a property of the sample; it is a disagreement between
+the record and the reads, which belongs on the study page and in a QC view where that disagreement is the
+point.
+
+### Why Material absorbs Cell line rather than the other way round
+
+Sample source already answers "what was this": tissue, organoid, stem cell line, cell line, xenograft, primary
+culture. Cell line answers "which line" and only has a value when source is a line (6% coverage). As a panel
+of its own it looks like a filter that mostly has no data; as the leaf level of Material it is a drill-down
+that always makes sense. The same argument puts Anatomy's organ level above its tissue level rather than
+beside it.
+
+## 5. What each filter's documentation page must say
+
+`/docs/labels` already has a section per field, and the method text is good. What no section has is a number.
+Each section should end with the same five lines, generated from data rather than written:
+
+1. **Source** — which GEO fields, or which pipeline step.
+2. **Method** — the provenance classes above, with the share of values in each.
+3. **Coverage** — cells, samples and studies carrying a value, and what "not recorded" means for this field.
+4. **Measured accuracy** — against a held-out, hand-labelled gold set: agreement, and the confusion worth
+   knowing. With the date and the sample size.
+5. **Known failure modes** — in the field's own words.
+
+The repository already has the machinery for line 4 but points it elsewhere. `public/data/benchmarks/` holds
+22 capabilities on a versioned schema with gating metrics and pass/fail, covering the **pipeline**:
+gene counts, alignment, cell calling, cell type, chromosomal sex, HTO, junctions, non-host reads,
+spliced/unspliced, download. **No curation field has one.** Tissue, Disease, Age, Sample source,
+Perturbation, Cell line, Tumour, Sorted population and Development stage — every axis derived from GEO text —
+are published with no measured accuracy at all.
+
+Two of the measured axes are thin too. Of the 22 capabilities, `genetic-ancestry` is **missing** and
+`chromosomal-sex` is **incomplete** — the two "from reads" labels the search page offers as facts. `cell-type`
+is present and carries the only agreement numbers the site quotes (compartment 0.84, lineage 0.75, cell type
+0.43, subtype 0.32, on 16 studies of an earlier release, never remeasured).
+
+The index's `overall: "fail"` is a strict gate, not a verdict — `gex-counts` reads "fail" while passing 36 of
+44 metrics — but a user cannot tell that from the word, and the docs link to it as "Full results". The
+word shown should say how many gates passed.
+
+That is the gap worth closing first, because it is the one a reviewer will ask about, and because it is
+cheap: the fields are already extracted with the evidence text stored next to them.
+
+### The gold set
+
+One sample of samples, hand-labelled once, reused by every curation field and every later model:
+
+- 1,000 samples, drawn stratified by study (never more than 2 per study) so no large study dominates, and
+  stratified by whether each field is currently filled.
+- Labelled from the GEO record alone, by a person, blind to what the pipeline called.
+- Frozen, versioned, and held out of every rule change and every model that follows.
+- Published as `public/data/benchmarks/curation-*.json` on the existing schema, so each field gets the same
+  pass/fail treatment as the pipeline capabilities.
+
+For a field at 55% coverage, two numbers matter and they are different: of the values we filled, how many are
+right (precision), and of the records that state the fact, how many did we fill (recall). "Not recorded" is
+only honest when recall is measured.
+
+## 6. Closing the "not recorded" gaps, cheapest first
+
+Measured against the live atlas on 2026-12-16. Order matters: a rule fix is worth more than a model when the
+evidence is already in the record and a rule declined to read it.
+
+### 6.1 Sample source: 11.2M cells already carry the evidence
+
+43.1M cells (6,553 samples, 1,055 studies) have no material class. Of those, **11.2M cells in 1,698 samples
+already have an anatomical term**. The material rules require "a tissue, organ or source field naming a
+tissue, with no word anywhere for culture, in vitro or differentiation" before a sample is called tissue, so
+these samples have anatomy but something blocked the last rule. No sample with no source carries a cell line.
+
+That is a rule review, not a model: read 50 of those 1,698 records, find which guard is firing, and decide
+whether it should. It is the single largest recoverable block on the page.
+
+### 6.2 "Normal" is a recall problem, not a controls problem
+
+The owner asked whether "normal" (7.6M cells) includes controls from perturbation studies. It does not:
+
+| | Cells | Samples | Studies |
+|---|---|---|---|
+| Any control role (untreated, wild-type, vehicle, mock, non-targeting) | 27,146,099 | 3,900 | 1,047 |
+| … of which disease = normal | 756,274 | 118 | 32 |
+| … of which disease = a MONDO disease | 2,008,513 | 323 | 54 |
+| … of which the material is a cell line, stem cell line or organoid | 9,741,145 | 1,222 | 435 |
+
+So 24.4M control cells carry no disease term at all. But **a control role is not evidence of a healthy
+donor**, and treating it as such would be wrong three ways: 9.7M of those cells are cell lines and organoids,
+where "normal donor" is a category error; an untreated control in an IPF study is a *diseased* donor's
+untreated sample (2.0M cells are exactly that); and the role describes what was done to the sample, not who
+the donor was.
+
+The honest lever is recall on the records that do say it. Today healthy is read "only from explicit words
+such as 'healthy donor'", and "a bare 'control' or 'normal' counts only under a disease key". Measuring how
+many records state non-disease in a form the rules decline (normal tissue, non-diseased, unaffected, control
+subject, healthy volunteer) is the gold set's job, and it is the number that says whether 7.6M is a curation
+failure or the truth about GEO.
+
+A second, defensible source: CELLxGENE and HCA publish donor disease status for studies that are also in this
+catalog. Agreement there is both a recall measurement and a way to fill.
+
+### 6.3 Cells or nuclei: 23M cells sit in the ambiguous band
+
+22,991,123 cells (3,191 samples, 843 studies) are uncalled. The call is a threshold on intronic read share,
+with the GEO record breaking ties only when it says nuclei. Samples between the marks are left uncalled.
+
+This is the one gap on the page that is genuinely a classifier problem and a well-posed one: the label is
+binary, the feature is continuous and already computed, the confound (chemistry, 3' vs 5') is known, and
+thousands of confidently-called samples on either side are training data. It should be built as a calibrated
+classifier that abstains, reporting a probability rather than replacing the threshold with a different
+threshold.
+
+Note also that **"na" is not a gap**: 628k cells, exactly the Visium count. Spatial samples are neither cells
+nor nuclei. It should be labelled "not applicable (spatial)" so it reads as an answer rather than a failure.
+
+## 7. Perturbation: the structure exists, the presentation lost it
+
+The owner asked for a three-level ontology — treated / control / genetic at the top, type in the middle,
+agents at the leaves — and for specific genetic perturbations rather than vague labels. **Both already exist
+in the data.** Each sample carries one row per agent, with a type from a closed list of 19, an agent bound to
+ChEBI or Ensembl where one matched, dose and time in UO units, and a role. A double knockout is two rows.
+
+What the page does with that structure is the problem. Four sibling panels (Perturbation, Perturbation type,
+Agent, Control kind) each project the same rows onto one column, which is why toggling one moves the others.
+One nested panel — role → type → agent — removes three panels and the coupling at once.
+
+Three data problems are visible in the values themselves, measured 2026-12-16:
+
+1. **"other" is the largest type**: 19.5M cells, ahead of natural genetic variant (14.3M) and small molecule
+   (10.2M). A closed list whose biggest bucket is "other" is not yet a closed list. Those rows should be read
+   and the list extended until "other" is a tail.
+2. **The panel shows the evidence string, not the matched term.** 30 of the top 40 agents have an ontology id,
+   yet the labels read "retinoic acid at day 12", "durvalumab (anti-PD-L1" (truncated), "nucleoside
+   analogues" (a class, not a compound), "CD3/CD28" (two agents in one string), "APOE E3/E3" (a genotype, not
+   an agent). Dose and time have their own fields already. The label shown should be the term's label, with
+   the authors' string kept as the evidence behind it.
+3. **Genetic perturbations are under-typed**: CRISPRko 0.7M, CRISPRi 0.3M, base editing 0.1M, while "natural
+   genetic variant" holds 14.3M. The gene-level identifier is supported (`ENSG…`, as GRN shows); the gap is
+   how often it is filled, which is a recall question for the gold set.
+
+On the owner's suggestion that samples with no control kind are "effectively controls": they are not. A
+sample with no perturbation rows is a sample from a study that is not a perturbation experiment, which is a
+different statement from "untreated control" and should not be folded into one. The panel is right to have no
+"not recorded" — but the 97.2M cells outside it need a name in the UI ("not a perturbation study") so that
+filtering on controls does not look like it is losing data.
+
+## 8. Ancestry
+
+Today: 88% of cells carry a call; 18M are "not called"; the values include both "admixed" and "Latin American
+/ admixed", which are not the same kind of statement.
+
+Two cautions before any plan here:
+
+- **The method on record may be stale.** `docs/DENSE-METADATA.md` (2026-10-20) describes a maximum-likelihood
+  call over five continental populations from 50 ancestry-informative SNPs, pooled across all cells of a GSM,
+  and notes that most human studies then had no genotype layer at all. Coverage is now 88%, so the pipeline
+  has moved on and that document no longer describes what is served. **Fixing that description is a
+  prerequisite** for everything below: the ancestry docs page currently cannot be trusted.
+- **50 markers will not carry an admixture embedding.** The NMF idea the owner describes — components that
+  behave like genetic proportions, with distance in the embedding meaning ancestral similarity — needs
+  thousands of markers, not dozens, to resolve anything finer than continental groups. Whether it is feasible
+  depends entirely on how many sites the current pipeline genotypes, which must be established first.
+
+If the marker count supports it, the right shape is: keep HANCESTRO terms as the filter (users search terms,
+not embeddings), and publish per-sample proportions as a vector alongside, so "admixed" becomes a reported
+mixture rather than a bucket. A "most similar samples" feature follows from the vector for free.
+
+On publishing: per-sample ancestry proportions are a summary statistic, not genotypes, and the catalog already
+treats called ancestry as public while keeping raw genotype inputs private. A proportion vector sits on the
+public side of that line by the same reasoning. The real question is not the embedding but **re-running**: the
+18M uncalled cells need the pipeline re-run on those samples, which is campaign work and must be scoped
+against compute, not decided here.
+
+## 9. Life stage and age are one axis, measured
+
+| | Cells | Samples |
+|---|---|---|
+| Age in years | 25,807,913 | 3,798 |
+| Development stage | 26,062,295 | 3,826 |
+| Both | 25,748,282 | 3,793 |
+| Stage but no age | 314,013 | 33 |
+
+**Development stage adds 314k cells beyond age — 1.2% of its own coverage.** The rest is the age restated as
+an ontology term, which the value list shows plainly: below "adult stage" (14.25M) and "late adult stage"
+(7.62M) sit "60-year-old stage" (633k), "63-year-old stage" (580k), "71-year-old stage" (560k) and so on.
+The panel is a tree flattened into a list, with ancestors and their own descendants side by side, each
+counting some of the same cells. That is why it reads as noise.
+
+The fix is the owner's: one **Life stage** axis, the HsapDv/MmusDv tree shown as a tree, with the numeric age
+as a refinement inside the selected node rather than a second panel. Prenatal samples, which have a stage and
+no age in years, stop being a special case — they are simply nodes on the other side of birth.
+
+Each sample should be placed at the most specific node its evidence supports, and no deeper: a record saying
+"adult" gets `adult stage`, not a guessed year.
+
+## 10. What showing the trees actually costs
+
+The server already knows every hierarchy: ontology filters "match a term and every descendant", and
+`atlas-cube.ts:68` builds an ancestor list per cell type from `facts.ancestors`. The hierarchy is not shipped
+to the page for anything else. The cube wire carries
+
+- `cell_types: { id, label, parent, depth }[]` — a full tree, and
+- `terms: Record<string, [string, string][]>` — id and label only, flat, for every other ontology field
+  (`src/lib/cube.ts:18,20`).
+
+So the whole "show a clickable ontology" ask reduces to one change: give `terms` the same `parent` index
+`cell_types` has, from the ancestors the server already holds. Six axes (Anatomy, Disease, Life stage, Assay,
+Sorted population, Agent) then render with the tree component that exists, and the merges in section 4 become
+display decisions rather than data migrations.
+
+Rough order of work, each independently shippable:
+
+1. `terms` carries parents; one axis (Anatomy) renders as a tree and absorbs Organ. Proves the shape.
+2. Donor panel removed; Disease documents the `normal` term. Life stage absorbs Age.
+3. Perturbation becomes one nested panel; agent labels switch to the matched term's label.
+4. Assay absorbs Chemistry and Cells or nuclei; Assay as stated moves to the study page as a QC comparison.
+5. Material absorbs Cell line; Tumour role values made disjoint.
+6. Provenance class per value in the API and a marker in the UI.
+7. The gold set, then a measured-accuracy block on every `/docs/labels` section.
+
+Steps 1-5 are presentation over data that already exists. Step 6 needs a column. Step 7 is the only one that
+needs new human work, and it is the one that makes the rest defensible.
+
+## 11. One benchmark is already available for free
+
+Sorted population and Cell type are bound to the same ontology and answer adjacent questions: what the
+authors enriched for, and what the pipeline called. Where a sample states its gate, the called types can be
+checked against it with no hand labelling at all. Measured on the live atlas, 2026-12-16:
+
+| Sorted gate | Cells in sorted samples | Called that term or finer | Agreement |
+|---|---|---|---|
+| T cell (CL:0000084) | 5,632,262 | 5,002,730 | 88.8% |
+| leukocyte (CL:0000738) | 23,915,351 | 21,335,700 | 89.2% |
+| pluripotent stem cell (CL:0002248) | 1,137,323 | 0 | 0% |
+
+The last row is not noise and not a bug in the measurement: 1,075,741 of those cells (94.6%) are called
+`cultured cell` (CL:0000010). The labeller was trained on primary tissue and routes cultured material to that
+branch, which the docs already say; this puts a number on it.
+
+This is a consistency check, not accuracy — a sorted gate is a sample-level claim and no sort is pure, so
+agreement below 100% is expected and some of the disagreement is the authors'. But it is a real measurement,
+it covers 24M cells, it costs nothing, and it can run on every release. It belongs on `/benchmarking` as
+`curation-sorted-agreement` and on `/docs/labels#cell-type` as the second number beside the 16-study
+agreement figure.
+
+It also shows what the gold set in section 5 is for: this method can only check the axes where two
+independent sources exist in the catalog. For Tissue, Disease, Age and Sample source there is no second
+source, so accuracy there needs the hand-labelled set and nothing else will substitute.
