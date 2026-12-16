@@ -7,6 +7,7 @@
 import { handleOptions } from "../../_shared/cors";
 import type { AppEnv } from "../../_shared/env";
 import { resolveIdentity } from "../../_shared/identity";
+import { guarded } from "../../_shared/cells/reliability";
 import { errorResponse } from "../../_shared/cells/http";
 import { exportResponse, parseExportRequest } from "../../_shared/cells/export";
 
@@ -20,11 +21,9 @@ async function handle(request: Request, env: AppEnv, waitUntil: (p: Promise<unkn
   }
 }
 
-export const onRequestGet: PagesFunction<AppEnv> = ({ request, env, waitUntil }) => handle(request, env, waitUntil, null);
+export const onRequestGet: PagesFunction<AppEnv> = ({ request, env, waitUntil }) => guarded(() => handle(request, env, waitUntil, null));
 
-export const onRequestPost: PagesFunction<AppEnv> = async ({ request, env, waitUntil }) => {
-  const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-  return handle(request, env, waitUntil, body);
-};
+export const onRequestPost: PagesFunction<AppEnv> = ({ request, env, waitUntil }) =>
+  guarded(async () => handle(request, env, waitUntil, (await request.json().catch(() => ({}))) as Record<string, unknown>));
 
 export const onRequestOptions: PagesFunction<AppEnv> = () => handleOptions();

@@ -11,13 +11,16 @@ import { buildAtlasCube, studyInfo } from "../../_shared/cells/atlas-cube";
 import { fillAuthors } from "../../_shared/cells/authors";
 import { errorResponse, loadInputs } from "../../_shared/cells/http";
 import { factsEpoch } from "../../_shared/cells/sample-facts";
+import { guarded } from "../../_shared/cells/reliability";
 
 async function currentKey(env: AppEnv, version: string): Promise<string> {
   const [e, a] = await Promise.all([factsEpoch(env.DB), env.DB.prepare("SELECT COUNT(*) AS n FROM gse_authors").first<{ n: number }>().catch(() => ({ n: 0 }))]);
   return new URLSearchParams({ v: version, e, a: String(a?.n ?? 0) }).toString();
 }
 
-export const onRequestGet: PagesFunction<AppEnv> = async ({ request, env, waitUntil }) => {
+export const onRequestGet: PagesFunction<AppEnv> = ({ request, env, waitUntil }) => guarded(() => atlas(request, env, waitUntil));
+
+async function atlas(request: Request, env: AppEnv, waitUntil: (p: Promise<unknown>) => void): Promise<Response> {
   const url = new URL(request.url);
   try {
     const inputs = await loadInputs(env, waitUntil);
@@ -48,6 +51,6 @@ export const onRequestGet: PagesFunction<AppEnv> = async ({ request, env, waitUn
   } catch (e) {
     return errorResponse(e, "atlas");
   }
-};
+}
 
 export const onRequestOptions: PagesFunction<AppEnv> = () => handleOptions();
