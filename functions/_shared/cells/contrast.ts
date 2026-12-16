@@ -10,8 +10,9 @@
  * Pure over the in-memory cell index and sample facts: no D1 per call.
  */
 import type { CellIndex } from "./atlas-index";
-import { leavesOf, parseWhere, QueryError, runCellQuery, type CellSearchResult, type Expr, type Leaf } from "./query";
-import type { SampleFacts } from "./sample-facts";
+import { canonicalWhere, leavesOf, parseWhere, QueryError, runCellQuery, type CellSearchResult, type Expr, type Leaf } from "./query";
+import { fieldDef } from "./fields";
+import { normLabel, type SampleFacts } from "./sample-facts";
 
 export type ContrastScope = "any" | "within" | "between";
 
@@ -56,6 +57,42 @@ export interface CuratedOffer {
   where: { a: Expr; b: Expr };
 }
 
+export interface RankedControl extends ControlCandidate {
+  rank: number;
+  cells: number;
+  samples: number;
+  studies: number;
+  /** against group a: within (every study holds both), between (none does), mixed, or empty (the control has no cells) */
+  design: ContrastResult["design"];
+  /** studies that hold cells of both group a and this control */
+  shared_studies: number;
+}
+
+export interface DonorPairing {
+  /** donor pairing inside a study, from the donor the authors recorded (donor_id) */
+  within_study: {
+    available: boolean;
+    donors: number;
+    studies: number;
+    /** samples of each group that belong to a paired donor */
+    samples: { a: number; b: number };
+    /** how many of group a's samples record a donor at all (pairing can only use those) */
+    coverage: { a_samples: number; a_samples_with_donor: number };
+    /** the two groups limited to the paired donors: compare each donor with itself */
+    where: { a: Expr; b: Expr } | null;
+    note: string;
+  };
+  /** the same donor in different studies: not available until a donor-identity key exists (it is a data-governance decision, not a code one) */
+  cross_study: { available: false; status: "unavailable"; reason: string; requires: string };
+}
+
+const CROSS_STUDY_DONOR = {
+  available: false as const,
+  status: "unavailable" as const,
+  reason: "A donor recorded in one study cannot be recognised in another: donor_id is the authors' label and means nothing outside its study, and no donor-identity key is published. Studies are never joined on donor, so a cross-study contrast is not donor-paired.",
+  requires: "A genotype-derived donor-identity key (a hash or a same_donor_as link). Genotypes are private to the pipeline; what may cross that boundary is an open data-governance question.",
+};
+
 export interface ContrastResult {
   groups: { name: string; where: Expr | null; cells: number; samples: number; studies: number }[];
   /** how the groups can be compared: within (every study holding a group holds both), between (no study holds both) or mixed */
@@ -63,8 +100,18 @@ export interface ContrastResult {
   within_study: { studies: number; a: SideCount; b: SideCount; rows: StudyRow[]; where: { a: Expr | null; b: Expr | null } | null };
   between_study: { a_only_studies: number; b_only_studies: number; a: SideCount; b: SideCount; rows: StudyRow[] };
   overlap: { samples: number; note?: string };
-  suggested_control: { where: Expr; why: string } | null;
+  /** the best control by tier, when group b was not given (the first of `controls`); tier, tier_name and confounds were added to where and why */
+  suggested_control: ControlCandidate | null;
   matched_control: { where: Expr; why: string } | null;
+  /**
+   * Every control that can be built for group a, best tier first, each with the cells it holds, where it sits against group a and what it is
+   * confounded with. Given group b, these are the alternatives to it. Tier 7 is the matched control (a cross-study match), when there is one.
+   */
+  controls: RankedControl[];
+  /** what the comparison as returned is confounded with: the study, when the groups do not share studies, plus the tier's own */
+  confounds: Confound[];
+  /** the same donor on both sides: possible inside a study, not across studies */
+  donor_pairing: DonorPairing;
   curated: CuratedOffer[];
   differences: Difference[];
   notes: string[];
@@ -104,19 +151,66 @@ const withStudies = (e: Expr | null, ids: string[]): Expr => {
   return e ? { and: [e, s] } : s;
 };
 
+export type ControlTier = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
+/** The tiers of a control, best first (docs/DEVELOPMENT-PROPOSAL.md section 5.3). */
+export const TIER_NAMES: Record<ControlTier, string> = {
+  1: "declared reference arm",
+  2: "curated design reference",
+  3: "modality-matched vehicle or non-targeting guide",
+  4: "same donor, other arm",
+  5: "healthy donors, everything else equal",
+  6: "adjacent normal",
+  7: "cross-study covariate match",
+};
+
 /**
- * The control group for a group given alone: the same filter with what makes it a case turned into its control. Curated contrast sides
- * and design levels first (the authors' own reference), then disease (to healthy donors), perturbation (to control rows) and tumour
- * (to adjacent normal). Null when the filter names nothing that has a control.
+ * What a control is confounded with besides the intervention, as a field a client can sort, filter and caveat on. `study` is the one that
+ * dominates when the groups come from different studies: a model names the submitting site at AUROC 0.964-0.998 (Howard et al., Nat Commun
+ * 12:4423, 2021), and keeping sites out of the training folds left 20 of 56 predictable features undetectable.
  */
-export function suggestControl(a: Expr | null, facts: SampleFacts): { where: Expr; why: string } | null {
+export interface Confound {
+  id: "study" | "vehicle_exposure" | "donor_pool" | "donor_status_unreliable";
+  severity: "high" | "medium" | "low";
+  note: string;
+}
+
+const CONFOUNDS: Record<Confound["id"], Omit<Confound, "id">> = {
+  study: { severity: "high", note: "The groups come from different studies, so group is confounded with lab, protocol and batch; a model identifies the submitting site at AUROC 0.964-0.998 (Howard et al., Nat Commun 12:4423, 2021). Correct for study." },
+  vehicle_exposure: { severity: "low", note: "The control cells received the vehicle or a non-targeting construct, so the contrast is net of that exposure." },
+  donor_pool: { severity: "medium", note: "The control is other donors, so donor differences (age, sex, ancestry, genotype) are mixed into the contrast." },
+  donor_status_unreliable: { severity: "medium", note: "Adjacent normal depends on a sample label that most tumour samples do not record (76% carry donor status not recorded), so the control may not be what it says." },
+};
+const confound = (id: Confound["id"], severity?: Confound["severity"]): Confound => ({ id, ...CONFOUNDS[id], ...(severity ? { severity } : {}) });
+/** The confounds a tier carries whatever the data (the study is added from where the groups actually sit). */
+const TIER_CONFOUNDS: Record<ControlTier, Confound["id"][]> = { 1: [], 2: [], 3: ["vehicle_exposure"], 4: [], 5: ["donor_pool"], 6: ["donor_status_unreliable"], 7: ["study"] };
+
+export interface ControlCandidate {
+  /** 1 (the study's own reference arm) to 7 (a cross-study covariate match); lower is better */
+  tier: ControlTier;
+  tier_name: string;
+  where: Expr;
+  why: string;
+  confounds: Confound[];
+}
+
+const candidate = (tier: ControlTier, where: Expr, why: string): ControlCandidate => ({ tier, tier_name: TIER_NAMES[tier], where, why, confounds: TIER_CONFOUNDS[tier].map((c) => confound(c)) });
+
+/**
+ * Every control group that can be built for a group given alone, best tier first: the same filter with what makes it a case turned into its
+ * control. Curated contrast sides (tier 1) and design levels (2), the control rows of a perturbation (3), healthy donors for a disease (5) and
+ * adjacent normal for a tumour (6). Tier 4 (the same donor's other samples) needs the cells of the group and is built by `donorControl`; tier 7
+ * (a cross-study covariate match) needs the groups' studies and is built by buildContrast. Empty when the filter names nothing that has a control.
+ */
+export function suggestControls(a: Expr | null, facts: SampleFacts): ControlCandidate[] {
   const leaves = topLeaves(a);
-  if (!leaves || !leaves.length) return null;
+  if (!leaves || !leaves.length) return [];
+  const out: ControlCandidate[] = [];
   const rest = (drop: (l: Leaf) => boolean) => leaves.filter((l) => !drop(l));
   for (const l of leaves) {
     if (l.field === "contrast_group" && l.any?.length) {
       const ref = l.any.filter((v) => v.endsWith(":test")).map((v) => v.replace(/:test$/, ":reference"));
-      if (ref.length) return { where: andOf([...rest((x) => x === l), { field: "contrast_group", any: ref }]), why: "the reference side of the same curated contrast" };
+      if (ref.length) out.push(candidate(1, andOf([...rest((x) => x === l), { field: "contrast_group", any: ref }]), "the reference side of the same curated contrast"));
     }
     if (l.field === "design_level" && l.any?.length) {
       const keys = Object.keys(facts.sets?.design_level ?? {});
@@ -130,27 +224,68 @@ export function suggestControl(a: Expr | null, facts: SampleFacts): { where: Exp
         const picked = sameFactor.filter(isRef);
         (picked.length ? picked : sameFactor).forEach((k) => refs.add(k));
       }
-      if (refs.size) return { where: andOf([...rest((x) => x === l), { field: "design_level", any: [...refs].sort() }]), why: "the reference level of the same factor in the curated design" };
+      if (refs.size) out.push(candidate(2, andOf([...rest((x) => x === l), { field: "design_level", any: [...refs].sort() }]), "the reference level of the same factor in the curated design"));
     }
-  }
-  const disease = leaves.find((l) => (l.field === "disease" || l.field === "disease_group") && l.any?.length && !l.any.includes(HEALTHY));
-  const diseased = leaves.find((l) => l.field === "donor_status" && l.any?.length === 1 && l.any[0] === "diseased");
-  if (disease || diseased) {
-    return { where: andOf([...rest((x) => x === disease || x === diseased || x.field === "donor_status"), { field: "donor_status", any: ["healthy"] }]), why: "healthy donors with everything else the same" };
   }
   const pert = leaves.filter((l) => ["perturbation_agent", "perturbation_type", "perturbation", "perturbation_role"].includes(l.field) && l.any?.length);
   if (pert.length && !pert.some((l) => l.field === "perturbation_role" && l.any!.every((v) => v !== "perturbed")) && !pert.some((l) => l.field === "perturbation" && l.any!.includes("control"))) {
     const genetic = pert.some((l) => l.field === "perturbation" && l.any!.includes("genetic")) || pert.some((l) => l.field === "perturbation_type" && l.any!.some((v) => /crispr|rna|overexpression|knock|base editing|genetic/i.test(v)));
     const roles = genetic ? CONTROL_ROLES_GENETIC : CONTROL_ROLES_TREATMENT;
     const keepType = pert.filter((l) => l.field === "perturbation_type");
-    return {
-      where: andOf([...rest((x) => pert.includes(x)), ...keepType, { field: "perturbation_role", any: roles }]),
-      why: genetic ? "non-targeting guide and wild-type controls" : "vehicle, untreated and mock controls",
-    };
+    out.push(candidate(3, andOf([...rest((x) => pert.includes(x)), ...keepType, { field: "perturbation_role", any: roles }]), genetic ? "non-targeting guide and wild-type controls" : "vehicle, untreated and mock controls"));
+  }
+  const disease = leaves.find((l) => (l.field === "disease" || l.field === "disease_group") && l.any?.length && !l.any.includes(HEALTHY));
+  const diseased = leaves.find((l) => l.field === "donor_status" && l.any?.length === 1 && l.any[0] === "diseased");
+  if (disease || diseased) {
+    out.push(candidate(5, andOf([...rest((x) => x === disease || x === diseased || x.field === "donor_status"), { field: "donor_status", any: ["healthy"] }]), "healthy donors with everything else the same"));
   }
   const tumour = leaves.find((l) => l.field === "tumor_sample_type" && l.any?.some((v) => v !== "adjacent normal"));
-  if (tumour) return { where: andOf([...rest((x) => x === tumour), { field: "tumor_sample_type", any: ["adjacent normal"] }]), why: "adjacent normal tissue" };
-  return null;
+  if (tumour) out.push(candidate(6, andOf([...rest((x) => x === tumour), { field: "tumor_sample_type", any: ["adjacent normal"] }]), "adjacent normal tissue"));
+  const seen = new Set<string>();
+  return out
+    .filter((c) => !seen.has(JSON.stringify(c.where)) && !!seen.add(JSON.stringify(c.where)))
+    .sort((x, y) => x.tier - y.tier);
+}
+
+/** The best control by tier, or null: what the first version of this function returned (clients that read `suggested_control` rely on it). */
+export function suggestControl(a: Expr | null, facts: SampleFacts): ControlCandidate | null {
+  return suggestControls(a, facts)[0] ?? null;
+}
+
+/** Donors with a sample in `perA` and another sample in `perB` (or, with no `perB`, outside `perA`), as the facet's `GSE/donor` keys. */
+export function pairedDonors(perA: Float64Array, perB: Float64Array | null, facts: SampleFacts): { donors: string[]; studies: Set<string>; a_samples: number; b_samples: number } {
+  const donors: string[] = [];
+  const studies = new Set<string>();
+  let na = 0;
+  let nb = 0;
+  for (const [donor, list] of Object.entries(facts.sets?.donor_id ?? {})) {
+    const inA = list.filter((i) => perA[i] > 0);
+    if (!inA.length) continue;
+    const other = list.filter((j) => (perB ? perB[j] > 0 : perA[j] === 0));
+    if (!other.some((j) => inA.some((i) => i !== j))) continue;
+    donors.push(donor);
+    studies.add(facts.gse[list[0]]);
+    na += inA.length;
+    nb += other.length;
+  }
+  return { donors: donors.sort(), studies, a_samples: na, b_samples: nb };
+}
+
+/** The most donors a pairing filter lists; past it the filter is left out rather than sent as thousands of values. */
+const MAX_DONORS = 500;
+
+/**
+ * Tier 4: the same donors' samples outside the group. The group's sample-level filters are negated and its cell-level ones (cell type, sex,
+ * ancestry) carried over, so the control is the same cells of the same donor in the other arm. Null when the group has no sample-level filter
+ * (it has no "other arm"), no donor with both, or more donors than MAX_DONORS.
+ */
+export function donorControl(a: Expr | null, donors: string[]): ControlCandidate | null {
+  const leaves = topLeaves(a);
+  if (!leaves?.length || !donors.length || donors.length > MAX_DONORS) return null;
+  const cell = leaves.filter((l) => fieldDef(l.field)?.level === "cell");
+  const arm = leaves.filter((l) => !cell.includes(l) && l.field !== "donor_id");
+  if (!arm.length) return null;
+  return candidate(4, { and: [{ field: "donor_id", any: donors }, ...cell, { not: andOf(arm) }] }, "the same donors' other samples, in the same study");
 }
 
 /** Fields the two filters are told apart by (with their families): the comparison itself. */
@@ -257,20 +392,74 @@ function matchedOn(ra: CellSearchResult, told: Set<string>): Leaf[] {
   return out;
 }
 
+/** Where two groups sit against each other by study: both in the same studies (within), in none (between), or some of each (mixed). */
+function studyDesign(perA: Float64Array, perB: Float64Array, facts: SampleFacts): { design: ContrastResult["design"]; shared: number } {
+  const a = new Set<string>();
+  const b = new Set<string>();
+  for (let i = 0; i < facts.n; i++) {
+    if (perA[i]) a.add(facts.gse[i]);
+    if (perB[i]) b.add(facts.gse[i]);
+  }
+  if (!a.size || !b.size) return { design: "empty", shared: 0 };
+  let shared = 0;
+  for (const g of a) if (b.has(g)) shared++;
+  return { design: !shared ? "between" : shared === a.size && shared === b.size ? "within" : "mixed", shared };
+}
+
+/** The study confound a design implies: none inside the studies, partial when some studies hold only one group, dominant when none holds both. */
+const studyConfound = (design: ContrastResult["design"]): Confound[] => (design === "between" ? [confound("study", "high")] : design === "mixed" ? [confound("study", "medium")] : []);
+
 export function buildContrast(req: ContrastRequest, idx: CellIndex, facts: SampleFacts): ContrastResult {
   const notes: string[] = [];
   const run = (where: Expr | null) => runCellQuery({ where, include_low_qc: req.include_low_qc, limit: 1, offset: 0 }, idx, facts);
   if (!req.a) throw new QueryError("Give group `a` as a filter (any field of list_cell_fields).");
   const ra = run(req.a);
+  const memo = new Map<string, CellSearchResult>();
+  const runMemo = (where: Expr | null) => {
+    const k = canonicalWhere(where);
+    let r = memo.get(k);
+    if (!r) memo.set(k, (r = run(where)));
+    return r;
+  };
+  // every control that can be built for group a, ranked by tier; the first becomes group b when none was given
+  const found = suggestControls(req.a, facts);
+  const donorsA = pairedDonors(ra.perSample, null, facts);
+  const t4 = donorControl(req.a, donorsA.donors);
+  if (t4) found.push(t4);
+  const given = req.b ? canonicalWhere(req.b) : null;
+  const rankedOf = (c: ControlCandidate): RankedControl => {
+    const r = runMemo(c.where);
+    const d = studyDesign(ra.perSample, r.perSample, facts);
+    const have = new Set(c.confounds.map((x) => x.id));
+    return { ...c, confounds: [...c.confounds, ...studyConfound(d.design).filter((x) => !have.has(x.id))], rank: 0, cells: r.totals.cells, samples: r.totals.samples, studies: r.totals.studies, design: d.design, shared_studies: d.shared };
+  };
+  // a control with no cells is kept (it says what was tried) but ranks after the ones that hold cells
+  // a candidate naming a value the data does not hold (no vehicle control in this catalogue) is no control: it is left out
+  let firstError: QueryError | null = null;
+  const controls = found
+    .filter((c) => canonicalWhere(c.where) !== given)
+    .flatMap((c) => {
+      try {
+        return [rankedOf(c)];
+      } catch (e) {
+        if (!(e instanceof QueryError)) throw e;
+        firstError ??= e;
+        return [];
+      }
+    })
+    .sort((x, y) => (x.cells > 0 ? 0 : 1) - (y.cells > 0 ? 0 : 1) || x.tier - y.tier);
   let suggested: ContrastResult["suggested_control"] = null;
   let bWhere = req.b;
   if (!bWhere) {
-    suggested = suggestControl(req.a, facts);
-    if (!suggested) throw new QueryError("Group `b` is missing and group `a` names nothing with a natural control (a disease, a perturbation, a tumour, a curated contrast side or design level). Give `b` as a filter.");
-    bWhere = suggested.where;
+    const top = controls[0];
+    if (!top && firstError) throw firstError;
+    if (!top) throw new QueryError("Group `b` is missing and group `a` names nothing with a natural control (a disease, a perturbation, a tumour, a curated contrast side or design level, or a donor with samples outside it). Give `b` as a filter.");
+    suggested = { tier: top.tier, tier_name: top.tier_name, where: top.where, why: top.why, confounds: top.confounds };
+    bWhere = top.where;
     notes.push(`Group b was suggested: ${suggested.why}.`);
+    if (controls.length > 1) notes.push(`${controls.length - 1} other ${controls.length === 2 ? "control is" : "controls are"} listed in \`controls\`, weaker by tier.`);
   }
-  const rb = run(bWhere);
+  const rb = runMemo(bWhere);
   const perA = ra.perSample;
   const perB = rb.perSample;
 
@@ -305,6 +494,7 @@ export function buildContrast(req: ContrastRequest, idx: CellIndex, facts: Sampl
     if (add.length) {
       const b2 = bWhere ? { and: [bWhere, ...add] } : andOf(add);
       matched = { where: b2, why: `group b limited to the ${add.map((l) => l.field.replace(/_/g, " ")).join(", ")} most of group a has` };
+      controls.push({ ...rankedOf(candidate(7, b2, matched.why)), rank: 0 });
     }
   }
   const scoped = (rows: StudyRow[]) => rows.slice(0, req.limit);
@@ -312,6 +502,27 @@ export function buildContrast(req: ContrastRequest, idx: CellIndex, facts: Sampl
   const sideOf = (r: CellSearchResult, name: string, where: Expr | null) => ({ name, where, cells: r.totals.cells, samples: r.totals.samples, studies: r.totals.studies });
   if (overlap) notes.push(`${overlap} samples have cells in both groups; their cells are counted on each side the filters place them.`);
   if (req.scope === "within" && !both.length) notes.push("No study holds both groups, so there is no within-study contrast. A between-study contrast confounds the groups with the studies; correct for study.");
+  controls.forEach((c, i) => (c.rank = i + 1));
+  const pair = pairedDonors(perA, perB, facts);
+  const withDonor = new Set<number>();
+  for (const list of Object.values(facts.sets?.donor_id ?? {})) for (const i of list) if (perA[i]) withDonor.add(i);
+  let aSamples = 0;
+  for (let i = 0; i < facts.n; i++) if (perA[i]) aSamples++;
+  const donor_pairing: DonorPairing = {
+    within_study: {
+      available: pair.donors.length > 0,
+      donors: pair.donors.length,
+      studies: pair.studies.size,
+      samples: { a: pair.a_samples, b: pair.b_samples },
+      coverage: { a_samples: aSamples, a_samples_with_donor: withDonor.size },
+      where: pair.donors.length && pair.donors.length <= MAX_DONORS ? { a: { and: [req.a, { field: "donor_id", any: pair.donors }] }, b: { and: [bWhere, { field: "donor_id", any: pair.donors }] } } : null,
+      note: pair.donors.length
+        ? `${pair.donors.length} donor${pair.donors.length === 1 ? "" : "s"} recorded by the authors ${pair.donors.length === 1 ? "has" : "have"} samples in both groups (${pair.studies.size} stud${pair.studies.size === 1 ? "y" : "ies"}); compare each donor with itself.${pair.donors.length > MAX_DONORS ? ` More than ${MAX_DONORS} donors, so no filter is listed.` : ""}`
+        : `No donor the authors recorded has samples in both groups (${withDonor.size} of ${aSamples} samples of group a record a donor).`,
+    },
+    cross_study: CROSS_STUDY_DONOR,
+  };
+  const confounds = [...(suggested?.confounds ?? []), ...studyConfound(design).filter((x) => !(suggested?.confounds ?? []).some((y) => y.id === x.id))];
   const curatedStudies = new Set((both.length ? both : [...aOnly, ...bOnly]).map((r) => r.gse_id));
   return {
     groups: [sideOf(ra, names[0], req.a), sideOf(rb, names[1], bWhere)],
@@ -321,6 +532,9 @@ export function buildContrast(req: ContrastRequest, idx: CellIndex, facts: Sampl
     overlap: { samples: overlap },
     suggested_control: suggested,
     matched_control: matched,
+    controls,
+    confounds,
+    donor_pairing,
     curated: curatedOffers(facts, perA, perB, curatedStudies),
     differences: differences(ra, rb, told),
     notes,
