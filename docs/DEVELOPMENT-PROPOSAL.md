@@ -235,3 +235,81 @@ from what may be *stored*; it says nothing about what may be *navigated*.
 
 It does not make perturbation a tree in the UI. Level 2 is a flat enum by design, and level 3's id space is
 211,016 ChEBI structural descendants. The tree is the role hierarchy, reached sideways.
+
+## 5. Natural contrasts as a first-class capability
+
+This is not a filter and should not be built as one. A filter answers "which cells match?"; a contrast answers
+"which cells should these be compared against, and what else differs between them?" The second question has a
+ranked answer, not a single one, and the ranking is the product.
+
+### 5.1 A contrast is a pair plus a reason
+
+`suggestControl` currently picks *a* control (G43). The capability needs to return *all* of them, each with a
+tier and an explicit statement of what is not held fixed.
+
+| Tier | The control | What differs from the case | Strength |
+|---|---|---|---|
+| 1 | The study's own declared reference arm (`design_contrast.reference`, grade A) | the intervention only | the authors' own comparison |
+| 2 | Same-study vehicle or sham, modality-matched — DMSO for a chemical, non-targeting guide for a CRISPR screen | the intervention only | the example the owner named |
+| 3 | Same-study untreated control, no matching agent | intervention, and vehicle exposure | strong |
+| 4 | **Same donor, different arm or different study** | intervention, and study if cross-study | strong, and rare |
+| 5 | Another arm of the same study, used as a comparator | two interventions, not one | situational |
+| 6 | Cross-study match on the covariate key, no perturbation | **study**, plus whatever the key does not cover | weak, and must say so |
+| 7 | Atlas background: everything matching species and tissue | everything | a sanity check, not a control |
+
+Tiers 1-3 differ in the intervention and nothing else. Tier 6 differs in study, and the literature is
+unambiguous about what that costs: a model can identify the submitting site at AUROC 0.964-0.998 (Howard et
+al., *Nat Commun* 12:4423, 2021) or the hospital system for 99.95% of images (Zech et al., *PLoS Med*
+15(11):e1002683, 2018), and when sites were confined to folds **51 of 56 predictable features degraded and 20
+became undetectable**. A cross-study control is therefore categorically weaker than a within-study one, and
+presenting the two alike is the mistake to avoid. The tier is the honest version of "not to the same level of
+relevance."
+
+### 5.2 The covariate key is both the ranking signal and the explanation
+
+Every contrast carries a **match key** — the tuple held fixed — and reports component by component which parts
+match and which differ:
+
+```
+species · tissue · cell type · assay · chemistry · suspension · material
+· sex · age band · ancestry · disease (for non-disease contrasts) · study · donor
+```
+
+Rank by tier first, then by how much of the key matches, then by cells. Render the mismatching components,
+always: a user who sees "matches on everything except chemistry and study" can judge the comparison
+themselves, and a user who sees only "control: 1.2M cells" cannot. This is the "shared groupings" the capability
+is for — a grouping *is* a set of key components held fixed.
+
+### 5.3 Recurring natural experiments
+
+Aggregate the other way and the catalog's distinctive asset appears: the contrasts that recur across studies.
+"COVID-19 lung vs normal lung, 10x 3' v3, adult, cells" is a natural experiment present in *n* studies, and
+*n* independent replications of a contrast is a far stronger object than any one study's arms. Publish them as
+first-class, countable, linkable objects with their replication count. Nobody else does this, and this
+catalog already holds the curated designs needed to build it (90-92% coverage, G45) and is currently showing
+none of them (G8).
+
+### 5.4 Genotype as the donor-identity key
+
+The owner's recollection that the pipeline does per-donor variant calling over a panel is the open question
+with the largest consequence here (G54), because a per-donor genotype is an **identity key**, and that unlocks
+tier 4 — the only tier where the same donor appears on both sides.
+
+Three things follow if the variants are there:
+
+1. **Paired contrasts across studies.** The strongest comparison in the catalog, and currently unreachable
+   because donor identity does not survive the study boundary.
+2. **Duplicate-donor detection, which is a correctness problem now.** cellNexus found a single donor
+   contributing 1.5M cells across three studies. Any headline count, any per-donor model and any contrast that
+   treats studies as independent is wrong by however much that happens here, and nobody has measured it.
+3. **It bounds the ancestry work.** Whether an admixture vector is possible at all (G23) depends on how many
+   sites are genotyped — thousands, not the dozens `DENSE-METADATA.md` describes (G11).
+
+This is an investigation of the processing pipeline, not of this repository, and it must come before any
+ancestry-admixture or variant-clock claim.
+
+### 5.5 What this is not
+
+Not a filter in the rail. The entry points are the study page ("this study's contrasts"), a contrast browser
+for the recurring experiments, and an API (`/api/contrasts`) that takes a case set and returns ranked controls.
+Nothing about it belongs in the facet list.
