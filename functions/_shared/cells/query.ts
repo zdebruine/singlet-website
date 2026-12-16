@@ -317,7 +317,7 @@ const SAMPLE_TERM_FIELD: Record<string, string> = {
 };
 
 /** Multi-valued enum fields held as value -> samples in the snapshot (SampleFacts.sets). */
-export const SET_FIELDS = ["sample_source", "suspension_type", "perturbation_type", "perturbation_role", "perturbation_agent", "donor_id", "design_factor", "design_level", "design_role", "contrast_group"] as const;
+export const SET_FIELDS = ["sample_source", "suspension_type", "perturbation_type", "perturbation_role", "perturbation_agent", "perturbation_status", "perturbation_modality", "control_label_source", "sampled_site_condition", "donor_id", "design_factor", "design_level", "design_role", "contrast_group"] as const;
 const isSetField = (name: string) => (SET_FIELDS as readonly string[]).includes(name);
 
 /** Sample properties stored as 0 (unknown) or 1 + index into a fixed list. */
@@ -498,12 +498,14 @@ export function resolveLeaf(leaf: Leaf, idx: CellIndex, facts: SampleFacts): Res
     }
     case "perturbation": {
       let bits = 0;
+      let unk = false;
       for (const v of vals) {
         const b = (PERTURBATIONS as readonly string[]).indexOf(v.toLowerCase());
-        if (b < 0) r.unknown.push(v);
+        if (v.toLowerCase() === "unknown") unk = true;
+        else if (b < 0) r.unknown.push(v);
         else bits |= 1 << b;
       }
-      r.sampleMask = sampleMask((i) => (facts.perturbation[i] & bits) !== 0);
+      r.sampleMask = sampleMask((i) => (facts.perturbation[i] === 0 ? unk : (facts.perturbation[i] & bits) !== 0));
       break;
     }
     case "qc": {
