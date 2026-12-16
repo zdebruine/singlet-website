@@ -416,6 +416,27 @@ def perturbation_rows(text: str, factor_type: str, design_role: str | None, sym,
     return rows
 
 
+# agents build.py could not ground, matched by a model and checked against OLS and HGNC (verify_matches.py)
+_MATCHES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "agent-matches.json")
+MATCHES: dict = json.load(open(_MATCHES_PATH, encoding="utf-8")) if os.path.exists(_MATCHES_PATH) else {}
+
+
+def apply_match(x: dict) -> int:
+    """Fill a perturbed row's agent and target from agent-matches.json; 1 when it did."""
+    m = MATCHES.get(x["agent"])
+    if not m or x["role"] != "perturbed" or x["agent_id"] or x["target_gene_id"]:
+        return 0
+    x["agent_id"] = m["agent_id"]
+    x["target_gene_id"], x["target_gene_symbol"] = m["target_gene_id"], m["target_gene_symbol"]
+    if x["perturbation_type"] == "other" and m["agent_id"]:
+        t = "small molecule" if m["agent_id"].startswith("CHEBI:") else "infection" if m["agent_id"].startswith("NCBITaxon:") else "cytokine or growth factor"
+        x["perturbation_type"], x["type_term_id"] = t, PERTURBATION_TYPES[t]
+    x["confidence"] = round(min(float(x.get("confidence") or 1), m["confidence"]), 2)
+    label = m.get("agent_label") or m.get("target_gene_symbol")
+    x["evidence"] = f"{x.get('evidence') or ''}; agent matched by model to {label} ({m['confidence']})".lstrip("; ")
+    return 1
+
+
 def display(r: dict) -> str:
     if r["role"] != "perturbed":
         return r["role"] + (f" ({r['agent']})" if r["role"] == "vehicle control" and r["agent"] else "")
@@ -628,7 +649,10 @@ def main() -> None:
     types, roles, grounded, n_rows, summ = Counter(), Counter(), 0, 0, Counter()
     review_rows = []
     cols = ["perturbation_type", "type_term_id", "agent", "agent_id", "target_gene_id", "target_gene_symbol", "dose_value", "dose_unit", "dose_unit_id", "duration_value", "duration_unit", "duration_unit_id", "role", "display", "source", "confidence", "evidence"]
+    matched = 0
     for g, rows in pert.items():
+        for x in rows:
+            matched += apply_match(x)
         # one row per distinct agent and role
         seen, uniq = set(), []
         for x in rows:
@@ -647,6 +671,7 @@ def main() -> None:
             pe_stmts.append(
                 f"INSERT OR REPLACE INTO sample_perturbation (gsm_id, gse_id, idx, {', '.join(cols)}, version) VALUES ({q(g)}, {q(served[g]['gse_id'])}, {i}, {', '.join(q(x[c]) for c in cols)}, {q(VERSION)});"
             )
+    summary["perturbation_model_matches"] = matched
     summary["perturbation"] = {"samples": len(pert), "rows": n_rows, "grounded_rows": grounded, "types": dict(types), "roles": dict(roles), "summary": {str(k): v for k, v in summ.items()}, "ols_calls": res.calls}
 
     # EFO assay terms
