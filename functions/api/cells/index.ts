@@ -12,7 +12,7 @@ import { handleOptions } from "../../_shared/cors";
 import type { AppEnv } from "../../_shared/env";
 import { resolveIdentity } from "../../_shared/identity";
 import { cachedJson, cacheKey, CELLS_CACHE_TTL, cellSearchResponse, errorResponse, parseCellRequest } from "../../_shared/cells/http";
-import { factsEpoch } from "../../_shared/cells/sample-facts";
+import { guarded, safeEpoch } from "../../_shared/cells/reliability";
 
 async function handle(request: Request, env: AppEnv, waitUntil: (p: Promise<unknown>) => void, body: Record<string, unknown> | null): Promise<Response> {
   const id = await resolveIdentity(request, env, waitUntil);
@@ -24,13 +24,17 @@ async function handle(request: Request, env: AppEnv, waitUntil: (p: Promise<unkn
     return errorResponse(e, "parse");
   }
   const run = () => cellSearchResponse(env, id.identity, waitUntil, p).catch((e) => errorResponse(e, "query"));
-  // keyed by facts_epoch too, so an answer cached before a metadata backfill is not served after it
-  return cachedJson(request, waitUntil, run, { ttl: CELLS_CACHE_TTL, key: `${cacheKey(p)}&e=${encodeURIComponent(await factsEpoch(env.DB))}` });
+  // keyed by facts_epoch too, so an answer cached before a metadata backfill is not served after it; without an epoch (D1 unreadable) the answer is not cached
+  const epoch = await safeEpoch(env.DB);
+  if (epoch === null) return run();
+  return cachedJson(request, waitUntil, run, { ttl: CELLS_CACHE_TTL, key: `${cacheKey(p)}&e=${encodeURIComponent(epoch)}` });
 }
 
-export const onRequestGet: PagesFunction<AppEnv> = ({ request, env, waitUntil }) => handle(request, env, waitUntil, null);
+export const onRequestGet: PagesFunction<AppEnv> = ({ request, env, waitUntil }) => guarded(() => handle(request, env, waitUntil, null));
 
-export const onRequestPost: PagesFunction<AppEnv> = async ({ request, env, waitUntil }) => {
+export const onRequestPost: PagesFunction<AppEnv> = ({ request, env, waitUntil }) => guarded(() => post(request, env, waitUntil));
+
+async function post(request: Request, env: AppEnv, waitUntil: (p: Promise<unknown>) => void): Promise<Response> {
   let body: Record<string, unknown> = {};
   try {
     body = (await request.json()) as Record<string, unknown>;
@@ -38,6 +42,6 @@ export const onRequestPost: PagesFunction<AppEnv> = async ({ request, env, waitU
     return errorResponse(new (await import("../../_shared/cells/query")).QueryError("The body is not JSON."), "parse");
   }
   return handle(request, env, waitUntil, body);
-};
+}
 
 export const onRequestOptions: PagesFunction<AppEnv> = () => handleOptions();
