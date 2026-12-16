@@ -115,6 +115,14 @@ const KEY_PATTERNS: { re: RegExp; contentType: string; cacheControl: string }[] 
   { re: /^\/(?:s1|v2)\/cidx\/current\.json$/, contentType: JSON_TYPE, cacheControl: CACHE_CONTROL_POINTER },
   // per-cell label sidecars, content-addressed, referenced from the study manifest
   { re: /^\/(?:s1|v2)\/a\/GSM\d{1,12}\/[0-9a-f]{32}\.parquet$/, contentType: OCTET, cacheControl: CACHE_CONTROL_IMMUTABLE },
+  // spatial author files (Space Ranger positions, scale factors, slide images from GEO), content-addressed, referenced from the
+  // study manifest's sample.spatial (singlet-agents hpc/clipper/campaign/spatial_author.py); the study index is the fallback link
+  { re: /^\/s1\/sp\/GSM\d{1,12}\/[0-9a-f]{32}\.csv$/, contentType: "text/csv; charset=utf-8", cacheControl: CACHE_CONTROL_IMMUTABLE },
+  { re: /^\/s1\/sp\/GSM\d{1,12}\/[0-9a-f]{32}\.json$/, contentType: JSON_TYPE, cacheControl: CACHE_CONTROL_IMMUTABLE },
+  { re: /^\/s1\/sp\/GSM\d{1,12}\/[0-9a-f]{32}\.png$/, contentType: "image/png", cacheControl: CACHE_CONTROL_IMMUTABLE },
+  { re: /^\/s1\/sp\/GSM\d{1,12}\/[0-9a-f]{32}\.jpg$/, contentType: "image/jpeg", cacheControl: CACHE_CONTROL_IMMUTABLE },
+  { re: /^\/s1\/sp\/GSM\d{1,12}\/[0-9a-f]{32}\.tif$/, contentType: "image/tiff", cacheControl: CACHE_CONTROL_IMMUTABLE },
+  { re: /^\/s1\/sp\/GSE\d{1,12}\.json$/, contentType: JSON_TYPE, cacheControl: CACHE_CONTROL_SHORT },
   // cohort bit index read by /api/cohort/* (functions/_shared/cohort-index.ts): the dictionary and its versioned binaries
   { re: /^\/search-index\/v1\/index\.json$/, contentType: JSON_TYPE, cacheControl: CACHE_CONTROL_SHORT },
   { re: /^\/search-index\/v1\/index\.\d{8}-[0-9a-f]{8}\.sbix$/, contentType: OCTET, cacheControl: CACHE_CONTROL_IMMUTABLE },

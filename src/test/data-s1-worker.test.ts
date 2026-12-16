@@ -211,6 +211,11 @@ describe("classify", () => {
     // the campaign's ledger and anything outside the grammar stay private (404)
     expect(ok("/s1/ledger/GSE100001.jsonl")).toBeNull();
     expect(ok(`/s1/a/GSM1/${HEX}.tsv`)).toBeNull();
+    expect(ok(`/s1/sp/GSM1/${HEX}.png`)).toMatchObject({ key: `s1/sp/GSM1/${HEX}.png`, contentType: "image/png", cacheControl: "public, max-age=31536000, immutable" });
+    expect(ok(`/s1/sp/GSM1/${HEX}.csv`)).toMatchObject({ contentType: "text/csv; charset=utf-8" });
+    expect(ok(`/s1/sp/GSE12.json`)).toMatchObject({ key: "s1/sp/GSE12.json", cacheControl: "public, max-age=300" });
+    expect(ok(`/s1/sp/GSM1/${HEX}.exe`)).toBeNull();
+    expect(ok(`/v2/sp/GSM1/${HEX}.png`)).toBeNull();
     expect(ok("/store/m/GSE100001.json")).toBeNull();
   });
 
