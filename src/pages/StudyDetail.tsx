@@ -14,6 +14,7 @@ import { CiteDialog } from "@/components/study/CiteDialog";
 import { DataSummary } from "@/components/study/DataSummary";
 import { FileTreePanel } from "@/components/study/FileTreePanel";
 import { ProvenancePanel } from "@/components/study/ProvenancePanel";
+import { SpatialSection } from "@/components/study/SpatialSection";
 import { RelatedStudies } from "@/components/study/RelatedStudies";
 import { apiClient, bundleUrl, isApiError } from "@/integrations/api/client";
 import type { GseDetailResponse, GsmRow, PublicationRow } from "@/integrations/api/types";
@@ -603,6 +604,9 @@ const StudyDetail = () => {
           qcByGsm={qcByGsm}
         />
       </section>
+
+      {/* Spatial: Visium samples only; loads when scrolled into view */}
+      {samples.some((s) => s.assay_family === "Spatial" || /visium/i.test(s.protocol ?? "")) && <SpatialSection gse={gseId} />}
 
       {/* Related studies */}
       <RelatedStudies related={relatedData?.related ?? []} />

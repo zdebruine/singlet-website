@@ -226,7 +226,7 @@ const TOOLS = [
     name: "list_bundle_files",
     title: "What is inside the file",
     description:
-      "List everything inside a study's files: each sample's matrices and QC files with their sizes, plus the study-level files (metadata). Use it before get_partial_download. Not metered.",
+      "List everything inside a study's files: each sample's matrices and QC files with their sizes, plus the study-level files (metadata). For Visium samples a gsm_id call also lists spatial_files (positions, scale factors, tissue images). Use it before get_partial_download. Not metered.",
     inputSchema: {
       type: "object",
       properties: {
@@ -242,7 +242,7 @@ const TOOLS = [
     name: "get_modalities",
     title: "What data types the study has",
     description:
-      "What a study's file actually supports beyond gene counts: splice junctions and PSI, genotype-free donor demultiplexing, non-host (microbial/viral) abundance, V(D)J segment usage, cell-cycle scores and per-sample QC. Genotypes, mitochondrial allele data, ambient-RNA and doublet calls are not offered. Returns each modality present, how many samples have it, and the exact Python and R one-liners that read it — plus how to build a conventional combined counts matrix with spliced/unspliced layers. Older bundles predate some outputs, so always check here before promising a user a modality. Not metered.",
+      "What a study's file actually supports beyond gene counts: splice junctions and PSI, genotype-free donor demultiplexing, non-host (microbial/viral) abundance, V(D)J segment usage, cell-cycle scores, Visium spatial positions with tissue images (modality spatial) and per-sample QC. Genotypes, mitochondrial allele data, ambient-RNA and doublet calls are not offered. Returns each modality present, how many samples have it, and the exact Python and R one-liners that read it — plus how to build a conventional combined counts matrix with spliced/unspliced layers. Older bundles predate some outputs, so always check here before promising a user a modality. Not metered.",
     inputSchema: {
       type: "object",
       properties: {
@@ -1231,7 +1231,7 @@ async function callToolInner(ctx: CallContext, params: Record<string, unknown>) 
 
 /** Runs one tool once access and limits are settled. uid is null on the public endpoint (a link cohort opens with its token alone). */
 async function runTool(ctx: CallContext, name: string, args: Record<string, unknown>, meta: Record<string, unknown>, hasKey: boolean, uid: string | null) {
-  const db = { db: ctx.env.DB, waitUntil: ctx.waitUntil };
+  const db = { db: ctx.env.DB, waitUntil: ctx.waitUntil, data: (ctx.env as { SINGLET_DATA?: R2Bucket }).SINGLET_DATA };
   try {
     // Withdrawals: a withheld study or an excluded sample is answered as not found, and dropped from id lists.
     const alpha = await withdrawalToolArgs(ctx.env.DB, args);
