@@ -685,3 +685,65 @@ the sections above were corrected. Recorded here so the reasoning survives.
 ### 10.3 Governance
 
 See §5.6 for the verdicts, §5.7 for the finding that outranks them, and §5.8 for the questions.
+
+## 11. S5 findings: the genotype store, and what they change
+
+### 11.1 The store is located, and it is already closed by an owner decision
+
+The private sidecars are objects in the R2 bucket `singlet-beta-private`, keyed
+`[prefix/]<GSE>/<GSM>/genotype/cellsnp/cellSNP.{base.vcf.gz,samples.tsv,tag.AD.mtx.zst,tag.DP.mtx.zst}`, written
+by the shipper through the `singlet-beta-private-ingest` Worker. With `CAMPAIGN_SHIP_ONE_PRIVATE=1` a sample is
+instead a single `<GSE>/<GSM>/private.tar` whose `private_keys` entries carry `archive`, `offset` and `bytes`,
+and raw cellsnp may be superseded by a `private/compact/snp.cmx` bundle — so `done.jsonl` must be consulted for
+which form each sample has. The `private-sidecars/` path named in the study README was the older Clipper-side
+drain route and was superseded on 2026-11-09.
+
+**This partly answers §5.7, and partly sharpens it.** The ingest Worker has **no read route for genotypes at
+all**, and decision D-209 of 2026-12-14 states that genotypes, allele counts and other private data stay
+unreadable, with only held `.s1` files of approved samples readable. So there *is* a documented policy, which
+§5.7 did not credit — the review found no access-control documentation and one exists. What §5.7 says about
+retention limits, encryption at rest and a breach plan stands, and the questions in §5.8 are unchanged.
+
+### 11.2 The consequence: compute aggregates at the source, never by granting read access
+
+D-209 closes the obvious route for the duplicate-donor rate that §5.6 approved — a consumer reading the bucket
+— and the right response is not to seek an exception. **The aggregate must be computed where the data already
+is**, inside the pipeline on the cluster, with only the summary leaving. That is a better design than the one
+§5.6 implied: it needs no new read credential, no new copy of the genotypes, and no widening of who can read
+the store. Any proposal that begins "grant a read-only R2 key" should be treated as the wrong shape.
+
+The same applies to the cell-line authentication study. It cannot run as written without the owner's explicit
+approval and a bucket-scoped read-only key, and that approval should be declined in favour of running the
+scoring inside the pipeline.
+
+### 11.3 No public germline reference exists
+
+Searched and not found: a usable public CCLE germline or SNP-array genotype table at the 1000G panel sites.
+DepMap's public merged mutation calls are germline-filtered; raw WGS/WES is controlled access under dbGaP
+phs003444; the CCLid Zenodo record carries SNP6 B-allele-frequency matrices rather than genotype calls. The
+study therefore falls back to cross-sample clustering, and `04_genotype.py` now takes `--cluster` by default
+with `--ref-npz` available if a table is ever obtained.
+
+### 11.4 The study's headline number would not have been defensible as designed
+
+Five methodological problems, all worth fixing before anyone runs it:
+
+1. **Cluster mode is circular.** With no external truth, a mislabelled majority validates itself. The 1000G
+   panel gives cross-sample evidence only.
+2. **A line appearing in one study has no reference**, so it can be scored on expression and sex alone.
+3. **The exclusions bias the rate in the worst direction.** Dropping iPSC lines and primary cultures without a
+   DepMap profile removes exactly the populations most prone to identity drift. The headline therefore
+   describes established DepMap-profiled lines only, and must say so, with the waterfall counts and a
+   sensitivity bound treating the excluded samples as all-correct and as all-wrong.
+4. **"Flag only on agreement of two of three" is too conservative for a headline.** Sex evidence fires only for
+   a female line showing Y expression, and an expression rank outside the top 5 is noisy for derivatives, so
+   recall is low. Report single-evidence counts as "suspected" beside the two-of-three "misidentified".
+5. **An overwhelming genotype mismatch overrides on one line of evidence** and can inherit a wrong
+   same-individual link from Cellosaurus.
+
+### 11.5 An open definition
+
+"Informative sites" is not defined in the study README. It is implemented as sites with depth >= 1 and a called
+genotype in both lines; if it was intended to mean sites where the two lines *differ*, the per-1,000 margin
+thresholds would need rescaling. The thresholds themselves were fixed before any data was seen and must not be
+tuned afterwards, so this needs settling before the first run, not after.

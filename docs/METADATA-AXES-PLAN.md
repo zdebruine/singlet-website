@@ -708,7 +708,9 @@ Everything recommended is permissive: CC BY 4.0 (CL, MONDO, Cellosaurus, HANCEST
 - EFO's and HsapDv's licenses exist only in a header or a registry entry, with no LICENSE file.
 - Cellosaurus publishes **no archive** — mirror the release being pinned, or reproducibility is impossible.
 - **Do not plan on DrugBank** (CC BY-NC, and downloads are currently paused), Cell Model Passports
-  (CC BY-NC-ND) or DepMap after 24Q4 (Broad stated the new terms are incompatible with CC BY 4.0). ChEMBL is
+  (CC BY-NC-ND) or DepMap after 24Q4 (**unverified** — an attempt to confirm this found only forum posts still
+  saying CC BY 4.0, and the portal's licence panel is behind a human-verification gate; treat DepMap as not
+  redistributable until someone reads that panel for the specific release). ChEMBL is
   the practical free substitute, at CC BY-**SA** 3.0.
 
 And pin every ontology by release date, as CELLxGENE does — re-annotation diffs are only reviewable if the
