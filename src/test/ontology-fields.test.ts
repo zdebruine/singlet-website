@@ -291,6 +291,8 @@ describe("new fields in cell search", async () => {
     expect(gsms({ contrast_group: "GSE3.c1:test" }, facts)).toEqual(["GSM4"]);
     expect(gsms({ contrast_group: "GSE3.c1:reference" }, facts)).toEqual(["GSM5"]);
     expect(gsms({ is_primary_data: true }, facts)).toHaveLength(5);
+    expect(gsms({ sampled_site_condition: "healthy" }, facts)).toEqual(["GSM1"]);
+    expect(gsms({ sampled_site_condition: "unknown" }, facts)).toEqual(["GSM2", "GSM3", "GSM4", "GSM5"]);
   });
   it("reports values it does not know", () => {
     expect(() => gsms({ perturbation_agent: "no such drug" }, facts)).toThrow(QueryError);

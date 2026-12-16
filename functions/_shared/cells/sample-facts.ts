@@ -276,6 +276,14 @@ export async function buildFacts(db: D1Database): Promise<FactsWire> {
     wire.tissue_type[i] = (TISSUE_TYPES as readonly string[]).indexOf(SOURCE_TO_TISSUE_TYPE[src]) + 1;
     wire.sample_kind[i] = (SAMPLE_KINDS as readonly string[]).indexOf(SOURCE_TO_SAMPLE_KIND[src]) + 1;
   }
+  // sampled_site_condition (HCA): the state of the site the cells came from, apart from the donor's. Tumour types say diseased, adjacent
+  // normal says adjacent, a healthy donor's sample says healthy; a diseased donor with no site evidence stays unknown (the sample may be
+  // healthy tissue)
+  for (let i = 0; i < n; i++) {
+    const tum = wire.tumor_sample_type[i] ? TUMOR_SAMPLE_TYPES[wire.tumor_sample_type[i] - 1] : null;
+    const v = tum === "adjacent normal" ? "adjacent" : tum ? "diseased" : wire.donor_status[i] === 1 ? "healthy" : null;
+    if (v) addSet("sampled_site_condition", v, i);
+  }
   // assay: the EFO term of the chemistry the reads show (the GEO claim stays in vocab.assay as assay_stated)
   keep.forEach((r, i) => {
     const t = ASSAY_BY_CHEMISTRY[String(r.chemistry ?? "")];
