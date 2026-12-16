@@ -10,6 +10,7 @@
  */
 import { SAMPLE_KEY_RE } from "./s1-catalog";
 import { isPrivateKey } from "./restricted";
+import { SPATIAL_KEY_RE } from "./s1-spatial";
 
 export interface ChannelEnv {
   CHANNEL?: string;
@@ -30,7 +31,7 @@ export function configureSiteOrigin(env: ChannelEnv) {
 export const isRollingChannel = (env: ChannelEnv) => ["production", "beta"].includes((env.CHANNEL ?? "").trim().toLowerCase());
 
 export type ObjectClass =
-  | { ok: true; kind: "sample" | "label" | "pack" | "cells" | "design" | "cidx" | "refindex"; digest: string | null }
+  | { ok: true; kind: "sample" | "label" | "spatial" | "pack" | "cells" | "design" | "cidx" | "refindex"; digest: string | null }
   | { ok: false; error: string };
 
 const LABEL_KEY_RE = /^s1\/a\/GSM\d+\/([0-9a-f]{32})\.parquet$/;
@@ -52,6 +53,8 @@ export function classifyObjectKey(key: string): ObjectClass {
   if (s && key.startsWith("s1/")) return { ok: true, kind: "sample", digest: s[2] };
   const l = LABEL_KEY_RE.exec(key);
   if (l) return { ok: true, kind: "label", digest: l[1] };
+  const sp = SPATIAL_KEY_RE.exec(key); // Visium author files, s1/sp/<GSM>/<32hex>.<ext> (_shared/s1-spatial)
+  if (sp) return { ok: true, kind: "spatial", digest: sp[1] };
   const p = PACK_KEY_RE.exec(key);
   if (p) return { ok: true, kind: "pack", digest: p[1] };
   if (CELLS_KEY_RE.test(key)) return { ok: true, kind: "cells", digest: null };

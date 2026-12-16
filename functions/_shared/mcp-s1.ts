@@ -42,8 +42,9 @@ import { s1ManifestUrl, s1PackIndexUrl, s1PackUrl, s1Url } from "./s1-urls";
 import { cellLinesOf, CULTURED_CELL, HANCESTRO_LABELS, LABEL_FILTERS, LABEL_FILTER_FIELDS, labelMatchSql, normalizeLabelValues, type CellLine } from "./s1-labels";
 import { loadModality, loadSnippets, OFFERED_LOAD_MODALITY_NAMES, parseLoadModalities, sampleLoadModalities, selectMembers, type Selection } from "./s1-load-modalities";
 import { organismToScientific } from "./vocab";
+import { spatialModality, studySpatial, visiumSamples, type SpatialSource } from "./s1-spatial";
 
-export interface S1ToolCtx {
+export interface S1ToolCtx extends SpatialSource {
   db: D1Database;
   waitUntil: (p: Promise<unknown>) => void;
 }
@@ -251,9 +252,10 @@ export async function s1ListFiles(ctx: S1ToolCtx, gse: string, gsm: string, stat
       );
     }
     const files = describeMembers(sample);
+    const [sp] = await studySpatial(ctx, gse, await visiumSamples(ctx.db, gse, s.rev, gsm));
     return toolResult(
-      `${gse} / ${gsm}: ${files.length} files in one ${fmtBytes(sample.bytes)} sample file (${sampleObjectUrl(sample.key)}).`,
-      { ...head, sample: sampleLine(sample), object_url: sampleObjectUrl(sample.key), files }
+      `${gse} / ${gsm}: ${files.length} files in one ${fmtBytes(sample.bytes)} sample file (${sampleObjectUrl(sample.key)}).${sp?.files.length ? ` Spatial files: ${sp.files.length} (spatial_files).` : ""}`,
+      { ...head, sample: sampleLine(sample), object_url: sampleObjectUrl(sample.key), files, ...(sp ? { spatial_files: sp.files.map((f) => ({ name: f.name, kind: f.kind, url: f.url, bytes: f.bytes, source_url: f.source_url })), spatial: { positions: sp.positions, in_tissue_source: sp.in_tissue_source, note: sp.note } } : {}) }
     );
   }
 
@@ -317,6 +319,7 @@ export async function s1Modalities(ctx: S1ToolCtx, gse: string, gsm: string, sta
   for (const p of perSample) for (const m of p.modalities) counts.set(m, (counts.get(m) ?? 0) + 1);
   const present = MODALITIES.filter((m) => counts.has(m.name));
   const missing = MODALITIES.filter((m) => !counts.has(m.name)).map((m) => m.name);
+  const spatial = await studySpatial(ctx, gse, await visiumSamples(ctx.db, gse, s.rev, gsm || undefined));
   const exampleGsm = rows[0].gsm_id;
   const structured = {
     gse_id: gse,
@@ -324,7 +327,10 @@ export async function s1Modalities(ctx: S1ToolCtx, gse: string, gsm: string, sta
     rev: s.rev,
     n_samples: rows.length,
     reference_build: s.reference_build,
-    modalities: present.map((m) => ({ name: m.name, group: m.group, kind: m.kind, description: m.description, n_samples: counts.get(m.name) ?? 0, python: m.python, r: m.r })),
+    modalities: [
+      ...present.map((m) => ({ name: m.name, group: m.group, kind: m.kind, description: m.description, n_samples: counts.get(m.name) ?? 0, python: m.python, r: m.r })),
+      ...(spatial.length ? [spatialModality(spatial, gse)] : []),
+    ],
     missing,
     per_sample: perSample,
     raw_counts: {
@@ -340,6 +346,7 @@ export async function s1Modalities(ctx: S1ToolCtx, gse: string, gsm: string, sta
     "",
     ...present.map((m) => `- ${m.name} (${m.kind}, ${(counts.get(m.name) ?? 0) === rows.length ? "all samples" : `${counts.get(m.name)}/${rows.length} samples`}) — ${m.description}`),
   ];
+  if (spatial.length) lines.push(`- spatial (Spatial, ${spatial.length === rows.length ? "all samples" : `${spatial.length}/${rows.length} samples`}) — Visium spots with positions and tissue images; singlet.load("${gse}") gives obsm["spatial"].`);
   if (missing.length) lines.push("", `Not in this study: ${missing.join(", ")}.`);
   return toolResult(lines.join("\n"), structured);
 }

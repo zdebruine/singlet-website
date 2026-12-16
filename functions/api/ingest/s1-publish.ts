@@ -10,7 +10,7 @@
  * landed) passes. Without base_rev the endpoint behaves as before.
  *
  * Order, so that a reader never sees a manifest whose objects are missing:
- *   1. every sample object the manifest names (and every label sidecar `s1/a/…` it mentions) must already be in the bucket with the size and
+ *   1. every sample object the manifest names (and every label sidecar `s1/a/…` and Visium file `s1/sp/…` it mentions) must already be in the bucket with the size and
  *      SHA-256 the manifest declares (PUT /api/ingest/s1-object stored the SHA-256 beside the object); otherwise 409 and nothing is written;
  *   2. the manifest is written to R2 at s1/m/<GSE>.json (skipped when the stored one is byte-identical);
  *   3. the D1 rows are applied by the same code as s1-study (_shared/s1-apply): sample rows of the new rev, then one atomic batch that flips
@@ -29,6 +29,7 @@ import { emptySamples } from "../../_shared/s1-gates";
 import { serverError } from "../../_shared/errors";
 import { sha256Hex } from "../../_shared/hash";
 import { checkIngestToken } from "../../_shared/ingest-auth";
+import { spatialExpectations } from "../../_shared/s1-spatial";
 import { applyIngest } from "../../_shared/s1-apply";
 import { MAX_BODY_BYTES, S1ManifestError, manifestKey, parseIngestBody } from "../../_shared/s1-catalog";
 
@@ -102,6 +103,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       const problems: { key: string; problem: string }[] = [];
       const expect = study.samples.map((s) => ({ key: s.key, bytes: s.bytes, sha256: s.sha256 }));
       for (const k of new Set(JSON.stringify(body.manifest).match(LABEL_KEY_RE) ?? [])) expect.push({ key: k, bytes: -1, sha256: null });
+      for (const e of spatialExpectations(body.manifest)) expect.push(e); // Visium author files (s1/sp/…): size and SHA-256 as declared
       for (let i = 0; i < expect.length; i += 8) {
         await Promise.all(
           expect.slice(i, i + 8).map(async (e) => {
