@@ -301,7 +301,10 @@ export async function buildFacts(db: D1Database): Promise<FactsWire> {
   }
   for (const [i, rows] of pertBy) {
     const s = perturbationSummary(rows);
-    if (s) wire.perturbation[i] = 1 << (PERTURBATIONS as readonly string[]).indexOf(s);
+    // the rows are the record, so they replace the legacy sample_property rather than only overriding it when they
+    // happen to roll up: a sample whose only perturbed row is a natural genetic variant has no three-value summary,
+    // and leaving the legacy value in place read it as a control
+    wire.perturbation[i] = s ? 1 << (PERTURBATIONS as readonly string[]).indexOf(s) : 0;
   }
   // curated designs: factor types, levels, and both sides of every curated contrast
   const levelInfo = new Map<string, { label: string; role: string | null; type: string }>();

@@ -348,15 +348,13 @@ export function fieldsBody(inputs: Inputs): Record<string, unknown> {
     for (let i = 0; i < n; i++) if (facts.qc_tier[i] === 0 && has(i)) (s++, (c += per[i]));
     return { samples: s, samples_share: round(s / passSamples), cells: c, cells_share: round(c / totalCells) };
   };
-  const cellCov = (facet: { value: string; cells: number }[]) => {
-    const known = facet.filter((x) => x.value !== "unknown" && x.value !== "ambiguous").reduce((s, x) => s + x.cells, 0);
-    return { cells: known, cells_share: round(known / totalCells) };
-  };
+  /** from runCellQuery's own count over the whole dictionary: the facets are truncated and summing one undercounts */
+  const cellCov = (cells: number) => ({ cells, cells_share: round(cells / totalCells) });
   const has = (name: string) => sampleFieldHas(name, facts) ?? (() => true);
   const cov: Record<string, unknown> = {
-    cell_type: cellCov(r.facets.cell_type),
-    sex: cellCov(r.facets.sex),
-    ancestry: cellCov(r.facets.ancestry),
+    cell_type: cellCov(r.coverage.cell_type),
+    sex: cellCov(r.coverage.sex),
+    ancestry: cellCov(r.coverage.ancestry),
     ...Object.fromEntries(UNMAPPABLE.map((f) => [f, sampleCov(has(f))])),
     median_umi: sampleCov((i) => facts.umi[i] !== null),
     median_genes: sampleCov((i) => facts.genes[i] !== null),

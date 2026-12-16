@@ -694,6 +694,8 @@ export interface CellSearchResult {
   facets: Record<string, FacetValue[]>;
   /** cell types matched at every level of the ontology (a cell counts for its call and every ancestor) */
   cell_type_lineage: FacetValue[];
+  /** cells carrying a value, per cell-level field, over the whole dictionary — facets.cell_type is cut at 100 values, so summing it undercounts (./http.ts) */
+  coverage: { cell_type: number; sex: number; ancestry: number };
   filters: {
     field: string;
     level: string;
@@ -711,6 +713,13 @@ export interface CellSearchResult {
 }
 
 const TOP = 40;
+
+/** The top values, plus the not-recorded row, which is never cut: a facet that loses it reads as "nothing is missing here". */
+export function capped(out: FacetValue[]): FacetValue[] {
+  const i = out.findIndex((x) => x.value === "unknown");
+  if (i < 0) return out.slice(0, TOP);
+  return [...out.slice(0, i), ...out.slice(i + 1)].slice(0, TOP).concat(out[i]);
+}
 
 export function runCellQuery(q: CellQuery, idx: CellIndex, facts: SampleFacts): CellSearchResult {
   const leaves = leavesOf(q.where);
@@ -770,6 +779,13 @@ export function runCellQuery(q: CellQuery, idx: CellIndex, facts: SampleFacts): 
   facets.cell_type = fromCodes(idx.cellTypes, perCt).slice(0, 100);
   facets.sex = fromCodes(idx.sexes, perSex);
   facets.ancestry = fromCodes(idx.ancestries, perAnc);
+  // over the whole dictionary, not the facet: cell_type is cut at 100 values and the tail is tens of millions of cells
+  const covCells = (dict: IndexDictEntry[], arr: Float64Array) => {
+    let c = 0;
+    for (const e of dict) if ((e.id ?? e.label) !== "unknown" && (e.id ?? e.label) !== "ambiguous") c += arr[e.code];
+    return c;
+  };
+  const coverage = { cell_type: covCells(idx.cellTypes, perCt), sex: covCells(idx.sexes, perSex), ancestry: covCells(idx.ancestries, perAnc) };
 
   // lineage: every ancestor level of the matched calls
   const roll = new Map<string, number>();
@@ -803,7 +819,7 @@ export function runCellQuery(q: CellQuery, idx: CellIndex, facts: SampleFacts): 
     let none = 0;
     for (let i = 0; i < facts.n; i++) if (perSi[i] && !covered[i]) none += perSi[i];
     if (none) out.push({ id: null, value: "unknown", label: "not recorded", cells: none });
-    return out.slice(0, TOP);
+    return capped(out);
   };
   for (const [field, attr] of Object.entries(SAMPLE_TERM_FIELD)) facets[field] = termFacet(attr);
   const vocabFacet = (field: keyof SampleFacts["vocab"], col: number[]) => {
@@ -819,7 +835,7 @@ export function runCellQuery(q: CellQuery, idx: CellIndex, facts: SampleFacts): 
     sums.forEach((c, k) => {
       if (c) out.push({ value: k === facts.vocab[field].length ? "unknown" : facts.vocab[field][k], cells: c, samples: ns[k] });
     });
-    return out.sort((a, b) => b.cells - a.cells).slice(0, TOP);
+    return capped(out.sort((a, b) => b.cells - a.cells));
   };
   facets.organism = vocabFacet("organism", facts.organism).map((v) => ({ ...v, id: ORGANISM_TAXON[v.value] ?? null }));
   facets.assay_stated = vocabFacet("assay", facts.assay);
@@ -840,7 +856,7 @@ export function runCellQuery(q: CellQuery, idx: CellIndex, facts: SampleFacts): 
     let none = 0;
     for (let i = 0; i < facts.n; i++) if (perSi[i] && !covered[i]) none += perSi[i];
     if (none) out.push({ id: null, value: "unknown", label: "not recorded", cells: none });
-    facets[field] = out.slice(0, TOP);
+    facets[field] = capped(out);
   }
   facets.chemistry = vocabFacet("chemistry", facts.chemistry);
   facets.tissue_group = vocabFacet("tissue_group", facts.tissue_group);
@@ -935,6 +951,7 @@ export function runCellQuery(q: CellQuery, idx: CellIndex, facts: SampleFacts): 
     samples: samplePage,
     facets,
     cell_type_lineage: lineage,
+    coverage,
     filters,
     perSample: perSi,
     rows,

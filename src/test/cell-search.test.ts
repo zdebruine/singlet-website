@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import type { CellIndex } from "../../functions/_shared/cells/atlas-index";
 import { hydrateFacts, ageYears, type FactsWire } from "../../functions/_shared/cells/sample-facts";
-import { normalizeOboId, canonicalWhere, cellPushdown, filterCellRows, parseWhere, QueryError, relaxations, rowScanWhere, runCellQuery } from "../../functions/_shared/cells/query";
+import { capped, normalizeOboId, canonicalWhere, cellPushdown, filterCellRows, parseWhere, QueryError, relaxations, rowScanWhere, runCellQuery } from "../../functions/_shared/cells/query";
 import { parseCellQuestion, readAges, readAmount } from "../../functions/_shared/cells/nl";
 import { assertQuestionUnderstood, cacheKey, fieldsBody, parseCellRequest, unmappedFor } from "../../functions/_shared/cells/http";
 import { cellLineTypes, sampleColumns } from "../../functions/_shared/cells/export";
@@ -742,5 +742,46 @@ describe("search page, round 3: panels keep their order, the prompt is plain wor
     const labels = c.recount(noChoices()).fields.chemistry.map((v) => v.label);
     expect(labels).toContain("10x 3' v3");
     expect(labels.join(" ")).not.toMatch(/\b10xv\d/);
+  });
+});
+
+describe("facet counts survive the value cut", () => {
+  it("keeps the not-recorded row, so a wide facet never reads as complete", () => {
+    const many = Array.from({ length: 45 }, (_, k) => ({ value: `t${k}`, cells: 1000 - k }));
+    const out = capped([...many, { id: null, value: "unknown", label: "not recorded", cells: 3 }]);
+    expect(out.length).toBe(41); // 40 values plus the none-row
+    expect(out[out.length - 1]).toMatchObject({ value: "unknown", cells: 3 });
+    expect(out.filter((x) => x.value === "unknown").length).toBe(1);
+  });
+  it("cuts to the top values when nothing is missing", () => {
+    expect(capped(Array.from({ length: 45 }, (_, k) => ({ value: `t${k}`, cells: 1 }))).length).toBe(40);
+  });
+
+  it("field coverage counts the whole dictionary, not the facet's first 100 values", () => {
+    const N = 150;
+    const types = [
+      { code: 0, id: null, label: "unknown", anc: [] as string[] },
+      ...Array.from({ length: N }, (_, k) => ({ code: k + 1, id: `CL:${9000000 + k}`, label: `type ${k}`, anc: [] as string[] })),
+    ];
+    // one row per type, plus an unknown row big enough to sit inside the top 100 itself
+    const cells = [1000, ...Array.from({ length: N }, (_, k) => N - k)];
+    const wide: CellIndex = {
+      ...makeIndex(),
+      version: "20261027T2236Z-widedict", // its own version: the sample join is cached per index version
+      cellTypes: types,
+      n: N + 1,
+      ct: Uint16Array.from([0, ...Array.from({ length: N }, (_, k) => k + 1)]),
+      sex: new Uint8Array(N + 1),
+      anc: new Uint8Array(N + 1),
+      so: Uint32Array.from(new Array(N + 1).fill(1)),
+      cells: Uint32Array.from(cells),
+    };
+    const r = runCellQuery({ where: null, include_low_qc: false, limit: 1, offset: 0 }, wide, facts);
+    const known = (N * (N + 1)) / 2;
+    expect(r.facets.cell_type.length).toBe(100); // the facet is cut and loses a tail that still carries cells
+    expect(r.facets.cell_type.filter((x) => x.value !== "unknown").reduce((s, x) => s + x.cells, 0)).toBeLessThan(known);
+    expect(r.coverage.cell_type).toBe(known);
+    const body = fieldsBody({ idx: wide, facts }) as { fields: { name: string; coverage: { cells: number } | null }[] };
+    expect(body.fields.find((f) => f.name === "cell_type")?.coverage).toMatchObject({ cells: known });
   });
 });
