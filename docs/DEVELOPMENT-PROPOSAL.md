@@ -313,3 +313,118 @@ ancestry-admixture or variant-clock claim.
 Not a filter in the rail. The entry points are the study page ("this study's contrasts"), a contrast browser
 for the recurring experiments, and an API (`/api/contrasts`) that takes a case set and returns ranked controls.
 Nothing about it belongs in the facet list.
+
+## 6. Hardening the pipeline so this cannot recur
+
+Every defect in §2 was found by reading, months later. These rules would have caught each one at write time,
+and that is the test for whether a rule belongs on this list.
+
+**1. Validate against the pinned vocabulary at ingest, and reject loudly** (G47). An ontology id that is not
+live in the pinned release, an enum value outside the closed list, or an attribute name the vocabulary does
+not know is an error, not a stored row. Today `/api/ingest/*` accepts them and the site shows them.
+
+**2. Record the provenance class with the value, at write** (G48, G39). Seven classes: `stated`, `matched`,
+`tabled`, `model-reviewed`, `model-candidate`, `measured`, `derived`. This cannot be reconstructed later —
+it is either written down when the value is made or it is gone.
+
+**3. A declined value is a datum.** This is the lesson of G20: 11.2M cells have an anatomical term, a rule
+guard declined to assign a material class, and *nothing recorded that it happened*, so the class is
+invisible except as missing coverage. Every mapping rule reports accepted / declined / no-match with a
+reason, and the counts are stored. Without this, "we could not read it" and "we chose not to" are the same
+number, and only one of them is fixable.
+
+**4. Three kinds of absence, never conflated.** Conflating them is the most common defect in this audit:
+
+```
+not_recorded     the record does not state it in a form these rules accept
+not_applicable   the question does not apply (cells-or-nuclei for a spatial sample)
+unresolved       the measurement ran and could not decide (an ambiguous intronic band)
+```
+
+Sex's "ambiguous" (G4), cells-or-nuclei's "na" (G22) and tumour's "not recorded" (G7) are each one of these
+wearing another's name. Store which.
+
+**5. Pin every ontology release, and store the release on the row** (G33). Without it a re-annotation diff
+is not reviewable: a changed value and a changed ontology look identical. Verify the pin by parsing the file,
+not by trusting the PURL — the HsapDv PURL serves a 23-month-old release with two numeric bugs (G29).
+
+**6. Ages carry their precision** (G50). ~60% of human GEO samples state age only as a study-wide range.
+Store `age_min`, `age_max` and `age_kind` (`exact` · `binned` · `stage` · `study_range`), not a point. This
+is what makes a later model trainable on the right likelihood, and what stops a decade bin from being read
+as a birthday.
+
+**7. Keep the raw evidence string beside the normalized value, always.** It is the audit trail for every
+mapping, and G46 exists because control labels lost it.
+
+**8. Conformance is a published number.** Each ingest writes accepted / declined / invalid counts per
+attribute per rule version, and the dashboard shows it. A regression in curation then looks like a
+regression, instead of looking like a quieter facet.
+
+**9. Write only what changed, and size it first.** Unchanged from CLAUDE.md and worth restating here because
+re-annotation is exactly the shape that gets it wrong: compare against D1, `UPDATE … WHERE col IS NOT ?`,
+`npm run d1:estimate` before the load. A re-annotation pass over 23,000 samples with ~30 index rows per write
+is the mistake that cost $370.
+
+## 7. Models, and documenting them like methods
+
+The rule for what becomes a model: **it must beat the rule it replaces on a held-out study split, and its
+error must be published next to its output.** Two of the four below are not models at all.
+
+### 7.1 The sex audit (G52) — first, because it is cheap and novel
+
+Not a model. Compare the sex called from reads against the sex each record states, per donor, and publish the
+disagreement rate. Public transcriptomic data carries ~1-2% wrong sex labels — 46% of 70 studies contained at
+least one (Toker et al., *F1000Research* 5:2103), with independent estimates of 1.1% (Lohr 2015) and ~1%
+(Javed et al., *Nat Commun* 11:3697) — and **no systematic audit of sex misannotation in public scRNA-seq
+exists**. This catalog can produce it with one query. It is per-study QC, it is publishable, and it is the
+positive control that every other model in this section needs: if the machinery cannot recover the easy case,
+nothing built on the hard case is credible.
+
+### 7.2 Cells or nuclei (G53) — first real model
+
+The ambiguous intronic band holds 23M cells. Binary target, the discriminating feature already computed, and
+thousands of confidently-called samples on either side to learn from — including some where the record states
+the answer outright. Build it calibrated and **abstaining**: the output is a probability and a refusal band,
+not a moved threshold. Report the abstention rate beside the accuracy, because a classifier that answers
+everything is measuring the wrong thing.
+
+### 7.3 Age (G51) — feasible, and only in this form
+
+The literature is now in hand and it converges. Peters et al. 2015 (*Nat Commun* 6:8570, n=14,983 bulk whole
+blood) reached **MAE 7.8 years**; IDEAL-Age 2026 (*Genome Biology* 27:1, ~20M cells, 35 methods) reached
+**7.81 years external** against 3.91 in training. A 15,000-sample bulk study and a 20M-cell single-cell
+benchmark landing on the same number from eleven years apart says ~7-9 years is the floor for RNA, not a
+tuning problem. Non-negotiable conditions:
+
+- **Hold out whole studies.** Fleischer et al. 2018 went from a median 4.0 years in leave-one-out to 14.5 on
+  an independent cohort, R² 0.81 to 0.20. Howard et al. 2021 dropped age in TCGA from AUROC 0.605 to
+  **0.479, below chance**, once sites were confined to folds. Any number from a cell-level or sample-level
+  split is an artefact. Group donors across studies too.
+- **Per cell type.** The shared core of genes that clocks select across cell types is ~1 gene, against ~70
+  for detection (Buckley et al., *Nature Aging* 2023).
+- **Predict at the donor**, from bootstrapped pools of ~15 cells rather than raw cells or naive pseudobulk.
+  Type-1 error rises *with* cell count under per-cell modelling — 0.561 at 50 cells per donor, 0.888 at 500
+  (Zimmerman et al., *Nat Commun* 12:738).
+- **Report an interval, not a year.** Conformalized quantile regression reached 89.7% empirical coverage at a
+  nominal 90% on 728 samples across 11 GEO datasets (Li et al., *Genetic Epidemiology* 2025). Report
+  *measured* coverage, because study batch effects make exchangeability false.
+- **Never in the same field as a recorded age.** A separate, opt-in `age_predicted`, defaulting off, with the
+  interval and a per-cell-type accuracy, and a refusal for sorted samples, unrepresented tissues and low cell
+  counts. The confidently-imputable subset is systematically unrepresentative (Lung et al., *PLoS Comput
+  Biol* 16(11):e1007450), and a filter thresholds away the uncertainty that is the only honest part of the
+  output.
+
+Validation sets that are genuinely external — not reachable from a GEO-derived corpus — are SEA-AD from AWS
+(84 donors, 65-102, exact ages; take the AWS copy, not CELLxGENE's, which collapses ≥90 into one category)
+and ROSMAP via Green et al. 2024's supplementary ages (465 donors, 65.9-108.3, uncensored). HLCA is **not**
+external: 58.9% of its cells come from GEO.
+
+### 7.4 What goes on the page
+
+Each model's section carries: the question; the data and its exclusions; **the split, stated in the first
+paragraph**; the result with n, the interval and the date; a per-stratum breakdown by tissue, sex and
+ancestry rather than one pooled number; the negative results; and what would falsify it. A number that came
+from a within-study split is labelled as one or not published.
+
+And a model's self-reported confidence is never the published accuracy — it scored AUC 0.38 against 0.86 for
+a classifier trained on errors. The gold set is the number; confidence is an input to it.
