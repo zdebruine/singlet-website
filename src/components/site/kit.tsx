@@ -12,9 +12,20 @@ import { MCP_URL, claudeCodeConfigNoKey, codexConfigNoKey } from "@/lib/mcp-snip
 import { EXAMPLE_STUDY } from "@/lib/site-facts";
 import { cn } from "@/lib/utils";
 
-/** The atlas counts, refreshed in the browser (the home page is prerendered from a snapshot). */
+/**
+ * The atlas counts, the one source every page quotes (/api/stats, read live from the shipped catalog and edge-cached for 2 minutes).
+ * The home page is prerendered from a build-time snapshot that only fills the first paint; this query replaces it at once, then
+ * again every 5 minutes and when the tab regains focus, so an open page never shows numbers older than that.
+ */
+export const CORPUS_STATS_REFRESH_MS = 300_000;
 export function useCorpusStats(): CorpusStats | undefined {
-  const { data } = useQuery({ queryKey: ["corpus-stats"], queryFn: () => apiClient.stats(), staleTime: 120_000 });
+  const { data } = useQuery({
+    queryKey: ["corpus-stats"],
+    queryFn: () => apiClient.stats(),
+    staleTime: 60_000,
+    refetchInterval: CORPUS_STATS_REFRESH_MS,
+    refetchOnWindowFocus: true,
+  });
   return data;
 }
 

@@ -8,6 +8,7 @@ import { Check, Copy, fmt, fmtK, FoldHead, Logo, Num, Panel, Prompt, Q, RangeHis
 import { Download } from "lucide-react";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { apiClient } from "@/integrations/api/client";
+import { useCorpusStats } from "@/components/site/kit";
 import { loadAtlas } from "@/lib/atlas";
 import { snapshotView, type Snapshot } from "@/lib/atlas-snapshot";
 import { choicesWhere, describeChoices, describeFields, scoped, whereToChoices } from "@/lib/choices";
@@ -210,6 +211,11 @@ export default function Find() {
   // until the atlas is here, the page is drawn from the counts made at build time
   const snap = useMemo(() => snapshotView(snapshot), []);
   const view = rc ?? snap.rc;
+  // The cell index behind the boxes is rebuilt once a day, so it trails the shipped catalog. With nothing chosen the headline is
+  // the atlas itself, and quotes the live catalog totals (the same source as every other page) when they are ahead of the index.
+  const live = useCorpusStats();
+  const wholeAtlas = !q && !hasChoices(choices);
+  const head = wholeAtlas && live ? { cells: Math.max(view.cells, live.cells_in_files), samples: Math.max(view.samples, live.samples_in_files), studies: Math.max(view.studies, live.studies_with_files) } : view;
   // the whole atlas with every box checked: the order of every panel's values, and the scale of the age and year histograms
   const atlasRc = useMemo(() => (cube ? cube.recount(noChoices()) : snap.rc), [cube, snap]);
   const levels = useMemo(() => Object.fromEntries(FIELDS.map((f) => [f.key, atlasLevels(atlasRc.fields[f.key])])) as Record<string, Level[]>, [atlasRc]);
@@ -435,9 +441,9 @@ export default function Find() {
                 )}
               </div>
               <div className="headline">
-                <Num className="n" value={view.cells} />
+                <Num className="n" value={head.cells} />
                 <span className="of">
-                  cells · {fmt(view.samples)} samples · {plural(view.studies, "study", "studies")}
+                  cells · {fmt(head.samples)} samples · {plural(head.studies, "study", "studies")}
                   {cube?.qcBasis === "estimate" && " · about, until the cell index counts the ranges"}
                 </span>
                 {!rc ? (
