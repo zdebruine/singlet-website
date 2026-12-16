@@ -63,23 +63,80 @@ export interface CellIndex {
 }
 
 const CURRENT_TTL_MS = 60_000;
-let current: { at: number; version: string } | null = null;
+/** Each isolate refreshes the pointer 0-20 s late, so isolates that started together do not all re-read it (and all rebuild) on the same tick. */
+const CURRENT_JITTER_MS = 20_000;
+/** After a failed load the isolate answers "unavailable" at once for this long, so a burst of requests is not a burst of retries. */
+const FAIL_COOLDOWN_MS = 5_000;
+const FETCH_TIMEOUT_MS = 8_000;
+const MAX_RETRIES = 2;
+const RETRY_BASE_MS = 200;
+
+/** The index could not be loaded (fetch failed, timed out, or the body was not an index). The routes answer 503 with Retry-After. */
+export class IndexUnavailableError extends Error {
+  readonly retryAfter: number;
+  constructor(message: string, retryAfter = 15, cause?: unknown) {
+    super(message, cause === undefined ? undefined : { cause });
+    this.name = "IndexUnavailableError";
+    this.retryAfter = retryAfter;
+  }
+}
+
+let current: { at: number; version: string; jitter: number } | null = null;
+let currentInflight: Promise<string> | null = null;
 let memo: { version: string; index: Promise<CellIndex> } | null = null;
+/** the last index that loaded, kept to answer from when a newer version cannot be fetched */
+let last: CellIndex | null = null;
+let failed: { at: number; error: IndexUnavailableError } | null = null;
 
 /** Test hook. */
 export function clearCellIndexMemo(): void {
   current = null;
+  currentInflight = null;
   memo = null;
+  last = null;
+  failed = null;
 }
 
 export type Fetcher = (url: string, ttl: number) => Promise<Response>;
 
-const edgeFetch: Fetcher = (url, ttl) => fetch(url, { cf: { cacheEverything: true, cacheTtl: ttl } } as RequestInit);
+const edgeFetch: Fetcher = (url, ttl) =>
+  fetch(url, { cf: { cacheEverything: true, cacheTtl: ttl }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) } as RequestInit);
 
-async function fetchOk(f: Fetcher, url: string, ttl: number): Promise<Uint8Array> {
-  const res = await f(url, ttl);
-  if (!res.ok) throw new Error(`${url} answered ${res.status}`);
-  return new Uint8Array(await res.arrayBuffer());
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/** Full-jitter backoff: a random wait in [0, base * 2^attempt), so isolates that failed together do not retry together. */
+function backoffMs(attempt: number, random: () => number = Math.random): number {
+  return Math.floor(random() * RETRY_BASE_MS * 2 ** attempt);
+}
+
+export interface RetryOpts {
+  sleep?: (ms: number) => Promise<void>;
+  random?: () => number;
+}
+
+/** One object from the data service: at most MAX_RETRIES more tries on a network error, timeout, 429 or 5xx (never on a 404 or other 4xx). */
+async function fetchOk(f: Fetcher, url: string, ttl: number, o: RetryOpts = {}): Promise<Uint8Array> {
+  let err: unknown;
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    if (attempt > 0) await (o.sleep ?? sleep)(backoffMs(attempt - 1, o.random));
+    try {
+      const res = await f(url, ttl);
+      if (res.ok) return new Uint8Array(await res.arrayBuffer());
+      err = new Error(`${url} answered ${res.status}`);
+      if (res.status !== 429 && res.status < 500) break;
+    } catch (e) {
+      err = e;
+    }
+  }
+  throw new IndexUnavailableError(err instanceof Error ? err.message : String(err), 15, err);
+}
+
+function parseJson<T>(buf: Uint8Array, what: string): T {
+  try {
+    return JSON.parse(new TextDecoder().decode(buf)) as T;
+  } catch (e) {
+    throw new IndexUnavailableError(`${what} is not valid JSON`, 15, e);
+  }
 }
 
 /** Every column of an SCX object, decoded. */
@@ -100,27 +157,42 @@ export function decodeScxTable(buf: Uint8Array): Record<string, Uint32Array> {
   return out;
 }
 
-async function currentVersion(f: Fetcher, now: number): Promise<string> {
-  if (current && now - current.at < CURRENT_TTL_MS) return current.version;
-  const doc = JSON.parse(new TextDecoder().decode(await fetchOk(f, s1Url("s1/cidx/current.json"), 60))) as { version?: string };
-  if (!doc.version || !/^\d{8}T\d{4}Z-[0-9a-f]{8}$/.test(doc.version)) throw new Error("the cell index has no current version");
-  current = { at: now, version: doc.version };
-  return doc.version;
+async function currentVersion(f: Fetcher, now: number, o: RetryOpts): Promise<string> {
+  if (current && now - current.at < CURRENT_TTL_MS + current.jitter) return current.version;
+  // one pointer read per isolate at a time, however many requests are waiting
+  currentInflight ??= (async () => {
+    try {
+      const doc = parseJson<{ version?: unknown }>(await fetchOk(f, s1Url("s1/cidx/current.json"), 60, o), "current.json");
+      if (typeof doc.version !== "string" || !/^\d{8}T\d{4}Z-[0-9a-f]{8}$/.test(doc.version)) throw new IndexUnavailableError("the cell index has no current version");
+      current = { at: now, version: doc.version, jitter: Math.floor((o.random ?? Math.random)() * CURRENT_JITTER_MS) };
+      return doc.version;
+    } finally {
+      currentInflight = null;
+    }
+  })();
+  return currentInflight;
 }
 
-async function loadIndex(f: Fetcher, version: string): Promise<CellIndex> {
+async function loadIndex(f: Fetcher, version: string, o: RetryOpts): Promise<CellIndex> {
   const t0 = Date.now();
   let bytes = 0;
   const get = async (key: string, ttl: number) => {
-    const b = await fetchOk(f, s1Url(key), ttl);
+    const b = await fetchOk(f, s1Url(key), ttl, o);
     bytes += b.length;
     return b;
   };
-  const d = JSON.parse(new TextDecoder().decode(await get(`s1/cidx/v/${version}.json`, 86400))) as IndexDirectory;
-  if (d.format !== "singlet-cidx" || d.format_version > 1) throw new Error("unsupported cell index format");
+  const d = parseJson<IndexDirectory>(await get(`s1/cidx/v/${version}.json`, 86400), `index ${version}`);
+  if (d.format !== "singlet-cidx" || d.format_version > 1) throw new IndexUnavailableError("unsupported cell index format");
+  if (!d.summary?.key || !d.samples?.key || !d.dicts || !d.plan) throw new IndexUnavailableError(`index ${version} is missing parts`);
   const [sumBuf, smpBuf] = await Promise.all([get(d.summary.key, 86400), get(d.samples.key, 86400)]);
-  const s = decodeScxTable(sumBuf);
-  const t = decodeScxTable(smpBuf);
+  let s: Record<string, Uint32Array>;
+  let t: Record<string, Uint32Array>;
+  try {
+    s = decodeScxTable(sumBuf);
+    t = decodeScxTable(smpBuf);
+  } catch (e) {
+    throw new IndexUnavailableError(`index ${version} could not be decoded`, 15, e);
+  }
   const maxSo = Math.max(d.samples.max_so ?? 0, ...(t.so.length ? [t.so[t.so.length - 1]] : [0]));
   const gsmOf = new Uint32Array(maxSo + 1);
   const gseOf = new Uint32Array(maxSo + 1);
@@ -164,16 +236,39 @@ async function loadIndex(f: Fetcher, version: string): Promise<CellIndex> {
   };
 }
 
-/** The current cell index, decoded (memoised per isolate; a new version is picked up within a minute). */
-export async function cellIndex(opts: { fetcher?: Fetcher; now?: number } = {}): Promise<CellIndex> {
+/**
+ * The current cell index, decoded (memoised per isolate; a new version is picked up within a minute or so). A failed fetch is retried at
+ * most twice with jittered backoff; if the data service stays down the isolate keeps answering from the last index it loaded, and with
+ * none it throws IndexUnavailableError (a handled 503 at the routes), remembering the failure for a few seconds.
+ */
+export async function cellIndex(opts: { fetcher?: Fetcher; now?: number } & RetryOpts = {}): Promise<CellIndex> {
   const f = opts.fetcher ?? edgeFetch;
-  const version = await currentVersion(f, opts.now ?? Date.now());
-  if (!memo || memo.version !== version) {
-    const p = loadIndex(f, version);
-    memo = { version, index: p };
-    p.catch(() => {
-      if (memo?.index === p) memo = null;
-    });
+  const now = opts.now ?? Date.now();
+  if (failed && now - failed.at < FAIL_COOLDOWN_MS) {
+    if (last) return last;
+    throw failed.error;
   }
-  return memo.index;
+  try {
+    const version = await currentVersion(f, now, opts);
+    if (!memo || memo.version !== version) {
+      const p = loadIndex(f, version, opts);
+      memo = { version, index: p };
+      p.then(
+        (ix) => {
+          last = ix;
+        },
+        () => {
+          if (memo?.index === p) memo = null;
+        }
+      );
+    }
+    const ix = await memo.index;
+    failed = null;
+    return ix;
+  } catch (e) {
+    const err = e instanceof IndexUnavailableError ? e : new IndexUnavailableError(e instanceof Error ? e.message : String(e), 15, e);
+    failed = { at: now, error: err };
+    if (last) return last;
+    throw err;
+  }
 }
