@@ -173,7 +173,10 @@ describe("contrasts that recur across studies", async () => {
   it("folds doses away when matching the two levels", () => {
     expect(canonLevel("dexamethasone, 100 nM")).toBe(canonLevel("dexamethasone, 1 uM"));
     expect(canonLevel("dexamethasone, 24 h")).toBe("dexamethasone");
-    expect(canonLevel("vehicle (DMSO)")).toBe("vehicle dmso");
+    expect(canonLevel("vehicle (DMSO)")).toBe("vehicle");
+    expect(canonLevel("healthy donors")).toBe(canonLevel("Healthy control"));
+    expect(canonLevel("WT")).toBe("wild type");
+    expect(canonLevel("day 7")).toBe("");
   });
 
   it("counts the studies that make the same contrast, and keeps the one-off out", () => {

@@ -666,15 +666,23 @@ interface Instance {
   profile: Map<Covariate, Map<string, number>>;
 }
 
-/** A level label with doses and times folded away, so "dexamethasone, 100 nM" and "dexamethasone, 1 uM" are one level. */
+/**
+ * A level label as the contrast is matched on: doses and times folded away ("dexamethasone, 100 nM" and "dexamethasone, 1 uM" are one level),
+ * the nouns that only say it is a comparison group dropped ("healthy control" and "healthy donors" are "healthy"), "WT" read as wild type, and
+ * the vehicle spellings read as one. Empty when nothing is left (a bare time point such as "day 7").
+ */
 export function canonLevel(label: string): string {
-  return normLabel(label)
+  const folded = normLabel(label)
     .replace(/\b\d+(?:\.\d+)?\s*(?:[nmuµμ]m|[nmuµμ]?g\/m?l|mg\/kg|iu|u\/ml|x|%)(?=\W|$)/g, " ")
     .replace(/\b\d+(?:\.\d+)?\s*(?:h|hr|hrs|hours?|d|days?|mins?|minutes?|wk|wks|weeks?)(?=\W|$)/g, " ")
     .replace(/\b(?:day|week|d|wk|hr|h)\s*\d+\b/g, " ")
     .replace(/[(),;]+/g, " ")
+    .replace(/\bwt\b/g, "wild type")
     .replace(/\s+/g, " ")
     .trim();
+  const bare = folded.replace(/\b(?:controls?|donors?|individuals?|subjects?|samples?|group|tissue)\b/g, " ").replace(/\s+/g, " ").trim();
+  const out = bare || folded;
+  return /^(?:vehicle|dmso|vehicle dmso|dmso vehicle)$/.test(out) ? "vehicle" : out;
 }
 
 const ageBand = (y: number | null): string | null => (y === null ? null : y < 1 ? "infant (under 1)" : y < 13 ? "child (1-12)" : y < 18 ? "adolescent (13-17)" : y < 65 ? "adult (18-64)" : "older adult (65+)");
@@ -728,11 +736,15 @@ function recurringInstances(idx: CellIndex, facts: SampleFacts, includeLow: bool
     const test = sideCells(s.test);
     const reference = sideCells(s.ref);
     if (!test || !reference) continue;
-    all.push({ id: s.id, gse: s.gse, canon: `${canonLevel(s.testLabel)} vs ${canonLevel(s.refLabel)}`, test: s.testLabel, reference: s.refLabel, grade: s.grade, label: s.label, testSamples: s.test.filter(ok), refSamples: s.ref.filter(ok), cells: { test, reference }, profile: new Map() });
+    const ct = canonLevel(s.testLabel);
+    const cr = canonLevel(s.refLabel);
+    // a contrast with no level of its own to match on ("day 7 vs day 0") does not recur in any useful sense
+    if (!ct || !cr || ct === cr) continue;
+    all.push({ id: s.id, gse: s.gse, canon: `${ct} vs ${cr}`, test: s.testLabel, reference: s.refLabel, grade: s.grade, label: s.label, testSamples: s.test.filter(ok), refSamples: s.ref.filter(ok), cells: { test, reference }, profile: new Map() });
   }
   const studiesOf = new Map<string, Set<string>>();
   for (const x of all) (studiesOf.get(x.canon) ?? studiesOf.set(x.canon, new Set()).get(x.canon)!).add(x.gse);
-  const instances = all.filter((x) => (studiesOf.get(x.canon)?.size ?? 0) >= 2 && x.canon.length > 3);
+  const instances = all.filter((x) => (studiesOf.get(x.canon)?.size ?? 0) >= 2);
 
   // sample-level covariates of the samples in a recurring contrast
   const memberOf: (Instance[] | undefined)[] = new Array(facts.n);
