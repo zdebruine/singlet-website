@@ -797,3 +797,73 @@ row-level count needs D1.
   optimistic.
 - `perturbation_status` stores no `unknown` value on purpose: set fields already treat "unknown" as "no value",
   so a stored one would collide. The facet renders it as "not recorded".
+
+## 13. S6: the live 500s on /api/cells, and their actual cause
+
+### 13.1 The bug
+
+`functions/_shared/cells/sample-facts.ts:439` reads:
+
+```ts
+.catch(() => epochMemo?.epoch ?? Promise.resolve("0"));
+```
+
+with `epochMemo = { at: now, epoch: p }` assigned on the next line. The intent is "on a D1 failure, fall back to
+the last epoch this isolate read". The effect is the opposite: the `.catch` callback runs *after* the
+assignment, so `epochMemo.epoch` **is `p`** — the very promise being settled. Returning it from its own
+rejection handler is a chaining cycle, and V8 rejects with a `TypeError`. **Verified by reading the code and
+reproduced in node.**
+
+Three things make it bite hard:
+
+1. The rejected promise is **memoized for `EPOCH_CHECK_S` (300 s) per isolate**, so one D1 hiccup poisons that
+   isolate for five minutes.
+2. `functions/api/cells/index.ts` awaited `factsEpoch(env.DB)` **outside any try/catch**, to build the cache
+   key — and `errorResponse`'s 503 handling wraps only the query path, which sits after it. So the rejection
+   escaped as a bare `error code: 1101`.
+3. Because it is per isolate and sticky, failures arrive in **bursts** and then stop. That is exactly the
+   pattern observed from this machine: five of seven calls failing, including a trivial control query, then
+   recovering.
+
+So a transient, recoverable D1 read error was being converted into five minutes of hard 500s on the catalog's
+main search endpoint. The guard in §13.2 removes the 500; **the root fix is one function** and is applied in
+this branch.
+
+### 13.2 What was hardened
+
+- `atlas-index.ts`: an 8 s fetch timeout; at most two retries with full-jitter backoff, on network errors, 429
+  and 5xx only and never on 4xx; a single-flight `current.json` read per isolate, refreshed 0-20 s late so
+  isolates that started together do not roll over together; a 5 s failure cooldown so a burst of requests is
+  not a burst of retries; an isolate that already holds an index keeps serving it when a newer version cannot
+  be fetched; and malformed JSON, a bad version or an undecodable object now raise a typed
+  `IndexUnavailableError` instead of escaping.
+- A new `reliability.ts`: `safeEpoch` never throws — an unreadable epoch now means the request skips the edge
+  cache rather than failing — and `guarded()` wraps the `index`, `fields`, `atlas`, `slice` and `export`
+  routes so any escaped exception becomes a 503 with a short JSON body and `Retry-After`. The `fields` and
+  `atlas` routes carried the same unguarded `factsEpoch` and are fixed too.
+- Tests cover a 5xx (exactly three calls), a 404 (no retry), a network error, malformed `current.json`, a
+  malformed directory, retry recovery, the cooldown, and the route with D1 and the index both down.
+
+### 13.3 What is *not* established
+
+The index fetch was never the problem: `current.json` returned 200 in 0.3 s naming version
+`20261216T1320Z-6ff95e11`, and the 168 KB directory and both objects (3.4 MB and 0.7 MB) returned 200 in
+0.1-0.2 s, immutable and edge-cached. The `workers/data` block rules are **not** implicated — `policy.ts`
+blocks only exact `withdrawn.json` keys and `s1/(m|cells)/GSE*` and `s1/(s|a)/GSM*`, and `s1/cidx/*` is a
+separate route.
+
+And **the production trigger was not observed**: 34 paced probes gave 30 of 30 valid calls returning 200. The
+chaining cycle is proven in code and in node, but whether D1 actually errored during the observed burst is not
+proven. Before calling this closed, someone should check the Pages Functions logs for "Chaining cycle detected"
+or D1 errors around 2026-12-16. The fix is correct either way — the `.catch` is wrong regardless of how often
+it fires.
+
+### 13.4 The same shape, elsewhere
+
+- `resolveIdentity` also performs a D1 session lookup, and other `/api/*` routes call it outside a try/catch.
+  The same class of transient D1 error would escape there as a 1101 too. Not fixed here; worth an audit.
+- `errorResponse` in `http.ts` emits 503 without `Retry-After` of its own; the new guard supplies it.
+- A stale comment in `atlas-index.ts` claims the summary has 1.5M rows. The live index has 847,927 rows plus
+  23,125 samples, so isolate memory is not a concern and was never the cause.
+
+Deploy surface: **Pages only.** Nothing in `workers/data` changed.
