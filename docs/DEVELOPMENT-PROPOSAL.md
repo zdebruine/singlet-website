@@ -468,3 +468,68 @@ from a within-study split is labelled as one or not published.
 
 And a model's self-reported confidence is never the published accuracy — it scored AUC 0.38 against 0.86 for
 a classifier trained on errors. The gold set is the number; confidence is an input to it.
+
+## 8. Workstreams
+
+Five streams, scoped so that no two own the same file. Field *definitions* belong to S1 alone; S2 is additive
+to the wire and the rail and removes no panel, because a panel should not come off the page before the axis
+that absorbs it is documented.
+
+### S1 — Vocabulary and CELLxGENE alignment
+`functions/_shared/ontology-fields.ts`, `cells/fields.ts`, `cells/sample-facts.ts`, `schema/`
+
+The three-level perturbation model of §4, crosswalked to 7.1.0's own enums (whose L2 is only five
+Discover-computed values — `chemical`, `diet`, `genetic`, `protein`, `temperature` — so ours is the finer
+grain and maps onto theirs for export). Four-value status, `control_label_source`, the `tissue_type` enum, the
+suspension derivation from the spec's 30-row assay table, `sampled_site_condition`, and a decision on
+`is_primary_data`. Closes G4, G6, G7, G25, G26, G46, G55, G56.
+
+### S2 — Trees and the facet rail
+`src/lib/cube.ts`, `functions/_shared/cells/atlas-cube.ts`, `src/components/find/parts.tsx`, `src/lib/levels.ts`
+
+The `parent` index on `terms`, which is the one change that unlocks six axes; the ontology id rendered and
+linked; Disease, Sorted population and Anatomy as trees with a declared display parent for multi-parented CL.
+Additive only. Closes G9, G10, G27.
+
+### S3 — Contrasts
+`functions/_shared/cells/contrast.ts`, `functions/api/cells/contrast.ts`, a new browser page
+
+The ranked control list with machine-readable tiers and a `confounds` field, and the cross-study
+recurring-contrast aggregation of §5.2 item 4. Builds on what §5.1 establishes already works. Closes G43, G44.
+
+### S4 — Documentation and curation benchmarks
+`src/pages/DocsLabels.tsx`, `public/data/benchmarks/`, `scripts/`
+
+The five-block template generated from `curation-<axis>.json`, and the four consistency checks that need no
+hand-labelling — sorted-gate agreement (already measured at 88.8% / 89.2% / 0%), assay stated-vs-detected,
+suspension text-vs-reads, and the sex audit of §7.1. Closes G35, G36, G39, G40, G42, and starts G52.
+
+### S5 — Genotype summaries and cell-line authentication
+`Singlet-Bio/singlet-agents`, `bench/atlas-finding/`
+
+Resolve the two inputs blocking `04_genotype.py`, run the study, and publish the first measured accuracy for
+any curated field. Then scope which derived summaries may cross the `private/` boundary — a donor-identity
+hash, an admixture vector, a `same_donor_as` edge — without moving a genotype. Closes G54, informs G23 and
+tier 4 of §5.3.
+
+### Not started here
+
+**Tissue recall (G19)** is the largest single win on the site and it is a rules-and-gold-set problem, so it
+waits on S4's gold set rather than guessing. **The age clock (G51)** waits on S5, because its only honest
+form needs per-cell-type donor aggregation and the duplicate-donor rate. **Sample source (G20)** is 50
+records of reading and belongs to whoever owns the mapping rules after S1.
+
+## 9. Decisions for the owner
+
+1. **Align to CELLxGENE 7.1.0 now?** Nine datasets out of ~2,308 use the perturbation fields. Today it is a
+   rename; in two years it is a migration of 23,000 samples. Highest leverage item in the document.
+2. **Four-value perturbation status.** Splitting `none` from `control` changes what existing filters return.
+3. **Does Donor come off the page?** It carries no information (G12) but it is the most legible phrasing of
+   "healthy vs diseased" for a non-expert. The alternative is to keep the words inside Disease.
+4. **Show `model-candidate` values?** Study designs are 90-92% covered and invisible. Showing them marked is
+   more useful and more honest than hiding them, but it puts model-proposed values into facet counts.
+5. **The gold set is a person's week**, and it cannot be delegated to a model without defeating its purpose.
+6. **What may cross the `private/` boundary** (§5.4). The current rule is absolute and was chosen
+   deliberately; a donor hash and an admixture vector are derived summaries, not genotypes, but that is a
+   judgement about re-identification risk and it is the owner's to make, not a developer's.
+7. **ChEBI's licence** (BY vs BY-SA) needs one email before any compound vocabulary ships.
