@@ -467,3 +467,88 @@ asked about directly.
 panel except Assay, Chemistry and Year — and have no panel at all. They are model-curated and marked as
 candidates, which is a good reason to label them, not a reason to hide them. Section 3's `model-candidate`
 class exists precisely so they can be shown honestly.
+
+## 13. What the rest of the field does, and what seqout does
+
+### 13.1 seqout exists and is a direct competitor
+
+**seqout** (https://seqout.org, code https://github.com/saketlab/seqout, BSD-3, CRAN `seqout` 0.3.0 published
+2026-12-04) is a metadata-harmonisation and search layer over GEO, SRA, ENA, ArrayExpress, DDBJ and
+CNCB-NGDC, from Saket Choudhary's lab at IIT Bombay. Its citation is self-published — a BibTeX `@misc`
+pointing at the website. No preprint, no DOI.
+
+Live from its own API: 484,969 enriched projects, **16,643,883 enriched samples**, with per-field fill and
+cardinality published per column — tissue 14.76M filled / 44,904 distinct; treatment 11.72M / 494,711;
+disease 11.57M / 19,803; cell_type 4.94M / 39,087. Those cardinalities matter: at 44,904 distinct tissues
+the harmonised fields are still largely *normalised free text*. The ontology ids are a separate, thinner
+layer (`*_ontology_id`), not a collapse of the text.
+
+What it exposes that this catalog does not:
+
+- **Ontology-id filters with a descendant toggle** (`include_descendants`), over MONDO, UBERON, CL, EFO —
+  the difference between "all liver disease" and "exactly MONDO:0005061".
+- **The match tier as data.** `OntologyMatch()` returns which of exact / normalised / fuzzy / partial fired,
+  plus a word-overlap score. Users are told to read the fuzzy and partial rows before trusting them.
+- **Per-field coverage in the facet UI** — "cell_type: 4.9M of 16.6M" beside the facet, so a user sees what a
+  filter will silently cost them.
+- **Synonym expansion that can be switched off per ontology** (`exclude_ontology` across eight).
+- **Read-derived facets**: microbial detection with evidence thresholds (`breadth_frac`, `kmer_mass`,
+  `validated_only`), `has_matrix`, and expression-inferred sex with a dual-evidence verdict and confidence.
+- **A natural-language parse you can inspect without running it** (`SeqoutSearchNL(dry_run = TRUE)` returns
+  `q`, `filters`, `matched`, `excluded`, `warnings`).
+
+Three of those — the match tier, per-field coverage beside the facet, and the inspectable parse — are
+directly on the path this plan already proposes, and are cheap here.
+
+### 13.2 Almost nobody publishes an accuracy number
+
+| Project | Annotation method | Published benchmark |
+|---|---|---|
+| CELLxGENE Discover | submitter-supplied, rule-validated; **no annotation pipeline** | none |
+| Human Cell Atlas | manual wrangling + ZOOMA lookup | none |
+| Single Cell Portal | submitter-supplied, validated against OLS | none |
+| Single Cell Expression Atlas | EBI curators, semi-automatic | none for curation |
+| DISCO | manual (v2 reverted from automatic) | none; confidence tiers uncalibrated in print |
+| scBaseCount (~502M cells) | LLM agent hierarchy | **none** — Methods describes an evaluation and reports no value |
+| Pan-human Azimuth | MLP, calibrated | accuracy and F1 only in an unlabelled bar chart |
+| seqout | rule-based | 8.8% of labels needed correction; neighbour agreement 4% / 33% / 94% |
+| MetaSRA | algorithmic + logistic regression | accuracy 0.845 (n=367); real-value precision 0.989 / recall 0.672 |
+| Gemma strain/cell line (Database 2026) | GPT-4o + RAG | **strain 77%, cell line 59%** over 9,390 experiments |
+| Gemma agentic workflow | LLM tiers, ~25 calls/dataset | **F1 0.62 on factor values against a curator ceiling of ~0.55** |
+| GEOMeta | GPT-5, 32 agents | 79-97% on a development set the authors say is not held out |
+
+Four of the big atlases apply no automated annotation at all, so there is nothing to benchmark — their
+automation is lookup, not prediction. But the two largest predictors, scBaseCount and Pan-human Azimuth, both
+predict at scale and neither reports a usable number.
+
+**The bar is low, and that is the opening.** A measured, reproducible agreement number published next to each
+filter would make this the most transparent catalog in the field. Section 5's gold set is how; section 11's
+sorted-population check is one free instalment.
+
+### 13.3 Three things to copy exactly
+
+1. **The neighbour-agreement benchmark.** seqout integrates, takes k nearest neighbours from *other* studies,
+   and reports what share share the raw deposited label, the ontology term, and the rolled-up lineage: 4% →
+   33% → **94%**. It needs no gold standard, runs on this catalog's own data, and measures the thing that
+   actually matters — whether a harmonised label means the same thing across studies. It is also the most
+   persuasive single argument for harmonisation found anywhere in this survey, and it doubles as the argument
+   for filtering at lineage level rather than leaf level.
+2. **Report against a curator ceiling.** The UBC Gemma team measured inter-curator agreement on their own
+   corpus (~0.55 F1) and reported their model against it. That turns an awkward "62%" into "near the human
+   ceiling", and it is the honest denominator for every number in section 5. Nobody else does this.
+3. **Never ship a model's self-reported confidence.** The same team found the LLM's own confidence was
+   *anti*-discriminative (AUC 0.38) while a separately trained error classifier reached 0.86. If a
+   `model-candidate` class is introduced here, its score must come from a held-out error model, not from the
+   model that made the call.
+
+A fourth, from CELLxGENE: **pin ontology releases by date** (they name CL 2026-03-26, MONDO 2026-05-05,
+UBERON 2026-04-01). Re-annotation diffs are only reviewable if the ontology version is fixed.
+
+And a framing point, since two independent papers found LLMs surfacing real errors in human curation (the
+Gemma study found 247 errors, ~2%, in its own gold standard): any model pass here should be presented as an
+**auditor**, not a replacement for curation.
+
+*Sourcing: the seqout findings are first-hand from its live API, CRAN record, source and vignettes. In the
+comparison table, MetaSRA's 0.845 and Database 2026's 77%/59% were verified against the papers directly;
+Elucidata's "93%" is abstract-only, GEOMeta's figures are the authors' own development set, and Pan-human
+Azimuth's accuracy exists only as a figure. Treat those three as unverified.*
