@@ -1048,6 +1048,7 @@ export async function assessStudy(ctx: SampleQcArgs, args: Record<string, unknow
     missing_metadata,
     fit,
     completeness: d.completeness,
+    annotation: d.annotation ? { labels: d.annotation.labels, sample_facts: d.annotation.sample_facts, note: d.annotation.note } : null,
     year: d.meta?.year ?? null,
     pubmed_ids: d.series.pubmed_ids,
     study_url: `${SITE}/study/${gse}`,
@@ -1066,6 +1067,7 @@ export async function assessStudy(ctx: SampleQcArgs, args: Record<string, unknow
   if (structured.file.per_sample_files.length) lines.push(`Per sample: ${structured.file.per_sample_files.join(", ")}.`);
   lines.push(`Samples: ${fmt(d.series.n_gsm_done)} processed of ${fmt(d.series.n_gsm_total)} on GEO${d.series.n_gsm_failed ? `, ${fmt(d.series.n_gsm_failed)} failed` : ""}.`);
   for (const n of d.completeness.notes) lines.push(`Completeness: ${n}`);
+  if (d.annotation?.note) lines.push(`Annotations: ${d.annotation.note}`);
   if (conditionLines.length) {
     lines.push("Conditions:");
     for (const c of conditionLines) lines.push(`- ${c}`);

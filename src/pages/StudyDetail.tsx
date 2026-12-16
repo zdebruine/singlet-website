@@ -376,6 +376,11 @@ const StudyDetail = () => {
           {series.reference_mismatch_note}
         </div>
       )}
+      {data?.annotation?.note && (
+        <div role="note" className="mb-4 border border-border bg-muted/40 text-muted-foreground px-4 py-3 text-[13px]" style={{ borderRadius: 3 }}>
+          {data.annotation.note}
+        </div>
+      )}
       <header className="mb-3">
         <div className="flex items-center gap-x-3 gap-y-1 flex-wrap text-[13px]">
           <Link to="/browse" className="text-muted-foreground hover:text-foreground" aria-label="Back to Browse">

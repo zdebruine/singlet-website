@@ -19,6 +19,7 @@ import { QC_LOW_MESSAGE, QC_RULES, effectiveReasons } from "./qc-rules";
 type TierRow = { gsm_id: string; qc_tier: number; median_genes: number | null; mapping_rate: number | null; n_cells_called: number | null; qc_tier_campaign: number | null; qc_reasons: string | null };
 import { parseCharacteristics, summarizeConditions, type ConditionSummary } from "./conditions";
 import { exclusionFor, studyCompleteness, type Completeness, type Exclusion } from "./completeness";
+import { studyAnnotation, type StudyAnnotation } from "./annotation-state";
 import { cellCountVerdict, type CellCountVerdict } from "./suspect-cells";
 import { statusText } from "./search-core";
 import { organismToCommon } from "./vocab";
@@ -141,6 +142,8 @@ export interface StudyDetail {
   publications: Record<string, unknown>[];
   /** Where every GEO sample of the series ended up. */
   completeness: Completeness;
+  /** Whether label facts and GEO sample facts have landed for the shipped samples (./annotation-state); null when none shipped. */
+  annotation: StudyAnnotation | null;
 }
 
 export const GSE_RE = /^GSE\d+$/;
@@ -427,5 +430,6 @@ export async function loadStudy(db: D1Database, rawId: string): Promise<StudyDet
     conditions_label: summary.label,
     publications: pubsResult.results,
     completeness,
+    annotation: await studyAnnotation(db, id),
   };
 }

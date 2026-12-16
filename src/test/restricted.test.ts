@@ -43,6 +43,12 @@ describe("restricted members", () => {
     }
   });
 
+  it("refuses the pipeline's private tree and read-level files (upload review 2026-12-16)", () => {
+    for (const rel of ["private/genotype/donors.vcf.gz", "private/hla/calls.tsv", "private", "restricted/x.tsv", "nonhost/nonhost_confirmed_reads.bin",
+                       "reads.bam", "x/r1.fastq.gz", "a.1fq"]) expect(isRestrictedMember(rel), rel).toBe(true);
+    for (const rel of ["nonhost/nonhost_summary.json", "nonhost/nonhost_candidates.tsv", "cr4_probe/cr4_SJ.out.tab", "privates.tsv"]) expect(isRestrictedMember(rel), rel).toBe(false);
+  });
+
   it("is deny by default inside donor/ and mt/", () => {
     expect(isRestrictedMember("donor/new_output.tsv")).toBe(true);
     expect(isRestrictedMember("mt/new_output.tsv")).toBe(true);

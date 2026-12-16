@@ -510,6 +510,8 @@ export interface GseDetailResponse {
   conditions_label: string;
   publications: PublicationRow[];
   completeness: Completeness | null;
+  /** Whether label facts and GEO sample facts have landed for the shipped samples (functions/_shared/annotation-state). */
+  annotation?: { labels: Record<string, number>; sample_facts: Record<string, number>; note: string | null } | null;
 }
 
 export interface GsmDetailResponse {
