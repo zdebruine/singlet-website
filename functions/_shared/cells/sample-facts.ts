@@ -37,6 +37,7 @@ import {
   sampleSource,
   SOURCE_TO_SAMPLE_KIND,
   SOURCE_TO_TISSUE_TYPE,
+  suspensionByAssay,
   tissueGeneral,
   type SampleSource,
 } from "../ontology-fields";
@@ -280,6 +281,16 @@ export async function buildFacts(db: D1Database): Promise<FactsWire> {
     const t = ASSAY_BY_CHEMISTRY[String(r.chemistry ?? "")];
     if (t) ((wire.terms.assay ??= {})[t] ??= []).push(i);
   });
+  // suspension type the assay fixes (spatial: na), for samples no stored value covers; where the spec allows both, the stored value stands
+  {
+    const stored = wire.sets.suspension_type ?? {};
+    const has = new Set<number>();
+    for (const l of Object.values(stored)) for (const i of l) has.add(i);
+    for (const [t, list] of Object.entries(wire.terms.assay ?? {})) {
+      const v = suspensionByAssay(t);
+      if (v) for (const i of list) if (!has.has(i)) addSet("suspension_type", v, i);
+    }
+  }
   for (const [t, def] of Object.entries(EFO_TERMS)) {
     wire.labels[t] = def.label;
     wire.ancestors[t] = efoAncestors(t);

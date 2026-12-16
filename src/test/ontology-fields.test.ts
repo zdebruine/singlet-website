@@ -8,7 +8,7 @@ import { parseWhere, QueryError, runCellQuery, type Expr } from "../../functions
 import { buildContrast, parseContrastRequest, suggestControl } from "../../functions/_shared/cells/contrast";
 import { fieldsBody } from "../../functions/_shared/cells/http";
 import { fieldDef, FIELDS } from "../../functions/_shared/cells/fields";
-import { CXG_PERTURBATION_TYPE, cxgPerturbationTypes, MODALITY_BY_TYPE, PERTURBATION_MODALITIES, PERTURBATION_TYPES, perturbationModalities, perturbationStatus, perturbationSummary, sampleSource, SOURCE_TO_SAMPLE_KIND, SOURCE_TO_TISSUE_TYPE, tissueGeneral } from "../../functions/_shared/ontology-fields";
+import { suspensionByAssay, CXG_PERTURBATION_TYPE, cxgPerturbationTypes, MODALITY_BY_TYPE, PERTURBATION_MODALITIES, PERTURBATION_TYPES, perturbationModalities, perturbationStatus, perturbationSummary, sampleSource, SOURCE_TO_SAMPLE_KIND, SOURCE_TO_TISSUE_TYPE, tissueGeneral } from "../../functions/_shared/ontology-fields";
 import { buildCube, type CubeWire } from "../../functions/_shared/cells/cube";
 import { Cube, noChoices } from "../lib/cube";
 import { choicesWhere, whereToChoices } from "../lib/choices";
@@ -175,6 +175,17 @@ describe("perturbation summary", () => {
     expect(perturbationSummary([{ type: "small molecule", role: "perturbed" }])).toBe("treated");
     expect(perturbationSummary([{ type: "small molecule", role: "vehicle control" }])).toBe("control");
     expect(perturbationSummary([{ type: "natural genetic variant", role: "perturbed" }])).toBeNull();
+  });
+});
+
+describe("suspension type from the assay", () => {
+  it("fixes it where the CELLxGENE table allows one value, and not where it allows two", () => {
+    expect(suspensionByAssay("EFO:0010961")).toBe("na");
+    expect(suspensionByAssay("EFO:0008992")).toBe("na");
+    expect(suspensionByAssay("EFO:0007045")).toBe("nucleus");
+    for (const t of ["EFO:0008796", "EFO:0008919", "EFO:0700003", "EFO:0008877", "EFO:0008679", "EFO:0008853", "EFO:0008953"]) expect(suspensionByAssay(t), t).toBe("cell");
+    for (const t of ["EFO:0009922", "EFO:0009900", "EFO:0030004", "EFO:0008722", "EFO:0008780", "EFO:0009919", "EFO:0030028"]) expect(suspensionByAssay(t), t).toBeNull();
+    expect(suspensionByAssay("EFO:0030059")).toBeNull();
   });
 });
 

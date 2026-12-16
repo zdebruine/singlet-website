@@ -230,6 +230,26 @@ export function tissueGeneral(term: string, ancestors: readonly string[]): strin
 
 export const SUSPENSION_TYPES = ["cell", "nucleus", "na"] as const;
 
+/**
+ * CELLxGENE 7.1.0 suspension_type by assay (the 26-row table of schema.md; read 2026-12-16). Only the entries a reads-proven assay can
+ * reach are keyed by EFO id; `anc` lists the spec's own ids a term descends from, since EFO_TERMS holds only the terms we emit.
+ * A single allowed value is determined by the assay; two allowed values (10x, Drop-seq, inDrop, SPLiT-seq, sci-RNA-seq3 ...) are
+ * not, and the value then comes from the sample's reads or text. Never inferred from silence.
+ */
+export const SUSPENSION_BY_ASSAY: { ids: string[]; allowed: readonly ("cell" | "nucleus" | "na")[] }[] = [
+  { ids: ["EFO:0007045"], allowed: ["nucleus"] }, // ATAC-seq and descendants
+  { ids: ["EFO:0008994", "EFO:0030005", "EFO:0010961", "EFO:0008992"], allowed: ["na"] }, // spatial transcriptomics and descendants (Visium), MERFISH
+  { ids: ["EFO:0008796", "EFO:0008919", "EFO:0008877", "EFO:0008679", "EFO:0008853", "EFO:0008953", "EFO:0700003", "EFO:0700004", "EFO:0030002"], allowed: ["cell"] }, // MARS-seq, Seq-Well, Quartz-seq, CEL-seq, Patch-seq, STRT-seq, BD Rhapsody, microwell-seq
+  { ids: ["EFO:0030080", "EFO:0008722", "EFO:0008780", "EFO:0009919", "EFO:0030028", "EFO:0010010", "EFO:0010184"], allowed: ["cell", "nucleus"] }, // 10x, Drop-seq, inDrop, SPLiT-seq, sci-RNA-seq3, CEL-seq2, Smart-like
+];
+
+/** The suspension type the spec fixes for an assay term (and its ancestors), or null where the spec allows more than one or is silent. */
+export function suspensionByAssay(term: string, ancestors: readonly string[] = efoAncestors(term)): "cell" | "nucleus" | "na" | null {
+  const have = new Set([term, ...ancestors]);
+  const hit = SUSPENSION_BY_ASSAY.find((r) => r.ids.some((x) => have.has(x)));
+  return hit && hit.allowed.length === 1 ? hit.allowed[0] : null;
+}
+
 /** Perturbation types (sample_perturbation.perturbation_type), closed list, with the EFO / OBI anchor of each (checked on OLS). */
 export const PERTURBATION_TYPES: Record<string, string | null> = {
   CRISPRko: "EFO:0000510",
