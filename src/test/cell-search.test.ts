@@ -10,10 +10,10 @@ import { assertQuestionUnderstood, cacheKey, fieldsBody, parseCellRequest, unmap
 import { cellLineTypes, sampleColumns } from "../../functions/_shared/cells/export";
 import { withCellLines } from "../../functions/_shared/cells/cell-lines";
 import { buildAtlasCube } from "../../functions/_shared/cells/atlas-cube";
-import { Cube, exactQc, NONE, noChoices, planParts, type Choices, type CubeWire } from "../lib/cube";
+import { Cube, exactQc, NONE, noChoices, planParts, absenceLabel, ABSENCE, type Choices, type CubeWire } from "../lib/cube";
 import { anyOf, choicesWhere, scoped, whereToChoices, type FilterInfo } from "../lib/choices";
 import { decodeAtlas } from "../lib/atlas";
-import { atlasLevels, levelRows, NO_NOT_RECORDED, sortLevels, type SortBy } from "../lib/levels";
+import { atlasLevels, diseaseHeading, levelRows, matchLevel, NO_NOT_RECORDED, stageBand, sortLevels, type SortBy } from "../lib/levels";
 import { cellTypeSentence, promptFor } from "../lib/prompt";
 
 const cellTypes = [
@@ -133,7 +133,7 @@ function makeFacts() {
       "CL:0000945": "lymphocyte of B lineage",
       CVCL_0004: "K-562",
     },
-    synonyms: { lung: ["UBERON:0002048"], liver: ["UBERON:0002107"], "lung cancer": ["MONDO:0008903"], cancer: ["MONDO:0004992"], tumor: ["MONDO:0005070"], "t cell": ["CL:0000084"], "k 562": ["CVCL_0004"], k562: ["CVCL_0004"] },
+    synonyms: { lung: ["UBERON:0002048"], liver: ["UBERON:0002107"], "lung cancer": ["MONDO:0008903"], cancer: ["MONDO:0004992"], tumor: ["MONDO:0005070"], "t cell": ["CL:0000084"], "k 562": ["CVCL_0004"], k562: ["CVCL_0004"], "cytotoxic t cell": ["CL:0000625"], tc: ["CL:0000625"], nsclc: ["MONDO:0008903"], hepatic: ["UBERON:0002107"] },
   };
   return hydrateFacts(wire, 0, "edge");
 }
@@ -562,6 +562,11 @@ describe("atlas cube: the browser's recount and filters agree with the API", () 
       (c) => (c.out.tissue = new Set([NONE, liver])),
       (c) => (c.out.tissue = new Set([NONE, liver, lung])),
       (c) => (c.out.organism = new Set([1])),
+      // the fields that name a kind of sample list "not a ..." too, and it can be unchecked
+      (c) => (c.out.cell_line = new Set([NONE])),
+      (c) => (c.out.perturbation = new Set([NONE])),
+      (c) => (c.out.tumor_sample_type = new Set([NONE])),
+      (c) => (c.out.sorted = new Set([NONE])),
       (c) => c.studies.add(0),
       (c) => (c.age = [20, 70]),
       (c) => ((c.age = [20, 70]), (c.noAge = true)),
@@ -783,5 +788,224 @@ describe("facet counts survive the value cut", () => {
     expect(r.coverage.cell_type).toBe(known);
     const body = fieldsBody({ idx: wide, facts }) as { fields: { name: string; coverage: { cells: number } | null }[] };
     expect(body.fields.find((f) => f.name === "cell_type")?.coverage).toMatchObject({ cells: known });
+  });
+});
+
+describe("search rail: type-ahead by synonym and id, with ancestors", () => {
+  const atlas = async () => {
+    const info = async () => new Map([["GSE1", { title: "A study", year: 2021, pmid: "12345", authors: "Doe J, Roe R" }]]);
+    const built = await buildAtlasCube(idx, facts, info);
+    const raw = await new Response(new Blob([built.body]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    return new Cube(decodeAtlas(raw) as unknown as CubeWire);
+  };
+  const levelsOf = (c: Cube, field: string) => {
+    const rc = c.recount(noChoices());
+    return { rc, levels: atlasLevels(rc.fields[field], (k) => c.termInfo(field, k)) };
+  };
+
+  it("puts synonyms, ids and ancestors on the wire for the terms the page lists, never a synonym equal to the label", async () => {
+    const c = await atlas();
+    const cd8 = c.w.cell_types.find((t) => t.id === "CL:0000625")!.id!;
+    expect(c.w.term_syn?.[cd8]).toEqual(expect.arrayContaining(["cytotoxic t cell", "tc"]));
+    expect(c.w.term_syn?.["UBERON:0002048"] ?? []).not.toContain("lung");
+    expect(c.w.term_syn?.["MONDO:0008903"]).toContain("nsclc");
+    expect(c.w.term_anc?.["MONDO:0008903"]).toEqual(expect.arrayContaining(["MONDO:0004992", "MONDO:0005070"]));
+    expect(c.w.anc_labels?.["MONDO:0004992"]).toBe("cancer");
+    // only terms the atlas lists
+    expect(c.w.term_syn?.["CL:0000084"] ?? []).not.toContain("k562");
+  });
+
+  it("finds a cell type by synonym or id, with its cell count and the calls above it", async () => {
+    const c = await atlas();
+    const { levels } = levelsOf(c, "cell_type");
+    const find = (q: string) => levelRows(levels, [], "most", { find: q });
+    const bySyn = find("cytotoxic");
+    expect(bySyn.map((r) => r.label)).toEqual(["CD8-positive, alpha-beta T cell"]);
+    expect(bySyn[0].via).toBe("cytotoxic t cell");
+    expect(bySyn[0].atlas).toBeGreaterThan(0);
+    expect(bySyn[0].path).toEqual(["T cell"]);
+    expect(find("CL:0000625").map((r) => r.label)).toEqual(["CD8-positive, alpha-beta T cell"]);
+    expect(find("cl:0000625")[0].via).toBe("CL:0000625");
+    // a label match outranks a synonym match
+    expect(find("t cell")[0].label).toBe("T cell");
+    expect(find("tc").map((r) => r.via)).toContain("tc");
+    expect(find("zzz")).toEqual([]);
+  });
+
+  it("covers anatomy, disease and cell line, and 'healthy' finds normal", async () => {
+    const c = await atlas();
+    const names = (field: string, q: string) => levelRows(levelsOf(c, field).levels, [], "most", { find: q }).map((r) => r.label);
+    expect(names("tissue", "hepatic")).toEqual(["liver"]);
+    expect(names("disease", "nsclc")).toEqual(["lung cancer"]);
+    expect(names("disease", "healthy")).toEqual(["healthy donors (normal)"]);
+    expect(names("cell_line", "CVCL_0004")).toEqual(["K-562"]);
+    const lung = levelsOf(c, "tissue").levels.find((l) => l.label === "lung")!;
+    expect(lung.path).toEqual(["organ"]);
+    expect(lung.id).toBe("UBERON:0002048");
+  });
+
+  it("ranks id and synonym matches next to labels and keeps 'not recorded' last", () => {
+    const l = [
+      { key: NONE, label: "not stated by authors", atlas: 50 },
+      { key: 0, label: "regulatory T cell", atlas: 10, id: "CL:0000815", syn: ["treg", "t reg"] },
+      { key: 1, label: "Treg-like", atlas: 99 },
+    ];
+    expect(levelRows(l, [], "most", { find: "treg" }).map((r) => r.key)).toEqual([0, 1]);
+    expect(matchLevel(l[1], "T-reg")).toBeNull();
+    expect(matchLevel(l[1], "t reg")?.via).toBe("t reg");
+    expect(levelRows(l, [], "most", { find: "stated" }).map((r) => r.key)).toEqual([NONE]);
+  });
+});
+
+describe("search rail: coverage, absence and bars against recorded cells", () => {
+  const atlas = async () => {
+    const info = async () => new Map([["GSE1", { title: "A study", year: 2021, pmid: "12345", authors: "Doe J, Roe R" }]]);
+    const built = await buildAtlasCube(idx, facts, info);
+    const raw = await new Response(new Blob([built.body]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    return new Cube(decodeAtlas(raw) as unknown as CubeWire);
+  };
+
+  it("names the three kinds of absence, and every one of them is listed", async () => {
+    const cube = await atlas();
+    expect(ABSENCE.tissue.kind).toBe("unstated");
+    expect(ABSENCE.cell_line.kind).toBe("na");
+    expect(ABSENCE.sex.kind).toBe("uncalled");
+    expect(absenceLabel("perturbation")).toBe("not a perturbation study");
+    expect(absenceLabel("tissue")).toBe("not stated by authors");
+    expect(absenceLabel("ancestry")).toBe("not called");
+    const rc = cube.recount(noChoices());
+    // the perturbation panel lists the gap that used to be hidden
+    const rows = levelRows(atlasLevels(rc.fields.perturbation), rc.fields.perturbation, "most");
+    const gap = rows.find((r) => r.key === NONE);
+    expect(gap?.label).toBe("not a perturbation study");
+    expect(rows[rows.length - 1].key).toBe(NONE);
+    expect(gap!.cells).toBeGreaterThan(0);
+    for (const f of ["cell_line", "sorted", "tumor_sample_type", "perturbation"]) expect(levelRows(atlasLevels(rc.fields[f]), rc.fields[f], "az").some((r) => r.key === NONE), f).toBe(true);
+  });
+
+  it("the cells a choice leaves out for a missing value are the not-recorded row's cells", async () => {
+    const cube = await atlas();
+    const c = noChoices();
+    c.out.tissue = new Set([NONE]);
+    const rc = cube.recount(c);
+    const gap = rc.fields.tissue.find((v) => v.key === NONE)!;
+    expect(gap.out).toBe(true);
+    expect(gap.cells).toBe(cube.recount(noChoices()).cells - rc.cells);
+  });
+
+  it("groups a field's values under their organs, counting a sample once per organ", async () => {
+    const cube = await atlas();
+    const gs = cube.groupsOf("tissue");
+    const lung = cube.w.terms.tissue.findIndex((t) => t[1] === "lung");
+    const liver = cube.w.terms.tissue.findIndex((t) => t[1] === "liver");
+    // organ-level terms come from tissue_general; here lung and liver sit under none the fixture names, so no group is invented
+    for (const g of gs) expect(g.keys.length).toBeGreaterThan(0);
+    expect(new Set(gs.flatMap((g) => g.keys))).toEqual(new Set(gs.flatMap((g) => g.keys.filter((k) => k === lung || k === liver))));
+    const rc = cube.recount(noChoices());
+    gs.forEach((g, i) => expect(rc.groups?.tissue?.[i]).toBeLessThanOrEqual(rc.cells + 1e-6));
+  });
+});
+
+describe("search rail: cell types under two parents", () => {
+  // B and T are lymphocytes; "NK-like" is under both T and B (a multi-parent CL term); "lymphocyte" holds no cells of its own
+  const wire = (): CubeWire =>
+    ({
+      v: 1,
+      rows: { s: [0, 0, 0, 0], ct: [0, 1, 2, 3], sex: [0, 0, 0, 0], anc: [0, 0, 0, 0], n: [10, 20, 30, 40] },
+      samples: { gsm: ["GSM1"], study: [0] },
+      studies: [{ gse: "GSE1", title: null, year: 2021 }],
+      terms: {},
+      vocab: {},
+      cell_types: [
+        { id: "CL:1", label: "lymphocyte", parent: -1, depth: 0 },
+        { id: "CL:2", label: "T cell", parent: 0, depth: 1 },
+        { id: "CL:3", label: "B cell", parent: 0, depth: 1 },
+        { id: "CL:4", label: "NK-like", parent: 1, depth: 2 },
+      ],
+      cell_type_anc: [[], ["CL:1"], ["CL:1"], ["CL:1", "CL:2", "CL:3"]],
+      sexes: ["unknown"],
+      ancestries: [{ id: null, label: "unknown" }],
+      scan: null,
+      index_version: "t",
+    }) as unknown as CubeWire;
+
+  it("lists a call under each of its nearest parents and counts it once above them", () => {
+    const cube = new Cube(wire());
+    expect(cube.ctParent[3]).toBe(1);
+    expect(cube.ctAlso[3]).toEqual([2]);
+    expect(cube.ctAlsoKids.get(2)).toEqual([3]);
+    const rc = cube.recount(noChoices());
+    expect(rc.ctTree[1]).toBe(20 + 40); // T cell: itself and NK-like
+    expect(rc.ctTree[2]).toBe(30 + 40); // B cell: itself and NK-like
+    expect(rc.ctTree[0]).toBe(10 + 20 + 30 + 40); // lymphocyte: NK-like once
+    expect(cube.subtree(2).sort()).toEqual([2, 3]);
+  });
+
+  it("checking a parent unchecks its other parent's shared child only through that child", () => {
+    const cube = new Cube(wire());
+    const c = noChoices();
+    c.out.cell_type = new Set(cube.subtree(1)); // T cell and NK-like left out
+    const rc = cube.recount(c);
+    expect(rc.cells).toBe(10 + 30);
+  });
+
+  it("finds a cell type by an id and shows the calls above it", () => {
+    const cube = new Cube(wire());
+    const rc = cube.recount(noChoices());
+    const levels = atlasLevels(rc.fields.cell_type, (k) => cube.termInfo("cell_type", k));
+    const hit = levelRows(levels, [], "most", { find: "CL:4" });
+    expect(hit.map((r) => r.label)).toEqual(["NK-like"]);
+    expect(hit[0].path).toEqual(["lymphocyte", "T cell"]);
+  });
+});
+
+describe("search rail: organs, disease headings and life-stage bands", () => {
+  it("lists tissues under their organ and counts a sample once in an organ whatever tissues it carries", () => {
+    const wire = {
+      v: 1,
+      rows: { s: [0, 1], ct: [0, 0], sex: [0, 0], anc: [0, 0], n: [100, 50] },
+      // sample 0 carries both lung and bronchus; sample 1 only bronchus
+      samples: { gsm: ["GSM1", "GSM2"], study: [0, 0], tissue: [[0, 1], [1]], tissue_general: [[0], [0]] },
+      studies: [{ gse: "GSE1", title: null, year: 2021 }],
+      terms: { tissue: [["UBERON:1", "lung"], ["UBERON:2", "bronchus"]], tissue_general: [["UBERON:1", "lung"]] },
+      vocab: {},
+      cell_types: [{ id: null, label: "unknown", parent: -1, depth: 0 }],
+      sexes: ["unknown"],
+      ancestries: [{ id: null, label: "unknown" }],
+      scan: null,
+      index_version: "t",
+      term_anc: { "UBERON:2": ["UBERON:1"] },
+    } as unknown as CubeWire;
+    const cube = new Cube(wire);
+    expect(cube.groupsOf("tissue")).toEqual([{ id: "UBERON:1", label: "lung", keys: [0, 1] }]);
+    const rc = cube.recount(noChoices());
+    expect(rc.groups!.tissue[0]).toBe(150);
+    expect(rc.fields.tissue.map((v) => [v.label, v.cells]).sort()).toEqual([["bronchus", 150], ["lung", 100]]);
+    const c = noChoices();
+    c.out.tissue = new Set([1]);
+    // a sample with any value unchecked is out (the page's rule), so no sample is left carrying a checked value of the organ
+    expect(cube.recount(c).groupsIn!.tissue[0]).toBe(0);
+    expect(cube.recount(c).groups!.tissue[0]).toBe(150);
+  });
+
+  it("puts a disease under a heading by the names above it, and healthy donors first", () => {
+    const l = (label: string, path: string[] = [], id: string | null = null) => ({ key: 0, label, atlas: 1, id, path });
+    expect(diseaseHeading(l("healthy donors (normal)", [], "PATO:0000461"))).toBe("Healthy");
+    expect(diseaseHeading(l("lung adenocarcinoma", ["disease", "cancer"]))).toBe("Cancer");
+    expect(diseaseHeading(l("idiopathic pulmonary fibrosis", ["disease", "respiratory system disease"]))).toBe("Lung and airway");
+    expect(diseaseHeading(l("Alzheimer disease", ["neurodegenerative disease"]))).toBe("Neurodegenerative");
+    expect(diseaseHeading(l("acute myeloid leukemia"))).toBe("Cancer");
+    expect(diseaseHeading(l("a rare syndrome"))).toBe("Other");
+  });
+
+  it("places a development stage in one of six bands", () => {
+    const l = (label: string, path: string[] = []) => ({ key: 0, label, atlas: 1, path });
+    expect(stageBand(l("18th week post-fertilization stage"))).toBe("Prenatal");
+    expect(stageBand(l("newborn human stage"))).toBe("Infant");
+    expect(stageBand(l("5-year-old human stage"))).toBe("Child");
+    expect(stageBand(l("15-year-old human stage"))).toBe("Adolescent");
+    expect(stageBand(l("middle aged stage", ["adult stage"]))).toBe("Adult");
+    expect(stageBand(l("80 year-old and over human stage"))).toBe("Aged");
+    expect(stageBand(l("unspecified"))).toBe("Other");
   });
 });

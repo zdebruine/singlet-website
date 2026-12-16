@@ -3,9 +3,9 @@
  * the current selection), unchecked rows a gray one (the cells they would add back). Rows keep their place (the atlas's order,
  * src/lib/levels.ts) whatever is checked; bars and numbers run to their new values.
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode, type RefObject } from "react";
 import { Link } from "react-router-dom";
-import type { Recount, Value } from "@/lib/cube";
+import { ABSENCE, NONE, type Recount, type Value } from "@/lib/cube";
 import type { TreeSource } from "@/lib/atlas-snapshot";
 import { levelRows, PANEL_ROWS, sortLevels, SORTS, type Level, type SortBy } from "@/lib/levels";
 
@@ -157,16 +157,25 @@ export function Check({ state }: { state: "on" | "off" | "some" }) {
   );
 }
 
-export function Row({ label, cells, total, state, onToggle, depth = 0, caret, open, onOpen }: { label: string; cells: number; total: number; state: "on" | "off" | "some"; onToggle: () => void; depth?: number; caret?: boolean; open?: boolean; onOpen?: () => void }) {
+/** An id worth showing on hover: an ontology curie or a Cellosaurus accession, not a key of a closed list. */
+const isOntologyId = (id: string | null | undefined): id is string => !!id && (/^[A-Za-z][A-Za-z0-9]*:\S+$/.test(id) || /^CVCL_/.test(id));
+
+const faint = { color: "var(--ink3)", fontSize: 11, lineHeight: "14px" } as const;
+
+export function Row({ label, cells, total, state, onToggle, depth = 0, caret, open, onOpen, absent, sub, also, id, onLocate, k, flash }: { label: string; cells: number; total: number; state: "on" | "off" | "some"; onToggle: () => void; depth?: number; caret?: boolean; open?: boolean; onOpen?: () => void; /** the row for what is missing: quiet, and its bar against every cell */ absent?: boolean; /** a line under the label: where the value sits, or what it matched by */ sub?: string; /** listed under more than one parent: the other parent */ also?: string; /** the ontology id, on hover only */ id?: string | null; /** a find hit: show it in the list */ onLocate?: () => void; k?: string | number; flash?: boolean }) {
   const w = total > 0 ? Math.max(cells > 0 ? 0.6 : 0, Math.min(100, (100 * cells) / total)) : 0;
+  const style: Record<string, string | number> = { ["--w"]: `${w}%`, ["--d"]: depth };
+  if (sub) Object.assign(style, { height: "auto", minHeight: 22, paddingTop: 2, paddingBottom: 2 });
+  if (flash) style.outline = "2px solid var(--vio)";
   return (
     <div
-      className={`r ${state}${cells > 0 ? "" : " z"}${/not recorded$/.test(label) ? " nr" : ""}`}
+      className={`r ${state}${cells > 0 ? "" : " z"}${absent ? " nr" : ""}`}
       role="checkbox"
       tabIndex={0}
       aria-checked={state === "on" ? true : state === "off" ? false : "mixed"}
-      title={`${label} · ${fmt(cells)} cells`}
-      style={{ ["--w" as string]: `${w}%`, ["--d" as string]: depth }}
+      title={`${label} · ${fmt(cells)} cells${isOntologyId(id) ? ` · ${id}` : ""}${sub ? ` · ${sub}` : ""}`}
+      data-k={k}
+      style={style}
       onClick={onToggle}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -194,7 +203,33 @@ export function Row({ label, cells, total, state, onToggle, depth = 0, caret, op
         </span>
       ) : null}
       <Check state={state} />
-      <span className="l">{label}</span>
+      <span className="l">
+        {label}
+        {also && <span style={faint}> · also under {also}</span>}
+        {sub && <span style={{ ...faint, display: "block", overflow: "hidden", textOverflow: "ellipsis" }}>{sub}</span>}
+      </span>
+      {onLocate && (
+        <span
+          role="button"
+          tabIndex={0}
+          title="Show it in the list"
+          aria-label={`Show ${label} in the list`}
+          style={{ ...faint, cursor: "pointer", textDecoration: "underline", whiteSpace: "nowrap" }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onLocate();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              e.stopPropagation();
+              onLocate();
+            }
+          }}
+        >
+          show
+        </span>
+      )}
       <Num className="v" value={cells} short />
     </div>
   );
@@ -210,9 +245,25 @@ export function setSummary(labels: string[], total: number): string {
   return labels.length <= 2 ? labels.join(", ") : `${labels.slice(0, 2).join(", ")} +${labels.length - 2}`;
 }
 
-/** The line a folded field shows: a caret, its name, and what is set in it (green when the field narrows the cells). */
-export function FoldHead({ title, summary, fold }: { title: string; summary: string; fold: Fold }) {
+/** A share of cells in words: "16%", "under 1%", "over 99%". */
+export function pctText(share: number): string {
+  const v = 100 * share;
+  if (v < 0.5) return v > 0 ? "under 1%" : "0%";
+  if (v >= 99.5 && share < 1) return "over 99%";
+  return `${Math.round(v)}%`;
+}
+
+/** The coverage of a field on its folded line: "recorded for 16% of cells". Nothing when every cell has a value. */
+export function coverText(field: string | undefined, noneCells: number | undefined, atlasCells: number | undefined): string | undefined {
+  const a = field ? ABSENCE[field] : undefined;
+  if (!a || !atlasCells || noneCells === undefined || noneCells <= 0) return undefined;
+  return `${a.cover} ${pctText(Math.max(0, atlasCells - noneCells) / atlasCells)} of cells`;
+}
+
+/** The line a folded field shows: a caret, its name, and what is set in it (green when the field narrows the cells); with nothing set, how many cells have it. */
+export function FoldHead({ title, summary, fold, cover }: { title: string; summary: string; fold: Fold; cover?: string }) {
   const set = summary !== "any";
+  const text = set || !cover ? summary : cover;
   return (
     <h3 className="fh">
       <button type="button" aria-expanded={fold.open} onClick={fold.onToggle}>
@@ -220,8 +271,8 @@ export function FoldHead({ title, summary, fold }: { title: string; summary: str
           <path d="M3.5 2l3 3-3 3" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         <span className="ft">{title}</span>
-        <span className={`fs${set ? " set" : ""}`} title={summary}>
-          {summary}
+        <span className={`fs${set ? " set" : ""}`} title={text}>
+          {text}
         </span>
       </button>
     </h3>
@@ -229,11 +280,11 @@ export function FoldHead({ title, summary, fold }: { title: string; summary: str
 }
 
 /** A panel's title, with a box that checks every value, or unchecks them all so you can check only the ones you want. */
-function PanelHead({ title, source, doc, all, onAll, fold, summary }: { title: string; source: string; doc: string; all?: "on" | "off" | "some"; onAll?: () => void; fold?: Fold; summary?: string }) {
+function PanelHead({ title, source, doc, all, onAll, fold, summary, cover }: { title: string; source: string; doc: string; all?: "on" | "off" | "some"; onAll?: () => void; fold?: Fold; summary?: string; cover?: string }) {
   if (fold)
     return (
       <>
-        <FoldHead title={title} summary={summary ?? "any"} fold={fold} />
+        <FoldHead title={title} summary={summary ?? "any"} fold={fold} cover={cover} />
         {fold.open && (
           <div className="fsub">
             {onAll && (
@@ -299,11 +350,24 @@ function Fixed({ rows, tree, children }: { rows: number; tree?: boolean; childre
   );
 }
 
-/** The find box and the sort, for a field with more values than its box shows. */
-function Tools({ title, find, setFind, sort, setSort }: { title: string; find: string; setFind: (s: string) => void; sort: SortBy; setSort: (s: SortBy) => void }) {
+/** The find box and the sort, for a field with more values than its box shows. Enter shows the first hit. */
+function Tools({ title, find, setFind, sort, setSort, onEnter }: { title: string; find: string; setFind: (s: string) => void; sort: SortBy; setSort: (s: SortBy) => void; onEnter?: () => void }) {
   return (
     <div className="tools">
-      <input className="pf" placeholder={`Find a ${title.toLowerCase()}`} value={find} onChange={(e) => setFind(e.target.value)} aria-label={`Find a ${title.toLowerCase()}`} />
+      <input
+        className="pf"
+        placeholder={`Find a ${title.toLowerCase()}, synonym or id`}
+        value={find}
+        onChange={(e) => setFind(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && onEnter) {
+            e.preventDefault();
+            onEnter();
+          }
+          if (e.key === "Escape") setFind("");
+        }}
+        aria-label={`Find a ${title.toLowerCase()}`}
+      />
       <select className="srt" value={sort} onChange={(e) => setSort(e.target.value as SortBy)} aria-label={`Sort ${title.toLowerCase()}`}>
         {SORTS.map((x) => (
           <option key={x.key} value={x.key}>
@@ -315,46 +379,184 @@ function Tools({ title, find, setFind, sort, setSort }: { title: string; find: s
   );
 }
 
+/** A value's line under a find hit: what it matched by (when not its label) and where it sits. */
+const hitLine = (r: { via?: string; path?: string[]; label: string }, extra?: string): string | undefined => {
+  const where = [...(extra ? [extra] : []), ...(r.path ?? [])].slice(-3).join(" › ");
+  const via = r.via && r.via.toLowerCase() !== r.label.toLowerCase() ? `matches “${r.via}”` : "";
+  return [via, where].filter(Boolean).join(" · ") || undefined;
+};
+
+/** Scroll a value's row into view and light it for a moment (a find hit that was shown in the list). */
+function useLocate(): [string | null, (k: string) => void, RefObject<HTMLDivElement>] {
+  const [at, setAt] = useState<string | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (at === null) return;
+    const el = box.current?.querySelector(`[data-k="${CSS.escape(at)}"]`);
+    el?.scrollIntoView({ block: "nearest" });
+    const t = setTimeout(() => setAt(null), 1800);
+    return () => clearTimeout(t);
+  }, [at]);
+  return [at, setAt, box as RefObject<HTMLDivElement>];
+}
+
+/** Headings of a flat list: its values under a few named groups, in an order fixed by the page, not by the cells. */
+export interface Headings {
+  order: string[];
+  of: (l: Level) => string;
+}
+/** A group of values listed under one, checkable, with its own count (a sample counted once whatever it carries). */
+export interface PanelGroup {
+  id: string | null;
+  label: string;
+  keys: number[];
+}
+
 /**
  * A field's values as checkbox rows: every value of the atlas (`levels`), in an order fixed by the atlas or the chosen sort, in a box
  * of PANEL_ROWS rows that scrolls. The counts (`values`, the current recount) change in place; a value with none shows 0, dimmed.
+ *
+ * Bars run against the cells that have a value in the field (the selection less its "not recorded" row), so a field recorded for 16%
+ * of cells fills its bars; the "not recorded" row is always listed, last, and its bar runs against every cell. The find box matches
+ * labels, ids and synonyms. With `groups` the values sit under checkable groups (the organs of tissue); with `headings` under plain
+ * headings (disease, life stage).
  */
-export function Panel({ title, source, doc, levels, values, total, onToggle, onAll, hideNone, fold, children }: { title: string; source: string; doc: string; levels: Level[]; values: Value[]; total: number; onToggle: (k: number) => void; onAll: (on: boolean) => void; hideNone?: boolean; fold?: Fold; children?: ReactNode }) {
+export function Panel({ title, field, source, doc, levels, values, total, atlasTotal, onToggle, onAll, onSet, hideNone, fold, groups, groupCells, groupCellsIn, headings, children }: { title: string; field?: string; source: string; doc: string; levels: Level[]; values: Value[]; total: number; atlasTotal?: number; onToggle: (k: number) => void; onAll: (on: boolean) => void; onSet?: (keys: number[], keep: boolean) => void; hideNone?: boolean; fold?: Fold; groups?: PanelGroup[]; groupCells?: ArrayLike<number>; groupCellsIn?: ArrayLike<number>; headings?: Headings; children?: ReactNode }) {
   const [find, setFind] = useState("");
   const [sort, setSort] = useState<SortBy>("most");
+  const [openG, setOpenG] = useState<Set<number>>(new Set());
+  const [at, locateAt, box] = useLocate();
   const every = useMemo(() => levelRows(levels, values, sort, { hideNone }), [levels, values, sort, hideNone]);
-  const rows = useMemo(() => (find.trim() ? levelRows(levels, values, sort, { hideNone, find }) : every), [every, levels, values, sort, hideNone, find]);
+  const finding = !!find.trim();
+  const rows = useMemo(() => (finding ? levelRows(levels, values, sort, { hideNone, find }) : every), [every, levels, values, sort, hideNone, find, finding]);
   const many = every.length > PANEL_ROWS;
   const st = allState(every);
   const on = every.filter((v) => !v.out);
   const summary = setSummary([...on].sort((a, b) => b.cells - a.cells).map((v) => v.label), every.length);
-  const head = <PanelHead title={title} source={source} doc={doc} all={st} onAll={every.length ? () => onAll(st !== "on") : undefined} fold={fold} summary={summary} />;
+  const none = every.find((v) => v.key === NONE);
+  const cover = coverText(field, levels.find((l) => l.key === NONE)?.atlas, atlasTotal);
+  const head = <PanelHead title={title} source={source} doc={doc} all={st} onAll={every.length ? () => onAll(st !== "on") : undefined} fold={fold} summary={summary} cover={cover} />;
   if (fold && !fold.open) return <div className="p folded">{head}</div>;
+
+  // bars against the cells that have a value here; an unchecked "not recorded" is already out of the total
+  const recorded = none && !none.out ? Math.max(0, total - none.cells) : total;
+  const denom = Math.max(recorded, ...every.filter((v) => v.key !== NONE).map((v) => v.cells));
+  const keyOf = (k: number) => String(k);
+  const groupOf = new Map<number, number[]>();
+  groups?.forEach((g, gi) => g.keys.forEach((k) => groupOf.set(k, [...(groupOf.get(k) ?? []), gi])));
+  const locate = (k: number) => {
+    setFind("");
+    const gs = groupOf.get(k);
+    if (gs?.length) setOpenG((s) => new Set([...s, gs[0]]));
+    locateAt(keyOf(k));
+  };
+  const line = (v: (typeof every)[number], depth = 0, also?: string, hit = false) => (
+    <Row
+      key={`${depth}:${v.key}`}
+      k={keyOf(v.key)}
+      label={v.label}
+      cells={v.cells}
+      total={v.key === NONE ? total : denom}
+      state={v.out ? "off" : "on"}
+      absent={v.key === NONE}
+      depth={depth}
+      also={also}
+      id={v.id}
+      sub={hit ? hitLine(v, groups && groupOf.get(v.key)?.length ? groups[groupOf.get(v.key)![0]].label : undefined) : undefined}
+      flash={at === keyOf(v.key)}
+      onLocate={hit && v.key !== NONE && (many || groups || headings) ? () => locate(v.key) : undefined}
+      onToggle={() => onToggle(v.key)}
+    />
+  );
+  const body: ReactNode[] = [];
+  if (finding) rows.forEach((v) => body.push(line(v, 0, undefined, true)));
+  else if (groups?.length) {
+    const byKey = new Map(every.map((v) => [v.key, v]));
+    const sum = (g: PanelGroup) => g.keys.reduce((a, k) => a + (byKey.get(k)?.atlas ?? 0), 0);
+    const order = groups.map((g, gi) => gi).sort((a, b) => (sort === "az" ? groups[a].label.localeCompare(groups[b].label) : sort === "za" ? groups[b].label.localeCompare(groups[a].label) : sort === "fewest" ? sum(groups[a]) - sum(groups[b]) : sum(groups[b]) - sum(groups[a])));
+    for (const gi of order) {
+      const g = groups[gi];
+      const members = every.filter((v) => g.keys.includes(v.key));
+      const gst = allState(members);
+      const isOpen = openG.has(gi);
+      body.push(
+        <Row
+          key={`g${gi}`}
+          k={`g${gi}`}
+          label={g.label}
+          cells={gst === "off" ? (groupCells?.[gi] ?? 0) : (groupCellsIn?.[gi] ?? 0)}
+          total={denom}
+          state={gst}
+          depth={0}
+          caret
+          open={isOpen}
+          id={g.id}
+          onOpen={() => setOpenG((s) => (s.has(gi) ? new Set([...s].filter((x) => x !== gi)) : new Set([...s, gi])))}
+          onToggle={() => onSet?.(g.keys, gst !== "on")}
+        />
+      );
+      if (isOpen)
+        for (const v of members) {
+          const gs = groupOf.get(v.key) ?? [];
+          body.push(line(v, 1, gs.length > 1 && gs[0] !== gi ? groups[gs[0]].label : undefined));
+        }
+    }
+    // values under no group, then what is missing
+    every.filter((v) => v.key !== NONE && !groupOf.has(v.key)).forEach((v) => body.push(line(v)));
+    if (none) body.push(line(none));
+  } else if (headings) {
+    const named = every.filter((v) => v.key !== NONE);
+    for (const h of headings.order) {
+      const members = named.filter((v) => headings.of(v) === h);
+      if (!members.length) continue;
+      body.push(
+        <div key={`h:${h}`} style={{ ...faint, textTransform: "uppercase", letterSpacing: ".04em", padding: "6px 4px 2px" }}>
+          {h}
+        </div>
+      );
+      members.forEach((v) => body.push(line(v)));
+    }
+    if (none) body.push(line(none));
+  } else rows.forEach((v) => body.push(line(v)));
   return (
     <div className={`p${fold ? " unfolded" : ""}`}>
       {head}
       {children}
-      {many && <Tools title={title} find={find} setFind={setFind} sort={sort} setSort={setSort} />}
-      <Fixed rows={Math.min(PANEL_ROWS, every.length)}>
-        {rows.map((v) => (
-          <Row key={v.key} label={v.label} cells={v.cells} total={total} state={v.out ? "off" : "on"} onToggle={() => onToggle(v.key)} />
-        ))}
-        {!every.length && <p className="none">No values</p>}
-        {every.length > 0 && !rows.length && <p className="none">None match “{find.trim()}”</p>}
-      </Fixed>
+      {(many || groups || headings) && <Tools title={title} find={find} setFind={setFind} sort={sort} setSort={setSort} onEnter={finding && rows[0] && rows[0].key !== NONE ? () => locate(rows[0].key) : undefined} />}
+      <div ref={box}>
+        <Fixed rows={Math.min(PANEL_ROWS, Math.max(1, every.length))}>
+          {body}
+          {!every.length && <p className="none">No values</p>}
+          {every.length > 0 && finding && !rows.length && <p className="none">None match “{find.trim()}”</p>}
+        </Fixed>
+      </div>
     </div>
   );
 }
+
+/** The parts of a cube the cell-type tree reads beyond the snapshot's: the parents a call is also listed under, and what the find matches. */
+type TreeExtras = {
+  ctAlsoKids?: Map<number, number[]>;
+  ctDesc?: Int32Array[];
+  termInfo?: (field: string, key: number) => { id: string | null; syn: string[]; path: string[] } | null;
+};
 
 /**
  * Cell types as a tree: a call, and the calls under it when it is opened (only a call with calls under it has a caret). Checking a
  * call checks everything under it; a call with some of its types checked shows a dash. Counts are the checked cells under a call,
  * or, when none is checked, the cells it would add back. Calls keep the atlas's order (most cells first, or as sorted) whatever the
  * selection, in a box that scrolls; a call with no cells in the selection shows 0.
+ *
+ * A call with no cells of its own (an intermediate the labeller names but no cell is called) is not a row: its calls come up to its
+ * parent. A call under two parents is listed under both, the second time marked "also under" the first, and every count above them
+ * counts its cells once. The find box matches names, synonyms and ids; a hit shows the calls above it, and "show" (or Enter) opens
+ * the tree at that call.
  */
-export function TreePanel({ cube, rc, atlasTree, total, onSet, opened, setOpened, fold }: { cube: TreeSource; rc: Recount; atlasTree: ArrayLike<number>; total: number; onSet: (keys: number[], keep: boolean) => void; opened: Set<number>; setOpened: (f: (s: Set<number>) => Set<number>) => void; fold?: Fold }) {
+export function TreePanel({ cube, rc, atlasTree, atlasOwn, cover, total, onSet, opened, setOpened, fold }: { cube: TreeSource; rc: Recount; atlasTree: ArrayLike<number>; atlasOwn?: ArrayLike<number>; cover?: string; total: number; onSet: (keys: number[], keep: boolean) => void; opened: Set<number>; setOpened: (f: (s: Set<number>) => Set<number>) => void; fold?: Fold }) {
   const [find, setFind] = useState("");
   const [sort, setSort] = useState<SortBy>("most");
+  const [at, locateAt, box] = useLocate();
+  const x = cube as TreeSource & TreeExtras;
   const out = useMemo(() => new Set((rc.fields.cell_type ?? []).filter((v) => v.out).map((v) => v.key)), [rc]);
   const info = useMemo(() => {
     const n = cube.w.cell_types.length;
@@ -362,105 +564,154 @@ export function TreePanel({ cube, rc, atlasTree, total, onSet, opened, setOpened
     const allC = new Float64Array(n);
     const nOn = new Int32Array(n);
     const nAll = new Int32Array(n);
-    const post: number[] = [];
-    const walk = (k: number) => {
-      for (const c of cube.ctKids.get(k) ?? []) walk(c);
-      if (k >= 0) post.push(k);
-    };
-    walk(-1);
-    for (const k of post) {
-      allC[k] += rc.ctOwn[k];
-      nAll[k] += 1;
-      if (!out.has(k)) {
-        inC[k] += rc.ctOwn[k];
-        nOn[k] += 1;
-      }
-      const p = cube.ctParent[k];
-      if (p >= 0) {
-        allC[p] += allC[k];
-        inC[p] += inC[k];
-        nOn[p] += nOn[k];
-        nAll[p] += nAll[k];
+    if (x.ctDesc?.length === n) {
+      // every call under each call once, whichever parent lists it
+      for (let k = 0; k < n; k++)
+        for (const d of x.ctDesc[k]) {
+          allC[k] += rc.ctOwn[d];
+          nAll[k]++;
+          if (!out.has(d)) {
+            inC[k] += rc.ctOwn[d];
+            nOn[k]++;
+          }
+        }
+    } else {
+      const post: number[] = [];
+      const walk = (k: number) => {
+        for (const c of cube.ctKids.get(k) ?? []) walk(c);
+        if (k >= 0) post.push(k);
+      };
+      walk(-1);
+      for (const k of post) {
+        allC[k] += rc.ctOwn[k];
+        nAll[k] += 1;
+        if (!out.has(k)) {
+          inC[k] += rc.ctOwn[k];
+          nOn[k] += 1;
+        }
+        const p = cube.ctParent[k];
+        if (p >= 0) {
+          allC[p] += allC[k];
+          inC[p] += inC[k];
+          nOn[p] += nOn[k];
+          nAll[p] += nAll[k];
+        }
       }
     }
     return { inC, allC, nOn, nAll };
-  }, [cube, rc, out]);
+  }, [cube, x.ctDesc, rc, out]);
   const state = (k: number): "on" | "off" | "some" => (info.nOn[k] === 0 ? "off" : info.nOn[k] === info.nAll[k] ? "on" : "some");
   const shown = (k: number) => (state(k) === "off" ? info.allC[k] : info.inC[k]);
-  // the atlas's calls only (a call with no cells anywhere is no choice), in the atlas's order
+  // the atlas's calls only (a call with no cells anywhere is no choice), in the atlas's order; an empty intermediate hands up its calls
   const kidsOf = useCallback(
-    (k: number) =>
-      sortLevels(
-        (cube.ctKids.get(k) ?? []).filter((c) => (atlasTree[c] ?? 0) > 0).map((c) => ({ key: c, label: cube.w.cell_types[c].label, atlas: atlasTree[c] ?? 0 })),
+    (k: number): number[] => {
+      const direct = [...(cube.ctKids.get(k) ?? []), ...(x.ctAlsoKids?.get(k) ?? [])].filter((c) => (atlasTree[c] ?? 0) > 0);
+      const lifted = direct.flatMap((c) => (atlasOwn && !(atlasOwn[c] > 0) && c !== k ? kidsOf(c) : [c]));
+      return sortLevels(
+        [...new Set(lifted)].map((c) => ({ key: c, label: cube.w.cell_types[c].label, atlas: atlasTree[c] ?? 0 })),
         sort
-      ).map((x) => x.key),
-    [cube, atlasTree, sort]
+      ).map((y) => y.key);
+    },
+    [cube, x.ctAlsoKids, atlasTree, atlasOwn, sort]
   );
-  const f = find.trim().toLowerCase();
-  const lines: { k: number; depth: number }[] = [];
-  if (f) {
-    // a flat list of every call whose name holds the words
-    const hits = sortLevels(
-      cube.w.cell_types.map((t, k) => ({ key: k, label: t.label, atlas: atlasTree[k] ?? 0 })).filter((x) => x.atlas > 0 && x.label.toLowerCase().includes(f)),
-      sort
+  const f = find.trim();
+  const lines: { k: number; depth: number; parent: number }[] = [];
+  const hits = useMemo(() => {
+    if (!f) return [];
+    const levels: Level[] = cube.w.cell_types.map((t, k) => {
+      const i = x.termInfo?.("cell_type", k);
+      return { key: k, label: t.label, atlas: atlasTree[k] ?? 0, id: i?.id ?? null, syn: i?.syn, path: i?.path };
+    });
+    return levelRows(
+      levels.filter((l) => l.atlas > 0),
+      [],
+      sort,
+      { find: f }
     );
-    for (const h of hits) lines.push({ k: h.key, depth: 0 });
-  } else {
-    const emit = (k: number, depth: number) => {
-      lines.push({ k, depth });
-      if (opened.has(k)) for (const c of kidsOf(k)) emit(c, depth + 1);
+  }, [cube, x, atlasTree, sort, f]);
+  if (f) for (const h of hits) lines.push({ k: h.key, depth: 0, parent: -2 });
+  else {
+    const seen = new Set<string>();
+    const emit = (k: number, depth: number, parent: number) => {
+      // a call listed under two parents is drawn under each, but a loop is drawn once
+      const key = `${parent}/${k}`;
+      if (seen.has(key) || depth > 24) return;
+      seen.add(key);
+      lines.push({ k, depth, parent });
+      if (opened.has(k)) for (const c of kidsOf(k)) emit(c, depth + 1, k);
     };
-    for (const r of kidsOf(-1)) emit(r, 0);
+    for (const r of kidsOf(-1)) emit(r, 0, -1);
   }
   const nAll = cube.w.cell_types.length;
   const all = out.size === 0 ? "on" : out.size >= nAll ? "off" : "some";
   let summary = all === "on" ? "any" : all === "off" ? "none" : "some";
   if (fold && all === "some") {
     const tops: number[] = [];
-    const walk = (k: number) => {
+    const walk = (k: number, depth = 0) => {
+      if (depth > 24) return;
       for (const c of kidsOf(k)) {
         const st = state(c);
         if (st === "on") tops.push(c);
-        else if (st === "some") walk(c);
+        else if (st === "some") walk(c, depth + 1);
       }
     };
     walk(-1);
-    if (tops.length) summary = setSummary(tops.sort((a, b) => info.inC[b] - info.inC[a]).map((k) => cube.w.cell_types[k].label), -1);
+    if (tops.length) summary = setSummary([...new Set(tops)].sort((a, b) => info.inC[b] - info.inC[a]).map((k) => cube.w.cell_types[k].label), -1);
   }
-  const head = <PanelHead title="Cell type" source="from expression" doc="/docs/labels#cell-type" all={all} onAll={() => onSet(cube.w.cell_types.map((_, i) => i), all !== "on")} fold={fold} summary={summary} />;
+  const head = <PanelHead title="Cell type" source="from expression" doc="/docs/labels#cell-type" all={all} onAll={() => onSet(cube.w.cell_types.map((_, i) => i), all !== "on")} fold={fold} summary={summary} cover={cover} />;
   if (fold && !fold.open) return <div className="p folded">{head}</div>;
+  // open the tree at a call: every call above it, by the parent it is shown under
+  const locate = (k: number) => {
+    setFind("");
+    setOpened((s) => {
+      const n = new Set(s);
+      for (let p = cube.ctParent[k], i = 0; p >= 0 && i < 24; p = cube.ctParent[p], i++) n.add(p);
+      return n;
+    });
+    locateAt(String(k));
+  };
   return (
     <div className={`p${fold ? " unfolded" : ""}`}>
       {head}
-      <Tools title="Cell type" find={find} setFind={setFind} sort={sort} setSort={setSort} />
-      <Fixed rows={PANEL_ROWS} tree>
-        {lines.map(({ k, depth }) => {
-          const kids = !f && kidsOf(k).length > 0;
-          const st = state(k);
-          return (
-            <Row
-              key={k}
-              label={cube.w.cell_types[k].label}
-              cells={shown(k)}
-              total={total}
-              state={st}
-              depth={depth}
-              caret={f ? undefined : kids}
-              open={opened.has(k)}
-              onOpen={() =>
-                setOpened((s) => {
-                  const n = new Set(s);
-                  if (n.has(k)) n.delete(k);
-                  else n.add(k);
-                  return n;
-                })
-              }
-              onToggle={() => onSet(cube.subtree(k), st !== "on")}
-            />
-          );
-        })}
-        {f && !lines.length && <p className="none">None match “{find.trim()}”</p>}
-      </Fixed>
+      <Tools title="Cell type" find={find} setFind={setFind} sort={sort} setSort={setSort} onEnter={f && hits[0] ? () => locate(hits[0].key) : undefined} />
+      <div ref={box}>
+        <Fixed rows={PANEL_ROWS} tree>
+          {lines.map(({ k, depth, parent }, li) => {
+            const kids = !f && kidsOf(k).length > 0;
+            const st = state(k);
+            const hit = f ? hits[li] : undefined;
+            const primary = cube.ctParent[k];
+            return (
+              <Row
+                key={`${parent}/${k}`}
+                k={String(k)}
+                label={cube.w.cell_types[k].label}
+                cells={shown(k)}
+                total={total}
+                state={st}
+                depth={depth}
+                caret={f ? undefined : kids}
+                open={opened.has(k)}
+                id={(cube.w.cell_types[k] as { id?: string | null }).id}
+                sub={hit ? hitLine(hit) : undefined}
+                also={!f && parent >= 0 && primary >= 0 && primary !== parent ? cube.w.cell_types[primary].label : undefined}
+                flash={at === String(k)}
+                onLocate={hit ? () => locate(k) : undefined}
+                onOpen={() =>
+                  setOpened((s) => {
+                    const n = new Set(s);
+                    if (n.has(k)) n.delete(k);
+                    else n.add(k);
+                    return n;
+                  })
+                }
+                onToggle={() => onSet(cube.subtree(k), st !== "on")}
+              />
+            );
+          })}
+          {f && !lines.length && <p className="none">None match “{find.trim()}”</p>}
+        </Fixed>
+      </div>
     </div>
   );
 }

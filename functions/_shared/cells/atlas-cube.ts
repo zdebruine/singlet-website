@@ -14,7 +14,7 @@
 import type { CellIndex } from "./atlas-index";
 import { buildCube, type CubeWire } from "./cube";
 import { joinOf, type CellSearchResult } from "./query";
-import type { SampleFacts } from "./sample-facts";
+import { normLabel, type SampleFacts } from "./sample-facts";
 
 export interface StudyInfo {
   title: string | null;
@@ -27,7 +27,42 @@ export interface AtlasHeader extends Omit<CubeWire, "rows" | "studies"> {
   studies: { gse: string; title: string | null; year: number | null; pmid: string | null; authors: string | null }[];
   /** per cell type (same order as cell_types): every ancestor id it is matched by (the index's levels and the CL closure) */
   cell_type_anc: string[][];
+  /**
+   * What the page's find box matches besides a label: per term id the synonyms (normalised, never the label itself) of every term the
+   * header lists (cell types, and the ids of `terms`), and per term id its ancestors, most general first, with their labels in
+   * `anc_labels`, so a hit can show where it sits ("organ > lung") and the page can place a term under a parent.
+   */
+  term_syn: Record<string, string[]>;
+  term_anc: Record<string, string[]>;
+  anc_labels: Record<string, string>;
   built_at: string;
+}
+
+const MAX_SYN = 8;
+const MAX_SYN_LEN = 48;
+const MAX_ANC = 6;
+
+/** Synonyms, ancestors and ancestor labels of the terms an atlas lists (see AtlasHeader). */
+export function termExtras(ids: Iterable<string>, facts: SampleFacts, labelOf: (id: string) => string | undefined): Pick<AtlasHeader, "term_syn" | "term_anc" | "anc_labels"> {
+  const want = new Set(ids);
+  const bySyn = new Map<string, string[]>();
+  for (const [syn, tids] of Object.entries(facts.synonyms)) for (const t of tids) if (want.has(t) && syn.length <= MAX_SYN_LEN) (bySyn.get(t) ?? bySyn.set(t, []).get(t)!).push(syn);
+  const term_syn: Record<string, string[]> = {};
+  const term_anc: Record<string, string[]> = {};
+  const anc_labels: Record<string, string> = {};
+  const breadth = (a: string) => facts.descendants.get(a)?.size ?? 0;
+  for (const t of want) {
+    const own = normLabel(labelOf(t) ?? "");
+    const syn = (bySyn.get(t) ?? []).filter((x) => x !== own).sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).slice(0, MAX_SYN);
+    if (syn.length) term_syn[t] = syn;
+    // general to specific: an ancestor with more descendants among the terms in use is more general
+    const anc = (facts.ancestors[t] ?? []).filter((a) => a !== t && labelOf(a)).sort((a, b) => breadth(b) - breadth(a) || (a < b ? -1 : 1));
+    if (anc.length) {
+      term_anc[t] = anc.slice(-MAX_ANC);
+      for (const a of term_anc[t]) anc_labels[a] = labelOf(a) as string;
+    }
+  }
+  return { term_syn, term_anc, anc_labels };
 }
 
 /** The atlas cube's bytes (gzip) and its row count. */
@@ -72,6 +107,11 @@ export async function buildAtlasCube(idx: CellIndex, facts: SampleFacts, info: (
     samples: { ...cube.samples, qc_tier: cube.samples.gsm.map((g) => facts.qc_tier[facts.index.get(g) ?? -1] ?? 0) },
     studies: cube.studies.map((s) => ({ ...s, pmid: infoMemo.get(s.gse)?.pmid ?? null, authors: infoMemo.get(s.gse)?.authors ?? null })),
     cell_type_anc,
+    ...termExtras(
+      [...ids.filter((x): x is string => !!x), ...Object.values(cube.terms).flatMap((l) => l.map(([id]) => id))],
+      facts,
+      (id) => idx.terms[id] ?? facts.labels[id]
+    ),
     built_at: new Date().toISOString(),
   };
   const head = new TextEncoder().encode(JSON.stringify(header));

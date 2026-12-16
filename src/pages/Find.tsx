@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AccountMenu } from "@/components/auth/AccountMenu";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Logo as SiteLogo } from "@/components/Logo";
-import { Check, Copy, fmt, fmtK, FoldHead, Logo, Num, Panel, Prompt, Q, RangeHist, Row, SearchMark, TreePanel, type Fold } from "@/components/find/parts";
+import { Check, coverText, Copy, fmt, fmtK, FoldHead, Logo, Num, Panel, Prompt, Q, RangeHist, Row, SearchMark, TreePanel, type Fold } from "@/components/find/parts";
 import { Download } from "lucide-react";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { apiClient } from "@/integrations/api/client";
@@ -12,12 +12,12 @@ import { useCorpusStats } from "@/components/site/kit";
 import { loadAtlas } from "@/lib/atlas";
 import { snapshotView, type Snapshot } from "@/lib/atlas-snapshot";
 import { choicesWhere, describeChoices, describeFields, scoped, whereToChoices } from "@/lib/choices";
-import { AGE_BINS, AGE_TOP, ageText, cellHist, Cube, estimateQc, exactQc, FIELDS, logBins, NONE, noChoices, relaxHints, type CellSample, type Choices, type CubeWire, type Recount, type StudyRow } from "@/lib/cube";
+import { ABSENCE, absenceLabel, AGE_BINS, AGE_TOP, ageText, cellHist, Cube, estimateQc, exactQc, FIELDS, logBins, NONE, noChoices, relaxHints, stageAge, type CellSample, type Choices, type CubeWire, type Recount, type StudyRow } from "@/lib/cube";
 import { amountSteps, busy, downloadReach, runDownload, uniformParts, type DlState } from "@/lib/download";
 import { offeredExamples, pickExample, type Example } from "@/lib/examples";
 import { aiSearches, ask, cellSample, downloads, FILE_LAYERS, FindError, fitParts, FREE_AI_SEARCHES, FREE_DOWNLOADS, LAYERS, rangeCount, type Part } from "@/lib/find-api";
 import { GITHUB_REPO } from "@/lib/install-snippets";
-import { atlasLevels, NO_NOT_RECORDED, type Level } from "@/lib/levels";
+import { atlasLevels, DISEASE_HEADINGS, diseaseHeading, STAGE_BANDS, stageBand, type Headings, type Level } from "@/lib/levels";
 import { MCP_URL } from "@/lib/mcp-snippets";
 import { promptFor } from "@/lib/prompt";
 import { DAILY_CELLS, DOWNLOAD_STUDIES, FILE_CELLS, type UniSample } from "@/lib/uniform";
@@ -99,6 +99,16 @@ const hasChoices = (c: Choices) => Object.values(c.out).some((s) => s.size) || c
 
 const plural = (n: number, one: string, many: string) => `${fmt(n)} ${n === 1 ? one : many}`;
 
+/** One field's missing cells, said as what they are: "70M cells have no tissue stated and are excluded." */
+function absenceSentence(field: string, title: string, cells: number): string {
+  const t = title.toLowerCase();
+  const kind = ABSENCE[field]?.kind;
+  const n = fmtK(cells);
+  if (kind === "na") return `${n} cells are ${absenceLabel(field)} and are excluded.`;
+  if (kind === "uncalled") return `${n} cells have no ${t} called and are excluded.`;
+  return `${n} cells have no ${t} stated and are excluded.`;
+}
+
 /** What a question set, in one short line. */
 function setLine(cube: Cube, c: Choices, unplaced: string[]): string {
   const words = describeChoices(cube, c, 2);
@@ -108,7 +118,11 @@ function setLine(cube: Cube, c: Choices, unplaced: string[]): string {
 
 /** The matching cells of each sample in play, for the uniform sample (src/lib/uniform.ts). */
 /** Every field of the column, in its usual order (all always listed; only cell type opens by default). */
-const FIELD_ORDER = ["cell_type", "tissue", "tissue_general", "disease", "organism", "sex", "age", "donor_status", "sample_source", "perturbation", "perturbation_type", "perturbation_agent", "perturbation_role", "tumor_sample_type", "cell_line", "sorted", "ancestry", "development_stage", "assay", "assay_stated", "chemistry", "suspension_type", "year"];
+const FIELD_ORDER = ["cell_type", "tissue", "tissue_general", "disease", "organism", "sex", "age", "development_stage", "donor_status", "sample_source", "perturbation", "perturbation_type", "perturbation_agent", "perturbation_role", "tumor_sample_type", "cell_line", "sorted", "ancestry", "assay", "assay_stated", "chemistry", "suspension_type", "year"];
+
+/** Disease and life stage list their values under headings (src/lib/levels.ts), not as trees. */
+const DISEASE_LIST: Headings = { order: DISEASE_HEADINGS, of: diseaseHeading };
+const STAGE_LIST: Headings = { order: STAGE_BANDS, of: (l) => stageBand(l, (lab) => { const a = stageAge(lab); return a !== null && a < 0 ? a : null; }) };
 
 /** The fields with something set in them. */
 export function activeFields(c: Choices): string[] {
@@ -218,7 +232,7 @@ export default function Find() {
   const head = wholeAtlas && live ? { cells: Math.max(view.cells, live.cells_in_files), samples: Math.max(view.samples, live.samples_in_files), studies: Math.max(view.studies, live.studies_with_files) } : view;
   // the whole atlas with every box checked: the order of every panel's values, and the scale of the age and year histograms
   const atlasRc = useMemo(() => (cube ? cube.recount(noChoices()) : snap.rc), [cube, snap]);
-  const levels = useMemo(() => Object.fromEntries(FIELDS.map((f) => [f.key, atlasLevels(atlasRc.fields[f.key])])) as Record<string, Level[]>, [atlasRc]);
+  const levels = useMemo(() => Object.fromEntries(FIELDS.map((f) => [f.key, atlasLevels(atlasRc.fields[f.key], cube ? (k) => cube.termInfo(f.key, k) : undefined)])) as Record<string, Level[]>, [atlasRc, cube]);
   // timings, for the benchmark walks (window.__findTimings)
   useEffect(() => {
     if (!rc) return;
@@ -308,8 +322,6 @@ export default function Find() {
       const out = new Set(c.out[field] ?? []);
       if (out.has(key)) out.delete(key);
       else out.add(key);
-      // a field without "not recorded" on the page: once every value shown is checked again, nothing is left out
-      if (NO_NOT_RECORDED.has(field) && out.size === 1 && out.has(NONE)) out.delete(NONE);
       return { ...c, out: { ...c.out, [field]: out } };
     });
   // every value of a field checked, or none ("not recorded" too), so the visitor can check only what they want
@@ -377,14 +389,46 @@ export default function Find() {
   };
 
   const total = view.cells;
+  const setKeys = (field: string, keys: number[], keep: boolean) =>
+    setChoices((c) => {
+      const out = new Set(c.out[field] ?? []);
+      for (const k of keys) if (keep) out.delete(k);
+      else out.add(k);
+      return { ...c, out: { ...c.out, [field]: out } };
+    });
   const panel = (key: string, children?: ReactNode) => {
     const f = FIELDS.find((x) => x.key === key)!;
+    const groups = cube ? cube.groupsOf(key) : [];
     return (
-      <Panel key={key} title={f.title} source={f.source} doc={f.doc} levels={levels[key] ?? []} values={view.fields[key] ?? []} total={total} hideNone={NO_NOT_RECORDED.has(key)} onToggle={(k) => toggle(key, k)} onAll={(on) => setAll(key, on)} fold={foldOf(key)}>
+      <Panel
+        key={key}
+        title={f.title}
+        field={key}
+        source={f.source}
+        doc={f.doc}
+        levels={levels[key] ?? []}
+        values={view.fields[key] ?? []}
+        total={total}
+        atlasTotal={atlasRc.cells}
+        onToggle={(k) => toggle(key, k)}
+        onAll={(on) => setAll(key, on)}
+        onSet={(keys, keep) => setKeys(key, keys, keep)}
+        groups={groups.length ? groups : undefined}
+        groupCells={view.groups?.[key]}
+        groupCellsIn={view.groupsIn?.[key]}
+        headings={key === "disease" ? DISEASE_LIST : key === "development_stage" ? STAGE_LIST : undefined}
+        fold={foldOf(key)}
+      >
         {children}
       </Panel>
     );
   };
+  // what the choices leave out because the value is missing: said once, near the total
+  const excluded = (rc ? FIELDS.filter((f) => choices.out[f.key]?.has(NONE)).map((f) => ({ f, cells: (rc.fields[f.key] ?? []).find((v) => v.key === NONE)?.cells ?? 0 })) : []).filter((x) => x.cells > 0).sort((a, b) => b.cells - a.cells);
+  const ctCover = useMemo(() => {
+    const k = cube ? cube.w.cell_types.findIndex((t) => !t.id) : -1;
+    return k >= 0 ? coverText("cell_type", atlasRc.ctOwn[k], atlasRc.cells) : undefined;
+  }, [cube, atlasRc]);
   const reading = !!q && !example?.where && readQ.isFetching;
   const waiting = !!q && said?.q !== q && !readQ.error; // asked, and the boxes are not yet checked for it
   const err = readQ.error as FindError | null;
@@ -457,6 +501,17 @@ export default function Find() {
                   )
                 ) : null}
               </div>
+              {excluded.length > 0 && (
+                <p className="hint" aria-live="polite">
+                  {excluded.slice(0, 2).map((x, i) => (
+                    <span key={x.f.key}>
+                      {i > 0 && " "}
+                      {absenceSentence(x.f.key, x.f.title, x.cells)}
+                    </span>
+                  ))}
+                  {excluded.length > 2 && ` ${excluded.length - 2} more fields leave out cells with no value.`}
+                </p>
+              )}
               {hints.length > 0 && (
                 <p className="hint">
                   <span className="relax">
@@ -491,7 +546,7 @@ export default function Find() {
             <aside ref={sideRef} className={`side${rc && cube ? "" : " wait"}`} aria-busy={!rc} aria-label="Fields">
               {[...lead, ...FIELD_ORDER.filter((k) => !lead.includes(k))].map((k) =>
                 k === "cell_type" ? (
-                  <TreePanel key={k} cube={cube ?? snap.tree} rc={view} atlasTree={atlasRc.ctTree} total={total} onSet={setCalls} opened={opened} setOpened={setOpened} fold={foldOf("cell_type")} />
+                  <TreePanel key={k} cube={cube ?? snap.tree} rc={view} atlasTree={atlasRc.ctTree} atlasOwn={atlasRc.ctOwn} cover={ctCover} total={total} onSet={setCalls} opened={opened} setOpened={setOpened} fold={foldOf("cell_type")} />
                 ) : k === "age" ? (
                   <AgePanel key={k} rc={view} atlas={atlasRc} choices={choices} setChoices={setChoices} total={total} fold={foldOf("age")} />
                 ) : k === "year" ? (
@@ -613,14 +668,14 @@ function AgePanel({ rc, atlas, choices, setChoices, total, fold }: { rc: Recount
   if (fold && !fold.open)
     return (
       <div className="p folded">
-        <FoldHead title="Age" summary={summary} fold={fold} />
+        <FoldHead title="Age" summary={summary} fold={fold} cover={coverText("age", atlas.age.unknown, atlas.age.known + atlas.age.unknown)} />
       </div>
     );
   return (
     <div className={`p${fold ? " unfolded" : ""}`}>
       {fold ? (
         <>
-          <FoldHead title="Age" summary={summary} fold={fold} />
+          <FoldHead title="Age" summary={summary} fold={fold} cover={coverText("age", atlas.age.unknown, atlas.age.known + atlas.age.unknown)} />
           <div className="fsub">
             <i>
               from GEO
@@ -657,7 +712,7 @@ function AgePanel({ rc, atlas, choices, setChoices, total, fold }: { rc: Recount
         onRange={(r) => setChoices((c) => ({ ...c, age: r }))}
       />
       <div className="bars" style={{ marginTop: 6 }}>
-        <Row label="age not recorded" cells={rc.age.unknown} total={total} state={choices.noAge ? "off" : "on"} onToggle={() => setChoices((c) => ({ ...c, noAge: !c.noAge }))} />
+        <Row label={absenceLabel("age")} absent cells={rc.age.unknown} total={total} state={choices.noAge ? "off" : "on"} onToggle={() => setChoices((c) => ({ ...c, noAge: !c.noAge }))} />
       </div>
     </div>
   );
