@@ -10,7 +10,7 @@
  * Pure over the in-memory cell index and sample facts: no D1 per call.
  */
 import type { CellIndex } from "./atlas-index";
-import { canonicalWhere, leavesOf, parseWhere, QueryError, runCellQuery, type CellSearchResult, type Expr, type Leaf } from "./query";
+import { canonicalWhere, joinOf, leavesOf, parseWhere, QueryError, runCellQuery, type CellSearchResult, type Expr, type Leaf } from "./query";
 import { fieldDef } from "./fields";
 import { normLabel, type SampleFacts } from "./sample-facts";
 
@@ -271,8 +271,37 @@ export function pairedDonors(perA: Float64Array, perB: Float64Array | null, fact
   return { donors: donors.sort(), studies, a_samples: na, b_samples: nb };
 }
 
+/** The most values a leaf of a filter takes (query.ts parseWhere) and the most leaves a filter has: longer lists are split over an `or`. */
+const LEAF_VALUES = 100;
+const FILTER_LEAVES = 40;
+/** `field` is any of `values`, as one leaf or an `or` of leaves a client can send back; null when even that is too long. */
+function anyOf(field: string, values: string[]): Expr | null {
+  const sorted = [...new Set(values)].sort();
+  if (sorted.length > LEAF_VALUES * FILTER_LEAVES) return null;
+  const leaves: Leaf[] = [];
+  for (let i = 0; i < sorted.length; i += LEAF_VALUES) leaves.push({ field, any: sorted.slice(i, i + LEAF_VALUES) });
+  return leaves.length === 1 ? leaves[0] : { or: leaves };
+}
+
+/** A filter without the values the data does not hold; null when a leaf loses all of them (it would no longer say what it was for). */
+function withoutUnknown(e: Expr, unknown: { field: string; values: string[] }[]): Expr | null {
+  if ("and" in e || "or" in e) {
+    const kids = ("and" in e ? e.and : e.or).map((k) => withoutUnknown(k, unknown));
+    if (kids.some((k) => k === null)) return null;
+    return "and" in e ? { and: kids as Expr[] } : { or: kids as Expr[] };
+  }
+  if ("not" in e) {
+    const k = withoutUnknown(e.not, unknown);
+    return k ? { not: k } : null;
+  }
+  const bad = unknown.filter((u) => u.field === e.field).flatMap((u) => u.values);
+  if (!bad.length || !e.any) return e;
+  const any = e.any.filter((v) => !bad.includes(v));
+  return any.length ? { ...e, any } : null;
+}
+
 /** The most donors a pairing filter lists; past it the filter is left out rather than sent as thousands of values. */
-const MAX_DONORS = 500;
+const MAX_DONORS = LEAF_VALUES * FILTER_LEAVES;
 
 /**
  * Tier 4: the same donors' samples outside the group. The group's sample-level filters are negated and its cell-level ones (cell type, sex,
@@ -285,7 +314,7 @@ export function donorControl(a: Expr | null, donors: string[]): ControlCandidate
   const cell = leaves.filter((l) => fieldDef(l.field)?.level === "cell");
   const arm = leaves.filter((l) => !cell.includes(l) && l.field !== "donor_id");
   if (!arm.length) return null;
-  return candidate(4, { and: [{ field: "donor_id", any: donors }, ...cell, { not: andOf(arm) }] }, "the same donors' other samples, in the same study");
+  return candidate(4, { and: [anyOf("donor_id", donors)!, ...cell, { not: andOf(arm) }] }, "the same donors' other samples, in the same study");
 }
 
 /** Fields the two filters are told apart by (with their families): the comparison itself. */
@@ -427,8 +456,18 @@ export function buildContrast(req: ContrastRequest, idx: CellIndex, facts: Sampl
   const t4 = donorControl(req.a, donorsA.donors);
   if (t4) found.push(t4);
   const given = req.b ? canonicalWhere(req.b) : null;
-  const rankedOf = (c: ControlCandidate): RankedControl => {
-    const r = runMemo(c.where);
+  const rankedOf = (c0: ControlCandidate): RankedControl => {
+    let c = c0;
+    let r: CellSearchResult;
+    try {
+      r = runMemo(c.where);
+    } catch (e) {
+      // a role the catalogue holds none of (no mock control, say) is dropped from the list, not made to fail the whole answer
+      const trimmed = e instanceof QueryError && Array.isArray(e.detail.unknown) ? withoutUnknown(c.where, e.detail.unknown as { field: string; values: string[] }[]) : null;
+      if (!trimmed) throw e;
+      c = { ...c, where: trimmed };
+      r = runMemo(c.where);
+    }
     const d = studyDesign(ra.perSample, r.perSample, facts);
     const have = new Set(c.confounds.map((x) => x.id));
     return { ...c, confounds: [...c.confounds, ...studyConfound(d.design).filter((x) => !have.has(x.id))], rank: 0, cells: r.totals.cells, samples: r.totals.samples, studies: r.totals.studies, design: d.design, shared_studies: d.shared };
@@ -515,7 +554,7 @@ export function buildContrast(req: ContrastRequest, idx: CellIndex, facts: Sampl
       studies: pair.studies.size,
       samples: { a: pair.a_samples, b: pair.b_samples },
       coverage: { a_samples: aSamples, a_samples_with_donor: withDonor.size },
-      where: pair.donors.length && pair.donors.length <= MAX_DONORS ? { a: { and: [req.a, { field: "donor_id", any: pair.donors }] }, b: { and: [bWhere, { field: "donor_id", any: pair.donors }] } } : null,
+      where: pair.donors.length && pair.donors.length <= MAX_DONORS ? { a: { and: [req.a, anyOf("donor_id", pair.donors)!] }, b: { and: [bWhere, anyOf("donor_id", pair.donors)!] } } : null,
       note: pair.donors.length
         ? `${pair.donors.length} donor${pair.donors.length === 1 ? "" : "s"} recorded by the authors ${pair.donors.length === 1 ? "has" : "have"} samples in both groups (${pair.studies.size} stud${pair.studies.size === 1 ? "y" : "ies"}); compare each donor with itself.${pair.donors.length > MAX_DONORS ? ` More than ${MAX_DONORS} donors, so no filter is listed.` : ""}`
         : `No donor the authors recorded has samples in both groups (${withDonor.size} of ${aSamples} samples of group a record a donor).`,
@@ -555,3 +594,304 @@ export function parseContrastRequest(url: URL, body: Record<string, unknown> | n
   return { a, b, scope: scope as ContrastScope, include_low_qc: low === true || low === "1" || low === "true", names: names.length === 2 ? [names[0], names[1]] : undefined, limit };
 }
 
+
+// ── contrasts that recur across studies ─────────────────────────────────────
+
+/** The covariates a recurring contrast is grouped and described by. */
+export const COVARIATES = ["organism", "tissue_general", "cell_type", "assay", "chemistry", "suspension_type", "sample_source", "sex", "age_band", "ancestry"] as const;
+export type Covariate = (typeof COVARIATES)[number];
+
+export interface RecurringRequest {
+  /** studies a contrast must recur in to be listed */
+  min_studies: number;
+  /** covariates held fixed: a contrast replicates only among studies whose value is the same */
+  hold: Covariate[];
+  limit: number;
+  offset: number;
+  /** one group by its `key`, with what differs between its test and reference cells */
+  key: string | null;
+  include_low_qc: boolean;
+}
+
+export interface RecurringComponent {
+  field: Covariate;
+  /** held: part of the grouping key, so it matches by construction; all: every study that records it agrees; differ: they do not; unrecorded: none does */
+  match: "held" | "all" | "differ" | "unrecorded";
+  recorded_studies: number;
+  /** the value each study's cells mostly have, with the studies that share it */
+  values: { value: string; studies: number }[];
+}
+
+export interface RecurringGroup {
+  key: string;
+  test: string;
+  reference: string;
+  /** the labels as the studies wrote them, when more than one spelling (doses and times are folded together) */
+  variants: { test: string[]; reference: string[] };
+  held: { field: Covariate; value: string }[];
+  /** distinct studies that made this contrast: the replication count */
+  studies: number;
+  contrasts: number;
+  samples: { test: number; reference: number };
+  cells: { test: number; reference: number };
+  components: RecurringComponent[];
+  members: { gse_id: string; contrast_id: string; label: string; grade: string | null; cells: { test: number; reference: number } }[];
+  /** the two sides across every member, as filters (null past MAX_IDS contrasts) */
+  where: { a: Expr; b: Expr } | null;
+}
+
+export interface RecurringResult {
+  mode: "recurring";
+  hold: Covariate[];
+  min_studies: number;
+  totals: { curated_contrasts: number; studies_with_contrast: number; distinct_contrasts: number; recurring_contrasts: number; groups: number };
+  groups: RecurringGroup[];
+  detail?: RecurringGroup & { differences: Difference[]; cells_test: number; cells_reference: number };
+  notes: string[];
+}
+
+const MAX_IDS = LEAF_VALUES * FILTER_LEAVES;
+
+interface Instance {
+  id: string;
+  gse: string;
+  canon: string;
+  test: string;
+  reference: string;
+  grade: string | null;
+  label: string;
+  testSamples: number[];
+  refSamples: number[];
+  cells: { test: number; reference: number };
+  profile: Map<Covariate, Map<string, number>>;
+}
+
+/** A level label with doses and times folded away, so "dexamethasone, 100 nM" and "dexamethasone, 1 uM" are one level. */
+export function canonLevel(label: string): string {
+  return normLabel(label)
+    .replace(/\b\d+(?:\.\d+)?\s*(?:[nmuµμ]m|[nmuµμ]?g\/m?l|mg\/kg|iu|u\/ml|x|%)(?=\W|$)/g, " ")
+    .replace(/\b\d+(?:\.\d+)?\s*(?:h|hr|hrs|hours?|d|days?|mins?|minutes?|wk|wks|weeks?)(?=\W|$)/g, " ")
+    .replace(/\b(?:day|week|d|wk|hr|h)\s*\d+\b/g, " ")
+    .replace(/[(),;]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const ageBand = (y: number | null): string | null => (y === null ? null : y < 1 ? "infant (under 1)" : y < 13 ? "child (1-12)" : y < 18 ? "adolescent (13-17)" : y < 65 ? "adult (18-64)" : "older adult (65+)");
+
+/** The curated contrast sides of one study, from the labels the snapshot keeps: id -> { test, reference, grade }. */
+function curatedSides(facts: SampleFacts): { id: string; gse: string; test: number[]; ref: number[]; testLabel: string; refLabel: string; grade: string | null; label: string }[] {
+  const sets = facts.sets?.contrast_group ?? {};
+  const byId = new Map<string, { test?: number[]; ref?: number[] }>();
+  for (const [k, list] of Object.entries(sets)) {
+    const m = /^(.*):(test|reference)$/.exec(k);
+    if (!m || !list.length) continue;
+    const e = byId.get(m[1]) ?? {};
+    if (m[2] === "test") e.test = list;
+    else e.ref = list;
+    byId.set(m[1], e);
+  }
+  const out: ReturnType<typeof curatedSides> = [];
+  for (const [id, s] of byId) {
+    if (!s.test || !s.ref) continue;
+    const lab = facts.set_labels?.[`${id}:test`] ?? "";
+    const m = /^\S+ test \((.*)\)$/.exec(lab);
+    let said = m ? m[1] : "";
+    let grade: string | null = null;
+    const g = /, grade (\w+)$/.exec(said);
+    if (g) {
+      grade = g[1];
+      said = said.slice(0, g.index);
+    }
+    const cut = said.indexOf(" vs ");
+    if (cut < 0) continue;
+    out.push({ id, gse: facts.gse[s.test[0]], test: s.test, ref: s.ref, testLabel: said.slice(0, cut).trim(), refLabel: said.slice(cut + 4).trim(), grade, label: said });
+  }
+  return out;
+}
+
+let recurringMemo: { key: string; instances: Instance[]; totals: RecurringResult["totals"] } | null = null;
+
+/**
+ * Every curated contrast that more than one study makes, with each study's cells and what its cells are (organism, tissue, assay, chemistry,
+ * suspension, material, age band at the sample; cell type, sex and ancestry in the cells). One pass over the cell index, kept per index version.
+ */
+function recurringInstances(idx: CellIndex, facts: SampleFacts, includeLow: boolean): { instances: Instance[]; totals: RecurringResult["totals"] } {
+  const key = `${idx.version}|${facts.built_at}|${includeLow ? 1 : 0}`;
+  if (recurringMemo?.key === key) return recurringMemo;
+  const join = joinOf(idx, facts);
+  const ok = (i: number) => includeLow || facts.qc_tier[i] === 0;
+  const sides = curatedSides(facts);
+  const sideCells = (list: number[]) => list.reduce((s, i) => s + (ok(i) ? join.siCells[i] : 0), 0);
+  const all: Instance[] = [];
+  for (const s of sides) {
+    const test = sideCells(s.test);
+    const reference = sideCells(s.ref);
+    if (!test || !reference) continue;
+    all.push({ id: s.id, gse: s.gse, canon: `${canonLevel(s.testLabel)} vs ${canonLevel(s.refLabel)}`, test: s.testLabel, reference: s.refLabel, grade: s.grade, label: s.label, testSamples: s.test.filter(ok), refSamples: s.ref.filter(ok), cells: { test, reference }, profile: new Map() });
+  }
+  const studiesOf = new Map<string, Set<string>>();
+  for (const x of all) (studiesOf.get(x.canon) ?? studiesOf.set(x.canon, new Set()).get(x.canon)!).add(x.gse);
+  const instances = all.filter((x) => (studiesOf.get(x.canon)?.size ?? 0) >= 2 && x.canon.length > 3);
+
+  // sample-level covariates of the samples in a recurring contrast
+  const memberOf: (Instance[] | undefined)[] = new Array(facts.n);
+  for (const x of instances) for (const i of new Set([...x.testSamples, ...x.refSamples])) (memberOf[i] ??= []).push(x);
+  const add = (x: Instance, field: Covariate, value: string, cells: number) => {
+    const m = x.profile.get(field) ?? new Map<string, number>();
+    m.set(value, (m.get(value) ?? 0) + cells);
+    x.profile.set(field, m);
+  };
+  const spread = (i: number, field: Covariate, values: string[]) => {
+    if (!values.length) return;
+    const c = join.siCells[i] / values.length;
+    for (const x of memberOf[i] ?? []) for (const v of values) add(x, field, v, c);
+  };
+  const inverse = (map: Map<string, ArrayLike<number>> | undefined, label: (t: string) => string) => {
+    const out = new Map<number, string[]>();
+    for (const [t, list] of map ?? []) for (let k = 0; k < list.length; k++) if (memberOf[list[k]]) (out.get(list[k]) ?? out.set(list[k], []).get(list[k])!).push(label(t));
+    return out;
+  };
+  const setMap = (f: string) => new Map(Object.entries(facts.sets?.[f] ?? {}));
+  const termLabel = (t: string) => facts.labels[t] ?? t;
+  const tissue = inverse(facts.termSamples.get("tissue_general"), termLabel);
+  const assay = inverse(facts.termSamples.get("assay"), termLabel);
+  const susp = inverse(setMap("suspension_type"), (t) => t);
+  const source = inverse(setMap("sample_source"), (t) => t);
+  for (let i = 0; i < facts.n; i++) {
+    if (!memberOf[i]) continue;
+    const org = facts.organism[i] >= 0 ? facts.vocab.organism[facts.organism[i]] : null;
+    const chem = facts.chemistry[i] >= 0 ? facts.vocab.chemistry[facts.chemistry[i]] : null;
+    spread(i, "organism", org ? [org] : []);
+    spread(i, "chemistry", chem ? [chem] : []);
+    spread(i, "tissue_general", tissue.get(i) ?? []);
+    spread(i, "assay", assay.get(i) ?? []);
+    spread(i, "suspension_type", (susp.get(i) ?? []).filter((v) => v !== "na"));
+    spread(i, "sample_source", source.get(i) ?? []);
+    const band = ageBand(facts.age[i] ?? null);
+    spread(i, "age_band", band ? [band] : []);
+  }
+  // cell-level covariates, in one pass over the rows of those samples
+  const dom = includeLow ? join.rowsAll : join.rowsPass;
+  const byCode = (dict: { code: number; label: string }[]) => new Map(dict.map((e) => [e.code, e.label]));
+  const ctLabel = byCode(idx.cellTypes);
+  const sexLabel = byCode(idx.sexes);
+  const ancLabel = byCode(idx.ancestries);
+  for (let k = 0; k < dom.length; k++) {
+    const r = dom[k];
+    const mem = memberOf[join.rowSi[r]];
+    if (!mem) continue;
+    const c = idx.cells[r];
+    const ct = ctLabel.get(idx.ct[r]);
+    const sx = sexLabel.get(idx.sex[r]);
+    const an = ancLabel.get(idx.anc[r]);
+    for (const x of mem) {
+      if (ct && ct !== "unknown") add(x, "cell_type", ct, c);
+      if (sx && sx !== "unknown") add(x, "sex", sx, c);
+      if (an && an !== "unknown" && an !== "ambiguous") add(x, "ancestry", an, c);
+    }
+  }
+  const keys = new Set(instances.map((x) => x.canon));
+  const totals = {
+    curated_contrasts: all.length,
+    studies_with_contrast: new Set(all.map((x) => x.gse)).size,
+    distinct_contrasts: new Set(all.map((x) => x.canon)).size,
+    recurring_contrasts: keys.size,
+    groups: 0,
+  };
+  recurringMemo = { key, instances, totals };
+  return recurringMemo;
+}
+
+const top = (m: Map<string, number> | undefined): string | null => {
+  let best: string | null = null;
+  let c = -1;
+  for (const [v, n] of m ?? []) if (n > c) (best = v), (c = n);
+  return best;
+};
+
+/**
+ * Contrasts the catalog's curated designs make in more than one study, grouped by the covariates held fixed. A contrast is the same when
+ * its two levels read the same once doses and times are folded away; it replicates in a group when studies with the same held values
+ * made it. Each group says which of the other covariates agree between its studies and which differ, and (with `key`) what differs between
+ * its test and reference cells, by differences().
+ */
+export function recurringContrasts(req: RecurringRequest, idx: CellIndex, facts: SampleFacts): RecurringResult {
+  const { instances, totals } = recurringInstances(idx, facts, req.include_low_qc);
+  const heldOf = (x: Instance) => req.hold.map((f) => ({ field: f, value: top(x.profile.get(f)) ?? "not recorded" }));
+  const groups = new Map<string, Instance[]>();
+  for (const x of instances) {
+    const k = [x.canon, ...heldOf(x).map((h) => h.value)].join(" | ");
+    (groups.get(k) ?? groups.set(k, []).get(k)!).push(x);
+  }
+  const built: RecurringGroup[] = [];
+  for (const [key, list] of groups) {
+    const gses = new Set(list.map((x) => x.gse));
+    if (gses.size < req.min_studies) continue;
+    const spellings = (side: "test" | "reference") => [...new Set(list.map((x) => x[side]))].sort();
+    const ids = list.map((x) => x.id);
+    const components: RecurringComponent[] = COVARIATES.map((field) => {
+      const perStudy = new Map<string, string>();
+      for (const x of list) {
+        const v = top(x.profile.get(field));
+        if (v && !perStudy.has(x.gse)) perStudy.set(x.gse, v);
+      }
+      const count = new Map<string, number>();
+      for (const v of perStudy.values()) count.set(v, (count.get(v) ?? 0) + 1);
+      const values = [...count].map(([value, studies]) => ({ value, studies })).sort((p, q) => q.studies - p.studies || (p.value < q.value ? -1 : 1)).slice(0, 6);
+      return { field, match: req.hold.includes(field) ? "held" : !count.size ? "unrecorded" : count.size === 1 ? "all" : "differ", recorded_studies: perStudy.size, values };
+    });
+    built.push({
+      key,
+      test: list[0].test,
+      reference: list[0].reference,
+      variants: { test: spellings("test"), reference: spellings("reference") },
+      held: heldOf(list[0]),
+      studies: gses.size,
+      contrasts: list.length,
+      samples: { test: list.reduce((s, x) => s + x.testSamples.length, 0), reference: list.reduce((s, x) => s + x.refSamples.length, 0) },
+      cells: { test: list.reduce((s, x) => s + x.cells.test, 0), reference: list.reduce((s, x) => s + x.cells.reference, 0) },
+      components,
+      members: list.map((x) => ({ gse_id: x.gse, contrast_id: x.id, label: x.label, grade: x.grade, cells: x.cells })).sort((p, q) => Math.min(q.cells.test, q.cells.reference) - Math.min(p.cells.test, p.cells.reference)),
+      where: ids.length <= MAX_IDS ? { a: anyOf("contrast_group", ids.map((i) => `${i}:test`))!, b: anyOf("contrast_group", ids.map((i) => `${i}:reference`))! } : null,
+    });
+  }
+  built.sort((x, y) => y.studies - x.studies || Math.min(y.cells.test, y.cells.reference) - Math.min(x.cells.test, x.cells.reference) || (x.key < y.key ? -1 : 1));
+  const notes = [
+    "Replication counts studies, not independent laboratories or donors: no donor-identity key exists across studies, so a donor who appears in several studies counts in each.",
+    "Contrasts are matched by their two level labels with doses and times folded away; the spellings found are listed under variants. A contrast whose reference is \"the rest\" matches only on its test label.",
+  ];
+  const out: RecurringResult = { mode: "recurring", hold: req.hold, min_studies: req.min_studies, totals: { ...totals, groups: built.length }, groups: built.slice(req.offset, req.offset + req.limit).map((g) => ({ ...g, members: g.members.slice(0, 50) })), notes };
+  if (req.key) {
+    const g = built.find((x) => x.key === req.key);
+    if (!g) throw new QueryError("No recurring contrast has that key; list /api/cells/contrast?recurring=1 and use a group's `key`.");
+    if (!g.where) throw new QueryError(`This contrast recurs in ${g.contrasts} contrasts, too many to compare as one filter pair; narrow it with hold.`);
+    const run = (where: Expr) => runCellQuery({ where, include_low_qc: req.include_low_qc, limit: 1, offset: 0 }, idx, facts);
+    const ra = run(g.where.a);
+    const rb = run(g.where.b);
+    out.detail = { ...g, differences: differences(ra, rb, contrastFields(g.where.a, g.where.b)), cells_test: ra.totals.cells, cells_reference: rb.totals.cells };
+    out.groups = [];
+  }
+  return out;
+}
+
+const COVARIATE_SET = new Set<string>(COVARIATES);
+
+/** The recurring-contrast request, from query parameters or a JSON body (`recurring=1`). */
+export function parseRecurringRequest(url: URL, body: Record<string, unknown> | null): RecurringRequest {
+  const get = (k: string): unknown => (body && k in body ? body[k] : url.searchParams.get(k) ?? undefined);
+  const raw = get("hold");
+  const hold = (Array.isArray(raw) ? raw.map(String) : typeof raw === "string" ? raw.split(",") : ["organism"]).map((s) => s.trim()).filter(Boolean);
+  const bad = hold.filter((h) => !COVARIATE_SET.has(h));
+  if (bad.length) throw new QueryError(`hold takes ${COVARIATES.join(", ")}; not ${bad.join(", ")}.`);
+  const low = get("include_low_qc");
+  const key = get("key");
+  return {
+    min_studies: Math.max(2, Math.min(1000, Number(get("min_studies") ?? 2) || 2)),
+    hold: [...new Set(hold)] as Covariate[],
+    limit: Math.max(1, Math.min(200, Number(get("limit") ?? 50) || 50)),
+    offset: Math.max(0, Number(get("offset") ?? 0) || 0),
+    key: typeof key === "string" && key ? key : null,
+    include_low_qc: low === true || low === "1" || low === "true",
+  };
+}
