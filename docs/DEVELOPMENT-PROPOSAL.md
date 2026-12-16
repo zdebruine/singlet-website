@@ -126,3 +126,112 @@ Expression Atlas, DISCO and scBaseCount publish no accuracy number either.
 | G52 | Sex called-from-reads vs stated has never been compared, and **~1-2% of public transcriptomic samples carry a wrong sex label** (Toker et al., *F1000Research* 5:2103, 46% of 70 studies had ≥1; Lohr 2015; Javed 2020). **No systematic audit of sex misannotation in public scRNA-seq exists** — this catalog could produce that number cheaply and it doubles as per-study QC | literature |
 | G53 | Cells-or-nuclei classifier for G22's ambiguous band: binary label, feature already computed, thousands of confidently-called samples either side | §6 |
 | G54 | Per-donor variant calling: establish what the pipeline actually genotypes before any ancestry-admixture or variant-clock claim. Decides G23 and bounds §7 | to investigate |
+
+## 3. Adopting the CZI schema, and what is still missing from it
+
+### 3.1 What to take
+
+Field names and value spaces follow CELLxGENE Discover 7.1.0 so that alignment is a rename, not a migration
+(G26). The mapping, in full:
+
+| This catalog | CELLxGENE 7.1.0 | Action |
+|---|---|---|
+| `cell_type_label` | `cell_type_ontology_term_id` | already CL; rename on the API, keep the alias |
+| `tissue` | `tissue_ontology_term_id` | already UBERON |
+| `sample_source` | `tissue_type` | adopt their enum as the value space (§3.3) |
+| `suspension` | `suspension_type` | adopt the 3-value enum; derive from assay where the spec determines it |
+| `disease` | `disease_ontology_term_id` | already MONDO + `PATO:0000461` |
+| `development_stage` | `development_stage_ontology_term_id` | already HsapDv/MmusDv |
+| `sex_genetic` | `sex_ontology_term_id` | already PATO — but ours is **called from reads**, theirs is self-reported. Keep both names distinct |
+| `ancestry_genetic` | `self_reported_ethnicity_ontology_term_id` | **do not merge.** HANCESTRO is the shared vocabulary, but a genetic call and a self-report are different measurements and must not share a field |
+| `assay` | `assay_ontology_term_id` | already EFO; absorb Chemistry as its leaf level |
+| `organism` | `organism_ontology_term_id` | already NCBITaxon |
+| `donor_id` | `donor_id` | already present |
+| — | `is_primary_data` | **we report 100% as a stub.** Make it mean something or drop it |
+| — | `experimental_condition_ontology_term_id` | adopt |
+| — | `genetic_perturbation_id`, `genetic_perturbation_strategy`, `perturbation_types` | adopt as the external-id layer of §4 |
+| — | `is_pre_analysis` | adopt |
+
+And three **roll-up assets** CZI maintains that this catalog currently has no equivalent of, all MIT-licensed
+and versioned with the schema at `cellxgene-ontology-guide/ontology-assets/`: `system_list.json` (17),
+`organ_list.json` (28), `cell_class_list.json` (23), `cell_subclass_list.json` (74). Two of the three roll-up
+levels §2 needs already exist as files someone else maintains. Take them; do not rebuild them.
+
+### 3.2 Where this catalog is ahead, and should stay ahead
+
+Alignment is not conformance. These have no CELLxGENE equivalent and are not given up to get one:
+
+- **Dose and time in UO units.** 7.1.0 has no dose, concentration, timepoint or duration field anywhere.
+- **Genetic sex and genetic ancestry called from reads**, at 88% ancestry coverage against the ~1-4% of GEO
+  studies that state ancestry at all. This is the most unusual thing in the catalog.
+- **Assay as stated vs assay as detected** — a disagreement, and therefore a free measurement (§6).
+- **Curated study designs with contrasts** (`design_factor` / `design_level` / `design_contrast`), which is
+  what §5 is built on and which no public catalog publishes.
+- **QC tiers, mapping rate, median genes** as first-class public facts.
+- **Non-CRISPR genetic modalities.** `genetic_perturbation_strategy` is CRISPR-only: no RNAi, no
+  overexpression, no base editing. Our 19-value type list already covers them.
+
+### 3.3 Spatial
+
+`na` for cells-or-nuclei is exactly the Visium count (627,857 cells), which means spatial is already a
+distinct material class in the data and is not modelled as one. CELLxGENE 5.x+ carries `array_col`,
+`array_row`, `in_tissue` and a `spatial` block. Adopting those names costs nothing now and avoids a second
+migration when spatial grows.
+
+## 4. The perturbation vocabulary, defined
+
+Nothing to adopt (G25), so this is the proposal. Three levels, each with a different maintenance cost.
+
+### Level 1 — `perturbation_status`, four values
+
+```
+perturbed   the sample received the intervention under study
+control     the sample is the comparator arm of a perturbation experiment
+none        the study is observational: there is no intervention to be a control for
+unknown     a perturbation study whose arm for this sample could not be determined
+```
+
+The current panel has three and conflates the last two. `none` and `control` are completely different user
+intents — "give me untreated cells" and "give me the DMSO arm" are not the same request — and `unknown` is
+not optional for reprocessed GEO. This split is the single change that makes the perturbation axis honest,
+and it changes what existing filters return (§8, decision 2).
+
+Alongside it, **`control_label_source`**: the raw string that matched (G46). The community's control strings
+do not agree with each other, and without this the mapping is unauditable.
+
+### Level 2 — `perturbation_modality`, multi-valued
+
+Eleven values, hand-maintained, because every serious project in this space — CELLxGENE 7.1.0, PerturBase's
+2 × 8 × 4 factorization, LINCS's 14 `pert_type` values, LaminDB's `pertdb` — has independently converged on a
+hand-maintained enum of about this size.
+
+```
+chemical · crispr_ko · crispri · crispra · base_editing · rnai · overexpression
+cytokine_ligand · infection · environmental · other
+```
+
+Three deliberate choices: `crispri`/`crispra` stay separate from `crispr_ko` because the biology differs;
+`cytokine_ligand` stays out of `chemical` because users search it differently; `infection` has no home in any
+existing vocabulary and is common in public data. Multi-valued, joined with `" || "`, because a combination
+screen genuinely is both.
+
+The existing 19-value `perturbation_type` is this level at finer grain. Reconciling the two is a mapping
+table, not a re-annotation.
+
+### Level 3 — `perturbation_agent`, an external id
+
+Nothing maintained here. ChEBI for compounds, HGNC plus Ensembl for genes, UniProt for proteins (with
+CELLxGENE's `uniprot:` / `anti-uniprot:` prefixes), NCBITaxon for pathogens, EFO for diet and temperature.
+
+The presentation fix is separate from the vocabulary: 30 of the top 40 agents already carry an ontology id and
+the page shows the raw evidence string instead (`"retinoic acid at day 12"`, `"durvalumab (anti-PD-L1"`,
+`"APOE E3/E3"`). Show the matched term's label; keep the authors' string as the evidence on hover.
+
+**Navigation**: browse by ChEBI's **role** hierarchy, 1,649 terms, where "kinase inhibitor" and
+"antineoplastic agent" live (G34). Compounds reach it through `has_role`. CELLxGENE excludes the role branch
+from what may be *stored*; it says nothing about what may be *navigated*.
+
+### What this does not do
+
+It does not make perturbation a tree in the UI. Level 2 is a flat enum by design, and level 3's id space is
+211,016 ChEBI structural descendants. The tree is the role hierarchy, reached sideways.
