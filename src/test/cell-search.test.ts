@@ -10,10 +10,10 @@ import { assertQuestionUnderstood, cacheKey, fieldsBody, parseCellRequest, unmap
 import { cellLineTypes, sampleColumns } from "../../functions/_shared/cells/export";
 import { withCellLines } from "../../functions/_shared/cells/cell-lines";
 import { buildAtlasCube } from "../../functions/_shared/cells/atlas-cube";
-import { Cube, exactQc, NONE, noChoices, planParts, type Choices, type CubeWire } from "../lib/cube";
+import { Cube, exactQc, NONE, noChoices, planParts, absenceLabel, ABSENCE, type Choices, type CubeWire } from "../lib/cube";
 import { anyOf, choicesWhere, scoped, whereToChoices, type FilterInfo } from "../lib/choices";
 import { decodeAtlas } from "../lib/atlas";
-import { atlasLevels, levelRows, NO_NOT_RECORDED, sortLevels, type SortBy } from "../lib/levels";
+import { atlasLevels, levelRows, matchLevel, NO_NOT_RECORDED, sortLevels, type SortBy } from "../lib/levels";
 import { cellTypeSentence, promptFor } from "../lib/prompt";
 
 const cellTypes = [
@@ -133,7 +133,7 @@ function makeFacts() {
       "CL:0000945": "lymphocyte of B lineage",
       CVCL_0004: "K-562",
     },
-    synonyms: { lung: ["UBERON:0002048"], liver: ["UBERON:0002107"], "lung cancer": ["MONDO:0008903"], cancer: ["MONDO:0004992"], tumor: ["MONDO:0005070"], "t cell": ["CL:0000084"], "k 562": ["CVCL_0004"], k562: ["CVCL_0004"] },
+    synonyms: { lung: ["UBERON:0002048"], liver: ["UBERON:0002107"], "lung cancer": ["MONDO:0008903"], cancer: ["MONDO:0004992"], tumor: ["MONDO:0005070"], "t cell": ["CL:0000084"], "k 562": ["CVCL_0004"], k562: ["CVCL_0004"], "cytotoxic t cell": ["CL:0000625"], tc: ["CL:0000625"], nsclc: ["MONDO:0008903"], hepatic: ["UBERON:0002107"] },
   };
   return hydrateFacts(wire, 0, "edge");
 }
@@ -783,5 +783,71 @@ describe("facet counts survive the value cut", () => {
     expect(r.coverage.cell_type).toBe(known);
     const body = fieldsBody({ idx: wide, facts }) as { fields: { name: string; coverage: { cells: number } | null }[] };
     expect(body.fields.find((f) => f.name === "cell_type")?.coverage).toMatchObject({ cells: known });
+  });
+});
+
+describe("search rail: type-ahead by synonym and id, with ancestors", () => {
+  const atlas = async () => {
+    const info = async () => new Map([["GSE1", { title: "A study", year: 2021, pmid: "12345", authors: "Doe J, Roe R" }]]);
+    const built = await buildAtlasCube(idx, facts, info);
+    const raw = await new Response(new Blob([built.body]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    return new Cube(decodeAtlas(raw) as unknown as CubeWire);
+  };
+  const levelsOf = (c: Cube, field: string) => {
+    const rc = c.recount(noChoices());
+    return { rc, levels: atlasLevels(rc.fields[field], (k) => c.termInfo(field, k)) };
+  };
+
+  it("puts synonyms, ids and ancestors on the wire for the terms the page lists, never a synonym equal to the label", async () => {
+    const c = await atlas();
+    const cd8 = c.w.cell_types.find((t) => t.id === "CL:0000625")!.id!;
+    expect(c.w.term_syn?.[cd8]).toEqual(expect.arrayContaining(["cytotoxic t cell", "tc"]));
+    expect(c.w.term_syn?.["UBERON:0002048"] ?? []).not.toContain("lung");
+    expect(c.w.term_syn?.["MONDO:0008903"]).toContain("nsclc");
+    expect(c.w.term_anc?.["MONDO:0008903"]).toEqual(expect.arrayContaining(["MONDO:0004992", "MONDO:0005070"]));
+    expect(c.w.anc_labels?.["MONDO:0004992"]).toBe("cancer");
+    // only terms the atlas lists
+    expect(c.w.term_syn?.["CL:0000084"] ?? []).not.toContain("k562");
+  });
+
+  it("finds a cell type by synonym or id, with its cell count and the calls above it", async () => {
+    const c = await atlas();
+    const { levels } = levelsOf(c, "cell_type");
+    const find = (q: string) => levelRows(levels, [], "most", { find: q });
+    const bySyn = find("cytotoxic");
+    expect(bySyn.map((r) => r.label)).toEqual(["CD8-positive, alpha-beta T cell"]);
+    expect(bySyn[0].via).toBe("cytotoxic t cell");
+    expect(bySyn[0].atlas).toBeGreaterThan(0);
+    expect(bySyn[0].path).toEqual(["T cell"]);
+    expect(find("CL:0000625").map((r) => r.label)).toEqual(["CD8-positive, alpha-beta T cell"]);
+    expect(find("cl:0000625")[0].via).toBe("CL:0000625");
+    // a label match outranks a synonym match
+    expect(find("t cell")[0].label).toBe("T cell");
+    expect(find("tc").map((r) => r.via)).toContain("tc");
+    expect(find("zzz")).toEqual([]);
+  });
+
+  it("covers anatomy, disease and cell line, and 'healthy' finds normal", async () => {
+    const c = await atlas();
+    const names = (field: string, q: string) => levelRows(levelsOf(c, field).levels, [], "most", { find: q }).map((r) => r.label);
+    expect(names("tissue", "hepatic")).toEqual(["liver"]);
+    expect(names("disease", "nsclc")).toEqual(["lung cancer"]);
+    expect(names("disease", "healthy")).toEqual(["normal"]);
+    expect(names("cell_line", "CVCL_0004")).toEqual(["K-562"]);
+    const lung = levelsOf(c, "tissue").levels.find((l) => l.label === "lung")!;
+    expect(lung.path).toEqual(["organ"]);
+    expect(lung.id).toBe("UBERON:0002048");
+  });
+
+  it("ranks id and synonym matches next to labels and keeps 'not recorded' last", () => {
+    const l = [
+      { key: NONE, label: "not stated by authors", atlas: 50 },
+      { key: 0, label: "regulatory T cell", atlas: 10, id: "CL:0000815", syn: ["treg", "t reg"] },
+      { key: 1, label: "Treg-like", atlas: 99 },
+    ];
+    expect(levelRows(l, [], "most", { find: "treg" }).map((r) => r.key)).toEqual([0, 1]);
+    expect(matchLevel(l[1], "T-reg")).toBeNull();
+    expect(matchLevel(l[1], "t reg")?.via).toBe("t reg");
+    expect(levelRows(l, [], "most", { find: "stated" }).map((r) => r.key)).toEqual([NONE]);
   });
 });
