@@ -1,0 +1,114 @@
+{
+ "schema": "singlet.benchmark.capability",
+ "schema_version": "1.1.0",
+ "capability": "curation-disease",
+ "kind": "curation",
+ "title": "Disease: curation",
+ "conclusion": "Not yet measured. No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
+ "methods": "No measurement. No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
+ "status": "draft",
+ "generated_at": "2026-12-16T19:39:43.859Z",
+ "owner": "curation-benchmark",
+ "singlet": {
+  "version": "site",
+  "commit": "15901cc3e22e41dd88c6df67d2f5682235abdb2b",
+  "binary": "catalog index 20261216T1320Z-6ff95e11"
+ },
+ "tools": [
+  {
+   "name": "singlet.bio catalog",
+   "version": "20261216T1320Z-6ff95e11",
+   "role": "singlet"
+  },
+  {
+   "name": "GEO record",
+   "version": "as stored in the catalog",
+   "role": "truth"
+  }
+ ],
+ "datasets": [],
+ "metrics": [],
+ "resources": [],
+ "code": [
+  {
+   "path": "scripts/benchmarks/curation-checks.mjs",
+   "url": "https://github.com/zdebruine/singlet-website/blob/main/scripts/benchmarks/curation-checks.mjs",
+   "role": "harness"
+  },
+  {
+   "path": "scripts/benchmarks/build-curation.mjs",
+   "url": "https://github.com/zdebruine/singlet-website/blob/main/scripts/benchmarks/build-curation.mjs",
+   "role": "metric"
+  }
+ ],
+ "caveats": [
+  "No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet."
+ ],
+ "curation": {
+  "axis": "disease",
+  "label": "Disease",
+  "question": "The donor's condition.",
+  "state": "not-yet-measured",
+  "state_label": "not yet measured",
+  "provenance": {
+   "classes": [
+    {
+     "class": "matched",
+     "share": null
+    },
+    {
+     "class": "tabled",
+     "share": null
+    },
+    {
+     "class": "model-reviewed",
+     "share": null
+    },
+    {
+     "class": "derived",
+     "share": null
+    }
+   ],
+   "note": "Donor status is derived from the disease term. The class of each value is not stored, so the share of each class cannot be reported yet (gaps G39, G48)."
+  },
+  "coverage": {
+   "as_of": "2026-12-16",
+   "index_version": "20261216T1320Z-6ff95e11",
+   "totals": {
+    "cells": 155434928,
+    "samples": 23182,
+    "studies": 3094
+   },
+   "fields": [
+    {
+     "name": "disease",
+     "label": "Disease",
+     "cells": 25273836,
+     "cells_share": 0.16260075084282216,
+     "samples": 3899,
+     "samples_share": 0.16819083771891985,
+     "studies": 458,
+     "studies_share": 0.1480284421460892
+    },
+    {
+     "name": "donor_status",
+     "label": "Donor",
+     "cells": 25273836,
+     "cells_share": 0.16260075084282216,
+     "samples": 3899,
+     "samples_share": 0.16819083771891985,
+     "studies": 458,
+     "studies_share": 0.1480284421460892
+    }
+   ]
+  },
+  "absence": {
+   "meaning": "Not recorded: the record names no disease or health state in a form these rules accept. An empty disease is not evidence of health."
+  },
+  "how_well": {
+   "state": "not-yet-measured",
+   "reason": "No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
+   "checks": []
+  }
+ }
+}
