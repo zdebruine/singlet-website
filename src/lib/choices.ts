@@ -20,7 +20,7 @@ export interface FilterInfo {
 }
 
 /** Sample fields whose values are ontology terms, by the API's field name. */
-const TERM_API: Record<string, string> = { tissue: "tissue", tissue_general: "tissue_general", disease: "disease", development_stage: "development_stage", cell_line: "cell_line", sorted: "sorted_cell_type", assay: "assay" };
+const TERM_API: Record<string, string> = { tissue: "tissue", tissue_general: "tissue_general", disease: "disease", development_stage: "development_stage", cell_line: "cell_line", sorted: "sorted_cell_type", assay: "assay", donor_ancestry: "donor_ancestry" };
 /** Multi-valued enum fields: the API names them as the page does, and their values are keys of a closed list. */
 const SET_API: Record<string, string> = Object.fromEntries([...SET_FIELDS].map((f) => [f, f]));
 const ENUM_API: Record<string, string> = { organism: "organism", assay_stated: "assay_stated", chemistry: "chemistry", donor_status: "donor_status", sample_kind: "sample_kind", tissue_type: "tissue_type", tumor_sample_type: "tumor_sample_type", perturbation: "perturbation", ...SET_API };

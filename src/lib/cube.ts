@@ -67,10 +67,19 @@ export const FIELDS: FieldSpec[] = [
   { key: "perturbation_type", title: "Perturbation type", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
   { key: "perturbation_agent", title: "Agent", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
   { key: "perturbation_role", title: "Control kind", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
+  { key: "perturbation_dose", title: "Dose", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
+  { key: "perturbation_duration", title: "Treatment time", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
+  { key: "time_point", title: "Time point", level: "sample", source: "from GEO", doc: "/docs/labels#time-genotype" },
+  { key: "genotype", title: "Genotype", level: "sample", source: "from GEO", doc: "/docs/labels#time-genotype" },
+  { key: "donor_ancestry", title: "Ancestry, as stated", level: "sample", source: "from GEO", doc: "/docs/labels#ancestry" },
+  { key: "sampled_site_condition", title: "Sampled site", level: "sample", source: "from GEO", doc: "/docs/labels#tumor" },
   { key: "cell_line", title: "Cell line", level: "sample", source: "from GEO", doc: "/docs/labels#cell-line" },
   { key: "tumor_sample_type", title: "Tumor sample", level: "sample", source: "from GEO", doc: "/docs/labels#tumor" },
   { key: "sorted", title: "Sorted population", level: "sample", source: "from GEO", doc: "/docs/labels#sorted" },
   { key: "organism", title: "Species", level: "sample", source: "from GEO", doc: "/docs/labels#species" },
+  { key: "sample_size", title: "Cells in the sample", level: "sample", source: "from reads", doc: "/docs/labels#cell-type" },
+  { key: "publication", title: "Paper", level: "sample", source: "from PubMed", doc: "/docs/labels#paper" },
+  { key: "also_in", title: "Also in", level: "sample", source: "by the paper's DOI", doc: "/docs/labels#paper" },
 ];
 
 /** Sample fields holding several values per sample: ontology terms, and the multi-valued enum fields (sample source, perturbation, ...). */
@@ -87,9 +96,18 @@ export const TERM_FIELDS: Record<string, string> = {
   perturbation_type: "perturbation_type",
   perturbation_agent: "perturbation_agent",
   perturbation_role: "perturbation_role",
+  perturbation_dose: "perturbation_dose",
+  perturbation_duration: "perturbation_duration",
+  time_point: "time_point",
+  genotype: "genotype",
+  donor_ancestry: "ancestry",
+  sampled_site_condition: "sampled_site_condition",
+  sample_size: "sample_size",
+  publication: "publication",
+  also_in: "also_in",
 };
 /** Of those, the ones whose values are keys of a closed list, not ontology ids. */
-export const SET_FIELDS = new Set(["sample_source", "suspension_type", "perturbation_type", "perturbation_agent", "perturbation_role"]);
+export const SET_FIELDS = new Set(["sample_source", "suspension_type", "perturbation_type", "perturbation_agent", "perturbation_role", "perturbation_dose", "perturbation_duration", "time_point", "genotype", "sampled_site_condition", "sample_size", "publication", "also_in"]);
 const CODE_FIELDS = ["tissue_type", "sample_kind", "donor_status", "tumor_sample_type"] as const; // 0 unknown, else 1 + index
 const VOCAB_FIELDS = ["organism", "assay_stated", "chemistry"] as const; // index, or null / -1 unknown
 
@@ -166,6 +184,15 @@ export const ABSENCE: Record<string, { kind: AbsenceKind; label: string; cover: 
   perturbation_type: absent("na", "not a perturbation study", "applies to"),
   perturbation_agent: absent("na", "not a perturbation study", "applies to"),
   perturbation_role: absent("na", "not a perturbation study", "applies to"),
+  perturbation_dose: absent("unstated", "no dose stated", "recorded for"),
+  perturbation_duration: absent("unstated", "no time stated", "recorded for"),
+  time_point: absent("unstated", "no time point stated", "recorded for"),
+  genotype: absent("unstated", "not stated by authors", "recorded for"),
+  donor_ancestry: absent("unstated", "not stated by authors", "recorded for"),
+  sampled_site_condition: absent("unstated", "not stated by authors", "recorded for"),
+  sample_size: absent("uncalled", "not counted", "called for"),
+  publication: absent("unstated", "no paper in PubMed", "recorded for"),
+  also_in: absent("unstated", "not in CELLxGENE", "recorded for"),
   cell_line: absent("na", "not a cell line", "applies to"),
   sorted: absent("na", "not a sorted population", "applies to"),
   tumor_sample_type: absent("na", "not a tumor sample", "applies to"),

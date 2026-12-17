@@ -7,7 +7,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type Reac
 import { ChevronDown, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { describeFields } from "@/lib/choices";
 import { ABSENCE, AGE_BINS, AGE_TOP, ageText, cellHist, FIELDS, logBins, noChoices, type CellSample, type Choices, type Cube, type Recount } from "@/lib/cube";
-import { findNodes, leftOut, modeOf, nodeCells, nodeState, noneKey, openPath, pick, picked, sortNodes, type FilterNode, type Mode } from "@/lib/filter-tree";
+import { findNodes, leftOut, modeOf, nodeCells, nodeState, noneKey, openPath, pick, picked, RANKED, sortNodes, type FilterNode, type Mode } from "@/lib/filter-tree";
 import { SORTS, type SortBy } from "@/lib/levels";
 import { Check, coverText, fmt, fmtK, Num, pctText, Q, RangeHist } from "./parts";
 
@@ -37,10 +37,11 @@ export const titleOf = (key: string): string => TITLES[key] ?? FIELDS.find((f) =
 
 /** Every filter, by what it describes. Organ, assay family and chemistry are levels of Tissue and Assay, so they show when something set them. */
 export const FILTER_GROUPS: { title: string; keys: string[] }[] = [
-  { title: "Donor", keys: ["organism", "disease", "donor_status", "sex", "development_stage", "ancestry"] },
-  { title: "Cells and sample", keys: ["cell_type", "tissue", "sample_source", "sorted", "cell_line", "tumor_sample_type"] },
-  { title: "Perturbation", keys: ["perturbation", "perturbation_type", "perturbation_agent", "perturbation_role"] },
-  { title: "Assay and quality", keys: ["assay", "suspension_type", "genes", "umi", "year"] },
+  { title: "Donor", keys: ["organism", "disease", "donor_status", "sex", "development_stage", "ancestry", "donor_ancestry"] },
+  { title: "Cells and sample", keys: ["cell_type", "tissue", "sample_source", "sorted", "cell_line", "tumor_sample_type", "sampled_site_condition"] },
+  { title: "Perturbation", keys: ["perturbation", "perturbation_type", "perturbation_agent", "perturbation_role", "perturbation_dose", "perturbation_duration", "time_point", "genotype"] },
+  { title: "Assay and quality", keys: ["assay", "suspension_type", "genes", "umi", "sample_size"] },
+  { title: "Study", keys: ["year", "publication", "also_in"] },
 ];
 /** The filters that always have a pill, the ones asked for most first. */
 export const BAR = ["cell_type", "tissue", "disease", "organism", "assay", "sex", "development_stage", "sample_source", "perturbation"];
@@ -314,7 +315,7 @@ function ValuesBody({ field, cube, atlas, rc, choices, edit, tree: treeOf, onClo
     set(sel, m);
   };
   const grouped = tree.some((n) => n.kids.length);
-  const ranked = field === "development_stage";
+  const ranked = RANKED.has(field);
   const cols = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = cols.current;

@@ -379,6 +379,17 @@ const DocsLabels = () => {
           />
         </TopicPart>
 
+        <TopicPart id="time-genotype" title="Time point and genotype">
+          <p>
+            Both as the authors stated them. A time point is a number with its unit; hours that make whole days are written as days, and a number with no unit is left out. What
+            it counts from (treatment, infection, differentiation, follow-up) is the study's own, so compare time points within a study.
+          </p>
+          <p>
+            A genotype is kept when the text names one: an allele pair, a variant, a knockout, a karyotype or wild type. Spellings of wild type, knockout and the APOE alleles
+            are folded together, and the rest is as written. It comes from GEO text alone. Genotypes read from the sequences are never published.
+          </p>
+        </TopicPart>
+
         <TopicPart id="design" title="Study design">
           <p>
             Each curated study's factors, the levels of each factor and the role of each level (test or reference), and the curated contrasts built from them. They let two
@@ -465,6 +476,12 @@ const DocsLabels = () => {
               "It is the public date, not the date of submission."
             ]}
           />
+        </TopicPart>
+        <TopicPart id="paper" title="Paper, and the same study elsewhere">
+          <p>
+            The study's paper in PubMed, from the PubMed id in the series' GEO record. A study whose authors never added one has no paper here. Journal and DOI are PubMed's. A study
+            is marked as also in CELLxGENE when a collection there cites the same DOI, so a collection with no DOI, or with another paper's, is missed.
+          </p>
         </TopicPart>
       </TopicSection>
 

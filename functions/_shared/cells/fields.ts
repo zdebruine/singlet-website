@@ -183,6 +183,38 @@ export const FIELDS: FieldDef[] = [
     aliases: ["agent", "treatment_agent", "target_gene"],
   },
   {
+    name: "perturbation_dose",
+    level: "sample",
+    kind: "enum",
+    description: "Dose of an agent the sample received, as the authors gave it, in one unit per size (\"100 nM\", \"10 ng/mL\", \"2 Gy\"; 1000 nM is 1 µM). Combine with perturbation_agent.",
+    source: "D1 sample_perturbation.dose_value / dose_unit of perturbed rows",
+    aliases: ["dose"],
+  },
+  {
+    name: "perturbation_duration",
+    level: "sample",
+    kind: "enum",
+    description: "How long the sample was exposed to an agent (\"6 hours\", \"3 days\"; 72 hours is 3 days).",
+    source: "D1 sample_perturbation.duration_value / duration_unit of perturbed rows",
+    aliases: ["duration", "treatment_time", "treatment_duration"],
+  },
+  {
+    name: "time_point",
+    level: "sample",
+    kind: "enum",
+    description: "Time point the authors gave the sample: of a treatment, an infection, a differentiation or a follow-up (\"0 (start)\", \"7 days\", \"8 weeks\"). What it counts from is the study's own.",
+    source: "D1 sample_attr (attr timepoint, source geo)",
+    aliases: ["timepoint", "time"],
+  },
+  {
+    name: "genotype",
+    level: "sample",
+    kind: "enum",
+    description: "Genotype the authors stated for the sample's donor or cells (\"wild type\", \"APOE 3/3\", \"GRN-/-\"), as written apart from spelling. From GEO text alone: genotypes read from the sequences are never served.",
+    source: "D1 sample_attr (attr genotype, source geo)",
+    aliases: ["stated_genotype"],
+  },
+  {
     name: "control_label_source",
     level: "sample",
     kind: "enum",
@@ -230,12 +262,15 @@ export const FIELDS: FieldDef[] = [
   { name: "mito_fraction", level: "sample", kind: "number", unit: "fraction", description: "Median mitochondrial fraction of the sample's called cells (per-cell mt fraction is not in the cell index).", source: "D1 sample_qc.median_mito_fraction" },
   { name: "cells_called", level: "sample", kind: "number", unit: "cells", description: "Cells called in the sample.", source: "D1 sample_qc.n_cells_called" },
   { name: "mapping_rate", level: "sample", kind: "number", unit: "fraction", description: "Fraction of reads mapped.", source: "D1 sample_qc.mapping_rate" },
+  { name: "sample_size", level: "sample", kind: "enum", values: ["under 500 cells", "500 to 2,000 cells", "2,000 to 5,000 cells", "5,000 to 10,000 cells", "10,000 cells and over"], description: "Cells called in the sample, in bands. cells_called takes a range.", source: "computed from D1 sample_qc.n_cells_called" },
   { name: "qc", level: "sample", kind: "enum", values: ["pass", "low"], description: "QC tier of the sample: pass, or low (only searched with include_low_qc).", source: "D1 sample_qc.qc_tier" },
   { name: "sample", level: "sample", kind: "accession", description: "GEO sample accessions (GSM).", source: "D1 s1_sample", aliases: ["gsm", "gsm_id"] },
   // ── per study
   { name: "study", level: "study", kind: "accession", description: "GEO series accessions (GSE).", source: "D1 s1_sample", aliases: ["gse", "gse_id"] },
   { name: "year", level: "study", kind: "number", description: "Year of the GEO series' public date (GEO DataSets pdat).", source: "D1 gse_meta.year" },
-  { name: "has_publication", level: "study", kind: "boolean", description: "The series lists a PubMed id.", source: "D1 gse.pubmed_ids" },
+  { name: "has_publication", level: "study", kind: "boolean", description: "The study has a paper in PubMed.", source: "D1 gse.pubmed_ids, gse_authors.pmid" },
+  { name: "publication", level: "study", kind: "enum", values: ["published"], description: "has_publication as a value: published when the study has a paper in PubMed.", source: "D1 gse.pubmed_ids, gse_authors.pmid" },
+  { name: "also_in", level: "study", kind: "enum", values: ["CELLxGENE"], description: "Another atlas that holds the same study: CELLxGENE, when a collection there cites the same paper (DOI).", source: "D1 study_also_in" },
 ];
 
 /** Asked for, but not in the catalog today. */

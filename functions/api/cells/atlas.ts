@@ -9,12 +9,13 @@ import { handleOptions } from "../../_shared/cors";
 import type { AppEnv } from "../../_shared/env";
 import { ATLAS_LAYOUT, buildAtlasCube, studyInfo } from "../../_shared/cells/atlas-cube";
 import { fillAuthors } from "../../_shared/cells/authors";
+import { fillPublications } from "../../_shared/cells/publications";
 import { errorResponse, loadInputs } from "../../_shared/cells/http";
 import { factsEpoch } from "../../_shared/cells/sample-facts";
 import { guarded } from "../../_shared/cells/reliability";
 
 async function currentKey(env: AppEnv, version: string): Promise<string> {
-  const [e, a] = await Promise.all([factsEpoch(env.DB), env.DB.prepare("SELECT COUNT(*) AS n FROM gse_authors").first<{ n: number }>().catch(() => ({ n: 0 }))]);
+  const [e, a] = await Promise.all([factsEpoch(env.DB), env.DB.prepare("SELECT (SELECT COUNT(*) FROM gse_authors) + (SELECT COUNT(*) FROM publications WHERE journal IS NOT NULL) AS n").first<{ n: number }>().catch(() => ({ n: 0 }))]);
   return new URLSearchParams({ v: version, e, a: String(a?.n ?? 0), l: String(ATLAS_LAYOUT) }).toString();
 }
 
@@ -45,8 +46,12 @@ async function atlas(request: Request, env: AppEnv, waitUntil: (p: Promise<unkno
       },
     });
     waitUntil(cache.put(key, res.clone()));
-    // studies still without authors: look up a bounded batch (the next build shows them)
-    waitUntil(fillAuthors(env.DB, 200, 20).catch(() => undefined));
+    // studies still without authors or a paper's journal: look up a bounded batch (the next build shows them)
+    waitUntil(
+      fillAuthors(env.DB, 200, 20)
+        .then(() => fillPublications(env.DB))
+        .catch(() => undefined)
+    );
     return res;
   } catch (e) {
     return errorResponse(e, "atlas");

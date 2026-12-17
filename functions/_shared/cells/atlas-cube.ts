@@ -22,11 +22,16 @@ export interface StudyInfo {
   title: string | null;
   pmid: string | null;
   authors: string | null;
+  /** of the paper, when PubMed has it (./publications.ts) */
+  journal?: string | null;
+  doi?: string | null;
+  /** the CELLxGENE collection of the same paper */
+  cellxgene?: string | null;
 }
 
 export interface AtlasHeader extends Omit<CubeWire, "rows" | "studies"> {
   n: number;
-  studies: { gse: string; title: string | null; year: number | null; pmid: string | null; authors: string | null }[];
+  studies: ({ gse: string; year: number | null } & StudyInfo)[];
   /** per cell type (same order as cell_types): every ancestor id it is matched by (the index's levels and the CL closure) */
   cell_type_anc: string[][];
   /**
@@ -47,7 +52,7 @@ export interface AtlasHeader extends Omit<CubeWire, "rows" | "studies"> {
 }
 
 /** Raise when the header changes: the atlas is cached as immutable under an address that carries this (functions/api/cells/atlas.ts). */
-export const ATLAS_LAYOUT = 3;
+export const ATLAS_LAYOUT = 4;
 
 const MAX_SYN = 8;
 const MAX_SYN_LEN = 48;
@@ -127,7 +132,10 @@ export async function buildAtlasCube(idx: CellIndex, facts: SampleFacts, info: (
     ...rest,
     n,
     samples: { ...cube.samples, qc_tier: cube.samples.gsm.map((g) => facts.qc_tier[facts.index.get(g) ?? -1] ?? 0) },
-    studies: cube.studies.map((s) => ({ ...s, pmid: infoMemo.get(s.gse)?.pmid ?? null, authors: infoMemo.get(s.gse)?.authors ?? null })),
+    studies: cube.studies.map((s) => {
+      const x = infoMemo.get(s.gse);
+      return { ...s, pmid: x?.pmid ?? null, authors: x?.authors ?? null, ...(x?.journal ? { journal: x.journal } : {}), ...(x?.doi ? { doi: x.doi } : {}), ...(x?.cellxgene ? { cellxgene: x.cellxgene } : {}) };
+    }),
     cell_type_anc,
     cell_type_above: unlistedAbove(ids, cell_type_anc, facts),
     disease_tree: diseaseTree(cube.terms.disease ?? [], (id) => facts.ancestors[id] ?? []),
@@ -182,6 +190,17 @@ export async function studyInfo(db: D1Database, gses: string[]): Promise<Map<str
       .bind(...part)
       .all<{ gse: string; title: string | null; p1: string | null; p2: string | null; authors: string | null; p3: string | null }>();
     for (const row of r.results ?? []) out.set(row.gse, { title: row.title, pmid: row.p3 || first(row.p1) || first(row.p2), authors: row.authors });
+  }
+  // the paper shown is the one whose PubMed id is shown
+  const [papers, also] = await Promise.all([
+    db.prepare(`SELECT pmid, journal, doi FROM publications WHERE journal <> ''`).all<{ pmid: string; journal: string; doi: string | null }>().catch(() => null),
+    db.prepare(`SELECT gse_id, atlas_id FROM study_also_in WHERE atlas = 'CELLxGENE'`).all<{ gse_id: string; atlas_id: string }>().catch(() => null),
+  ]);
+  const byPmid = new Map((papers?.results ?? []).map((p) => [p.pmid, p]));
+  const inCellxgene = new Map((also?.results ?? []).map((r) => [r.gse_id, r.atlas_id]));
+  for (const [gse, s] of out) {
+    const p = s.pmid ? byPmid.get(s.pmid) : undefined;
+    Object.assign(s, { journal: p?.journal, doi: p?.doi, cellxgene: inCellxgene.get(gse) });
   }
   return out;
 }

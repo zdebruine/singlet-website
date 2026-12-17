@@ -36,15 +36,21 @@ const COLUMNS: Column[] = [
   value("sex", "Sex"),
   { key: "age", label: "Age", on: false },
   value("ancestry", "Ancestry"),
+  value("donor_ancestry", "Ancestry, as stated"),
   value("perturbation_type", "Perturbation"),
   value("perturbation_agent", "Perturbation agent"),
+  value("perturbation_dose", "Dose"),
+  value("time_point", "Time point"),
+  value("genotype", "Genotype"),
   value("cell_line", "Cell line"),
   value("sorted", "Sorted population"),
   value("tumor_sample_type", "Tumor sample"),
   value("suspension_type", "Cells or nuclei"),
   { key: "genes", label: "Genes per cell", on: false, num: true, title: "The samples' median genes per cell, averaged by their cells" },
   { key: "authors", label: "Authors", on: false },
+  { key: "journal", label: "Journal", on: false, title: "Where the paper appeared, linked by its DOI" },
   { key: "pmid", label: "PubMed", on: false },
+  { key: "also", label: "Also in", on: false, title: "The CELLxGENE collection made from the same paper" },
   { key: "year", label: "Year", on: false, num: true, title: "The year GEO made the study public" },
   { key: "samples", label: "Samples", on: true, num: true },
   { key: "cells", label: "Cells", on: true, num: true },
@@ -166,6 +172,7 @@ export function StudyTable({ cube, snap, sets, out, onToggle, layers, gated }: P
       return [{ i, gse: s.gse, title: s.title, year: s.year, pmid: x.pmid ?? null, authors: x.authors ?? null, samples: counts.reduce((a, c) => a + c.samples[i], 0), cells, out: out.has(i) }];
     });
   }, [cube, counts, out, snap]);
+  const paper = (i: number) => cube?.w.studies[i] as { journal?: string; doi?: string; cellxgene?: string } | undefined;
   const inTab = useMemo(() => {
     const of = (i: number): Tab => (counts[0].cells[i] > 0 ? (counts[1].cells[i] > 0 ? "both" : "a") : "b");
     const n: Record<Tab, number> = { both: 0, a: 0, b: 0, all: all.length };
@@ -184,6 +191,8 @@ export function StudyTable({ cube, snap, sets, out, onToggle, layers, gated }: P
       if (k === "title" || k === "authors") return r[k] || null;
       if (k === "pmid") return r.pmid ? Number(r.pmid) : null;
       if (k === "year") return r.year;
+      if (k === "journal") return paper(r.i)?.journal ?? null;
+      if (k === "also") return paper(r.i)?.cellxgene ? "CELLxGENE" : null;
       if (k === "age") return facts.ages().get(r.i)?.lo ?? null;
       if (k === "genes") return facts.genes().get(r.i) ?? null;
       return facts.values(k).get(r.i)?.join(", ") || null;
@@ -234,6 +243,18 @@ export function StudyTable({ cube, snap, sets, out, onToggle, layers, gated }: P
           {r.pmid}
         </a>
       ) : null;
+    if (c.key === "journal" || c.key === "also") {
+      const p = paper(r.i);
+      const [text, href] = c.key === "also" ? [p?.cellxgene && "CELLxGENE", `https://cellxgene.cziscience.com/collections/${p?.cellxgene}`] : [p?.journal, p?.doi ? `https://doi.org/${p.doi}` : null];
+      if (!text) return null;
+      return href ? (
+        <a className="u" href={href} title={text} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+          {text}
+        </a>
+      ) : (
+        text
+      );
+    }
     if (c.key === "age") return facts.ages().get(r.i)?.text ?? "";
     if (c.key === "genes") return facts.genes().has(r.i) ? fmt(facts.genes().get(r.i)!) : "";
     const vs = facts.values(c.field!).get(r.i) ?? [];

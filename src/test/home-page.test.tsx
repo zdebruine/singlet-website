@@ -97,10 +97,10 @@ describe("home page", () => {
     // cell type: the wheel of its tree
     await waitFor(() => expect(container.querySelectorAll(".cw-arc").length).toBeGreaterThan(100));
     expect(container.querySelector(".cw-mid")?.textContent).toMatch(/^\d+(\.\d)?Mhuman cellsby cell type$/);
-    // a tag for every field the search page filters on, with age and year; none hidden behind a menu
+    // a tag for every field the search page filters on but the three about the study and file, with age and year; none hidden behind a menu
     const tags = [...container.querySelectorAll('[role="tablist"][aria-label="Show the atlas by"] [role="tab"]')] as HTMLButtonElement[];
     expect(tags.map((t) => t.textContent)).toEqual(FIGURE_LABELS.map((l) => l.name));
-    expect(new Set(tags.map((t) => t.textContent))).toEqual(new Set([...FIELDS.map((f) => f.title), "Age", "Year"]));
+    expect(new Set(tags.map((t) => t.textContent))).toEqual(new Set([...FIELDS.filter((f) => !["sample_size", "publication", "also_in"].includes(f.key)).map((f) => f.title), "Age", "Year"]));
     const tag = (name: string) => tags.find((t) => t.textContent === name)!;
     // many values: ranked bars, the rest on one line
     fireEvent.click(tag("Tissue"));

@@ -57,7 +57,7 @@ export function sideName(cube: Cube, s: Side, fallback: string, rc?: Recount): s
 
 /** Fields that say the same kind of thing: they move to a group together, or the two groups would contradict the bar. */
 const FAMILIES: string[][] = [
-  ["perturbation", "perturbation_agent", "perturbation_type", "perturbation_role"],
+  ["perturbation", "perturbation_agent", "perturbation_type", "perturbation_role", "perturbation_dose", "perturbation_duration"],
   ["disease", "tumor_sample_type", "donor_status"],
   ["sex"],
   ["development_stage", "age"],

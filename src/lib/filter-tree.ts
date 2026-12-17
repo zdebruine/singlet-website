@@ -6,6 +6,7 @@
  * Nothing is checked until the visitor picks something, and then only what they picked is kept. The page's choices are the values left
  * out (src/lib/cube.ts), so `picked` and `pick` turn one into the other.
  */
+import { SAMPLE_SIZES, timeHours } from "../../functions/_shared/cells/stated-values";
 import { stageStart } from "../../functions/_shared/life-stages";
 import { valueNames } from "./choices";
 import { absenceLabel, broadName, NONE, type Cube, type Recount } from "./cube";
@@ -32,6 +33,9 @@ export interface FilterNode {
 /** Every value a field can take on the page, the missing one included. */
 export const allKeys = (cube: Cube, field: string): number[] => valueNames(cube, field).map((v) => v.key);
 
+/** Fields whose values have an order of their own, which no sort changes. */
+export const RANKED = new Set(["development_stage", "perturbation_duration", "time_point", "sample_size"]);
+
 /** The key that stands for "not stated" or "not called" in a field. */
 export function noneKey(cube: Cube, field: string): number {
   if (field === "sex" || field === "ancestry") return 0;
@@ -51,8 +55,9 @@ export function filterTree(cube: Cube, field: string, atlas: Recount): FilterNod
     const info = cube.termInfo(field, key);
     return { id: `${under}v${key}`, label: key === none ? absenceLabel(field) : (name ?? cube.label(field, key)), curie: cube.id(field, key), keys: [key], kids: [], atlas: cells.get(key) ?? 0, src: { of: "value", key }, syn: info?.syn ?? [], ...(key === none ? { none: true } : {}) };
   };
-  const ranked = field === "development_stage";
-  const at = (n: FilterNode) => Math.min(...n.keys.map((k) => stageStart(cube.id(field, k), cube.label(field, k))));
+  const ranked = RANKED.has(field);
+  const rank = (k: number) => (field === "development_stage" ? stageStart(cube.id(field, k), cube.label(field, k)) : field === "sample_size" ? (SAMPLE_SIZES as readonly string[]).indexOf(cube.id(field, k) ?? "") : timeHours(cube.label(field, k)));
+  const at = (n: FilterNode) => Math.min(...n.keys.map(rank));
   const order = (xs: FilterNode[]) => (ranked ? xs.sort((a, b) => Number(!!a.none) - Number(!!b.none) || at(a) - at(b) || b.keys.length - a.keys.length) : xs.sort(byAtlas));
   const groups = cube.groupsOf(field);
   const have = new Set(keys);

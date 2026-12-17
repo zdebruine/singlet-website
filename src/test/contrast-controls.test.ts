@@ -22,7 +22,7 @@ CREATE TABLE sample_attr (gsm_id TEXT, gse_id TEXT, attr TEXT, value_norm TEXT, 
 CREATE TABLE ontology_term (term_id TEXT PRIMARY KEY, ontology TEXT, label TEXT);
 CREATE TABLE ontology_closure (term_id TEXT, ancestor_id TEXT, distance INTEGER);
 CREATE TABLE ontology_label (label_norm TEXT, term_id TEXT);
-CREATE TABLE sample_perturbation (gsm_id TEXT, gse_id TEXT, idx INTEGER, perturbation_type TEXT, agent TEXT, agent_id TEXT, role TEXT);
+CREATE TABLE sample_perturbation (gsm_id TEXT, gse_id TEXT, idx INTEGER, perturbation_type TEXT, agent TEXT, agent_id TEXT, role TEXT, dose_value REAL, dose_unit TEXT, duration_value REAL, duration_unit TEXT);
 CREATE TABLE design_factor (gse_id TEXT, factor_id TEXT, name TEXT, type TEXT);
 CREATE TABLE design_level (gse_id TEXT, factor_id TEXT, level_id TEXT, label TEXT, standard TEXT, role TEXT);
 CREATE TABLE design_unit (gse_id TEXT, unit_id TEXT, gsm_id TEXT);
@@ -63,8 +63,8 @@ async function catalog() {
     run(`INSERT INTO sample_qc VALUES (?, ?, '10xv3', 0, 100, 3000, 1000, 0.05, 0.9, 1)`, gsm, gse);
     run(`INSERT INTO sample_term VALUES (?, ?, 'tissue', ?, 'geo', 0.9, 'tissue')`, gsm, gse, tissue);
     if (donor) run(`INSERT INTO sample_attr VALUES (?, ?, 'donor', ?, NULL, NULL, 'geo')`, gsm, gse, donor);
-    if (role === "dex") run(`INSERT INTO sample_perturbation VALUES (?, ?, 0, 'small molecule', 'dexamethasone', 'CHEBI:41879', 'perturbed')`, gsm, gse);
-    if (role === "dmso") run(`INSERT INTO sample_perturbation VALUES (?, ?, 0, 'small molecule', 'dimethyl sulfoxide', 'CHEBI:28262', 'vehicle control')`, gsm, gse);
+    if (role === "dex") run(`INSERT INTO sample_perturbation (gsm_id, gse_id, idx, perturbation_type, agent, agent_id, role) VALUES (?, ?, 0, 'small molecule', 'dexamethasone', 'CHEBI:41879', 'perturbed')`, gsm, gse);
+    if (role === "dmso") run(`INSERT INTO sample_perturbation (gsm_id, gse_id, idx, perturbation_type, agent, agent_id, role) VALUES (?, ?, 0, 'small molecule', 'dimethyl sulfoxide', 'CHEBI:28262', 'vehicle control')`, gsm, gse);
     if (role === "covid" || role === "healthy") {
       run(`INSERT INTO sample_term VALUES (?, ?, 'disease', ?, 'geo', 0.9, 'disease')`, gsm, gse, role === "covid" ? "MONDO:0100096" : "PATO:0000461");
       run(`INSERT INTO sample_property VALUES (?, ?, 'donor_status', ?, 'geo', 0.9, NULL, 'v')`, gsm, gse, role === "covid" ? "diseased" : "healthy");
