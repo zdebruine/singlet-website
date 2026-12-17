@@ -38,7 +38,7 @@ export function ProvenancePanel({ index, nCatalogProcessed }: ProvenancePanelPro
         ))}
         <dt className="text-muted-foreground">License</dt>
         <dd>
-          <Link to="/data-license" className="text-primary hover:underline">CC0 — free to reuse, no attribution required</Link>
+          <Link to="/data-license" className="text-primary hover:underline">CC0: free to reuse. Please cite the original GEO study</Link>
         </dd>
       </dl>
     </section>

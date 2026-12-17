@@ -88,9 +88,16 @@ per write). Workers Paid includes 50M rows a month, then $1.00 per million. The 
   live in `wrangler.toml` (the source of truth for bindings/vars).
 - AI search: `functions/_shared/interpret.ts` runs a deterministic vocabulary parse first (free); a model
   (`AI_MODEL`, Workers AI via AI Gateway, or Anthropic when `ANTHROPIC_API_KEY` is set) is called only for
-  what the vocabulary can't place, charged to `ai_usage`. Organism is a hard filter and must come from explicit
+  what the vocabulary can't place, charged to the caller's monthly allowance. Organism is a hard filter and must come from explicit
   species words, never abstracts; tissue never comes from a disease word. Bump `INTERPRET_RULES_VERSION` when
   changing rules. The site, the MCP server and the Python/R clients all call `/api/nl-search`.
+
+## Usage cap
+- No person may cost more than $1.00 a UTC month ($0.10 signed out); people see only a percent. Limits: `functions/_shared/usage-cap.ts`.
+  Ledger: `workers/data/src/ledger.ts`, the `CidxQuota` Durable Object. Site side: `functions/_shared/usage.ts`. docs/USAGE-CAP.md.
+- New work that costs money is charged there (`chargeOrRefuse`, `chargeLater`, or the data Worker's own meter), never with a D1 row per request.
+- Sign-in rules (contrasts, cells per download) live in `functions/_shared/product-limits.ts`. MCP tools need an account on every address.
+- `CIDX_INTERNAL_SECRET` is the same value on Pages and on the data Worker. Deploy the site before the data Worker.
 
 ## Style
 Match the surrounding code: comment density, naming, idioms. Keep copy short and factual — no superlatives.

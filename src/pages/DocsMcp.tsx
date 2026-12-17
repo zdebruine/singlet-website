@@ -7,7 +7,6 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { DATA_BASE, EXAMPLE_GSE, GITHUB_ISSUES } from "@/lib/install-snippets";
 import { SITE_BASE } from "@/lib/channel";
 import {
-  MCP_PUBLIC_URL,
   MCP_URL,
   claudeCodeConfig,
   claudeCodeConfigNoKey,
@@ -33,7 +32,7 @@ const EXAMPLES: { ask: string; tools: string; gets: string }[] = [
     gets: "The count, the studies and samples, a download link to a zip of those cells' gene counts with their labels, and per cell type the mean and fraction expressing of each gene.",
   },
   {
-    ask: "Find mouse brain studies with at least 20,000 cells.",
+    ask: "Find brain studies with at least 20,000 cells.",
     tools: "search_datasets",
     gets: "A ranked list of studies with a one-line reason each and the loader command.",
   },
@@ -45,7 +44,7 @@ const EXAMPLES: { ask: string; tools: string; gets: string }[] = [
   {
     ask: `What does the QC look like for ${GSE}?`,
     tools: "get_sample_qc",
-    gets: "Per-sample cells, UMI, genes, mapping and mito for the approved samples.",
+    gets: "Per-sample cells, UMI, genes and mapping for the approved samples.",
   },
   {
     ask: `Does ${GSE} have splice junctions? How do I read them in R?`,
@@ -97,7 +96,7 @@ const EXAMPLES: { ask: string; tools: string; gets: string }[] = [
 /** Every tool the server lists (functions/mcp.ts, _shared/cells/mcp.ts, _shared/mcp-design.ts), with a one-line purpose. */
 const TOOLS: { name: string; input: string; returns: string }[] = [
   { name: "search_cells", input: "where? / question?, include_low_qc?, limit?, offset?", returns: "Counts and locates cells across the atlas by cell type, sex, ancestry, tissue, disease, stage, assay and more; ontology terms match their descendants." },
-  { name: "export_cells", input: "where? / question?, include_low_qc?, genes?, max_cells?, modality?, cursor?", returns: "A plain download link (no account needed) to the matching cells as a 10x-style zip with each cell's labels; up to 10,000 cells from 10 studies a link. With up to 20 genes, also each gene's mean and fraction expressing per cell type." },
+  { name: "export_cells", input: "where? / question?, include_low_qc?, genes?, max_cells?, modality?, cursor?", returns: "A plain download link (opens in a browser) to the matching cells as a 10x-style zip with each cell's labels; up to 10,000 cells from 10 studies a link. With up to 20 genes, also each gene's mean and fraction expressing per cell type." },
   { name: "get_cells_page", input: "where? / question?, include_low_qc?, page_cells?, cursor?, modalities?", returns: "One page (up to 10,000 cells) of the cells a search matches, with the byte ranges of their matrix chunks; singlet.atlas.gather turns it into AnnData." },
   { name: "list_cell_fields", input: "fields?", returns: "Every field search_cells accepts, with its ontology, coverage and most common values." },
   { name: "search_datasets", input: "query, interpret?, level?, limit?, page?, organism?, tissue?, disease?, assay?, min_cells?, cell_type_label?, sex_genetic?, ancestry_genetic?, sample_source?, suspension_type?, tissue_type?, tumor_sample_type?, cell_line?, include_unbuilt?, include_low_qc?, include_unclassified?", returns: "Studies or samples matching a question or filters, each with the reason it matched, the download link and loaders." },
@@ -112,7 +111,7 @@ const TOOLS: { name: string; input: string; returns: string }[] = [
   { name: "slice_cells", input: "gse_id, gsm_id, file?, runs? / indices? / range?, max_ranges?, modalities?", returns: "The byte ranges that cover just those cells in a sample's count matrices." },
   { name: "resolve_features", input: "indices, pack? / gse_id, gsm_id, file?, axis?", returns: "Feature names for matrix row numbers (or barcodes for column numbers)." },
   { name: "find_matched_controls", input: "gse_id, min_samples?, same_assay?, tissue?, include_unclassified?", returns: "Candidate control studies for a study, with reasons and caveats." },
-  { name: "build_contrast", input: "a, b?, scope?, names?, include_low_qc?, limit?", returns: "Two groups of samples from any two filters: whether they meet within one study or only across studies, the control the first group suggests, curated contrasts that match, and the fields where the groups differ." },
+  { name: "build_contrast", input: "a, b?, scope?, names?, include_low_qc?, limit?", returns: "Two groups of samples from any two filters: whether they meet within one study or only across studies, every control the first group has (best first, each with its caveats and counts), whether the same donor is on both sides, curated contrasts that match, and the fields where the groups differ." },
   { name: "compare_studies", input: "gse_ids (2 to 8)", returns: "A side-by-side comparison and the fields where the studies differ." },
   { name: "get_design", input: "study", returns: "A study's curated experimental design: factors, levels, units and the contrasts it supports." },
   { name: "find_contrasts", input: "factor_type?, term?, tissue?, min_grade?, status?, include_candidate?, limit?", returns: "Test-versus-reference contrasts across curated designs. Designs are model-curated candidates until confirmed; pass include_candidate to search them." },
@@ -144,7 +143,7 @@ function Section({ id, title, children, collapsible }: { id: string; title: stri
 export default function DocsMcp() {
   usePageMeta({
     title: "Use singlet.bio from your AI assistant",
-    description: "Connect Claude, Claude Code, Codex, ChatGPT, Cursor or VS Code to singlet.bio: find cells and studies, check QC, and get the data as a download link or loading code. Sign in with Google or GitHub; downloads need no account.",
+    description: "Connect Claude, Claude Code, Codex, ChatGPT, Cursor or VS Code to singlet.bio: find cells and studies, check QC, and get the data as a download link or loading code. Sign in with Google or GitHub.",
     path: "/docs/mcp",
   });
   const signIn = <>Sign in to {SITE_HOST} with Google or GitHub when the browser opens. The first sign-in creates your free account.</>;
@@ -316,10 +315,6 @@ export default function DocsMcp() {
                   <td><code className="code-inline">{MCP_URL}</code></td>
                   <td className="text-sm">Every tool. Sign-in (OAuth) or a personal API key.</td>
                 </tr>
-                <tr>
-                  <td><code className="code-inline">{MCP_PUBLIC_URL}</code></td>
-                  <td className="text-sm">Read-only tools (no <code className="code-inline">save_cohort</code>), no account, rate-limited per network address; search reads questions with the built-in vocabulary only.</td>
-                </tr>
               </tbody>
             </table>
           </Section>
@@ -327,22 +322,25 @@ export default function DocsMcp() {
           <Section id="limits" title="Limits" collapsible>
             <ul>
               <li>
-                Tool calls are counted per account and tool, and limited to 60 a minute per account. There is no daily or monthly cap
-                on calls.
+                Tool calls are counted per account and tool, and limited to 60 a minute per account.
               </li>
               <li>
-                Cells drawn from the cell index (export_cells and downloads from the Search page) count against a daily
-                limit: 200,000 cells a day without an account, 2,000,000 a day signed in or with an API key, reset at 00:00 UTC.
+                Everything an account does counts toward one free monthly allowance: tool calls, downloads, searches from scripts
+                and AI readings, from the website, an assistant or any of its API keys. <code className="code-inline">_meta.quota</code>{" "}
+                on each answer says what percent is used (<code className="code-inline">used</code>,{" "}
+                <code className="code-inline">remaining</code>) and when it starts again{" "}
+                (<code className="code-inline">resets_at</code>, the first of the month, UTC). It covers tens of thousands of tool
+                calls or about 2,000 files of 10,000 cells. Once it is used up, calls answer with the error{" "}
+                <code className="code-inline">allowance_used</code>.
+              </li>
+              <li>
                 One request returns at most 10,000 cells from 10 studies.
               </li>
               <li>
                 <code className="code-inline">search_datasets</code> reads questions with the built-in vocabulary by default and runs no
                 model: your assistant puts what it understood into the structured filters. With{" "}
-                <code className="code-inline">interpret: "ai"</code> the server's model reads what the vocabulary cannot. Those readings
-                count against 200 a day per account (reset at 00:00 UTC) and a monthly AI token allowance; what is left comes back in{" "}
-                <code className="code-inline">_meta.quota</code> (<code className="code-inline">used</code>,{" "}
-                <code className="code-inline">limit</code>, <code className="code-inline">remaining</code>,{" "}
-                <code className="code-inline">resets_at</code>). When a limit is reached the question is still answered with the
+                <code className="code-inline">interpret: "ai"</code> the server's model reads what the vocabulary cannot, which uses
+                about ten times as much of the allowance as a plain call. When no reading is left the question is still answered with the
                 vocabulary, and the answer says so (<code className="code-inline">quota_exceeded: true</code>).
               </li>
               <li>
@@ -356,7 +354,7 @@ export default function DocsMcp() {
                 Disease and tissue labels for studies come from GEO text. Matched controls are candidates to check, not drop-in
                 replacements. Curated designs and contrasts are model-curated candidates until confirmed.
               </li>
-              <li>Data is CC0, and downloads from <code className="code-inline">{DATA_HOST}</code> never need a key or an account.</li>
+              <li>Data is CC0, and downloads from <code className="code-inline">{DATA_HOST}</code> need no key or account up to a free monthly amount.</li>
             </ul>
           </Section>
 
@@ -372,9 +370,9 @@ export default function DocsMcp() {
                 needs a new sign-in.
               </li>
               <li>
-                <strong>The AI reading is used up for today or this month</strong>: the search still answers, read with the built-in
-                vocabulary. The daily count resets at 00:00 UTC; the monthly allowance renews on the date in{" "}
-                <code className="code-inline">_meta.quota.resets_at</code>.
+                <strong>A call answers that this month's allowance is used</strong>: it starts again on the first of the next month
+                (UTC). The percent used is on <Link to="/account">your account</Link> and in{" "}
+                <code className="code-inline">_meta.quota</code> on every answer.
               </li>
               <li>
                 <strong>A first call on a very large study is slow</strong>: the study's file list is read over the network and then

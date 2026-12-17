@@ -1,0 +1,1377 @@
+{
+ "schema": "singlet.benchmark.capability",
+ "schema_version": "1.1.0",
+ "capability": "curation-sex",
+ "kind": "curation",
+ "title": "Sex: curation",
+ "conclusion": "Sex: 3.3% of 4,292 samples (141) are called the opposite of the sex their record states; 65 of 411 studies (15.8%) have at least one. Consistency check, measured 2026-12-16; both sources can be wrong.",
+ "methods": "Two sources already in the catalog are compared; no labels were written by hand. Samples whose sex called from reads is the opposite of the sex the record states. Samples whose call matches the GEO sex (pipeline benchmark, 171 samples). These are consistency checks, not accuracy: both sources can be wrong, a sorted population is never pure, and a disagreement does not say which source is at fault.",
+ "status": "draft",
+ "generated_at": "2026-12-16T19:39:43.859Z",
+ "owner": "curation-benchmark",
+ "singlet": {
+  "version": "site",
+  "commit": "15901cc3e22e41dd88c6df67d2f5682235abdb2b",
+  "binary": "catalog index 20261216T1320Z-6ff95e11"
+ },
+ "tools": [
+  {
+   "name": "singlet.bio catalog",
+   "version": "20261216T1320Z-6ff95e11",
+   "role": "singlet"
+  },
+  {
+   "name": "GEO record",
+   "version": "as stored in the catalog",
+   "role": "truth"
+  }
+ ],
+ "datasets": [
+  {
+   "id": "sex_stated_called",
+   "title": "Samples whose record states the donor's sex",
+   "truth": "the donor sex in the sample's GEO characteristics (donor_sex)",
+   "data_kind": "real",
+   "n_cells": 29883449,
+   "accessions": {
+    "url": "https://singlet.bio/api/cells?donor_sex=PATO:0000383&limit=1"
+   }
+  }
+ ],
+ "metrics": [
+  {
+   "id": "sex_disagreement_samples",
+   "name": "Samples called the opposite sex to the record",
+   "unit": "fraction",
+   "category": "agreement",
+   "dataset": "sex_stated_called",
+   "direction": "lower",
+   "singlet": {
+    "value": 0.0329
+   },
+   "rule": {
+    "type": "informational",
+    "rationale": "a disagreement does not say which source is wrong"
+   },
+   "pass": "na",
+   "notes": "141 of 4,292 samples with a stated sex and a decisive call; 2026-12-16"
+  },
+  {
+   "id": "sex_disagreement_studies",
+   "name": "Studies with at least one sample called the opposite sex",
+   "unit": "fraction",
+   "category": "agreement",
+   "dataset": "sex_stated_called",
+   "direction": "lower",
+   "singlet": {
+    "value": 0.1582
+   },
+   "rule": {
+    "type": "informational"
+   },
+   "pass": "na",
+   "notes": "65 of 411 studies; 2026-12-16"
+  }
+ ],
+ "resources": [],
+ "code": [
+  {
+   "path": "scripts/benchmarks/curation-checks.mjs",
+   "url": "https://github.com/zdebruine/singlet-website/blob/main/scripts/benchmarks/curation-checks.mjs",
+   "role": "harness"
+  },
+  {
+   "path": "scripts/benchmarks/build-curation.mjs",
+   "url": "https://github.com/zdebruine/singlet-website/blob/main/scripts/benchmarks/build-curation.mjs",
+   "role": "metric"
+  }
+ ],
+ "caveats": [
+  "Consistency, not accuracy. A disagreement does not say which source is wrong.",
+  "A disagreement says the two sources differ, not which is wrong: the label can be a sample swap or a typo, the reads can be a wrong call, and a pooled sample can hold both sexes. Literature puts wrong sex labels in public transcriptomic data at about 1-2% of samples; no audit of public single-cell data existed."
+ ],
+ "curation": {
+  "axis": "sex",
+  "label": "Sex",
+  "question": "Chromosomal sex of the cell; the donor sex the record states is kept apart.",
+  "state": "measured",
+  "state_label": "measured",
+  "provenance": {
+   "classes": [
+    {
+     "class": "measured",
+     "share": 1
+    },
+    {
+     "class": "stated",
+     "share": null
+    }
+   ],
+   "note": "The cell-level call is measured; donor sex is the record's own value."
+  },
+  "coverage": {
+   "as_of": "2026-12-16",
+   "index_version": "20261216T1320Z-6ff95e11",
+   "totals": {
+    "cells": 155434928,
+    "samples": 23182,
+    "studies": 3094
+   },
+   "fields": [
+    {
+     "name": "sex",
+     "label": "Sex (from reads)",
+     "cells": 145562814,
+     "cells_share": 0.9364871581501939,
+     "samples": 22672,
+     "samples_share": 0.9780001725476662,
+     "studies": 3094,
+     "studies_share": 1
+    },
+    {
+     "name": "donor_sex",
+     "label": "Donor sex (as stated)",
+     "cells": 29883449,
+     "cells_share": 0.1922569745713782,
+     "samples": 4350,
+     "samples_share": 0.18764558709343457,
+     "studies": 415,
+     "studies_share": 0.1341305753070459
+    }
+   ]
+  },
+  "absence": {
+   "meaning": "Unknown: not enough XIST or Y-chromosome signal in the cell, or the species is not human or mouse. Ambiguous: a mixed call."
+  },
+  "how_well": {
+   "state": "measured",
+   "reason": null,
+   "checks": [
+    {
+     "id": "sex_stated_vs_called",
+     "name": "Samples whose sex called from reads is the opposite of the sex the record states",
+     "kind": "consistency",
+     "independent": true,
+     "date": "2026-12-16",
+     "n": 4292,
+     "n_unit": "samples with a stated sex and a decisive call",
+     "value": 0.032851817334575956,
+     "summary": "3.3% of 4,292 samples (141) are called the opposite of the sex their record states; 65 of 411 studies (15.8%) have at least one.",
+     "details": {
+      "method": "Per sample: donor_sex (the sex in the sample's GEO characteristics) against the sex called from the reads, as the majority of the sample's sexed cells. A sample is 'agree' or 'disagree' when at least 90% of its sexed cells (at least 50) are one sex, 'mixed' otherwise (pooled donors of both sexes, or a weak call). The unit is the sample: donor_id is recorded for only 11% of cells, so a per-donor audit is not possible on the public catalog, and a pooled sample of both sexes legitimately reads as mixed.",
+      "samples_with_stated_sex": 4350,
+      "studies_with_stated_sex": 415,
+      "samples": {
+       "agree": 4151,
+       "disagree": 141,
+       "mixed": 41,
+       "too_few": 17
+      },
+      "cells_in_samples": {
+       "agree": 28368803,
+       "disagree": 1059456,
+       "mixed": 360447,
+       "too_few": 94743
+      },
+      "decisive_samples": 4292,
+      "disagreement_rate_samples": 0.032851817334575956,
+      "studies_decisive": 411,
+      "studies_with_a_disagreement": 65,
+      "studies_with_a_disagreement_share": 0.15815085158150852,
+      "cell_level": {
+       "called_stated_sex": 28414019,
+       "called_opposite_sex": 1140701,
+       "opposite_rate": 0.03859623775830053
+      },
+      "disagreements": [
+       {
+        "gsm_id": "GSM8302869",
+        "gse_id": "GSE268936",
+        "stated": "male",
+        "called_female": 44285,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM8302868",
+        "gse_id": "GSE268936",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 30567,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM4215480",
+        "gse_id": "GSE132672",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 23975,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM4215479",
+        "gse_id": "GSE132672",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 22045,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7122842",
+        "gse_id": "GSE200984",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 21409,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM5171594",
+        "gse_id": "GSE168859",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 21180,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7765120",
+        "gse_id": "GSE242524",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 17024,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM8432428",
+        "gse_id": "GSE273567",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 16023,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7041480",
+        "gse_id": "GSE225209",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 15021,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6123238",
+        "gse_id": "GSE202491",
+        "stated": "male",
+        "called_female": 14532,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7516669",
+        "gse_id": "GSE236002",
+        "stated": "female",
+        "called_female": 1,
+        "called_male": 14152,
+        "opposite_share": 0.9999293436020632
+       },
+       {
+        "gsm_id": "GSM7115901",
+        "gse_id": "GSE228165",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 13655,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM5687879",
+        "gse_id": "GSE186538",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 13171,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6537900",
+        "gse_id": "GSE212578",
+        "stated": "male",
+        "called_female": 11505,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7192028",
+        "gse_id": "GSE230195",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 11454,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7765114",
+        "gse_id": "GSE242524",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 11430,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7235338",
+        "gse_id": "GSE230808",
+        "stated": "male",
+        "called_female": 11429,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM3885403",
+        "gse_id": "GSE132672",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 11236,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7516668",
+        "gse_id": "GSE236002",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 11198,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM5731352",
+        "gse_id": "GSE190773",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 10951,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM3954950",
+        "gse_id": "GSE134520",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 10533,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6532928",
+        "gse_id": "GSE212447",
+        "stated": "male",
+        "called_female": 10371,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7041482",
+        "gse_id": "GSE225209",
+        "stated": "male",
+        "called_female": 10283,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM5731351",
+        "gse_id": "GSE190773",
+        "stated": "male",
+        "called_female": 10265,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM9520409",
+        "gse_id": "GSE319586",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 10191,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM8253962",
+        "gse_id": "GSE266696",
+        "stated": "male",
+        "called_female": 9917,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6934155",
+        "gse_id": "GSE222850",
+        "stated": "male",
+        "called_female": 9905,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6815430",
+        "gse_id": "GSE220764",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 9805,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM8339550",
+        "gse_id": "GSE270321",
+        "stated": "male",
+        "called_female": 9805,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6435354",
+        "gse_id": "GSE210679",
+        "stated": "male",
+        "called_female": 9676,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7765118",
+        "gse_id": "GSE242524",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 9533,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM8147142",
+        "gse_id": "GSE261589",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 9488,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7516660",
+        "gse_id": "GSE236002",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 9455,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM3885379",
+        "gse_id": "GSE132672",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 9134,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6537902",
+        "gse_id": "GSE212578",
+        "stated": "male",
+        "called_female": 9096,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM8339255",
+        "gse_id": "GSE270296",
+        "stated": "male",
+        "called_female": 9000,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM9129515",
+        "gse_id": "GSE303537",
+        "stated": "male",
+        "called_female": 8742,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM8759027",
+        "gse_id": "GSE288106",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 8639,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7173748",
+        "gse_id": "GSE229711",
+        "stated": "male",
+        "called_female": 8387,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM5687880",
+        "gse_id": "GSE186538",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 8326,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6537903",
+        "gse_id": "GSE212578",
+        "stated": "male",
+        "called_female": 8323,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7289740",
+        "gse_id": "GSE231535",
+        "stated": "male",
+        "called_female": 8277,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM9129511",
+        "gse_id": "GSE303537",
+        "stated": "male",
+        "called_female": 8275,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7765112",
+        "gse_id": "GSE242524",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 8201,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM5687882",
+        "gse_id": "GSE186538",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 8139,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM5335514",
+        "gse_id": "GSE175499",
+        "stated": "male",
+        "called_female": 8099,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6514659",
+        "gse_id": "GSE212244",
+        "stated": "male",
+        "called_female": 8086,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6796775",
+        "gse_id": "GSE220207",
+        "stated": "male",
+        "called_female": 8076,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6514661",
+        "gse_id": "GSE212244",
+        "stated": "male",
+        "called_female": 8031,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6514657",
+        "gse_id": "GSE212244",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 8020,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM9424243",
+        "gse_id": "GSE315279",
+        "stated": "male",
+        "called_female": 8020,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7765122",
+        "gse_id": "GSE242524",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 7857,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7041481",
+        "gse_id": "GSE225209",
+        "stated": "male",
+        "called_female": 7831,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM8785704",
+        "gse_id": "GSE289173",
+        "stated": "male",
+        "called_female": 7737,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7516659",
+        "gse_id": "GSE236002",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 7722,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM8339254",
+        "gse_id": "GSE270296",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 7718,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6537901",
+        "gse_id": "GSE212578",
+        "stated": "male",
+        "called_female": 7428,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7122840",
+        "gse_id": "GSE200984",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 7315,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM9129518",
+        "gse_id": "GSE303537",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 7114,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6514662",
+        "gse_id": "GSE212244",
+        "stated": "male",
+        "called_female": 7108,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM4041171",
+        "gse_id": "GSE136103",
+        "stated": "male",
+        "called_female": 7054,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7898120",
+        "gse_id": "GSE222315",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 7028,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM9129514",
+        "gse_id": "GSE303537",
+        "stated": "male",
+        "called_female": 6979,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM5688708",
+        "gse_id": "GSE188711",
+        "stated": "male",
+        "called_female": 6950,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM5687881",
+        "gse_id": "GSE186538",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 6888,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7898119",
+        "gse_id": "GSE222315",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 6851,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM5019530",
+        "gse_id": "GSE164789",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 6453,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6068093",
+        "gse_id": "GSE201586",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 6419,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM8432432",
+        "gse_id": "GSE273567",
+        "stated": "female",
+        "called_female": 478,
+        "called_male": 5905,
+        "opposite_share": 0.9251135829547235
+       },
+       {
+        "gsm_id": "GSM9129520",
+        "gse_id": "GSE303537",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 6321,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM8339256",
+        "gse_id": "GSE270296",
+        "stated": "male",
+        "called_female": 6312,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM5511352",
+        "gse_id": "GSE167363",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 6279,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM9129517",
+        "gse_id": "GSE303537",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 6228,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6061707",
+        "gse_id": "GSE201348",
+        "stated": "male",
+        "called_female": 5987,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM4058973",
+        "gse_id": "GSE136831",
+        "stated": "male",
+        "called_female": 5883,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM9129516",
+        "gse_id": "GSE303537",
+        "stated": "male",
+        "called_female": 5859,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM9129513",
+        "gse_id": "GSE303537",
+        "stated": "male",
+        "called_female": 5810,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7516667",
+        "gse_id": "GSE236002",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 5648,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM5687883",
+        "gse_id": "GSE186538",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 5560,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6634873",
+        "gse_id": "GSE215403",
+        "stated": "male",
+        "called_female": 5450,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM4649020",
+        "gse_id": "GSE139914",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 5434,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM9129519",
+        "gse_id": "GSE303537",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 5351,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM5106116",
+        "gse_id": "GSE167492",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 5310,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6934153",
+        "gse_id": "GSE222850",
+        "stated": "male",
+        "called_female": 5241,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM9159092",
+        "gse_id": "GSE304894",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 5210,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM5688707",
+        "gse_id": "GSE188711",
+        "stated": "male",
+        "called_female": 5115,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7516658",
+        "gse_id": "GSE236002",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 5050,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM8288500",
+        "gse_id": "GSE268238",
+        "stated": "male",
+        "called_female": 5047,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM9159090",
+        "gse_id": "GSE304894",
+        "stated": "male",
+        "called_female": 4906,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6514666",
+        "gse_id": "GSE212244",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 4813,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM9159095",
+        "gse_id": "GSE304894",
+        "stated": "male",
+        "called_female": 4522,
+        "called_male": 194,
+        "opposite_share": 0.9588634435962681
+       },
+       {
+        "gsm_id": "GSM7235335",
+        "gse_id": "GSE230808",
+        "stated": "male",
+        "called_female": 4704,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM9424264",
+        "gse_id": "GSE315279",
+        "stated": "male",
+        "called_female": 4574,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM5102903",
+        "gse_id": "GSE167363",
+        "stated": "male",
+        "called_female": 4570,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM8288505",
+        "gse_id": "GSE268238",
+        "stated": "male",
+        "called_female": 4556,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM8702777",
+        "gse_id": "GSE285457",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 4552,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7990907",
+        "gse_id": "GSE251990",
+        "stated": "male",
+        "called_female": 4464,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7437882",
+        "gse_id": "GSE233844",
+        "stated": "male",
+        "called_female": 4390,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6796776",
+        "gse_id": "GSE220207",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 4371,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM9159103",
+        "gse_id": "GSE304894",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 4354,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6061706",
+        "gse_id": "GSE201348",
+        "stated": "male",
+        "called_female": 4352,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM4058921",
+        "gse_id": "GSE136831",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 4334,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM5511351",
+        "gse_id": "GSE167363",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 4314,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7765116",
+        "gse_id": "GSE242524",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 4267,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM9159099",
+        "gse_id": "GSE304894",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 4187,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6934156",
+        "gse_id": "GSE222850",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 4185,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM5102902",
+        "gse_id": "GSE167363",
+        "stated": "male",
+        "called_female": 4137,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM9159098",
+        "gse_id": "GSE304894",
+        "stated": "male",
+        "called_female": 3870,
+        "called_male": 248,
+        "opposite_share": 0.9397765905779505
+       },
+       {
+        "gsm_id": "GSM7437893",
+        "gse_id": "GSE233844",
+        "stated": "male",
+        "called_female": 4113,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7113331",
+        "gse_id": "GSE228056",
+        "stated": "male",
+        "called_female": 4082,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM9129522",
+        "gse_id": "GSE303537",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 4011,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM8029965",
+        "gse_id": "GSE253903",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 3536,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM9159089",
+        "gse_id": "GSE304894",
+        "stated": "male",
+        "called_female": 3470,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM4654470",
+        "gse_id": "GSE153807",
+        "stated": "male",
+        "called_female": 3394,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM9129521",
+        "gse_id": "GSE303537",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 3275,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7471549",
+        "gse_id": "GSE234592",
+        "stated": "male",
+        "called_female": 3258,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6514663",
+        "gse_id": "GSE212244",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 3257,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM8313362",
+        "gse_id": "GSE269335",
+        "stated": "male",
+        "called_female": 3155,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM3885378",
+        "gse_id": "GSE132672",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 3112,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7235343",
+        "gse_id": "GSE230808",
+        "stated": "male",
+        "called_female": 3012,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7471548",
+        "gse_id": "GSE234592",
+        "stated": "male",
+        "called_female": 2940,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM8339258",
+        "gse_id": "GSE270296",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 2937,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6815441",
+        "gse_id": "GSE220764",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 2756,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM8016268",
+        "gse_id": "GSE253198",
+        "stated": "male",
+        "called_female": 2627,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM8256117",
+        "gse_id": "GSE266897",
+        "stated": "male",
+        "called_female": 2240,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7754794",
+        "gse_id": "GSE242197",
+        "stated": "male",
+        "called_female": 2030,
+        "called_male": 135,
+        "opposite_share": 0.9376443418013857
+       },
+       {
+        "gsm_id": "GSM3954948",
+        "gse_id": "GSE134520",
+        "stated": "male",
+        "called_female": 2113,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6047836",
+        "gse_id": "GSE200984",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 2100,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM4762183",
+        "gse_id": "GSE157344",
+        "stated": "male",
+        "called_female": 2052,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6094665",
+        "gse_id": "GSE202109",
+        "stated": "male",
+        "called_female": 1913,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM4058915",
+        "gse_id": "GSE136831",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 1803,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM7109543",
+        "gse_id": "GSE227833",
+        "stated": "male",
+        "called_female": 1691,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM4728361",
+        "gse_id": "GSE156285",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 1505,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM4272897",
+        "gse_id": "GSE143704",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 1503,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6061705",
+        "gse_id": "GSE201348",
+        "stated": "male",
+        "called_female": 1300,
+        "called_male": 0,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM6094664",
+        "gse_id": "GSE202109",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 1057,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM8256119",
+        "gse_id": "GSE266897",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 963,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM4728360",
+        "gse_id": "GSE156285",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 870,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM3885377",
+        "gse_id": "GSE132672",
+        "stated": "female",
+        "called_female": 0,
+        "called_male": 108,
+        "opposite_share": 1
+       },
+       {
+        "gsm_id": "GSM8241615",
+        "gse_id": "GSE266155",
+        "stated": "female",
+        "called_female": 2,
+        "called_male": 73,
+        "opposite_share": 0.9733333333333334
+       },
+       {
+        "gsm_id": "GSM8700085",
+        "gse_id": "GSE285292",
+        "stated": "female",
+        "called_female": 4,
+        "called_male": 53,
+        "opposite_share": 0.9298245614035088
+       }
+      ],
+      "disagreements_listed": 141,
+      "top_studies_by_disagreeing_samples": [
+       {
+        "gse_id": "GSE303537",
+        "samples": 11
+       },
+       {
+        "gse_id": "GSE304894",
+        "samples": 7
+       },
+       {
+        "gse_id": "GSE132672",
+        "samples": 6
+       },
+       {
+        "gse_id": "GSE242524",
+        "samples": 6
+       },
+       {
+        "gse_id": "GSE236002",
+        "samples": 6
+       },
+       {
+        "gse_id": "GSE212244",
+        "samples": 6
+       },
+       {
+        "gse_id": "GSE186538",
+        "samples": 5
+       },
+       {
+        "gse_id": "GSE212578",
+        "samples": 4
+       },
+       {
+        "gse_id": "GSE270296",
+        "samples": 4
+       },
+       {
+        "gse_id": "GSE167363",
+        "samples": 4
+       }
+      ],
+      "reading": "A disagreement says the two sources differ, not which is wrong: the label can be a sample swap or a typo, the reads can be a wrong call, and a pooled sample can hold both sexes."
+     },
+     "reading": "A disagreement says the two sources differ, not which is wrong: the label can be a sample swap or a typo, the reads can be a wrong call, and a pooled sample can hold both sexes. Literature puts wrong sex labels in public transcriptomic data at about 1-2% of samples; no audit of public single-cell data existed."
+    },
+    {
+     "id": "sex_geo_benchmark",
+     "name": "Samples whose call matches the GEO sex (pipeline benchmark, 171 samples)",
+     "kind": "agreement-with-record",
+     "independent": true,
+     "date": "2026-10-25",
+     "n": 171,
+     "n_unit": "samples",
+     "value": 0.9708,
+     "summary": "From /benchmarking/chromosomal-sex; five of its samples are called the opposite of their GEO sex by every tool tested."
+    }
+   ]
+  }
+ }
+}

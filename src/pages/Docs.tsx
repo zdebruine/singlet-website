@@ -57,7 +57,7 @@ const MODALITIES: [string, string, string][] = [
   ["Poly(A) site counts", "get_modalities", "Per cell"],
   ["Transposable-element counts", "get_modalities", "Per cell"],
   ["V(D)J gene usage", "vdj", "Per-cell use of receptor V, D and J gene segments"],
-  ["Cell calls and per-cell QC", "obs / colData", "Knee call (default) and an EmptyDrops-style call with its FDR; reads, saturation, mitochondrial, exonic, intergenic and multimapped fractions"],
+  ["Cell calls and per-cell QC", "obs / colData", "Knee call (default) and an EmptyDrops-style call with its FDR; reads, saturation, mitochondrial reads, and exonic, intergenic and multimapped fractions"],
   ["Cell type, chromosomal sex, genetic ancestry, cell-cycle phase", "obs / colData, atlas cell index", "Cell Ontology cell type with scores; ancestry as HANCESTRO groups"],
   ["Donor", "obs / colData", "Demultiplexing of pooled samples; pools whose donors cannot be separated are held back"],
   ["Per-sample read QC", "open_study() / singlet_study()", "Saturation curves, rRNA report and non-host (microbial) read summaries"],
@@ -103,7 +103,7 @@ const Docs = () => {
             <Section id="start" title="Get started">
               <p>
                 singlet.bio is an open atlas of public single-cell RNA-seq studies from GEO, reprocessed from raw reads with one
-                pipeline. More studies are added every day. The data is CC0, and downloads never need an account. Developed by the
+                pipeline. More studies are added every day. The data is CC0, and everyday downloads need no account. Developed by the
                 DeBruine Lab at Grand Valley State University.
               </p>
               <h3 id="mcp" className="scroll-mt-24">1. Connect your AI assistant</h3>
@@ -284,7 +284,9 @@ sce <- singlet_fetch_cells(where, max_cells = 2000)`}
               <p>
                 <Mono>GET /api/cells/export</Mono> takes the same filters and returns the cells as a zip of 10x-style files (
                 <Mono>matrix.mtx.gz</Mono>, <Mono>features.tsv.gz</Mono>, <Mono>barcodes.tsv.gz</Mono>, and <Mono>obs.tsv.gz</Mono> with
-                each cell's labels), up to 10,000 cells a request, sampled across the matching studies, no account needed. It opens with <Mono>scanpy.read_10x_mtx</Mono> or{" "}
+                each cell's labels and its sample's facts, named as in CELLxGENE's schema where it has the column), up to 10,000 cells a request, sampled across the matching studies. A download of up to 100,000 cells needs no account. Open the zip with
+                <Mono>singlet.read_cells("cells.zip")</Mono> in Python (1.4.12 or later) or <Mono>singlet::read_cells("cells.zip")</Mono> in R; the
+                unzipped folder also opens with <Mono>scanpy.read_10x_mtx</Mono> or{" "}
                 <Mono>Seurat::Read10X</Mono>. <Mono>format=summary&amp;genes=…</Mono> returns each gene's mean and fraction expressing
                 per cell type instead.
               </p>
@@ -368,9 +370,9 @@ DropletUtils::write10xCounts("${GSE}_10x", counts(sce))  # 10x`}
                 them. Keep <Mono>limit</Mono> small with <Mono>find_load</Mono>: every match is a full study download.
               </p>
               <PyR
-                py={`accs = singlet.find("microglia in the aging mouse brain")
+                py={`accs = singlet.find("microglia in the aging brain")
 adata = singlet.find_load("human PBMC, COVID-19, 10x 5'", limit=2)`}
-                r={`accs <- singlet::find("microglia in the aging mouse brain")
+                r={`accs <- singlet::find("microglia in the aging brain")
 sce  <- singlet::find_load("human PBMC, COVID-19, 10x 5'", limit = 2)`}
               />
               <p>
@@ -380,9 +382,9 @@ sce  <- singlet::find_load("human PBMC, COVID-19, 10x 5'", limit = 2)`}
               <PyR
                 py={`import pandas as pd
 
-url = "${SITE_BASE}/api/manifest?organism=Mus+musculus&tissue_group=Brain+%2F+CNS&format=tsv"
+url = "${SITE_BASE}/api/manifest?organism=Homo+sapiens&tissue_group=Brain+%2F+CNS&format=tsv"
 studies = pd.read_csv(url, sep="\\t", storage_options={"User-Agent": "singlet-docs"})`}
-                r={`url <- "${SITE_BASE}/api/manifest?organism=Mus+musculus&tissue_group=Brain+%2F+CNS&format=tsv"
+                r={`url <- "${SITE_BASE}/api/manifest?organism=Homo+sapiens&tissue_group=Brain+%2F+CNS&format=tsv"
 studies <- read.delim(url)`}
               />
               <p className="text-xs text-muted-foreground">
@@ -396,12 +398,20 @@ studies <- read.delim(url)`}
                 no cost. Model readings are cached per question text and are not tied to you.
               </p>
               <p>
-                A question the vocabulary can't place costs a model call, so those are limited: <strong>10 AI searches a day</strong>{" "}
-                without an account (per network address) and <strong>200 a day</strong> signed in (free, with Google or GitHub).
-                Repeated questions come from cache and don't count. When the limit is reached the endpoint still answers, reading the
-                question with the built-in vocabulary only, and sets <Mono>quota_exceeded: true</Mono>. Accessions, filters and the
-                catalog itself are never limited. From a script, use an <a href="#api-keys">API key</a> to search under your own
-                account.
+                A question the vocabulary can't place costs a model call, which counts toward your free monthly use. Repeated questions
+                come from cache and don't count. When the month is used up the endpoint still answers, reading the question with the
+                built-in vocabulary only, and sets <Mono>quota_exceeded: true</Mono>. From a script, use an{" "}
+                <a href="#api-keys">API key</a> to search under your own account.
+              </p>
+              <h3 id="limits">Free monthly use</h3>
+              <p>
+                Downloads, searches from scripts, the MCP server and AI readings share one free monthly allowance, shown as a percent.
+                Reading the site and searching it with the built-in vocabulary are not counted. Signed in (free), the month covers about
+                2,000 files of 10,000 cells. Without an account it covers about a tenth of that per browser or script, and everyone
+                signed out on one network shares ten times that. <Mono>GET {SITE_BASE}/api/usage</Mono> gives{" "}
+                <Mono>percent</Mono> and <Mono>resets_at</Mono>, and exports carry the percent in the <Mono>X-Usage-Percent</Mono>{" "}
+                header. A used-up month answers <Mono>429</Mono> with <Mono>allowance_used</Mono> and starts again on the first of the
+                next month (UTC).
               </p>
             </Section>
 
@@ -572,7 +582,7 @@ cells = mlc.Dataset("${SITE_BASE}/api/croissant/${GSE}/${GSM}").records("cells")
             {/* ── API keys ── */}
             <Section id="api-keys" title="API keys">
               <p>
-                Loading and downloading data never needs a key. A key is for scripts: natural-language searches under your own
+                Loading and downloading data works without a key. A key is for scripts: searches and downloads under your own
                 account, private cohorts, and MCP clients that take a header instead of signing in. Assistants that sign in (Claude,
                 ChatGPT, Claude Code, Codex, Cursor, VS Code) need no key; see <Link to="/docs/mcp">AI assistants</Link>.
               </p>
@@ -590,18 +600,18 @@ cells = mlc.Dataset("${SITE_BASE}/api/croissant/${GSE}/${GSM}").records("cells")
               </ol>
               <p>
                 Send the key as <Mono>Authorization: Bearer {KEY_PLACEHOLDER}</Mono> or as an <Mono>X-API-Key</Mono> header, to the API
-                or to <Mono>{MCP_URL}</Mono>. AI-read searches count against the key owner's limits, and an invalid, expired or revoked
+                or to <Mono>{MCP_URL}</Mono>. Use counts toward the key owner's month, whichever key it came with, and an invalid, expired or revoked
                 key is answered with <Mono>401</Mono>.
               </p>
               <CodeBlock
                 label="bash"
                 code={`curl -H "Authorization: Bearer ${KEY_PLACEHOLDER}" \\
-  "${SITE_BASE}/api/nl-search?q=microglia+in+the+aging+mouse+brain"`}
+  "${SITE_BASE}/api/nl-search?q=microglia+in+the+aging+brain"`}
               />
               <h3>In the packages</h3>
               <p className="text-sm text-muted-foreground">
                 <Mono>find()</Mono> works without a key, but then reads every question with the built-in vocabulary only. With a key,
-                a question that needs an AI reading uses your account's limit of 200 AI readings a day (reset at 00:00 UTC). The key is
+                a question that needs an AI reading counts toward your account's month. The key is
                 only sent with searches; loading and downloading never use it.
               </p>
               <PyR
@@ -610,12 +620,12 @@ cells = mlc.Dataset("${SITE_BASE}/api/croissant/${GSE}/${GSM}").records("cells")
 singlet.set_api_key("${KEY_PLACEHOLDER}")
 # or set the SINGLET_API_KEY environment variable
 
-accs = singlet.find("microglia in the aging mouse brain")`}
+accs = singlet.find("microglia in the aging brain")`}
                 r={`library(singlet)
 singlet::set_api_key("${KEY_PLACEHOLDER}")
 # or: Sys.setenv(SINGLET_API_KEY = "${KEY_PLACEHOLDER}")
 
-accs <- singlet::find("microglia in the aging mouse brain")`}
+accs <- singlet::find("microglia in the aging brain")`}
               />
               <p className="text-xs text-muted-foreground mt-4">
                 The Python package also ships a local stdio MCP server (<Mono>{pyInstallExtra("mcp")}</Mono>, then{" "}
@@ -631,18 +641,18 @@ accs <- singlet::find("microglia in the aging mouse brain")`}
                 atlas can be traced back to how it was made:
               </p>
               <ul>
-                <li><Mono>reference_build</Mono>: the genome build and annotation the sample was mapped to (see <Link to="/docs/processing#made">How the data is made</Link> for the builds per organism). Recorded per cell in <Mono>obs["reference_build"]</Mono> and in the study metadata.</li>
+                <li><Mono>reference_build</Mono>: the genome build and annotation the sample was mapped to (see <Link to="/docs/processing#made">How the data is made</Link>). Recorded per cell in <Mono>obs["reference_build"]</Mono> and in the study metadata.</li>
                 <li><Mono>singlet_version</Mono>: the pipeline release that produced the counts, in the study metadata, on the study page and from <Mono>/api/bundle/:gse/index</Mono>.</li>
                 <li><Mono>created_at</Mono>: when the study's files were written. The study's <Mono>rev</Mono> changes whenever any of its files does.</li>
               </ul>
               <p>
                 Every read of every run is used (see <Link to="/docs/processing#made">What a study goes through</Link>). Before merging
                 studies, check that they share a reference build and pipeline release. The atlas data is <Mono>CC0</Mono> (public
-                domain, no attribution required); the pipeline, packages and site code are <Mono>MIT</Mono> licensed. Details on the{" "}
+                domain, no conditions on use), and we ask you to cite the original GEO study; the pipeline, packages and site code are <Mono>MIT</Mono> licensed. Details on the{" "}
                 <Link to="/data-license">license page</Link>.
               </p>
               <h3 id="citation" className="scroll-mt-24">How to cite</h3>
-              <p>Citation is not required, but it helps others find the data. Cite the original GEO study and singlet.bio:</p>
+              <p>Please cite the original GEO study, whose authors made the data, and singlet.bio:</p>
               <CodeBlock
                 label="citation"
                 code={`DeBruine, Z. J. singlet.bio: public single-cell RNA-seq studies, reprocessed from raw reads. https://singlet.bio (${new Date().getFullYear()}).`}
@@ -672,7 +682,7 @@ accs <- singlet::find("microglia in the aging mouse brain")`}
                   </tr>
                   <tr>
                     <td>Uniformity across studies</td>
-                    <td>One reference build per organism and one pipeline; each study records the release that made it</td>
+                    <td>One reference build and one pipeline; each study records the release that made it</td>
                     <td>None: each lab used its own protocol, reference and pipeline version</td>
                     <td>Uniform across the studies you process, with the version you chose</td>
                   </tr>
@@ -690,7 +700,7 @@ accs <- singlet::find("microglia in the aging mouse brain")`}
                   </tr>
                   <tr>
                     <td>Cost</td>
-                    <td>Free; downloads need no account</td>
+                    <td>Free up to a monthly amount of use</td>
                     <td>Free (GEO/SRA are public); your own bandwidth and storage</td>
                     <td>Free software; your own compute cost</td>
                   </tr>

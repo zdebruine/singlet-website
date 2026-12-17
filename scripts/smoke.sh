@@ -39,6 +39,9 @@ check() { # name, expected-status, url, [body-pattern], [content-type-pattern]
 
 check "home"                 200 "$BASE/"                                   "<div id=\"root\""
 check "study page (SPA)"     200 "$BASE/study/GSE138867"                    "<div id=\"root\""     "text/html"
+check "study page canonical" 200 "$BASE/study/GSE138867"                    "rel=\"canonical\" href=\"https://singlet.bio/study/GSE138867\""
+check "study page dataset"   200 "$BASE/study/GSE138867"                    "\"@type\":\"Dataset\""
+check "unknown study 404"    404 "$BASE/study/GSE1"                         "noindex"
 check "labels docs page"     200 "$BASE/docs/labels"                        "<div id=\"root\""     "text/html"
 check "study api"            200 "$BASE/api/gse/GSE138867"                  "GSE138867"
 check "study completeness"   200 "$BASE/api/gse/GSE138867"                  "\"completeness\": *{"
@@ -175,13 +178,12 @@ xfo=$(curl -s -m 30 -o /dev/null -D - "$BASE/" | tr -d '\r' | grep -i '^x-frame-
 if printf '%s' "$xfo" | grep -q -i -E '^x-frame-options: *DENY$'; then ok "x-frame-options on /"; else bad "x-frame-options on / (got '${xfo:-none}')"; fi
 
 # on the rolling channel. The cell tools (find_cells, slice_cells, resolve_features,
-# search_cells, get_cells_page, export_cells and list_cell_fields) are listed once a study is served from s1.
-# search_cells, get_cells_page, export_cells and list_cell_fields are listed only then).
+# search_cells, get_cells_page, export_cells, build_contrast and list_cell_fields) are listed once a study is served from s1.
 mcp=$(curl -s -m 30 -X POST "$BASE/mcp" -H 'content-type: application/json' \
   -H 'accept: application/json, text/event-stream' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}')
 n=$(printf '%s' "$mcp" | grep -o '"name":"[a-z_]*","title"' | wc -l | tr -d ' ')
-if [ "$n" = "21" ] || [ "$n" = "25" ]; then ok "mcp tools/list ($n)"; else bad "mcp tools/list ($n tools, want 21 or 25)"; fi
+if [ "$n" = "21" ] || [ "$n" = "26" ]; then ok "mcp tools/list ($n)"; else bad "mcp tools/list ($n tools, want 21 or 26)"; fi
 
 # Cell export (functions/_shared/cells/export.ts -> data Worker POST /s1/cidx/export): a small page of a cell search as a zip, no
 # account. Needs the data Worker with the export route deployed (workers/data/README.md).
@@ -199,16 +201,15 @@ else
   bad "mcp tool call without a credential (got: $(printf '%s' "$mcpcall" | head -c 200))"
 fi
 
-# The public MCP endpoint (functions/mcp/public.ts): initialize and a read-only tool call answer 200 with no account, and
-# save_cohort is not listed.
-code=$(curl -s -m 30 -o /dev/null -w '%{http_code}' -X POST "$BASE/mcp/public" -H 'content-type: application/json' \
+# The older MCP address (functions/mcp/public.ts) needs an account too: 401 with the sign-in challenge, while tools/list stays open.
+pubinit=$(curl -s -i -m 30 -X POST "$BASE/mcp/public" -H 'content-type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"smoke","version":"1"}}}')
-if [ "$code" = 200 ]; then ok "mcp/public initialize"; else bad "mcp/public initialize ($code, want 200)"; fi
-pubcall=$(curl -s -m 30 -X POST "$BASE/mcp/public" -H 'content-type: application/json' \
-  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_atlas_stats","arguments":{}}}')
-if printf '%s' "$pubcall" | grep -q '"studies_with_files"'; then ok "mcp/public get_atlas_stats"; else bad "mcp/public get_atlas_stats (got: $(printf '%s' "$pubcall" | head -c 200))"; fi
+if printf '%s' "$pubinit" | grep -q '^HTTP/[0-9.]* 401' && printf '%s' "$pubinit" | grep -qi '^www-authenticate: Bearer .*resource_metadata='; then ok "mcp/public asks for sign-in"; else bad "mcp/public initialize (want 401 + challenge, got: $(printf '%s' "$pubinit" | head -c 200))"; fi
 publist=$(curl -s -m 30 -X POST "$BASE/mcp/public" -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":3,"method":"tools/list"}')
-if printf '%s' "$publist" | grep -q '"name":"search_datasets"' && ! printf '%s' "$publist" | grep -q '"name":"save_cohort"'; then ok "mcp/public tools/list is read-only"; else bad "mcp/public tools/list (got: $(printf '%s' "$publist" | head -c 200))"; fi
+if printf '%s' "$publist" | grep -q '"name":"search_datasets"'; then ok "mcp/public tools/list"; else bad "mcp/public tools/list (got: $(printf '%s' "$publist" | head -c 200))"; fi
+
+# The usage meter (functions/api/usage.ts): a percent or null, no amounts.
+check "usage" 200 "$BASE/api/usage" '"percent": *(null|[0-9])' "json"
 
 # OAuth discovery for MCP clients (functions/_shared/mcp-oauth.ts), on this deployment's own origin.
 check "oauth protected resource" 200 "$BASE/.well-known/oauth-protected-resource" "\"resource\": *\"$BASE/mcp\"" "json"

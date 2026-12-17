@@ -678,7 +678,7 @@ export async function consentPage(request: Request, env: OAuthEnv, waitUntil: Wa
        <ul>
          <li>search the atlas and read studies, QC and download links</li>
          <li>read and save your cohorts and private projects</li>
-         <li>use your monthly AI token allowance on searches that need it</li>
+         <li>use your monthly allowance</li>
        </ul>
        <p class="muted" style="margin:0">It acts as you the way an API key does, but cannot create or revoke API keys. Calls are counted on your account.</p>
      </div>

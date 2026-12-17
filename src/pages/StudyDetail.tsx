@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, ChevronRight, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { DownloadPanel } from "@/components/DownloadPanel";
@@ -16,55 +16,59 @@ import { FileTreePanel } from "@/components/study/FileTreePanel";
 import { ProvenancePanel } from "@/components/study/ProvenancePanel";
 import { SpatialSection } from "@/components/study/SpatialSection";
 import { RelatedStudies } from "@/components/study/RelatedStudies";
+import { StudyContrasts } from "@/components/study/StudyContrasts";
+import { AssistantCard } from "@/components/study/AssistantCard";
+import { CellShares } from "@/components/study/CellShares";
+import { DesignGrid } from "@/components/study/DesignGrid";
+import { contrastRows } from "@/lib/study-contrasts";
+import { studyGrid } from "@/lib/study-grid";
+import { studyAsks } from "@/lib/study-prompts";
+import "@/styles/palette.css";
+import "@/styles/study.css";
 import { apiClient, bundleUrl, isApiError } from "@/integrations/api/client";
 import type { GseDetailResponse, GsmRow, PublicationRow } from "@/integrations/api/types";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { fmtCompact, fmtInt, fmtPct, isProcessed, organismLabel } from "@/lib/catalog-display";
-import { cn } from "@/lib/utils";
+import { fmtCompact, fmtInt, isProcessed, organismLabel } from "@/lib/catalog-display";
 
 const GEO = (acc: string) => `https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${acc}`;
 
-function PublicationCard({ pub }: { pub: PublicationRow }) {
-  const [open, setOpen] = useState(false);
+function Papers({ pubs }: { pubs: PublicationRow[] }) {
   return (
-    <div className="surface p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium text-foreground leading-snug">{pub.title ?? "Untitled"}</p>
-          <p className="text-xs text-muted-foreground mt-1">
-            {pub.journal ?? "Journal unknown"}
-            {pub.year ? ` · ${pub.year}` : ""}
-          </p>
-        </div>
-        <div className="flex items-center gap-3 shrink-0 text-xs">
-          {pub.doi && (
-            <a href={`https://doi.org/${pub.doi}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
-              DOI <ExternalLink size={10} />
-            </a>
-          )}
-          <a href={`https://pubmed.ncbi.nlm.nih.gov/${pub.pmid}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-muted-foreground hover:text-primary">
-            PubMed <ExternalLink size={10} />
+    <>
+      {pubs.map((p) => (
+        <p key={p.pmid} className="paper">
+          {(p.title ?? "").replace(/\.$/, "")}.{" "}
+          {[p.journal, p.year].filter(Boolean).join(", ")}
+          {(p.journal || p.year) && " · "}
+          <a href={p.doi ? `https://doi.org/${p.doi}` : `https://pubmed.ncbi.nlm.nih.gov/${p.pmid}/`} target="_blank" rel="noopener noreferrer" className="u">
+            {p.doi ? "Read the paper" : `PubMed ${p.pmid}`}
           </a>
-        </div>
-      </div>
-      {pub.abstract && (
-        <div className="mt-2">
-          <button onClick={() => setOpen(!open)} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-            {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
-            {open ? "Hide abstract" : "Show abstract"}
-          </button>
-          {open && <p className="text-[13px] text-muted-foreground leading-relaxed mt-2 border-l-2 border-border pl-3">{pub.abstract}</p>}
-        </div>
-      )}
-    </div>
+        </p>
+      ))}
+    </>
   );
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+/** A part of the record kept closed until it is asked for. */
+function Fold({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <details className="fold">
+      <summary>
+        {title}
+        {hint && <small>{hint}</small>}
+      </summary>
+      <div>{children}</div>
+    </details>
+  );
+}
+
+function Shell({ children }: { children: ReactNode }) {
+  return (
+    <div className="min-h-screen flex flex-col">
       <Navbar />
-      <main className="container-site flex-1 py-4 md:py-5">{children}</main>
+      <main className="sp">
+        <div className="frame">{children}</div>
+      </main>
       <Footer />
     </div>
   );
@@ -73,20 +77,12 @@ function Shell({ children }: { children: React.ReactNode }) {
 function Skeleton() {
   return (
     <div className="animate-pulse" aria-busy="true" aria-label="Loading study">
-      <div className="h-3 w-40 rounded bg-secondary mb-6" />
-      <div className="h-4 w-56 rounded bg-secondary mb-3" />
-      <div className="h-7 w-3/4 rounded bg-secondary mb-3" />
-      <div className="h-3 w-1/2 rounded bg-secondary mb-8" />
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] gap-8">
-        <div className="space-y-3">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="h-16 rounded bg-secondary" />
-            ))}
-          </div>
-          <div className="h-32 rounded bg-secondary" />
-        </div>
-        <div className="h-72 rounded bg-secondary mt-3 lg:mt-0" />
+      <div className="h-3 w-40 rounded bg-secondary mb-5" />
+      <div className="h-8 w-3/4 rounded bg-secondary mb-3" />
+      <div className="h-4 w-1/2 rounded bg-secondary" />
+      <div className="two">
+        <div className="h-96 rounded-xl bg-secondary" />
+        <div className="h-56 rounded-xl bg-secondary" />
       </div>
     </div>
   );
@@ -156,6 +152,15 @@ const StudyDetail = () => {
   }, [bundleSamples]);
 
   // Cells actually called in the published file (null when no file QC is known).
+  const cellsByGsm = useMemo(() => {
+    if (!bundleSamples) return undefined;
+    const m: Record<string, number | null> = {};
+    for (const s of bundleSamples.samples) m[s.gsm_id.toUpperCase()] = s.n_cells_called ?? null;
+    return m;
+  }, [bundleSamples]);
+  const inFile = useMemo(() => new Set((data?.samples ?? []).map((s) => s.gsm_id)), [data]);
+  const isSpatial = (data?.samples ?? []).some((s) => s.assay_family === "Spatial" || /visium/i.test(s.protocol ?? ""));
+
   const fileCells = useMemo(() => {
     const vals = (bundleSamples?.samples ?? []).map((s) => s.n_cells_called).filter((v): v is number => v != null);
     return vals.length ? vals.reduce((a, v) => a + v, 0) : null;
@@ -167,7 +172,6 @@ const StudyDetail = () => {
     return { cappedCount: reads.filter((v) => v === 30_000_000).length, readsKnown: reads.length };
   }, [bundleSamples]);
 
-  const [abstractOpen, setAbstractOpen] = useState(false);
   const [condition, setCondition] = useState<ConditionFilter | null>(null);
 
   const toggleCondition = useCallback((f: ConditionFilter) => {
@@ -184,6 +188,9 @@ const StudyDetail = () => {
     }, 120);
     return () => clearTimeout(t);
   }, [highlightGsm, data]);
+
+  const grid = useMemo(() => (data ? studyGrid(data.samples, design, data.conditions ?? []) : null), [data, design]);
+  const rows = useMemo(() => (design && design.tier !== "unresolved" ? contrastRows(design, inFile, cellsByGsm) : []), [design, inFile, cellsByGsm]);
 
   const derived = useMemo(() => {
     if (!data) return null;
@@ -313,292 +320,97 @@ const StudyDetail = () => {
     );
   }
 
-  const { samples, conditions, publications } = data as GseDetailResponse;
-  const {
-    processed,
-    totalCells,
-    avgMR,
-    medGenes,
-    organisms,
-    tissueGroups,
-    diseaseGroups,
-    assays,
-    tissuesRaw,
-    cellTypesRaw,
-    dateMin,
-    dateMax,
-    nRuns,
-    nWithCharacteristics,
-    year,
-  } = derived;
-  const hasQc = avgMR != null || medGenes != null;
-
-  const facts: { label: string; value: React.ReactNode; title?: string }[] = [
-    { label: "Organism", value: organismLabelList(organisms) || "—", title: organisms.join(", ") },
-    {
-      label: "Tissue",
-      value: tissueGroups.length ? tissueGroups.slice(0, 2).join(", ") + (tissueGroups.length > 2 ? ` +${tissueGroups.length - 2}` : "") : "—",
-      title: tissuesRaw.length ? `As written on GEO: ${tissuesRaw.join(", ")}` : tissueGroups.join(", "),
-    },
-    {
-      label: "Disease",
-      value: diseaseGroups.length ? diseaseGroups.slice(0, 2).join(", ") + (diseaseGroups.length > 2 ? ` +${diseaseGroups.length - 2}` : "") : "—",
-      title: diseaseGroups.join(", "),
-    },
-    { label: "Assay", value: assays.length ? assays.slice(0, 2).join(", ") + (assays.length > 2 ? ` +${assays.length - 2}` : "") : "—", title: assays.join(", ") },
-    {
-      label: "Samples",
-      value: (
-        <>
-          {fmtInt(processed.length)}
-        </>
-      ),
-      title: "Samples that passed QC",
-    },
-    // One cell count: cells called in the published file. The catalog's raw barcode count is not shown.
-    {
-      label: "Cells",
-      value: (fileCells ?? totalCells) > 0 ? fmtCompact(fileCells ?? totalCells) : "—",
-      title: "Cells called in the study's published files, from their per-sample QC summaries.",
-    },
-
-    // QC tiles only for metrics that were actually recorded; a study with none
-    // gets one sentence instead (below the grid), never an em-dash tile.
-    ...(avgMR != null ? [{ label: "Mapped", value: fmtPct(avgMR), title: "Mean mapping rate across samples" }] : []),
-    ...(medGenes != null ? [{ label: "Genes / cell", value: fmtInt(medGenes), title: "Median genes per cell" }] : []),
-  ];
+  const { samples, conditions } = data as GseDetailResponse;
+  const { processed, totalCells, organisms, tissueGroups, diseaseGroups, assays, tissuesRaw, cellTypesRaw, dateMin, dateMax, nRuns, nWithCharacteristics, year } = derived;
+  const cells = fileCells ?? totalCells;
+  const few = (xs: string[], n = 2) => (xs.length > n ? `${xs.slice(0, n).join(", ")} and ${xs.length - n} more` : xs.join(", "));
+  const named = (xs: string[]) => xs.filter((x) => !/^(other|unknown|unspecified)\b/i.test(x));
+  const diseases = named(diseaseGroups);
+  const tissues = named(tissueGroups);
+  const platforms = named(assays);
+  const tested = rows.find((r) => r.kind === "biological" && r.test.gsms.length > 0 && r.reference.gsms.length > 0) ?? null;
+  const asks = studyAsks({ gse: gseId, title: series.title, organism: organismLabelList(organisms), tissue: few(tissues), samples: processed.length }, tested);
+  const source =
+    grid?.curated && design
+      ? design.tier === "confirmed"
+        ? "Curated from the GEO record and checked"
+        : "Read from the GEO record by a language model, not yet checked against the paper"
+      : `From the GEO record as deposited${nWithCharacteristics < samples.length ? `, ${fmtInt(nWithCharacteristics)} of ${fmtInt(samples.length)} samples described` : ""}`;
+  const made = [series.reference_build, series.singlet_version && series.singlet_version !== "unknown" ? `pipeline ${series.singlet_version}` : null].filter((x): x is string => !!x);
 
   return (
     <Shell>
-      {/* Header */}
-      {series.reference_mismatch_note && (
-        <div role="note" className="mb-4 border border-warning/40 bg-warning/10 text-warning px-4 py-3 text-[13px]" style={{ borderRadius: 3 }}>
-          {series.reference_mismatch_note}
+      {series.reference_mismatch_note && <p role="note" className="note" style={{ margin: "0 0 16px" }}>{series.reference_mismatch_note}</p>}
+      {data.annotation?.note && <p role="note" className="note" style={{ margin: "0 0 16px" }}>{data.annotation.note}</p>}
+      <header>
+        <div className="crumb">
+          <Link to="/search" className="u">Search</Link>
+          <span className="id">{gseId}</span>
+          <a href={GEO(gseId)} target="_blank" rel="noopener noreferrer" className="u">GEO record</a>
+          {series.pubmed_ids.map((pmid) => (
+            <a key={pmid} href={`https://pubmed.ncbi.nlm.nih.gov/${pmid}/`} target="_blank" rel="noopener noreferrer" className="u">
+              PubMed {pmid}
+            </a>
+          ))}
+          <span className="more">
+            <CiteDialog gseId={gseId} title={series.title} year={year} pubmedIds={series.pubmed_ids} doi={series.doi} />
+            <AddToLibraryMenu gseIds={[gseId]} label="Library" />
+            <FeedbackButton category="data" prefill={`About ${gseId}: `} className="inline-flex items-center gap-1 hover:text-foreground">
+              Report a problem
+            </FeedbackButton>
+          </span>
         </div>
-      )}
-      {data?.annotation?.note && (
-        <div role="note" className="mb-4 border border-border bg-muted/40 text-muted-foreground px-4 py-3 text-[13px]" style={{ borderRadius: 3 }}>
-          {data.annotation.note}
-        </div>
-      )}
-      <header className="mb-3">
-        <div className="flex items-center gap-x-3 gap-y-1 flex-wrap text-[13px]">
-          <Link to="/browse" className="text-muted-foreground hover:text-foreground" aria-label="Back to Browse">
-            ← Browse
-          </Link>
-          <span className="font-mono text-[15px] font-semibold text-primary">{gseId}</span>
-          {year && <span className="font-mono text-muted-foreground">{year}</span>}
-          <a href={GEO(gseId)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-muted-foreground hover:text-primary">
-            View on GEO <ExternalLink size={11} />
-          </a>
-          <CiteDialog gseId={gseId} title={series.title} year={year} pubmedIds={series.pubmed_ids} doi={series.doi} />
-          <AddToLibraryMenu gseIds={[gseId]} label="Library" />
-          <FeedbackButton category="data" prefill={`About ${gseId}: `} className="inline-flex items-center gap-1 text-muted-foreground hover:text-primary">
-            Report a problem
-          </FeedbackButton>
-          {series.reference_build && (
-            <span className="text-muted-foreground">
-              Reference: <span className="font-mono">{series.reference_build}</span>
-            </span>
-          )}
-          {series.pubmed_ids.length > 0 && (
-            <span className="text-muted-foreground">
-              PubMed:{" "}
-              {series.pubmed_ids.map((pmid, i) => (
-                <span key={pmid}>
-                  {i > 0 && ", "}
-                  <a
-                    href={`https://pubmed.ncbi.nlm.nih.gov/${pmid}/`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono hover:text-primary"
-                  >
-                    {pmid}
-                  </a>
-                </span>
-              ))}
-            </span>
-          )}
-        </div>
-        <h1 className="mt-1 text-[20px] md:text-[22px] font-semibold tracking-tight leading-snug max-w-[900px]">{series.title ?? "Untitled study"}</h1>
+        <h1>{series.title ?? "Untitled study"}</h1>
+        <p className="facts">
+          {organisms.length > 0 && <span><b>{organismLabelList(organisms)}</b></span>}
+          {tissues.length > 0 && <span title={tissuesRaw.length ? `As written on GEO: ${tissuesRaw.join(", ")}` : undefined}>{few(tissues)}</span>}
+          {diseases.length > 0 && <span>{few(diseases)}</span>}
+          {platforms.length > 0 && <span>{few(platforms)}</span>}
+          <span title="Samples that passed quality control"><b>{fmtInt(processed.length)}</b> {processed.length === 1 ? "sample" : "samples"}</span>
+          {cells > 0 && <span title="Cells called in the study's published files"><b>{fmtInt(cells)}</b> {isSpatial ? "spots" : "cells"}</span>}
+          {year && <span>{year}</span>}
+        </p>
+        <Papers pubs={data.publications.filter((p) => p.title)} />
       </header>
 
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8 items-start">
-        {/* Main column */}
+      <div className="two">
         <div className="min-w-0">
-
-          {/* Facts */}
-          <dl className={cn("grid grid-cols-[repeat(auto-fit,minmax(128px,1fr))] gap-1.5", hasQc || processed.length === 0 ? "mb-4" : "mb-2")}>
-            {facts.map((f) => (
-              <div key={f.label} className="surface px-2.5 py-1.5 min-w-0">
-                <dt className="text-[10.5px] uppercase tracking-wider text-muted-foreground">{f.label}</dt>
-                <dd className="text-[13px] font-medium text-foreground leading-snug truncate" title={f.title ?? (typeof f.value === "string" ? f.value : undefined)}>
-                  {f.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          {!hasQc && !qcByGsm && processed.length > 0 && (
-            <p className="mb-6 text-[12.5px] text-muted-foreground">Per-sample QC metrics were not recorded for this study.</p>
-          )}
-
-          {/* Conditions */}
-          <section className="mb-6" aria-labelledby="conditions-h">
-            <div className="flex items-baseline justify-between gap-3 mb-2">
-              <h2 id="conditions-h" className="text-[18px]">Experimental design</h2>
-              <span className="text-[12px] text-muted-foreground">
-                {design && !showRawConditions ? (
-                  "curated from the GEO record"
-                ) : (
-                  <>
-                    read from GEO sample characteristics{nWithCharacteristics < samples.length ? ` (${fmtInt(nWithCharacteristics)} of ${fmtInt(samples.length)} samples annotated)` : ""}
-                    {design && (
-                      <button type="button" className="ml-2 text-primary hover:underline" onClick={() => { setShowRawConditions(false); setCondition(null); }}>
-                        Show curated design
-                      </button>
-                    )}
-                  </>
-                )}
-              </span>
-            </div>
-            {design && !showRawConditions ? (
-              <DesignPanel
-                design={design}
-                inFile={new Set(samples.map((s) => s.gsm_id))}
-                active={condition}
-                onToggle={toggleCondition}
-                onShowRaw={() => { setShowRawConditions(true); setCondition(null); }}
-              />
-            ) : (
-              <ConditionsPanel
-                conditions={conditions}
-                nWithCharacteristics={nWithCharacteristics}
-                nSamples={samples.length}
-                active={condition}
-                onToggle={toggleCondition}
-                onClear={() => setCondition(null)}
-              />
-            )}
-            {(cellTypesRaw.length > 0 || tissuesRaw.length > 1) && (
-              <dl className="mt-3 grid gap-2 text-[13px]">
-                {tissuesRaw.length > 1 && (
-                  <div className="flex gap-3">
-                    <dt className="text-muted-foreground shrink-0 w-[92px]">Tissues</dt>
-                    <dd className="text-foreground/85">{tissuesRaw.slice(0, 12).join(", ")}{tissuesRaw.length > 12 ? ` +${tissuesRaw.length - 12} more` : ""}</dd>
-                  </div>
-                )}
-                {cellTypesRaw.length > 0 && (
-                  <div className="flex gap-3">
-                    <dt className="text-muted-foreground shrink-0 w-[92px]">Cell types</dt>
-                    <dd className="text-foreground/85">{cellTypesRaw.slice(0, 12).join(", ")}{cellTypesRaw.length > 12 ? ` +${cellTypesRaw.length - 12} more` : ""}</dd>
-                  </div>
-                )}
-              </dl>
-            )}
-          </section>
-
-          <DataSummary data={data} index={bundleIndex} />
-
-          {/* Abstract */}
-          {series.abstract && (
-            <section className="mb-6" aria-labelledby="abstract-h">
-              <h2 id="abstract-h" className="text-[18px] mb-2">Abstract</h2>
-              <div className="surface px-4 py-3">
-                <p className={cn("text-[14px] text-foreground/85 leading-relaxed", !abstractOpen && "line-clamp-4")}>{series.abstract}</p>
-                {series.abstract.length > 420 && (
-                  <button onClick={() => setAbstractOpen(!abstractOpen)} className="mt-2 inline-flex items-center gap-1 text-[13px] text-primary hover:underline">
-                    {abstractOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
-                    {abstractOpen ? "Show less" : "Read the full abstract"}
-                  </button>
-                )}
-                <p className="mt-2 text-[11px] text-muted-foreground">From the GEO series record.</p>
-              </div>
+          {grid && (
+            <section className="sec" aria-labelledby="compared-h">
+              <h2 id="compared-h">{grid.main ? "What was compared" : "The samples"}</h2>
+              {design?.summary && <p>{design.summary}</p>}
+              <DesignGrid grid={grid} cells={cellsByGsm ?? Object.fromEntries(samples.map((s) => [s.gsm_id, s.n_cells]))} source={source} active={condition} onToggle={toggleCondition} />
+              {design && <StudyContrasts grid={grid} design={design} inFile={inFile} cellsByGsm={cellsByGsm} />}
             </section>
           )}
 
-          {/* What's in the file */}
-          <FileTreePanel index={bundleIndex} isLoading={bundleIndexLoading} isError={bundleIndexError} />
+          {/* Visium samples only; loads when scrolled into view */}
+          {isSpatial && <SpatialSection gse={gseId} />}
 
-          {/* Provenance */}
-          <ProvenancePanel index={bundleIndex} nCatalogProcessed={processed.length} />
-
-          {/* Publications */}
-          {publications.length > 0 && (
-            <section className="mb-6" aria-labelledby="pubs-h">
-              <h2 id="pubs-h" className="text-[18px] mb-2">Publication{publications.length !== 1 ? "s" : ""}</h2>
-              <div className="space-y-2">
-                {publications.map((p) => (
-                  <PublicationCard key={p.pmid} pub={p} />
-                ))}
-              </div>
-            </section>
-          )}
+          {grid && processed.length > 0 && <CellShares gse={gseId} grid={grid} spots={isSpatial} counted={cells} />}
         </div>
 
-        {/* Aside: load / download + provenance */}
-        <aside className="mt-2 lg:mt-0 lg:sticky lg:top-20 space-y-3" aria-labelledby="download-h">
-          <h2 id="download-h" className="text-[18px] lg:sr-only">Load or download</h2>
+        <aside className="side" aria-label="Get this study">
           {/* the .s1 files decide: a sample GEO files under two series is catalogued under one of them only */}
           {processed.length > 0 || series.s1 ? (
-            <DownloadPanel accession={gseId} bundleUrl={series.bundle_url} bundleBytes={series.bundle_bytes} s1={series.s1} stacked />
+            <DownloadPanel accession={gseId} bundleUrl={series.bundle_url} bundleBytes={series.bundle_bytes} s1={series.s1} made={made} />
           ) : (
-            <div className="surface px-4 py-3 text-sm text-muted-foreground">No samples in this study completed processing, so it has no published files.</div>
+            <section className="sc">No samples in this study completed processing, so it has no published files.</section>
           )}
-          <dl className="surface px-4 py-3 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[12.5px]">
-            {[
-              // The file's manifest version is the one that matters for merging. The
-              // per-sample catalog field (gsm.singlet_version) is the catalog schema
-              // number ("v0.9.0"), not a pipeline release, so it is never a fallback.
-              series.singlet_version && series.singlet_version !== "unknown"
-                ? { label: "Pipeline", value: <span className="font-mono">{series.singlet_version}</span> }
-                : hasBundle
-                  ? { label: "Pipeline", value: <span className="text-muted-foreground">{series.singlet_version === "unknown" ? "not recorded in the file" : "not recorded"}</span> }
-                  : null,
-              dateMin ? { label: "Processed", value: <span className="tabular">{dateMin === dateMax || !dateMax ? dateMin : `${dateMin} \u2013 ${dateMax}`}</span> } : null,
-              nRuns > 0 ? { label: "Raw reads", value: <span className="tabular">{`${fmtInt(nRuns)} SRA run${nRuns === 1 ? "" : "s"}`}</span> } : null,
-              series.last_updated ? { label: "Catalog updated", value: <span className="tabular">{series.last_updated.slice(0, 10)}</span> } : null,
-              {
-                label: "License",
-                value: (
-                  <Link to="/data-license" className="text-primary hover:underline">
-                    CC0 data · MIT code
-                  </Link>
-                ),
-              },
-            ]
-              .filter((row) => row !== null)
-              .map((row) => (
-                <Fragment key={row.label}>
-                  <dt className="text-muted-foreground">{row.label}</dt>
-                  <dd className="text-foreground">{row.value}</dd>
-                </Fragment>
-              ))}
-          </dl>
-          <p className="text-[12px] text-muted-foreground leading-relaxed px-0.5">
-            Reprocessed from raw reads. Studies in the atlas were made by more than one build of the pipeline: compare the
-            reference build and pipeline version before merging studies.{" "}
-            <Link to="/docs/processing#made" className="text-primary hover:underline">How processing works →</Link>
-          </p>
-          <p className="text-[12px] text-muted-foreground leading-relaxed px-0.5">
-            Every read of every run was used.{" "}
-            <Link to="/known-issues" className="text-primary hover:underline">Known issues →</Link>
-          </p>
+          {processed.length > 0 && <AssistantCard asks={asks} />}
         </aside>
       </div>
 
-      {/* Samples */}
-      <section id="samples" className="mt-8 scroll-mt-20" aria-labelledby="samples-h">
-        <div className="flex items-baseline justify-between mb-3 gap-3 flex-wrap">
-          <h2 id="samples-h" className="text-[18px]">Samples</h2>
-          <span className="text-[12px] text-muted-foreground">
-            Click a row for its GEO characteristics, QC and raw-read records.
-            {cappedCount > 0 && (
-              <span title="The pipeline processes at most 30,000,000 reads per sample; deeper samples were subsampled to that cap.">
-                {` ${fmtInt(cappedCount)} of ${fmtInt(readsKnown)} samples hit the 30M input-read cap (marked "capped").`}
-              </span>
-            )}
-          </span>
-        </div>
+      <section id="samples" className="sec" aria-labelledby="samples-h">
+        <h2 id="samples-h">Quality and samples</h2>
+        <p>
+          Every sample here passed quality control. Open a row for what GEO says about it, its quality measures and its raw reads.
+          {cappedCount > 0 && (
+            <span title="The pipeline processes at most 30,000,000 reads per sample; deeper samples were subsampled to that cap.">
+              {` ${fmtInt(cappedCount)} of ${fmtInt(readsKnown)} samples hit the cap of 30 million input reads (marked "capped").`}
+            </span>
+          )}
+        </p>
         <StudySamplesTable
           gseId={gseId}
           studyTitle={series.title}
@@ -610,10 +422,63 @@ const StudyDetail = () => {
         />
       </section>
 
-      {/* Spatial: Visium samples only; loads when scrolled into view */}
-      {samples.some((s) => s.assay_family === "Spatial" || /visium/i.test(s.protocol ?? "")) && <SpatialSection gse={gseId} />}
+      <section className="sec" aria-labelledby="record-h">
+        <h2 id="record-h" style={{ marginBottom: 12 }}>The record</h2>
+        {series.abstract && (
+          <Fold title="Abstract" hint="from GEO">
+            <p className="text-[14px] leading-relaxed max-w-[85ch] whitespace-pre-line">{series.abstract}</p>
+            {data.publications.filter((p) => p.abstract && p.abstract !== series.abstract).map((p) => (
+              <p key={p.pmid} className="mt-3 text-[14px] leading-relaxed max-w-[85ch]"><b>{p.title ?? `PubMed ${p.pmid}`}.</b> {p.abstract}</p>
+            ))}
+          </Fold>
+        )}
+        <Fold title="How the samples are described" hint={design ? "groups, evidence and notes" : "as deposited in GEO"}>
+          {design && (
+            <div className="seg" role="group" aria-label="Source" style={{ marginBottom: 12 }}>
+              <button type="button" aria-pressed={!showRawConditions} onClick={() => { setShowRawConditions(false); setCondition(null); }}>Curated</button>
+              <button type="button" aria-pressed={showRawConditions} onClick={() => { setShowRawConditions(true); setCondition(null); }}>As deposited</button>
+            </div>
+          )}
+          {design && !showRawConditions ? (
+            <DesignPanel design={design} inFile={inFile} active={condition} onToggle={toggleCondition} onShowRaw={() => { setShowRawConditions(true); setCondition(null); }} comparisons={false} />
+          ) : (
+            <ConditionsPanel conditions={conditions} nWithCharacteristics={nWithCharacteristics} nSamples={samples.length} active={condition} onToggle={toggleCondition} onClear={() => setCondition(null)} />
+          )}
+          {(cellTypesRaw.length > 0 || tissuesRaw.length > 1) && (
+            <dl className="mt-3 grid grid-cols-[92px_minmax(0,1fr)] gap-x-3 gap-y-2 text-[13px]">
+              {tissuesRaw.length > 1 && <><dt className="text-muted-foreground">Tissues</dt><dd>{few(tissuesRaw, 12)}</dd></>}
+              {cellTypesRaw.length > 0 && <><dt className="text-muted-foreground">Cell types</dt><dd>{few(cellTypesRaw, 12)}</dd></>}
+            </dl>
+          )}
+          <div className="mt-5"><DataSummary data={data} index={bundleIndex} /></div>
+        </Fold>
+        <Fold title="What the files hold" hint={series.bundle_bytes != null ? `${fmtInt(processed.length)} samples` : undefined}>
+          <FileTreePanel index={bundleIndex} isLoading={bundleIndexLoading} isError={bundleIndexError} />
+        </Fold>
+        <Fold title="How it was processed" hint={made.join(", ")}>
+          <ProvenancePanel index={bundleIndex} nCatalogProcessed={processed.length} />
+          <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[13px]">
+            {[
+              dateMin ? { label: "Processed", value: dateMin === dateMax || !dateMax ? dateMin : `${dateMin} \u2013 ${dateMax}` } : null,
+              nRuns > 0 ? { label: "Raw reads", value: `${fmtInt(nRuns)} SRA run${nRuns === 1 ? "" : "s"}` } : null,
+              series.last_updated ? { label: "Catalog updated", value: series.last_updated.slice(0, 10) } : null,
+            ]
+              .filter((r) => r !== null)
+              .map((r) => (
+                <Fragment key={r.label}>
+                  <dt className="text-muted-foreground">{r.label}</dt>
+                  <dd className="tabular">{r.value}</dd>
+                </Fragment>
+              ))}
+          </dl>
+          <p className="mt-3 text-[13px] text-muted-foreground max-w-[80ch]">
+            Reprocessed from raw reads. Studies in the atlas were made by more than one build of the pipeline, so compare the reference build and
+            pipeline version before merging studies. <Link to="/docs/processing#made" className="u">How processing works</Link> ·{" "}
+            <Link to="/known-issues" className="u">Known issues</Link>
+          </p>
+        </Fold>
+      </section>
 
-      {/* Related studies */}
       <RelatedStudies related={relatedData?.related ?? []} />
     </Shell>
   );

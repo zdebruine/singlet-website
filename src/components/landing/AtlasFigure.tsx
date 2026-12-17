@@ -14,7 +14,7 @@ type Hist = { lo: number[]; cells: number[]; known: number; unknown: number };
 type Snap = { cells: number; cell_types: { label: string; parent: number }[]; ctOwn: number[]; fields: Record<string, Val[]>; age: Hist; year: Hist };
 
 type Form = "wheel" | "bars" | "columns" | "split";
-/** Every label the atlas standardizes (the search page's fields, with age and year), and the form each is drawn in. */
+/** Every label the atlas standardizes (the search page's fields that describe cells and donors, with age and year), and the form each is drawn in. */
 export const FIGURE_LABELS: { key: string; name: string; form: Form }[] = [
   { key: "cell_type", name: "Cell type", form: "wheel" },
   { key: "tissue", name: "Tissue", form: "bars" },
@@ -23,6 +23,7 @@ export const FIGURE_LABELS: { key: string; name: string; form: Form }[] = [
   { key: "age", name: "Age", form: "columns" },
   { key: "sex", name: "Sex", form: "split" },
   { key: "ancestry", name: "Ancestry", form: "bars" },
+  { key: "donor_ancestry", name: "Ancestry, as stated", form: "bars" },
   { key: "development_stage", name: "Development stage", form: "bars" },
   { key: "donor_status", name: "Donor", form: "split" },
   { key: "perturbation", name: "Perturbation", form: "split" },
@@ -34,9 +35,14 @@ export const FIGURE_LABELS: { key: string; name: string; form: Form }[] = [
   { key: "perturbation_type", name: "Perturbation type", form: "bars" },
   { key: "perturbation_agent", name: "Agent", form: "bars" },
   { key: "perturbation_role", name: "Control kind", form: "split" },
+  { key: "perturbation_dose", name: "Dose", form: "bars" },
+  { key: "perturbation_duration", name: "Treatment time", form: "bars" },
+  { key: "time_point", name: "Time point", form: "bars" },
+  { key: "genotype", name: "Genotype", form: "bars" },
+  { key: "sampled_site_condition", name: "Sampled site", form: "split" },
   { key: "organism", name: "Species", form: "split" },
   { key: "assay", name: "Assay", form: "bars" },
-  { key: "assay_stated", name: "Assay as stated", form: "bars" },
+  { key: "assay_stated", name: "Assay family", form: "bars" },
   { key: "chemistry", name: "Chemistry", form: "bars" },
   { key: "year", name: "Year", form: "columns" },
 ];
@@ -160,6 +166,7 @@ function question(key: string, v: string, range?: [number, number]): string {
     case "sex":
       return v === "ambiguous" ? "cells of ambiguous chromosomal sex" : `${v} cells`;
     case "ancestry":
+    case "donor_ancestry":
       return `cells from donors of ${v} ancestry`;
     case "age":
       return !range ? v : range[1] <= 0 ? "fetal cells" : range[1] >= 200 ? `cells from donors aged ${range[0]} and over` : `cells from donors aged ${range[0]} to ${range[1]}`;

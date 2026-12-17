@@ -9,23 +9,23 @@
 import { handleOptions } from "../../_shared/cors";
 import type { AppEnv } from "../../_shared/env";
 import { resolveIdentity } from "../../_shared/identity";
+import { guarded } from "../../_shared/cells/reliability";
 import { errorResponse, parseCellRequest, sliceResponse } from "../../_shared/cells/http";
+import { withBrowserCookie } from "../../_shared/usage";
 
 async function handle(request: Request, env: AppEnv, waitUntil: (p: Promise<unknown>) => void, body: Record<string, unknown> | null): Promise<Response> {
   const id = await resolveIdentity(request, env, waitUntil);
   if (!id.ok) return id.response;
   try {
-    return await sliceResponse(env, request, waitUntil, parseCellRequest(new URL(request.url), body), id.identity);
+    return withBrowserCookie(id.identity, await sliceResponse(env, request, waitUntil, parseCellRequest(new URL(request.url), body), id.identity));
   } catch (e) {
-    return errorResponse(e, "slice");
+    return withBrowserCookie(id.identity, errorResponse(e, "slice"));
   }
 }
 
-export const onRequestGet: PagesFunction<AppEnv> = ({ request, env, waitUntil }) => handle(request, env, waitUntil, null);
+export const onRequestGet: PagesFunction<AppEnv> = ({ request, env, waitUntil }) => guarded(() => handle(request, env, waitUntil, null));
 
-export const onRequestPost: PagesFunction<AppEnv> = async ({ request, env, waitUntil }) => {
-  const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-  return handle(request, env, waitUntil, body);
-};
+export const onRequestPost: PagesFunction<AppEnv> = ({ request, env, waitUntil }) =>
+  guarded(async () => handle(request, env, waitUntil, (await request.json().catch(() => ({}))) as Record<string, unknown>));
 
 export const onRequestOptions: PagesFunction<AppEnv> = () => handleOptions();

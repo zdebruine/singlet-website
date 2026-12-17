@@ -20,7 +20,7 @@ const TERM_ATTRS = ["tissue", "disease", "development_stage", "sex", "ancestry",
 /** The term attrs sent under another name, where the plain name is already a column of codes (assay: the GEO-stated family). */
 const WIRE_NAME: Record<string, string> = { assay: "assay_efo" };
 /** Multi-valued enum fields of the snapshot (SampleFacts.sets) the page shows as panels: sent like term attrs, as [key, label]. */
-export const CUBE_SETS = ["sample_source", "suspension_type", "perturbation_type", "perturbation_role", "perturbation_agent"] as const;
+export const CUBE_SETS = ["sample_source", "suspension_type", "perturbation_type", "perturbation_role", "perturbation_agent", "perturbation_dose", "perturbation_duration", "time_point", "genotype", "sampled_site_condition", "sample_size", "publication", "also_in"] as const;
 
 let termsMemo: { key: string; bySample: Map<string, number[][]> } | null = null;
 

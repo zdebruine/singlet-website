@@ -178,10 +178,12 @@ export function leavesOf(e: Expr | null): Leaf[] {
 /** Common names the ontology labels do not carry. */
 export const CELL_TYPE_ALIASES: Record<string, string[]> = {
   "cd8 t cell": ["CL:0000625"],
+  "cd8 cell": ["CL:0000625"],
   "cd8+ t cell": ["CL:0000625"],
   "cd8-positive t cell": ["CL:0000625"],
   "cytotoxic t cell": ["CL:0000625"],
   "cd4 t cell": ["CL:0000624"],
+  "cd4 cell": ["CL:0000624"],
   "cd4+ t cell": ["CL:0000624"],
   "cd4-positive t cell": ["CL:0000624"],
   "helper t cell": ["CL:0000624"],
@@ -214,7 +216,18 @@ export const ANCESTRY_ALIASES: Record<string, string[]> = {
   admixed: ["HANCESTRO:0306"],
   "admixed ancestry": ["HANCESTRO:0306"],
 };
+// Under 18 in plain words: HsapDv's pediatric stage ends at 15, so the exact ages 15 to 17 are named beside it.
+const UNDER_18 = ["HsapDv:0000264", "HsapDv:0000109", "HsapDv:0000110", "HsapDv:0000111"];
+const AGES_12_TO_17 = ["HsapDv:0000106", "HsapDv:0000107", "HsapDv:0000108", "HsapDv:0000109", "HsapDv:0000110", "HsapDv:0000111"];
+
 export const STAGE_ALIASES: Record<string, string[]> = {
+  pediatric: UNDER_18,
+  children: UNDER_18,
+  childhood: UNDER_18,
+  adolescent: AGES_12_TO_17,
+  adolescents: AGES_12_TO_17,
+  teenage: AGES_12_TO_17,
+  teenagers: AGES_12_TO_17,
   adult: ["HsapDv:0000258", "MmusDv:0000153", "MmusDv:0000136", "MmusDv:0000135", "MmusDv:0000134"],
   fetal: ["HsapDv:0000037", "MmusDv:0000031"],
   foetal: ["HsapDv:0000037", "MmusDv:0000031"],
@@ -224,7 +237,7 @@ export const STAGE_ALIASES: Record<string, string[]> = {
   newborn: ["HsapDv:0000262"],
   neonatal: ["HsapDv:0000262"],
   infant: ["HsapDv:0000261", "MmusDv:0000177"],
-  child: ["HsapDv:0000265", "HsapDv:0000270"],
+  child: UNDER_18,
   "young adult": ["HsapDv:0000266", "MmusDv:0000153"],
   "middle aged": ["HsapDv:0000267", "MmusDv:0000135"],
   aged: ["HsapDv:0000227", "MmusDv:0000134"],
@@ -317,7 +330,7 @@ const SAMPLE_TERM_FIELD: Record<string, string> = {
 };
 
 /** Multi-valued enum fields held as value -> samples in the snapshot (SampleFacts.sets). */
-export const SET_FIELDS = ["sample_source", "suspension_type", "perturbation_type", "perturbation_role", "perturbation_agent", "donor_id", "design_factor", "design_level", "design_role", "contrast_group"] as const;
+export const SET_FIELDS = ["sample_source", "suspension_type", "perturbation_type", "perturbation_role", "perturbation_agent", "perturbation_status", "perturbation_modality", "control_label_source", "sampled_site_condition", "donor_id", "perturbation_dose", "perturbation_duration", "time_point", "genotype", "sample_size", "publication", "also_in", "design_factor", "design_level", "design_role", "contrast_group"] as const;
 const isSetField = (name: string) => (SET_FIELDS as readonly string[]).includes(name);
 
 /** Sample properties stored as 0 (unknown) or 1 + index into a fixed list. */
@@ -498,12 +511,14 @@ export function resolveLeaf(leaf: Leaf, idx: CellIndex, facts: SampleFacts): Res
     }
     case "perturbation": {
       let bits = 0;
+      let unk = false;
       for (const v of vals) {
         const b = (PERTURBATIONS as readonly string[]).indexOf(v.toLowerCase());
-        if (b < 0) r.unknown.push(v);
+        if (v.toLowerCase() === "unknown") unk = true;
+        else if (b < 0) r.unknown.push(v);
         else bits |= 1 << b;
       }
-      r.sampleMask = sampleMask((i) => (facts.perturbation[i] & bits) !== 0);
+      r.sampleMask = sampleMask((i) => (facts.perturbation[i] === 0 ? unk : (facts.perturbation[i] & bits) !== 0));
       break;
     }
     case "qc": {
@@ -694,6 +709,8 @@ export interface CellSearchResult {
   facets: Record<string, FacetValue[]>;
   /** cell types matched at every level of the ontology (a cell counts for its call and every ancestor) */
   cell_type_lineage: FacetValue[];
+  /** cells carrying a value, per cell-level field, over the whole dictionary — facets.cell_type is cut at 100 values, so summing it undercounts (./http.ts) */
+  coverage: { cell_type: number; sex: number; ancestry: number };
   filters: {
     field: string;
     level: string;
@@ -711,6 +728,13 @@ export interface CellSearchResult {
 }
 
 const TOP = 40;
+
+/** The top values, plus the not-recorded row, which is never cut: a facet that loses it reads as "nothing is missing here". */
+export function capped(out: FacetValue[]): FacetValue[] {
+  const i = out.findIndex((x) => x.value === "unknown");
+  if (i < 0) return out.slice(0, TOP);
+  return [...out.slice(0, i), ...out.slice(i + 1)].slice(0, TOP).concat(out[i]);
+}
 
 export function runCellQuery(q: CellQuery, idx: CellIndex, facts: SampleFacts): CellSearchResult {
   const leaves = leavesOf(q.where);
@@ -770,6 +794,13 @@ export function runCellQuery(q: CellQuery, idx: CellIndex, facts: SampleFacts): 
   facets.cell_type = fromCodes(idx.cellTypes, perCt).slice(0, 100);
   facets.sex = fromCodes(idx.sexes, perSex);
   facets.ancestry = fromCodes(idx.ancestries, perAnc);
+  // over the whole dictionary, not the facet: cell_type is cut at 100 values and the tail is tens of millions of cells
+  const covCells = (dict: IndexDictEntry[], arr: Float64Array) => {
+    let c = 0;
+    for (const e of dict) if ((e.id ?? e.label) !== "unknown" && (e.id ?? e.label) !== "ambiguous") c += arr[e.code];
+    return c;
+  };
+  const coverage = { cell_type: covCells(idx.cellTypes, perCt), sex: covCells(idx.sexes, perSex), ancestry: covCells(idx.ancestries, perAnc) };
 
   // lineage: every ancestor level of the matched calls
   const roll = new Map<string, number>();
@@ -803,7 +834,7 @@ export function runCellQuery(q: CellQuery, idx: CellIndex, facts: SampleFacts): 
     let none = 0;
     for (let i = 0; i < facts.n; i++) if (perSi[i] && !covered[i]) none += perSi[i];
     if (none) out.push({ id: null, value: "unknown", label: "not recorded", cells: none });
-    return out.slice(0, TOP);
+    return capped(out);
   };
   for (const [field, attr] of Object.entries(SAMPLE_TERM_FIELD)) facets[field] = termFacet(attr);
   const vocabFacet = (field: keyof SampleFacts["vocab"], col: number[]) => {
@@ -819,7 +850,7 @@ export function runCellQuery(q: CellQuery, idx: CellIndex, facts: SampleFacts): 
     sums.forEach((c, k) => {
       if (c) out.push({ value: k === facts.vocab[field].length ? "unknown" : facts.vocab[field][k], cells: c, samples: ns[k] });
     });
-    return out.sort((a, b) => b.cells - a.cells).slice(0, TOP);
+    return capped(out.sort((a, b) => b.cells - a.cells));
   };
   facets.organism = vocabFacet("organism", facts.organism).map((v) => ({ ...v, id: ORGANISM_TAXON[v.value] ?? null }));
   facets.assay_stated = vocabFacet("assay", facts.assay);
@@ -840,7 +871,7 @@ export function runCellQuery(q: CellQuery, idx: CellIndex, facts: SampleFacts): 
     let none = 0;
     for (let i = 0; i < facts.n; i++) if (perSi[i] && !covered[i]) none += perSi[i];
     if (none) out.push({ id: null, value: "unknown", label: "not recorded", cells: none });
-    facets[field] = out.slice(0, TOP);
+    facets[field] = capped(out);
   }
   facets.chemistry = vocabFacet("chemistry", facts.chemistry);
   facets.tissue_group = vocabFacet("tissue_group", facts.tissue_group);
@@ -935,6 +966,7 @@ export function runCellQuery(q: CellQuery, idx: CellIndex, facts: SampleFacts): 
     samples: samplePage,
     facets,
     cell_type_lineage: lineage,
+    coverage,
     filters,
     perSample: perSi,
     rows,

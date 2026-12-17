@@ -13,7 +13,14 @@
  *   sample_attr age (geo), converted to years; donor identifiers (attr donor), kept per study
  *   sample_property sample_source (one field for tissue / primary cell culture / organoid / cell line / stem cell line / xenograft; the
  *               older tissue_type and sample_kind are computed from it) and suspension_type (cell / nucleus / na)
- *   sample_perturbation  one row per agent: type, agent (ChEBI / PR / NCBITaxon / Ensembl id when resolved) and role
+ *   sample_perturbation  one row per agent: type, agent (ChEBI / PR / NCBITaxon / Ensembl id when resolved) and role. From these rows, with
+ *               no further D1 rows: perturbation_status (perturbed / control; `none` only where study_design_class says the study is
+ *               observational, else the sample has no status), perturbation_modality (the 19 stored types grouped), control_label_source
+ *               (the string a control row matched on) and the old three-value perturbation, kept as a deprecated alias
+ *   stated text (./stated-values.ts)  dose and treatment time of a perturbed row, sample_attr time point and genotype, each in one
+ *               spelling; text that is no genotype is left out
+ *   study_also_in  the CELLxGENE collection made from the study's paper (schema/049); optional table
+ *   study_design_class  gse_id -> observational | perturbation | mixed, set by a study-level determination (schema/048); optional table
  *   design_*    the curated study designs: factor types, levels and the two sides of each curated contrast
  *   computed    assay as the EFO term of the chemistry the reads show; tissue_general, the organ-level UBERON term of the tissue
  *   ontology_closure / ontology_term / ontology_label  descendants, labels and synonyms of the terms the samples use, and the
@@ -22,15 +29,20 @@
  */
 import { sampleServedSql } from "../withdrawals";
 import { downloadableSql } from "../search-core";
+import { finestStages } from "../life-stages";
+import { doseText, genotypeText, sampleSize, timeText } from "./stated-values";
 import { TISSUE_TYPES, TUMOR_SAMPLE_TYPES } from "../sample-type";
 import {
   ASSAY_BY_CHEMISTRY,
   EFO_TERMS,
   efoAncestors,
+  perturbationModalities,
+  perturbationStatus,
   perturbationSummary,
   sampleSource,
   SOURCE_TO_SAMPLE_KIND,
   SOURCE_TO_TISSUE_TYPE,
+  suspensionByAssay,
   tissueGeneral,
   type SampleSource,
 } from "../ontology-fields";
@@ -40,6 +52,7 @@ export type SampleTermAttr = (typeof SAMPLE_TERM_ATTRS)[number];
 
 export const DONOR_STATUS = ["healthy", "diseased"] as const;
 export const SAMPLE_KINDS = ["primary", "cell_line", "stem_cell", "organoid", "xenograft"] as const;
+/** The deprecated three-value `perturbation` (a bitmask on the wire, indexed by position here). perturbation_status replaces it. */
 export const PERTURBATIONS = ["treated", "genetic", "control"] as const;
 export { TISSUE_TYPES, TUMOR_SAMPLE_TYPES };
 
@@ -74,7 +87,7 @@ export interface FactsWire {
   perturbation: number[];
   /** attr -> term -> sample indices */
   terms: Record<string, Record<string, number[]>>;
-  /** multi-valued enum fields (sample_source, suspension_type, perturbation_*, donor_id, design_*, contrast_group): field -> value -> sample indices */
+  /** multi-valued enum fields (sample_source, suspension_type, perturbation_*, control_label_source, donor_id, design_*, contrast_group): field -> value -> sample indices */
   sets: Record<string, Record<string, number[]>>;
   /** labels of set values that are keys ("GSE1/F1.a" -> "vehicle (DMSO)", "CHEBI:41879" -> "dexamethasone") */
   set_labels: Record<string, string>;
@@ -105,6 +118,32 @@ export const normLabel = (s: string) =>
     .replace(/[̀-ͯ]/g, "")
     .replace(/[_\s]+/g, " ")
     .trim();
+
+/** HCA `sampled_site_condition`: the state of the site the cells came from, apart from the donor's. */
+export const SAMPLED_SITE_CONDITIONS = ["healthy", "diseased", "adjacent"] as const;
+export type SampledSiteCondition = (typeof SAMPLED_SITE_CONDITIONS)[number];
+
+/**
+ * Sampled site condition from a sample's stored tumour sample type and donor status. Tumour types say diseased, adjacent normal says
+ * adjacent, a healthy donor's sample says healthy; a diseased donor with no site evidence stays unknown (null), because the sample may be
+ * healthy tissue. Pure, so the curation job can compute the same value without the snapshot.
+ */
+export function sampledSiteCondition(tumorSampleType: string | null | undefined, donorStatus: string | null | undefined): SampledSiteCondition | null {
+  if (tumorSampleType === "adjacent normal") return "adjacent";
+  if (tumorSampleType) return "diseased";
+  return donorStatus === "healthy" ? "healthy" : null;
+}
+
+/**
+ * The control label a perturbation row was read from: a control row's agent is the text of the study's control level ("non-targeting",
+ * "PBS", "untreated"). `value` is the normalised key the facet stores, `label` the text as written. Null for a perturbed row, a natural
+ * genetic variant (not an intervention) or a row with no agent text. Pure, for the curation job.
+ */
+export function controlLabelSource(row: { perturbation_type: string; agent: string | null | undefined; role: string }): { value: string; label: string } | null {
+  const agent = String(row.agent ?? "").trim();
+  if (!agent || row.role === "perturbed" || row.perturbation_type === "natural genetic variant") return null;
+  return { value: normLabel(agent), label: agent };
+}
 
 /** Age as written in GEO (value and unit) in years, or null. */
 export function ageYears(value: number | null, unit: string | null): number | null {
@@ -212,13 +251,18 @@ export async function buildFacts(db: D1Database): Promise<FactsWire> {
   };
 
   const opt = <T,>(p: Promise<T[]>): Promise<T[]> => p.catch(() => [] as T[]);
-  const [donors, perts, levels, units, contrasts] = await Promise.all([
+  const [donors, perts, levels, units, contrasts, observationalRows, statedRows, alsoIn, papers] = await Promise.all([
     opt(db.prepare(`SELECT gsm_id, value_norm FROM sample_attr WHERE attr = 'donor' AND source = 'geo'`).all<Row>().then((r) => r.results ?? [])),
-    opt(db.prepare(`SELECT gsm_id, perturbation_type, agent, agent_id, role FROM sample_perturbation`).all<Row>().then((r) => r.results ?? [])),
+    opt(db.prepare(`SELECT gsm_id, perturbation_type, agent, agent_id, role, dose_value, dose_unit, duration_value, duration_unit FROM sample_perturbation`).all<Row>().then((r) => r.results ?? [])),
     opt(db.prepare(`SELECT l.gse_id, l.factor_id || '/' || l.level_id AS level_id, l.label, l.standard, l.role, f.type FROM design_level l JOIN design_factor f ON f.gse_id = l.gse_id AND f.factor_id = l.factor_id`).all<Row>().then((r) => r.results ?? [])),
     opt(pagedRowid(db, `SELECT ul.rowid AS rid, u.gsm_id, ul.gse_id, ul.factor_id, ul.factor_id || '/' || ul.level_id AS level_id FROM design_unit_level ul JOIN design_unit u ON u.gse_id = ul.gse_id AND u.unit_id = ul.unit_id WHERE u.gsm_id IS NOT NULL AND ul.rowid > ?1 ORDER BY ul.rowid LIMIT ?2`)),
     opt(db.prepare(`SELECT gse_id, contrast_id, factor_id, test, reference, grade FROM design_contrast`).all<Row>().then((r) => r.results ?? [])),
+    opt(db.prepare(`SELECT gse_id FROM study_design_class WHERE design_class = 'observational'`).all<Row>().then((r) => r.results ?? [])),
+    opt(db.prepare(`SELECT gsm_id, attr, value_norm, value_num, unit FROM sample_attr WHERE attr IN ('timepoint', 'genotype') AND source = 'geo'`).all<Row>().then((r) => r.results ?? [])),
+    opt(db.prepare(`SELECT gse_id FROM study_also_in WHERE atlas = 'CELLxGENE'`).all<Row>().then((r) => r.results ?? [])),
+    opt(db.prepare(`SELECT gse_id FROM gse_authors WHERE pmid <> ''`).all<Row>().then((r) => r.results ?? [])),
   ]);
+  const observational = new Set(observationalRows.map((r) => String(r.gse_id)));
   const [terms, props, ages, policy] = await Promise.all([
     db.prepare(`SELECT gsm_id, attr, term_id FROM sample_term`).all<Row>().then((r) => r.results ?? []),
     db.prepare(`SELECT gsm_id, property, value FROM sample_property`).all<Row>(),
@@ -227,11 +271,16 @@ export async function buildFacts(db: D1Database): Promise<FactsWire> {
   ]);
   wire.policy = policy?.p ?? null;
   const used = new Set<string>();
+  // a sample's development stages, without a broad stage stored beside an exact age (../life-stages.ts)
+  const stages = new Map<string, string[]>();
+  for (const r of terms) if (r.attr === "development_stage") stages.set(String(r.gsm_id), [...(stages.get(String(r.gsm_id)) ?? []), String(r.term_id)]);
+  for (const [g, ids] of stages) stages.set(g, finestStages(ids));
   for (const r of terms) {
     const i = index.get(String(r.gsm_id));
     if (i === undefined) continue;
     const attr = String(r.attr);
     const t = String(r.term_id);
+    if (attr === "development_stage" && !stages.get(String(r.gsm_id))!.includes(t)) continue;
     ((wire.terms[attr] ??= {})[t] ??= []).push(i);
     used.add(t);
   }
@@ -266,11 +315,29 @@ export async function buildFacts(db: D1Database): Promise<FactsWire> {
     wire.tissue_type[i] = (TISSUE_TYPES as readonly string[]).indexOf(SOURCE_TO_TISSUE_TYPE[src]) + 1;
     wire.sample_kind[i] = (SAMPLE_KINDS as readonly string[]).indexOf(SOURCE_TO_SAMPLE_KIND[src]) + 1;
   }
+  // sampled_site_condition (HCA): the state of the site the cells came from, apart from the donor's. Tumour types say diseased, adjacent
+  // normal says adjacent, a healthy donor's sample says healthy; a diseased donor with no site evidence stays unknown (the sample may be
+  // healthy tissue)
+  for (let i = 0; i < n; i++) {
+    const tum = wire.tumor_sample_type[i] ? TUMOR_SAMPLE_TYPES[wire.tumor_sample_type[i] - 1] : null;
+    const v = sampledSiteCondition(tum, wire.donor_status[i] ? DONOR_STATUS[wire.donor_status[i] - 1] : null);
+    if (v) addSet("sampled_site_condition", v, i);
+  }
   // assay: the EFO term of the chemistry the reads show (the GEO claim stays in vocab.assay as assay_stated)
   keep.forEach((r, i) => {
     const t = ASSAY_BY_CHEMISTRY[String(r.chemistry ?? "")];
     if (t) ((wire.terms.assay ??= {})[t] ??= []).push(i);
   });
+  // suspension type the assay fixes (spatial: na), for samples no stored value covers; where the spec allows both, the stored value stands
+  {
+    const stored = wire.sets.suspension_type ?? {};
+    const has = new Set<number>();
+    for (const l of Object.values(stored)) for (const i of l) has.add(i);
+    for (const [t, list] of Object.entries(wire.terms.assay ?? {})) {
+      const v = suspensionByAssay(t);
+      if (v) for (const i of list) if (!has.has(i)) addSet("suspension_type", v, i);
+    }
+  }
   for (const [t, def] of Object.entries(EFO_TERMS)) {
     wire.labels[t] = def.label;
     wire.ancestors[t] = efoAncestors(t);
@@ -281,7 +348,23 @@ export async function buildFacts(db: D1Database): Promise<FactsWire> {
     const v = String(r.value_norm ?? "").trim();
     if (v) addSet("donor_id", `${wire.gse[i]}/${v}`, i, `${v} (${wire.gse[i]})`);
   }
-  // perturbations: type, agent and role per sample; the three-value summary is computed from them where a sample has rows
+  for (const r of statedRows) {
+    const i = index.get(String(r.gsm_id));
+    if (i === undefined) continue;
+    const v = r.attr === "genotype" ? genotypeText(String(r.value_norm ?? "")) : timeText(num(r.value_num), r.unit as string | null);
+    if (v) addSet(r.attr === "genotype" ? "genotype" : "time_point", v, i);
+  }
+  const inCellxgene = new Set(alsoIn.map((r) => String(r.gse_id)));
+  // a study whose paper PubMed knows and GEO's record does not list
+  const withPaper = new Set(papers.map((r) => String(r.gse_id)));
+  for (let i = 0; i < n; i++) {
+    if (withPaper.has(wire.gse[i])) wire.pub[i] = 1;
+    if (wire.pub[i]) addSet("publication", "published", i);
+    if (inCellxgene.has(wire.gse[i])) addSet("also_in", "CELLxGENE", i);
+    const size = sampleSize(wire.called[i]);
+    if (size) addSet("sample_size", size, i);
+  }
+  // perturbations: type, agent and role per sample; status, modality and the three-value alias are computed from them
   const pertBy = new Map<number, { type: string; role: string }[]>();
   for (const r of perts) {
     const i = index.get(String(r.gsm_id));
@@ -291,17 +374,36 @@ export async function buildFacts(db: D1Database): Promise<FactsWire> {
     addSet("perturbation_type", type, i);
     addSet("perturbation_role", role, i);
     const agent = String(r.agent ?? "").trim();
+    if (role === "perturbed") {
+      const dose = doseText(num(r.dose_value), r.dose_unit as string | null);
+      if (dose) addSet("perturbation_dose", dose, i);
+      const time = timeText(num(r.duration_value), r.duration_unit as string | null);
+      if (time) addSet("perturbation_duration", time, i);
+    }
     if (agent && role === "perturbed") {
       const key = r.agent_id ? String(r.agent_id) : normLabel(agent);
       addSet("perturbation_agent", key, i, agent);
     }
+    // a control row's agent is the text of the study's control level ("non-targeting", "PBS", "untreated"): the string the role was read from
+    const cls = controlLabelSource({ perturbation_type: type, agent, role });
+    if (cls) addSet("control_label_source", cls.value, i, cls.label);
     const l = pertBy.get(i) ?? [];
     l.push({ type, role });
     pertBy.set(i, l);
   }
+  // status exists only where the rows (or an observational study) say so; a sample with neither has no status, which is `unknown`
+  for (let i = 0; i < n; i++) {
+    const rows = pertBy.get(i) ?? [];
+    const status = perturbationStatus(rows, observational.has(wire.gse[i]));
+    if (status) addSet("perturbation_status", status, i);
+    for (const m of perturbationModalities(rows)) addSet("perturbation_modality", m, i);
+  }
   for (const [i, rows] of pertBy) {
     const s = perturbationSummary(rows);
-    if (s) wire.perturbation[i] = 1 << (PERTURBATIONS as readonly string[]).indexOf(s);
+    // the rows are the record, so they replace the legacy sample_property rather than only overriding it when they
+    // happen to roll up: a sample whose only perturbed row is a natural genetic variant has no three-value summary,
+    // and leaving the legacy value in place read it as a control
+    wire.perturbation[i] = s ? 1 << (PERTURBATIONS as readonly string[]).indexOf(s) : 0;
   }
   // curated designs: factor types, levels, and both sides of every curated contrast
   const levelInfo = new Map<string, { label: string; role: string | null; type: string }>();
@@ -405,7 +507,7 @@ export function hydrateFacts(w: FactsWire, bytes: number, source: SampleFacts["s
 /** Six hours: the facts change with catalog loads and withdrawals, a few times a week. */
 const SNAPSHOT_TTL_S = 6 * 3600;
 /** Bump when buildFacts changes what the snapshot holds: the Cache API copy is keyed by it, so a deploy never reads an older layout. */
-export const FACTS_LAYOUT = 4;
+export const FACTS_LAYOUT = 7;
 const SNAPSHOT_URL = "https://singlet.bio/__internal/cell-search/sample-facts";
 /**
  * A metadata backfill bumps `meta_cache.facts_epoch` (any new value), and every isolate and colo moves to a fresh snapshot within
@@ -428,12 +530,24 @@ export function clearFactsMemo(): void {
 /** The current facts_epoch (cached per isolate for EPOCH_CHECK_S); edge-cached answers built on the facts put it in their cache key. */
 export async function factsEpoch(db: D1Database, now = Date.now()): Promise<string> {
   if (epochMemo && now - epochMemo.at < EPOCH_CHECK_S * 1000) return epochMemo.epoch;
+  // The epoch this isolate last read, captured before the memo below overwrites it. The catch must not return
+  // the promise it is settling: by the time it runs, epochMemo.epoch is that promise, and returning it is a
+  // chaining cycle, which rejects and is then memoized for EPOCH_CHECK_S -- so one D1 hiccup became five
+  // minutes of bare 1101s on /api/cells. It must not reject either, for the same reason.
+  const prev = epochMemo;
   const p = db
     .prepare(`SELECT value FROM meta_cache WHERE key = ?`)
     .bind(FACTS_EPOCH_KEY)
     .first<{ value: string }>()
     .then((r) => String(r?.value ?? "0"))
-    .catch(() => epochMemo?.epoch ?? Promise.resolve("0"));
+    .catch(async () => {
+      if (!prev) return "0";
+      try {
+        return await prev.epoch;
+      } catch {
+        return "0";
+      }
+    });
   epochMemo = { at: now, epoch: p };
   return p;
 }

@@ -52,7 +52,7 @@ export function exclusiveGroups(answer: CellAnswer): GroupDraft[] | null {
 }
 
 /** Fields whose values make sense as the two sides of a comparison. */
-const COMPARABLE = new Set(["cell_type", "tissue", "tissue_group", "disease", "disease_group", "donor_status", "sex", "perturbation", "development_stage", "ancestry", "assay", "sample_source", "sample_kind", "tissue_type", "tissue_general", "tumor_sample_type", "organism", "perturbation_type", "perturbation_agent", "perturbation_role", "suspension_type", "design_level", "design_role", "contrast_group"]);
+const COMPARABLE = new Set(["cell_type", "tissue", "tissue_group", "disease", "disease_group", "donor_status", "sex", "perturbation", "development_stage", "ancestry", "assay", "sample_source", "sample_kind", "tissue_type", "tissue_general", "tumor_sample_type", "organism", "perturbation_type", "perturbation_agent", "perturbation_role", "perturbation_dose", "perturbation_duration", "time_point", "genotype", "sampled_site_condition", "suspension_type", "design_level", "design_role", "contrast_group"]);
 
 /** A condition that names two to four values ("lung or liver") is a comparison waiting to be made. */
 export function namedSeveral(clauses: Clause[]): Clause | null {
@@ -97,7 +97,7 @@ const FAMILIES = [
   ["disease", "disease_group", "donor_status"],
   ["sample_source", "tissue_type", "sample_kind", "cell_line"],
   ["assay", "assay_stated", "chemistry"],
-  ["perturbation", "perturbation_type", "perturbation_agent", "perturbation_role"],
+  ["perturbation", "perturbation_type", "perturbation_agent", "perturbation_role", "perturbation_dose", "perturbation_duration"],
   ["design_factor", "design_level", "design_role", "contrast_group"],
   ["sex", "donor_sex"],
   ["ancestry", "donor_ancestry"],

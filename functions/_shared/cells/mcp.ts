@@ -9,7 +9,8 @@ import { fmt, fmtBytes, toolError, toolResult, type ToolResult } from "../mcp-co
 import { cellSearchResponse, fieldsBody, loadInputs, parseCellRequest, sliceResponse } from "./http";
 import { FIELDS } from "./fields";
 import { siteOrigin } from "../channel";
-import { buildContrast, parseContrastRequest } from "./contrast";
+import { parseContrastRequest } from "./contrast";
+import { contrastAnswer } from "./contrast-question";
 import { callExport, exportBase, exportLink, overBudget, parseExportRequest, planExport } from "./export";
 
 const FIELD_LIST = FIELDS.map((f) => `${f.name} (${f.level}${f.ontology ? `, ${f.ontology.join("/")}` : ""})`).join(", ");
@@ -24,7 +25,7 @@ export const CELL_TOOLS = [
     name: "search_cells",
     title: "Search cells across the atlas",
     description:
-      "Count and locate cells across the whole atlas by any supported metadata: per cell (Cell Ontology cell type, chromosomal sex, genetic ancestry, UMIs and genes), per sample (UBERON tissue, MONDO disease, HsapDv/MmusDv stage, age, recorded sex and ancestry, organism, assay, chemistry, donor status, perturbation, sample kind, CELLxGENE tissue_type (tissue / organoid / primary cell culture / cell line), Cellosaurus cell_line, GDC tumor_sample_type (tumor / metastatic / adjacent normal ...), QC) and per study (GSE, year, publication). AND / OR / NOT; ontology terms match descendants. Give `where` (preferred: you are the language model, so write the filters yourself; values may be ontology ids, labels or synonyms, and unknown values are reported back), or `question` in plain English, which the server reads with its built-in vocabulary only (no model); the readings and any words it could not place are returned so you can turn them into `where`. list_cell_fields gives every field, its coverage and its top values. Answers: cells, studies and samples (most cells first), a breakdown by every other facet, the descendant terms each filter matched, and how to fetch the cells (get_cells_page). Answers from memory in tens of milliseconds; not metered. Cell-type labels below lineage level are previews (agreement with authors' own labels, measured once on 16 studies of an earlier release and not yet remeasured on current samples: compartment 0.84, lineage 0.75, cell type 0.43, subtype 0.32).",
+      "Count and locate cells across the whole atlas by any supported metadata: per cell (Cell Ontology cell type, chromosomal sex, genetic ancestry, UMIs and genes), per sample (UBERON tissue, MONDO disease, HsapDv/MmusDv stage, age, recorded sex and ancestry, organism, assay, chemistry, donor status, perturbation_status (perturbed / control / none for observational studies; unknown is not control), perturbation_modality, sample kind, CELLxGENE tissue_type (tissue / organoid / primary cell culture / cell line), Cellosaurus cell_line, GDC tumor_sample_type (tumor / metastatic / adjacent normal ...), QC) and per study (GSE, year, publication). AND / OR / NOT; ontology terms match descendants. Give `where` (preferred: you are the language model, so write the filters yourself; values may be ontology ids, labels or synonyms, and unknown values are reported back), or `question` in plain English, which the server reads with its built-in vocabulary only (no model); the readings and any words it could not place are returned so you can turn them into `where`. list_cell_fields gives every field, its coverage and its top values. Answers: cells, studies and samples (most cells first), a breakdown by every other facet, the descendant terms each filter matched, and how to fetch the cells (get_cells_page). Answers from memory in tens of milliseconds, no model. Cell-type labels below lineage level are previews (agreement with authors' own labels, measured once on 16 studies of an earlier release and not yet remeasured on current samples: compartment 0.84, lineage 0.75, cell type 0.43, subtype 0.32).",
     inputSchema: {
       type: "object",
       properties: {
@@ -42,7 +43,7 @@ export const CELL_TOOLS = [
     name: "get_cells_page",
     title: "Fetch a page of matching cells",
     description:
-      "One page (up to 10,000 cells, 10 studies) of the cells a search_cells filter matches: the cells as [GSM, [columns]], the byte ranges of their matrix chunks in each sample's file (HTTP Range on data.singlet.bio, no account needed), and a body that streams them all in one POST to data.singlet.bio/s1/cidx/gather. Continue with `cursor`. Python: singlet.atlas.gather(page['cells']).",
+      "One page (up to 10,000 cells, 10 studies) of the cells a search_cells filter matches: the cells as [GSM, [columns]], the byte ranges of their matrix chunks in each sample's file (HTTP Range on data.singlet.bio), and a body that streams them all in one POST to data.singlet.bio/s1/cidx/gather. Continue with `cursor`. Python: singlet.atlas.gather(page['cells']).",
     inputSchema: {
       type: "object",
       properties: {
@@ -61,7 +62,7 @@ export const CELL_TOOLS = [
     name: "export_cells",
     title: "Export matching cells as a download link",
     description:
-      "Hand the user the cells a search_cells filter matches as a file: a plain HTTPS link (no account needed to download) to a zip of matrix.mtx.gz, features.tsv.gz, barcodes.tsv.gz and obs.tsv.gz (10x layout, genes x cells, UMI counts summed to genes; opens with scanpy.read_10x_mtx or Seurat::Read10X) with each cell's type, sex, ancestry and its sample's tissue, disease and stage. The server decodes the cells; no code execution or singlet package is needed. One link holds one file (max_cells, default 2,000, at most 10,000 cells from at most 10 studies). Without `cursor` the file is a sample spread across the matching studies and samples (each study gets a floor, the rest in proportion to its matching cells; fixed seed, so the same call gives the same file), and the answer lists its cells per study. To take every matching cell instead, follow `next_cursor` / `next_link`: they walk all matching cells in accession order, a page per call (the first page holds the sampled cells again). With `genes` (up to 20) the answer also gives, computed now, each gene's mean count, mean counts per 10k and fraction of cells expressing it per cell type, so you can answer expression questions directly. Same `where` / `question` as search_cells.",
+      "Hand the user the cells a search_cells filter matches as a file: a plain HTTPS link (opens in a browser without an account) to a zip of matrix.mtx.gz, features.tsv.gz, barcodes.tsv.gz and obs.tsv.gz (10x layout, genes x cells, UMI counts summed to genes; opens with scanpy.read_10x_mtx or Seurat::Read10X) with each cell's type, sex, ancestry and its sample's tissue, disease and stage. The server decodes the cells; no code execution or singlet package is needed. One link holds one file (max_cells, default 2,000, at most 10,000 cells from at most 10 studies). Without `cursor` the file is a sample spread across the matching studies and samples (each study gets a floor, the rest in proportion to its matching cells; fixed seed, so the same call gives the same file), and the answer lists its cells per study. To take every matching cell instead, follow `next_cursor` / `next_link`: they walk all matching cells in accession order, a page per call (the first page holds the sampled cells again). With `genes` (up to 20) the answer also gives, computed now, each gene's mean count, mean counts per 10k and fraction of cells expressing it per cell type, so you can answer expression questions directly. Same `where` / `question` as search_cells.",
     inputSchema: {
       type: "object",
       properties: {
@@ -81,10 +82,12 @@ export const CELL_TOOLS = [
     name: "build_contrast",
     title: "Build a natural contrast from any two filters",
     description:
-      "Two groups of cells, each a search_cells filter over any field (tissue, disease, cell type, sample_source, assay, perturbation_agent, design_level, contrast_group, ...): where both groups occur in the same study (a within-study contrast, same lab and protocol) and where only one does (between studies). Give `b` too, or leave it out to have the control suggested (healthy donors for a disease, vehicle or untreated rows for a treatment, non-targeting or wild-type for a genetic perturbation, the reference side of a curated contrast). Returns per group cells, samples and studies; the studies holding both, with filters restricted to them; a matched control for between-study groups; the curated contrasts the studies already hold (as ready filters); and what else differs between the groups. Pass the returned filters to search_cells, get_cells_page or export_cells. The Python and R clients call the same endpoint (singlet.contrast / singlet::contrast). Not metered; no model.",
+      "Two groups of cells, each a search_cells filter over any field (tissue, disease, cell type, sample_source, assay, perturbation_agent, design_level, contrast_group, donor_id, ...): where both groups occur in the same study (a within-study contrast, same lab and protocol) and where only one does (between studies). Give `b` too, or leave it out to have the best control used as `b`, or give the contrast in words as `question`. Returns per group cells, samples, donors and studies; `verdict` (supported, level within-study / between-study / none, and the reasons: fewer than 3 donors on a side, no study holding both, a control that does not state healthy or untreated cells); `design` (within, between, mixed or empty); the studies holding both, with filters restricted to them; `controls`, every control group A has, best first (rank; tier 1-7: the study's declared reference arm, its curated design reference, a vehicle or non-targeting control, the same donor's other samples, healthy donors, adjacent normal, a cross-study covariate match), each with `where`, `why`, `states` (what the control says its cells are: healthy donors, untreated or vehicle, the declared reference arm, adjacent normal; null when it says none, and then it is listed last and never suggested), `match` (same_study, tissue, assay, age, sex, each 0-1; ranked by same study first, then tier, then those), `confounds`, cells, samples, donors, studies and its design against A (with `b` given these are the alternatives to it; a control with no cells is listed last); `suggested_control`, the first of them, when `b` was left out; `confounds`, what the comparison as returned is confounded with, as {id, severity, note} with id study, vehicle_exposure, donor_pool or donor_status_unreliable; `donor_pairing`: within_study (donors the authors recorded with samples in both groups, and filters limiting both groups to them) and cross_study, always {available: false, status: \"unavailable\"} because no donor-identity key joins studies; a matched control for between-study groups; the curated contrasts the studies already hold (as ready filters); and what else differs between the groups. Every returned filter can be sent back unchanged: a list longer than 100 values comes split over an `or` of leaves, and a filter that would pass the 48-leaf limit is left out (null, or the control is not listed). Pass the filters to search_cells, get_cells_page, export_cells or back to build_contrast. The Python and R clients call the same endpoint (singlet.contrast / singlet::contrast). No model.",
     inputSchema: {
       type: "object",
       properties: {
+        question: { type: "string", description: "The contrast in words instead of filters (\"IPF vs healthy lung fibroblasts\", \"Alzheimer's microglia with age-matched controls\"), read by the same vocabulary reader as search_cells' question, with no model. The reading is returned under `reading` and named in `notes`; words it could not place are listed there." },
+        balance: { type: "array", items: { type: "string", enum: ["sex", "age_band", "donor"] }, description: "Even the groups out on these: each field's strata on both sides and filters keeping the strata both hold (`balance`). Read from the question when it says \"balanced by sex\" or \"age-matched\"." },
         a: { ...WHERE_PROP, description: "Group A (the case). " + WHERE_PROP.description },
         b: { ...WHERE_PROP, description: "Group B (the reference). Leave out to have the control of A suggested. Same syntax as a." },
         scope: { type: "string", enum: ["any", "within", "between"], description: "within: only studies holding both groups; between: list single-group studies too (default any)." },
@@ -92,7 +95,6 @@ export const CELL_TOOLS = [
         include_low_qc: { type: "boolean" },
         limit: { type: "integer", minimum: 1, maximum: 500, description: "Studies listed (default 50)." },
       },
-      required: ["a"],
       additionalProperties: false,
     },
     annotations: { title: "Build a natural contrast", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
@@ -101,7 +103,7 @@ export const CELL_TOOLS = [
     name: "list_cell_fields",
     title: "List the cell-search vocabulary",
     description:
-      "Every field search_cells and get_cells_page accept: its level (cell / sample / study), ontology, how much of the served atlas carries a value (coverage) and its most common values. Read it before writing `where` yourself. Not metered; no model.",
+      "Every field search_cells and get_cells_page accept: its level (cell / sample / study), ontology, how much of the served atlas carries a value (coverage) and its most common values. Read it before writing `where` yourself. No model.",
     inputSchema: { type: "object", properties: { fields: { type: "array", items: { type: "string" }, description: "Only these fields (default: all)." } }, additionalProperties: false },
     annotations: { title: "List the cell-search vocabulary", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
@@ -321,7 +323,7 @@ export function exportCellsText(j: Record<string, any>): string {
   const studies = new Set((j.samples ?? []).map((s: any) => s.gse_id)).size;
   const what = j.query?.genes?.length ? `${j.query.genes.length} requested genes` : "every gene";
   const counts = j.query?.modality && j.query.modality !== "counts" ? `${j.query.modality} UMI counts` : "UMI counts (spliced + unspliced)";
-  L.push(`Download (no account needed): ${j.link}`);
+  L.push(`Download (opens in a browser, no account needed): ${j.link}`);
   const sp = j.sampling as { studies?: Record<string, number> } | undefined;
   if (sp) {
     const per = Object.entries(sp.studies ?? {}).map(([g, n]) => `${g} ${fmt(n)}`);
@@ -335,7 +337,7 @@ export function exportCellsText(j: Record<string, any>): string {
     );
     if (j.next_link) L.push(`Next page: ${j.next_link}`);
   }
-  L.push("", `Files: ${j.format}. Python: adata = scanpy.read_10x_mtx("<folder>"), then join obs.tsv.gz. R: Seurat::Read10X("<folder>").`);
+  L.push("", `Files: ${j.format}. Python (singlet 1.4.12 or later): adata = singlet.read_cells("<file>.zip"). R: singlet::read_cells("<file>.zip"). scanpy.read_10x_mtx and Seurat::Read10X open the unzipped folder.`);
   const smp = (j.samples ?? []) as any[];
   L.push(`Samples in this ${sp ? "file" : "page"}: ${smp.slice(0, 30).map((s) => `${s.gsm_id} (${s.gse_id}) ${s.cells}`).join(", ")}${smp.length > 30 ? ", ..." : ""}`);
   const s = j.summary;
@@ -359,7 +361,8 @@ export async function buildContrastTool(env: AppEnv, waitUntil: WaitUntil, args:
   try {
     const req = parseContrastRequest(new URL(`${siteOrigin()}/api/cells/contrast`), args);
     const inputs = await loadInputs(env, waitUntil);
-    j = buildContrast(req, inputs.idx, inputs.facts) as unknown as Record<string, any>;
+    if (!req.a && !req.question) throw new Error("Give `a` (a filter) or `question` (the contrast in words).");
+    j = contrastAnswer(req, inputs.idx, inputs.facts) as unknown as Record<string, any>;
   } catch (e) {
     return toolError(e instanceof Error ? e.message : String(e));
   }
@@ -370,7 +373,9 @@ export async function buildContrastTool(env: AppEnv, waitUntil: WaitUntil, args:
 export function contrastText(j: Record<string, any>): string {
   const L: string[] = [];
   const [a, b] = j.groups;
-  L.push(`${a.name}: ${fmt(a.cells)} cells in ${fmt(a.samples)} samples of ${fmt(a.studies)} studies. ${b.name}: ${fmt(b.cells)} cells in ${fmt(b.samples)} samples of ${fmt(b.studies)} studies.`);
+  const side = (g: any) => `${g.name}: ${fmt(g.cells)} cells in ${fmt(g.samples)} samples${g.donors !== undefined ? ` from ${fmt(g.donors)} recorded donors` : ""} of ${fmt(g.studies)} studies.`;
+  L.push(`${side(a)} ${side(b)}`);
+  if (j.verdict) L.push(`Verdict: ${j.verdict.supported ? `supported, ${j.verdict.level}` : "the design cannot support this comparison"}.${j.verdict.reasons.length ? ` ${j.verdict.reasons.join(" ")}` : ""}`);
   if (j.suggested_control) L.push(`${b.name} was suggested: ${j.suggested_control.why}. Filter: ${JSON.stringify(j.suggested_control.where)}`);
   const w = j.within_study;
   const design = { within: "Every study holding a group holds both: a within-study contrast.", between: "No study holds both groups: a between-study contrast, so correct for study.", mixed: "Some studies hold both groups.", empty: "One group matches no cells." }[j.design as string];
@@ -383,6 +388,25 @@ export function contrastText(j: Record<string, any>): string {
   const bt = j.between_study;
   if (bt.a_only_studies || bt.b_only_studies) L.push(`Only one group: ${fmt(bt.a_only_studies)} studies with ${a.name} only (${fmt(bt.a.cells)} cells), ${fmt(bt.b_only_studies)} with ${b.name} only (${fmt(bt.b.cells)} cells).`);
   if (j.matched_control) L.push(`Matched control: ${j.matched_control.why}. Filter: ${JSON.stringify(j.matched_control.where)}`);
+  if (j.confounds?.length) L.push(`Confounded with: ${j.confounds.map((c: any) => `${c.id} (${c.severity})`).join(", ")}.`);
+  if (j.controls?.length) {
+    L.push("", `Controls for ${a.name}, best first (rank, tier; pass \`where\` as b):`);
+    for (const c of j.controls.slice(0, 8)) {
+      const conf = c.confounds?.length ? `; confounded with ${c.confounds.map((x: any) => x.id).join(", ")}` : "";
+      L.push(`- ${c.rank}. tier ${c.tier} (${c.tier_name}): ${c.why}; ${c.states ? `states ${c.states}` : "states neither healthy nor untreated"}; ${c.match ? `${Math.round(100 * c.match.same_study)}% in ${a.name}'s studies;` : ""} ${fmt(c.cells)} cells in ${fmt(c.samples)} samples, ${fmt(c.donors ?? 0)} donors, ${fmt(c.studies)} studies; ${c.design} against ${a.name}${conf}. where = ${JSON.stringify(c.where)}`);
+    }
+  }
+  for (const p of j.balance ?? []) {
+    L.push("", `Balance by ${p.field.replace("_", " ")}: ${p.note}`);
+    for (const x of p.strata) L.push(`- ${x.value}: ${a.name} ${fmt(x.a.samples)} samples, ${fmt(x.a.donors)} donors; ${b.name} ${fmt(x.b.samples)} samples, ${fmt(x.b.donors)} donors`);
+    if (p.where) L.push(`Filters: a = ${JSON.stringify(p.where.a)}; b = ${JSON.stringify(p.where.b)}`);
+  }
+  const dp = j.donor_pairing;
+  if (dp) {
+    L.push("", `Donor pairing within study: ${dp.within_study.note}`);
+    if (dp.within_study.where) L.push(`Paired filters: a = ${JSON.stringify(dp.within_study.where.a)}; b = ${JSON.stringify(dp.within_study.where.b)}`);
+    L.push(`Donor pairing across studies: ${dp.cross_study.status}. ${dp.cross_study.reason}`);
+  }
   if (j.curated?.length) {
     L.push("", "Curated contrasts in these studies (test vs reference; pass `where` as a and b):");
     for (const c of j.curated.slice(0, 10)) L.push(`- ${c.contrast_id}: ${c.label}; ${fmt(c.test.cells)} vs ${fmt(c.reference.cells)} cells. a = ${JSON.stringify(c.where.a)}, b = ${JSON.stringify(c.where.b)}`);

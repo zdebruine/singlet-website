@@ -1,17 +1,16 @@
 /**
- * Who is asking, and how much they may take (singlet-bio docs/format-s1-cell-index.md section 8).
- *
- * Subjects: `key:<api key id>` for a valid singlet.bio API key (`Authorization: Bearer <key>`, checked read-only against D1
- * `api_keys` by SHA-256 hash, memoised 60 s per isolate), else `anon:<hash of the client address>`. Three layers:
+ * Who is asking, who pays for it, and what one request may take (singlet-bio docs/format-s1-cell-index.md section 8). Three layers:
  *   1. per-request caps (10,000 cells, 10 studies, planned bytes and reads, rows scanned, $0.01 worst case): always on, no state;
- *   2. request rate per subject: the Workers Rate Limiting bindings CIDX_RL_ANON / CIDX_RL_KEY (per location, approximate) when bound;
- *   3. daily cells, bytes, scanned rows and worst-case dollars per subject: the `CidxQuota` Durable Object (one per subject, strictly
- *      consistent) when bound.
- *      Gathers reserve their planned cells and bytes before streaming; a row-scan query checks that the day's row budget is not used up,
- *      then adds the rows it scanned (off the latency path), so a subject can overshoot by at most one request's row cap.
+ *   2. request rate: the Workers Rate Limiting bindings CIDX_RL_ANON / CIDX_RL_KEY (per location, approximate) when bound;
+ *   3. the monthly cap per person: the ledger in ledger.ts, when its Durable Object is bound. docs/USAGE-CAP.md explains it.
  * Missing bindings switch their layer off (local tests, first deploy); the caps in (1) still bound every request.
+ *
+ * Payers: `acct:<user>` for a signed-in account, with every API key and connected assistant it has; else the caller's own ledger and the
+ * one everybody signed out on the same network address shares (`net:<address hash>`). The caller's own ledger is `web:<browser id>` when
+ * the website vouches for a browser (its signed cookie), and `direct:<address hash>` for calls from outside the site.
  */
 import { CidxError } from "./cidx";
+import { MONTHLY_USD, normalizeIp, type MonthlyUsd } from "../../../functions/_shared/usage-cap";
 
 /**
  * Per-request caps hold for every caller: whatever one request asks, its worst-case Cloudflare cost stays under `maxCostUsd`
@@ -28,12 +27,6 @@ export interface TierLimits {
   maxReadsPerRequest: number;
   maxRowsScanned: number;
   maxCostUsd: number;
-  cellsPerDay: number;
-  bytesPerDay: number;
-  /** index rows decoded by row-scan queries (summary counts are free): bounds the CPU one subject can spend per day */
-  rowsPerDay: number;
-  /** worst-case Cloudflare cost per UTC day, USD: every gather is charged its estimate, every row scan the estimate of what it read */
-  usdPerDay: number;
 }
 
 const PER_REQUEST = {
@@ -46,11 +39,11 @@ const PER_REQUEST = {
 };
 
 export const DEFAULT_LIMITS: Record<"anon" | "key", TierLimits> = {
-  anon: { ...PER_REQUEST, maxRowsScanned: 8_000_000, cellsPerDay: 200_000, bytesPerDay: 4 * 1024 ** 3, rowsPerDay: 200_000_000, usdPerDay: 0.05 },
-  key: { ...PER_REQUEST, maxRowsScanned: 32_000_000, cellsPerDay: 2_000_000, bytesPerDay: 200 * 1024 ** 3, rowsPerDay: 5_000_000_000, usdPerDay: 1.0 },
+  anon: { ...PER_REQUEST, maxRowsScanned: 8_000_000 },
+  key: { ...PER_REQUEST, maxRowsScanned: 32_000_000 },
 };
 
-/** `CIDX_LIMITS` (a JSON var: {"anon": {...}, "key": {...}}) overrides any field. */
+/** `CIDX_LIMITS` (a JSON var: {"anon": {...}, "key": {...}, "monthly": {...}}) overrides any field. */
 export function limitsFor(tier: "anon" | "key", override?: string | null): TierLimits {
   const base = { ...DEFAULT_LIMITS[tier] };
   if (!override) return base;
@@ -65,9 +58,31 @@ export function limitsFor(tier: "anon" | "key", override?: string | null): TierL
   return base;
 }
 
+/** The monthly limits in USD, with any override. */
+export function monthlyLimits(override?: string | null): MonthlyUsd {
+  const base = { ...MONTHLY_USD };
+  try {
+    const o = (JSON.parse(override || "{}") as { monthly?: Record<string, unknown> }).monthly ?? {};
+    for (const k of Object.keys(base) as (keyof MonthlyUsd)[]) if (typeof o[k] === "number" && (o[k] as number) >= 0) base[k] = o[k] as number;
+  } catch {
+    /* a bad override keeps the defaults */
+  }
+  return base;
+}
+
+export interface Payer {
+  id: string;
+  /** micro-dollars a month */
+  limit: number;
+}
 export interface Subject {
+  /** what the request rate is counted on */
   id: string;
   tier: "anon" | "key";
+  signedIn: boolean;
+  payers: Payer[];
+  /** signed out: the shared network ledger, which also has a request rate so that new browser ids do not multiply it */
+  network?: string;
 }
 
 export interface D1Like {
@@ -81,15 +96,26 @@ async function sha256Hex(s: string): Promise<string> {
 
 const keyMemo = new Map<string, { at: number; id: string | null }>();
 
+export interface IdentifyOptions {
+  /** the request carries this Worker's internal secret: the website calling on behalf of someone */
+  trusted?: boolean;
+  monthly?: MonthlyUsd;
+  /** mixed into address hashes, so they cannot be reversed from the source */
+  salt?: string | null;
+  now?: number;
+}
+
 /**
- * `trusted` is set when the request carries this Worker's internal secret (the website calling on behalf of someone): then
- * `x-cidx-subject: acct:<account id>` names a signed-in singlet.bio account (key tier) and `x-cidx-client-ip` the address of an anonymous
- * caller, so an export link opened through the site is counted against its downloader, not against the site.
+ * From the website (`trusted`), `x-cidx-subject: acct:<account id>` names a signed-in account, `x-cidx-browser` the id in a visitor's signed
+ * cookie, and `x-cidx-client-ip` their address, so work done through the site counts against the visitor, not against the site.
  */
-export async function identify(request: Request, db: D1Like | null, now = Date.now(), trusted = false): Promise<Subject> {
+export async function identify(request: Request, db: D1Like | null, o: IdentifyOptions = {}): Promise<Subject> {
+  const { trusted = false, monthly = MONTHLY_USD, now = Date.now() } = o;
+  const payer = (id: string, usd: number): Payer => ({ id, limit: usd * 1e6 });
+  const account = (id: string): Subject => ({ id, tier: "key", signedIn: true, payers: [payer(id, monthly.account)] });
   if (trusted) {
     const acct = /^acct:([A-Za-z0-9-]{8,64})$/.exec(request.headers.get("x-cidx-subject") ?? "");
-    if (acct) return { id: `acct:${acct[1]}`, tier: "key" };
+    if (acct) return account(`acct:${acct[1]}`);
   }
   const auth = request.headers.get("authorization") ?? "";
   const m = /^Bearer\s+(\S{8,200})$/i.exec(auth);
@@ -101,8 +127,8 @@ export async function identify(request: Request, db: D1Like | null, now = Date.n
     if (!hit || now - hit.at > 60_000) {
       let id: string | null = null;
       try {
-        const row = await db.prepare("SELECT id, expires_at, revoked_at FROM api_keys WHERE key_hash = ?1").bind(hash).first<{ id: string; expires_at: string | null; revoked_at: string | null }>();
-        if (row && !row.revoked_at && !(row.expires_at && Date.parse(row.expires_at) <= now)) id = row.id;
+        const row = await db.prepare("SELECT id, user_id, expires_at, revoked_at FROM api_keys WHERE key_hash = ?1").bind(hash).first<{ id: string; user_id?: string | null; expires_at: string | null; revoked_at: string | null }>();
+        if (row && !row.revoked_at && !(row.expires_at && Date.parse(row.expires_at) <= now)) id = row.user_id ? `acct:${row.user_id}` : `key:${row.id}`;
       } catch {
         throw new CidxError(503, "keys_unavailable", "API keys cannot be checked right now. Try again in a minute.");
       }
@@ -111,11 +137,19 @@ export async function identify(request: Request, db: D1Like | null, now = Date.n
       keyMemo.set(hash, hit);
     }
     if (!hit.id) throw new CidxError(401, "bad_key", "Unknown, revoked or expired API key. Create one at https://singlet.bio/account.");
-    return { id: `key:${hit.id}`, tier: "key" };
+    return account(hit.id);
   }
   const fwd = trusted ? request.headers.get("x-cidx-client-ip") : null;
-  const ip = (fwd && /^[0-9a-fA-F:.]{2,45}$/.test(fwd) ? fwd : null) ?? request.headers.get("cf-connecting-ip") ?? "0.0.0.0";
-  return { id: `anon:${(await sha256Hex("singlet-cidx-v1|" + ip)).slice(0, 24)}`, tier: "anon" };
+  const ip = normalizeIp((fwd && /^[0-9a-fA-F:.]{2,45}$/.test(fwd) ? fwd : null) ?? request.headers.get("cf-connecting-ip") ?? "0.0.0.0");
+  const hash = (await sha256Hex(`singlet-cidx-v2|${o.salt ?? ""}|${ip}`)).slice(0, 32);
+  const network = `net:${hash}`;
+  const shared = payer(network, monthly.network);
+  const anon = (own: Payer | null): Subject => ({ id: own?.id ?? network, tier: "anon", signedIn: false, payers: own ? [own, shared] : [shared], network });
+  const browser = trusted ? /^[A-Za-z0-9_-]{16,64}$/.exec(request.headers.get("x-cidx-browser") ?? "") : null;
+  if (browser) return anon(payer(`web:${browser[0]}`, monthly.browser));
+  // a page of the site fetching from this host itself: its cookie does not travel here, so only the shared ledger can count it
+  if (!trusted && request.headers.get("sec-fetch-site") === "same-site") return anon(null);
+  return anon(payer(`direct:${hash}`, monthly.direct));
 }
 
 export interface RateLimiterLike {
@@ -123,104 +157,13 @@ export interface RateLimiterLike {
 }
 
 export async function rateLimit(rl: { anon?: RateLimiterLike | null; key?: RateLimiterLike | null } | null | undefined, subject: Subject): Promise<void> {
-  const b = rl ? (subject.tier === "key" ? rl.key : rl.anon) : null;
-  if (!b) return;
+  if (!rl) return;
+  const own = subject.tier === "key" ? rl.key : rl.anon;
+  const checks = [own?.limit({ key: subject.id }), subject.network && subject.network !== subject.id ? rl.key?.limit({ key: subject.network }) : null];
   try {
-    const { success } = await b.limit({ key: subject.id });
-    if (!success) throw new CidxError(429, "rate_limited", "Too many cell-index requests; wait a minute.");
+    if ((await Promise.all(checks)).some((r) => r && !r.success)) throw new CidxError(429, "rate_limited", "Too many cell-index requests; wait a minute.");
   } catch (e) {
     if (e instanceof CidxError) throw e;
     // fail open: the per-request caps still hold
-  }
-}
-
-// ── daily quota (Durable Object) ────────────────────────────────────────────
-
-export interface QuotaNamespaceLike {
-  idFromName(name: string): unknown;
-  get(id: unknown): { fetch(input: string, init?: RequestInit): Promise<Response> };
-}
-
-export interface Usage {
-  cells: number;
-  bytes: number;
-  rows: number;
-  /** worst-case USD */
-  usd: number;
-}
-
-async function quotaCall(ns: QuotaNamespaceLike, subject: Subject, limits: TierLimits, op: "charge" | "add", u: Partial<Usage>): Promise<Response | null> {
-  try {
-    return await ns.get(ns.idFromName(subject.id)).fetch(`https://quota/${op}`, {
-      method: "POST",
-      body: JSON.stringify({
-        cells: u.cells ?? 0,
-        bytes: u.bytes ?? 0,
-        rows: u.rows ?? 0,
-        usd: u.usd ?? 0,
-        cellsPerDay: limits.cellsPerDay,
-        bytesPerDay: limits.bytesPerDay,
-        rowsPerDay: limits.rowsPerDay,
-        usdPerDay: limits.usdPerDay,
-      }),
-    });
-  } catch {
-    return null; // fail open: the per-request caps still hold
-  }
-}
-
-/** Reserve `cells`/`bytes`/`rows` against the day's allowance; throws CidxError(429) when it would be exceeded. */
-export async function charge(ns: QuotaNamespaceLike | null | undefined, subject: Subject, limits: TierLimits, cells: number, bytes: number, rows = 0, usd = 0): Promise<void> {
-  if (!ns) return;
-  const res = await quotaCall(ns, subject, limits, "charge", { cells, bytes, rows, usd });
-  if (res && res.status === 429) {
-    const j = (await res.json()) as { used: Usage; resets_at: string };
-    throw new CidxError(
-      429,
-      "quota_exceeded",
-      `Daily allowance used (${j.used.cells} cells, ${j.used.bytes} bytes, ${j.used.rows} rows scanned, $${(j.used.usd ?? 0).toFixed(4)} worst case; resets ${j.resets_at}).${subject.tier === "anon" ? " An API key from https://singlet.bio/account raises it." : ""}`
-    );
-  }
-}
-
-/** Add usage without checking (the rows a query actually scanned). */
-export async function addUsage(ns: QuotaNamespaceLike | null | undefined, subject: Subject, limits: TierLimits, u: Partial<Usage>): Promise<void> {
-  if (!ns) return;
-  await quotaCall(ns, subject, limits, "add", u);
-}
-
-interface DurableObjectStateLike {
-  storage: { get<T>(k: string): Promise<T | undefined>; put(k: string, v: unknown): Promise<void> };
-  blockConcurrencyWhile?<T>(f: () => Promise<T>): Promise<T>;
-}
-
-/** One instance per subject. Requests to one object run one at a time, so check-and-add is atomic. */
-export class CidxQuota {
-  constructor(private state: DurableObjectStateLike) {}
-
-  async fetch(request: Request): Promise<Response> {
-    const op = new URL(request.url).pathname;
-    const b = (await request.json()) as Usage & { cellsPerDay: number; bytesPerDay: number; rowsPerDay?: number; usdPerDay?: number; now?: number };
-    const now = b.now ?? Date.now();
-    const day = new Date(now).toISOString().slice(0, 10);
-    const cur = (await this.state.storage.get<Usage & { day: string }>("u")) ?? { day, cells: 0, bytes: 0, rows: 0, usd: 0 };
-    const u = cur.day === day ? { ...cur, rows: cur.rows ?? 0, usd: cur.usd ?? 0 } : { day, cells: 0, bytes: 0, rows: 0, usd: 0 };
-    const next = new Date(now);
-    next.setUTCHours(24, 0, 0, 0);
-    const add = { cells: b.cells ?? 0, bytes: b.bytes ?? 0, rows: b.rows ?? 0, usd: b.usd ?? 0 };
-    // a row check asks whether today's row budget still has room (the request then scans at most its own cap)
-    const over =
-      u.cells + add.cells > b.cellsPerDay ||
-      u.bytes + add.bytes > b.bytesPerDay ||
-      (b.rowsPerDay !== undefined && add.rows > 0 && u.rows >= b.rowsPerDay) ||
-      (b.usdPerDay !== undefined && u.usd + add.usd > b.usdPerDay);
-    if (op !== "/add" && over) return Response.json({ ok: false, used: u, resets_at: next.toISOString() }, { status: 429 });
-    u.cells += add.cells;
-    u.bytes += add.bytes;
-    if (op === "/add") u.rows += add.rows;
-    u.usd += add.usd;
-    // a pure check (a row-scan query asking whether the row budget has room) writes nothing: storage writes are billed per row
-    if (op === "/add" || add.cells || add.bytes || add.usd || cur.day !== day) await this.state.storage.put("u", u);
-    return Response.json({ ok: true, used: u, resets_at: next.toISOString() });
   }
 }

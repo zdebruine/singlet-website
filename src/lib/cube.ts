@@ -7,7 +7,10 @@
  * shows what it would add back. Per-cell ranges are not in the rows: `qc` holds, per (sample, cell type, sex), the share
  * of cells inside the ranges, first estimated from a sample of cells and then replaced by the cell index's exact count.
  */
+import type { DiseaseNode } from "../../functions/_shared/disease-groups";
+import { stageGroups } from "../../functions/_shared/life-stages";
 import { chemistryLabel } from "../../functions/_shared/chemistry";
+import { ASSAY_BY_CHEMISTRY, EFO_TERMS } from "../../functions/_shared/ontology-fields";
 import { acyclicParents } from "../../functions/_shared/cells/ct-tree";
 
 export interface CubeWire {
@@ -22,6 +25,18 @@ export interface CubeWire {
   ancestries: { id: string | null; label: string }[];
   scan: Record<string, unknown> | null;
   index_version: string;
+  /** the atlas's find-box extras (functions/_shared/cells/atlas-cube.ts): synonyms and ancestors by term id, and the ancestors' labels */
+  term_syn?: Record<string, string[]>;
+  term_anc?: Record<string, string[]>;
+  anc_labels?: Record<string, string>;
+  /** per cell type (same order as cell_types): every ancestor id */
+  cell_type_anc?: string[][];
+  /** names of the terms above a cell type that are not cell types of the atlas (see functions/_shared/cells/atlas-cube.ts) */
+  cell_type_above?: Record<string, string[]>;
+  /** the organ each tissue rolls up to, by term id: the same roll-up as the `tissue_general` field */
+  tissue_organ?: Record<string, string>;
+  /** the diseases as a tree: groups, MONDO branches and diseases with others under them (functions/_shared/disease-groups.ts) */
+  disease_tree?: DiseaseNode[];
 }
 
 /** A field the page shows as a panel of values. `level` says whether a value belongs to a cell or to its sample. */
@@ -45,17 +60,26 @@ export const FIELDS: FieldSpec[] = [
   { key: "development_stage", title: "Development stage", level: "sample", source: "from GEO", doc: "/docs/labels#stage" },
   { key: "ancestry", title: "Ancestry", level: "cell", source: "from reads", doc: "/docs/labels#ancestry" },
   { key: "assay", title: "Assay", level: "sample", source: "from reads", doc: "/docs/labels#assay" },
-  { key: "assay_stated", title: "Assay as stated", level: "sample", source: "from GEO", doc: "/docs/labels#assay" },
+  { key: "assay_stated", title: "Assay family", level: "sample", source: "from the catalog", doc: "/docs/labels#assay" },
   { key: "chemistry", title: "Chemistry", level: "sample", source: "from reads", doc: "/docs/labels#chemistry" },
   { key: "suspension_type", title: "Cells or nuclei", level: "sample", source: "from reads", doc: "/docs/labels#suspension" },
   { key: "perturbation", title: "Perturbation", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
   { key: "perturbation_type", title: "Perturbation type", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
   { key: "perturbation_agent", title: "Agent", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
   { key: "perturbation_role", title: "Control kind", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
+  { key: "perturbation_dose", title: "Dose", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
+  { key: "perturbation_duration", title: "Treatment time", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
+  { key: "time_point", title: "Time point", level: "sample", source: "from GEO", doc: "/docs/labels#time-genotype" },
+  { key: "genotype", title: "Genotype", level: "sample", source: "from GEO", doc: "/docs/labels#time-genotype" },
+  { key: "donor_ancestry", title: "Ancestry, as stated", level: "sample", source: "from GEO", doc: "/docs/labels#ancestry" },
+  { key: "sampled_site_condition", title: "Sampled site", level: "sample", source: "from GEO", doc: "/docs/labels#tumor" },
   { key: "cell_line", title: "Cell line", level: "sample", source: "from GEO", doc: "/docs/labels#cell-line" },
   { key: "tumor_sample_type", title: "Tumor sample", level: "sample", source: "from GEO", doc: "/docs/labels#tumor" },
   { key: "sorted", title: "Sorted population", level: "sample", source: "from GEO", doc: "/docs/labels#sorted" },
   { key: "organism", title: "Species", level: "sample", source: "from GEO", doc: "/docs/labels#species" },
+  { key: "sample_size", title: "Cells in the sample", level: "sample", source: "from reads", doc: "/docs/labels#cell-type" },
+  { key: "publication", title: "Paper", level: "sample", source: "from PubMed", doc: "/docs/labels#paper" },
+  { key: "also_in", title: "Also in", level: "sample", source: "by the paper's DOI", doc: "/docs/labels#paper" },
 ];
 
 /** Sample fields holding several values per sample: ontology terms, and the multi-valued enum fields (sample source, perturbation, ...). */
@@ -72,9 +96,18 @@ export const TERM_FIELDS: Record<string, string> = {
   perturbation_type: "perturbation_type",
   perturbation_agent: "perturbation_agent",
   perturbation_role: "perturbation_role",
+  perturbation_dose: "perturbation_dose",
+  perturbation_duration: "perturbation_duration",
+  time_point: "time_point",
+  genotype: "genotype",
+  donor_ancestry: "ancestry",
+  sampled_site_condition: "sampled_site_condition",
+  sample_size: "sample_size",
+  publication: "publication",
+  also_in: "also_in",
 };
 /** Of those, the ones whose values are keys of a closed list, not ontology ids. */
-export const SET_FIELDS = new Set(["sample_source", "suspension_type", "perturbation_type", "perturbation_agent", "perturbation_role"]);
+export const SET_FIELDS = new Set(["sample_source", "suspension_type", "perturbation_type", "perturbation_agent", "perturbation_role", "perturbation_dose", "perturbation_duration", "time_point", "genotype", "sampled_site_condition", "sample_size", "publication", "also_in"]);
 const CODE_FIELDS = ["tissue_type", "sample_kind", "donor_status", "tumor_sample_type"] as const; // 0 unknown, else 1 + index
 const VOCAB_FIELDS = ["organism", "assay_stated", "chemistry"] as const; // index, or null / -1 unknown
 
@@ -130,6 +163,51 @@ export function stageAge(label: string): number | null {
 
 /** The key of "not recorded" in every sample field. */
 export const NONE = -1;
+
+/**
+ * The three ways a value can be absent, which a bare "not recorded" runs together: the authors did not say (`unstated`), the
+ * question does not apply to the sample (`na`: a cell line field on a tissue sample), or the pipeline looked and could not tell
+ * (`uncalled`). `label` is the row's name; `cover` finishes "<field> · ..." on the folded line.
+ */
+export type AbsenceKind = "unstated" | "na" | "uncalled";
+const absent = (kind: AbsenceKind, label: string, cover: string) => ({ kind, label, cover });
+export const ABSENCE: Record<string, { kind: AbsenceKind; label: string; cover: string }> = {
+  tissue: absent("unstated", "not stated by authors", "recorded for"),
+  tissue_general: absent("unstated", "not stated by authors", "recorded for"),
+  disease: absent("unstated", "not stated by authors", "recorded for"),
+  donor_status: absent("unstated", "not stated by authors", "recorded for"),
+  development_stage: absent("unstated", "not stated by authors", "recorded for"),
+  sample_source: absent("unstated", "not stated by authors", "recorded for"),
+  assay_stated: absent("uncalled", "not called", "called for"),
+  organism: absent("unstated", "not stated by authors", "recorded for"),
+  perturbation: absent("na", "not a perturbation study", "applies to"),
+  perturbation_type: absent("na", "not a perturbation study", "applies to"),
+  perturbation_agent: absent("na", "not a perturbation study", "applies to"),
+  perturbation_role: absent("na", "not a perturbation study", "applies to"),
+  perturbation_dose: absent("unstated", "no dose stated", "recorded for"),
+  perturbation_duration: absent("unstated", "no time stated", "recorded for"),
+  time_point: absent("unstated", "no time point stated", "recorded for"),
+  genotype: absent("unstated", "not stated by authors", "recorded for"),
+  donor_ancestry: absent("unstated", "not stated by authors", "recorded for"),
+  sampled_site_condition: absent("unstated", "not stated by authors", "recorded for"),
+  sample_size: absent("uncalled", "not counted", "called for"),
+  publication: absent("unstated", "no paper in PubMed", "recorded for"),
+  also_in: absent("unstated", "not in CELLxGENE", "recorded for"),
+  cell_line: absent("na", "not a cell line", "applies to"),
+  sorted: absent("na", "not a sorted population", "applies to"),
+  tumor_sample_type: absent("na", "not a tumor sample", "applies to"),
+  sex: absent("uncalled", "not called", "called for"),
+  ancestry: absent("uncalled", "not called", "called for"),
+  assay: absent("uncalled", "not called", "called for"),
+  chemistry: absent("uncalled", "not called", "called for"),
+  suspension_type: absent("uncalled", "not called", "called for"),
+  cell_type: absent("uncalled", "not called", "called for"),
+  age: absent("unstated", "not stated by authors", "recorded for"),
+};
+/** The disease term for no disease: healthy donors. */
+export const HEALTHY = "PATO:0000461";
+/** The name of the row for what is missing in a field. */
+export const absenceLabel = (field: string) => ABSENCE[field]?.label ?? "not recorded";
 
 export interface Choices {
   /** field -> values left out, i.e. unchecked (local codes; NONE = not recorded) */
@@ -188,7 +266,12 @@ export interface Recount {
   fields: Record<string, Value[]>;
   /** cell types: cells of each call passing every other choice (by call), and of its whole subtree */
   ctOwn: Float64Array;
+  /** cells of each call and every call under it (a call listed under two parents counts once in each, and once in their common ancestors) */
   ctTree: Float64Array;
+  /** cells of each group of a grouped field (Cube.groupsOf), a sample counted once however many of the group's values it carries */
+  groups?: Record<string, Float64Array>;
+  /** the same, counting only the samples that carry a checked value of the group, and pass every choice */
+  groupsIn?: Record<string, Float64Array>;
   studyRows: StudyRow[];
   age: Hist & { known: number; unknown: number };
   /** cells per study year (one bin a year), passing every other choice */
@@ -197,6 +280,9 @@ export interface Recount {
   perSample: Float64Array;
   ms: number;
 }
+
+/** The cells each sample keeps, and their totals: the part of a recount a download, a comparison and the studies table need. */
+export type Tally = Pick<Recount, "cells" | "samples" | "studies" | "perSample">;
 
 type Rows = { s: ArrayLike<number>; ct: ArrayLike<number>; sex: ArrayLike<number>; anc: ArrayLike<number>; n: ArrayLike<number> };
 const u32 = (a: ArrayLike<number>) => (a instanceof Uint32Array ? a : Uint32Array.from(a));
@@ -240,6 +326,14 @@ export class Cube {
   readonly ctParent: Int32Array;
   /** cell types: children of each call (and of -1, the roots) */
   readonly ctKids: Map<number, number[]>;
+  /**
+   * cell types listed under more than one parent (multi-parent CL terms): the extra parents of each call, besides `ctParent`. A call
+   * is listed under each of them; `ctAlsoKids` is the same, by parent. Empty when the atlas carries no ancestor lists.
+   */
+  readonly ctAlso: number[][];
+  readonly ctAlsoKids: Map<number, number[]>;
+  /** every call under each call (itself included), through both kinds of parent */
+  readonly ctDesc: Int32Array[];
   /** per (row), the share of its cells inside the per-cell ranges (1 when no range is set) */
   qc: Float32Array;
   /** where the per-cell shares come from */
@@ -307,6 +401,42 @@ export class Cube {
     this.ctParent = acyclicParents(w.cell_types);
     this.ctKids = new Map();
     this.ctParent.forEach((p, i) => this.ctKids.set(p, [...(this.ctKids.get(p) ?? []), i]));
+    const nCt = w.cell_types.length;
+    this.ctAlso = Array.from({ length: nCt }, () => [] as number[]);
+    this.ctAlsoKids = new Map();
+    const anc = w.cell_type_anc;
+    if (anc?.length === nCt) {
+      const local = new Map<string, number>();
+      w.cell_types.forEach((t, i) => t.id && local.set(t.id, i));
+      const ancSets = anc.map((l) => new Set(l));
+      for (let i = 0; i < nCt; i++) {
+        // the parents a call has among the calls of the atlas: its nearest ancestors (none of which is an ancestor of another)
+        const present = [...ancSets[i]].map((a) => local.get(a)).filter((j): j is number => j !== undefined && j !== i && !(w.cell_types[i].id && ancSets[j].has(w.cell_types[i].id as string)));
+        for (const j of present) {
+          if (j === this.ctParent[i]) continue;
+          const dominated = present.some((o) => o !== j && ancSets[o].has(w.cell_types[j].id as string));
+          if (dominated) continue;
+          // never under its own descendant: a loop in the display parents would hide both
+          let up = j;
+          let loop = false;
+          for (let n = 0; up >= 0 && n < 64; up = this.ctParent[up], n++) if (up === i) loop = true;
+          if (loop) continue;
+          this.ctAlso[i].push(j);
+          this.ctAlsoKids.set(j, [...(this.ctAlsoKids.get(j) ?? []), i]);
+        }
+      }
+    }
+    this.ctDesc = Array.from({ length: nCt }, () => new Int32Array(0));
+    const done = new Uint8Array(nCt);
+    const descOf = (k: number, depth = 0): Int32Array => {
+      if (done[k]) return this.ctDesc[k];
+      const set = new Set<number>([k]);
+      if (depth < 64) for (const c of [...(this.ctKids.get(k) ?? []), ...(this.ctAlsoKids.get(k) ?? [])]) for (const d of descOf(c, depth + 1)) set.add(d);
+      this.ctDesc[k] = Int32Array.from(set);
+      done[k] = 1;
+      return this.ctDesc[k];
+    };
+    for (let k = 0; k < nCt; k++) descOf(k);
   }
 
   private size: Float64Array | null = null;
@@ -321,11 +451,15 @@ export class Cube {
 
   /** The label of a value of a field. */
   label(field: string, key: number): string {
-    if (key === NONE) return field === "ancestry" ? "not called" : "not recorded";
+    if (key === NONE) return absenceLabel(field);
     if (field === "cell_type") return this.w.cell_types[key]?.label ?? "unknown";
-    if (field === "sex") return key === 0 ? "not called" : (this.w.sexes[key] ?? "unknown");
-    if (field === "ancestry") return key === 0 ? "not called" : ancestryLabel(this.w.ancestries[key]?.label ?? "unknown");
-    if (TERM_FIELDS[field]) return this.w.terms[TERM_FIELDS[field]]?.[key]?.[1] ?? "unknown";
+    if (field === "sex") return key === 0 ? absenceLabel("sex") : (this.w.sexes[key] ?? "unknown");
+    if (field === "ancestry") return key === 0 ? absenceLabel("ancestry") : ancestryLabel(this.w.ancestries[key]?.label ?? "unknown");
+    if (TERM_FIELDS[field]) {
+      const t = this.w.terms[TERM_FIELDS[field]]?.[key];
+      // "normal" is what people look for as healthy donors
+      return field === "disease" && t?.[0] === HEALTHY ? "healthy donors (normal)" : (t?.[1] ?? "unknown");
+    }
     const list = this.w.vocab[field];
     if (field === "chemistry") return chemistryLabel(list?.[key]) || "unknown";
     return (list?.[key] ?? "unknown").replace(/_/g, " ");
@@ -339,15 +473,73 @@ export class Cube {
     return null;
   }
 
+  /**
+   * What a panel's find box matches for a value, besides its label: the id, the synonyms, and where the term sits. A cell type's path
+   * is its parents in the tree; another term's is its ancestors (general first). Null where the atlas carries none of it.
+   */
+  termInfo(field: string, key: number): { id: string | null; syn: string[]; path: string[] } | null {
+    if (key === NONE) return null;
+    const id = this.id(field, key);
+    if (!id) return null;
+    // "healthy" is what people ask for; the atlas calls it `normal` (PATO:0000461)
+    const syn = id === HEALTHY ? [...new Set([...(this.w.term_syn?.[id] ?? []), "healthy", "healthy donor", "healthy control"])] : [...(this.w.term_syn?.[id] ?? [])];
+    let path: string[] = [];
+    if (field === "cell_type") {
+      // a term above this call that the atlas does not list ("regulatory T cell") has no row to be found by, so its names find the calls under it
+      const above = (this.w.cell_type_anc?.[key] ?? []).flatMap((a) => this.w.cell_type_above?.[a] ?? []);
+      if (above.length) syn.push(...above.filter((s) => !syn.includes(s)));
+      for (let p = this.ctParent[key], n = 0; p >= 0 && n < 12; p = this.ctParent[p], n++) path.unshift(this.w.cell_types[p].label);
+    } else {
+      // where the panel lists it, when the panel is a tree; otherwise the ontology's terms above it
+      const gs = this.groupsOf(field);
+      let at = gs.reduce((best, g, i) => (g.id !== id && g.keys.includes(key) && (best < 0 || g.keys.length <= gs[best].keys.length) ? i : best), -1);
+      if (at < 0) path = gs.length ? [] : (this.w.term_anc?.[id] ?? []).map((a) => this.w.anc_labels?.[a] ?? a);
+      for (; at >= 0; at = gs[at].parent ?? -1) path.unshift(gs[at].label);
+    }
+    // the pipeline's chemistry codes ("10xv3") find the assay they stand for
+    if (field === "assay") syn.push(...Object.entries(ASSAY_BY_CHEMISTRY).flatMap(([code, t]) => (t === id ? [code.toLowerCase()] : [])));
+    return { id, syn, path };
+  }
+
+  private groupMemo = new Map<string, { id: string | null; label: string; keys: number[]; parent?: number }[]>();
+  /**
+   * The groups of a field's values, for the panels that list values under headings. Tissue: its values under the organ each lies in
+   * (the curated roll-up, `tissue_general`, which the atlas states per tissue), so an organ's count here is the Organ field's. The many
+   * UBERON nodes between an organ and a tissue that hold no cells are not listed: only values the atlas has. Empty when the atlas
+   * carries no roll-up.
+   *
+   * Disease: groups, MONDO branches and the diseases under them. Assay: the versions of 10x 3' and 10x 5' under each.
+   *
+   * Development stage: the HsapDv stages in order of development (functions/_shared/life-stages.ts), each group naming the one it is in.
+   */
+  groupsOf(field: string): { id: string | null; label: string; keys: number[]; parent?: number }[] {
+    const hit = this.groupMemo.get(field);
+    if (hit) return hit;
+    let out: { id: string | null; label: string; keys: number[]; parent?: number }[] = [];
+    const organ = this.w.tissue_organ;
+    if (field === "tissue" && organ) {
+      const terms = this.w.terms.tissue ?? [];
+      out = (this.w.terms.tissue_general ?? [])
+        .map(([id, label]) => ({ id, label, keys: terms.flatMap(([t], k) => (organ[t] === id ? [k] : [])) }))
+        .filter((g) => g.keys.length);
+    }
+    if (field === "disease") out = this.w.disease_tree ?? [];
+    if (field === "assay") {
+      // the versions of a 10x assay under it, as EFO has them; an assay with one version, or none, is a row of its own
+      const terms = this.w.terms[TERM_FIELDS.assay] ?? [];
+      for (const id of ["EFO:0030003", "EFO:0030004"]) {
+        const keys = terms.flatMap(([t], k) => (t === id || EFO_TERMS[t]?.parents.includes(id) ? [k] : []));
+        if (keys.length > 1) out.push({ id, label: id === "EFO:0030003" ? "10x 3'" : "10x 5'", keys });
+      }
+    }
+    if (field === "development_stage") out = stageGroups((this.w.terms.development_stage ?? []).map(([id, label], key) => ({ key, id, label })));
+    this.groupMemo.set(field, out);
+    return out;
+  }
+
   /** A call and every call under it. */
   subtree(i: number): number[] {
-    const out: number[] = [];
-    const walk = (k: number) => {
-      out.push(k);
-      for (const c of this.ctKids.get(k) ?? []) walk(c);
-    };
-    walk(i);
-    return out;
+    return i >= 0 && this.ctDesc[i] ? [...this.ctDesc[i]] : [i];
   }
 
   /** Cell types left out (unchecked), as a mask by call. */
@@ -362,6 +554,53 @@ export class Cube {
     const g = new Uint8Array(this.nSamples);
     for (let i = 0; i < this.nSamples; i++) if ((!c.low && this.qcTier[i]) || (c.keep && !c.keep.has(i))) g[i] = 1;
     return g;
+  }
+
+  /**
+   * The cells each sample keeps under the choices, and nothing else: what a comparison's groups and the studies table need, at a
+   * fraction of a full recount. A left-out study is left out here as in `recount`.
+   */
+  tally(c: Choices): Tally {
+    const S = this.nSamples;
+    const gone = this.gone(c);
+    const study = this.w.samples.study;
+    const set = FIELDS.filter((f) => f.level === "sample" && c.out[f.key]?.size).map((f) => ({ codes: this.sampleCodes[f.key], out: c.out[f.key] }));
+    const ok = new Uint8Array(S);
+    for (let i = 0; i < S; i++) {
+      if (gone[i] || c.studies.has(study[i])) continue;
+      const a = this.ages[i];
+      if (Number.isNaN(a) ? c.noAge : c.age && !(a >= c.age[0] && a <= c.age[1])) continue;
+      const y = this.years[i];
+      if (c.year && (!y || y < c.year[0] || y > c.year[1])) continue;
+      if (set.every((f) => samplePasses(f.codes[i], f.out))) ok[i] = 1;
+    }
+    const ctOut = this.ctOutMask(c);
+    const sexOut = c.out.sex ?? new Set<number>();
+    const ancOut = c.out.ancestry ?? new Set<number>();
+    const sexes = Uint8Array.from({ length: 256 }, (_, k) => (sexOut.has(k) ? 1 : 0));
+    const ancs = Uint8Array.from({ length: 256 }, (_, k) => (ancOut.has(k) ? 1 : 0));
+    const ranged = this.qcBasis !== "none";
+    const perSample = new Float64Array(S);
+    for (let r = 0; r < this.n; r++) {
+      const i = this.s[r];
+      if (!ok[i] || ctOut[this.ct[r]] || sexes[this.sex[r]] || ancs[this.anc[r]]) continue;
+      perSample[i] += ranged ? this.cells[r] * this.qc[r] : this.cells[r];
+    }
+    return this.totals(perSample);
+  }
+
+  /** The totals of a per-sample count. */
+  totals(perSample: Float64Array): Tally {
+    let cells = 0;
+    let samples = 0;
+    const studies = new Set<number>();
+    for (let i = 0; i < perSample.length; i++)
+      if (perSample[i] > 0) {
+        cells += perSample[i];
+        samples++;
+        studies.add(this.w.samples.study[i]);
+      }
+    return { cells: Math.round(cells), samples, studies: studies.size, perSample };
   }
 
   /**
@@ -450,25 +689,45 @@ export class Cube {
     const fields: Record<string, Value[]> = {};
     const sorted = (vals: Value[]) => vals.filter((v) => v.cells > 0 || v.out).sort((a, b) => b.cells - a.cells);
     fields.cell_type = this.w.cell_types.map((t, i) => ({ key: i, label: t.label, id: t.id, cells: ctCells[i], out: !!ctOut[i] }));
-    const ctTree = Float64Array.from(ctCells);
-    // children before parents: depth-first post-order from the roots
-    const post: number[] = [];
-    const walk = (k: number) => {
-      for (const ch of this.ctKids.get(k) ?? []) walk(ch);
-      if (k >= 0) post.push(k);
-    };
-    walk(-1);
-    for (const k of post) if (this.ctParent[k] >= 0) ctTree[this.ctParent[k]] += ctTree[k];
+    // a call's tree: the cells of every distinct call under it, so a call listed under two parents is counted once above them
+    const ctTree = new Float64Array(nCt);
+    for (let k = 0; k < nCt; k++) for (const d of this.ctDesc[k]) ctTree[k] += ctCells[d];
     fields.sex = sorted(this.w.sexes.map((_, k) => ({ key: k, label: this.label("sex", k), id: null, cells: sexCells[k], out: !!sexOut[k] })));
     fields.ancestry = sorted(this.w.ancestries.map((a, k) => ({ key: k, label: this.label("ancestry", k), id: a.id, cells: ancCells[k], out: !!ancOut[k] })));
+    const groups: Record<string, Float64Array> = {};
+    const groupsIn: Record<string, Float64Array> = {};
     sampleFields.forEach((f, fi) => {
       const sums = new Map<number, number>();
       const codes = this.sampleCodes[f];
+      const gs = this.groupsOf(f);
+      const members = new Map<number, number[]>();
+      gs.forEach((g, gi) => g.keys.forEach((k) => members.set(k, [...(members.get(k) ?? []), gi])));
+      const gAll = new Float64Array(gs.length);
+      const gIn = new Float64Array(gs.length);
+      const seenAll = new Int32Array(gs.length).fill(-1);
+      const seenIn = new Int32Array(gs.length).fill(-1);
+      const outF = c.out[f];
       for (let i = 0; i < S; i++) {
         const w = nearSample[i];
         if (!w || (sFail[i] !== -1 && sFail[i] !== fi)) continue;
         const cs = codes[i];
-        for (let k = 0; k < cs.length; k++) sums.set(cs[k], (sums.get(cs[k]) ?? 0) + w);
+        for (let k = 0; k < cs.length; k++) {
+          sums.set(cs[k], (sums.get(cs[k]) ?? 0) + w);
+          for (const g of members.get(cs[k]) ?? []) {
+            if (seenAll[g] !== i) {
+              seenAll[g] = i;
+              gAll[g] += w;
+            }
+            if (sFail[i] === -1 && !outF?.has(cs[k]) && seenIn[g] !== i) {
+              seenIn[g] = i;
+              gIn[g] += w;
+            }
+          }
+        }
+      }
+      if (gs.length) {
+        groups[f] = gAll;
+        groupsIn[f] = gIn;
       }
       for (const k of c.out[f] ?? []) if (!sums.has(k)) sums.set(k, 0);
       fields[f] = sorted([...sums].map(([k, cells]) => ({ key: k, label: this.label(f, k), id: this.id(f, k), cells, out: !!c.out[f]?.has(k) })));
@@ -533,7 +792,7 @@ export class Cube {
         samples++;
         studies.add(study[i]);
       }
-    return { cells: Math.round(total), samples, studies: studies.size, fields, ctOwn: ctCells, ctTree, studyRows, age, year, perSample, ms: performance.now() - t0 };
+    return { cells: Math.round(total), samples, studies: studies.size, fields, ctOwn: ctCells, ctTree, groups, groupsIn, studyRows, age, year, perSample, ms: performance.now() - t0 };
   }
 }
 
@@ -552,6 +811,15 @@ export function relaxHints(cube: Cube, c: Choices): { what: string; cells: numbe
     .sort((a, b) => b.cells - a.cells)
     .slice(0, 4);
 }
+
+/** What a value is called inside its own group: the sample says lung, and not which part of it. */
+const BROAD: Record<string, (label: string) => string> = {
+  tissue: (l) => `${l}, part not stated`,
+  disease: (l) => `${l}, type not stated`,
+  development_stage: () => "no exact age",
+  assay: (l) => `${l}, version not stated`,
+};
+export const broadName = (field: string, label: string): string => BROAD[field]?.(label) ?? label;
 
 export function ancestryLabel(l: string): string {
   return l

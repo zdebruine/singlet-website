@@ -3,12 +3,12 @@
 // cells/contrast.ts): a small catalog in SQLite goes through the real snapshot build, then filters and contrasts run over it.
 import { describe, expect, it } from "vitest";
 import type { CellIndex } from "../../functions/_shared/cells/atlas-index";
-import { buildFacts, hydrateFacts } from "../../functions/_shared/cells/sample-facts";
+import { buildFacts, hydrateFacts, PERTURBATIONS } from "../../functions/_shared/cells/sample-facts";
 import { parseWhere, QueryError, runCellQuery, type Expr } from "../../functions/_shared/cells/query";
 import { buildContrast, parseContrastRequest, suggestControl } from "../../functions/_shared/cells/contrast";
 import { fieldsBody } from "../../functions/_shared/cells/http";
 import { fieldDef, FIELDS } from "../../functions/_shared/cells/fields";
-import { perturbationSummary, sampleSource, SOURCE_TO_SAMPLE_KIND, SOURCE_TO_TISSUE_TYPE, tissueGeneral } from "../../functions/_shared/ontology-fields";
+import { suspensionByAssay, CXG_PERTURBATION_TYPE, cxgPerturbationTypes, MODALITY_BY_TYPE, PERTURBATION_MODALITIES, PERTURBATION_TYPES, perturbationModalities, perturbationStatus, perturbationSummary, sampleSource, SOURCE_TO_SAMPLE_KIND, SOURCE_TO_TISSUE_TYPE, tissueGeneral } from "../../functions/_shared/ontology-fields";
 import { buildCube, type CubeWire } from "../../functions/_shared/cells/cube";
 import { Cube, noChoices } from "../lib/cube";
 import { choicesWhere, whereToChoices } from "../lib/choices";
@@ -28,7 +28,8 @@ CREATE TABLE sample_attr (gsm_id TEXT, gse_id TEXT, attr TEXT, value_norm TEXT, 
 CREATE TABLE ontology_term (term_id TEXT PRIMARY KEY, ontology TEXT, label TEXT);
 CREATE TABLE ontology_closure (term_id TEXT, ancestor_id TEXT, distance INTEGER);
 CREATE TABLE ontology_label (label_norm TEXT, term_id TEXT);
-CREATE TABLE sample_perturbation (gsm_id TEXT, gse_id TEXT, idx INTEGER, perturbation_type TEXT, agent TEXT, agent_id TEXT, role TEXT);
+CREATE TABLE sample_perturbation (gsm_id TEXT, gse_id TEXT, idx INTEGER, perturbation_type TEXT, agent TEXT, agent_id TEXT, role TEXT, dose_value REAL, dose_unit TEXT, duration_value REAL, duration_unit TEXT);
+CREATE TABLE study_design_class (gse_id TEXT PRIMARY KEY, design_class TEXT);
 CREATE TABLE design_factor (gse_id TEXT, factor_id TEXT, name TEXT, type TEXT);
 CREATE TABLE design_level (gse_id TEXT, factor_id TEXT, level_id TEXT, label TEXT, standard TEXT, role TEXT);
 CREATE TABLE design_unit (gse_id TEXT, unit_id TEXT, gsm_id TEXT);
@@ -83,8 +84,8 @@ async function catalog() {
   prop("GSM1", "GSE1", "suspension_type", "cell");
   prop("GSM2", "GSE1", "suspension_type", "cell");
   run(`INSERT INTO sample_attr VALUES ('GSM1', 'GSE1', 'donor', 'D1', NULL, NULL, 'geo')`);
-  run(`INSERT INTO sample_perturbation VALUES ('GSM4', 'GSE3', 0, 'small molecule', 'dexamethasone', 'CHEBI:41879', 'perturbed')`);
-  run(`INSERT INTO sample_perturbation VALUES ('GSM5', 'GSE3', 0, 'small molecule', 'dimethyl sulfoxide', 'CHEBI:28262', 'vehicle control')`);
+  run(`INSERT INTO sample_perturbation (gsm_id, gse_id, idx, perturbation_type, agent, agent_id, role) VALUES ('GSM4', 'GSE3', 0, 'small molecule', 'dexamethasone', 'CHEBI:41879', 'perturbed')`);
+  run(`INSERT INTO sample_perturbation (gsm_id, gse_id, idx, perturbation_type, agent, agent_id, role) VALUES ('GSM5', 'GSE3', 0, 'small molecule', 'dimethyl sulfoxide', 'CHEBI:28262', 'vehicle control')`);
   run(`INSERT INTO design_factor VALUES ('GSE3', 'F1', 'treatment', 'treatment')`);
   run(`INSERT INTO design_level VALUES ('GSE3', 'F1', 'F1.a', 'Dex', 'dexamethasone, 100 nM', 'test')`);
   run(`INSERT INTO design_level VALUES ('GSE3', 'F1', 'F1.b', 'DMSO', 'vehicle (DMSO)', 'reference')`);
@@ -177,6 +178,87 @@ describe("perturbation summary", () => {
   });
 });
 
+describe("suspension type from the assay", () => {
+  it("fixes it where the CELLxGENE table allows one value, and not where it allows two", () => {
+    expect(suspensionByAssay("EFO:0010961")).toBe("na");
+    expect(suspensionByAssay("EFO:0008992")).toBe("na");
+    expect(suspensionByAssay("EFO:0007045")).toBe("nucleus");
+    for (const t of ["EFO:0008796", "EFO:0008919", "EFO:0700003", "EFO:0008877", "EFO:0008679", "EFO:0008853", "EFO:0008953"]) expect(suspensionByAssay(t), t).toBe("cell");
+    for (const t of ["EFO:0009922", "EFO:0009900", "EFO:0030004", "EFO:0008722", "EFO:0008780", "EFO:0009919", "EFO:0030028"]) expect(suspensionByAssay(t), t).toBeNull();
+    expect(suspensionByAssay("EFO:0030059")).toBeNull();
+  });
+});
+
+describe("perturbation status and modality", () => {
+  const P = (type: string, role = "perturbed") => ({ type, role });
+  it("earns none from the study, never from absent rows", () => {
+    expect(perturbationStatus([], false)).toBeNull();
+    expect(perturbationStatus([], true)).toBe("none");
+    expect(perturbationStatus([P("small molecule")], true)).toBe("perturbed");
+    expect(perturbationStatus([P("small molecule", "vehicle control")], false)).toBe("control");
+    expect(perturbationStatus([P("CRISPRko"), P("CRISPRko", "non-targeting guide control")], false)).toBe("perturbed");
+  });
+  it("takes natural genetic variants off the axis", () => {
+    expect(perturbationStatus([P("natural genetic variant")], false)).toBeNull();
+    expect(perturbationStatus([P("natural genetic variant", "wild-type control")], false)).toBeNull();
+    expect(perturbationStatus([P("natural genetic variant")], true)).toBe("none");
+    expect(perturbationSummary([P("natural genetic variant"), P("natural genetic variant", "wild-type control")])).toBeNull();
+    expect(perturbationModalities([P("natural genetic variant")])).toEqual([]);
+  });
+  it("groups every stored type except the natural variant, deterministically", () => {
+    expect(Object.keys(MODALITY_BY_TYPE).sort()).toEqual(Object.keys(PERTURBATION_TYPES).filter((t) => t !== "natural genetic variant").sort());
+    expect(new Set(Object.values(MODALITY_BY_TYPE))).toEqual(new Set(PERTURBATION_MODALITIES));
+    expect(MODALITY_BY_TYPE["germline knockout or knock-in"]).toBe("germline_model");
+    expect(["irradiation", "other physical"].map((t) => MODALITY_BY_TYPE[t])).toEqual(["physical", "physical"]);
+    expect(["cell therapy", "injury or surgery", "co-culture", "other"].map((t) => MODALITY_BY_TYPE[t])).toEqual(["other", "other", "other", "other"]);
+  });
+  it("exports CELLxGENE perturbation_types", () => {
+    expect(CXG_PERTURBATION_TYPE.antibody).toBe(CXG_PERTURBATION_TYPE.cytokine_ligand);
+    expect(cxgPerturbationTypes(perturbationModalities([P("CRISPRi"), P("antibody"), P("small molecule", "vehicle control"), P("infection")]))).toBe("chemical || genetic || protein");
+    expect(cxgPerturbationTypes(["infection", "other"])).toBe("");
+  });
+});
+
+describe("perturbation status in the snapshot", async () => {
+  const db = createTestD1(SCHEMA);
+  const run = (sql: string, ...v: unknown[]) => db.raw.prepare(sql).run(...(v as never[]));
+  // GSE1 is determined observational (GSM1 has no rows, GSM2 only a natural variant); GSE2 has no determination (GSM3, no rows);
+  // GSE3 is a pooled CRISPR screen (GSM4 perturbed, GSM5 non-targeting)
+  const samples: [string, string][] = [["GSM1", "GSE1"], ["GSM2", "GSE1"], ["GSM3", "GSE2"], ["GSM4", "GSE3"], ["GSM5", "GSE3"]];
+  for (const g of ["GSE1", "GSE2", "GSE3"]) {
+    run(`INSERT INTO s1_study VALUES (?, 'r1')`, g);
+    run(`INSERT INTO gse_meta VALUES (?, 2024, 1, 2, 0, 0)`, g);
+    run(`INSERT INTO gse VALUES (?, '[]')`, g);
+  }
+  for (const [gsm, gse] of samples) {
+    run(`INSERT INTO s1_sample VALUES (?, ?, 'k', 'r1')`, gse, gsm);
+    run(`INSERT INTO gsm VALUES (?, ?, 'Homo sapiens', ?, 'Lung', NULL)`, gsm, gse, "10x 3'");
+    run(`INSERT INTO sample_qc VALUES (?, ?, '10xv3', 0, 100, 3000, 1000, 0.05, 0.9, 1)`, gsm, gse);
+  }
+  run(`INSERT INTO study_design_class VALUES ('GSE1', 'observational')`);
+  run(`INSERT INTO sample_perturbation (gsm_id, gse_id, idx, perturbation_type, agent, agent_id, role) VALUES ('GSM2', 'GSE1', 0, 'natural genetic variant', 'APOE E3/E3', NULL, 'perturbed')`);
+  run(`INSERT INTO sample_perturbation (gsm_id, gse_id, idx, perturbation_type, agent, agent_id, role) VALUES ('GSM4', 'GSE3', 0, 'CRISPRko', 'TP53', 'ENSG00000141510', 'perturbed')`);
+  run(`INSERT INTO sample_perturbation (gsm_id, gse_id, idx, perturbation_type, agent, agent_id, role) VALUES ('GSM5', 'GSE3', 0, 'CRISPRko', 'Non-targeting control', NULL, 'non-targeting guide control')`);
+  const facts = hydrateFacts(await buildFacts(db), 0, "d1");
+  it("labels none only in the observational study, and leaves other rowless samples unknown", () => {
+    expect(gsms({ perturbation_status: "none" }, facts)).toEqual(["GSM1", "GSM2"]);
+    expect(gsms({ perturbation_status: "perturbed" }, facts)).toEqual(["GSM4"]);
+    expect(gsms({ perturbation_status: "control" }, facts)).toEqual(["GSM5"]);
+    expect(gsms({ perturbation_status: "unknown" }, facts)).toEqual(["GSM3"]);
+  });
+  it("keeps the natural variant off modality and the deprecated alias, and the alias itself unchanged", () => {
+    expect(facts.perturbation[facts.index.get("GSM2")!]).toBe(0);
+    expect(gsms({ perturbation: "genetic" }, facts)).toEqual(["GSM4"]);
+    expect(gsms({ perturbation: "control" }, facts)).toEqual(["GSM5"]);
+    expect(gsms({ perturbation: "unknown" }, facts)).toEqual(["GSM1", "GSM2", "GSM3"]);
+    expect(gsms({ perturbation_modality: "crispr_ko" }, facts)).toEqual(["GSM4", "GSM5"]);
+    expect(gsms({ perturbation_type: "natural genetic variant" }, facts)).toEqual(["GSM2"]);
+  });
+  it("records the control string", () => {
+    expect(gsms({ control_label_source: "Non-targeting control" }, facts)).toEqual(["GSM5"]);
+  });
+});
+
 describe("new fields in cell search", async () => {
   const facts = await catalog();
   it("filters on sample_source, and the old fields are its aliases", () => {
@@ -210,6 +292,8 @@ describe("new fields in cell search", async () => {
     expect(gsms({ contrast_group: "GSE3.c1:test" }, facts)).toEqual(["GSM4"]);
     expect(gsms({ contrast_group: "GSE3.c1:reference" }, facts)).toEqual(["GSM5"]);
     expect(gsms({ is_primary_data: true }, facts)).toHaveLength(5);
+    expect(gsms({ sampled_site_condition: "healthy" }, facts)).toEqual(["GSM1"]);
+    expect(gsms({ sampled_site_condition: "unknown" }, facts)).toEqual(["GSM2", "GSM3", "GSM4", "GSM5"]);
   });
   it("reports values it does not know", () => {
     expect(() => gsms({ perturbation_agent: "no such drug" }, facts)).toThrow(QueryError);
@@ -329,5 +413,28 @@ describe("the search page's panels", async () => {
   it("says in words where two groups meet", () => {
     const res = buildContrast({ a: parseWhere({ disease: "COVID-19" }), b: parseWhere({ donor_status: "healthy" }), scope: "any", include_low_qc: false, limit: 50 }, index(), facts);
     expect(designText(res, "COVID-19", "Healthy")).toMatch(/one study holds both groups/i);
+  });
+});
+
+describe("a sample's perturbation rows replace the legacy property", () => {
+  it("a genotype row alone does not leave the sample reading as a control", async () => {
+    const db = createTestD1(SCHEMA);
+    const run = (sql: string, ...v: unknown[]) => db.raw.prepare(sql).run(...(v as never[]));
+    run(`INSERT INTO s1_study VALUES ('GSE9', 'r1')`);
+    run(`INSERT INTO gse_meta VALUES ('GSE9', 2024, 1, 2, 0, 0)`);
+    run(`INSERT INTO gse VALUES ('GSE9', '[]')`);
+    for (const gsm of ["GSM9", "GSM10"]) {
+      run(`INSERT INTO s1_sample VALUES ('GSE9', ?, 'k', 'r1')`, gsm);
+      run(`INSERT INTO gsm VALUES (?, 'GSE9', 'Homo sapiens', ?, NULL, NULL)`, gsm, "10x 3'");
+      run(`INSERT INTO sample_qc VALUES (?, 'GSE9', '10xv3', 0, 100, 3000, 1000, 0.05, 0.9, 1)`, gsm);
+      run(`INSERT INTO sample_property VALUES (?, 'GSE9', 'perturbation', 'control', 'geo', 0.9, NULL, 'v')`, gsm);
+    }
+    // GSM10 also carries a genotype row, which the three-value summary deliberately cannot place: the rows are the
+    // record, so the stale legacy "control" must not survive them
+    run(`INSERT INTO sample_perturbation (gsm_id, gse_id, idx, perturbation_type, agent, agent_id, role) VALUES ('GSM10', 'GSE9', 0, 'natural genetic variant', 'APOE E3/E3', NULL, 'perturbed')`);
+    const facts = hydrateFacts(await buildFacts(db), 0, "d1");
+    const bit = (g: string) => facts.perturbation[facts.gsm.indexOf(g)];
+    expect(bit("GSM9")).toBe(1 << (PERTURBATIONS as readonly string[]).indexOf("control"));
+    expect(bit("GSM10")).toBe(0);
   });
 });

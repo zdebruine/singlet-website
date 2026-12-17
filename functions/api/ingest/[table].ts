@@ -69,6 +69,7 @@ import {
   refreshRemaining,
 } from "../../_shared/catalog-refresh";
 import { acquireCrankLock, releaseCrankLock } from "../../_shared/crank-lock";
+import { validateAnnotations, validationMode, type AnnotationTable } from "../../_shared/annotation-vocab";
 import { serverError } from "../../_shared/errors";
 import { checkIngestToken } from "../../_shared/ingest-auth";
 import { estimateIngest, reserveWrites } from "../../_shared/write-budget";
@@ -95,6 +96,8 @@ interface Env {
   S1_ORIGIN?: string;
   /** Daily cap on estimated D1 rows written through this endpoint (default 1.5M); raise it for a planned bulk load. */
   D1_DAILY_WRITE_ROWS?: string;
+  /** Annotation checks (../../_shared/annotation-vocab): "report" (default) writes and lists issues, "enforce" refuses the post. */
+  ANNOTATION_VALIDATION?: string;
 }
 
 type ColKind = "text" | "int" | "real";
@@ -119,6 +122,8 @@ interface TableSpec {
   required?: string[];
   /** Created on demand — the table is not part of the original catalog schema. */
   ensure?: (db: D1Database) => Promise<void>;
+  /** Sample annotations: checked against the vocabulary and the ontology tables (../../_shared/annotation-vocab) before any write. */
+  annotations?: AnnotationTable;
 }
 
 /** The pipeline's QC vocabulary (scripts/pipeline/backfill_qc_flags.py). */
@@ -204,6 +209,7 @@ const TABLES: Record<string, TableSpec> = {
     stamp: "updated_at",
     enums: { source: ["geo", "pipeline", "model"] },
     required: ["gse_id", "attr", "value_norm", "source", "extractor_version"],
+    annotations: "sample_attr",
   },
   study_card: {
     noDerived: true,
@@ -424,6 +430,17 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, params }
     clean.push(out);
   }
 
+  // ── Annotation vocabulary (G47) ───────────────────────────────────────────
+  // report (default): the rows are written and the answer lists what enforce would refuse; enforce: any issue refuses the whole post.
+  let validation: Awaited<ReturnType<typeof validateAnnotations>> | undefined;
+  if (spec.annotations) {
+    const mode = validationMode(env.ANNOTATION_VALIDATION, new URL(request.url).searchParams.get("validate"));
+    validation = await validateAnnotations(spec.annotations, clean, mode, env.DB);
+    if (mode === "enforce" && validation.rows_with_issues > 0) {
+      return json({ error: `${validation.rows_with_issues} of ${clean.length} rows do not conform to the annotation vocabulary; nothing was written`, validation }, 422, origin);
+    }
+  }
+
   // ── Upsert ────────────────────────────────────────────────────────────────
   const stamp = nowIso();
   const pk = spec.pk ?? "gse_id";
@@ -501,7 +518,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, params }
     return serverError(e, `ingest ${table}`, { table, received: rows.length, written });
   }
 
-  return json({ ok: true, table, received: rows.length, written, ms: Date.now() - started }, 200, origin);
+  return json({ ok: true, table, received: rows.length, written, ms: Date.now() - started, ...(validation ? { validation } : {}) }, 200, origin);
 };
 
 // ── GET /api/ingest/index-next?n=25 ─────────────────────────────────────────

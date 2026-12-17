@@ -1,0 +1,716 @@
+{
+ "schema": "singlet.benchmark.capability",
+ "schema_version": "1.1.0",
+ "capability": "curation-sorted-population",
+ "kind": "curation",
+ "title": "Sorted population: curation",
+ "conclusion": "Sorted population: among samples that state their sorted type, the share of cells called that type or a finer one is 88.8% in T cell sorts, 89.2% in leukocyte sorts and 0.0% in pluripotent stem cell sorts (94.6% are called cultured cell instead). Consistency check, measured 2026-12-16; both sources can be wrong.",
+ "methods": "Two sources already in the catalog are compared; no labels were written by hand. Cells called the sorted type or a finer one, in samples that state that sort. These are consistency checks, not accuracy: both sources can be wrong, a sorted population is never pure, and a disagreement does not say which source is at fault.",
+ "status": "draft",
+ "generated_at": "2026-12-16T19:39:43.859Z",
+ "owner": "curation-benchmark",
+ "singlet": {
+  "version": "site",
+  "commit": "15901cc3e22e41dd88c6df67d2f5682235abdb2b",
+  "binary": "catalog index 20261216T1320Z-6ff95e11"
+ },
+ "tools": [
+  {
+   "name": "singlet.bio catalog",
+   "version": "20261216T1320Z-6ff95e11",
+   "role": "singlet"
+  },
+  {
+   "name": "GEO record",
+   "version": "as stored in the catalog",
+   "role": "truth"
+  }
+ ],
+ "datasets": [
+  {
+   "id": "sorted_gate",
+   "title": "Samples that state a sorted population",
+   "truth": "the population the authors say they sorted (sorted_cell_type), read from the sample's GEO record",
+   "data_kind": "real",
+   "n_cells": 23915351,
+   "accessions": {
+    "url": "https://singlet.bio/api/cells?sorted_cell_type=CL:0000084&limit=1"
+   }
+  }
+ ],
+ "metrics": [
+  {
+   "id": "sorted_cl_0000084",
+   "name": "T cell: cells called the sorted type or finer",
+   "unit": "fraction",
+   "category": "agreement",
+   "dataset": "sorted_gate",
+   "direction": "higher",
+   "singlet": {
+    "value": 0.8882
+   },
+   "rule": {
+    "type": "informational",
+    "rationale": "a consistency check has no agreed pass mark"
+   },
+   "pass": "na",
+   "notes": "5,002,730 of 5,632,262 cells in 689 samples; 2026-12-16"
+  },
+  {
+   "id": "sorted_cl_0000738",
+   "name": "leukocyte: cells called the sorted type or finer",
+   "unit": "fraction",
+   "category": "agreement",
+   "dataset": "sorted_gate",
+   "direction": "higher",
+   "singlet": {
+    "value": 0.8921
+   },
+   "rule": {
+    "type": "informational",
+    "rationale": "a consistency check has no agreed pass mark"
+   },
+   "pass": "na",
+   "notes": "21,335,700 of 23,915,351 cells in 3,587 samples; 2026-12-16"
+  },
+  {
+   "id": "sorted_cl_0002248",
+   "name": "pluripotent stem cell: cells called the sorted type or finer",
+   "unit": "fraction",
+   "category": "agreement",
+   "dataset": "sorted_gate",
+   "direction": "higher",
+   "singlet": {
+    "value": 0
+   },
+   "rule": {
+    "type": "informational",
+    "rationale": "a consistency check has no agreed pass mark"
+   },
+   "pass": "na",
+   "notes": "0 of 1,137,323 cells in 151 samples; 2026-12-16"
+  }
+ ],
+ "resources": [],
+ "code": [
+  {
+   "path": "scripts/benchmarks/curation-checks.mjs",
+   "url": "https://github.com/zdebruine/singlet-website/blob/main/scripts/benchmarks/curation-checks.mjs",
+   "role": "harness"
+  },
+  {
+   "path": "scripts/benchmarks/build-curation.mjs",
+   "url": "https://github.com/zdebruine/singlet-website/blob/main/scripts/benchmarks/build-curation.mjs",
+   "role": "metric"
+  }
+ ],
+ "caveats": [
+  "Consistency, not accuracy. A disagreement does not say which source is wrong.",
+  "Consistency, not accuracy: a sort is never pure and the authors can be wrong. The pluripotent and embryonic stem cell sorts agree for no cell because the labeller files cultured material under CL:0000010 cultured cell (94.6% of the pluripotent sort's cells); a sort of PBMC, bone marrow cells or mononuclear cells of marrow is a mixture and is not a claim about one type."
+ ],
+ "curation": {
+  "axis": "sorted-population",
+  "label": "Sorted population",
+  "question": "What the experimenters selected.",
+  "state": "measured",
+  "state_label": "measured",
+  "provenance": {
+   "classes": [
+    {
+     "class": "matched",
+     "share": null
+    }
+   ],
+   "note": "Mapped by label or synonym. The class of each value is not stored, so the share of each class cannot be reported yet."
+  },
+  "coverage": {
+   "as_of": "2026-12-16",
+   "index_version": "20261216T1320Z-6ff95e11",
+   "totals": {
+    "cells": 155434928,
+    "samples": 23182,
+    "studies": 3094
+   },
+   "fields": [
+    {
+     "name": "sorted_cell_type",
+     "label": "Sorted population",
+     "cells": 34745851,
+     "cells_share": 0.22353953160386192,
+     "samples": 5109,
+     "samples_share": 0.2203865067724959,
+     "studies": 703,
+     "studies_share": 0.22721396250808015
+    }
+   ]
+  },
+  "absence": {
+   "meaning": "Not recorded: most samples are not sorted, and a sample whose record names no population (all cells, live, unsorted) has none. It is not evidence that the sample was unsorted."
+  },
+  "how_well": {
+   "state": "measured",
+   "reason": null,
+   "checks": [
+    {
+     "id": "sorted_gate_agreement",
+     "name": "Cells called the sorted type or a finer one, in samples that state that sort",
+     "kind": "consistency",
+     "independent": true,
+     "date": "2026-12-16",
+     "n": 40,
+     "n_unit": "sorted populations with at least 100,000 cells",
+     "summary": "9 of 40 sorted populations agree for 80% or more of their cells; 5 agree for none.",
+     "headline": [
+      {
+       "gate": "CL:0000084",
+       "label": "T cell",
+       "cells": 5632262,
+       "same_or_finer_cells": 5002730,
+       "agreement": 0.8882275007803259,
+       "cultured_share": 0
+      },
+      {
+       "gate": "CL:0000738",
+       "label": "leukocyte",
+       "cells": 23915351,
+       "same_or_finer_cells": 21335700,
+       "agreement": 0.892134094122223,
+       "cultured_share": 0.02194339526942339
+      },
+      {
+       "gate": "CL:0002248",
+       "label": "pluripotent stem cell",
+       "cells": 1137323,
+       "same_or_finer_cells": 0,
+       "agreement": 0,
+       "cultured_share": 0.9458535525967557
+      }
+     ],
+     "rows": [
+      {
+       "gate": "CL:0000738",
+       "label": "leukocyte",
+       "composite": false,
+       "cells": 23915351,
+       "samples": 3587,
+       "studies": 406,
+       "same_or_finer_cells": 21335700,
+       "agreement": 0.892134094122223,
+       "agreement_among_called": 0.9043472732185717,
+       "cultured_share": 0.02194339526942339,
+       "median_sample_share": null
+      },
+      {
+       "gate": "CL:0000842",
+       "label": "mononuclear leukocyte",
+       "composite": false,
+       "cells": 19515674,
+       "samples": 2695,
+       "studies": 350,
+       "same_or_finer_cells": 17471696,
+       "agreement": 0.8952648010004676,
+       "agreement_among_called": 0.9077443547496736,
+       "cultured_share": 0.026890385645917225,
+       "median_sample_share": 0.9809160305343512
+      },
+      {
+       "gate": "CL:2000001",
+       "label": "peripheral blood mononuclear cell",
+       "composite": true,
+       "cells": 9787613,
+       "samples": 1392,
+       "studies": 145,
+       "same_or_finer_cells": 0,
+       "agreement": 0,
+       "agreement_among_called": 0,
+       "cultured_share": 0,
+       "median_sample_share": 0
+      },
+      {
+       "gate": "CL:0000542",
+       "label": "lymphocyte",
+       "composite": false,
+       "cells": 7102230,
+       "samples": 901,
+       "studies": 153,
+       "same_or_finer_cells": 6552498,
+       "agreement": 0.9225972687451688,
+       "agreement_among_called": 0.9275289982952712,
+       "cultured_share": 0.009180637630715987,
+       "median_sample_share": 0.9922210849539407
+      },
+      {
+       "gate": "CL:0000084",
+       "label": "T cell",
+       "composite": false,
+       "cells": 5632262,
+       "samples": 689,
+       "studies": 107,
+       "same_or_finer_cells": 5002730,
+       "agreement": 0.8882275007803259,
+       "agreement_among_called": 0.8926689243624335,
+       "cultured_share": 0,
+       "median_sample_share": 0.9694052203679931
+      },
+      {
+       "gate": "CL:0000034",
+       "label": "stem cell",
+       "composite": false,
+       "cells": 3787582,
+       "samples": 490,
+       "studies": 111,
+       "same_or_finer_cells": 233100,
+       "agreement": 0.06154322203453285,
+       "agreement_among_called": 0.07801972483236302,
+       "cultured_share": 0.5233193631187391,
+       "median_sample_share": 0
+      },
+      {
+       "gate": "CL:0000066",
+       "label": "epithelial cell",
+       "composite": false,
+       "cells": 2740163,
+       "samples": 415,
+       "studies": 80,
+       "same_or_finer_cells": 1588566,
+       "agreement": 0.5797341253056844,
+       "agreement_among_called": 0.750959046186908,
+       "cultured_share": 0.28452358491082463,
+       "median_sample_share": 0.8677227722772277
+      },
+      {
+       "gate": "CL:0002319",
+       "label": "neural cell",
+       "composite": false,
+       "cells": 2439839,
+       "samples": 256,
+       "studies": 51,
+       "same_or_finer_cells": 1334506,
+       "agreement": 0.5469647792333838,
+       "agreement_among_called": 0.6006285755692669,
+       "cultured_share": 0.3547135692150179,
+       "median_sample_share": 0.39248326885803064
+      },
+      {
+       "gate": "CL:0000763",
+       "label": "myeloid cell",
+       "composite": false,
+       "cells": 1912121,
+       "samples": 310,
+       "studies": 37,
+       "same_or_finer_cells": 1191086,
+       "agreement": 0.6229135080886617,
+       "agreement_among_called": 0.6988542785745341,
+       "cultured_share": 0.2808802371816428,
+       "median_sample_share": 0.980104941380313
+      },
+      {
+       "gate": "CL:0008001",
+       "label": "hematopoietic precursor cell",
+       "composite": false,
+       "cells": 1364629,
+       "samples": 213,
+       "studies": 27,
+       "same_or_finer_cells": 676791,
+       "agreement": 0.4959523797310478,
+       "agreement_among_called": 0.5316658850257234,
+       "cultured_share": 0.05678906134927515,
+       "median_sample_share": 0.46949095403977975
+      },
+      {
+       "gate": "CL:0000624",
+       "label": "CD4-positive, alpha-beta T cell",
+       "composite": false,
+       "cells": 1281360,
+       "samples": 132,
+       "studies": 24,
+       "same_or_finer_cells": 1207950,
+       "agreement": 0.9427093088593369,
+       "agreement_among_called": 0.9451234540371665,
+       "cultured_share": 0,
+       "median_sample_share": 0.9807873915375592
+      },
+      {
+       "gate": "CL:0002248",
+       "label": "pluripotent stem cell",
+       "composite": false,
+       "cells": 1137323,
+       "samples": 151,
+       "studies": 38,
+       "same_or_finer_cells": 0,
+       "agreement": 0,
+       "agreement_among_called": 0,
+       "cultured_share": 0.9458535525967557,
+       "median_sample_share": 0
+      },
+      {
+       "gate": "CL:0000037",
+       "label": "hematopoietic stem cell",
+       "composite": false,
+       "cells": 1071804,
+       "samples": 144,
+       "studies": 20,
+       "same_or_finer_cells": 195374,
+       "agreement": 0.18228519393471193,
+       "agreement_among_called": 0.1838954310869817,
+       "cultured_share": 0,
+       "median_sample_share": 0.06644858092100478
+      },
+      {
+       "gate": "CL:0000540",
+       "label": "neuron",
+       "composite": false,
+       "cells": 988890,
+       "samples": 103,
+       "studies": 21,
+       "same_or_finer_cells": 526354,
+       "agreement": 0.5322674918342788,
+       "agreement_among_called": 0.5985757564730072,
+       "cultured_share": 0.39577000475280366,
+       "median_sample_share": 0.7516640510850154
+      },
+      {
+       "gate": "CL:0002322",
+       "label": "embryonic stem cell",
+       "composite": false,
+       "cells": 803839,
+       "samples": 100,
+       "studies": 30,
+       "same_or_finer_cells": 0,
+       "agreement": 0,
+       "agreement_among_called": 0,
+       "cultured_share": 0.9266196340311929,
+       "median_sample_share": 0
+      },
+      {
+       "gate": "CL:0002092",
+       "label": "bone marrow cell",
+       "composite": true,
+       "cells": 799311,
+       "samples": 111,
+       "studies": 14,
+       "same_or_finer_cells": 28377,
+       "agreement": 0.03550182594759737,
+       "agreement_among_called": 0.03571113958012952,
+       "cultured_share": 0,
+       "median_sample_share": 0.015762309945599108
+      },
+      {
+       "gate": "CL:0000236",
+       "label": "B cell",
+       "composite": false,
+       "cells": 786776,
+       "samples": 89,
+       "studies": 23,
+       "same_or_finer_cells": 643572,
+       "agreement": 0.8179863137665613,
+       "agreement_among_called": 0.8245024713089867,
+       "cultured_share": 0.07111935290349476,
+       "median_sample_share": 0.9425467712733856
+      },
+      {
+       "gate": "CL:0000235",
+       "label": "macrophage",
+       "composite": false,
+       "cells": 779190,
+       "samples": 99,
+       "studies": 17,
+       "same_or_finer_cells": 194751,
+       "agreement": 0.24994032264274438,
+       "agreement_among_called": 0.29877712951442637,
+       "cultured_share": 0.5837151400813666,
+       "median_sample_share": 0.23713235294117646
+      },
+      {
+       "gate": "CL:0000499",
+       "label": "stromal cell",
+       "composite": false,
+       "cells": 754612,
+       "samples": 152,
+       "studies": 30,
+       "same_or_finer_cells": 482398,
+       "agreement": 0.6392662719384267,
+       "agreement_among_called": 0.7802750060251584,
+       "cultured_share": 0.1965765187937642,
+       "median_sample_share": 0.7557177218430066
+      },
+      {
+       "gate": "CL:0000576",
+       "label": "monocyte",
+       "composite": false,
+       "cells": 611961,
+       "samples": 145,
+       "studies": 10,
+       "same_or_finer_cells": 558530,
+       "agreement": 0.9126888805005547,
+       "agreement_among_called": 0.9145210279417423,
+       "cultured_share": 0.007771737087820956,
+       "median_sample_share": 0.9938152299961345
+      },
+      {
+       "gate": "CL:0000625",
+       "label": "CD8-positive, alpha-beta T cell",
+       "composite": false,
+       "cells": 526441,
+       "samples": 85,
+       "studies": 15,
+       "same_or_finer_cells": 348280,
+       "agreement": 0.661574611399948,
+       "agreement_among_called": 0.6622639966685239,
+       "cultured_share": 0,
+       "median_sample_share": 0.8293515358361775
+      },
+      {
+       "gate": "CL:0010004",
+       "label": "mononuclear cell of bone marrow",
+       "composite": true,
+       "cells": 511680,
+       "samples": 69,
+       "studies": 10,
+       "same_or_finer_cells": 0,
+       "agreement": 0,
+       "agreement_among_called": 0,
+       "cultured_share": 0,
+       "median_sample_share": 0
+      },
+      {
+       "gate": "CL:0000057",
+       "label": "fibroblast",
+       "composite": false,
+       "cells": 445516,
+       "samples": 101,
+       "studies": 22,
+       "same_or_finer_cells": 232066,
+       "agreement": 0.5208926278741953,
+       "agreement_among_called": 0.7471538956857695,
+       "cultured_share": 0.33295998347983013,
+       "median_sample_share": 0.6879284875572895
+      },
+      {
+       "gate": "CL:0000129",
+       "label": "microglial cell",
+       "composite": false,
+       "cells": 417037,
+       "samples": 55,
+       "studies": 8,
+       "same_or_finer_cells": 31174,
+       "agreement": 0.07475116116795393,
+       "agreement_among_called": 0.07592729256631521,
+       "cultured_share": 0.8081297342921612,
+       "median_sample_share": 0
+      },
+      {
+       "gate": "CL:0000099",
+       "label": "interneuron (sensu lato)",
+       "composite": false,
+       "cells": 401220,
+       "samples": 42,
+       "studies": 4,
+       "same_or_finer_cells": 358459,
+       "agreement": 0.8934225611883755,
+       "agreement_among_called": 0.8946087729105938,
+       "cultured_share": 0,
+       "median_sample_share": 0.9990563178019825
+      },
+      {
+       "gate": "CL:0000351",
+       "label": "trophoblast cell",
+       "composite": false,
+       "cells": 366512,
+       "samples": 32,
+       "studies": 6,
+       "same_or_finer_cells": 186036,
+       "agreement": 0.507585017680185,
+       "agreement_among_called": 0.5579227696404794,
+       "cultured_share": 0.19128705199284063,
+       "median_sample_share": 0.40811339198435975
+      },
+      {
+       "gate": "CL:0000623",
+       "label": "natural killer cell",
+       "composite": false,
+       "cells": 306282,
+       "samples": 64,
+       "studies": 13,
+       "same_or_finer_cells": 219880,
+       "agreement": 0.717900496927668,
+       "agreement_among_called": 0.7222464927292496,
+       "cultured_share": 0.030194396014130768,
+       "median_sample_share": 0.9689956225706094
+      },
+      {
+       "gate": "CL:0000115",
+       "label": "endothelial cell",
+       "composite": false,
+       "cells": 304661,
+       "samples": 46,
+       "studies": 14,
+       "same_or_finer_cells": 107257,
+       "agreement": 0.35205359399463665,
+       "agreement_among_called": 0.4282554272093144,
+       "cultured_share": 0.28584886152149436,
+       "median_sample_share": 0.7490851370468025
+      },
+      {
+       "gate": "CL:0000134",
+       "label": "mesenchymal stem cell",
+       "composite": false,
+       "cells": 302123,
+       "samples": 29,
+       "studies": 12,
+       "same_or_finer_cells": 2,
+       "agreement": 0.0000066198204042724325,
+       "agreement_among_called": 0.000006729769471746745,
+       "cultured_share": 0,
+       "median_sample_share": 0
+      },
+      {
+       "gate": "CL:0011020",
+       "label": "neural progenitor cell",
+       "composite": false,
+       "cells": 293684,
+       "samples": 15,
+       "studies": 4,
+       "same_or_finer_cells": 113864,
+       "agreement": 0.3877092385012462,
+       "agreement_among_called": 0.41177193857993216,
+       "cultured_share": 0.03674016970621485,
+       "median_sample_share": 0.12866980790141355
+      },
+      {
+       "gate": "CL:0000182",
+       "label": "hepatocyte",
+       "composite": false,
+       "cells": 292788,
+       "samples": 53,
+       "studies": 11,
+       "same_or_finer_cells": 121592,
+       "agreement": 0.4152902441356886,
+       "agreement_among_called": 0.6243331365048395,
+       "cultured_share": 0.3396074975750372,
+       "median_sample_share": 0.27059402691171647
+      },
+      {
+       "gate": "CL:0009004",
+       "label": "retinal cell",
+       "composite": false,
+       "cells": 243742,
+       "samples": 30,
+       "studies": 6,
+       "same_or_finer_cells": 128326,
+       "agreement": 0.5264829204650819,
+       "agreement_among_called": 0.603310719641942,
+       "cultured_share": 0.16279918930672596,
+       "median_sample_share": 0.7273368588470042
+      },
+      {
+       "gate": "CL:0001063",
+       "label": "neoplastic cell",
+       "composite": false,
+       "cells": 216332,
+       "samples": 22,
+       "studies": 6,
+       "same_or_finer_cells": 0,
+       "agreement": 0,
+       "agreement_among_called": 0,
+       "cultured_share": 0,
+       "median_sample_share": 0
+      },
+      {
+       "gate": "CL:0000646",
+       "label": "basal cell",
+       "composite": false,
+       "cells": 203516,
+       "samples": 33,
+       "studies": 3,
+       "same_or_finer_cells": 34932,
+       "agreement": 0.17164252442068437,
+       "agreement_among_called": 0.17166445525578652,
+       "cultured_share": 0,
+       "median_sample_share": 0.15130759651307596
+      },
+      {
+       "gate": "CL:0000138",
+       "label": "chondrocyte",
+       "composite": false,
+       "cells": 189904,
+       "samples": 17,
+       "studies": 3,
+       "same_or_finer_cells": 51744,
+       "agreement": 0.27247451343836887,
+       "agreement_among_called": 0.2734493491943539,
+       "cultured_share": 0,
+       "median_sample_share": 0.0003325942350332594
+      },
+      {
+       "gate": "CL:0011031",
+       "label": "monocyte-derived dendritic cell",
+       "composite": false,
+       "cells": 181325,
+       "samples": 13,
+       "studies": 2,
+       "same_or_finer_cells": 0,
+       "agreement": 0,
+       "agreement_among_called": 0,
+       "cultured_share": 0,
+       "median_sample_share": 0
+      },
+      {
+       "gate": "CL:0000786",
+       "label": "plasma cell",
+       "composite": false,
+       "cells": 153700,
+       "samples": 20,
+       "studies": 3,
+       "same_or_finer_cells": 139081,
+       "agreement": 0.904886141834743,
+       "agreement_among_called": 0.9054752604166667,
+       "cultured_share": 0,
+       "median_sample_share": 0.9803490492793467
+      },
+      {
+       "gate": "CL:0002178",
+       "label": "epithelial cell of stomach",
+       "composite": false,
+       "cells": 131123,
+       "samples": 20,
+       "studies": 1,
+       "same_or_finer_cells": 104574,
+       "agreement": 0.7975259870503268,
+       "agreement_among_called": 0.8059901654000894,
+       "cultured_share": 0,
+       "median_sample_share": 0.8126546099572763
+      },
+      {
+       "gate": "CL:0000312",
+       "label": "keratinocyte",
+       "composite": false,
+       "cells": 113248,
+       "samples": 12,
+       "studies": 4,
+       "same_or_finer_cells": 67009,
+       "agreement": 0.5917013987001978,
+       "agreement_among_called": 0.9434166807456215,
+       "cultured_share": 0.3423371715173778,
+       "median_sample_share": 0.3973607038123167
+      },
+      {
+       "gate": "CL:0000160",
+       "label": "goblet cell",
+       "composite": false,
+       "cells": 109237,
+       "samples": 8,
+       "studies": 1,
+       "same_or_finer_cells": 0,
+       "agreement": 0,
+       "agreement_among_called": 0,
+       "cultured_share": 1,
+       "median_sample_share": 0
+      }
+     ],
+     "reading": "Consistency, not accuracy: a sort is never pure and the authors can be wrong. The pluripotent and embryonic stem cell sorts agree for no cell because the labeller files cultured material under CL:0000010 cultured cell (94.6% of the pluripotent sort's cells); a sort of PBMC, bone marrow cells or mononuclear cells of marrow is a mixture and is not a claim about one type."
+    }
+   ]
+  }
+ }
+}

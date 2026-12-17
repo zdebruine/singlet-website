@@ -20,15 +20,15 @@
  *     quota?: Quota, model?: string }
  * Errors ({ error, message }): 401 not signed in, 400 bad body, 429 budget
  * (with quota), 404 no such study, 503 no model configured, 502 model failed.
- * Model calls are metered in tokens against the account's monthly allowance
- * (../_shared/spend); a refused call answers 429 with `allowance`.
+ * Model calls count toward the account's one monthly allowance
+ * (../_shared/ai-metered); a refused call answers 429 `allowance_used`.
  */
 import { studyServedSql } from "../_shared/withdrawals";
 import type { AppEnv } from "../_shared/env";
 import { CORS_HEADERS, handleOptions } from "../_shared/cors";
 import { sha256Hex } from "../_shared/hash";
 import { requireUser } from "../_shared/identity";
-import { consume, quotaMessage } from "../_shared/quota";
+import type { Quota } from "../_shared/quota";
 import { aiConfigured, modelLabel } from "../_shared/ai";
 import { runMeteredJson } from "../_shared/ai-metered";
 import { safeList } from "../_shared/json";
@@ -239,11 +239,7 @@ export const onRequestPost: PagesFunction<AppEnv> = async ({ env, request, waitU
     return json({ error: "ai_unavailable", message: "AI explanations are not available right now.", explanations, cached }, 503);
   }
 
-  const quota = await consume(env.DB, env, who.identity, "explain");
-  if (quota.exceeded) {
-    return json({ error: "quota_exceeded", message: quotaMessage(env, quota, "AI explanations"), quota, explanations, cached }, 429);
-  }
-
+  let quota: Quota | undefined;
   let generated: Record<string, string>;
   try {
     const metered = await runMeteredJson(
@@ -255,16 +251,19 @@ export const onRequestPost: PagesFunction<AppEnv> = async ({ env, request, waitU
         schema: EXPLAIN_SCHEMA,
         maxTokens: MODEL_MAX_TOKENS,
         timeoutMs: MODEL_TIMEOUT_MS,
+        daily: { kind: "explain", what: "AI explanations" },
       },
       waitUntil,
     );
     if (!metered.ok) {
       const refused = metered.reason === "allowance";
+      quota = metered.quota;
       return json(
-        { error: refused ? "allowance_used" : "ai_unavailable", message: metered.message, ...(metered.snapshot ? { allowance: metered.snapshot } : {}), explanations, cached },
+        { error: refused ? "allowance_used" : "ai_unavailable", message: metered.message, ...(quota ? { quota } : {}), ...(metered.snapshot ? { allowance: metered.snapshot } : {}), explanations, cached },
         refused ? 429 : 503,
       );
     }
+    quota = metered.quota;
     generated = explanationMap(metered.value, missing);
   } catch (e) {
     console.warn("[explain] model call failed:", String(e).slice(0, 300));

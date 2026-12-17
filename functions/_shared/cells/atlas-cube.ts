@@ -11,23 +11,85 @@
  * The header is the answer cube's wire (samples, terms, vocab, cell types, sexes, ancestries) without `rows`, plus each cell type's
  * ancestors (the ids a cell-type filter matches it by), the samples' QC tier, and each study's title, year, PubMed id and authors.
  */
+import { diseaseTree, type DiseaseNode } from "../disease-groups";
+import { tissueGeneral } from "../ontology-fields";
 import type { CellIndex } from "./atlas-index";
 import { buildCube, type CubeWire } from "./cube";
 import { joinOf, type CellSearchResult } from "./query";
-import type { SampleFacts } from "./sample-facts";
+import { normLabel, type SampleFacts } from "./sample-facts";
 
 export interface StudyInfo {
   title: string | null;
   pmid: string | null;
   authors: string | null;
+  /** of the paper, when PubMed has it (./publications.ts) */
+  journal?: string | null;
+  doi?: string | null;
+  /** the CELLxGENE collection of the same paper */
+  cellxgene?: string | null;
 }
 
 export interface AtlasHeader extends Omit<CubeWire, "rows" | "studies"> {
   n: number;
-  studies: { gse: string; title: string | null; year: number | null; pmid: string | null; authors: string | null }[];
+  studies: ({ gse: string; year: number | null } & StudyInfo)[];
   /** per cell type (same order as cell_types): every ancestor id it is matched by (the index's levels and the CL closure) */
   cell_type_anc: string[][];
+  /**
+   * What the page's find box matches besides a label: per term id the synonyms (normalised, never the label itself) of every term the
+   * header lists (cell types, and the ids of `terms`), and per term id its ancestors, most general first, with their labels in
+   * `anc_labels`, so a hit can show where it sits ("organ > lung") and the page can place a term under a parent.
+   */
+  term_syn: Record<string, string[]>;
+  term_anc: Record<string, string[]>;
+  anc_labels: Record<string, string>;
+  /** the diseases as a tree of rows (functions/_shared/disease-groups.ts), worked out here because it needs each term's full ancestor list */
+  disease_tree: DiseaseNode[];
+  /** per tissue term id, the organ it rolls up to (tissue_general, from its full ancestor list; `term_anc` is shortened) */
+  tissue_organ: Record<string, string>;
+  /** names and synonyms of the Cell Ontology terms that sit above a listed cell type but are not listed themselves, so "Treg" finds its subtypes */
+  cell_type_above: Record<string, string[]>;
   built_at: string;
+}
+
+/** Raise when the header changes: the atlas is cached as immutable under an address that carries this (functions/api/cells/atlas.ts). */
+export const ATLAS_LAYOUT = 4;
+
+const MAX_SYN = 8;
+const MAX_SYN_LEN = 48;
+const MAX_ANC = 6;
+
+/** Synonyms, ancestors and ancestor labels of the terms an atlas lists (see AtlasHeader). */
+export function termExtras(ids: Iterable<string>, facts: SampleFacts, labelOf: (id: string) => string | undefined): Pick<AtlasHeader, "term_syn" | "term_anc" | "anc_labels"> {
+  const want = new Set(ids);
+  const bySyn = new Map<string, string[]>();
+  for (const [syn, tids] of Object.entries(facts.synonyms)) for (const t of tids) if (want.has(t) && syn.length <= MAX_SYN_LEN) (bySyn.get(t) ?? bySyn.set(t, []).get(t)!).push(syn);
+  const term_syn: Record<string, string[]> = {};
+  const term_anc: Record<string, string[]> = {};
+  const anc_labels: Record<string, string> = {};
+  const breadth = (a: string) => facts.descendants.get(a)?.size ?? 0;
+  for (const t of want) {
+    const own = normLabel(labelOf(t) ?? "");
+    const syn = (bySyn.get(t) ?? []).filter((x) => x !== own).sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).slice(0, MAX_SYN);
+    if (syn.length) term_syn[t] = syn;
+    // general to specific: an ancestor with more descendants among the terms in use is more general
+    const anc = (facts.ancestors[t] ?? []).filter((a) => a !== t && labelOf(a)).sort((a, b) => breadth(b) - breadth(a) || (a < b ? -1 : 1));
+    if (anc.length) {
+      term_anc[t] = anc.slice(-MAX_ANC);
+      for (const a of term_anc[t]) anc_labels[a] = labelOf(a) as string;
+    }
+  }
+  return { term_syn, term_anc, anc_labels };
+}
+
+/** Names and synonyms of the cell types' unlisted Cell Ontology ancestors (see AtlasHeader.cell_type_above). */
+export function unlistedAbove(listed: (string | null)[], above: string[][], facts: SampleFacts): Record<string, string[]> {
+  const has = new Set(listed);
+  const want = new Set(above.flat().filter((a) => !has.has(a)));
+  const out: Record<string, string[]> = {};
+  for (const a of want) if (facts.labels[a]) out[a] = [normLabel(facts.labels[a])];
+  for (const [syn, ids] of Object.entries(facts.synonyms))
+    for (const t of ids) if (out[t] && syn.length <= MAX_SYN_LEN && out[t].length <= MAX_SYN && !out[t].includes(syn) && !/^cl:\d+$/i.test(syn)) out[t].push(syn);
+  return out;
 }
 
 /** The atlas cube's bytes (gzip) and its row count. */
@@ -70,8 +132,22 @@ export async function buildAtlasCube(idx: CellIndex, facts: SampleFacts, info: (
     ...rest,
     n,
     samples: { ...cube.samples, qc_tier: cube.samples.gsm.map((g) => facts.qc_tier[facts.index.get(g) ?? -1] ?? 0) },
-    studies: cube.studies.map((s) => ({ ...s, pmid: infoMemo.get(s.gse)?.pmid ?? null, authors: infoMemo.get(s.gse)?.authors ?? null })),
+    studies: cube.studies.map((s) => {
+      const x = infoMemo.get(s.gse);
+      return { ...s, pmid: x?.pmid ?? null, authors: x?.authors ?? null, ...(x?.journal ? { journal: x.journal } : {}), ...(x?.doi ? { doi: x.doi } : {}), ...(x?.cellxgene ? { cellxgene: x.cellxgene } : {}) };
+    }),
     cell_type_anc,
+    cell_type_above: unlistedAbove(ids, cell_type_anc, facts),
+    disease_tree: diseaseTree(cube.terms.disease ?? [], (id) => facts.ancestors[id] ?? []),
+    tissue_organ: Object.fromEntries((cube.terms.tissue ?? []).flatMap(([id]) => {
+      const g = tissueGeneral(id, facts.ancestors[id] ?? []);
+      return g ? [[id, g]] : [];
+    })),
+    ...termExtras(
+      [...ids.filter((x): x is string => !!x), ...Object.values(cube.terms).flatMap((l) => l.map(([id]) => id))],
+      facts,
+      (id) => idx.terms[id] ?? facts.labels[id]
+    ),
     built_at: new Date().toISOString(),
   };
   const head = new TextEncoder().encode(JSON.stringify(header));
@@ -114,6 +190,17 @@ export async function studyInfo(db: D1Database, gses: string[]): Promise<Map<str
       .bind(...part)
       .all<{ gse: string; title: string | null; p1: string | null; p2: string | null; authors: string | null; p3: string | null }>();
     for (const row of r.results ?? []) out.set(row.gse, { title: row.title, pmid: row.p3 || first(row.p1) || first(row.p2), authors: row.authors });
+  }
+  // the paper shown is the one whose PubMed id is shown
+  const [papers, also] = await Promise.all([
+    db.prepare(`SELECT pmid, journal, doi FROM publications WHERE journal <> ''`).all<{ pmid: string; journal: string; doi: string | null }>().catch(() => null),
+    db.prepare(`SELECT gse_id, atlas_id FROM study_also_in WHERE atlas = 'CELLxGENE'`).all<{ gse_id: string; atlas_id: string }>().catch(() => null),
+  ]);
+  const byPmid = new Map((papers?.results ?? []).map((p) => [p.pmid, p]));
+  const inCellxgene = new Map((also?.results ?? []).map((r) => [r.gse_id, r.atlas_id]));
+  for (const [gse, s] of out) {
+    const p = s.pmid ? byPmid.get(s.pmid) : undefined;
+    Object.assign(s, { journal: p?.journal, doi: p?.doi, cellxgene: inCellxgene.get(gse) });
   }
   return out;
 }

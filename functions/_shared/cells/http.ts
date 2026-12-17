@@ -4,27 +4,31 @@
  *
  *   where=<JSON filter>        tree or flat form (./query.ts parseWhere)
  *   <field>=a|b, not_<field>=x flat filters as parameters (AND-ed; | ORs values; numbers as min..max)
- *   q=<plain English>          read by ./nl.ts (vocabulary first; the catalog interpreter for words it cannot place, ai=0 to skip)
+ *   q=<plain English>          read by ./nl.ts (vocabulary first; ./nl-model.ts for words it cannot place, ai=0 to skip). A comparison
+ *                              is read into two named groups (question.groups); the filter is then the cells of either group.
  *   include_low_qc=1, limit=, offset=
  *
  * Answers are edge-cached by their canonical query (Cache API, 5 minutes), so a repeated question costs one cache read.
  */
+import { SEX_CELL_LINE_TEXT, SEX_CHECK_TEXT } from "../atlas-scope";
 import { withCellLines } from "./cell-lines";
 import { cachedJson, NO_CACHE_HEADER } from "../cache";
 import { CORS_HEADERS } from "../cors";
 import type { AppEnv, WaitUntil } from "../env";
-import type { Identity } from "../identity";
-import { interpretQuery } from "../interpret";
-import { loadRules } from "../vocab";
 import { configureS1, s1Url } from "../s1-urls";
 import { cellIndex, type CellIndex } from "./atlas-index";
 import { FIELDS, fieldDef, UNAVAILABLE } from "./fields";
-import { parseCellQuestion, toWhere, type Reading } from "./nl";
+import { parseCellQuestion, type NlParse, type Reading } from "./nl";
+import { withShared } from "./nl-compare";
+import { donorsIn } from "./contrast";
+import { readWordsWithModel, wordsForModel } from "./nl-model";
 import { canonicalWhere, cellPushdown, joinOf, labelIdsFor, leavesOf, parseWhere, QueryError, relaxations, rowScanWhere, runCellQuery, SET_FIELDS, type CellQuery, type Expr } from "./query";
 import { sampleFacts, type SampleFacts } from "./sample-facts";
 import { siteOrigin } from "../channel";
 import { PAGE_CELLS_MAX, slicePage, slicePython } from "./slice";
 import { workerHeaders } from "./export";
+import { allowanceResponse, chargeLater, chargeOrRefuse, SITE_COST_MICROS } from "../usage";
+import { isSiteRequest, type Identity } from "../identity";
 import { buildCube, studyTitles } from "./cube";
 
 export const CELLS_CACHE_TTL = 300;
@@ -33,10 +37,14 @@ const RESERVED = new Set(["where", "q", "include_low_qc", "limit", "offset", "ai
 export const LABEL_CAVEATS = [
   "Cell types are called by singlet's pipeline from each cell's expression (Cell Ontology). Agreement with authors' own labels was measured once, per study on 16 studies of an earlier release, at four depths: compartment 0.84, lineage 0.75, cell type 0.43, subtype 0.32. It has not yet been remeasured on current samples, and it measures agreement with the labels authors assigned, not accuracy against independent truth. Filters at cell-type and subtype depth are previews: expect many wrong calls there; lineage-level terms (T cell, B cell, myeloid cell) are the reliable ones.",
   "A calibrated cell-type model and its benchmark against CellTypist, scANVI, Seurat mapping and SingleR exist in the singlet package but do not produce the served labels; the labels served are the guide labels described above.",
-  "Chromosomal sex is called per cell from XIST and chrY expression; at sample level it agrees with GEO's recorded sex for 98.1% of samples. A cell without enough signal is 'unknown' and a mixed call 'ambiguous'.",
+  `Chromosomal sex is called per cell from XIST and chrY expression. ${SEX_CHECK_TEXT} ${SEX_CELL_LINE_TEXT} A cell without enough signal is 'unknown' and a mixed call 'ambiguous'.`,
   "Genetic ancestry is called only for human donors with enough covered sites; cells without a call are left out of an ancestry filter.",
   "Tissue, disease and developmental stage are sample facts mapped from GEO text to UBERON / MONDO / HsapDv-MmusDv: a cell inherits its sample's terms, and samples whose GEO record does not say are 'not recorded'.",
 ];
+
+/** What every cell total counts, and why it can trail the headline numbers of /api/stats. */
+const SERVED_BASIS =
+  "QC-passed samples of downloadable studies, exclusions applied (include_low_qc adds low-QC samples). /api/stats counts by the same rule on the live catalog; the cell index is rebuilt daily, so these totals are as of index_created_at and can trail it.";
 
 export interface ParsedRequest {
   query: CellQuery;
@@ -120,7 +128,6 @@ export async function loadInputs(env: AppEnv, waitUntil: WaitUntil): Promise<Inp
   return { idx: withCellLines(idx, facts), facts, ms: { index: msIndex, facts: msFacts }, cold: { index: !wasWarm, facts: facts.source } };
 }
 
-/** The natural-language reading: vocabulary first, then the catalog interpreter for what is left (charged to the caller's AI allowance). */
 /** A question that placed no term must not fall through to "every cell": it is an error that names what was not understood. */
 export function assertQuestionUnderstood(q: string, nl: { where: Expr | null; readings: unknown[]; unparsed: string[] }, hasWhere: boolean): void {
   const content = nl.unparsed.filter((w) => w.length > 2);
@@ -128,59 +135,117 @@ export function assertQuestionUnderstood(q: string, nl: { where: Expr | null; re
     throw new QueryError(`Could not place ${content.map((w) => `"${w}"`).join(", ")} in the vocabulary. Use an ontology id (CL:0000084), a label or a synonym; GET /api/cells/fields lists the fields.`, { unparsed: content, q });
 }
 
-export async function readQuestion(
-  env: AppEnv,
-  identity: Identity,
-  waitUntil: WaitUntil,
-  p: ParsedRequest,
-  inputs: Inputs
-): Promise<{ readings: Reading[]; unparsed: string[]; source: string; model?: string; note?: string; amount?: number; cacheable: boolean; where: Expr | null }> {
-  const nl = parseCellQuestion(p.q!, inputs.idx, inputs.facts);
-  let readings = nl.readings;
+/** The question, read: vocabulary first, then the model for the words it could not place (./nl-model.ts; charged to the caller's AI allowance). */
+export interface QuestionReading {
+  readings: Reading[];
+  unparsed: string[];
+  used: string[];
+  notes: string[];
+  groups?: NlParse["groups"];
+  contrasts?: NlParse["contrasts"];
+  balance?: NlParse["balance"];
+  match?: boolean;
+  source: string;
+  model?: string;
+  note?: string;
+  amount?: number;
+  cacheable: boolean;
+  where: Expr | null;
+}
+
+export async function readQuestion(env: AppEnv, identity: Identity, waitUntil: WaitUntil, p: ParsedRequest, inputs: Inputs): Promise<QuestionReading> {
+  let nl = parseCellQuestion(p.q!, inputs.idx, inputs.facts);
   let source = "vocabulary";
   let model: string | undefined;
   let note: string | undefined;
   let cacheable = true;
-  const content = nl.unparsed.filter((w) => w.length > 2);
-  if (content.length && p.ai) {
-    const rules = await loadRules(env.DB, waitUntil);
-    const r = await interpretQuery(env, { db: env.DB, rules, waitUntil }, identity, content.join(" "));
-    if (r.degraded || r.quotaExceeded) cacheable = false;
-    if (r.quotaExceeded) note = r.quotaExceeded.message;
-    const i = r.interpreted;
-    const add = (field: string, values: string[], text: string) => {
-      if (!values.length || readings.some((x) => x.field === field)) return;
-      const def = fieldDef(field)!;
-      readings = [...readings, { text, field: def.name, level: def.level, values, labels: values, negated: false }];
-    };
-    const cts = i.cell_type.flatMap((c) => labelIdsFor(inputs.idx, inputs.facts, c));
-    add("cell_type", cts, i.cell_type.join(", "));
-    add("organism", i.organism.filter((o) => inputs.facts.vocab.organism.includes(o)), i.organism.join(", "));
-    add("tissue_group", i.tissue_group.filter((t) => inputs.facts.vocab.tissue_group.includes(t)), i.tissue_group.join(", "));
-    add("disease_group", i.disease_group.filter((t) => inputs.facts.vocab.disease_group.includes(t)), i.disease_group.join(", "));
-    add("assay", i.assay_family.filter((t) => inputs.facts.vocab.assay.includes(t)), i.assay_family.join(", "));
-    if (i.year_min !== null || i.year_max !== null) readings = [...readings, { text: "year", field: "year", level: "study", values: [`${i.year_min ?? ""}..${i.year_max ?? ""}`], labels: [], negated: false }];
-    if (r.source !== "vocabulary") {
-      source = `vocabulary+${r.source}`;
-      model = r.model;
+  const words = wordsForModel(nl.unparsed);
+  if (words.length && p.ai) {
+    const m = await readWordsWithModel(env, identity, waitUntil, p.q!, words, inputs.idx, inputs.facts);
+    if (m.degraded) cacheable = false;
+    if (m.note) note = m.note;
+    if (m.readings.length) {
+      nl = withShared(nl, m.readings, m.placed);
+      source = `vocabulary+${m.source}`;
+      model = m.model;
     }
   }
-  const where = toWhere(readings.filter((r) => r.field !== "year"));
-  const year = readings.find((r) => r.field === "year");
-  const withYear: Expr | null = year ? (where ? { and: [where, parseWhere({ year: year.values[0] })!] } : parseWhere({ year: year.values[0] })) : where;
-  const placed = new Set(readings.flatMap((r) => r.text.split(/[\s/,]+/)));
-  return { readings, unparsed: nl.unparsed.filter((w) => !placed.has(w)), source, model, note, amount: nl.amount, cacheable, where: withYear };
+  return {
+    readings: nl.readings,
+    unparsed: nl.unparsed,
+    used: nl.used,
+    notes: nl.notes,
+    ...(nl.groups ? { groups: nl.groups } : {}),
+    ...(nl.contrasts ? { contrasts: nl.contrasts } : {}),
+    ...(nl.balance !== undefined ? { balance: nl.balance } : {}),
+    ...(nl.match ? { match: true } : {}),
+    source,
+    model,
+    note,
+    amount: nl.amount,
+    cacheable,
+    where: nl.where,
+  };
+}
+
+/** A comparison's groups with their own counts (donors and samples as well as cells) and the terms their filters cover. */
+export const groupsCounted = (groups: NonNullable<NlParse["groups"]>, extra: Expr | null, query: CellQuery, inputs: Inputs): NonNullable<NlParse["groups"]> => contrastsCounted([groups], extra, query, inputs)[0];
+
+/** The same for several comparisons; a group they share is counted once. */
+export function contrastsCounted(contrasts: NonNullable<NlParse["contrasts"]>, extra: Expr | null, query: CellQuery, inputs: Inputs): NonNullable<NlParse["contrasts"]> {
+  const seen = new Map<string, Record<string, unknown>>();
+  const one = <G extends NonNullable<NlParse["groups"]>["a"]>(g: G): G => {
+    const where = g.where && extra ? { and: [g.where, extra] } : (g.where ?? extra);
+    const key = JSON.stringify(where);
+    let hit = seen.get(key);
+    if (!hit) {
+      const r = runCellQuery({ ...query, where, limit: 1, offset: 0 }, inputs.idx, inputs.facts);
+      hit = { counts: { cells: r.totals.cells, samples: r.totals.samples, studies: r.totals.studies, donors: donorsIn(r.perSample, inputs.facts) }, filters: r.filters };
+      seen.set(key, hit);
+    }
+    return { ...g, ...hit };
+  };
+  return contrasts.map((c) => ({ a: one(c.a), b: one(c.b) }));
+}
+
+/** What a response says about the question: the reading, the two groups of a comparison, and the words not used. */
+export function questionBody(q: string, nl: QuestionReading) {
+  return {
+    q,
+    readings: nl.readings,
+    unparsed: nl.unparsed,
+    used: nl.used,
+    ...(nl.notes.length ? { notes: nl.notes } : {}),
+    ...(nl.groups ? { groups: nl.groups } : {}),
+    ...(nl.contrasts ? { contrasts: nl.contrasts } : {}),
+    ...(nl.balance !== undefined ? { balance: nl.balance } : {}),
+    ...(nl.match ? { match: true } : {}),
+    source: nl.source,
+    ...(nl.model ? { model: nl.model } : {}),
+    ...(nl.note ? { note: nl.note } : {}),
+    ...(nl.amount ? { amount: nl.amount } : {}),
+  };
 }
 
 export function json(status: number, body: unknown, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), { status, headers: { ...CORS_HEADERS, "content-type": "application/json; charset=utf-8", ...headers } });
 }
 
+/**
+ * The refusal of a caller whose month is used up, for a search or contrast computed here. Pages of this site are not asked or charged
+ * (searching is free on the website); a script's request is charged, unless the edge cache answered it.
+ */
+export async function refuseApiCaller(env: AppEnv, request: Request, identity: Identity): Promise<Response | null> {
+  if (isSiteRequest(request)) return null;
+  const refusal = await chargeOrRefuse(env, identity, SITE_COST_MICROS.cells);
+  return refusal && allowanceResponse(refusal);
+}
+
 /** Run a whole /api/cells request (no caching here). */
-export async function cellSearchResponse(env: AppEnv, identity: Identity, waitUntil: WaitUntil, p: ParsedRequest): Promise<Response> {
+export async function cellSearchResponse(env: AppEnv, identity: Identity, waitUntil: WaitUntil, p: ParsedRequest, request: Request | null = null): Promise<Response> {
   const t0 = Date.now();
   const inputs = await loadInputs(env, waitUntil);
-  let nl: Awaited<ReturnType<typeof readQuestion>> | null = null;
+  let nl: QuestionReading | null = null;
   let where = p.query.where;
   if (p.q) {
     nl = await readQuestion(env, identity, waitUntil, p, inputs);
@@ -190,6 +255,11 @@ export async function cellSearchResponse(env: AppEnv, identity: Identity, waitUn
   const query: CellQuery = { ...p.query, where };
   const t1 = Date.now();
   const r = runCellQuery(query, inputs.idx, inputs.facts);
+  // each group of a comparison counted on its own: cells, samples, donors and studies, and the terms its filters cover
+  if (nl?.contrasts) {
+    const contrasts = contrastsCounted(nl.contrasts, p.query.where, query, inputs);
+    nl = { ...nl, groups: contrasts[0], contrasts };
+  } else if (nl?.groups) nl = { ...nl, groups: groupsCounted(nl.groups, p.query.where, query, inputs) };
   const evalMs = Date.now() - t1;
   // per-cell ranges: the cell index's row scan (data Worker), on the samples with matching cells
   let rowScan: Record<string, unknown> | null = null;
@@ -200,13 +270,13 @@ export async function cellSearchResponse(env: AppEnv, identity: Identity, waitUn
     const t = Date.now();
     const res = await fetch(s1Url("s1/cidx/query"), {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: workerHeaders(env, request, identity),
       body: JSON.stringify({ version: inputs.idx.version, where: w, return: "count", by: ["study"] }),
     });
     const a = (await res.json().catch(() => ({}))) as Record<string, unknown>;
     rowScan = res.ok
       ? { cells: a.count, complete: a.complete, cursor: a.cursor ?? null, rows_scanned: a.rows_scanned, by_study: ((a.groups as unknown[]) ?? []).slice(0, query.limit), ms: Date.now() - t, note: "Cells that also pass the per-cell ranges; the totals above count every cell of the other filters." }
-      : { error: a.message ?? a.error ?? `HTTP ${res.status}` };
+      : { error: a.message ?? a.error ?? `HTTP ${res.status}`, ...(a.error === "allowance_used" ? { code: "allowance_used" } : {}) };
   }
   const tc = Date.now();
   const cube = p.cube ? await buildCube(where, r, inputs.idx, inputs.facts, (g) => studyTitles(env.DB, g)) : null;
@@ -217,7 +287,7 @@ export async function cellSearchResponse(env: AppEnv, identity: Identity, waitUn
   if (query.include_low_qc) params.set("include_low_qc", "1");
   const body = {
     query: { where: where ? JSON.parse(canonicalWhere(where)) : null, include_low_qc: query.include_low_qc, limit: query.limit, offset: query.offset },
-    ...(nl ? { question: { q: p.q, readings: nl.readings, unparsed: nl.unparsed, source: nl.source, ...(nl.model ? { model: nl.model } : {}), ...(nl.note ? { note: nl.note } : {}), ...(nl.amount ? { amount: nl.amount } : {}) } } : {}),
+    ...(nl ? { question: questionBody(p.q!, nl) } : {}),
     totals: r.totals,
     ...(rowScan ? { row_scan: rowScan } : {}),
     studies: r.studies,
@@ -237,7 +307,7 @@ export async function cellSearchResponse(env: AppEnv, identity: Identity, waitUn
       index_created_at: inputs.idx.created_at,
       facts_built_at: inputs.facts.built_at,
       release_policy: inputs.facts.policy,
-      served: "QC-passed samples of downloadable studies, exclusions applied (include_low_qc adds low-QC samples)",
+      served: SERVED_BASIS,
     },
     caveats: LABEL_CAVEATS,
     ...(cube ? { cube } : {}),
@@ -247,11 +317,13 @@ export async function cellSearchResponse(env: AppEnv, identity: Identity, waitUn
     "Server-Timing": `inputs;dur=${Math.max(inputs.ms.index, inputs.ms.facts)}, eval;dur=${evalMs}, total;dur=${Date.now() - t0}`,
     "X-Cell-Index": inputs.idx.version,
   };
-  if (nl && !nl.cacheable) headers[NO_CACHE_HEADER] = "1";
+  // one visitor's refusal or a passing error is not the next visitor's answer
+  if ((nl && !nl.cacheable) || rowScan?.error) headers[NO_CACHE_HEADER] = "1";
   return json(200, body, headers);
 }
 
 export async function sliceResponse(env: AppEnv, request: Request, waitUntil: WaitUntil, p: ParsedRequest, identity: Identity): Promise<Response> {
+  chargeLater(env, identity, waitUntil, SITE_COST_MICROS.cells);
   const inputs = await loadInputs(env, waitUntil);
   let where = p.query.where;
   if (p.q) {
@@ -267,7 +339,7 @@ export async function sliceResponse(env: AppEnv, request: Request, waitUntil: Wa
     modalities: p.modalities,
     // only a personal API key means something to the data Worker (an MCP OAuth token does not)
     authorization: /^Bearer sk_live_/.test(request.headers.get("authorization") ?? "") ? request.headers.get("authorization") : null,
-    // name the caller (key, signed-in account or the visitor's address) so the data Worker counts them, not the site
+    // name the caller (key, signed-in account or the visitor's browser and address) so the data Worker counts them, not the site
     headers: workerHeaders(env, request, identity),
   });
   const params = new URLSearchParams();
@@ -341,22 +413,22 @@ export function fieldsBody(inputs: Inputs): Record<string, unknown> {
   const r = runCellQuery({ where: null, include_low_qc: false, limit: 1, offset: 0 }, idx, facts);
   const per = r.perSample;
   const totalCells = r.totals.cells;
-  const passSamples = facts.qc_tier.filter((t) => t === 0).length;
+  // The samples whose cells the index holds, as in /api/cells: the facts are newer than the index and can list samples it has not read yet.
+  const indexed = (i: number) => facts.qc_tier[i] === 0 && per[i] > 0;
+  const indexedSamples = r.totals.samples;
   const sampleCov = (has: (i: number) => boolean) => {
     let s = 0;
     let c = 0;
-    for (let i = 0; i < n; i++) if (facts.qc_tier[i] === 0 && has(i)) (s++, (c += per[i]));
-    return { samples: s, samples_share: round(s / passSamples), cells: c, cells_share: round(c / totalCells) };
+    for (let i = 0; i < n; i++) if (indexed(i) && has(i)) (s++, (c += per[i]));
+    return { samples: s, samples_share: round(s / Math.max(indexedSamples, 1)), cells: c, cells_share: round(c / totalCells) };
   };
-  const cellCov = (facet: { value: string; cells: number }[]) => {
-    const known = facet.filter((x) => x.value !== "unknown" && x.value !== "ambiguous").reduce((s, x) => s + x.cells, 0);
-    return { cells: known, cells_share: round(known / totalCells) };
-  };
+  /** from runCellQuery's own count over the whole dictionary: the facets are truncated and summing one undercounts */
+  const cellCov = (cells: number) => ({ cells, cells_share: round(cells / totalCells) });
   const has = (name: string) => sampleFieldHas(name, facts) ?? (() => true);
   const cov: Record<string, unknown> = {
-    cell_type: cellCov(r.facets.cell_type),
-    sex: cellCov(r.facets.sex),
-    ancestry: cellCov(r.facets.ancestry),
+    cell_type: cellCov(r.coverage.cell_type),
+    sex: cellCov(r.coverage.sex),
+    ancestry: cellCov(r.coverage.ancestry),
     ...Object.fromEntries(UNMAPPABLE.map((f) => [f, sampleCov(has(f))])),
     median_umi: sampleCov((i) => facts.umi[i] !== null),
     median_genes: sampleCov((i) => facts.genes[i] !== null),
@@ -398,8 +470,8 @@ export function fieldsBody(inputs: Inputs): Record<string, unknown> {
       question: "/api/cells?q=female%20CD8%20T%20cells%20from%20adult%20lung%20tumours",
       ontology: "Ontology fields match a term and every descendant (exact: true for the term alone). Values are ontology ids or labels and synonyms.",
     },
-    totals: { cells: totalCells, samples: passSamples, studies: r.totals.studies },
-    basis: { index_version: idx.version, facts_built_at: facts.built_at, release_policy: facts.policy },
+    totals: { cells: totalCells, samples: indexedSamples, studies: r.totals.studies },
+    basis: { index_version: idx.version, index_created_at: idx.created_at, facts_built_at: facts.built_at, release_policy: facts.policy, served: SERVED_BASIS },
     caveats: LABEL_CAVEATS,
   };
 }
@@ -413,7 +485,7 @@ function paramsObject(p: URLSearchParams): Record<string, string> {
 const round = (x: number) => Math.round(x * 10000) / 10000;
 
 export function errorResponse(e: unknown, where: string): Response {
-  if (e instanceof QueryError) return json(400, { error: "bad_query", message: e.message, ...e.detail }, { "Cache-Control": "no-store" });
+  if (e instanceof QueryError) return json(e.detail.status === 429 ? 429 : 400, { error: "bad_query", message: e.message, ...e.detail }, { "Cache-Control": "no-store" });
   console.error(`[cells ${where}]`, e instanceof Error ? (e.stack ?? e.message) : String(e));
   return json(503, { error: "unavailable", message: "Cell search could not answer right now. Try again in a minute." }, { "Cache-Control": "no-store" });
 }

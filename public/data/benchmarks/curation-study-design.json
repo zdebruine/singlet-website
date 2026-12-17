@@ -1,0 +1,122 @@
+{
+ "schema": "singlet.benchmark.capability",
+ "schema_version": "1.1.0",
+ "capability": "curation-study-design",
+ "kind": "curation",
+ "title": "Study design: curation",
+ "conclusion": "Not yet measured. No second source for this label exists in the catalog, so measuring it needs a hand-labeled reference set, which does not exist yet.",
+ "methods": "No measurement. No second source for this label exists in the catalog, so measuring it needs a hand-labeled reference set, which does not exist yet.",
+ "status": "draft",
+ "generated_at": "2026-12-16T19:39:43.859Z",
+ "owner": "curation-benchmark",
+ "singlet": {
+  "version": "site",
+  "commit": "15901cc3e22e41dd88c6df67d2f5682235abdb2b",
+  "binary": "catalog index 20261216T1320Z-6ff95e11"
+ },
+ "tools": [
+  {
+   "name": "singlet.bio catalog",
+   "version": "20261216T1320Z-6ff95e11",
+   "role": "singlet"
+  },
+  {
+   "name": "GEO record",
+   "version": "as stored in the catalog",
+   "role": "truth"
+  }
+ ],
+ "datasets": [],
+ "metrics": [],
+ "resources": [],
+ "code": [
+  {
+   "path": "scripts/benchmarks/curation-checks.mjs",
+   "url": "https://github.com/zdebruine/singlet-website/blob/main/scripts/benchmarks/curation-checks.mjs",
+   "role": "harness"
+  },
+  {
+   "path": "scripts/benchmarks/build-curation.mjs",
+   "url": "https://github.com/zdebruine/singlet-website/blob/main/scripts/benchmarks/build-curation.mjs",
+   "role": "metric"
+  }
+ ],
+ "caveats": [
+  "No second source for this label exists in the catalog, so measuring it needs a hand-labeled reference set, which does not exist yet."
+ ],
+ "curation": {
+  "axis": "study-design",
+  "label": "Study design",
+  "question": "The factors, levels and contrasts of each study.",
+  "state": "not-yet-measured",
+  "state_label": "not yet measured",
+  "provenance": {
+   "classes": [
+    {
+     "class": "model-candidate",
+     "share": null
+    }
+   ],
+   "note": "Model-curated and marked as candidates until confirmed. The class of each value is not stored, so the share of each class cannot be reported yet."
+  },
+  "coverage": {
+   "as_of": "2026-12-16",
+   "index_version": "20261216T1320Z-6ff95e11",
+   "totals": {
+    "cells": 155434928,
+    "samples": 23182,
+    "studies": 3094
+   },
+   "fields": [
+    {
+     "name": "design_factor",
+     "label": "Design factor",
+     "cells": 142585126,
+     "cells_share": 0.9173300225030503,
+     "samples": 21084,
+     "samples_share": 0.9094987490294194,
+     "studies": 2599,
+     "studies_share": 0.8400129282482224
+    },
+    {
+     "name": "design_level",
+     "label": "Design level",
+     "cells": 142585126,
+     "cells_share": 0.9173300225030503,
+     "samples": 21350,
+     "samples_share": 0.9209731688378915,
+     "studies": null,
+     "studies_share": null
+    },
+    {
+     "name": "design_role",
+     "label": "Design role",
+     "cells": 93234312,
+     "cells_share": 0.5998285790694354,
+     "samples": 14093,
+     "samples_share": 0.6079285652661548,
+     "studies": null,
+     "studies_share": null
+    },
+    {
+     "name": "contrast_group",
+     "label": "Contrast group",
+     "cells": 139716555,
+     "cells_share": 0.898874897667788,
+     "samples": 20936,
+     "samples_share": 0.9031144853765852,
+     "studies": null,
+     "studies_share": null
+    }
+   ]
+  },
+  "absence": {
+   "meaning": "Not recorded: the study has no curated design yet."
+  },
+  "how_well": {
+   "state": "not-yet-measured",
+   "reason": "No second source for this label exists in the catalog, so measuring it needs a hand-labeled reference set, which does not exist yet.",
+   "checks": []
+  }
+ }
+}

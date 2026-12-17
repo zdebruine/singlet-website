@@ -1,10 +1,12 @@
 import { wellKnown } from "./_shared/mcp-oauth";
 import { configureSiteOrigin } from "./_shared/channel";
+import { listingProof, type ListingEnv } from "./_shared/listing-verify";
 
 /**
  * Security headers for every Pages Function response (API, MCP, sign-in,
  * OAuth, sitemap). Also answers the OAuth discovery documents under
- * /.well-known/ (mcp-oauth.ts), which have no route file of their own.
+ * /.well-known/ (mcp-oauth.ts) and the directories' domain proofs
+ * (listing-verify.ts), which have no route file of their own.
  * Static files get theirs from public/_headers; keep the lists in step. A
  * header a handler already set is left alone.
  *
@@ -43,8 +45,8 @@ export function isDataPath(pathname: string): boolean {
   );
 }
 
-export const onRequest: PagesFunction<{ CHANNEL?: string }> = async ({ request, next, env }) => {
+export const onRequest: PagesFunction<{ CHANNEL?: string } & ListingEnv> = async ({ request, next, env }) => {
   configureSiteOrigin(env ?? {});
-  const res = wellKnown(request) ?? (await next());
+  const res = wellKnown(request) ?? listingProof(request, env) ?? (await next());
   return isDataPath(new URL(request.url).pathname) ? withSecurityHeaders(res) : res;
 };

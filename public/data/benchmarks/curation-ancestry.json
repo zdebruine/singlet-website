@@ -1,0 +1,102 @@
+{
+ "schema": "singlet.benchmark.capability",
+ "schema_version": "1.1.0",
+ "capability": "curation-ancestry",
+ "kind": "curation",
+ "title": "Ancestry: curation",
+ "conclusion": "Not yet measured. No second source for this label exists in the catalog, so measuring it needs a hand-labeled reference set, which does not exist yet. A stated-against-called check is possible (donor_ancestry covers 662 samples) and has not been run.",
+ "methods": "No measurement. No second source for this label exists in the catalog, so measuring it needs a hand-labeled reference set, which does not exist yet. A stated-against-called check is possible (donor_ancestry covers 662 samples) and has not been run.",
+ "status": "draft",
+ "generated_at": "2026-12-16T19:39:43.859Z",
+ "owner": "curation-benchmark",
+ "singlet": {
+  "version": "site",
+  "commit": "15901cc3e22e41dd88c6df67d2f5682235abdb2b",
+  "binary": "catalog index 20261216T1320Z-6ff95e11"
+ },
+ "tools": [
+  {
+   "name": "singlet.bio catalog",
+   "version": "20261216T1320Z-6ff95e11",
+   "role": "singlet"
+  },
+  {
+   "name": "GEO record",
+   "version": "as stored in the catalog",
+   "role": "truth"
+  }
+ ],
+ "datasets": [],
+ "metrics": [],
+ "resources": [],
+ "code": [
+  {
+   "path": "scripts/benchmarks/curation-checks.mjs",
+   "url": "https://github.com/zdebruine/singlet-website/blob/main/scripts/benchmarks/curation-checks.mjs",
+   "role": "harness"
+  },
+  {
+   "path": "scripts/benchmarks/build-curation.mjs",
+   "url": "https://github.com/zdebruine/singlet-website/blob/main/scripts/benchmarks/build-curation.mjs",
+   "role": "metric"
+  }
+ ],
+ "caveats": [
+  "No second source for this label exists in the catalog, so measuring it needs a hand-labeled reference set, which does not exist yet. A stated-against-called check is possible (donor_ancestry covers 662 samples) and has not been run."
+ ],
+ "curation": {
+  "axis": "ancestry",
+  "label": "Ancestry",
+  "question": "Genetic ancestry of the human donor.",
+  "state": "not-yet-measured",
+  "state_label": "not yet measured",
+  "provenance": {
+   "classes": [
+    {
+     "class": "measured",
+     "share": 1
+    }
+   ],
+   "note": "Called from the reads for donors with enough covered sites; the stated value is the record's own."
+  },
+  "coverage": {
+   "as_of": "2026-12-16",
+   "index_version": "20261216T1320Z-6ff95e11",
+   "totals": {
+    "cells": 155434928,
+    "samples": 23182,
+    "studies": 3094
+   },
+   "fields": [
+    {
+     "name": "ancestry",
+     "label": "Ancestry (from reads)",
+     "cells": 136993328,
+     "cells_share": 0.8813548522375871,
+     "samples": null,
+     "samples_share": null,
+     "studies": null,
+     "studies_share": null
+    },
+    {
+     "name": "donor_ancestry",
+     "label": "Donor ancestry (as stated)",
+     "cells": 4059116,
+     "cells_share": 0.026114568020387283,
+     "samples": 662,
+     "samples_share": 0.028556638771460616,
+     "studies": 45,
+     "studies_share": 0.014544279250161603
+    }
+   ]
+  },
+  "absence": {
+   "meaning": "Unknown: not called (too few covered sites, pooled donors, or a species other than human). The atlas stores one code for all of these."
+  },
+  "how_well": {
+   "state": "not-yet-measured",
+   "reason": "No second source for this label exists in the catalog, so measuring it needs a hand-labeled reference set, which does not exist yet. A stated-against-called check is possible (donor_ancestry covers 662 samples) and has not been run.",
+   "checks": []
+  }
+ }
+}

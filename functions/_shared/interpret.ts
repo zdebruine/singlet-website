@@ -26,7 +26,7 @@
  */
 import type { AppEnv, WaitUntil } from "./env";
 import type { Identity } from "./identity";
-import { consume, deniedQuota, quotaMessage, SIGN_IN_FOR_AI, type Quota } from "./quota";
+import { deniedQuota, SIGN_IN_FOR_AI, subjectKind, type Quota } from "./quota";
 import { aiConfigured, modelLabel } from "./ai";
 import { runMeteredJson } from "./ai-metered";
 import { nowIso } from "./session";
@@ -47,7 +47,7 @@ import {
 } from "./vocab";
 
 /** Bump whenever the parser policy, the prompt or its pinned examples change, so cached readings expire at once. */
-export const INTERPRET_RULES_VERSION = "13-compact";
+export const INTERPRET_RULES_VERSION = "14-cells";
 
 export type InterpretEnv = Pick<
   AppEnv,
@@ -1125,15 +1125,6 @@ export async function interpretQuery(
     };
   }
 
-  const quota = await consume(env.DB, env, identity, "search");
-  if (quota.exceeded) {
-    return {
-      interpreted: parsed.interpreted,
-      source: "vocabulary",
-      quotaExceeded: { quota, message: quotaMessage(env, quota, "AI searches") },
-    };
-  }
-
   try {
     const metered = await runMeteredJson(
       env,
@@ -1144,6 +1135,7 @@ export async function interpretQuery(
         schema: INTERPRET_SCHEMA,
         maxTokens: INTERPRET_MAX_TOKENS,
         timeoutMs: INTERPRET_TIMEOUT_MS,
+        daily: { kind: "search", what: "AI searches" },
       },
       ctx.waitUntil,
     );
@@ -1151,15 +1143,15 @@ export async function interpretQuery(
       return {
         interpreted: parsed.interpreted,
         source: "vocabulary",
-        quotaExceeded: { quota: { ...quota, exceeded: true }, message: metered.message },
+        quotaExceeded: { quota: metered.quota ?? { ...deniedQuota(), kind: subjectKind(identity) }, message: metered.message },
       };
     }
     const reading = validateModelReading(metered.value, query, ctx.rules);
     const model = modelLabel(env);
     writeCache(env.DB, ctx.waitUntil, qn, { reading, model });
-    return { interpreted: mergeReadings(parsed, reading), source: "model", quota, ...(model ? { model } : {}) };
+    return { interpreted: mergeReadings(parsed, reading), source: "model", ...(metered.quota ? { quota: metered.quota } : {}), ...(model ? { model } : {}) };
   } catch (e) {
     console.warn("[interpret] model reading failed, using the vocabulary reading:", String(e).slice(0, 300));
-    return { interpreted: parsed.interpreted, source: "vocabulary", quota, degraded: true };
+    return { interpreted: parsed.interpreted, source: "vocabulary", degraded: true };
   }
 }

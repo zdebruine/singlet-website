@@ -46,6 +46,8 @@ interface Props {
   active: ConditionFilter | null;
   onToggle: (f: ConditionFilter) => void;
   onShowRaw: () => void;
+  /** list the comparisons here (the study page lists them in its own section instead) */
+  comparisons?: boolean;
 }
 
 /**
@@ -53,7 +55,7 @@ interface Props {
  * Clicking a level filters the samples table to that level's samples. Replaces the GEO-characteristics table when a design exists; the raw
  * table stays one click away ("Show as deposited").
  */
-export function DesignPanel({ design, inFile, active, onToggle, onShowRaw }: Props) {
+export function DesignPanel({ design, inFile, active, onToggle, onShowRaw, comparisons = true }: Props) {
   const [showWeaker, setShowWeaker] = useState(false);
   const [showNotes, setShowNotes] = useState(false);
   const notes = design.conflicts.length + design.abstentions.length;
@@ -97,7 +99,7 @@ export function DesignPanel({ design, inFile, active, onToggle, onShowRaw }: Pro
         </div>
       )}
 
-      {design.tier !== "unresolved" && (
+      {comparisons && design.tier !== "unresolved" && (
         <div className="surface px-4 py-3">
           <h3 className="text-[14px] font-medium mb-2">Comparisons</h3>
           {design.comparisons.length === 0 && design.weaker.length === 0 && design.collapsed.length === 0 && (

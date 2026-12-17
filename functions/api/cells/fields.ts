@@ -6,20 +6,19 @@
 import { handleOptions } from "../../_shared/cors";
 import type { AppEnv } from "../../_shared/env";
 import { cachedJson, errorResponse, fieldsBody, json, loadInputs } from "../../_shared/cells/http";
-import { factsEpoch } from "../../_shared/cells/sample-facts";
+import { guarded, safeEpoch } from "../../_shared/cells/reliability";
 
-export const onRequestGet: PagesFunction<AppEnv> = async ({ request, env, waitUntil }) =>
-  cachedJson(
-    request,
-    waitUntil,
-    async () => {
+export const onRequestGet: PagesFunction<AppEnv> = ({ request, env, waitUntil }) =>
+  guarded(async () => {
+    const run = async () => {
       try {
         return json(200, fieldsBody(await loadInputs(env, waitUntil)));
       } catch (e) {
         return errorResponse(e, "fields");
       }
-    },
-    { ttl: 3600, key: `v=1&e=${encodeURIComponent(await factsEpoch(env.DB))}` }
-  );
+    };
+    const epoch = await safeEpoch(env.DB);
+    return epoch === null ? run() : cachedJson(request, waitUntil, run, { ttl: 3600, key: `v=1&e=${encodeURIComponent(epoch)}` });
+  });
 
 export const onRequestOptions: PagesFunction<AppEnv> = () => handleOptions();

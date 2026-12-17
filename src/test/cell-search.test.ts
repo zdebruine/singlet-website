@@ -4,16 +4,19 @@
 import { describe, expect, it } from "vitest";
 import type { CellIndex } from "../../functions/_shared/cells/atlas-index";
 import { hydrateFacts, ageYears, type FactsWire } from "../../functions/_shared/cells/sample-facts";
-import { normalizeOboId, canonicalWhere, cellPushdown, filterCellRows, parseWhere, QueryError, relaxations, rowScanWhere, runCellQuery } from "../../functions/_shared/cells/query";
+import { capped, normalizeOboId, canonicalWhere, cellPushdown, filterCellRows, parseWhere, QueryError, relaxations, rowScanWhere, runCellQuery } from "../../functions/_shared/cells/query";
 import { parseCellQuestion, readAges, readAmount } from "../../functions/_shared/cells/nl";
 import { assertQuestionUnderstood, cacheKey, fieldsBody, parseCellRequest, unmappedFor } from "../../functions/_shared/cells/http";
 import { cellLineTypes, sampleColumns } from "../../functions/_shared/cells/export";
 import { withCellLines } from "../../functions/_shared/cells/cell-lines";
-import { buildAtlasCube } from "../../functions/_shared/cells/atlas-cube";
-import { Cube, exactQc, NONE, noChoices, planParts, type Choices, type CubeWire } from "../lib/cube";
-import { anyOf, choicesWhere, scoped, whereToChoices, type FilterInfo } from "../lib/choices";
+import { buildAtlasCube, unlistedAbove } from "../../functions/_shared/cells/atlas-cube";
+import { Cube, exactQc, NONE, noChoices, planParts, absenceLabel, ABSENCE, type Choices, type CubeWire } from "../lib/cube";
+import { anyOf, choicesWhere, describeFields, scoped, whereToChoices, type FilterInfo } from "../lib/choices";
+import { choiceParams, choicesFrom, hasLink, MAX_LINK, withChoices } from "../lib/choice-link";
 import { decodeAtlas } from "../lib/atlas";
-import { atlasLevels, levelRows, NO_NOT_RECORDED, sortLevels, type SortBy } from "../lib/levels";
+import { DISEASE_BRANCHES, diseaseGroup, diseaseTree } from "../../functions/_shared/disease-groups";
+import { atlasLevels, levelRows, matchLevel, NO_NOT_RECORDED, sortLevels, type SortBy } from "../lib/levels";
+import { finestStages, LIFE_STAGES, stageGroups, stageRow, stageStart } from "../../functions/_shared/life-stages";
 import { cellTypeSentence, promptFor } from "../lib/prompt";
 
 const cellTypes = [
@@ -133,7 +136,7 @@ function makeFacts() {
       "CL:0000945": "lymphocyte of B lineage",
       CVCL_0004: "K-562",
     },
-    synonyms: { lung: ["UBERON:0002048"], liver: ["UBERON:0002107"], "lung cancer": ["MONDO:0008903"], cancer: ["MONDO:0004992"], tumor: ["MONDO:0005070"], "t cell": ["CL:0000084"], "k 562": ["CVCL_0004"], k562: ["CVCL_0004"] },
+    synonyms: { lung: ["UBERON:0002048"], liver: ["UBERON:0002107"], "lung cancer": ["MONDO:0008903"], cancer: ["MONDO:0004992"], tumor: ["MONDO:0005070"], "t cell": ["CL:0000084"], "k 562": ["CVCL_0004"], k562: ["CVCL_0004"], "cytotoxic t cell": ["CL:0000625"], tc: ["CL:0000625"], nsclc: ["MONDO:0008903"], hepatic: ["UBERON:0002107"] },
   };
   return hydrateFacts(wire, 0, "edge");
 }
@@ -277,6 +280,15 @@ describe("cell search: natural language", () => {
     expect(runCellQuery({ where: p.where, include_low_qc: false, limit: 5, offset: 0 }, idx, facts).totals.cells).toBe(100);
   });
 
+  it("reads the plain words for donors under 18", () => {
+    for (const q of ["pediatric T cells", "paediatric T cells", "T cells from children"]) {
+      const p = parseCellQuestion(q, idx, facts);
+      expect(p.unparsed, q).toEqual([]);
+      // HsapDv's pediatric stage ends at 15: ages 15 to 17 are named beside it
+      expect(p.readings.find((r) => r.field === "development_stage")?.values, q).toEqual(["HsapDv:0000264", "HsapDv:0000109", "HsapDv:0000110", "HsapDv:0000111"]);
+    }
+  });
+
   it("negates, ORs one field and leaves unknown words", () => {
     const p = parseCellQuestion("B cells or T cells not from liver in zorbland", idx, facts);
     expect(p.readings.map((r) => `${r.negated ? "not " : ""}${r.field}=${r.values.join("|")}`)).toEqual(["cell_type=CL:0000236|CL:0000084", "not tissue=UBERON:0002107"]);
@@ -383,6 +395,27 @@ describe("cell search: ages and sources in words", () => {
     expect(p.unparsed).toEqual([]);
     expect(p.readings.map((r) => r.field)).toEqual(["cell_type", "tissue"]);
   });
+  it("reads a disease and healthy donors as two sides, not two conditions on one donor", () => {
+    const both = { field: "disease", any: ["MONDO:0008903", "PATO:0000461"] };
+    for (const q of ["lung cancer versus healthy controls", "healthy donors vs. lung cancer", "lung cancer and healthy donors", "lung cancer vs normal"]) {
+      const p = parseCellQuestion(q, idx, facts);
+      expect([q, p.where, p.unparsed]).toEqual([q, both, []]);
+      expect(run(p.where).totals.samples, q).toBe(2);
+    }
+    // one side alone stays what it was, and "normal" is a donor only in a comparison
+    expect(parseCellQuestion("T cells from healthy donors", idx, facts).where).toEqual({ and: [{ field: "cell_type", any: ["CL:0000084"] }, { field: "donor_status", any: ["healthy"] }] });
+    expect(parseCellQuestion("lung cancer normal", idx, facts).unparsed).toEqual(["normal"]);
+    // two sides that share no kind of filter are each what they say
+    const vs = parseCellQuestion("lung cancer vs liver", idx, facts);
+    expect([vs.unparsed, vs.groups?.a.where, vs.groups?.b.where]).toEqual([[], { field: "disease", any: ["MONDO:0008903"] }, { field: "tissue", any: ["UBERON:0002107"] }]);
+    expect(parseCellQuestion("healthy donors not lung cancer", idx, facts).where).toEqual({ and: [{ field: "donor_status", any: ["healthy"] }, { not: { field: "disease", any: ["MONDO:0008903"] } }] });
+  });
+  it("reads a possessive name as the ontology writes it", () => {
+    const f = makeFacts();
+    f.labels["MONDO:0008903"] = "Alzheimer disease";
+    f.built_at += "-possessive";
+    expect(parseCellQuestion("Alzheimer's disease", idx, f)).toMatchObject({ where: { field: "disease", any: ["MONDO:0008903"] }, unparsed: [] });
+  });
   it("reads PBMCs as cells taken from blood", () => {
     const p = parseCellQuestion("T cells from PBMCs", idx, facts);
     expect(p.readings.map((r) => [r.field, r.values])).toEqual([
@@ -401,6 +434,21 @@ describe("cell search: vocabulary", () => {
     expect(cov.disease).toMatchObject({ samples: 2, cells: 230 });
     expect(cov.ancestry).toMatchObject({ cells: 150 });
     expect(b.fields.map((f) => f.name)).toEqual(expect.arrayContaining(["cell_type", "sex", "ancestry", "tissue", "disease", "development_stage", "study", "year"]));
+  });
+});
+
+describe("cell search: one set of totals", () => {
+  it("totals the vocabulary over the same samples as a search with no filter, and says when the index was built", () => {
+    // GSM3 is in the facts, which are live, but the daily index has not read it yet: it must not raise the sample count
+    const keep = ROWS.flatMap((r, i) => (r[0] === 3 ? [] : [i]));
+    const ahead: CellIndex = { ...idx, version: "20261028T0000Z-00000000", n: keep.length };
+    for (const k of ["ct", "sex", "anc", "so", "cells"] as const) (ahead as unknown as Record<string, unknown>)[k] = idx[k].filter((_: number, i: number) => keep.includes(i));
+    const all = runCellQuery({ where: null, include_low_qc: false, limit: 20, offset: 0 }, ahead, facts);
+    expect(all.totals).toMatchObject({ cells: 230, samples: 2, studies: 1 });
+    const b = fieldsBody({ idx: ahead, facts, ms: { index: 0, facts: 0 }, cold: { index: false, facts: "edge" } }) as { totals: Record<string, number>; basis: Record<string, unknown> };
+    expect(b.totals).toEqual({ cells: 230, samples: 2, studies: 1 });
+    expect(b.basis).toHaveProperty("index_created_at");
+    expect(b.basis.served).toMatch(/rebuilt daily/);
   });
 });
 
@@ -438,7 +486,14 @@ describe("cell export: sample columns", () => {
       age_years: 60,
       cell_line: null,
     });
+    // CELLxGENE's names and its words for "not stated" and "does not apply"
+    expect(cols.GSM1).toMatchObject({ organism_ontology_term_id: "NCBITaxon:9606", assay_stated: "10x 3'", is_primary_data: "True", self_reported_ethnicity_ontology_term_id: "unknown", ancestry_stated: null });
+    expect(cols.GSM3).toMatchObject({ self_reported_ethnicity: "na" });
     expect(cols.GSM3).toMatchObject({ organism: "Mus musculus", tissue: "liver", disease: null, cell_line: "K-562" });
+    const f = makeFacts();
+    f.termSamples.set("ancestry", new Map([["HANCESTRO:0016", [0]]]));
+    f.sets = { ...f.sets, donor_id: { "GSE1/D1": [0] }, genotype: { "APOE 3/3": [0], "TP53 knockout": [0] } };
+    expect(sampleColumns(f, ["GSM1"]).GSM1).toMatchObject({ self_reported_ethnicity: "African American", self_reported_ethnicity_ontology_term_id: "HANCESTRO:0568", donor_id: "GSE1/D1", genotype: "APOE 3/3 || TP53 knockout" });
     // the K-562 sample's cells take its line as cell type in the export
     expect(cellLineTypes(makeFacts(), ["GSM1", "GSM3", "GSM3"])).toEqual({ GSM3: { id: "CVCL_0004", label: "K-562" } });
   });
@@ -562,6 +617,11 @@ describe("atlas cube: the browser's recount and filters agree with the API", () 
       (c) => (c.out.tissue = new Set([NONE, liver])),
       (c) => (c.out.tissue = new Set([NONE, liver, lung])),
       (c) => (c.out.organism = new Set([1])),
+      // the fields that name a kind of sample list "not a ..." too, and it can be unchecked
+      (c) => (c.out.cell_line = new Set([NONE])),
+      (c) => (c.out.perturbation = new Set([NONE])),
+      (c) => (c.out.tumor_sample_type = new Set([NONE])),
+      (c) => (c.out.sorted = new Set([NONE])),
       (c) => c.studies.add(0),
       (c) => (c.age = [20, 70]),
       (c) => ((c.age = [20, 70]), (c.noAge = true)),
@@ -599,6 +659,36 @@ describe("atlas cube: the browser's recount and filters agree with the API", () 
       expect(unplaced).toEqual([]);
       expect([JSON.stringify(where), cube.recount(choices).cells]).toEqual([JSON.stringify(where), r.totals.cells]);
     }
+  });
+  it("choices survive the trip through the page's address", async () => {
+    const cube = await atlas();
+    const cases: ((c: Choices) => void)[] = [
+      () => {},
+      (c) => (c.out.disease = new Set([0])),
+      (c) => (c.out.disease = new Set([0, 1, NONE])),
+      (c) => ((c.out.cell_type = new Set([0, 2])), (c.out.sex = new Set([1]))),
+      (c) => (c.out.tissue = new Set([NONE])),
+      (c) => ((c.studies = new Set([1])), (c.low = true), (c.noAge = true), (c.age = [-0.5, 40])),
+      (c) => ((c.keep = new Set([0, 2])), (c.year = [2020, 2022]), (c.umi = [500, 20000])),
+    ];
+    for (const set of cases) {
+      const c = noChoices();
+      set(c);
+      const p = withChoices(new URLSearchParams("q=T cells&utm=x"), choiceParams(cube, c));
+      expect([p.get("q"), p.get("utm"), hasLink(p)]).toEqual(["T cells", "x", true]);
+      const back = choicesFrom(cube, new URLSearchParams(p.toString()));
+      expect(back).toEqual(c);
+      expect(cube.recount(back).cells).toBe(cube.recount(c).cells);
+    }
+    // a name the atlas no longer has is skipped; without f=1 the address carries no choices (old /browse links)
+    expect(choicesFrom(cube, new URLSearchParams("f=1&disease=MONDO_9999999"))).toEqual(noChoices());
+    expect(hasLink(new URLSearchParams("q=x&organism=human"))).toBe(false);
+    // the samples a comparison brought are its own part of the address
+    const origin = new Set([0, 1]);
+    expect(choiceParams(cube, { ...noChoices(), keep: new Set([1, 0]) }, origin).toString()).toBe("");
+    expect(choicesFrom(cube, choiceParams(cube, noChoices(), origin), origin).keep).toBeNull();
+    expect(choicesFrom(cube, new URLSearchParams("f=1&sex=male"), origin).keep).toBe(origin);
+    expect(hasLink(withChoices(new URLSearchParams("q=x"), new URLSearchParams({ studies: "G".repeat(MAX_LINK + 1) })))).toBe(false);
   });
   it("a filter on more than 100 values is split into leaves the API takes", () => {
     const vals = Array.from({ length: 250 }, (_, i) => `GSM${i}`);
@@ -743,4 +833,382 @@ describe("search page, round 3: panels keep their order, the prompt is plain wor
     expect(labels).toContain("10x 3' v3");
     expect(labels.join(" ")).not.toMatch(/\b10xv\d/);
   });
+});
+
+describe("facet counts survive the value cut", () => {
+  it("keeps the not-recorded row, so a wide facet never reads as complete", () => {
+    const many = Array.from({ length: 45 }, (_, k) => ({ value: `t${k}`, cells: 1000 - k }));
+    const out = capped([...many, { id: null, value: "unknown", label: "not recorded", cells: 3 }]);
+    expect(out.length).toBe(41); // 40 values plus the none-row
+    expect(out[out.length - 1]).toMatchObject({ value: "unknown", cells: 3 });
+    expect(out.filter((x) => x.value === "unknown").length).toBe(1);
+  });
+  it("cuts to the top values when nothing is missing", () => {
+    expect(capped(Array.from({ length: 45 }, (_, k) => ({ value: `t${k}`, cells: 1 }))).length).toBe(40);
+  });
+
+  it("field coverage counts the whole dictionary, not the facet's first 100 values", () => {
+    const N = 150;
+    const types = [
+      { code: 0, id: null, label: "unknown", anc: [] as string[] },
+      ...Array.from({ length: N }, (_, k) => ({ code: k + 1, id: `CL:${9000000 + k}`, label: `type ${k}`, anc: [] as string[] })),
+    ];
+    // one row per type, plus an unknown row big enough to sit inside the top 100 itself
+    const cells = [1000, ...Array.from({ length: N }, (_, k) => N - k)];
+    const wide: CellIndex = {
+      ...makeIndex(),
+      version: "20261027T2236Z-widedict", // its own version: the sample join is cached per index version
+      cellTypes: types,
+      n: N + 1,
+      ct: Uint16Array.from([0, ...Array.from({ length: N }, (_, k) => k + 1)]),
+      sex: new Uint8Array(N + 1),
+      anc: new Uint8Array(N + 1),
+      so: Uint32Array.from(new Array(N + 1).fill(1)),
+      cells: Uint32Array.from(cells),
+    };
+    const r = runCellQuery({ where: null, include_low_qc: false, limit: 1, offset: 0 }, wide, facts);
+    const known = (N * (N + 1)) / 2;
+    expect(r.facets.cell_type.length).toBe(100); // the facet is cut and loses a tail that still carries cells
+    expect(r.facets.cell_type.filter((x) => x.value !== "unknown").reduce((s, x) => s + x.cells, 0)).toBeLessThan(known);
+    expect(r.coverage.cell_type).toBe(known);
+    const body = fieldsBody({ idx: wide, facts }) as { fields: { name: string; coverage: { cells: number } | null }[] };
+    expect(body.fields.find((f) => f.name === "cell_type")?.coverage).toMatchObject({ cells: known });
+  });
+});
+
+describe("search rail: type-ahead by synonym and id, with ancestors", () => {
+  const atlas = async () => {
+    const info = async () => new Map([["GSE1", { title: "A study", year: 2021, pmid: "12345", authors: "Doe J, Roe R" }]]);
+    const built = await buildAtlasCube(idx, facts, info);
+    const raw = await new Response(new Blob([built.body]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    return new Cube(decodeAtlas(raw) as unknown as CubeWire);
+  };
+  const levelsOf = (c: Cube, field: string) => {
+    const rc = c.recount(noChoices());
+    return { rc, levels: atlasLevels(rc.fields[field], (k) => c.termInfo(field, k)) };
+  };
+
+  it("puts synonyms, ids and ancestors on the wire for the terms the page lists, never a synonym equal to the label", async () => {
+    const c = await atlas();
+    const cd8 = c.w.cell_types.find((t) => t.id === "CL:0000625")!.id!;
+    expect(c.w.term_syn?.[cd8]).toEqual(expect.arrayContaining(["cytotoxic t cell", "tc"]));
+    expect(c.w.term_syn?.["UBERON:0002048"] ?? []).not.toContain("lung");
+    expect(c.w.term_syn?.["MONDO:0008903"]).toContain("nsclc");
+    expect(c.w.term_anc?.["MONDO:0008903"]).toEqual(expect.arrayContaining(["MONDO:0004992", "MONDO:0005070"]));
+    expect(c.w.anc_labels?.["MONDO:0004992"]).toBe("cancer");
+    const inTree = (id: string) => (c.w.disease_tree ?? []).filter((n) => n.keys.includes((c.w.terms.disease ?? []).findIndex(([t]) => t === id))).map((n) => n.label);
+    expect(inTree("MONDO:0008903")[0]).toBe("Cancer and tumors");
+    expect(inTree("PATO:0000461")).toEqual([]);
+    expect(c.w.tissue_organ?.["UBERON:0002048"]).toBe("UBERON:0002048");
+    // only terms the atlas lists
+    expect(c.w.term_syn?.["CL:0000084"] ?? []).not.toContain("k562");
+  });
+
+  it("finds a cell type by synonym or id, with its cell count and the calls above it", async () => {
+    const c = await atlas();
+    const { levels } = levelsOf(c, "cell_type");
+    const find = (q: string) => levelRows(levels, [], "most", { find: q });
+    const bySyn = find("cytotoxic");
+    expect(bySyn.map((r) => r.label)).toEqual(["CD8-positive, alpha-beta T cell"]);
+    expect(bySyn[0].via).toBe("cytotoxic t cell");
+    expect(bySyn[0].atlas).toBeGreaterThan(0);
+    expect(bySyn[0].path).toEqual(["T cell"]);
+    expect(find("CL:0000625").map((r) => r.label)).toEqual(["CD8-positive, alpha-beta T cell"]);
+    expect(find("cl:0000625")[0].via).toBe("CL:0000625");
+    // a label match outranks a synonym match
+    expect(find("t cell")[0].label).toBe("T cell");
+    expect(find("tc").map((r) => r.via)).toContain("tc");
+    expect(find("zzz")).toEqual([]);
+  });
+
+  it("covers anatomy, disease and cell line, and 'healthy' finds normal", async () => {
+    const c = await atlas();
+    const names = (field: string, q: string) => levelRows(levelsOf(c, field).levels, [], "most", { find: q }).map((r) => r.label);
+    expect(names("tissue", "hepatic")).toEqual(["liver"]);
+    expect(names("disease", "nsclc")).toEqual(["lung cancer"]);
+    expect(names("disease", "healthy")).toEqual(["healthy donors (normal)"]);
+    expect(names("cell_line", "CVCL_0004")).toEqual(["K-562"]);
+    const lung = levelsOf(c, "tissue").levels.find((l) => l.label === "lung")!;
+    expect(lung.path).toEqual(["organ"]);
+    expect(lung.id).toBe("UBERON:0002048");
+  });
+
+  it("ranks id and synonym matches next to labels and keeps 'not recorded' last", () => {
+    const l = [
+      { key: NONE, label: "not stated by authors", atlas: 50 },
+      { key: 0, label: "regulatory T cell", atlas: 10, id: "CL:0000815", syn: ["treg", "t reg"] },
+      { key: 1, label: "Treg-like", atlas: 99 },
+    ];
+    expect(levelRows(l, [], "most", { find: "treg" }).map((r) => r.key)).toEqual([0, 1]);
+    expect(matchLevel(l[1], "T-reg")).toBeNull();
+    expect(matchLevel(l[1], "t reg")?.via).toBe("t reg");
+    expect(levelRows(l, [], "most", { find: "stated" }).map((r) => r.key)).toEqual([NONE]);
+  });
+});
+
+describe("search rail: coverage, absence and bars against recorded cells", () => {
+  const atlas = async () => {
+    const info = async () => new Map([["GSE1", { title: "A study", year: 2021, pmid: "12345", authors: "Doe J, Roe R" }]]);
+    const built = await buildAtlasCube(idx, facts, info);
+    const raw = await new Response(new Blob([built.body]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    return new Cube(decodeAtlas(raw) as unknown as CubeWire);
+  };
+
+  it("names the three kinds of absence, and every one of them is listed", async () => {
+    const cube = await atlas();
+    expect(ABSENCE.tissue.kind).toBe("unstated");
+    expect(ABSENCE.cell_line.kind).toBe("na");
+    expect(ABSENCE.sex.kind).toBe("uncalled");
+    expect(absenceLabel("perturbation")).toBe("not a perturbation study");
+    expect(absenceLabel("tissue")).toBe("not stated by authors");
+    expect(absenceLabel("ancestry")).toBe("not called");
+    const rc = cube.recount(noChoices());
+    // the perturbation panel lists the gap that used to be hidden
+    const rows = levelRows(atlasLevels(rc.fields.perturbation), rc.fields.perturbation, "most");
+    const gap = rows.find((r) => r.key === NONE);
+    expect(gap?.label).toBe("not a perturbation study");
+    expect(rows[rows.length - 1].key).toBe(NONE);
+    expect(gap!.cells).toBeGreaterThan(0);
+    for (const f of ["cell_line", "sorted", "tumor_sample_type", "perturbation"]) expect(levelRows(atlasLevels(rc.fields[f]), rc.fields[f], "az").some((r) => r.key === NONE), f).toBe(true);
+  });
+
+  it("the cells a choice leaves out for a missing value are the not-recorded row's cells", async () => {
+    const cube = await atlas();
+    const c = noChoices();
+    c.out.tissue = new Set([NONE]);
+    const rc = cube.recount(c);
+    const gap = rc.fields.tissue.find((v) => v.key === NONE)!;
+    expect(gap.out).toBe(true);
+    expect(gap.cells).toBe(cube.recount(noChoices()).cells - rc.cells);
+  });
+
+  it("groups a field's values under their organs, counting a sample once per organ", async () => {
+    const cube = await atlas();
+    const gs = cube.groupsOf("tissue");
+    const lung = cube.w.terms.tissue.findIndex((t) => t[1] === "lung");
+    const liver = cube.w.terms.tissue.findIndex((t) => t[1] === "liver");
+    // organ-level terms come from tissue_general; here lung and liver sit under none the fixture names, so no group is invented
+    for (const g of gs) expect(g.keys.length).toBeGreaterThan(0);
+    expect(new Set(gs.flatMap((g) => g.keys))).toEqual(new Set(gs.flatMap((g) => g.keys.filter((k) => k === lung || k === liver))));
+    const rc = cube.recount(noChoices());
+    gs.forEach((g, i) => expect(rc.groups?.tissue?.[i]).toBeLessThanOrEqual(rc.cells + 1e-6));
+  });
+});
+
+describe("search rail: cell types under two parents", () => {
+  // B and T are lymphocytes; "NK-like" is under both T and B (a multi-parent CL term); "lymphocyte" holds no cells of its own
+  const wire = (): CubeWire =>
+    ({
+      v: 1,
+      rows: { s: [0, 0, 0, 0], ct: [0, 1, 2, 3], sex: [0, 0, 0, 0], anc: [0, 0, 0, 0], n: [10, 20, 30, 40] },
+      samples: { gsm: ["GSM1"], study: [0] },
+      studies: [{ gse: "GSE1", title: null, year: 2021 }],
+      terms: {},
+      vocab: {},
+      cell_types: [
+        { id: "CL:1", label: "lymphocyte", parent: -1, depth: 0 },
+        { id: "CL:2", label: "T cell", parent: 0, depth: 1 },
+        { id: "CL:3", label: "B cell", parent: 0, depth: 1 },
+        { id: "CL:4", label: "NK-like", parent: 1, depth: 2 },
+      ],
+      cell_type_anc: [[], ["CL:1"], ["CL:1"], ["CL:1", "CL:2", "CL:3"]],
+      sexes: ["unknown"],
+      ancestries: [{ id: null, label: "unknown" }],
+      scan: null,
+      index_version: "t",
+    }) as unknown as CubeWire;
+
+  it("lists a call under each of its nearest parents and counts it once above them", () => {
+    const cube = new Cube(wire());
+    expect(cube.ctParent[3]).toBe(1);
+    expect(cube.ctAlso[3]).toEqual([2]);
+    expect(cube.ctAlsoKids.get(2)).toEqual([3]);
+    const rc = cube.recount(noChoices());
+    expect(rc.ctTree[1]).toBe(20 + 40); // T cell: itself and NK-like
+    expect(rc.ctTree[2]).toBe(30 + 40); // B cell: itself and NK-like
+    expect(rc.ctTree[0]).toBe(10 + 20 + 30 + 40); // lymphocyte: NK-like once
+    expect(cube.subtree(2).sort()).toEqual([2, 3]);
+  });
+
+  it("checking a parent unchecks its other parent's shared child only through that child", () => {
+    const cube = new Cube(wire());
+    const c = noChoices();
+    c.out.cell_type = new Set(cube.subtree(1)); // T cell and NK-like left out
+    const rc = cube.recount(c);
+    expect(rc.cells).toBe(10 + 30);
+  });
+
+  it("finds a cell type by an id and shows the calls above it", () => {
+    const cube = new Cube(wire());
+    const rc = cube.recount(noChoices());
+    const levels = atlasLevels(rc.fields.cell_type, (k) => cube.termInfo("cell_type", k));
+    const hit = levelRows(levels, [], "most", { find: "CL:4" });
+    expect(hit.map((r) => r.label)).toEqual(["NK-like"]);
+    expect(hit[0].path).toEqual(["lymphocyte", "T cell"]);
+  });
+});
+
+describe("search rail: organs, the disease tree, assays and life-stage bands", () => {
+  it("lists tissues under their organ and counts a sample once in an organ whatever tissues it carries", () => {
+    const wire = {
+      v: 1,
+      rows: { s: [0, 1], ct: [0, 0], sex: [0, 0], anc: [0, 0], n: [100, 50] },
+      // sample 0 carries both lung and bronchus; sample 1 only bronchus
+      samples: { gsm: ["GSM1", "GSM2"], study: [0, 0], tissue: [[0, 1], [1]], tissue_general: [[0], [0]] },
+      studies: [{ gse: "GSE1", title: null, year: 2021 }],
+      terms: { tissue: [["UBERON:1", "lung"], ["UBERON:2", "bronchus"]], tissue_general: [["UBERON:1", "lung"]] },
+      vocab: {},
+      cell_types: [{ id: null, label: "unknown", parent: -1, depth: 0 }],
+      sexes: ["unknown"],
+      ancestries: [{ id: null, label: "unknown" }],
+      scan: null,
+      index_version: "t",
+      tissue_organ: { "UBERON:1": "UBERON:1", "UBERON:2": "UBERON:1" },
+    } as unknown as CubeWire;
+    const cube = new Cube(wire);
+    expect(cube.groupsOf("tissue")).toEqual([{ id: "UBERON:1", label: "lung", keys: [0, 1] }]);
+    const rc = cube.recount(noChoices());
+    expect(rc.groups!.tissue[0]).toBe(150);
+    expect(rc.fields.tissue.map((v) => [v.label, v.cells]).sort()).toEqual([["bronchus", 150], ["lung", 100]]);
+    const c = noChoices();
+    c.out.tissue = new Set([1]);
+    // a sample with any value unchecked is out (the page's rule), so no sample is left carrying a checked value of the organ
+    expect(cube.recount(c).groupsIn!.tissue[0]).toBe(0);
+    expect(cube.recount(c).groups!.tissue[0]).toBe(150);
+  });
+
+  it("groups a disease by its MONDO ids, not by words in the names above it", () => {
+    expect(diseaseGroup("PATO:0000461")).toBe("Healthy");
+    expect(diseaseGroup("MONDO:0005061", ["MONDO:0005070", "MONDO:0005087"])).toBe("Cancer and tumors"); // lung adenocarcinoma
+    // idiopathic pulmonary fibrosis: MONDO files pneumonia under infectious disease
+    expect(diseaseGroup("MONDO:0800029", ["MONDO:0002429", "MONDO:0005249", "MONDO:0005550", "MONDO:0005087"])).toBe("Lung and airway");
+    expect(diseaseGroup("MONDO:0100096", ["MONDO:0005550", "MONDO:0005087"])).toBe("Infectious"); // COVID-19
+    expect(diseaseGroup("MONDO:0005011", ["MONDO:0005265", "MONDO:0007179"])).toBe("Gut and digestive"); // Crohn disease, with its parent
+    expect(diseaseGroup("MONDO:0005265", ["MONDO:0004335"])).toBe("Gut and digestive");
+    expect(diseaseGroup("MONDO:0005147", ["MONDO:0005015", "MONDO:0007179"])).toBe("Metabolic and endocrine"); // type 1 diabetes
+    expect(diseaseGroup("MONDO:0005301", ["MONDO:0007179", "MONDO:0002602"])).toBe("Autoimmune"); // multiple sclerosis
+    expect(diseaseGroup("MONDO:0005081", ["MONDO:0004995", "MONDO:0024575"])).toBe("Pregnancy and reproductive"); // preeclampsia
+    expect(diseaseGroup("MONDO:0009735", ["MONDO:0005328", "MONDO:0005093"])).toBe("Skin"); // Netherton syndrome
+    expect(diseaseGroup("MONDO:0010797", ["MONDO:0002254"])).toBe("Other");
+  });
+
+  it("draws diseases as deep as MONDO nests them, each in the narrowest row above it, and once", () => {
+    const up: Record<string, string[]> = {
+      "PATO:0000461": [],
+      "MONDO:0005070": [], // neoplasm
+      "MONDO:0005061": ["MONDO:0005233", "MONDO:0008903", "MONDO:0021117", "MONDO:0004992", "MONDO:0005070"], // lung adenocarcinoma
+      "MONDO:0005233": ["MONDO:0008903", "MONDO:0021117", "MONDO:0004992", "MONDO:0005070"], // non-small cell lung carcinoma
+      "MONDO:0008903": ["MONDO:0021117", "MONDO:0004992", "MONDO:0005070"], // lung cancer
+      "MONDO:0008433": ["MONDO:0008903", "MONDO:0021117", "MONDO:0004992", "MONDO:0005070"], // small cell lung carcinoma
+      "MONDO:0002447": ["MONDO:0021117", "MONDO:0005070"], // a lung tumor beside the cancers
+      "MONDO:0005011": ["MONDO:0005265"],
+    };
+    const terms = Object.keys(up).map((id) => [id, `t${id.slice(-4)}`] as const);
+    const t = diseaseTree(terms, (id) => up[id]);
+    const path = (i: number): string => (t[i].parent === undefined ? "" : `${path(t[i].parent!)} > `) + t[i].label;
+    expect(t.map((_, i) => path(i))).toEqual([
+      "Cancer and tumors",
+      "Cancer and tumors > lung neoplasm",
+      "Cancer and tumors > lung neoplasm > t8903",
+      "Cancer and tumors > lung neoplasm > t8903 > t5233",
+      "Gut and digestive",
+    ]);
+    expect(t[3].keys.map((k) => terms[k][0]).sort()).toEqual(["MONDO:0005061", "MONDO:0005233"]);
+    // a row holds everything under it, and every disease but normal is in exactly one group
+    for (const n of t) if (n.parent !== undefined) expect(n.keys.every((k) => t[n.parent!].keys.includes(k))).toBe(true);
+    expect(t.filter((n) => n.parent === undefined).flatMap((n) => n.keys).sort()).toEqual(terms.flatMap(([id], k) => (id === "PATO:0000461" ? [] : [k])));
+    for (const b of DISEASE_BRANCHES) if (b.parent) expect(DISEASE_BRANCHES.findIndex((x) => x.id === b.parent)).toBeLessThan(DISEASE_BRANCHES.indexOf(b));
+  });
+
+  it("lists the versions of a 10x assay under it, and an assay with one version by itself", () => {
+    const wire = {
+      v: 1,
+      rows: { s: [0, 1, 2], ct: [0, 0, 0], sex: [0, 0, 0], anc: [0, 0, 0], n: [1, 2, 4] },
+      samples: { gsm: ["GSM1", "GSM2", "GSM3"], study: [0, 0, 0], assay_efo: [[0], [1], [2]] },
+      studies: [{ gse: "GSE1", title: null, year: 2021 }],
+      terms: { assay_efo: [["EFO:0009922", "10x 3' v3"], ["EFO:0009899", "10x 3' v2"], ["EFO:0030059", "10x multiome"]] },
+      vocab: {},
+      cell_types: [{ id: null, label: "unknown", parent: -1, depth: 0 }],
+      sexes: ["unknown"],
+      ancestries: [{ id: null, label: "unknown" }],
+      scan: null,
+      index_version: "t",
+    } as unknown as CubeWire;
+    const cube = new Cube(wire);
+    expect(cube.groupsOf("assay")).toEqual([{ id: "EFO:0030003", label: "10x 3'", keys: [0, 1] }]);
+    expect(cube.termInfo("assay", 0)).toMatchObject({ path: ["10x 3'"], syn: ["10xv3"] });
+    const c = noChoices();
+    c.out.assay = new Set([2, NONE]);
+    expect(describeFields(cube, c, 2)[0].text).toBe("10x 3'");
+  });
+
+  it("finds a cell type by the names of a term above it that the atlas does not list", () => {
+    const facts2 = { ...facts, labels: { ...facts.labels, "CL:0000815": "regulatory T cell" }, synonyms: { ...facts.synonyms, treg: ["CL:0000815"], "cl:0000815": ["CL:0000815"] } };
+    const above = unlistedAbove(["CL:0000084", "CL:0000792"], [[], ["CL:0000084", "CL:0000815"]], facts2);
+    expect(above).toEqual({ "CL:0000815": ["regulatory t cell", "treg"] });
+    const cube = new Cube({
+      v: 1,
+      rows: { s: [0], ct: [1], sex: [0], anc: [0], n: [5] },
+      samples: { gsm: ["GSM1"], study: [0] },
+      studies: [{ gse: "GSE1", title: null, year: 2021 }],
+      terms: {},
+      vocab: {},
+      cell_types: [{ id: "CL:0000084", label: "T cell", parent: -1, depth: 0 }, { id: "CL:0000792", label: "CD4-positive, CD25-positive, alpha-beta regulatory T cell", parent: 0, depth: 1 }],
+      sexes: ["unknown"],
+      ancestries: [{ id: null, label: "unknown" }],
+      scan: null,
+      index_version: "t",
+      cell_type_anc: [[], ["CL:0000084", "CL:0000815"]],
+      cell_type_above: above,
+    } as unknown as CubeWire);
+    expect(cube.termInfo("cell_type", 1)?.syn).toContain("treg");
+    expect(cube.termInfo("cell_type", 0)?.syn).not.toContain("treg");
+  });
+
+  it("lists development stages in the order of development, under the ontology's own stages", () => {
+    const at = (id: string, label: string) => stageRow(id, label);
+    const name = (id: string | null) => LIFE_STAGES.find((s) => s.id === id)?.label ?? null;
+    expect(name(at("HsapDv:0000055", "18th week post-fertilization stage"))).toBe("fetal stage");
+    expect(name(at("HsapDv:0000176", "3-month-old stage"))).toBe("infant stage");
+    expect(name(at("HsapDv:0000185", "12-month-old stage"))).toBe("child stage (1-4 yo)");
+    expect(name(at("HsapDv:0000109", "15-year-old stage"))).toBe("young adult stage"); // HsapDv's adult starts at 15
+    expect(name(at("HsapDv:0000153", "59-year-old stage"))).toBe("middle aged stage");
+    expect(name(at("HsapDv:0000154", "60-year-old stage"))).toBe("60-79 year-old stage");
+    expect(name(at("HsapDv:0000240", "sixth decade stage"))).toBe("middle aged stage");
+    expect(at("MmusDv:0000110", "adult stage")).toBeNull();
+    expect(stageStart("MmusDv:0000110", "adult stage")).toBe(Infinity);
+
+    const terms = [
+      ["HsapDv:0000258", "adult stage"],
+      ["HsapDv:0000154", "60-year-old stage"],
+      ["HsapDv:0000264", "pediatric stage"],
+      ["HsapDv:0000055", "18th week post-fertilization stage"],
+      ["HsapDv:0000115", "21-year-old stage"],
+      ["HsapDv:0000037", "fetal stage"],
+      ["HsapDv:0000176", "3-month-old stage"],
+      ["HsapDv:0000267", "middle aged stage"],
+    ].map(([id, label], key) => ({ key, id, label }));
+    const g = stageGroups(terms);
+    expect(g.map((x) => [x.label, x.parent === undefined ? null : g[x.parent].label])).toEqual([
+      ["prenatal stage", null],
+      ["fetal stage", "prenatal stage"],
+      ["pediatric stage", null],
+      ["infant stage", "pediatric stage"],
+      ["adult stage", null],
+      ["young adult stage", "adult stage"],
+      // "middle aged stage" holds only itself, so it is a value of the adult stage and not a row to open
+      ["late adult stage", "adult stage"],
+      ["60-79 year-old stage", "late adult stage"],
+    ]);
+    expect(g[4].keys).toEqual([0, 4, 7, 1]);
+  });
+
+  it("keeps a sample's exact age and drops the broad stage stored beside it", () => {
+    expect(finestStages(["HsapDv:0000258", "HsapDv:0000139"])).toEqual(["HsapDv:0000139"]); // adult + 45 years
+    expect(finestStages(["HsapDv:0000264", "HsapDv:0000111"])).toEqual(["HsapDv:0000111"]); // pediatric + 17 years
+    expect(finestStages(["HsapDv:0000240", "HsapDv:0000258"])).toEqual(["HsapDv:0000240"]); // sixth decade + adult
+    expect(finestStages(["HsapDv:0000258"])).toEqual(["HsapDv:0000258"]);
+    expect(finestStages(["HsapDv:0000264", "HsapDv:0000258"])).toEqual(["HsapDv:0000264", "HsapDv:0000258"]); // a pool: neither restates the other
+  });
+
 });

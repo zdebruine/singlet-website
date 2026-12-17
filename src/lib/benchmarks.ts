@@ -131,6 +131,15 @@ export interface BenchIndex {
   n_capabilities: number;
   n_pass: number;
   capabilities: BenchIndexEntry[];
+  /** Curation axes (scripts/benchmarks/build-index.mjs): measured or not yet measured, and gates as "n of m passed". */
+  curation?: {
+    n_axes: number;
+    n_measured: number;
+    n_not_yet_measured: number;
+    n_gates: number;
+    n_gates_pass: number;
+    axes: { axis: string; label: string; state: "measured" | "not-yet-measured"; conclusion: string; n_gates: number; n_gates_pass: number }[];
+  };
 }
 
 const isStr = (v: unknown): v is string => typeof v === "string";

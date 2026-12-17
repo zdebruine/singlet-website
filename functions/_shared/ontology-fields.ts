@@ -230,6 +230,26 @@ export function tissueGeneral(term: string, ancestors: readonly string[]): strin
 
 export const SUSPENSION_TYPES = ["cell", "nucleus", "na"] as const;
 
+/**
+ * CELLxGENE 7.1.0 suspension_type by assay (the 26-row table of schema.md; read 2026-12-16). Only the entries a reads-proven assay can
+ * reach are keyed by EFO id; `anc` lists the spec's own ids a term descends from, since EFO_TERMS holds only the terms we emit.
+ * A single allowed value is determined by the assay; two allowed values (10x, Drop-seq, inDrop, SPLiT-seq, sci-RNA-seq3 ...) are
+ * not, and the value then comes from the sample's reads or text. Never inferred from silence.
+ */
+export const SUSPENSION_BY_ASSAY: { ids: string[]; allowed: readonly ("cell" | "nucleus" | "na")[] }[] = [
+  { ids: ["EFO:0007045"], allowed: ["nucleus"] }, // ATAC-seq and descendants
+  { ids: ["EFO:0008994", "EFO:0030005", "EFO:0010961", "EFO:0008992"], allowed: ["na"] }, // spatial transcriptomics and descendants (Visium), MERFISH
+  { ids: ["EFO:0008796", "EFO:0008919", "EFO:0008877", "EFO:0008679", "EFO:0008853", "EFO:0008953", "EFO:0700003", "EFO:0700004", "EFO:0030002"], allowed: ["cell"] }, // MARS-seq, Seq-Well, Quartz-seq, CEL-seq, Patch-seq, STRT-seq, BD Rhapsody, microwell-seq
+  { ids: ["EFO:0030080", "EFO:0008722", "EFO:0008780", "EFO:0009919", "EFO:0030028", "EFO:0010010", "EFO:0010184"], allowed: ["cell", "nucleus"] }, // 10x, Drop-seq, inDrop, SPLiT-seq, sci-RNA-seq3, CEL-seq2, Smart-like
+];
+
+/** The suspension type the spec fixes for an assay term (and its ancestors), or null where the spec allows more than one or is silent. */
+export function suspensionByAssay(term: string, ancestors: readonly string[] = efoAncestors(term)): "cell" | "nucleus" | "na" | null {
+  const have = new Set([term, ...ancestors]);
+  const hit = SUSPENSION_BY_ASSAY.find((r) => r.ids.some((x) => have.has(x)));
+  return hit && hit.allowed.length === 1 ? hit.allowed[0] : null;
+}
+
 /** Perturbation types (sample_perturbation.perturbation_type), closed list, with the EFO / OBI anchor of each (checked on OLS). */
 export const PERTURBATION_TYPES: Record<string, string | null> = {
   CRISPRko: "EFO:0000510",
@@ -256,12 +276,87 @@ export const PERTURBATION_TYPES: Record<string, string | null> = {
 export const GENETIC_PERTURBATIONS = new Set(["CRISPRko", "CRISPRi", "CRISPRa", "base editing", "siRNA or shRNA", "overexpression", "germline knockout or knock-in", "natural genetic variant"]);
 export const PERTURBATION_ROLES = ["perturbed", "vehicle control", "untreated control", "non-targeting guide control", "wild-type control", "mock control"] as const;
 
-/** The three-value summary kept from before: genetic, else treated, else control (only control rows). */
-export function perturbationSummary(rows: { type: string; role: string }[]): "genetic" | "treated" | "control" | null {
-  if (rows.some((r) => r.role === "perturbed" && GENETIC_PERTURBATIONS.has(r.type) && r.type !== "natural genetic variant")) return "genetic";
+/**
+ * A natural genetic variant is a genotype the donor was born with, not an intervention, so its rows take no part in
+ * perturbation status, modality or the old three-value summary. The rows stay in perturbation_type / role / agent: they are real
+ * facts, and where they belong (a genotype axis) is not decided.
+ */
+export const NOT_AN_INTERVENTION = new Set(["natural genetic variant"]);
+const intervention = <T extends { type: string }>(rows: T[]): T[] => rows.filter((r) => !NOT_AN_INTERVENTION.has(r.type));
+
+/** The three-value summary kept from before (deprecated alias of perturbation_status): genetic, else treated, else control (only control rows). */
+export function perturbationSummary(all: { type: string; role: string }[]): "genetic" | "treated" | "control" | null {
+  const rows = intervention(all);
+  if (rows.some((r) => r.role === "perturbed" && GENETIC_PERTURBATIONS.has(r.type))) return "genetic";
   if (rows.some((r) => r.role === "perturbed" && !GENETIC_PERTURBATIONS.has(r.type))) return "treated";
   if (rows.length && rows.every((r) => r.role !== "perturbed")) return "control";
   return null;
+}
+
+/**
+ * Perturbation status of a sample: the arm it is in, not what each cell received (a pooled Perturb-seq GSM holds perturbed and
+ * non-targeting cells together; CELLxGENE's fields are per cell).
+ *   perturbed  a row says the sample received an intervention
+ *   control    rows say it is a comparator arm and none says it is perturbed
+ *   none       no intervention rows, and the study is positively determined to be observational (study_design_class)
+ *   null       unknown: no rows in a study not known to be observational. Absent rows are never read as `none`: they mean either
+ *              an observational study or an annotator that found nothing, and calling them untreated would put them in control sets.
+ */
+export const PERTURBATION_STATUSES = ["perturbed", "control", "none"] as const;
+export type PerturbationStatus = (typeof PERTURBATION_STATUSES)[number];
+
+export function perturbationStatus(all: { type: string; role: string }[], observational: boolean): PerturbationStatus | null {
+  const rows = intervention(all);
+  if (rows.some((r) => r.role === "perturbed")) return "perturbed";
+  if (rows.length) return "control";
+  return observational ? "none" : null;
+}
+
+/** Perturbation modality: a grouping of the stored types (all of them stay stored and filterable). */
+export const PERTURBATION_MODALITIES = [
+  "crispr_ko", "crispri", "crispra", "base_editing", "rnai", "overexpression", "germline_model",
+  "chemical", "cytokine_ligand", "antibody", "infection", "vaccine", "physical", "diet", "other",
+] as const;
+export type PerturbationModality = (typeof PERTURBATION_MODALITIES)[number];
+
+export const MODALITY_BY_TYPE: Record<string, PerturbationModality> = {
+  CRISPRko: "crispr_ko",
+  CRISPRi: "crispri",
+  CRISPRa: "crispra",
+  "base editing": "base_editing",
+  "siRNA or shRNA": "rnai",
+  overexpression: "overexpression",
+  "germline knockout or knock-in": "germline_model",
+  "small molecule": "chemical",
+  "cytokine or growth factor": "cytokine_ligand",
+  antibody: "antibody",
+  infection: "infection",
+  vaccine: "vaccine",
+  irradiation: "physical",
+  "other physical": "physical",
+  diet: "diet",
+  "cell therapy": "other",
+  "injury or surgery": "other",
+  "co-culture": "other",
+  other: "other",
+};
+
+/** CELLxGENE 7.1.0 perturbation_types (chemical, diet, genetic, protein, temperature) of each modality; null where the schema has no value. */
+export const CXG_PERTURBATION_TYPE: Record<PerturbationModality, string | null> = {
+  crispr_ko: "genetic", crispri: "genetic", crispra: "genetic", base_editing: "genetic", rnai: "genetic", overexpression: "genetic", germline_model: "genetic",
+  chemical: "chemical", cytokine_ligand: "protein", antibody: "protein", diet: "diet",
+  infection: null, vaccine: null, physical: null, other: null,
+};
+
+/** Modalities of a sample's rows (natural genetic variants have none), in list order. */
+export function perturbationModalities(rows: { type: string }[]): PerturbationModality[] {
+  const have = new Set(intervention(rows).map((r) => MODALITY_BY_TYPE[r.type]).filter(Boolean));
+  return PERTURBATION_MODALITIES.filter((m) => have.has(m));
+}
+
+/** The CELLxGENE perturbation_types of a set of modalities, joined as that schema writes a multi-value cell. */
+export function cxgPerturbationTypes(modalities: readonly PerturbationModality[]): string {
+  return [...new Set(modalities.map((m) => CXG_PERTURBATION_TYPE[m]).filter((x): x is string => !!x))].sort().join(" || ");
 }
 
 // ── curated designs ─────────────────────────────────────────────────────────
