@@ -1,11 +1,11 @@
 {
  "schema": "singlet.curation.checks",
  "schema_version": "1.0.0",
- "generated_at": "2026-12-16T19:39:43.859Z",
+ "generated_at": "2026-12-17T01:02:10.601Z",
  "base": "https://singlet.bio",
  "catalog": {
   "index_version": "20261216T1320Z-6ff95e11",
-  "facts_built_at": "2026-12-16T19:31:26.381Z",
+  "facts_built_at": "2026-12-17T00:03:47.327Z",
   "totals": {
    "cells": 155434928,
    "samples": 22766,
@@ -16,6 +16,7 @@
  "note": "Consistency checks, not accuracy. Both sources can be wrong, a sorted gate is never pure, and a disagreement does not say which source is at fault.",
  "checks": {
   "sorted_gate": {
+   "generated_at": "2026-12-16T19:39:43.859Z",
    "method": "For each sorted_cell_type term with at least 100,000 cells in samples that state it (a term matches its descendants), the cells of those samples called that term or a descendant (cell_type = the term), over all their cells. 'Called' excludes cells with no type. Gates are nested, so rows overlap and are not summed.",
    "gates_considered": 40,
    "gates_reported": 40,
@@ -862,6 +863,7 @@
    ]
   },
   "assay": {
+   "generated_at": "2026-12-16T19:39:43.859Z",
    "method": "The detected assay (EFO term of the chemistry found in the reads) placed in its family (10x 3', 10x 5', multiome, Visium) against assay_stated, the family on the sample's catalog record. Compared only where the record names a family; 'Unknown' and '10x (version unconfirmed)' state nothing to compare. Version differences (v2 against v3) cannot be seen because the stated value is a family.",
    "cross_tab": [
     {
@@ -993,6 +995,7 @@
    "independence": "Not independent. In the catalog code (functions/_shared/beta-catalog.ts, catalog-refresh.ts) gsm.protocol is overwritten with the detected chemistry (sample_qc.protocol) and assay_family is grouped from gsm.protocol once, then never rewritten. So assay_stated is mostly the detected chemistry in family form, and the residual disagreement measures stale or older values, not the authors' words."
   },
   "suspension": {
+   "generated_at": "2026-12-16T19:39:43.859Z",
    "method": "Every served sample listed by /api/search (level gsm), its title, source name and characteristics read for the words the pipeline itself reads as 'nuclei' (nuclei, snRNA, single nucleus, snSeq; not mononuclear or nucleated), against its suspension_type call. By the rule in scripts/ontology-fields/build.py, a sample whose text says nuclei is never called 'cell': where the reads sit clearly below the nuclei range the call is withheld instead. So the disagreement shows up as 'not called', and the call 'agrees' where it is nucleus.",
    "universe_samples": 23261,
    "text_says_nuclei": {
@@ -1047,6 +1050,7 @@
    "independence": "Partly independent. The reads decide the call outside the middle band; the record's words only settle a sample in the middle band and raise confidence at the extremes. Where the text settled the call, agreement is by construction; the informative figure is the share of text-says-nuclei samples whose reads were clearly intronic-poor (not called)."
   },
   "sex": {
+   "generated_at": "2026-12-16T19:39:43.859Z",
    "method": "Per sample: donor_sex (the sex in the sample's GEO characteristics) against the sex called from the reads, as the majority of the sample's sexed cells. A sample is 'agree' or 'disagree' when at least 90% of its sexed cells (at least 50) are one sex, 'mixed' otherwise (pooled donors of both sexes, or a weak call). The unit is the sample: donor_id is recorded for only 11% of cells, so a per-donor audit is not possible on the public catalog, and a pooled sample of both sexes legitimately reads as mixed.",
    "samples_with_stated_sex": 4350,
    "studies_with_stated_sex": 415,
@@ -2246,6 +2250,494 @@
     }
    ],
    "reading": "A disagreement says the two sources differ, not which is wrong: the label can be a sample swap or a typo, the reads can be a wrong call, and a pooled sample can hold both sexes."
+  },
+  "ancestry": {
+   "generated_at": "2026-12-17T01:02:10.601Z",
+   "method": "Per sample: donor_ancestry (the ancestry or ethnicity in the sample's GEO characteristics, as HANCESTRO) against the genetic ancestry called from the reads (five continental groups and admixed), as the majority of the sample's cells with a call. A sample is decisive when at least 90% of at least 50 called cells share one group; it agrees when that group is compatible with the stated term (COMPATIBLE in this script), and 'admixed_call' when the call is admixed and the stated group is not itself admixed. Stated terms with no group in the panel are listed as not comparable. The unit is the sample: donor ids are recorded for too few cells for a per-donor comparison, and a pool of donors legitimately reads as mixed.",
+   "stated_terms": [
+    {
+     "id": "HANCESTRO:0005",
+     "label": "European ancestry",
+     "samples": 399,
+     "cells": 2468239
+    },
+    {
+     "id": "HANCESTRO:0016",
+     "label": "African American or Afro-Caribbean ancestry",
+     "samples": 182,
+     "cells": 996896
+    },
+    {
+     "id": "HANCESTRO:0008",
+     "label": "Asian ancestry",
+     "samples": 36,
+     "cells": 296012
+    },
+    {
+     "id": "HANCESTRO:0014",
+     "label": "Latin or Admixed American ancestry",
+     "samples": 27,
+     "cells": 169432
+    },
+    {
+     "id": "HANCESTRO:0588",
+     "label": "Jewish Israeli",
+     "samples": 8,
+     "cells": 66183
+    },
+    {
+     "id": "HANCESTRO:0015",
+     "label": "Greater Middle Eastern (Middle Eastern or North African or Persian) ancestry",
+     "samples": 7,
+     "cells": 47955
+    },
+    {
+     "id": "HANCESTRO:0006",
+     "label": "South Asian ancestry",
+     "samples": 2,
+     "cells": 11244
+    },
+    {
+     "id": "HANCESTRO:0013",
+     "label": "Indigenous American ancestry",
+     "samples": 1,
+     "cells": 3155
+    }
+   ],
+   "not_comparable": [
+    {
+     "stated": "HANCESTRO:0588",
+     "label": "Jewish Israeli",
+     "cells": 66183,
+     "samples": 8
+    },
+    {
+     "stated": "HANCESTRO:0015",
+     "label": "Greater Middle Eastern (Middle Eastern or North African or Persian) ancestry",
+     "cells": 47955,
+     "samples": 7
+    },
+    {
+     "stated": "HANCESTRO:0013",
+     "label": "Indigenous American ancestry",
+     "cells": 3155,
+     "samples": 1
+    }
+   ],
+   "samples_with_stated_ancestry": 646,
+   "studies_with_stated_ancestry": 45,
+   "samples": {
+    "agree": 503,
+    "disagree": 37,
+    "admixed_call": 43,
+    "mixed": 0,
+    "too_few": 61,
+    "multiple_stated": 2
+   },
+   "by_stated": {
+    "HANCESTRO:0005": {
+     "agree": 319,
+     "disagree": 24,
+     "admixed_call": 42,
+     "mixed": 0,
+     "too_few": 14,
+     "multiple_stated": 0,
+     "called_as": {
+      "HANCESTRO:0306": 42,
+      "HANCESTRO:0005": 319,
+      "HANCESTRO:0014": 24
+     }
+    },
+    "HANCESTRO:0016": {
+     "agree": 134,
+     "disagree": 9,
+     "admixed_call": 0,
+     "mixed": 0,
+     "too_few": 39,
+     "multiple_stated": 0,
+     "called_as": {
+      "HANCESTRO:0010": 129,
+      "HANCESTRO:0306": 5,
+      "HANCESTRO:0005": 4,
+      "HANCESTRO:0014": 3,
+      "HANCESTRO:0006": 2
+     }
+    },
+    "HANCESTRO:0008": {
+     "agree": 31,
+     "disagree": 1,
+     "admixed_call": 1,
+     "mixed": 0,
+     "too_few": 3,
+     "multiple_stated": 2,
+     "called_as": {
+      "HANCESTRO:0009": 22,
+      "HANCESTRO:0006": 9,
+      "HANCESTRO:0010": 1,
+      "HANCESTRO:0306": 1
+     }
+    },
+    "HANCESTRO:0014": {
+     "agree": 19,
+     "disagree": 3,
+     "admixed_call": 0,
+     "mixed": 0,
+     "too_few": 5,
+     "multiple_stated": 0,
+     "called_as": {
+      "HANCESTRO:0014": 19,
+      "HANCESTRO:0005": 2,
+      "HANCESTRO:0009": 1
+     }
+    }
+   },
+   "decisive_samples": 540,
+   "disagreement_rate_samples": 0.06851851851851852,
+   "admixed_call_share_of_decisive": 0.07375643224699828,
+   "studies_decisive": 43,
+   "studies_with_a_disagreement": 11,
+   "disagreements": [
+    {
+     "gsm_id": "GSM7805183",
+     "gse_id": "GSE244031",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 14311
+    },
+    {
+     "gsm_id": "GSM4649021",
+     "gse_id": "GSE139914",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 12061
+    },
+    {
+     "gsm_id": "GSM4649022",
+     "gse_id": "GSE139914",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 8829
+    },
+    {
+     "gsm_id": "GSM8252521",
+     "gse_id": "GSE266616",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 7006
+    },
+    {
+     "gsm_id": "GSM9176942",
+     "gse_id": "GSE305423",
+     "stated": "HANCESTRO:0014",
+     "called": "HANCESTRO:0005",
+     "called_share": 1,
+     "called_cells": 6515
+    },
+    {
+     "gsm_id": "GSM8252522",
+     "gse_id": "GSE266616",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 6489
+    },
+    {
+     "gsm_id": "GSM8252475",
+     "gse_id": "GSE266616",
+     "stated": "HANCESTRO:0016",
+     "called": "HANCESTRO:0005",
+     "called_share": 1,
+     "called_cells": 5962
+    },
+    {
+     "gsm_id": "GSM8252474",
+     "gse_id": "GSE266616",
+     "stated": "HANCESTRO:0016",
+     "called": "HANCESTRO:0005",
+     "called_share": 1,
+     "called_cells": 5333
+    },
+    {
+     "gsm_id": "GSM8313268",
+     "gse_id": "GSE269335",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 4384
+    },
+    {
+     "gsm_id": "GSM8313295",
+     "gse_id": "GSE269335",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 4314
+    },
+    {
+     "gsm_id": "GSM8252524",
+     "gse_id": "GSE266616",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 4313
+    },
+    {
+     "gsm_id": "GSM8313265",
+     "gse_id": "GSE269335",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 4298
+    },
+    {
+     "gsm_id": "GSM8252523",
+     "gse_id": "GSE266616",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 4153
+    },
+    {
+     "gsm_id": "GSM8313355",
+     "gse_id": "GSE269335",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 3868
+    },
+    {
+     "gsm_id": "GSM8313311",
+     "gse_id": "GSE269335",
+     "stated": "HANCESTRO:0008",
+     "called": "HANCESTRO:0010",
+     "called_share": 1,
+     "called_cells": 3864
+    },
+    {
+     "gsm_id": "GSM8252501",
+     "gse_id": "GSE266616",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 3812
+    },
+    {
+     "gsm_id": "GSM8313336",
+     "gse_id": "GSE269335",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 3465
+    },
+    {
+     "gsm_id": "GSM8313276",
+     "gse_id": "GSE269335",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 3326
+    },
+    {
+     "gsm_id": "GSM8313325",
+     "gse_id": "GSE269335",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 3210
+    },
+    {
+     "gsm_id": "GSM8313301",
+     "gse_id": "GSE269335",
+     "stated": "HANCESTRO:0016",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 3168
+    },
+    {
+     "gsm_id": "GSM8313290",
+     "gse_id": "GSE269335",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 3077
+    },
+    {
+     "gsm_id": "GSM8112588",
+     "gse_id": "GSE259276",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 3039
+    },
+    {
+     "gsm_id": "GSM8313359",
+     "gse_id": "GSE269335",
+     "stated": "HANCESTRO:0016",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 2793
+    },
+    {
+     "gsm_id": "GSM8313347",
+     "gse_id": "GSE269335",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 2690
+    },
+    {
+     "gsm_id": "GSM4862176",
+     "gse_id": "GSE160189",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 2526
+    },
+    {
+     "gsm_id": "GSM8313356",
+     "gse_id": "GSE269335",
+     "stated": "HANCESTRO:0016",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 2514
+    },
+    {
+     "gsm_id": "GSM8808635",
+     "gse_id": "GSE290220",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 2319
+    },
+    {
+     "gsm_id": "GSM9176935",
+     "gse_id": "GSE305423",
+     "stated": "HANCESTRO:0016",
+     "called": "HANCESTRO:0005",
+     "called_share": 1,
+     "called_cells": 2215
+    },
+    {
+     "gsm_id": "GSM8252502",
+     "gse_id": "GSE266616",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 2083
+    },
+    {
+     "gsm_id": "GSM8037021",
+     "gse_id": "GSE254266",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 1884
+    },
+    {
+     "gsm_id": "GSM6123263",
+     "gse_id": "GSE202496",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 1803
+    },
+    {
+     "gsm_id": "GSM8037022",
+     "gse_id": "GSE254266",
+     "stated": "HANCESTRO:0005",
+     "called": "HANCESTRO:0014",
+     "called_share": 1,
+     "called_cells": 1621
+    },
+    {
+     "gsm_id": "GSM6123262",
+     "gse_id": "GSE202496",
+     "stated": "HANCESTRO:0014",
+     "called": "HANCESTRO:0005",
+     "called_share": 1,
+     "called_cells": 1620
+    },
+    {
+     "gsm_id": "GSM9176936",
+     "gse_id": "GSE305423",
+     "stated": "HANCESTRO:0014",
+     "called": "HANCESTRO:0009",
+     "called_share": 1,
+     "called_cells": 1264
+    },
+    {
+     "gsm_id": "GSM9176943",
+     "gse_id": "GSE305423",
+     "stated": "HANCESTRO:0016",
+     "called": "HANCESTRO:0005",
+     "called_share": 1,
+     "called_cells": 1153
+    },
+    {
+     "gsm_id": "GSM5642548",
+     "gse_id": "GSE186267",
+     "stated": "HANCESTRO:0016",
+     "called": "HANCESTRO:0006",
+     "called_share": 1,
+     "called_cells": 825
+    },
+    {
+     "gsm_id": "GSM5642549",
+     "gse_id": "GSE186267",
+     "stated": "HANCESTRO:0016",
+     "called": "HANCESTRO:0006",
+     "called_share": 1,
+     "called_cells": 200
+    }
+   ],
+   "disagreements_listed": 37,
+   "top_studies_by_disagreeing_samples": [
+    {
+     "gse_id": "GSE269335",
+     "samples": 13
+    },
+    {
+     "gse_id": "GSE266616",
+     "samples": 8
+    },
+    {
+     "gse_id": "GSE305423",
+     "samples": 4
+    },
+    {
+     "gse_id": "GSE139914",
+     "samples": 2
+    },
+    {
+     "gse_id": "GSE254266",
+     "samples": 2
+    },
+    {
+     "gse_id": "GSE202496",
+     "samples": 2
+    },
+    {
+     "gse_id": "GSE186267",
+     "samples": 2
+    },
+    {
+     "gse_id": "GSE244031",
+     "samples": 1
+    },
+    {
+     "gse_id": "GSE259276",
+     "samples": 1
+    },
+    {
+     "gse_id": "GSE160189",
+     "samples": 1
+    }
+   ],
+   "reading": "Self-reported race or ethnicity is a social category and genetic ancestry a population-genetic one; they are expected to differ for admixed donors and for groups the five-population panel does not separate. A disagreement says the two differ, not which is wrong: it can be a sample swap, a pooled sample, a cell line, or a call made on too few informative sites."
   }
  }
 }

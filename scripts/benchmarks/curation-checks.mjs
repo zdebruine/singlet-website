@@ -1,17 +1,18 @@
 /**
- * The four consistency checks of the curation benchmarks (gap G40), read from the live public API. Reads only; nothing is written.
+ * The consistency checks of the curation benchmarks (gap G40), read from the live public API. Reads only; nothing is written.
  *   node scripts/benchmarks/curation-checks.mjs [--base https://singlet.bio] [--out scripts/benchmarks/out/curation-checks.json]
- *        [--min-gate-cells 100000] [--only sorted_gate,assay,suspension,sex]
+ *        [--min-gate-cells 100000] [--only sorted_gate,assay,suspension,sex,ancestry] [--per-min 10]
  *
  * Each check compares two sources that already sit in the catalog, so none needs hand labels:
  *   sorted_gate   the cell type called from the reads against the population the sample's authors say they sorted (/api/cells)
  *   assay         the chemistry detected from the reads against the assay family the record states (/api/cells)
  *   suspension    the intronic-share call against the record's own words "nuclei" / "snRNA-seq" (/api/search, sample text)
  *   sex           the sex called from the reads against the donor sex the record states, per sample (/api/cells)
+ *   ancestry      the genetic ancestry called from the reads against the ancestry or ethnicity the record states, per sample (/api/cells)
  * These are consistency checks, not accuracy: both sources can be wrong, and a sorted gate is never pure. A disagreement does not say which
  * source is at fault. build-curation.mjs turns the output into public/data/benchmarks/curation-<axis>.json.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 const arg = (k, d) => {
@@ -21,9 +22,13 @@ const arg = (k, d) => {
 const BASE = arg("base", "https://singlet.bio").replace(/\/$/, "");
 const OUT = arg("out", "scripts/benchmarks/out/curation-checks.json");
 const MIN_GATE = Number(arg("min-gate-cells", "100000"));
-const ONLY = new Set(arg("only", "sorted_gate,assay,suspension,sex").split(","));
+const ONLY = new Set(arg("only", "sorted_gate,assay,suspension,sex,ancestry").split(","));
 /** At most this many requests in flight; the API is a shared Worker. */
 const POOL = 3;
+/** At most this many requests started per minute (the owner's cap for anything that calls singlet.bio, retries included). */
+const PER_MIN = Math.max(1, Number(arg("per-min", "10")));
+const GAP_MS = Math.ceil(60_000 / PER_MIN);
+let nextStart = 0;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let inflight = 0;
@@ -31,6 +36,11 @@ const waiting = [];
 async function slot() {
   if (inflight >= POOL) await new Promise((r) => waiting.push(r));
   inflight++;
+  // space request starts GAP_MS apart, whatever the pool allows
+  const now = Date.now();
+  const at = Math.max(now, nextStart);
+  nextStart = at + GAP_MS;
+  if (at > now) await sleep(at - now);
 }
 function release() {
   inflight--;
@@ -340,6 +350,107 @@ async function sex() {
   };
 }
 
+// ── 5. ancestry stated against ancestry called ──────────────────────────────────────────────────────────
+/**
+ * The continental groups the labeller calls (children of HANCESTRO:0004, functions/_shared/hancestro.ts) that agree with each ancestry a
+ * record can state. A stated term not listed here (Greater Middle Eastern, Jewish Israeli, Indigenous American, ...) has no group of its
+ * own in the five-population panel and is reported as not comparable rather than guessed. Admixed (HANCESTRO:0306) agrees only where the
+ * stated group is itself admixed (African American, Latin American); for any other stated group it counts as neither agree nor disagree.
+ */
+const CALLED = ["HANCESTRO:0005", "HANCESTRO:0009", "HANCESTRO:0006", "HANCESTRO:0010", "HANCESTRO:0014", "HANCESTRO:0306"];
+const ADMIXED = "HANCESTRO:0306";
+const COMPATIBLE = {
+  "HANCESTRO:0005": ["HANCESTRO:0005"], // European
+  "HANCESTRO:0009": ["HANCESTRO:0009"], // East Asian
+  "HANCESTRO:0006": ["HANCESTRO:0006"], // South Asian
+  "HANCESTRO:0008": ["HANCESTRO:0009", "HANCESTRO:0006"], // Asian (unspecified): either Asian group
+  "HANCESTRO:0010": ["HANCESTRO:0010"], // African
+  "HANCESTRO:0016": ["HANCESTRO:0010", ADMIXED], // African American or Afro-Caribbean
+  "HANCESTRO:0014": ["HANCESTRO:0014", ADMIXED], // Latin or Admixed American
+};
+
+async function ancestry(base) {
+  const stated = (base.facets.donor_ancestry ?? []).filter((f) => f.id);
+  const comparable = stated.filter((f) => COMPATIBLE[f.id]);
+  const notComparable = stated.filter((f) => !COMPATIBLE[f.id]).map((f) => ({ stated: f.id, label: f.label, cells: f.cells, samples: f.samples ?? null }));
+  const rows = new Map();
+  for (const f of comparable) {
+    const { samples, truncated } = await allSamples({ donor_ancestry: f.id });
+    if (truncated) throw new Error("sample list truncated");
+    for (const s of samples) {
+      // a sample stating two ancestries (a pool) is compared on neither
+      if (rows.has(s.gsm_id)) rows.get(s.gsm_id).multi = true;
+      else rows.set(s.gsm_id, { stated: f.id, gse_id: s.gse_id, cells: s.cells, called: Object.fromEntries(CALLED.map((c) => [c, 0])), multi: false });
+    }
+    for (const c of CALLED) {
+      const { samples: hit } = await allSamples({ donor_ancestry: f.id, ancestry: c });
+      for (const s of hit) {
+        const r = rows.get(s.gsm_id);
+        if (r && r.stated === f.id) r.called[c] = s.cells;
+      }
+    }
+  }
+  const out = { agree: 0, disagree: 0, admixed_call: 0, mixed: 0, too_few: 0, multiple_stated: 0 };
+  const byStated = {};
+  const disagreements = [];
+  const studies = new Set();
+  const studiesDecisive = new Set();
+  const studiesDisagree = new Set();
+  for (const [gsm, r] of rows) {
+    const t = (byStated[r.stated] ??= { agree: 0, disagree: 0, admixed_call: 0, mixed: 0, too_few: 0, multiple_stated: 0, called_as: {} });
+    studies.add(r.gse_id);
+    let k;
+    const called = Object.values(r.called).reduce((a, b) => a + b, 0);
+    const top = CALLED.reduce((a, c) => (r.called[c] > r.called[a] ? c : a), CALLED[0]);
+    if (r.multi) k = "multiple_stated";
+    else if (called < MIN_SEXED) k = "too_few";
+    else if (r.called[top] / called < DECISIVE) k = "mixed";
+    else if (COMPATIBLE[r.stated].includes(top)) k = "agree";
+    else if (top === ADMIXED) k = "admixed_call";
+    else k = "disagree";
+    out[k] += 1;
+    t[k] += 1;
+    if (k === "agree" || k === "disagree" || k === "admixed_call") {
+      t.called_as[top] = (t.called_as[top] ?? 0) + 1;
+      studiesDecisive.add(r.gse_id);
+    }
+    if (k === "disagree") {
+      studiesDisagree.add(r.gse_id);
+      disagreements.push({ gsm_id: gsm, gse_id: r.gse_id, stated: r.stated, called: top, called_share: r.called[top] / called, called_cells: called });
+    }
+  }
+  disagreements.sort((a, b) => b.called_cells - a.called_cells);
+  const decisive = out.agree + out.disagree;
+  const byStudy = new Map();
+  for (const d of disagreements) byStudy.set(d.gse_id, (byStudy.get(d.gse_id) ?? 0) + 1);
+  return {
+    method:
+      "Per sample: donor_ancestry (the ancestry or ethnicity in the sample's GEO characteristics, as HANCESTRO) against the genetic ancestry called from the reads " +
+      `(five continental groups and admixed), as the majority of the sample's cells with a call. A sample is decisive when at least ${DECISIVE * 100}% of at least ` +
+      `${MIN_SEXED} called cells share one group; it agrees when that group is compatible with the stated term (COMPATIBLE in this script), and 'admixed_call' when ` +
+      "the call is admixed and the stated group is not itself admixed. Stated terms with no group in the panel are listed as not comparable. The unit is the sample: " +
+      "donor ids are recorded for too few cells for a per-donor comparison, and a pool of donors legitimately reads as mixed.",
+    stated_terms: stated.map((f) => ({ id: f.id, label: f.label, samples: f.samples ?? null, cells: f.cells })),
+    not_comparable: notComparable,
+    samples_with_stated_ancestry: rows.size,
+    studies_with_stated_ancestry: studies.size,
+    samples: out,
+    by_stated: byStated,
+    decisive_samples: decisive,
+    disagreement_rate_samples: pct(out.disagree, decisive),
+    admixed_call_share_of_decisive: pct(out.admixed_call, decisive + out.admixed_call),
+    studies_decisive: studiesDecisive.size,
+    studies_with_a_disagreement: studiesDisagree.size,
+    disagreements: disagreements.slice(0, 200),
+    disagreements_listed: Math.min(200, disagreements.length),
+    top_studies_by_disagreeing_samples: [...byStudy].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([gse_id, n]) => ({ gse_id, samples: n })),
+    reading:
+      "Self-reported race or ethnicity is a social category and genetic ancestry a population-genetic one; they are expected to differ for admixed donors and for " +
+      "groups the five-population panel does not separate. A disagreement says the two differ, not which is wrong: it can be a sample swap, a pooled sample, a cell " +
+      "line, or a call made on too few informative sites.",
+  };
+}
+
 // ── run ─────────────────────────────────────────────────────────────────────────────────────────────────
 const fields = await getJson("/api/cells/fields");
 const base = await cellsQ({ limit: 1 });
@@ -352,11 +463,14 @@ const result = {
   note: "Consistency checks, not accuracy. Both sources can be wrong, a sorted gate is never pure, and a disagreement does not say which source is at fault.",
   checks: {},
 };
-const steps = { sorted_gate: () => sortedGate(base), assay: () => assay(base), suspension: () => suspension(), sex: () => sex() };
+const steps = { sorted_gate: () => sortedGate(base), assay: () => assay(base), suspension: () => suspension(), sex: () => sex(), ancestry: () => ancestry(base) };
+// checks not run this time keep their earlier result (each carries its own generated_at), so `--only ancestry` adds one check
+const earlier = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : null;
+for (const [name, prev] of Object.entries(earlier?.checks ?? {})) if (!ONLY.has(name)) result.checks[name] = { generated_at: earlier.generated_at, ...prev };
 for (const [name, fn] of Object.entries(steps)) {
   if (!ONLY.has(name)) continue;
   process.stderr.write(`${name} ...\n`);
-  result.checks[name] = await fn();
+  result.checks[name] = { generated_at: result.generated_at, ...(await fn()) };
 }
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, JSON.stringify(result, null, 1) + "\n");

@@ -115,6 +115,32 @@ export const normLabel = (s: string) =>
     .replace(/[_\s]+/g, " ")
     .trim();
 
+/** HCA `sampled_site_condition`: the state of the site the cells came from, apart from the donor's. */
+export const SAMPLED_SITE_CONDITIONS = ["healthy", "diseased", "adjacent"] as const;
+export type SampledSiteCondition = (typeof SAMPLED_SITE_CONDITIONS)[number];
+
+/**
+ * Sampled site condition from a sample's stored tumour sample type and donor status. Tumour types say diseased, adjacent normal says
+ * adjacent, a healthy donor's sample says healthy; a diseased donor with no site evidence stays unknown (null), because the sample may be
+ * healthy tissue. Pure, so the curation job can compute the same value without the snapshot.
+ */
+export function sampledSiteCondition(tumorSampleType: string | null | undefined, donorStatus: string | null | undefined): SampledSiteCondition | null {
+  if (tumorSampleType === "adjacent normal") return "adjacent";
+  if (tumorSampleType) return "diseased";
+  return donorStatus === "healthy" ? "healthy" : null;
+}
+
+/**
+ * The control label a perturbation row was read from: a control row's agent is the text of the study's control level ("non-targeting",
+ * "PBS", "untreated"). `value` is the normalised key the facet stores, `label` the text as written. Null for a perturbed row, a natural
+ * genetic variant (not an intervention) or a row with no agent text. Pure, for the curation job.
+ */
+export function controlLabelSource(row: { perturbation_type: string; agent: string | null | undefined; role: string }): { value: string; label: string } | null {
+  const agent = String(row.agent ?? "").trim();
+  if (!agent || row.role === "perturbed" || row.perturbation_type === "natural genetic variant") return null;
+  return { value: normLabel(agent), label: agent };
+}
+
 /** Age as written in GEO (value and unit) in years, or null. */
 export function ageYears(value: number | null, unit: string | null): number | null {
   if (value === null || !Number.isFinite(value)) return null;
@@ -287,7 +313,7 @@ export async function buildFacts(db: D1Database): Promise<FactsWire> {
   // healthy tissue)
   for (let i = 0; i < n; i++) {
     const tum = wire.tumor_sample_type[i] ? TUMOR_SAMPLE_TYPES[wire.tumor_sample_type[i] - 1] : null;
-    const v = tum === "adjacent normal" ? "adjacent" : tum ? "diseased" : wire.donor_status[i] === 1 ? "healthy" : null;
+    const v = sampledSiteCondition(tum, wire.donor_status[i] ? DONOR_STATUS[wire.donor_status[i] - 1] : null);
     if (v) addSet("sampled_site_condition", v, i);
   }
   // assay: the EFO term of the chemistry the reads show (the GEO claim stays in vocab.assay as assay_stated)
@@ -330,7 +356,8 @@ export async function buildFacts(db: D1Database): Promise<FactsWire> {
       addSet("perturbation_agent", key, i, agent);
     }
     // a control row's agent is the text of the study's control level ("non-targeting", "PBS", "untreated"): the string the role was read from
-    if (agent && role !== "perturbed" && type !== "natural genetic variant") addSet("control_label_source", normLabel(agent), i, agent);
+    const cls = controlLabelSource({ perturbation_type: type, agent, role });
+    if (cls) addSet("control_label_source", cls.value, i, cls.label);
     const l = pertBy.get(i) ?? [];
     l.push({ type, role });
     pertBy.set(i, l);

@@ -61,7 +61,9 @@ npx wrangler d1 execute singlet-beta-catalog --remote --file=schema/010_accounts
 npx wrangler d1 execute singlet-beta-catalog --remote --file=schema/011_product.sql
 ```
 
-Variables (`wrangler.toml` `[vars]`): `GITHUB_CLIENT_ID`, `AI_MODEL`, `AI_GATEWAY_ID`.
+Variables (`wrangler.toml` `[vars]`): `GITHUB_CLIENT_ID`, `AI_MODEL`, `AI_GATEWAY_ID`, `ANNOTATION_VALIDATION` (`report` or `enforce`:
+whether `POST /api/ingest/sample_attr` only lists rows outside the annotation vocabulary or refuses them; `POST /api/ingest/annotations-check`
+checks rows of the four annotation tables and writes nothing).
 
 Secrets (Pages → singlet → Settings → Variables and Secrets, for Production and Preview):
 
