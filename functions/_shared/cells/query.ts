@@ -214,7 +214,18 @@ export const ANCESTRY_ALIASES: Record<string, string[]> = {
   admixed: ["HANCESTRO:0306"],
   "admixed ancestry": ["HANCESTRO:0306"],
 };
+// Under 18 in plain words: HsapDv's pediatric stage ends at 15, so the exact ages 15 to 17 are named beside it.
+const UNDER_18 = ["HsapDv:0000264", "HsapDv:0000109", "HsapDv:0000110", "HsapDv:0000111"];
+const AGES_12_TO_17 = ["HsapDv:0000106", "HsapDv:0000107", "HsapDv:0000108", "HsapDv:0000109", "HsapDv:0000110", "HsapDv:0000111"];
+
 export const STAGE_ALIASES: Record<string, string[]> = {
+  pediatric: UNDER_18,
+  children: UNDER_18,
+  childhood: UNDER_18,
+  adolescent: AGES_12_TO_17,
+  adolescents: AGES_12_TO_17,
+  teenage: AGES_12_TO_17,
+  teenagers: AGES_12_TO_17,
   adult: ["HsapDv:0000258", "MmusDv:0000153", "MmusDv:0000136", "MmusDv:0000135", "MmusDv:0000134"],
   fetal: ["HsapDv:0000037", "MmusDv:0000031"],
   foetal: ["HsapDv:0000037", "MmusDv:0000031"],
@@ -224,7 +235,7 @@ export const STAGE_ALIASES: Record<string, string[]> = {
   newborn: ["HsapDv:0000262"],
   neonatal: ["HsapDv:0000262"],
   infant: ["HsapDv:0000261", "MmusDv:0000177"],
-  child: ["HsapDv:0000265", "HsapDv:0000270"],
+  child: UNDER_18,
   "young adult": ["HsapDv:0000266", "MmusDv:0000153"],
   "middle aged": ["HsapDv:0000267", "MmusDv:0000135"],
   aged: ["HsapDv:0000227", "MmusDv:0000134"],

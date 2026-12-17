@@ -279,6 +279,15 @@ describe("cell search: natural language", () => {
     expect(runCellQuery({ where: p.where, include_low_qc: false, limit: 5, offset: 0 }, idx, facts).totals.cells).toBe(100);
   });
 
+  it("reads the plain words for donors under 18", () => {
+    for (const q of ["pediatric T cells", "paediatric T cells", "T cells from children"]) {
+      const p = parseCellQuestion(q, idx, facts);
+      expect(p.unparsed, q).toEqual([]);
+      // HsapDv's pediatric stage ends at 15: ages 15 to 17 are named beside it
+      expect(p.readings.find((r) => r.field === "development_stage")?.values, q).toEqual(["HsapDv:0000264", "HsapDv:0000109", "HsapDv:0000110", "HsapDv:0000111"]);
+    }
+  });
+
   it("negates, ORs one field and leaves unknown words", () => {
     const p = parseCellQuestion("B cells or T cells not from liver in zorbland", idx, facts);
     expect(p.readings.map((r) => `${r.negated ? "not " : ""}${r.field}=${r.values.join("|")}`)).toEqual(["cell_type=CL:0000236|CL:0000084", "not tissue=UBERON:0002107"]);
