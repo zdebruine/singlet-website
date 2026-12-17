@@ -178,10 +178,12 @@ export function leavesOf(e: Expr | null): Leaf[] {
 /** Common names the ontology labels do not carry. */
 export const CELL_TYPE_ALIASES: Record<string, string[]> = {
   "cd8 t cell": ["CL:0000625"],
+  "cd8 cell": ["CL:0000625"],
   "cd8+ t cell": ["CL:0000625"],
   "cd8-positive t cell": ["CL:0000625"],
   "cytotoxic t cell": ["CL:0000625"],
   "cd4 t cell": ["CL:0000624"],
+  "cd4 cell": ["CL:0000624"],
   "cd4+ t cell": ["CL:0000624"],
   "cd4-positive t cell": ["CL:0000624"],
   "helper t cell": ["CL:0000624"],

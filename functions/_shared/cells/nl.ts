@@ -72,6 +72,8 @@ export interface NlParse {
   amount?: number;
   /** A comparison: two named groups, each a filter. `where` is then the cells of either. */
   groups?: { a: Group; b: Group };
+  /** Every comparison, when the question makes more than one ("lung cancer and COPD vs healthy"): `groups` is then the first. */
+  contrasts?: { a: Group; b: Group }[];
   /** what to even out between or within the groups: fields (sex, age_band, donor, study) or true for equal shares */
   balance?: string[] | true;
   /** the question asks for matched controls (the controls ranked by how well they match: contrast.ts) */
@@ -430,6 +432,19 @@ export interface SpanOptions {
 
 let orIds = 0;
 
+/**
+ * Diseases in use whose label holds every word of a phrase no term spells out ("pulmonary fibrosis": idiopathic pulmonary fibrosis,
+ * interstitial ...), or none when the words are too common to name a few.
+ */
+function diseasesNamed(words: string[], facts: SampleFacts): string[] {
+  const hit: string[] = [];
+  for (const id of facts.termSamples.get("disease")?.keys() ?? []) {
+    const label = new Set((facts.labels[id] ?? "").toLowerCase().split(/[^a-z0-9]+/));
+    if (words.every((w) => label.has(w))) hit.push(id);
+  }
+  return hit.length <= 8 ? hit : [];
+}
+
 /** Words that name cancer in general: beside a named cancer ("PDAC tumours", "NSCLC malignant cells") they add nothing to it. */
 const GENERIC_CANCER = /^(?:tumou?rs?|cancers?|neoplasms?|malignant(?: cells?)?|malignanc(?:y|ies)|carcinomas?|tumou?r cells?|cancer cells?)$/;
 
@@ -519,6 +534,15 @@ export function readSpan(text: string, idx: CellIndex, facts: SampleFacts, opts:
         const near = nearPhrase(span, d);
         const found = near ? lookup(near) : null;
         if (found) hit = { len: L, entry: found.entry, text: span, corrected: near! };
+      }
+    }
+    if (!hit) {
+      // a run of two or more words that are part of a disease's name
+      let end = i;
+      while (end < toks.length && end < i + 4 && /^[a-z]{4,}$/.test(toks[end]) && !STOP.has(toks[end]) && !COMPARE.has(toks[end]) && !NEGATE.has(toks[end]) && !lookup(toks[end])) end++;
+      for (; end - i >= 2 && !hit; end--) {
+        const ids = diseasesNamed(toks.slice(i, end), facts);
+        if (ids.length) hit = { len: end - i, entry: { field: "disease", values: ids }, text: toks.slice(i, end).join(" ") };
       }
     }
     if (!hit) {

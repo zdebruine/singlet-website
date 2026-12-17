@@ -16,6 +16,10 @@
  * the natural control of the other side (./contrast.ts suggestControls: healthy donors for a disease, vehicle, untreated and mock cells for
  * a treatment, wild-type and non-targeting cells for a genetic change, adjacent normal for a tumour). "Uninfected", "unaffected" are not
  * the other side's disease; "cells" against "nuclei" are whole cells; a tumour against adjacent normal is a tumour sample.
+ *
+ * A side may leave out the noun the other side ends on ("CD4 vs CD8 T cells"): it is read with it. A question may make several
+ * comparisons: "A vs B vs healthy" and "A and B vs healthy" are A and B each against healthy; with no control named, each is set
+ * against the last ("CD4 vs CD8 vs NK cells"). `contrasts` then lists them all and `groups` is the first.
  */
 import { fieldDef } from "./fields";
 import type { CellIndex } from "./atlas-index";
@@ -210,6 +214,88 @@ export function unionOf(a: Expr | null, b: Expr | null): Expr | null {
   return common.length ? { and: [...common, { or: [sa, sb] }] } : { or: [sa, sb] };
 }
 
+// ── several comparisons in one question ─────────────────────────────────────
+
+/** More than these are not read from one question. */
+const MAX_CONTRASTS = 10;
+const isControl = (rs: Reading[]): boolean =>
+  rs.some((r) => !r.negated && ((r.field === "donor_status" && r.values.join() === "healthy") || (r.field === "disease" && r.values.join() === HEALTHY) || (r.field === "tumor_sample_type" && r.values.join() === "adjacent normal") || (r.field === "perturbation" && r.values.join() === "untreated") || (r.field === "perturbation_role" && /control|vehicle/.test(r.values.join()))));
+
+/**
+ * A side that stops short of its noun ("CD4 vs CD8 T cells", "type 1 vs type 2 diabetes"), read with the words the other side ends on:
+ * taken when that places words that were not placed, as the same kind of thing.
+ */
+function borrowNoun(text: string, own: SpanReading, other: SpanReading, idx: CellIndex, facts: SampleFacts): SpanReading {
+  // a lone word that also names an agent ("naive") gives way to the term it makes with the noun
+  const weak = own.readings.length === 1 && own.readings[0].field === "perturbation_agent" && !/\s/.test(own.readings[0].text) ? own.readings[0].text : null;
+  if (!own.unparsed.length && !weak) return own;
+  for (const r of other.readings) {
+    if (own.readings.some((x) => x.field === r.field)) continue;
+    for (const said of r.text.split(" / ")) {
+      const ws = said.split(/\s+/);
+      for (let k = 1; k < ws.length; k++) {
+        const tail = ws.slice(k).join(" ");
+        const at = own.unparsed[own.unparsed.length - 1] ?? weak!;
+        const i = text.toLowerCase().lastIndexOf(at);
+        const full = i < 0 ? `${text} ${tail}` : `${text.slice(0, i + at.length)} ${tail}${text.slice(i + at.length)}`;
+        const got = readSpan(full, idx, facts);
+        const hit = got.readings.find((x) => x.field === r.field);
+        const placed = own.unparsed.length ? got.unparsed.length < own.unparsed.length && got.readings.length === own.readings.length + 1 : !got.unparsed.length && got.readings.length === 1;
+        if (hit && placed && hit.values.join() !== r.values.join()) {
+          hit.text = hit.text.replace(new RegExp(`\\s+${tail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`), "");
+          return got;
+        }
+      }
+    }
+  }
+  return own;
+}
+
+/** Comparisons read one by one, as one answer: the first is `groups`, and the words of all are used. */
+function several(parts: NlParse[], note?: string): NlParse {
+  const pairs = parts.flatMap((p) => (p.groups ? [p.groups] : [])).slice(0, MAX_CONTRASTS);
+  const uniq = <T,>(xs: T[]): T[] => [...new Map(xs.map((x) => [JSON.stringify(x), x])).values()];
+  return { ...parts[0], unparsed: uniq(parts.flatMap((p) => p.unparsed)), used: uniq(parts.flatMap((p) => p.used)), readings: uniq(parts.flatMap((p) => p.readings)), notes: uniq([...parts.flatMap((p) => p.notes), ...(note ? [note] : [])]), contrasts: pairs };
+}
+
+/** "A vs B vs C": each against the control when one is named, else against the last. Null when the pieces are not the same kind of thing. */
+function chain(text: string, idx: CellIndex, facts: SampleFacts, used: string[], base: Partial<NlParse>): NlParse | null {
+  const said = text.match(new RegExp(MARKER.source, "gi"))?.map((m) => m.trim()) ?? [];
+  const compare = /^\s*(?:compare|comparing|contrast)\s+/i.exec(text)?.[0] ?? "";
+  const body = text.slice(compare.length);
+  // "compare lung, liver and kidney macrophages"
+  const pieces = said.length >= 2 ? body.split(MARKER) : compare && !said.length && /,/.test(body) ? body.split(/\s*,\s*(?:and\s+)?|\s+and\s+/i) : [];
+  if (pieces.length < 3 || pieces.length > MAX_CONTRASTS + 1 || pieces.some((p) => !p.trim())) return null;
+  const last = pieces.length - 1;
+  const word = (p: string) => p.replace(/\b(?:controls?|normal)\b/gi, "healthy");
+  const first = pieces.map((p) => readSpan(word(p), idx, facts));
+  const prefer = new Set(first.flatMap((r) => r.readings.map((x) => x.field)));
+  const read = pieces.map((p) => readSpan(word(p), idx, facts, { prefer }));
+  for (let i = 0; i < last; i++) read[i] = borrowNoun(pieces[i], read[i], read[last], idx, facts);
+  // what most pieces name tells them apart; a kind one piece names alone holds for all
+  const count = new Map<string, number>();
+  for (const r of read) for (const f of new Set(r.readings.map((x) => family(x.field)))) count.set(f, (count.get(f) ?? 0) + 1);
+  const kind = [...count].find(([, n]) => n === pieces.length)?.[0];
+  if (!kind) return null;
+  const shared = read.flatMap((r) => r.readings.filter((x) => count.get(family(x.field)) === 1));
+  const own = read.map((r) => r.readings.filter((x) => count.get(family(x.field)) !== 1));
+  const ctrl = own.findIndex(isControl);
+  const ref = ctrl >= 0 ? ctrl : last;
+  const whole: SpanReading = { readings: [], unparsed: read.flatMap((r) => r.unparsed), used: read.flatMap((r) => r.used), notes: [...new Set(read.flatMap((r) => r.notes))], bareCells: false };
+  const words = [...used, ...said, ...(compare ? [compare.trim()] : []), ...pieces.flatMap((p) => p.match(/\b(?:controls?|normal)\b/gi) ?? [])];
+  const parts = own.flatMap((o, i) => (i === ref ? [] : [finish([...shared, ...o], [...own[ref]], [], whole, words, base, idx, facts, false)]));
+  return several(parts, ctrl >= 0 ? undefined : `Each group is compared with the last one named (${sideName(own[ref])}).`);
+}
+
+/** The same kind of thing named twice and set against one control ("lung cancer and COPD vs healthy"): a comparison for each. */
+function apart(A: Reading[], B: Reading[]): Reading[][] | null {
+  if (!isControl(B)) return null;
+  const many = A.filter((r) => !r.negated && r.or === undefined && /^(disease|perturbation_agent)$/.test(r.field) && r.values.length > 1 && r.values.length === r.text.split(" / ").length && r.values.length <= MAX_CONTRASTS);
+  if (many.length !== 1) return null;
+  const [m] = many;
+  return m.values.map((v, k) => A.map((r) => (r === m ? { ...m, values: [v], labels: [m.labels[k]], text: m.text.split(" / ")[k] } : r)));
+}
+
 // ── the reading ─────────────────────────────────────────────────────────────
 
 const words = (s: string) => s.toLowerCase().split(/\s+/).filter(Boolean);
@@ -222,6 +308,8 @@ export function readComparison(q: string, idx: CellIndex, facts: SampleFacts): N
     ...(meta.balance !== undefined ? { balance: meta.balance } : {}),
     ...(meta.match ? { match: true } : {}),
   };
+  const many = chain(meta.rest, idx, facts, used, base);
+  if (many) return many;
   const split = splitSides(meta.rest);
   if (!split) {
     const whole = readSpan(meta.rest, idx, facts);
@@ -259,6 +347,7 @@ export function readComparison(q: string, idx: CellIndex, facts: SampleFacts): N
   let rb = readSpan(sb.text, idx, facts);
   ra = readSpan(sa.text, idx, facts, { prefer: fieldsOf(rb) });
   rb = readSpan(sb.text, idx, facts, { prefer: fieldsOf(ra) });
+  ra = borrowNoun(sa.text, ra, rb, idx, facts);
   const A = [...ra.readings];
   const B = [...rb.readings];
   // "HIV-infected vs uninfected": not the other side's disease
@@ -272,7 +361,11 @@ export function readComparison(q: string, idx: CellIndex, facts: SampleFacts): N
   // a side of controls asks for controls that match
   if (split.controls || sa.control || sb.control) base.match = true;
   const whole: SpanReading = { readings: [], unparsed: [...ra.unparsed, ...rb.unparsed], used: [...ra.used, ...rb.used], notes: [...new Set([...ra.notes, ...rb.notes])], bareCells: false };
-  return finish(A, B, [], whole, used, base, idx, facts, split.controls || sb.control || (!B.length && meta.match), sa.control && !sb.control);
+  const pair = (a: Reading[]) => finish(a, B, [], whole, used, base, idx, facts, split.controls || sb.control || (!B.length && meta.match), sa.control && !sb.control);
+  const one = pair(A);
+  // "lung cancer and COPD vs healthy" is two comparisons; "lung cancer or COPD vs healthy" is one
+  const each = one.groups && !/\bor\b|\//i.test(sa.text) ? apart(A, one.readings.filter((r) => r.side === "b")) : null;
+  return each ? several(each.map(pair)) : one;
 }
 
 /** Without a word that splits the question: a disease beside healthy donors, or "each of" / "balanced" with two values of one field. */
@@ -387,5 +480,6 @@ export function withShared(nl: NlParse, extra: Reading[], placed: string[]): NlP
   };
   const a = { ...nl.groups.a, where: add(nl.groups.a.where) };
   const b = { ...nl.groups.b, where: add(nl.groups.b.where) };
-  return { ...nl, readings, unparsed, groups: { a, b }, where: unionOf(a.where, b.where) };
+  const contrasts = nl.contrasts?.map((c) => ({ a: { ...c.a, where: add(c.a.where) }, b: { ...c.b, where: add(c.b.where) } }));
+  return { ...nl, readings, unparsed, groups: { a, b }, ...(contrasts ? { contrasts } : {}), where: unionOf(a.where, b.where) };
 }

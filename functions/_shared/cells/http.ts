@@ -136,6 +136,7 @@ export interface QuestionReading {
   used: string[];
   notes: string[];
   groups?: NlParse["groups"];
+  contrasts?: NlParse["contrasts"];
   balance?: NlParse["balance"];
   match?: boolean;
   source: string;
@@ -169,6 +170,7 @@ export async function readQuestion(env: AppEnv, identity: Identity, waitUntil: W
     used: nl.used,
     notes: nl.notes,
     ...(nl.groups ? { groups: nl.groups } : {}),
+    ...(nl.contrasts ? { contrasts: nl.contrasts } : {}),
     ...(nl.balance !== undefined ? { balance: nl.balance } : {}),
     ...(nl.match ? { match: true } : {}),
     source,
@@ -181,13 +183,23 @@ export async function readQuestion(env: AppEnv, identity: Identity, waitUntil: W
 }
 
 /** A comparison's groups with their own counts (donors and samples as well as cells) and the terms their filters cover. */
-export function groupsCounted(groups: NonNullable<NlParse["groups"]>, extra: Expr | null, query: CellQuery, inputs: Inputs): NonNullable<NlParse["groups"]> {
-  const one = (g: NonNullable<NlParse["groups"]>["a"]) => {
+export const groupsCounted = (groups: NonNullable<NlParse["groups"]>, extra: Expr | null, query: CellQuery, inputs: Inputs): NonNullable<NlParse["groups"]> => contrastsCounted([groups], extra, query, inputs)[0];
+
+/** The same for several comparisons; a group they share is counted once. */
+export function contrastsCounted(contrasts: NonNullable<NlParse["contrasts"]>, extra: Expr | null, query: CellQuery, inputs: Inputs): NonNullable<NlParse["contrasts"]> {
+  const seen = new Map<string, Record<string, unknown>>();
+  const one = <G extends NonNullable<NlParse["groups"]>["a"]>(g: G): G => {
     const where = g.where && extra ? { and: [g.where, extra] } : (g.where ?? extra);
-    const r = runCellQuery({ ...query, where, limit: 1, offset: 0 }, inputs.idx, inputs.facts);
-    return { ...g, counts: { cells: r.totals.cells, samples: r.totals.samples, studies: r.totals.studies, donors: donorsIn(r.perSample, inputs.facts) }, filters: r.filters };
+    const key = JSON.stringify(where);
+    let hit = seen.get(key);
+    if (!hit) {
+      const r = runCellQuery({ ...query, where, limit: 1, offset: 0 }, inputs.idx, inputs.facts);
+      hit = { counts: { cells: r.totals.cells, samples: r.totals.samples, studies: r.totals.studies, donors: donorsIn(r.perSample, inputs.facts) }, filters: r.filters };
+      seen.set(key, hit);
+    }
+    return { ...g, ...hit };
   };
-  return { a: one(groups.a), b: one(groups.b) };
+  return contrasts.map((c) => ({ a: one(c.a), b: one(c.b) }));
 }
 
 /** What a response says about the question: the reading, the two groups of a comparison, and the words not used. */
@@ -199,6 +211,7 @@ export function questionBody(q: string, nl: QuestionReading) {
     used: nl.used,
     ...(nl.notes.length ? { notes: nl.notes } : {}),
     ...(nl.groups ? { groups: nl.groups } : {}),
+    ...(nl.contrasts ? { contrasts: nl.contrasts } : {}),
     ...(nl.balance !== undefined ? { balance: nl.balance } : {}),
     ...(nl.match ? { match: true } : {}),
     source: nl.source,
@@ -227,7 +240,10 @@ export async function cellSearchResponse(env: AppEnv, identity: Identity, waitUn
   const t1 = Date.now();
   const r = runCellQuery(query, inputs.idx, inputs.facts);
   // each group of a comparison counted on its own: cells, samples, donors and studies, and the terms its filters cover
-  if (nl?.groups) nl = { ...nl, groups: groupsCounted(nl.groups, p.query.where, query, inputs) };
+  if (nl?.contrasts) {
+    const contrasts = contrastsCounted(nl.contrasts, p.query.where, query, inputs);
+    nl = { ...nl, groups: contrasts[0], contrasts };
+  } else if (nl?.groups) nl = { ...nl, groups: groupsCounted(nl.groups, p.query.where, query, inputs) };
   const evalMs = Date.now() - t1;
   // per-cell ranges: the cell index's row scan (data Worker), on the samples with matching cells
   let rowScan: Record<string, unknown> | null = null;

@@ -14,13 +14,15 @@ export interface ContrastReading {
   readings: NlParse["readings"];
   unparsed: string[];
   groups: NlParse["groups"] | null;
+  /** every comparison the question makes, when more than one */
+  contrasts?: NonNullable<NlParse["contrasts"]>;
   notes: string[];
 }
 
 export function contrastFromQuestion(req: ContrastRequest, idx: CellIndex, facts: SampleFacts): { req: ContrastRequest; reading: ContrastReading | null } {
   if (!req.question || req.a) return { req, reading: null };
   const nl = parseCellQuestion(req.question, idx, facts);
-  const reading: ContrastReading = { q: req.question, readings: nl.readings, unparsed: nl.unparsed, groups: nl.groups ?? null, notes: nl.notes };
+  const reading: ContrastReading = { q: req.question, readings: nl.readings, unparsed: nl.unparsed, groups: nl.groups ?? null, ...(nl.contrasts ? { contrasts: nl.contrasts } : {}), notes: nl.notes };
   const and = (x: Expr | null, y: Expr | null): Expr | null => (x && y ? { and: [x, y] } : (x ?? y));
   if (nl.groups) {
     // group b as read (a control the reader made is the first stated control of contrast.ts suggestControls); the builder still ranks
@@ -39,6 +41,7 @@ export function contrastAnswer(req0: ContrastRequest, idx: CellIndex, facts: Sam
   const r = buildContrast(req, idx, facts);
   if (!reading) return r;
   const said = reading.groups ? `"${reading.q}" was read as ${r.groups[0].name} vs ${r.groups[1].name}.` : `"${reading.q}" was read as group a.`;
+  const more = reading.contrasts?.length ? ` It makes ${reading.contrasts.length} comparisons; this is the first. The others, as ready a and b: reading.contrasts.` : "";
   const unused = reading.unparsed.length ? ` Not used: ${reading.unparsed.join(", ")}.` : "";
-  return { ...r, reading, notes: [said + unused, ...reading.notes, ...r.notes] };
+  return { ...r, reading, notes: [said + more + unused, ...reading.notes, ...r.notes] };
 }
