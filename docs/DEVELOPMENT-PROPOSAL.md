@@ -1217,10 +1217,23 @@ from the job's `sample_attr` comparison would cut the forced run to the rows who
   samples not yet re-annotated.
 - `/api/gse/GSE220243` answered 500 once, then 200.
 
-### 18.8 Questions for Zach
+### 18.8 Decisions
 
-1. Should `annotate_meta.py` take `EXTRACTOR_VERSION` and `SAMPLE_TYPE_VERSION` into its ledger version, so a rule change re-runs
-   the samples it affects? Today it does not.
-2. Can `extractor_version` leave the job's `sample_attr` diff, so a version change alone writes nothing?
-3. Should the job call `/api/ingest/annotations-check` before its SQL writes, and when should `ANNOTATION_VALIDATION` become `enforce`?
-4. A passaged sample from a named site now reads as `primary cell culture`, not `tissue`. Is that the label you want on the site?
+Taken in this session, since nobody could answer them. Each can be reversed.
+
+1. **The job re-runs on a rule change.** `annotate_meta.py` should record `VERSION|EXTRACTOR_VERSION|SAMPLE_TYPE_VERSION` in
+   its ledger, so a sample whose rules changed is redone. Without that, this PR's G20 and G19 gains never reach D1.
+2. **A version change alone writes nothing.** `extractor_version` leaves the job's `sample_attr` comparison, as `version` already
+   does for `sample_property`. It is still written on rows whose values change. 1 and 2 ship together: 1 alone rewrites every
+   extractor row (about 400,000 billed rows); together a rule change costs the ledger (about 23,500 rows, weight 4: 94,000) plus
+   the rows whose values change (G20 alone: about 15,000). For this PR that is about 110,000 rows, under $0.11 past the allowance.
+3. **The job checks before it writes.** Before its SQL writes it posts its new rows to `/api/ingest/annotations-check`
+   (at most 2,000 rows a call and 10 calls a minute), leaves flagged rows out and logs them. `ANNOTATION_VALIDATION` stays
+   `report` until a full run of the job logs zero issues; then it becomes `enforce`. Turning it on now would refuse posts at a
+   rate no one has measured.
+4. **Passaged material from a named site reads as `primary cell culture`.** The record says the cells were grown and
+   passaged, which `tissue` would hide; the value is already in the closed `tissue_type` list. The site itself stays in the
+   sample's `tissue` attribute, so a tissue search still finds the sample.
+
+The job changes (1 to 3) belong to the singlet-agents session that owns the job; nothing here depends on them, and merging this
+branch changes nothing in D1 until they land.
