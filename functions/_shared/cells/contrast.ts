@@ -61,6 +61,8 @@ export interface RankedControl extends ControlCandidate {
   rank: number;
   cells: number;
   samples: number;
+  /** distinct donors the authors recorded among the control's samples (samples with no donor recorded are not counted) */
+  donors: number;
   studies: number;
   /** against group a: within (every study holds both), between (none does), mixed, or empty (the control has no cells) */
   design: ContrastResult["design"];
@@ -271,6 +273,13 @@ export function pairedDonors(perA: Float64Array, perB: Float64Array | null, fact
   return { donors: donors.sort(), studies, a_samples: na, b_samples: nb };
 }
 
+/** Distinct donors (the facet's `GSE/donor` keys) with a sample that has cells in `per`. */
+export function donorsIn(per: Float64Array, facts: SampleFacts): number {
+  let n = 0;
+  for (const list of Object.values(facts.sets?.donor_id ?? {})) if (list.some((i) => per[i] > 0)) n++;
+  return n;
+}
+
 /** The most values a leaf of a filter takes (query.ts parseWhere) and the most leaves a filter has: longer lists are split over an `or`. */
 const LEAF_VALUES = 100;
 const FILTER_LEAVES = 40;
@@ -281,6 +290,16 @@ function anyOf(field: string, values: string[]): Expr | null {
   const leaves: Leaf[] = [];
   for (let i = 0; i < sorted.length; i += LEAF_VALUES) leaves.push({ field, any: sorted.slice(i, i + LEAF_VALUES) });
   return leaves.length === 1 ? leaves[0] : { or: leaves };
+}
+
+/** Whether a filter can be sent back as it is: parseWhere takes it (at most 48 leaves of 100 values, 8 levels deep). */
+export function sendable(e: Expr | null): boolean {
+  try {
+    parseWhere(e);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** A filter without the values the data does not hold; null when a leaf loses all of them (it would no longer say what it was for). */
@@ -314,7 +333,9 @@ export function donorControl(a: Expr | null, donors: string[]): ControlCandidate
   const cell = leaves.filter((l) => fieldDef(l.field)?.level === "cell");
   const arm = leaves.filter((l) => !cell.includes(l) && l.field !== "donor_id");
   if (!arm.length) return null;
-  return candidate(4, { and: [anyOf("donor_id", donors)!, ...cell, { not: andOf(arm) }] }, "the same donors' other samples, in the same study");
+  const where: Expr = { and: [anyOf("donor_id", donors)!, ...cell, { not: andOf(arm) }] };
+  // the donor list and the group's own filters together can pass the leaf limit: a control that cannot be sent back is no control
+  return sendable(where) ? candidate(4, where, "the same donors' other samples, in the same study") : null;
 }
 
 /** Fields the two filters are told apart by (with their families): the comparison itself. */
@@ -470,7 +491,7 @@ export function buildContrast(req: ContrastRequest, idx: CellIndex, facts: Sampl
     }
     const d = studyDesign(ra.perSample, r.perSample, facts);
     const have = new Set(c.confounds.map((x) => x.id));
-    return { ...c, confounds: [...c.confounds, ...studyConfound(d.design).filter((x) => !have.has(x.id))], rank: 0, cells: r.totals.cells, samples: r.totals.samples, studies: r.totals.studies, design: d.design, shared_studies: d.shared };
+    return { ...c, confounds: [...c.confounds, ...studyConfound(d.design).filter((x) => !have.has(x.id))], rank: 0, cells: r.totals.cells, samples: r.totals.samples, donors: donorsIn(r.perSample, facts), studies: r.totals.studies, design: d.design, shared_studies: d.shared };
   };
   // a control with no cells is kept (it says what was tried) but ranks after the ones that hold cells
   // a candidate naming a value the data does not hold (no vehicle control in this catalogue) is no control: it is left out
@@ -521,7 +542,8 @@ export function buildContrast(req: ContrastRequest, idx: CellIndex, facts: Sampl
   const sum = (rows: StudyRow[], side: "a" | "b"): SideCount => rows.reduce((s, r) => ({ cells: s.cells + r[side].cells, samples: s.samples + r[side].samples }), { cells: 0, samples: 0 });
   const design: ContrastResult["design"] = !studies.size || !ra.totals.cells || !rb.totals.cells ? "empty" : !both.length ? "between" : !aOnly.length && !bOnly.length ? "within" : "mixed";
   const ids = both.map((r) => r.gse_id);
-  const withinWhere = both.length && both.length <= 100 ? { a: withStudies(req.a, ids), b: withStudies(bWhere, ids) } : both.length ? { a: req.a, b: bWhere } : null;
+  const narrowed = both.length && both.length <= 100 ? { a: withStudies(req.a, ids), b: withStudies(bWhere, ids) } : null;
+  const withinWhere = narrowed && sendable(narrowed.a) && sendable(narrowed.b) ? narrowed : both.length ? { a: req.a, b: bWhere } : null;
   if (both.length > 100) notes.push(`${both.length} studies hold both groups; the within-study filters are the groups as given, compared study by study.`);
 
   const told = contrastFields(req.a, bWhere);
@@ -530,8 +552,8 @@ export function buildContrast(req: ContrastRequest, idx: CellIndex, facts: Sampl
     const m = matchedOn(ra, told);
     const have = new Set(leavesOf(bWhere).map((l) => l.field));
     const add = m.filter((l) => !have.has(l.field));
-    if (add.length) {
-      const b2 = bWhere ? { and: [bWhere, ...add] } : andOf(add);
+    const b2: Expr | null = add.length ? (bWhere ? { and: [bWhere, ...add] } : andOf(add)) : null;
+    if (b2 && sendable(b2)) {
       matched = { where: b2, why: `group b limited to the ${add.map((l) => l.field.replace(/_/g, " ")).join(", ")} most of group a has` };
       controls.push({ ...rankedOf(candidate(7, b2, matched.why)), rank: 0 });
     }
@@ -543,6 +565,8 @@ export function buildContrast(req: ContrastRequest, idx: CellIndex, facts: Sampl
   if (req.scope === "within" && !both.length) notes.push("No study holds both groups, so there is no within-study contrast. A between-study contrast confounds the groups with the studies; correct for study.");
   controls.forEach((c, i) => (c.rank = i + 1));
   const pair = pairedDonors(perA, perB, facts);
+  const pairWhere = pair.donors.length && pair.donors.length <= MAX_DONORS ? { a: { and: [req.a, anyOf("donor_id", pair.donors)!] }, b: { and: [bWhere, anyOf("donor_id", pair.donors)!] } } : null;
+  const pairSendable = !!pairWhere && sendable(pairWhere.a) && sendable(pairWhere.b);
   const withDonor = new Set<number>();
   for (const list of Object.values(facts.sets?.donor_id ?? {})) for (const i of list) if (perA[i]) withDonor.add(i);
   let aSamples = 0;
@@ -554,9 +578,9 @@ export function buildContrast(req: ContrastRequest, idx: CellIndex, facts: Sampl
       studies: pair.studies.size,
       samples: { a: pair.a_samples, b: pair.b_samples },
       coverage: { a_samples: aSamples, a_samples_with_donor: withDonor.size },
-      where: pair.donors.length && pair.donors.length <= MAX_DONORS ? { a: { and: [req.a, anyOf("donor_id", pair.donors)!] }, b: { and: [bWhere, anyOf("donor_id", pair.donors)!] } } : null,
+      where: pairSendable ? pairWhere : null,
       note: pair.donors.length
-        ? `${pair.donors.length} donor${pair.donors.length === 1 ? "" : "s"} recorded by the authors ${pair.donors.length === 1 ? "has" : "have"} samples in both groups (${pair.studies.size} stud${pair.studies.size === 1 ? "y" : "ies"}); compare each donor with itself.${pair.donors.length > MAX_DONORS ? ` More than ${MAX_DONORS} donors, so no filter is listed.` : ""}`
+        ? `${pair.donors.length} donor${pair.donors.length === 1 ? "" : "s"} recorded by the authors ${pair.donors.length === 1 ? "has" : "have"} samples in both groups (${pair.studies.size} stud${pair.studies.size === 1 ? "y" : "ies"}); compare each donor with itself.${pair.donors.length > MAX_DONORS ? ` More than ${MAX_DONORS} donors, so no filter is listed.` : !pairSendable ? " The donor list and the groups' filters together pass the filter limit, so no filter is listed." : ""}`
         : `No donor the authors recorded has samples in both groups (${withDonor.size} of ${aSamples} samples of group a record a donor).`,
     },
     cross_study: CROSS_STUDY_DONOR,
