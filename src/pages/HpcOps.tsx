@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { ThroughputChart, StageCeilings } from "@/components/hpc/Throughput";
 import { CampaignProgress, SetAside } from "@/components/hpc/CampaignDetail";
 import { EtaChart, NodeRates, type EtaHistory, type Rates } from "@/components/hpc/Rates";
+import { OpsSection, type Ops } from "@/components/hpc/Ops";
 import { CampusNetSection, NET_HEALTH, type CampusNet } from "@/components/hpc/CampusNet";
 import { bestSteadyState, type Ceilings } from "@/lib/hpc-ceilings";
 import { BETA_PROGRESS_PATH, parseProgress, type BetaProgress } from "@/lib/beta-progress";
@@ -39,6 +40,7 @@ interface Snap {
   rates?: Rates;
   anvil?: Anvil;
   campus_net?: CampusNet;
+  ops?: Ops;
 }
 /** Purdue Anvil's deep-sample lane (collector anvil_info): kept apart from Clipper's rates. */
 interface Anvil {
@@ -47,7 +49,7 @@ interface Anvil {
   su_used?: N; su_per_m_pairs?: N; su_balance?: N; balance_at?: string | null;
   queue?: { running?: N; pending?: N; running_cores?: N };
 }
-function AnvilSection({ a }: { a: Anvil }) {
+function AnvilSection({ a, x }: { a: Anvil; x?: Ops["anvil"] }) {
   const q = a.queue ?? {};
   const mps = (v: N) => (v == null ? "—" : fmt(v / 1e6, 2));
   return (
@@ -58,7 +60,10 @@ function AnvilSection({ a }: { a: Anvil }) {
         <Tile label="Samples returned" value={fmt(a.samples_total)} note={`${fmt(a.samples_24h)} in 24 h; ${fmt((a.pairs_total ?? 0) / 1e9, 1)} G pairs in all`} />
         <Tile label="Jobs" value={`${fmt(q.running)} running`} note={`${fmt(q.pending)} waiting; ${fmt(q.running_cores)} cores billed`} />
         <Tile label="SU per M pairs" value={a.su_per_m_pairs != null ? fmt(a.su_per_m_pairs, 3) : "—"} note="finished run jobs; 1 SU is one core-hour" />
-        <Tile label="SU balance" value={fmt(a.su_balance)} note={`${fmt(a.su_used)} SU charged by the lane`} tone={(a.su_balance ?? 1e9) < 10000 ? "warn" : undefined} />
+        <Tile label="SU balance" value={fmt(a.su_balance)} note={`${fmt(a.su_used)} SU charged by the lane${x?.balance_age_h != null && x.balance_age_h > 3 ? `; balance read ${fmt(x.balance_age_h, 0)} h ago` : ""}`} tone={(a.su_balance ?? 1e9) < 10000 ? "warn" : undefined} />
+        {x?.burn_per_day != null && <Tile label="SU burn per day" value={fmt(x.burn_per_day, 0)} note="over the last 24 h of balance readings" />}
+        {x?.floor_date && <Tile label="Balance reaches the floor" value={new Date(x.floor_date + "T12:00:00Z").toLocaleDateString(undefined, { month: "short", day: "numeric" })} note={`at that burn, down to ${fmt(x.floor_su)} SU kept for clean-up`} />}
+        {x?.shiphold != null && <Tile label="Copy-backs held from shipping" value={fmt(x.shiphold)} note="Anvil samples waiting before they ship" />}
       </div>
     </section>
   );
@@ -372,9 +377,11 @@ function Dashboard({ snap, points, now, range, catalog, progress }: { snap: Snap
       {progress && <CampaignProgress p={progress} now={now} />}
       {progress && <SetAside p={progress} />}
 
+      <OpsSection ops={snap.ops} now={now} />
+
       {snap.campaign.beta && <CampaignSection b={snap.campaign.beta} />}
 
-      {snap.anvil?.present && <AnvilSection a={snap.anvil} />}
+      {snap.anvil?.present && <AnvilSection a={snap.anvil} x={snap.ops?.anvil} />}
 
       <CampusNetSection cn={snap.campus_net} />
 
