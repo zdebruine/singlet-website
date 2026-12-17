@@ -646,7 +646,7 @@ export interface RecurringResult {
   min_studies: number;
   totals: { curated_contrasts: number; studies_with_contrast: number; distinct_contrasts: number; recurring_contrasts: number; groups: number };
   groups: RecurringGroup[];
-  detail?: RecurringGroup & { differences: Difference[]; cells_test: number; cells_reference: number };
+  detail?: RecurringGroup & { differences: Difference[]; cells_test: number; cells_reference: number; gsms: { test: string[]; reference: string[] } };
   notes: string[];
 }
 
@@ -881,7 +881,9 @@ export function recurringContrasts(req: RecurringRequest, idx: CellIndex, facts:
     const run = (where: Expr) => runCellQuery({ where, include_low_qc: req.include_low_qc, limit: 1, offset: 0 }, idx, facts);
     const ra = run(g.where.a);
     const rb = run(g.where.b);
-    out.detail = { ...g, differences: differences(ra, rb, contrastFields(g.where.a, g.where.b)), cells_test: ra.totals.cells, cells_reference: rb.totals.cells };
+    const list = groups.get(g.key)!;
+    const gsms = (side: "testSamples" | "refSamples") => [...new Set(list.flatMap((x) => x[side]))].sort((a, b) => a - b).map((i) => facts.gsm[i]);
+    out.detail = { ...g, gsms: { test: gsms("testSamples"), reference: gsms("refSamples") }, differences: differences(ra, rb, contrastFields(g.where.a, g.where.b)), cells_test: ra.totals.cells, cells_reference: rb.totals.cells };
     out.groups = [];
   }
   return out;

@@ -4,8 +4,10 @@
  * is optional: the page works from the cube alone.
  */
 import { API_BASE } from "@/integrations/api/client";
+import type { RecurringResult } from "../../functions/_shared/cells/contrast";
 import type { CellSample, CubeWire } from "./cube";
 import { scoped } from "./choices";
+import type { SampleGroup } from "./examples";
 
 const DATA = "https://data.singlet.bio";
 
@@ -55,6 +57,27 @@ export async function ask(input: { q?: string; where?: unknown; ai: boolean; inc
   const body = (await res.json().catch(() => ({}))) as FindAnswer;
   if (!res.ok) throw new FindError(body.message ?? body.error ?? `HTTP ${res.status}`, res.status, body);
   return { answer: body, ms: performance.now() - t0, quota: res.headers.get("X-Singlet-Quota") };
+}
+
+export interface Comparison {
+  groups: SampleGroup[];
+  equal?: boolean;
+  studies?: number;
+}
+
+/** The two sides of a contrast that recurs across studies (a row of /contrasts), by its key and the covariates held fixed. */
+export async function recurringSides(key: string, hold: string, signal?: AbortSignal): Promise<Comparison> {
+  const res = await fetch(`${API_BASE}/api/cells/contrast?${new URLSearchParams({ recurring: "1", hold, key })}`, { signal, headers: { Accept: "application/json" } });
+  const body = (await res.json().catch(() => ({}))) as Partial<RecurringResult> & { error?: string; message?: string };
+  const d = body.detail;
+  if (!res.ok || !d?.where) throw new FindError(body.message ?? body.error ?? `HTTP ${res.status}`, res.status, body);
+  return {
+    groups: [
+      { name: d.test, gsms: d.gsms.test, where: d.where.a },
+      { name: d.reference, gsms: d.gsms.reference, where: d.where.b },
+    ],
+    studies: d.studies,
+  };
 }
 
 /** A sample of up to 10,000 cells (from the 10 studies with most matching cells) with their counts, for the histograms. */

@@ -7,6 +7,9 @@
  * phrase; several values of one field are OR-ed ("lung or liver", "T cells and B cells"); different fields are AND-ed. An age in words
  * ("over the age of 70", "under 18", "aged 20 to 40") becomes a range of age_years. Words the vocabulary cannot place are returned as
  * `unparsed`; the endpoint may hand them to the catalog's interpreter (the model) for groups.
+ *
+ * A disease and healthy donors in one question ("ulcerative colitis versus healthy controls") are two sides, never two conditions on one
+ * donor: they are read as one disease filter that keeps both (`healthy` is the disease term PATO:0000461, normal).
  */
 import { organismToScientific } from "../vocab";
 import type { CellIndex } from "./atlas-index";
@@ -48,12 +51,17 @@ const STOP = new Set(
     " "
   )
 );
+/** Words that set two sides against each other. Understood when both sides were read, reported as not used otherwise. */
+const COMPARE = new Set(["versus", "vs", "vs.", "compared", "against"]);
+const HEALTHY = "PATO:0000461";
 const NEGATE = new Set(["not", "no", "non", "without", "excluding", "except", "exclude", "but"]);
 
 const SEX_WORDS: Record<string, string> = { female: "female", females: "female", woman: "female", women: "female", girl: "female", girls: "female", male: "male", males: "male", man: "male", men: "male", boy: "male", boys: "male" };
 const PROPERTY_WORDS: Record<string, Entry> = {
   healthy: { field: "donor_status", values: ["healthy"] },
   "healthy donor": { field: "donor_status", values: ["healthy"] },
+  "healthy control": { field: "donor_status", values: ["healthy"] },
+  "healthy volunteer": { field: "donor_status", values: ["healthy"] },
   diseased: { field: "donor_status", values: ["diseased"] },
   organoid: { field: "tissue_type", values: ["organoid"] },
   organoids: { field: "tissue_type", values: ["organoid"] },
@@ -256,6 +264,8 @@ function dictionary(idx: CellIndex, facts: SampleFacts): { dict: Map<string, Ent
 
 function variants(p: string): string[] {
   const out = new Set<string>([p]);
+  // "Alzheimer's disease" is "Alzheimer disease" in MONDO
+  if (/['’]s\b/.test(p)) out.add(p.replace(/['’]s\b/g, ""));
   let am = p;
   for (const [re, to] of SPELLING) am = am.replace(re, to);
   out.add(am);
@@ -355,7 +365,20 @@ export function parseCellQuestion(q: string, idx: CellIndex, facts: SampleFacts)
     i += hit.len;
   }
   if (ages.reading) readings.push(ages.reading);
-  return { where: toWhere(readings), readings, unparsed, ...(wanted.amount ? { amount: wanted.amount } : {}) };
+  return { ...twoSides(readings, unparsed), ...(wanted.amount ? { amount: wanted.amount } : {}) };
+}
+
+/** A disease and healthy donors, both asked for: one disease reading that keeps either, so neither side empties the other. */
+function twoSides(all: Reading[], words: string[]): { where: Expr | null; readings: Reading[]; unparsed: string[] } {
+  const disease = all.find((r) => r.field === "disease" && !r.negated);
+  const healthy = all.find((r) => r.field === "donor_status" && !r.negated && r.values.length === 1 && r.values[0] === "healthy");
+  const compared = words.some((w) => COMPARE.has(w));
+  // "tumor versus normal lung": only a comparison makes "normal" a donor
+  const normal = !healthy && compared && words.includes("normal");
+  if (!disease || (!healthy && !normal)) return { where: toWhere(all), readings: all, unparsed: words };
+  const both: Reading = { ...disease, text: `${disease.text} / ${healthy?.text ?? "normal"}`, values: [...disease.values, HEALTHY], labels: [...disease.labels, "normal"] };
+  const readings = all.filter((r) => r !== healthy).map((r) => (r === disease ? both : r));
+  return { where: toWhere(readings), readings, unparsed: words.filter((w) => !COMPARE.has(w) && !(normal && w === "normal")) };
 }
 
 export function toWhere(readings: Reading[]): Expr | null {

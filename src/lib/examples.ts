@@ -7,8 +7,15 @@
 export interface Example {
   q: string;
   where?: unknown;
-  groups?: { name: string; gsms: string[] }[];
+  groups?: SampleGroup[];
   equal?: boolean;
+}
+
+/** One side of a comparison: its samples, and the filter that names them when there is a shorter one than the list. */
+export interface SampleGroup {
+  name: string;
+  gsms: string[];
+  where?: unknown;
 }
 
 export const MIN_EXAMPLE_CELLS = 5_000;

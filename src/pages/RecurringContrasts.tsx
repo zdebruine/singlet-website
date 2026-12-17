@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -8,7 +8,6 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { API_BASE } from "@/integrations/api/client";
 import { fieldName } from "@/integrations/api/cells";
 import { fmtInt } from "@/lib/catalog-display";
-import { useGroups } from "@/lib/groups";
 import type { Covariate, RecurringGroup, RecurringResult } from "../../functions/_shared/cells/contrast";
 
 type Detail = RecurringResult["detail"];
@@ -66,19 +65,8 @@ function Components({ g }: { g: RecurringGroup }) {
 
 function GroupRow({ g, hold }: { g: RecurringGroup; hold: Covariate[] }) {
   const [open, setOpen] = useState(false);
-  const navigate = useNavigate();
-  const { clear, add } = useGroups();
   const detail = useQuery({ queryKey: ["recurring-detail", g.key, hold.join(",")], queryFn: ({ signal }) => fetchRecurring(hold, g.studies, g.key, signal), enabled: open, staleTime: 300_000, retry: false });
   const d: Detail = detail.data?.detail;
-  const compare = () => {
-    if (!g.where) return;
-    clear();
-    add([
-      { name: g.test.slice(0, 48), where: g.where.a, cells: g.cells.test },
-      { name: g.reference.slice(0, 48), where: g.where.b, cells: g.cells.reference },
-    ]);
-    navigate("/search");
-  };
   return (
     <li className="surface p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -105,9 +93,11 @@ function GroupRow({ g, hold }: { g: RecurringGroup; hold: Covariate[] }) {
         {g.members.length > 8 && <span className="text-muted-foreground"> and {g.members.length - 8} more</span>}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <button type="button" className="sc-action" disabled={!g.where} onClick={compare}>
-          Compare these cells
-        </button>
+        {g.where && (
+          <Link className="sc-action" to={`/search?${new URLSearchParams({ contrast: g.key, hold: hold.join(",") })}`}>
+            Compare these cells
+          </Link>
+        )}
         <button type="button" className="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground" aria-expanded={open} onClick={() => setOpen(!open)}>
           <ChevronRight size={14} className={open ? "rotate-90 transition-transform" : "transition-transform"} aria-hidden="true" />
           What matches and what differs

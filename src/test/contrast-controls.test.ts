@@ -206,6 +206,10 @@ describe("contrasts that recur across studies", async () => {
     const r = recurringContrasts(req({ key: g.key }), index(), facts);
     expect(r.detail).toMatchObject({ cells_test: 300, cells_reference: 400 });
     expect(Array.isArray(r.detail!.differences)).toBe(true);
+    // the search page opens the comparison from these
+    expect(r.detail!.gsms.test).toHaveLength(3);
+    expect(r.detail!.gsms.reference).toHaveLength(4);
+    expect(r.detail!.gsms.test.every((x) => /^GSM/.test(x))).toBe(true);
     expect(r.detail!.where!.a).toEqual({ field: "contrast_group", any: ["GSE10.c1:test", "GSE11.c1:test", "GSE12.c1:test"] });
     expect(() => recurringContrasts(req({ key: "nope" }), index(), facts)).toThrow(QueryError);
   });

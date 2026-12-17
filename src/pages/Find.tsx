@@ -11,11 +11,12 @@ import { apiClient } from "@/integrations/api/client";
 import { useCorpusStats } from "@/components/site/kit";
 import { loadAtlas } from "@/lib/atlas";
 import { snapshotView, type Snapshot } from "@/lib/atlas-snapshot";
+import { choiceParams, choicesFrom, hasLink, withChoices } from "@/lib/choice-link";
 import { choicesWhere, describeChoices, describeFields, scoped, whereToChoices } from "@/lib/choices";
 import { ABSENCE, absenceLabel, AGE_BINS, AGE_TOP, ageText, cellHist, Cube, estimateQc, exactQc, FIELDS, logBins, NONE, noChoices, relaxHints, type CellSample, type Choices, type CubeWire, type Recount, type StudyRow } from "@/lib/cube";
 import { amountSteps, busy, downloadReach, runDownload, uniformParts, type DlState } from "@/lib/download";
 import { offeredExamples, pickExample, type Example } from "@/lib/examples";
-import { aiSearches, ask, cellSample, downloads, FILE_LAYERS, FindError, fitParts, FREE_AI_SEARCHES, FREE_DOWNLOADS, LAYERS, rangeCount, type Part } from "@/lib/find-api";
+import { aiSearches, ask, cellSample, downloads, FILE_LAYERS, FindError, fitParts, FREE_AI_SEARCHES, FREE_DOWNLOADS, LAYERS, rangeCount, recurringSides, type Comparison, type Part } from "@/lib/find-api";
 import { GITHUB_REPO } from "@/lib/install-snippets";
 import { stageStart } from "../../functions/_shared/life-stages";
 import { atlasLevels, DISEASE_HEADINGS, diseaseHeading, type Level } from "@/lib/levels";
@@ -156,11 +157,17 @@ export default function Find() {
   const { user, openSignIn } = useAuth();
   const q = (params.get("q") ?? "").trim().slice(0, MAX_Q);
   const example = q ? EXAMPLES.find((e) => e.q === q) : undefined;
+  // a row of /contrasts, opened here: its key and the covariates it holds fixed
+  const contrast = params.get("contrast") ?? "";
+  const hold = params.get("hold") ?? "";
+  // an address that carries choices of its own (src/lib/choice-link.ts): they win over what the question would set
+  const linked = hasLink(params);
+  const address = params.toString();
   // the box holds the question asked; editing it and pressing Enter asks again
   const [text, setText] = useState(q);
   const [gate, setGate] = useState<null | "search" | "download">(null);
   useEffect(() => setText(q), [q]);
-  usePageMeta({ path: q ? `/search?${params}` : "/", title: q ? `${q} · singlet.bio` : undefined });
+  usePageMeta({ path: q ? `/search?${new URLSearchParams({ q })}` : "/", title: q ? `${q} · singlet.bio` : undefined });
 
   // a suggestion picked at random on each visit (never the last one shown), drawn once the page is in the browser so the
   // prerendered page and the first paint agree (the line is hidden until then)
@@ -187,10 +194,18 @@ export default function Find() {
   const readQ = useQuery({
     queryKey: ["read", q],
     queryFn: ({ signal }) => ask({ q, ai: true, cube: false }, signal),
-    enabled: !!q && !example?.where,
+    enabled: !!q && !example?.where && !linked,
     staleTime: 300_000,
     retry: false,
   });
+  const contrastQ = useQuery({ queryKey: ["contrast-sides", contrast, hold], queryFn: ({ signal }) => recurringSides(contrast, hold, signal), enabled: !!contrast && !q, staleTime: 300_000, retry: false });
+  const comparison = useMemo<Comparison | undefined>(() => (q ? (example?.groups ? { groups: example.groups, equal: example.equal } : undefined) : contrastQ.data), [q, example, contrastQ.data]);
+  // the samples an example or a comparison brings
+  const origin = useMemo(() => {
+    if (!cube || !comparison) return null;
+    const want = new Set(comparison.groups.flatMap((g) => g.gsms));
+    return new Set(cube.w.samples.gsm.flatMap((g, i) => (want.has(g) ? [i] : [])));
+  }, [cube, comparison]);
 
   const [choices, setChoices] = useState<Choices>(noChoices);
   const [opened, setOpened] = useState<Set<number>>(new Set());
@@ -200,11 +215,40 @@ export default function Find() {
   const [unfolded, setUnfolded] = useState<Set<string>>(() => new Set(["cell_type"]));
   // the fields the last search set, first in the column (kept until the next search, so a field does not move under a click)
   const [lead, setLead] = useState<string[]>([]);
-  // a question's filter becomes choices once both the atlas and the reading are here (once per question, or when asked again)
+  // a question's filter (or a comparison's samples, or the choices an address carries) becomes choices once the atlas and the answer
+  // are here: once per address, or when asked again. `wrote` is the address this page wrote itself for choices it already holds.
   const applied = useRef<string | null>(null);
+  const wrote = useRef<string | null>(null);
+  // what the question or the comparison set by itself, as an address says it: choices that differ from it go in the address
+  const asked = useRef<string | null>("");
   useEffect(() => {
-    const key = `${q}|${again}`;
-    if (!cube || !q || applied.current === key) return;
+    const key = `${address}|${again}`;
+    if (!cube || applied.current === key) return;
+    const own = wrote.current === address;
+    wrote.current = null;
+    if (own) {
+      applied.current = key;
+      return;
+    }
+    const open = (c: Choices) => {
+      setChoices(c);
+      setOpened(partialCalls(cube, c));
+      // the fields set lead the column, open
+      const panels = [...new Set(activeFields(c).map(panelOf))];
+      setLead(panels);
+      setUnfolded(new Set(["cell_type", ...panels]));
+    };
+    if (linked || !q) {
+      if (contrast && !q && !comparison) return;
+      const first = applied.current === null;
+      applied.current = key;
+      asked.current = q ? null : "";
+      const c = linked ? choicesFrom(cube, params, origin) : { ...noChoices(), keep: origin };
+      // the bare page on arrival: nothing to set
+      if (!first || linked || origin) open(c);
+      setSaid(q ? { q, line: setLine(cube, c, []), unplaced: [] } : null);
+      return;
+    }
     let where: unknown;
     let filters: Parameters<typeof whereToChoices>[1] = [];
     if (example?.where) where = example.where;
@@ -214,21 +258,21 @@ export default function Find() {
     } else return;
     applied.current = key;
     const r = whereToChoices(where, filters, cube);
-    setChoices(r.choices);
-    setOpened(partialCalls(cube, r.choices));
-    // the fields the search set lead the column, open
-    const act = activeFields(r.choices);
-    const panels = [...new Set(act.map(panelOf))];
-    setLead(panels);
-    setUnfolded(new Set(["cell_type", ...panels]));
+    asked.current = choiceParams(cube, r.choices, origin).toString();
+    open(r.choices);
     setSaid({ q, line: example?.where ? `Set ${example.groups?.map((g) => g.name).join(" vs ") ?? "the samples"}.` : setLine(cube, r.choices, r.unplaced), unplaced: example?.where ? [] : r.unplaced });
-  }, [cube, q, readQ.data, example, again]);
+  }, [cube, q, readQ.data, example, again, address, params, linked, contrast, comparison, origin]);
+  // the choices go in the address as they are made, in place, so a reload or a copied link opens the same cells
+  const settled = useDebounced(choices, 300);
   useEffect(() => {
-    if (!q) {
-      applied.current = null;
-      setSaid(null);
-    }
-  }, [q]);
+    if (!cube || settled !== choices || applied.current !== `${address}|${again}`) return;
+    const own = choiceParams(cube, settled, origin);
+    const next = withChoices(params, own.toString() === asked.current ? null : own).toString();
+    if (next === withChoices(params, linked ? choiceParams(cube, choicesFrom(cube, params, origin), origin) : null).toString()) return;
+    wrote.current = next;
+    navigate({ search: next ? `?${next}` : "" }, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settled]);
 
   const [qcTick, setQcTick] = useState(0);
   // qcTick: the per-cell range shares inside the cube changed
@@ -240,7 +284,7 @@ export default function Find() {
   // The cell index behind the boxes is rebuilt once a day, so it trails the shipped catalog. With nothing chosen the headline is
   // the atlas itself, and quotes the live catalog totals (the same source as every other page) when they are ahead of the index.
   const live = useCorpusStats();
-  const wholeAtlas = !q && !hasChoices(choices);
+  const wholeAtlas = !q && !contrast && !linked && !hasChoices(choices);
   const head = wholeAtlas && live ? { cells: Math.max(view.cells, live.cells_in_files), samples: Math.max(view.samples, live.samples_in_files), studies: Math.max(view.studies, live.studies_with_files) } : view;
   // the whole atlas with every box checked: the order of every panel's values, and the scale of the age and year histograms
   const atlasRc = useMemo(() => (cube ? cube.recount(noChoices()) : snap.rc), [cube, snap]);
@@ -313,20 +357,19 @@ export default function Find() {
         return;
       }
       if (!user && !known && t !== q) aiSearches.bump();
-      if (t === q) setAgain((n) => n + 1);
+      if (t === q && !linked) setAgain((n) => n + 1);
       else navigate(`/search?${new URLSearchParams({ q: t })}`);
     },
-    [text, user, navigate, q]
+    [text, user, navigate, q, linked]
   );
   const startOver = () => {
-    applied.current = null;
     setLead([]);
     setUnfolded(new Set(["cell_type"]));
     setChoices(noChoices());
     setSaid(null);
     setOpened(new Set());
     setText("");
-    if (q) navigate("/");
+    if (q || contrast) navigate(q ? "/" : "/search");
   };
 
   const toggle = (field: string, key: number) =>
@@ -403,6 +446,12 @@ export default function Find() {
   };
 
   const total = view.cells;
+  // the cells of each side of a comparison that pass every choice
+  const sideCells = useMemo(() => {
+    if (!cube || !rc || !contrast || !comparison) return [];
+    const at = new Map(cube.w.samples.gsm.map((g, i) => [g, i]));
+    return comparison.groups.map((g) => g.gsms.reduce((k, gsm) => k + (rc.perSample[at.get(gsm) ?? -1] ?? 0), 0));
+  }, [cube, rc, contrast, comparison]);
   const setKeys = (field: string, keys: number[], keep: boolean) =>
     setChoices((c) => {
       const out = new Set(c.out[field] ?? []);
@@ -490,6 +539,32 @@ export default function Find() {
                   ) : (
                     <Chips words={describeFields(cube, choices, 2, rc ?? undefined)} unplaced={said?.unplaced ?? []} asked onOpen={showField} onClear={clearField} onReset={changed ? startOver : undefined} />
                   )
+                ) : contrast ? (
+                  contrastQ.error ? (
+                    <span className="err">
+                      That comparison is not listed any more. <Link to="/contrasts">See the current ones</Link>
+                    </span>
+                  ) : !cube || !rc || !comparison ? (
+                    <span className="wait">
+                      <SearchMark size={12} busy />
+                      Opening the comparison…
+                    </span>
+                  ) : (
+                    <>
+                      {choices.keep && (
+                        <span className="set">
+                          {comparison.groups.map((g, i) => (
+                            <span key={g.name}>
+                              {i > 0 && " vs "}
+                              <b>{g.name}</b> ({fmtK(sideCells[i])} cells)
+                            </span>
+                          ))}
+                          {comparison.studies ? ` · the same comparison in ${plural(comparison.studies, "study", "studies")}` : ""}
+                        </span>
+                      )}
+                      <Chips words={describeFields(cube, choices, 2, rc).filter((w) => w.key !== "keep")} unplaced={[]} onOpen={showField} onClear={clearField} onReset={startOver} />
+                    </>
+                  )
                 ) : changed && cube ? (
                   <Chips words={describeFields(cube, choices, 2, rc ?? undefined)} unplaced={[]} onOpen={showField} onClear={clearField} onReset={startOver} />
                 ) : (
@@ -575,7 +650,7 @@ export default function Find() {
             </aside>
             <div className="getcol" ref={getRef}>
               {cube && rc ? (
-                <Rail cube={cube} rc={rc} choices={choices} setChoices={setChoices} sample={sample} sampleLoading={!!scan && sampleQ.isLoading} scanOk={!!scanKey} example={example} signedIn={!!user} onGate={() => setGate("download")} gated={gateDownload} layers={layers} setLayers={setLayers} />
+                <Rail cube={cube} rc={rc} choices={choices} setChoices={setChoices} sample={sample} sampleLoading={!!scan && sampleQ.isLoading} scanOk={!!scanKey} comparison={comparison} signedIn={!!user} onGate={() => setGate("download")} gated={gateDownload} layers={layers} setLayers={setLayers} />
               ) : (
                 <RailWaiting />
               )}
@@ -1149,7 +1224,7 @@ function Rail({
   sample,
   sampleLoading,
   scanOk,
-  example,
+  comparison,
   signedIn,
   onGate,
   gated,
@@ -1163,7 +1238,7 @@ function Rail({
   sample: CellSample | null;
   sampleLoading: boolean;
   scanOk: boolean;
-  example?: Example;
+  comparison?: Comparison;
   signedIn: boolean;
   onGate: () => void;
   gated: () => boolean;
@@ -1182,7 +1257,10 @@ function Rail({
   }, [dl.kind]);
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
-  const where = useMemo(() => choicesWhere(cube, choices), [cube, choices]);
+  const groups = comparison && choices.keep ? comparison.groups : undefined;
+  const equal = !!comparison?.equal;
+  // each group names its own samples, so the list of all of them is left out of the filter they share
+  const where = useMemo(() => choicesWhere(cube, groups ? { ...choices, keep: null } : choices), [cube, choices, groups]);
   const low = choices.low;
   const uni = useMemo(() => uniSamples(cube, rc), [cube, rc]);
   // a download draws from at most DOWNLOAD_STUDIES studies: what those hold is the most it offers
@@ -1208,11 +1286,10 @@ function Rail({
   const umiHist = useMemo(() => (sample ? cellHist(cube, sample, rc, noRange, "umi", umiEdges) : []), [sample, rc, umiEdges]); // eslint-disable-line react-hooks/exhaustive-deps
   const geneHist = useMemo(() => (sample ? cellHist(cube, sample, rc, noRange, "genes", geneEdges) : []), [sample, rc, geneEdges]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const groups = example?.groups && choices.keep ? example.groups : undefined;
   const gIdx = useMemo(() => new Map(cube.w.samples.gsm.map((g, i) => [g, i])), [cube]);
   const cellsOf = useCallback((gsm: string) => rc.perSample[gIdx.get(gsm) ?? -1] ?? 0, [rc, gIdx]);
   const per = groups ? groups.map((g) => g.gsms.reduce((k, gsm) => k + cellsOf(gsm), 0)) : [];
-  const each = groups && example?.equal ? Math.floor(Math.min(target / groups.length, ...per.filter((x) => x > 0))) : 0;
+  const each = groups && equal ? Math.floor(Math.min(target / groups.length, ...per.filter((x) => x > 0))) : 0;
   const perGroup = groups ? each || Math.max(1, Math.round((target * Math.max(...per)) / (per.reduce((a, b) => a + b, 0) || 1))) : 0;
   // the files of the download, planned before the click so the rail says what they will hold
   const plan = useMemo(() => {
@@ -1220,12 +1297,12 @@ function Rail({
     if (!rc.cells) parts = [];
     else if (groups && target <= FILE_CELLS) {
       // one file, a share for each group (split into a file per group if it is too much to read at once)
-      parts = [{ where, maxCells: perGroup, low, groups: groups.map((g) => ({ name: g.name, where: scoped(where, g.gsms), gsms: g.gsms })) }];
+      parts = [{ where, maxCells: perGroup, low, groups: groups.map((g) => ({ name: g.name, where: g.where ? (where ? { and: [where, g.where] } : g.where) : scoped(where, g.gsms), gsms: g.gsms })) }];
     } else parts = uniformParts(uni, target, where, low);
     // files the export would refuse for holding too many values (dense cells), split before asking
     const genesOf = (gsm: string) => Number(cube.w.samples.genes?.[gIdx.get(gsm) ?? -1]) || 2000;
-    return fitParts(parts, genesOf, cellsOf, !!example?.equal);
-  }, [where, low, cube, rc, uni, groups, target, perGroup, example, gIdx, cellsOf]);
+    return fitParts(parts, genesOf, cellsOf, equal);
+  }, [where, low, cube, rc, uni, groups, target, perGroup, equal, gIdx, cellsOf]);
   // the studies the cells will come from
   const spread = useMemo(() => {
     const st = new Set<number>();
@@ -1247,7 +1324,7 @@ function Rail({
     }
   };
 
-  const prompt = promptFor(cube, choices, rc, { amount: shown, groups, equal: example?.equal });
+  const prompt = promptFor(cube, choices, rc, { amount: shown, groups, equal });
   const file = dl.kind === "done" ? dl.name : "singlet_cells_….zip";
   const lines = READ_LINES[lang];
   const origin = typeof window === "undefined" || /localhost|127\.0\.0\.1/.test(window.location.origin) ? "https://singlet.bio" : window.location.origin;
@@ -1284,8 +1361,14 @@ function Rail({
                 <input type="range" className="one" min={0} max={steps.length - 1} value={pos} aria-label="Cells to download" style={{ ["--p" as string]: `${steps.length > 1 ? (100 * pos) / (steps.length - 1) : 100}%` }} onChange={(e) => setWant(steps[Number(e.target.value)])} />
                 {groups ? (
                   <div className="cap" style={{ textAlign: "left" }}>
-                    Groups: {groups.map((g) => g.name).join(" vs ")}
-                    {example?.equal ? ", equal numbers" : ""}
+                    {target <= FILE_CELLS ? (
+                      <>
+                        Groups: {groups.map((g) => g.name).join(" vs ")}
+                        {equal ? ", equal numbers" : ""}
+                      </>
+                    ) : (
+                      <>Drawn at random from both sides. The file names each cell's group up to {fmt(FILE_CELLS)} cells.</>
+                    )}
                   </div>
                 ) : (
                   <p className="tip" hidden={!rc.cells}>

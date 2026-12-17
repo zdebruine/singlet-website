@@ -12,6 +12,7 @@ import { withCellLines } from "../../functions/_shared/cells/cell-lines";
 import { buildAtlasCube, unlistedAbove } from "../../functions/_shared/cells/atlas-cube";
 import { Cube, exactQc, NONE, noChoices, planParts, absenceLabel, ABSENCE, type Choices, type CubeWire } from "../lib/cube";
 import { anyOf, choicesWhere, scoped, whereToChoices, type FilterInfo } from "../lib/choices";
+import { choiceParams, choicesFrom, hasLink, MAX_LINK, withChoices } from "../lib/choice-link";
 import { decodeAtlas } from "../lib/atlas";
 import { diseaseGroup } from "../../functions/_shared/disease-groups";
 import { atlasLevels, DISEASE_HEADINGS, diseaseHeading, levelRows, matchLevel, NO_NOT_RECORDED, sortLevels, type SortBy } from "../lib/levels";
@@ -394,6 +395,25 @@ describe("cell search: ages and sources in words", () => {
     expect(p.unparsed).toEqual([]);
     expect(p.readings.map((r) => r.field)).toEqual(["cell_type", "tissue"]);
   });
+  it("reads a disease and healthy donors as two sides, not two conditions on one donor", () => {
+    const both = { field: "disease", any: ["MONDO:0008903", "PATO:0000461"] };
+    for (const q of ["lung cancer versus healthy controls", "healthy donors vs. lung cancer", "lung cancer and healthy donors", "lung cancer vs normal"]) {
+      const p = parseCellQuestion(q, idx, facts);
+      expect([q, p.where, p.unparsed]).toEqual([q, both, []]);
+      expect(run(p.where).totals.samples, q).toBe(2);
+    }
+    // one side alone stays what it was, and "normal" is a donor only in a comparison
+    expect(parseCellQuestion("T cells from healthy donors", idx, facts).where).toEqual({ and: [{ field: "cell_type", any: ["CL:0000084"] }, { field: "donor_status", any: ["healthy"] }] });
+    expect(parseCellQuestion("lung cancer normal", idx, facts).unparsed).toEqual(["normal"]);
+    expect(parseCellQuestion("lung cancer vs liver", idx, facts).unparsed).toEqual(["vs"]);
+    expect(parseCellQuestion("healthy donors not lung cancer", idx, facts).where).toEqual({ and: [{ field: "donor_status", any: ["healthy"] }, { not: { field: "disease", any: ["MONDO:0008903"] } }] });
+  });
+  it("reads a possessive name as the ontology writes it", () => {
+    const f = makeFacts();
+    f.labels["MONDO:0008903"] = "Alzheimer disease";
+    f.built_at += "-possessive";
+    expect(parseCellQuestion("Alzheimer's disease", idx, f)).toMatchObject({ where: { field: "disease", any: ["MONDO:0008903"] }, unparsed: [] });
+  });
   it("reads PBMCs as cells taken from blood", () => {
     const p = parseCellQuestion("T cells from PBMCs", idx, facts);
     expect(p.readings.map((r) => [r.field, r.values])).toEqual([
@@ -615,6 +635,36 @@ describe("atlas cube: the browser's recount and filters agree with the API", () 
       expect(unplaced).toEqual([]);
       expect([JSON.stringify(where), cube.recount(choices).cells]).toEqual([JSON.stringify(where), r.totals.cells]);
     }
+  });
+  it("choices survive the trip through the page's address", async () => {
+    const cube = await atlas();
+    const cases: ((c: Choices) => void)[] = [
+      () => {},
+      (c) => (c.out.disease = new Set([0])),
+      (c) => (c.out.disease = new Set([0, 1, NONE])),
+      (c) => ((c.out.cell_type = new Set([0, 2])), (c.out.sex = new Set([1]))),
+      (c) => (c.out.tissue = new Set([NONE])),
+      (c) => ((c.studies = new Set([1])), (c.low = true), (c.noAge = true), (c.age = [-0.5, 40])),
+      (c) => ((c.keep = new Set([0, 2])), (c.year = [2020, 2022]), (c.umi = [500, 20000])),
+    ];
+    for (const set of cases) {
+      const c = noChoices();
+      set(c);
+      const p = withChoices(new URLSearchParams("q=T cells&utm=x"), choiceParams(cube, c));
+      expect([p.get("q"), p.get("utm"), hasLink(p)]).toEqual(["T cells", "x", true]);
+      const back = choicesFrom(cube, new URLSearchParams(p.toString()));
+      expect(back).toEqual(c);
+      expect(cube.recount(back).cells).toBe(cube.recount(c).cells);
+    }
+    // a name the atlas no longer has is skipped; without f=1 the address carries no choices (old /browse links)
+    expect(choicesFrom(cube, new URLSearchParams("f=1&disease=MONDO_9999999"))).toEqual(noChoices());
+    expect(hasLink(new URLSearchParams("q=x&organism=human"))).toBe(false);
+    // the samples a comparison brought are its own part of the address
+    const origin = new Set([0, 1]);
+    expect(choiceParams(cube, { ...noChoices(), keep: new Set([1, 0]) }, origin).toString()).toBe("");
+    expect(choicesFrom(cube, choiceParams(cube, noChoices(), origin), origin).keep).toBeNull();
+    expect(choicesFrom(cube, new URLSearchParams("f=1&sex=male"), origin).keep).toBe(origin);
+    expect(hasLink(withChoices(new URLSearchParams("q=x"), new URLSearchParams({ studies: "G".repeat(MAX_LINK + 1) })))).toBe(false);
   });
   it("a filter on more than 100 values is split into leaves the API takes", () => {
     const vals = Array.from({ length: 250 }, (_, i) => `GSM${i}`);
