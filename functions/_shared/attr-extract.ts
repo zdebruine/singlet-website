@@ -264,6 +264,20 @@ export function tissuesInText(text: string): string[] {
   return [...new Set(kept.map((x) => TISSUE_SYN[x] ?? x))];
 }
 
+/** Words around a tissue that name no other place: species, sampling and preparation words. */
+const NOISE_WORDS = new Set(
+  "human humans mouse mice murine rat rats humanized humanised from of the a an in whole fresh frozen cell cells tissue tissues sample samples biopsy biopsies surgical surgery resected resection primary normal healthy adult donor donors patient patients specimen specimens section sections single suspension dissociated total isolated derived".split(" ")
+);
+
+/** The single lexicon tissue in a value whose other words are all NOISE_WORDS ("lung from humanized mice"), else null. */
+export function tissueOnlyIn(text: string): string | null {
+  const t = tissueInText(text);
+  if (!t) return null;
+  let rest = ` ${lower(text).replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ")} `;
+  for (const term of TISSUE_TERMS_BY_LEN) if ((TISSUE_SYN[term] ?? term) === t) rest = rest.replace(new RegExp(` ${term}s? `, "g"), " ");
+  return rest.trim().split(" ").filter(Boolean).every((w) => NOISE_WORDS.has(w)) ? t : null;
+}
+
 /** The single lexicon tissue named inside free text such as a source field ("Human blood cells"), else null. */
 export function tissueInText(text: string): string | null {
   const keep = tissuesInText(text);
@@ -625,10 +639,11 @@ export function extractSampleAttrs(s: SampleText): Extraction {
         decline("tissue", pair.key, value, ev, "region_code");
         continue;
       }
-      // A value naming exactly one lexicon tissue inside more words ("lung from humanized mice", "Pancreatic Islet cells") is that
-      // tissue at 0.8, as the source rule reads it; value_raw keeps the words. Before geo-rules-2026-12-17 it stayed verbatim at 0.7,
-      // and the ontology pass, matching whole values, found no term for it (gap G19).
-      const inner = t ? null : tissueInText(value);
+      // A value naming exactly one lexicon tissue among words that add nothing anatomical ("lung from humanized mice", "Pancreatic Islet
+      // cells") is that tissue at 0.8; value_raw keeps the words. Before geo-rules-2026-12-17 it stayed verbatim at 0.7, and the ontology
+      // pass, matching whole values, found no term for it (gap G19). A qualifier ("Entorhinal cortex", "carotid artery") keeps the value
+      // verbatim, since the whole value may name a more specific term.
+      const inner = t ? null : tissueOnlyIn(value);
       push("tissue", { raw: value, norm: t ?? inner ?? clean(value), evidence: ev, confidence: t ? 0.95 : inner ? 0.8 : 0.7 }, pair.key, !!(t || inner));
     } else if (attr === "sample_type") {
       if (isMissing(value)) continue;

@@ -195,7 +195,10 @@ export function classifySampleType(
       ? null
       : pairs.find((p) => SITE_KEYS.has(p.key) && isPlace(p.value));
     const tissuePair = lexicon ?? place;
-    if (tissuePair && culturePair) declined.push({ property: "tissue_type", reason: "culture_evidence", key: tissuePair.key, value: tissuePair.value, evidence: culturePair.evidence });
+    // a named site whose material was passaged, with no stem cells or line in the record, is a primary cell culture
+    const passaged = culturePair && !stemContext && (/^passages?( number)?$/.test(culturePair.key) || /\bpassag(e|ed|es|ing)\b/i.test(culturePair.value));
+    if (tissuePair && passaged) tt = { value: "primary cell culture", ev: culturePair.evidence, conf: 0.75 };
+    else if (tissuePair && culturePair) declined.push({ property: "tissue_type", reason: "culture_evidence", key: tissuePair.key, value: tissuePair.value, evidence: culturePair.evidence });
     else if (tissuePair) tt = { value: "tissue", ev: tissuePair.evidence, conf: lexicon ? 0.8 : 0.7 };
     else {
       const cells = pairs.find((p) => SITE_KEYS.has(p.key) && p.value && !isMissingValue(p.value) && NOT_A_PLACE.test(p.value));

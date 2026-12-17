@@ -32,14 +32,19 @@ describe("sample source from a named site (G20)", () => {
     expect(facts("tissue: skeletal muscle;; freezing medium: Commercial (Recovery Cell Culture Freezing Medium, 10% DMSO)").tissue_type).toBe("tissue");
     expect(facts("tissue: thyroid;; histology: poorly differentiated carcinoma").tissue_type).toBe("tissue");
   });
-  it("still declines when the record says the cells were cultured, passaged, differentiated or come from stem cells", () => {
+  it("still declines when the record says the cells were cultured, differentiated or come from stem cells", () => {
     expect(reasons("tissue: Prostate;; culture condition: Cell culture plate")).toContain("tissue_type:culture_evidence");
-    expect(reasons("tissue: Adult human vessel;; cell type: Adult Endothelial Cells;; passage: 1")).toContain("tissue_type:culture_evidence");
     expect(reasons("tissue: peripheral blood;; culture conditions: Differentiated 9days")).toContain("tissue_type:culture_evidence");
     expect(reasons("tissue origin: Liver", "hiPSC-endothelial cells")).toContain("tissue_type:culture_evidence");
     expect(facts("tissue origin: Liver", "hiPSC-endothelial cells").tissue_type).toBeUndefined();
     // the declined record names the statement it rests on
-    expect(classify("tissue: lung;; passage: 3").declined[0]).toMatchObject({ property: "tissue_type", key: "tissue", value: "lung", evidence: "passage: 3" });
+    expect(classify("tissue: lung;; culture: 3 days in vitro").declined[0]).toMatchObject({ property: "tissue_type", key: "tissue", value: "lung", evidence: "culture: 3 days in vitro" });
+  });
+  it("reads a passaged sample from a named site as a primary cell culture", () => {
+    expect(classify("tissue: carotid artery;; cell type: endothelial cells;; passages: 2-5").facts.find((f) => f.property === "tissue_type")).toMatchObject({ value: "primary cell culture", evidence: "passages: 2-5", confidence: 0.75 });
+    expect(facts("tissue: Adult human vessel;; passage: 1")).toEqual({ tissue_type: "primary cell culture", sample_kind: "primary" });
+    expect(facts("tissue: lung;; passage: 3;; cell type: iPSC-derived AT2 cells").tissue_type).not.toBe("primary cell culture");
+    expect(facts("tissue: lung;; passage: 3", "lung cells from iPSC").tissue_type).toBeUndefined();
   });
   it("declines a site key that describes cells, a code or a health word, and never reads the source field's free text as a place", () => {
     expect(reasons("tissue: dermal fibroblasts")).toEqual(["tissue_type:not_a_site"]);
@@ -54,7 +59,7 @@ describe("sample source from a named site (G20)", () => {
     expect(facts("cell line: K562;; tumor type: primary tumor").tumor_sample_type).toBeUndefined();
   });
   it("uses only reasons from its closed list", () => {
-    const all = ["tissue: lung;; passage: 3", "tissue: dermal fibroblasts", "cell line: XYZ-99", "cell line: C57BL/6", "cell line: K562;; tumor type: primary tumor"].flatMap((c) => classify(c).declined);
+    const all = ["tissue: lung;; culture: in vitro", "tissue: dermal fibroblasts", "cell line: XYZ-99", "cell line: C57BL/6", "cell line: K562;; tumor type: primary tumor"].flatMap((c) => classify(c).declined);
     for (const d of all) expect(TYPE_DECLINE_REASONS).toContain(d.reason);
   });
 });
@@ -76,6 +81,9 @@ describe("tissue from GEO text (G19) and declined values (G49)", () => {
     // two tissues, or none the lexicon knows, stay verbatim for the ontology and model passes
     expect(t("tissue: PBMC from peripheral blood")).toMatchObject({ value_norm: "PBMC from peripheral blood", confidence: 0.7 });
     expect(t("tissue: nasopharynx")).toMatchObject({ value_norm: "nasopharynx", confidence: 0.7 });
+    // an anatomical qualifier keeps the whole value, which may name a more specific term
+    expect(t("tissue: Entorhinal cortex")).toMatchObject({ value_norm: "Entorhinal cortex", confidence: 0.7 });
+    expect(t("tissue: carotid artery")).toMatchObject({ value_norm: "carotid artery", confidence: 0.7 });
     expect(t("cell type: pancreatic islets")).toMatchObject({ value_norm: "pancreatic islet", confidence: 0.8, evidence: "cell type: pancreatic islets" });
     expect(t("cell type: PBMC;; tissue: spleen")).toMatchObject({ value_norm: "spleen" });
     expect(t("cell type: T cells")).toBeUndefined();

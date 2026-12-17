@@ -52,6 +52,9 @@ ENVIRONMENT = "production"
 # One production channel (functions/_shared/channel.ts): rolling ingest and curated designs answer here.
 CHANNEL = "production"
 S1_ORIGIN = "https://data.singlet.bio"
+# Sample annotations posted to /api/ingest/sample_attr (functions/_shared/annotation-vocab.ts): "report" writes them and lists what
+# does not conform; "enforce" refuses a post with any such row (422). Report until the campaign's issue counts are zero.
+ANNOTATION_VALIDATION = "report"
 
 # Public client id of the GitHub OAuth app (not secret). The matching
 # GITHUB_CLIENT_SECRET — and GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET — are set
