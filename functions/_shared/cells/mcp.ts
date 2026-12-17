@@ -81,7 +81,7 @@ export const CELL_TOOLS = [
     name: "build_contrast",
     title: "Build a natural contrast from any two filters",
     description:
-      "Two groups of cells, each a search_cells filter over any field (tissue, disease, cell type, sample_source, assay, perturbation_agent, design_level, contrast_group, ...): where both groups occur in the same study (a within-study contrast, same lab and protocol) and where only one does (between studies). Give `b` too, or leave it out to have the control suggested (healthy donors for a disease, vehicle or untreated rows for a treatment, non-targeting or wild-type for a genetic perturbation, the reference side of a curated contrast). Returns per group cells, samples and studies; the studies holding both, with filters restricted to them; a matched control for between-study groups; the curated contrasts the studies already hold (as ready filters); and what else differs between the groups. Pass the returned filters to search_cells, get_cells_page or export_cells. The Python and R clients call the same endpoint (singlet.contrast / singlet::contrast). Not metered; no model.",
+      "Two groups of cells, each a search_cells filter over any field (tissue, disease, cell type, sample_source, assay, perturbation_agent, design_level, contrast_group, donor_id, ...): where both groups occur in the same study (a within-study contrast, same lab and protocol) and where only one does (between studies). Give `b` too, or leave it out to have the best control used as `b`. Returns per group cells, samples and studies; `design` (within, between, mixed or empty); the studies holding both, with filters restricted to them; `controls`, every control group A has, best first (rank; tier 1-7: the study's declared reference arm, its curated design reference, a vehicle or non-targeting control, the same donor's other samples, healthy donors, adjacent normal, a cross-study covariate match), each with `where`, `why`, `confounds`, cells, samples, donors, studies and its design against A (with `b` given these are the alternatives to it; a control with no cells is listed last); `suggested_control`, the first of them, when `b` was left out; `confounds`, what the comparison as returned is confounded with, as {id, severity, note} with id study, vehicle_exposure, donor_pool or donor_status_unreliable; `donor_pairing`: within_study (donors the authors recorded with samples in both groups, and filters limiting both groups to them) and cross_study, always {available: false, status: \"unavailable\"} because no donor-identity key joins studies; a matched control for between-study groups; the curated contrasts the studies already hold (as ready filters); and what else differs between the groups. Every returned filter can be sent back unchanged: a list longer than 100 values comes split over an `or` of leaves, and a filter that would pass the 48-leaf limit is left out (null, or the control is not listed). Pass the filters to search_cells, get_cells_page, export_cells or back to build_contrast. The Python and R clients call the same endpoint (singlet.contrast / singlet::contrast). Not metered; no model.",
     inputSchema: {
       type: "object",
       properties: {
@@ -383,6 +383,20 @@ export function contrastText(j: Record<string, any>): string {
   const bt = j.between_study;
   if (bt.a_only_studies || bt.b_only_studies) L.push(`Only one group: ${fmt(bt.a_only_studies)} studies with ${a.name} only (${fmt(bt.a.cells)} cells), ${fmt(bt.b_only_studies)} with ${b.name} only (${fmt(bt.b.cells)} cells).`);
   if (j.matched_control) L.push(`Matched control: ${j.matched_control.why}. Filter: ${JSON.stringify(j.matched_control.where)}`);
+  if (j.confounds?.length) L.push(`Confounded with: ${j.confounds.map((c: any) => `${c.id} (${c.severity})`).join(", ")}.`);
+  if (j.controls?.length) {
+    L.push("", `Controls for ${a.name}, best first (rank, tier; pass \`where\` as b):`);
+    for (const c of j.controls.slice(0, 8)) {
+      const conf = c.confounds?.length ? `; confounded with ${c.confounds.map((x: any) => x.id).join(", ")}` : "";
+      L.push(`- ${c.rank}. tier ${c.tier} (${c.tier_name}): ${c.why}; ${fmt(c.cells)} cells in ${fmt(c.samples)} samples, ${fmt(c.donors ?? 0)} donors, ${fmt(c.studies)} studies; ${c.design} against ${a.name}${conf}. where = ${JSON.stringify(c.where)}`);
+    }
+  }
+  const dp = j.donor_pairing;
+  if (dp) {
+    L.push("", `Donor pairing within study: ${dp.within_study.note}`);
+    if (dp.within_study.where) L.push(`Paired filters: a = ${JSON.stringify(dp.within_study.where.a)}; b = ${JSON.stringify(dp.within_study.where.b)}`);
+    L.push(`Donor pairing across studies: ${dp.cross_study.status}. ${dp.cross_study.reason}`);
+  }
   if (j.curated?.length) {
     L.push("", "Curated contrasts in these studies (test vs reference; pass `where` as a and b):");
     for (const c of j.curated.slice(0, 10)) L.push(`- ${c.contrast_id}: ${c.label}; ${fmt(c.test.cells)} vs ${fmt(c.reference.cells)} cells. a = ${JSON.stringify(c.where.a)}, b = ${JSON.stringify(c.where.b)}`);

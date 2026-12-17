@@ -4,8 +4,9 @@
 import { describe, expect, it } from "vitest";
 import type { CellIndex } from "../../functions/_shared/cells/atlas-index";
 import { buildFacts, hydrateFacts } from "../../functions/_shared/cells/sample-facts";
-import { parseWhere, QueryError } from "../../functions/_shared/cells/query";
-import { buildContrast, canonLevel, parseRecurringRequest, recurringContrasts, suggestControls, type RecurringRequest } from "../../functions/_shared/cells/contrast";
+import { canonicalWhere, leavesOf, parseWhere, QueryError } from "../../functions/_shared/cells/query";
+import { buildContrast, canonLevel, donorControl, parseRecurringRequest, recurringContrasts, sendable, suggestControls, type RecurringRequest } from "../../functions/_shared/cells/contrast";
+import { contrastText } from "../../functions/_shared/cells/mcp";
 import { createTestD1 } from "./helpers/d1-sqlite";
 
 const SCHEMA = `
@@ -159,6 +160,50 @@ describe("ranked controls", async () => {
     const none = contrast({ disease: "COVID-19" }, { donor_status: "healthy" });
     expect(none.donor_pairing.within_study.available).toBe(false);
     expect(none.donor_pairing.within_study.note).toMatch(/No donor/);
+  });
+
+  it("counts the donors the authors recorded in each control", () => {
+    const r = contrast({ contrast_group: "GSE10.c1:test" });
+    // the reference side of GSE10 holds GSM102 (donor D1) and GSM103 (D2); the same-donor control holds D1's other sample
+    expect(r.controls.map((c) => [c.tier, c.donors])).toEqual([[1, 2], [4, 1]]);
+    // samples with no donor recorded are not counted
+    expect(contrast({ disease: "COVID-19" }).controls[0]).toMatchObject({ tier: 5, samples: 1, donors: 0 });
+  });
+
+  it("returns filters that can be sent back unchanged", () => {
+    const r = contrast({ perturbation_role: "perturbed" }, { perturbation_role: "vehicle control" });
+    const back = (e: unknown) => parseWhere(JSON.parse(JSON.stringify(e)));
+    for (const e of [...r.groups.map((g) => g.where), ...r.controls.map((c) => c.where), r.donor_pairing.within_study.where?.a, r.donor_pairing.within_study.where?.b]) {
+      expect(canonicalWhere(back(e))).toBe(canonicalWhere(back(back(e))));
+    }
+    expect(r.controls.every((c) => sendable(c.where))).toBe(true);
+  });
+
+  it("splits a long donor list over an `or` a client can send back, and drops a control that would pass the leaf limit", () => {
+    const a = parseWhere({ perturbation_role: "perturbed", cell_type: "T cell" });
+    const donors = Array.from({ length: 250 }, (_, i) => `GSE10/D${String(i).padStart(3, "0")}`);
+    const c = donorControl(a, donors)!;
+    const list = (c.where as { and: { or?: { any: string[] }[] }[] }).and[0].or!;
+    expect(list.map((l) => l.any.length)).toEqual([100, 100, 50]);
+    const back = parseWhere(JSON.parse(JSON.stringify(c.where)));
+    expect(canonicalWhere(back)).toBe(canonicalWhere(c.where));
+    expect(new Set(leavesOf(back).filter((l) => l.field === "donor_id").flatMap((l) => l.any))).toEqual(new Set(donors));
+    // 3,950 donors take 40 leaves; with nine filters of its own the group would need 49 of the 48 a filter may have
+    const many = Array.from({ length: 3950 }, (_, i) => `GSE10/D${i}`);
+    expect(donorControl(a, many)).not.toBeNull();
+    const busy = parseWhere({ perturbation_role: "perturbed", cell_type: "T cell", sex: "female", tissue_general: "lung", assay: "10x 3'", sample_source: "tissue", suspension_type: "cell", development_stage: "adult", chemistry: "10xv3" });
+    expect(leavesOf(busy)).toHaveLength(9);
+    expect(donorControl(busy, many.slice(0, 3800))).not.toBeNull(); // 38 leaves: 47 in all
+    expect(donorControl(busy, many)).toBeNull();
+  });
+
+  it("puts the controls, their confounds and donor pairing in the MCP text", () => {
+    const t = contrastText(contrast({ contrast_group: "GSE10.c1:test" }) as never);
+    expect(t).toMatch(/Controls for A, best first/);
+    expect(t).toMatch(/- 1\. tier 1 \(declared reference arm\).*2 donors/);
+    expect(t).toMatch(/- 2\. tier 4 \(same donor, other arm\)/);
+    expect(t).toMatch(/Donor pairing across studies: unavailable/);
+    expect(contrastText(contrast({ disease: "COVID-19" }) as never)).toMatch(/confounded with donor_pool/);
   });
 
   it("still refuses a lone group with nothing to compare against", () => {
