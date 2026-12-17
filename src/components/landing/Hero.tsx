@@ -101,7 +101,7 @@ export function Hero({ stats }: { stats?: CorpusStats }) {
       <div className="container-site relative grid items-center gap-10 py-12 lg:h-full lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-14 lg:py-0">
         <div className="relative z-10 max-w-[640px] xl:max-w-[680px]">
           <span className="site-eyebrow">Open single-cell atlas · CC0</span>
-          <h1 className="site-h1 site-hero-h1 mt-4">Every public <span className="whitespace-nowrap">single-cell</span> study, reprocessed one way and ready for your AI.</h1>
+          <h1 className="site-h1 site-hero-h1 mt-4">Public human <span className="whitespace-nowrap">single-cell</span> studies, reprocessed with one pipeline.</h1>
           <p className="lp-lede site-hero-lede mt-4 max-w-[540px]">Ask for cells in Claude, ChatGPT, Copilot or Gemini, or load any GEO study in one line of Python or R.</p>
           <div className="site-hero-gap flex flex-wrap gap-3">
             <Link to="/search" className="lp-btn-primary">

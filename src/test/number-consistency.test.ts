@@ -13,7 +13,7 @@ import { createTestD1 } from "./helpers/d1-sqlite";
  *   B  file, but no usable sample          → withheld
  *   C  file, usable sample, wrong species reference → withheld
  *   D  no file yet
- *   E  downloadable   1 usable sample (70 cells)
+ *   E  downloadable   1 usable sample (70 cells), no row in the older file list (bundle_manifest)
  */
 const SCHEMA = `
 CREATE TABLE gse (id TEXT PRIMARY KEY, title TEXT, abstract TEXT, n_gsm_total INTEGER, n_gsm_failed INTEGER, r2_bundle_bytes INTEGER, r2_bundle_key TEXT, pubmed_ids TEXT);
@@ -34,17 +34,17 @@ INSERT INTO gse_meta (gse_id, n_done, n_total, n_cells, has_bundle, n_usable_sam
   ('GSE3', 1, 1, 30,  1, 1, 1, 30),
   ('GSE4', 2, 2, 900, 0, NULL, NULL, NULL),
   ('GSE5', 1, 1, 70,  1, 1, 0, 70);
-INSERT INTO bundle_manifest (gse_id, n_gsms_in_bundle) VALUES ('GSE1', 3), ('GSE2', 1), ('GSE3', 1), ('GSE5', 1);
+INSERT INTO bundle_manifest (gse_id, n_gsms_in_bundle) VALUES ('GSE1', 3), ('GSE2', 1), ('GSE3', 1);
 INSERT INTO sample_qc (gsm_id, gse_id, usable, n_cells_called) VALUES
   ('GSM11', 'GSE1', 1, 100), ('GSM12', 'GSE1', 1, 50), ('GSM13', 'GSE1', 0, 10),
   ('GSM21', 'GSE2', 0, 0),
   ('GSM31', 'GSE3', 1, 30),
   ('GSM51', 'GSE5', 1, 70);
-INSERT INTO gsm (gsm_id, gse_id, status, n_cells) VALUES
-  ('GSM11', 'GSE1', 'DONE', 100), ('GSM12', 'GSE1', 'DONE', 50), ('GSM13', 'GSE1', 'DONE', 10),
-  ('GSM21', 'GSE2', 'DONE', 0), ('GSM31', 'GSE3', 'DONE', 30),
-  ('GSM41', 'GSE4', 'DONE', 900), ('GSM42', 'GSE4', 'FAIL', 0),
-  ('GSM51', 'GSE5', 'DONE', 70);
+INSERT INTO gsm (gsm_id, gse_id, status, n_cells, organism_primary) VALUES
+  ('GSM11', 'GSE1', 'DONE', 100, 'Homo sapiens'), ('GSM12', 'GSE1', 'DONE', 50, 'Homo sapiens'), ('GSM13', 'GSE1', 'DONE', 10, 'Rattus norvegicus'),
+  ('GSM21', 'GSE2', 'DONE', 0, 'Danio rerio'), ('GSM31', 'GSE3', 'DONE', 30, 'Mus musculus'),
+  ('GSM41', 'GSE4', 'DONE', 900, 'Macaca mulatta'), ('GSM42', 'GSE4', 'FAIL', 0, 'Sus scrofa'),
+  ('GSM51', 'GSE5', 'DONE', 70, 'homo sapiens');
 `;
 
 describe("the headline numbers", () => {
@@ -53,11 +53,22 @@ describe("the headline numbers", () => {
     const s = await computeStats(db);
     expect(s).not.toBeNull();
     expect(s!.studies_with_files).toBe(2); // GSE1 and GSE5
-    expect(s!.files_published).toBe(4); // GSE1, 2, 3, 5 have a file
+    expect(s!.files_published).toBe(4); // GSE1, 2, 3, 5 have a file, whether or not the older file list has them
     expect(s!.studies_withheld).toBe(2); // GSE2 (nothing usable), GSE3 (wrong reference)
     expect(s!.studies_with_files + s!.studies_withheld).toBe(s!.files_published);
     expect(s!.samples_in_files).toBe(3); // GSM11, GSM12, GSM51: GSM31 is in a withheld study
     expect(s!.cells_in_files).toBe(220); // 100 + 50 + 70
+    expect(s!.species_count).toBe(1); // only the species of those three samples: the rest is withheld, empty or unprocessed
+  });
+
+  it("never reports fewer published studies than downloadable ones, whatever the older file list holds", async () => {
+    const db = createTestD1(SCHEMA);
+    await db.exec("DELETE FROM bundle_manifest");
+    const s = (await computeStats(db))!;
+    expect(s.files_published).toBe(4);
+    expect(s.accounting.studies_published).toBe(s.studies_with_files + s.studies_withheld);
+    expect(s.studies_unusable).toBe(1); // GSE2
+    expect(s.accounting.studies_awaiting_index).toBe(0);
   });
 
   it("accounts for every sample and study exactly once", async () => {

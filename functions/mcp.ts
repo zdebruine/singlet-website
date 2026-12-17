@@ -32,6 +32,7 @@
  * 2025-03-26. initialize negotiates the version in its body, so its header is
  * never a reason to refuse it (Claude's connector check sends its own latest).
  */
+import { SEX_CHECK } from "./_shared/atlas-scope";
 import { ensureCatalogColumns } from "./_shared/catalog-refresh";
 import { CORS_HEADERS } from "./_shared/cors";
 import type { AppEnv } from "./_shared/env";
@@ -45,10 +46,14 @@ import { loadStudy, bundleUrl, GSE_RE, type StudyDetail } from "./_shared/study-
 import { legacyUrl } from "./_shared/file-facts";
 import { computeStats } from "./_shared/stats-core";
 import { withdrawalToolArgs, studyServedSql } from "./_shared/withdrawals";
+import { relatedStudies } from "./_shared/related-core";
+import { computeFacets, type FacetsResponse } from "./_shared/facets-core";
+import { metaCached } from "./_shared/cache";
+import { computeLayerStats, LAYER_STATS_KEY, LAYER_STATS_MAX_AGE_MS } from "./_shared/layers-core";
 import { TISSUE_GROUPS, DISEASE_GROUPS, ASSAY_FAMILIES, loadRules } from "./_shared/vocab";
 import { countUnmappedStudies, unclassifiedStudies, unmappedNote, type UnclassifiedStudy } from "./_shared/coverage-gaps";
 import { MANIFEST_FORMATS } from "./_shared/manifest-core";
-import type { StudyRow, SampleRow } from "./_shared/search-core";
+import { emptyFilters, type StudyRow, type SampleRow, type SearchFilters } from "./_shared/search-core";
 import { getCohort, saveCohort, ProductError, type ProductCtx } from "./_shared/product";
 import { dietEnabled, diet, withDataText } from "./_shared/mcp-core";
 import { s1ToolsVisible } from "./_shared/s1-gate";
@@ -83,7 +88,20 @@ type Env = AppEnv;
 
 // 1.1.0: results carry their data in structuredContent and a short text (verbose=true restores the full text); studies migrated to s1 are
 // answered from the catalog; find_cells, slice_cells and resolve_features; rev / known_rev.
-const SERVER_INFO = { name: "singlet-bio", title: "singlet.bio atlas", version: "1.1.0" };
+// 1.2.0: get_study pages its samples and returns labels, authors, completeness, Croissant and related studies; search_datasets `facets`;
+// get_atlas_stats `layers`. serverInfo carries description, websiteUrl and icons (MCP 2025-11-25; older clients ignore them).
+export const SERVER_INFO = {
+  name: "singlet-bio",
+  title: "singlet.bio atlas",
+  version: "1.2.0",
+  description: "Public single-cell RNA-seq studies from GEO, reprocessed from raw reads: search, metadata, QC and download links.",
+  websiteUrl: "https://singlet.bio",
+  icons: [
+    { src: "https://singlet.bio/icon-192.png", mimeType: "image/png", sizes: ["192x192"] },
+    { src: "https://singlet.bio/icon-512.png", mimeType: "image/png", sizes: ["512x512"] },
+    { src: "https://singlet.bio/favicon.svg", mimeType: "image/svg+xml", sizes: ["any"] },
+  ],
+};
 const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"] as const;
 const LATEST_PROTOCOL = PROTOCOL_VERSIONS[0];
 const MAX_SAMPLES_IN_STUDY = 60;
@@ -140,7 +158,7 @@ const TOOLS = [
     name: "search_datasets",
     title: "Search single-cell studies",
     description:
-      "Find public scRNA-seq studies (or individual samples) in the singlet.bio atlas from a plain-English question, e.g. \"microglia in the aging mouse brain\" or \"human PBMC covid-19 10x\". GEO accessions (GSE…, GSM…) are looked up directly. The question is turned into structured filters (organism, tissue, disease, assay, cell type) which are ANDed and never relaxed silently; when nothing matches, `suggestions` says what dropping one filter would return. Each result carries a deterministic `why` explaining the match, the download URL and one-line Python/R loaders. Needs a free singlet.bio account (sign in when connecting, or an API key from https://singlet.bio/account). By default the server reads `query` with its built-in vocabulary only and runs no model: you are the language model, so put what you understood into the structured filters (organism, tissue, disease, assay, cell_type_label, sex_genetic, ancestry_genetic) and check `Read as` / `Not recognised` in the answer. `interpret: \"ai\"` asks the server's model instead (uses more of your monthly allowance, shown in `_meta.quota`).",
+      "Find public scRNA-seq studies (or individual samples) in the singlet.bio atlas from a plain-English question, e.g. \"microglia in the aging brain\" or \"human PBMC covid-19 10x\". GEO accessions (GSE…, GSM…) are looked up directly. The question is turned into structured filters (organism, tissue, disease, assay, cell type) which are ANDed and never relaxed silently; when nothing matches, `suggestions` says what dropping one filter would return. Each result carries a deterministic `why` explaining the match, the download URL and one-line Python/R loaders. Needs a free singlet.bio account (sign in when connecting, or an API key from https://singlet.bio/account). By default the server reads `query` with its built-in vocabulary only and runs no model: you are the language model, so put what you understood into the structured filters (organism, tissue, disease, assay, cell_type_label, sex_genetic, ancestry_genetic) and check `Read as` / `Not recognised` in the answer. `interpret: \"ai\"` asks the server's model instead (uses more of your monthly allowance, shown in `_meta.quota`).",
     inputSchema: {
       type: "object",
       properties: {
@@ -154,7 +172,7 @@ const TOOLS = [
         disease: { type: "array", items: { type: "string", enum: DISEASE_GROUPS as unknown as string[] }, description: "Extra canonical disease groups." },
         assay: { type: "array", items: { type: "string", enum: ASSAY_FAMILIES as unknown as string[] }, description: "Extra canonical assay families." },
         min_cells: { type: "integer", minimum: 0, description: "Only studies/samples with at least this many cells." },
-        sex_genetic: { type: "array", items: { type: "string", enum: ["female", "male"] }, description: "Chromosomal sex called from the cells (XIST vs chrY; 98.1% sample agreement with GEO)." },
+        sex_genetic: { type: "array", items: { type: "string", enum: ["female", "male"] }, description: "Chromosomal sex called from the cells (XIST vs chrY). It matches the sex in GEO for " + SEX_CHECK.agree_pct + " of samples that state one; female cell lines are often called male." },
         ancestry_genetic: { type: "array", items: { type: "string" }, description: "Genetic ancestry called from the cells (HANCESTRO id or label: European, African, East Asian, South Asian, Hispanic or Latin American, admixed ancestry). Human donors only." },
         cell_type_label: { type: "array", items: { type: "string" }, description: "Cell types called in the cells (Cell Ontology id or label, e.g. CL:0000084 or \"T cell\"; includes subtypes). Unlike the GEO-text cell type, this comes from the expression." },
         tissue_type: { type: "array", items: { type: "string", enum: ["tissue", "organoid", "primary cell culture", "cell line"] }, description: "CELLxGENE tissue_type from the sample's own GEO fields: tissue (xenografts included), organoid, primary cell culture or cell line (stem-cell-derived cultures included)." },
@@ -164,6 +182,7 @@ const TOOLS = [
         cell_line: { type: "array", items: { type: "string" }, description: "Cellosaurus cell line: accession (CVCL_0063) or name/synonym (\"HEK293T\")." },
         include_unbuilt: { type: "boolean", default: false, description: "Also return studies whose files are not published yet." },
         include_low_qc: { type: "boolean", default: false, description: "Also count and return samples singlet's QC flagged (few genes detected or few reads mapped). Left out by default; proceed with caution if you include them." },
+        facets: { type: "boolean", default: false, description: "Also return `facets`: for the same filters, how many studies (level study) or samples (level sample) have each organism, tissue, disease, assay, cell type, label and sample type, as the search page's filter counts. Up to 25 values a field." },
         include_unclassified: { type: "boolean", default: false, description: "With a tissue filter: also list (separately, flagged \"unclassified\") served studies the catalog has no tissue group for whose GEO title, sample source text or abstract names that tissue. Every answer with a tissue or disease filter already says how many studies have no group and could not match it." },
       },
       required: ["query"],
@@ -175,10 +194,15 @@ const TOOLS = [
     name: "get_study",
     title: "Get one study",
     description:
-      "Everything singlet.bio knows about one GEO series: title, abstract, organism, tissue/disease/assay groups, experimental conditions parsed from sample characteristics, per-sample metadata (first 60 samples), processing status, bundle URL and Python/R loaders.",
+      "Everything singlet.bio knows about one GEO series, as its study page shows it: title, abstract, authors, publications, organism, tissue/disease/assay groups, experimental conditions parsed from sample characteristics, cell type, sex and ancestry labels called from the cells, completeness, per-sample metadata with structured facts (60 samples a page), processing status, download URL, Croissant metadata and Python/R loaders. Related studies on request.",
     inputSchema: {
       type: "object",
-      properties: { gse_id: { type: "string", pattern: "^GSE\\d+$", description: "GEO series accession, e.g. GSE178957." } },
+      properties: {
+        gse_id: { type: "string", pattern: "^GSE\\d+$", description: "GEO series accession, e.g. GSE178957." },
+        sample_offset: { type: "integer", minimum: 0, default: 0, description: "First sample to list (samples are in accession order, 60 a page); `next_sample_offset` gives the next page." },
+        gsm_ids: { type: "array", items: { type: "string", pattern: "^GSM\\d+$" }, maxItems: 200, description: "List only these samples of the study (for one sample's metadata)." },
+        include_related: { type: "boolean", default: false, description: "Also return up to 8 related downloadable studies (same publication, or same organism, tissue and disease), as the study page lists them." },
+      },
       required: ["gse_id"],
       additionalProperties: false,
     },
@@ -200,7 +224,7 @@ const TOOLS = [
   {
     name: "get_atlas_stats",
     title: "Atlas size",
-    description: "Live atlas size. Headline: studies with a published file, usable samples in those files and cells called in them (studies_with_files, samples_in_files, cells_in_files — the numbers singlet.bio shows). Also catalog metadata, labelled as such: studies tracked, samples processed, cells recorded, species, mean mapping rate and the most common failure reasons.",
+    description: "Live atlas size. Headline: studies with a published file, usable samples in those files, cells called in them and the species they come from (studies_with_files, samples_in_files, cells_in_files, species_count — the numbers singlet.bio shows). Also catalog metadata, labelled as such: studies tracked, samples processed, mean mapping rate and the most common failure reasons.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     annotations: { title: "Atlas size", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
@@ -208,7 +232,7 @@ const TOOLS = [
     name: "get_sample_qc",
     title: "Per-sample QC",
     description:
-      "Per-sample quality control read from the study's own files: cells called, median UMI and genes per cell, uniquely mapped %, mitochondrial %, reads-in-cells %, input reads, protocol, reference build and pipeline version — plus study-level totals. Samples with fewer than 500 cells or under 60% uniquely mapped are listed in `warnings`.",
+      "Per-sample quality control read from the study's own files: cells called, median UMI and genes per cell, uniquely mapped %, reads-in-cells %, input reads, protocol, reference build and pipeline version — plus study-level totals. Samples with fewer than 500 cells or under 60% uniquely mapped are listed in `warnings`.",
     inputSchema: {
       type: "object",
       properties: {
@@ -535,7 +559,9 @@ const S1_PROPS: Record<string, Record<string, unknown>> = {
   },
 };
 
-const ALL_TOOL_NAMES = new Set([...TOOLS, ...NEW_TOOLS, ...DESIGN_TOOLS].map((t) => t.name));
+/** Every tool definition the server has (tools/list shows a subset by gates); src/test/mcp-parity.test.ts checks them against the site. */
+export const ALL_TOOLS = [...TOOLS, ...NEW_TOOLS, ...DESIGN_TOOLS];
+const ALL_TOOL_NAMES = new Set(ALL_TOOLS.map((t) => t.name));
 /** The tools that only read (readOnlyHint): every tool but save_cohort. */
 export const PUBLIC_TOOL_NAMES: ReadonlySet<string> = new Set([...TOOLS, ...NEW_TOOLS, ...DESIGN_TOOLS].filter((t) => t.annotations.readOnlyHint).map((t) => t.name));
 
@@ -565,7 +591,7 @@ const PROMPTS = [
     name: "assemble_cohort",
     title: "Assemble a cohort",
     description: "Walk from a biological question to a downloadable cohort: search, assess each study, find controls, export a manifest.",
-    arguments: [{ name: "question", description: "The biological question, e.g. \"microglia in aged mouse brain vs young\".", required: true }],
+    arguments: [{ name: "question", description: "The biological question, e.g. \"microglia in aged brain vs young\".", required: true }],
   },
   {
     name: "qc_review",
@@ -610,7 +636,7 @@ Quote the tool numbers and \`why\` strings verbatim — they are computed, not g
           `Review the quality of ${gse} for me.
 
 1. get_study ${gse} — what the experiment is, its conditions and how many samples were processed.
-2. get_sample_qc ${gse} — per-sample cells, UMI, genes, mapping and mitochondrial fraction.
+2. get_sample_qc ${gse} — per-sample cells, UMI, genes and mapping.
 
 Then write a short QC narrative: overall verdict in one sentence, the numbers that support it, every sample in \`warnings\` named with its problem, and what I should check myself before using it. Use only the returned numbers.`
         ),
@@ -641,7 +667,7 @@ const RESOURCES = [
     uri: "singlet://stats",
     name: "atlas_stats",
     title: "Atlas statistics",
-    description: "Live atlas size: studies, usable samples and cells in published files (the headline), plus catalog metadata (samples processed, cells recorded, species, mapping rate).",
+    description: "Live atlas size: studies, usable samples, cells and species in published files (the headline), plus catalog metadata (samples processed, mapping rate).",
     mimeType: "application/json",
   },
   {
@@ -839,6 +865,22 @@ async function groupCoverage(env: Env, applied: NlSearchBody["applied"], include
   return { notes, unmapped, unclassified };
 }
 
+const FACET_VALUES = 25;
+
+/** The search page's filter counts for these filters (/api/facets), up to FACET_VALUES values a field; null when they cannot be computed. */
+async function facetCounts(env: Env, waitUntil: (p: Promise<unknown>) => void, f: SearchFilters, level: "gse" | "gsm"): Promise<Partial<FacetsResponse> | null> {
+  try {
+    const rules = await loadRules(env.DB, waitUntil);
+    // The search's own filters over an empty set, so a field the reading did not name is empty rather than missing.
+    const all = await computeFacets({ db: env.DB, rules, waitUntil }, { ...emptyFilters(), ...f }, level);
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(all)) out[k] = Array.isArray(v) ? v.slice(0, FACET_VALUES) : v;
+    return out as Partial<FacetsResponse>;
+  } catch {
+    return null;
+  }
+}
+
 async function searchDatasets(
   env: Env,
   identity: Identity,
@@ -877,6 +919,7 @@ async function searchDatasets(
   const exhausted = !!b.quota_exceeded;
 
   const includeUnclassified = args.include_unclassified === true;
+  const facets = args.facets === true ? await facetCounts(env, waitUntil, (b.hard_applied ?? b.applied) as SearchFilters, b.level === "gse" ? "gse" : "gsm") : undefined;
   if (b.level === "gse") {
     const rows = (b.data as StudyRow[]).map((row) => studySummary(row, b.why[row.gse_id] ?? row.why));
     const cov = await groupCoverage(env, b.applied, includeUnclassified, rows.map((r) => r.gse_id));
@@ -932,6 +975,7 @@ async function searchDatasets(
         note: b.note ?? null,
         quota_exceeded: exhausted,
         model: b.model ?? null,
+        ...(facets !== undefined ? { facets } : {}),
       },
       meta
     );
@@ -954,7 +998,7 @@ async function searchDatasets(
   lines.push("Note: files are per study — load the parent GSE and subset to these samples.");
   const result = toolResult(
     lines.join("\n"),
-    { query, level: "sample", interpreted: b.interpreted, applied: b.applied, not_recognised: b.dropped, total: b.total, totals: b.totals, page: b.page, limit: b.limit, results: rows, unmapped_studies: cov.unmapped, unmapped_notes: cov.notes, note: b.note ?? null, quota_exceeded: exhausted },
+    { query, level: "sample", interpreted: b.interpreted, applied: b.applied, not_recognised: b.dropped, total: b.total, totals: b.totals, page: b.page, limit: b.limit, results: rows, unmapped_studies: cov.unmapped, unmapped_notes: cov.notes, note: b.note ?? null, quota_exceeded: exhausted, ...(facets !== undefined ? { facets } : {}) },
     meta
   );
   return exhausted ? { ...result, isError: true } : result;
@@ -1001,6 +1045,30 @@ function studyText(d: StudyDetail): string {
   return lines.join("\n");
 }
 
+export interface StudyLabel {
+  value: string;
+  ontology_id: string | null;
+  n_samples: number;
+}
+
+/** The labels called from a study's cells (study_label, schema/039), as the study page lists them; empty before the table exists. One indexed read. */
+async function studyLabels(db: D1Database, gse: string): Promise<Record<"cell_type" | "sex_genetic" | "ancestry_genetic", StudyLabel[]>> {
+  const out: Record<"cell_type" | "sex_genetic" | "ancestry_genetic", StudyLabel[]> = { cell_type: [], sex_genetic: [], ancestry_genetic: [] };
+  const rs = await db
+    .prepare(`SELECT attr, value, ontology_id, n_samples FROM study_label WHERE gse_id = ? ORDER BY attr, n_samples DESC, value`)
+    .bind(gse)
+    .all<{ attr: keyof typeof out; value: string; ontology_id: string | null; n_samples: number }>()
+    .catch(() => ({ results: [] as { attr: keyof typeof out; value: string; ontology_id: string | null; n_samples: number }[] }));
+  for (const r of rs.results ?? []) if (out[r.attr]) out[r.attr].push({ value: r.value, ontology_id: r.ontology_id, n_samples: Number(r.n_samples) });
+  return out;
+}
+
+function labelText(l: Record<string, StudyLabel[]>): string | null {
+  const part = (k: string, name: string, n = 12) => (l[k]?.length ? `${name}: ${l[k].slice(0, n).map((x) => x.value).join(", ")}${l[k].length > n ? ` (+${l[k].length - n})` : ""}` : null);
+  const parts = [part("cell_type", "cell types"), part("sex_genetic", "sex"), part("ancestry_genetic", "ancestry")].filter(Boolean);
+  return parts.length ? `Called from the cells — ${parts.join("; ")}` : null;
+}
+
 async function getStudy(env: Env, args: Record<string, unknown>) {
   const id = typeof args.gse_id === "string" ? args.gse_id.trim().toUpperCase() : "";
   if (!GSE_RE.test(id)) return toolError("`gse_id` must be a GEO series accession like GSE178957.");
@@ -1011,20 +1079,36 @@ async function getStudy(env: Env, args: Record<string, unknown>) {
   const file = await fileRev(env.DB, id, s1?.study.rev ?? null);
   const newest = d.samples.reduce((m, x) => (String(x.last_updated ?? "") > m ? String(x.last_updated) : m), "");
   const rev = await combineRev([file?.rev, d.series.last_updated, newest, d.series.n_gsm_done, d.series.n_cells, d.series.usable_samples, d.series.bundle_bytes]);
-  if (knownRev(args) === rev) return toolResult(`${id} is unchanged since rev ${rev}.`, unchangedBody(id, rev));
+  // A page of samples, a sample list or related studies is a different answer under the same rev: never answered as "unchanged".
+  const firstPage = !args.sample_offset && !strArray(args.gsm_ids).length && args.include_related !== true;
+  if (firstPage && knownRev(args) === rev) return toolResult(`${id} is unchanged since rev ${rev}.`, unchangedBody(id, rev));
 
-  const samples = d.samples.slice(0, MAX_SAMPLES_IN_STUDY).map((s) => ({
+  // Samples a page at a time (or the ones asked for), with the structured facts the study page shows for each.
+  const wanted = new Set(strArray(args.gsm_ids).map((g) => g.trim().toUpperCase()).filter((g) => /^GSM\d+$/.test(g)));
+  const offset = wanted.size ? 0 : Math.max(0, Math.floor(Number(args.sample_offset) || 0));
+  const picked = wanted.size ? d.samples.filter((x) => wanted.has(x.gsm_id)) : d.samples.slice(offset, offset + MAX_SAMPLES_IN_STUDY);
+  const samples = picked.map((s) => ({
     gsm_id: s.gsm_id,
     title: s.title ?? null,
+    organism: s.organism_label,
     tissue: s.tissue ?? null,
     cell_type: s.cell_type ?? null,
     disease: s.disease ?? null,
     sex: s.sex ?? null,
     donor_id: s.donor_id ?? null,
+    assay: (s.assay_family as string | null | undefined) ?? (s.protocol as string | null | undefined) ?? null,
     n_cells: s.n_cells,
     status: s.status_text,
+    srr_ids: s.srr_ids,
     characteristics: s.characteristics,
+    facts: s.facts,
   }));
+  const nextOffset = !wanted.size && offset + picked.length < d.samples.length ? offset + picked.length : null;
+  const [labels, authors, related] = await Promise.all([
+    studyLabels(env.DB, id),
+    env.DB.prepare(`SELECT authors, n_authors FROM gse_authors WHERE gse_id = ?`).bind(id).first<{ authors: string | null; n_authors: number | null }>().catch(() => null),
+    args.include_related === true ? relatedStudies(env.DB, id).catch(() => null) : Promise.resolve(undefined),
+  ]);
 
   const structured = {
     gse_id: d.series.id,
@@ -1056,8 +1140,18 @@ async function getStudy(env: Env, args: Record<string, unknown>) {
     reference_build: d.series.reference_build,
     samples,
     samples_truncated: d.samples.length > samples.length,
+    n_samples_listed: d.samples.length,
+    sample_offset: offset,
+    next_sample_offset: nextOffset,
+    authors: authors?.authors ?? null,
+    n_authors: authors?.n_authors ?? null,
+    labels,
+    completeness: d.completeness,
+    annotation: d.annotation,
+    ...(related !== undefined ? { related: related ?? [] } : {}),
     publications: d.publications,
     pubmed_ids: d.series.pubmed_ids,
+    croissant_url: s1 ? `${SITE}/api/croissant/${d.series.id}` : null,
     study_url: `${SITE}/study/${d.series.id}`,
     geo_url: `https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${d.series.id}`,
     ...LOADERS(d.series.id),
@@ -1065,8 +1159,14 @@ async function getStudy(env: Env, args: Record<string, unknown>) {
   // The curated design and sample status, when the design tables exist and hold this study (absent on older databases).
   const extra = await studyDesignSummary(env.DB, id);
   const designLines = designText(extra.design, extra.status_counts);
-  return toolResult(designLines ? `${studyText(d)}
-${designLines}` : studyText(d), extra.design || extra.status_counts ? { ...structured, design: extra.design, status_counts: extra.status_counts } : structured);
+  const more = [
+    authors?.authors ? `Authors: ${authors.authors}` : null,
+    labelText(labels),
+    nextOffset != null ? `Samples ${fmt(offset + 1)}–${fmt(offset + picked.length)} of ${fmt(d.samples.length)} listed; sample_offset=${nextOffset} gives the next page.` : null,
+    related?.length ? `Related: ${related.map((r) => `${r.gse_id} (${r.reason})`).join(", ")}` : null,
+  ].filter(Boolean).join("\n");
+  const text = [studyText(d), more, designLines].filter(Boolean).join("\n");
+  return toolResult(text, extra.design || extra.status_counts ? { ...structured, design: extra.design, status_counts: extra.status_counts } : structured);
 }
 
 /** Content-Length of a public object (one HEAD), or null when it cannot be read. */
@@ -1115,22 +1215,24 @@ async function getDownloadUrl(env: Env, args: Record<string, unknown>) {
   return toolResult(text, structured);
 }
 
-async function getAtlasStats(env: Env) {
+async function getAtlasStats(env: Env, waitUntil: (p: Promise<unknown>) => void) {
   const s = await computeStats(env.DB);
   if (!s) return toolError("Stats are unavailable right now.");
+  // The layers beyond gene counts, from the same 12-hour blob as /api/stats/layers (same key, so the two never disagree).
+  const layers = await metaCached(env.DB, waitUntil, LAYER_STATS_KEY, LAYER_STATS_MAX_AGE_MS, () => computeLayerStats(env.DB)).catch(() => null);
   // Headline = the site-wide definition (home page, /about, /api/stats): what
   // is in the published files, usable samples only. Catalog numbers follow,
   // labelled as such.
   const text = [
-    `In published files: ${fmt(s.studies_with_files)} studies · ${fmt(s.samples_in_files)} samples that passed QC · ${fmt(s.cells_in_files)} cells called`,
+    `In published files: ${fmt(s.studies_with_files)} studies · ${fmt(s.samples_in_files)} samples that passed QC · ${fmt(s.cells_in_files)} cells called · ${fmt(s.species_count)} species`,
     `QC: ${fmt(s.qc.removed_samples)} failed samples removed and ${fmt(s.qc.low_qc_samples)} flagged low QC (left out of every count and of searches unless include_low_qc is set)`,
-    `Catalog metadata: ${fmt(s.series_count)} studies · ${fmt(s.success_samples)} samples processed (of ${fmt(s.total_samples)} ingested) · ${fmt(s.species_count)} species`,
+    `Catalog metadata: ${fmt(s.series_count)} studies · ${fmt(s.success_samples)} samples processed (of ${fmt(s.total_samples)} ingested)`,
     s.avg_mapping_rate != null ? `Catalog means: mapping rate ${(s.avg_mapping_rate * 100).toFixed(1)}% · median genes per cell ${fmt(s.avg_median_genes)}` : null,
     s.failure_categories.length ? `Most common failure reasons: ${s.failure_categories.slice(0, 5).map((f) => `${f.value} (${fmt(f.count)})`).join(", ")}` : null,
   ]
     .filter(Boolean)
     .join("\n");
-  return toolResult(text, { ...s, as_of: new Date().toISOString() });
+  return toolResult(text, { ...s, layers, croissant_url: `${SITE}/croissant.json`, as_of: new Date().toISOString() });
 }
 
 // ── Dispatcher ──────────────────────────────────────────────────────────────
@@ -1214,7 +1316,7 @@ async function runTool(ctx: CallContext, name: string, args: Record<string, unkn
       case "get_download_url":
         return { result: withQuota(await getDownloadUrl(ctx.env, args), meta) };
       case "get_atlas_stats":
-        return { result: withQuota(await getAtlasStats(ctx.env), meta) };
+        return { result: withQuota(await getAtlasStats(ctx.env, ctx.waitUntil), meta) };
       case "get_sample_qc":
         return { result: withQuota(await getSampleQc(db, args), meta) };
       case "list_bundle_files":

@@ -4,7 +4,7 @@ import { ArrowRight, Tags, Workflow, Zap } from "lucide-react";
 import { useCorpusStats } from "@/components/site/kit";
 import { fmtCompact, fmtInt } from "@/lib/catalog-display";
 import { searchDestination } from "@/lib/search-routing";
-import { DEMO_QUESTION, LABEL_AGREEMENT } from "@/lib/site-facts";
+import { ATLAS_SPECIES, DEMO_QUESTION, LABEL_AGREEMENT } from "@/lib/site-facts";
 import { HERO_ASKS } from "@/lib/snapshot";
 
 /** A few questions that differ in kind: a disease in a tissue, a comparison, a tumor, an age. */
@@ -22,7 +22,7 @@ export function searchPoints(stats: ReturnType<typeof useCorpusStats>): { title:
     },
     {
       title: "Uniform reprocessing",
-      line: stats ? `${fmtInt(stats.studies_with_files)} GEO studies in ${fmtInt(stats.species_count)} species, all from raw reads with one pipeline.` : "Every study reprocessed from raw reads with one pipeline.",
+      line: stats ? `${fmtInt(stats.studies_with_files)} ${ATLAS_SPECIES} GEO studies, all from raw reads with one pipeline.` : "Each study reprocessed from raw reads with one pipeline.",
       to: "/docs/processing",
       icon: Workflow,
     },

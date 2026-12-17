@@ -22,6 +22,13 @@ Downloads, searches from scripts, the MCP server and AI readings now share one f
 account page and at `/api/usage`. It replaces the daily limits on cells and AI searches. Signing in (free) raises it about ten
 times. A download of more than 100,000 cells and every MCP tool call need an account, including at `/mcp/public`.
 
+## 2026-12-17 — The connector reads everything the study pages show
+
+`get_study` pages through every sample (`sample_offset`, `gsm_ids`) and returns each sample's organism, assay, runs and
+structured facts, the labels called from the cells, authors, completeness, the Croissant URL and, on request, related studies.
+`search_datasets` returns the search page's filter counts with `facets: true`; `get_atlas_stats` adds the layer counts.
+The server describes itself with a description, website and icons (MCP version 1.2.0).
+
 ## 2026-12-11 — A simpler home page, and Get started in one card
 
 The home page's first screen fills the window and holds Get started: Claude, ChatGPT, Claude Code, Codex, Cursor, GitHub

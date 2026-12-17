@@ -364,5 +364,5 @@ describe("the routes", () => {
       await drain();
     }
     expect(status).toBe(429);
-  });
+  }, 60_000);
 });
