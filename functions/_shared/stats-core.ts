@@ -29,7 +29,7 @@
  *     studies (./withdrawals) are left out of every number here.
  */
 import { DOWNLOADABLE_SQL } from "./search-core";
-import { sampleServedSql, studyServedSql } from "./withdrawals";
+import { sampleDuplicateSql, sampleServedSql, studyServedSql } from "./withdrawals";
 import { QC_RULES } from "./qc-rules";
 
 /**
@@ -66,6 +66,7 @@ interface FileStatsRow {
   studies_withheld?: number | null;
   qc_rows?: number | null;
   usable_all?: number | null;
+  duplicates?: number | null;
   awaiting_index?: number | null;
   qc_removed?: number | null;
   qc_low?: number | null;
@@ -164,6 +165,8 @@ export interface Accounting {
   in_files_removed: number;
   /** In a file with data, flagged low QC. Left out of counts and default searches. */
   in_files_low_qc: number;
+  /** Passed QC, but another sample already holds the same library, so it is listed and not counted. */
+  in_files_duplicate: number;
   /** Passed QC, but in a study that is withheld (no passing sample is in the study's count, or wrong reference). */
   in_files_usable_withheld: number;
   /** The headline: samples that passed QC, in downloadable studies. */
@@ -188,6 +191,8 @@ interface AccountInputs {
   /** Usable samples by QC tier (counted inside usableAll). */
   removed?: number;
   lowQc?: number;
+  /** Usable samples that repeat another sample's library (counted inside usableAll). */
+  duplicates?: number;
 }
 
 /** Splits the corpus into parts that sum to their whole (see Accounting). Counts that cannot be split cleanly are clamped at zero. */
@@ -211,7 +216,8 @@ export function accountFor(a: AccountInputs): Accounting {
     in_files_unusable: a.unusable,
     in_files_removed: a.removed ?? 0,
     in_files_low_qc: a.lowQc ?? 0,
-    in_files_usable_withheld: nonNeg(a.usableAll - (a.removed ?? 0) - (a.lowQc ?? 0) - a.usableDownloadable),
+    in_files_duplicate: a.duplicates ?? 0,
+    in_files_usable_withheld: nonNeg(a.usableAll - (a.removed ?? 0) - (a.lowQc ?? 0) - (a.duplicates ?? 0) - a.usableDownloadable),
     in_files_usable_downloadable: a.usableDownloadable,
   };
 }
@@ -219,6 +225,8 @@ export function accountFor(a: AccountInputs): Accounting {
 /** Samples (gsm / sample_qc rows) that are part of the atlas: not excluded, not in a withheld study. */
 const SERVED_GSM = `${sampleServedSql("gsm.gsm_id")} AND ${studyServedSql("gsm.gse_id")}`;
 const SERVED_QC = `${sampleServedSql("q.gsm_id")} AND ${studyServedSql("q.gse_id")}`;
+/** The same, with a library that several samples hold counted once. */
+const COUNTED_QC = `${SERVED_QC} AND NOT ${sampleDuplicateSql("q.gsm_id")}`;
 /** A study with a published file, usable or not: the base DOWNLOADABLE_SQL narrows. */
 const PUBLISHED = `m.has_bundle = 1 AND ${studyServedSql("m.gse_id")}`;
 
@@ -254,12 +262,12 @@ export async function computeStats(db: D1Database): Promise<CorpusStats | null> 
            (SELECT COUNT(*) FROM gse_meta m WHERE ${DOWNLOADABLE_SQL}) AS studies_with_files,
            (SELECT COUNT(*) FROM gse_meta m WHERE ${PUBLISHED}) AS files_published,
            (SELECT COUNT(*) FROM gse_meta m WHERE ${PUBLISHED} AND NOT ${DOWNLOADABLE_SQL}) AS studies_withheld,
-           (SELECT COUNT(*) FROM sample_qc q WHERE q.usable = 1 AND COALESCE(q.qc_tier, 0) = 0 AND ${SERVED_QC}
+           (SELECT COUNT(*) FROM sample_qc q WHERE q.usable = 1 AND COALESCE(q.qc_tier, 0) = 0 AND ${COUNTED_QC}
                AND q.gse_id IN (SELECT m.gse_id FROM gse_meta m WHERE ${DOWNLOADABLE_SQL})) AS samples_in_files,
-           (SELECT SUM(COALESCE(q.n_cells_called, 0)) FROM sample_qc q WHERE q.usable = 1 AND COALESCE(q.qc_tier, 0) = 0 AND ${SERVED_QC}
+           (SELECT SUM(COALESCE(q.n_cells_called, 0)) FROM sample_qc q WHERE q.usable = 1 AND COALESCE(q.qc_tier, 0) = 0 AND ${COUNTED_QC}
                AND q.gse_id IN (SELECT m.gse_id FROM gse_meta m WHERE ${DOWNLOADABLE_SQL})) AS cells_in_files,
            (SELECT ${SPECIES_COUNT_SQL} FROM gsm WHERE gsm_id IN (SELECT q.gsm_id FROM sample_qc q
-             WHERE q.usable = 1 AND COALESCE(q.qc_tier, 0) = 0 AND ${SERVED_QC}
+             WHERE q.usable = 1 AND COALESCE(q.qc_tier, 0) = 0 AND ${COUNTED_QC}
                AND q.gse_id IN (SELECT m.gse_id FROM gse_meta m WHERE ${DOWNLOADABLE_SQL}))) AS species_count,
            (SELECT COUNT(*) FROM sample_qc q WHERE usable = 1 AND qc_tier = 2 AND ${SERVED_QC}) AS qc_removed,
            (SELECT COUNT(*) FROM sample_qc q WHERE usable = 1 AND qc_tier = 1 AND ${SERVED_QC}) AS qc_low,
@@ -268,6 +276,7 @@ export async function computeStats(db: D1Database): Promise<CorpusStats | null> 
            (SELECT COUNT(*) FROM sample_qc q WHERE usable = 0 AND ${SERVED_QC}) AS samples_unusable,
            (SELECT COUNT(*) FROM sample_qc q WHERE ${SERVED_QC}) AS qc_rows,
            (SELECT COUNT(*) FROM sample_qc q WHERE usable = 1 AND ${SERVED_QC}) AS usable_all,
+           (SELECT COUNT(*) FROM sample_qc q WHERE usable = 1 AND COALESCE(qc_tier, 0) = 0 AND ${SERVED_QC} AND ${sampleDuplicateSql("q.gsm_id")}) AS duplicates,
            (SELECT COUNT(*) FROM gse_meta m WHERE ${PUBLISHED} AND NOT EXISTS (SELECT 1 FROM sample_qc q WHERE q.gse_id = m.gse_id)) AS awaiting_index,
            (SELECT COUNT(*) FROM gse_meta m
              WHERE ${PUBLISHED}
@@ -331,6 +340,7 @@ export async function computeStats(db: D1Database): Promise<CorpusStats | null> 
       done,
       qcRows: fileStats?.qc_rows ?? 0,
       usableAll: fileStats?.usable_all ?? 0,
+      duplicates: fileStats?.duplicates ?? 0,
       unusable: fileStats?.samples_unusable ?? 0,
       usableDownloadable: fileStats?.samples_in_files ?? 0,
       removed: fileStats?.qc_removed ?? 0,

@@ -27,7 +27,7 @@
  *               whole CL closure in D1 (cell-type filters match a call by its CL ancestors, not only the labeller's levels)
  * About 400k D1 rows per build ($0.0004 at the D1 list price), a few MB of JSON.
  */
-import { sampleServedSql } from "../withdrawals";
+import { sampleCountedSql } from "../withdrawals";
 import { downloadableSql } from "../search-core";
 import { finestStages } from "../life-stages";
 import { doseText, genotypeText, sampleSize, timeText } from "./stated-values";
@@ -193,7 +193,7 @@ export async function buildFacts(db: D1Database): Promise<FactsWire> {
              JOIN gse_meta m ON m.gse_id = s.gse_id AND ${downloadableSql(true)}
              JOIN sample_qc q ON q.gsm_id = s.gsm_id AND q.usable = 1 AND COALESCE(q.qc_tier, 0) <= 1
              LEFT JOIN gsm g ON g.gsm_id = s.gsm_id
-            WHERE ${sampleServedSql("s.gsm_id")} AND s.gsm_id > ?1
+            WHERE ${sampleCountedSql("s.gsm_id")} AND s.gsm_id > ?1
             ORDER BY s.gsm_id LIMIT ?2`,
     "gsm_id"
   );

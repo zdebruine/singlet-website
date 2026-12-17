@@ -507,8 +507,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, params }
           .bind(...chunk)
           .run();
         await env.DB.prepare(
-          `UPDATE gse_meta SET year = CAST(substr((SELECT submitted_date FROM gse WHERE gse.id = gse_meta.gse_id), 1, 4) AS INTEGER)
-           WHERE gse_id IN (${inList}) AND year IS NULL`
+          `UPDATE gse_meta SET year = NULLIF(CAST(substr((SELECT submitted_date FROM gse WHERE gse.id = gse_meta.gse_id), 1, 4) AS INTEGER), 0)
+           WHERE gse_id IN (${inList}) AND (year IS NULL OR year = 0)`
         )
           .bind(...chunk)
           .run();

@@ -396,6 +396,8 @@ export interface GsmFacts {
 export interface GsmRow {
   gsm_id: string;
   facts?: GsmFacts;
+  /** Other samples that hold the same library; the one marked counted stands for it in every count. */
+  same_library?: { gsm_id: string; gse_id: string; counted: boolean }[];
   gse_id: string;
   organism: string | null;
   organism_primary?: string | null;

@@ -318,8 +318,7 @@ From `singlet/docs/pipeline-outputs.md` and the pileup headers:
 - **Per-donor genotypes from demultiplexing**: `private/donor/donorN.vcf`, plus `donorN_callable.rle.gz` — a
   run-length map of exactly where that donor's summed depth supports a confident genotype.
 - **Mitochondrial haplotypes per donor**: `donorN_mt_variants.vcf`, `donorN_mt_consensus.fa`, heteroplasmy.
-- **Allele-specific expression**, **RNA editing** over REDIportal (15.6M human sites), and **HLA genotypes**
-  from T1K per sample and per donor — the last validated at 268/268 two-field accuracy on Geuvadis.
+- **Allele-specific expression** and **RNA editing** over REDIportal (15.6M human sites).
 
 And the governing rule, from `singlet/CLAUDE.md` line 16: *"Genotypes are never stored in public objects or
 served; inferred ancestry and chromosomal sex labels may be."* Everything above is under `private/`, mirrored by
@@ -398,7 +397,7 @@ which is a correctness error independent of any privacy question.
 This outranks every publishing question above, and it is live today.
 
 The pipeline generates and retains, for ~3,144 open-access public GEO deposits, genome-wide per-cell allele
-depths over the 1000G panel, per-donor VCFs, per-donor callable maps, mitochondrial haplotypes and HLA types,
+depths over the 1000G panel, per-donor VCFs, per-donor callable maps and mitochondrial haplotypes,
 covering an unknown number of individuals whose original consents are unavailable and mostly predate any
 contemplation of cross-study genotypic linkage. That store is a re-identification database held by a single
 lab. This review found no documented access control, encryption-at-rest policy, retention limit or breach plan
@@ -412,7 +411,7 @@ controls?**" That one should be answered first, and it is not an engineering dec
 Phrased so they can be answered, and in priority order. The first is about what already exists, not about
 anything proposed.
 
-1. We hold, in restricted storage, genome-wide germline genotypes and HLA types derived from ~3,144
+1. We hold, in restricted storage, genome-wide germline genotypes derived from ~3,144
    open-access public GEO single-cell deposits, covering an unknown number of individuals whose original
    consents are unavailable. Is retaining this derived store human-subjects research requiring review, and what
    access controls, retention limit and breach obligations attach to it?

@@ -26,7 +26,8 @@ import { organismToCommon } from "./vocab";
 import { getS1State, parseJsonObject } from "./s1-catalog";
 import { DATA_BASE, bundleUrl } from "./data-urls";
 import { legacyUrl, studyS1, type StudyS1 } from "./file-facts";
-import { excludedInStudy, isStudyWithheld, sampleServedSql } from "./withdrawals";
+import { sameLibraryInStudy, type SameLibrary } from "./sample-identity";
+import { excludedInStudy, isStudyWithheld, sampleDuplicateSql, sampleServedSql } from "./withdrawals";
 
 // The legacy URL builder lives in data-urls.ts (no import cycle with the readers); kept importable from here.
 export { DATA_BASE, bundleUrl };
@@ -122,6 +123,8 @@ export interface StudySample extends Record<string, unknown> {
   /** Structured facts from the sample's own GEO fields (./sample-type): CELLxGENE tissue_type, Cellosaurus cell line, GDC tumour sample
    *  type, MONDO / PATO disease, donor status and the coarse sample kind. Absent fields are not recorded, never inferred. */
   facts: SampleFacts;
+  /** Other samples, here or in another study, that hold the same library (./sample-identity). The library is counted once. */
+  same_library: SameLibrary[];
 }
 
 export interface SampleFacts {
@@ -169,7 +172,7 @@ export async function loadStudy(db: D1Database, rawId: string): Promise<StudyDet
               group_concat(CASE WHEN usable = 0 THEN gsm_id END) AS bad,
               SUM(CASE WHEN usable = 1 AND qc_tier = 1 THEN 1 ELSE 0 END) AS low,
               SUM(CASE WHEN usable = 1 AND qc_tier = 2 THEN 1 ELSE 0 END) AS removed,
-              SUM(CASE WHEN usable = 1 AND COALESCE(qc_tier, 0) = 0 THEN n_cells_called ELSE 0 END) AS cells
+              SUM(CASE WHEN usable = 1 AND COALESCE(qc_tier, 0) = 0 AND NOT ${sampleDuplicateSql("sample_qc.gsm_id")} THEN n_cells_called ELSE 0 END) AS cells
          FROM sample_qc WHERE gse_id = ? AND ${served}`
     )
     .bind(id)
@@ -201,6 +204,7 @@ export async function loadStudy(db: D1Database, rawId: string): Promise<StudyDet
       return by;
     })
     .catch(() => new Map<string, SampleFacts>());
+  const sameLibraryPromise = sameLibraryInStudy(db, id).catch(() => new Map<string, SameLibrary[]>());
   // Samples the study's .s1 files hold that the catalog files under another series (GEO lists some samples in two series; gsm keeps
   // one gse_id). Without the .s1 tables there are none.
   const crossPromise = db
@@ -270,6 +274,7 @@ export async function loadStudy(db: D1Database, rawId: string): Promise<StudyDet
     samplesResult.results.sort((a, b) => String(a.gsm_id).localeCompare(String(b.gsm_id)));
   }
   const factsBy = await factsPromise;
+  const sameLibrary = await sameLibraryPromise;
   const tiers = (await tiersPromise).results ?? [];
   const lowById = new Map(tiers.filter((t) => Number(t.qc_tier) === 1).map((t) => [t.gsm_id, t]));
   const removedIds = new Set(tiers.filter((t) => Number(t.qc_tier) === 2).map((t) => t.gsm_id));
@@ -297,6 +302,7 @@ export async function loadStudy(db: D1Database, rawId: string): Promise<StudyDet
       suspect_cells: verdict === "suspect",
       cell_verdict: verdict,
       facts: factsBy.get(String(r.gsm_id)) ?? {},
+      same_library: sameLibrary.get(String(r.gsm_id)) ?? [],
       qc_flag: sanitizeQcFlag(r.qc_flag),
       modality: normalizeModality(r.modality, r.assay_family),
       organism_label: organismToCommon((r.organism_primary as string | null) ?? (r.organism as string | null)),

@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown, ChevronRight, Copy, ExternalLink, ListFilter, X } from "lucide-react";
+import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import {
   FLAGGED_CELLS_LABEL,
@@ -86,6 +87,23 @@ function Detail({ label, children }: { label: string; children: React.ReactNode 
   );
 }
 
+/** The other samples that hold this sample's library, linked; the first is the one counted unless this sample is. */
+function SameLibraryNote({ s, gseId }: { s: GsmRow; gseId: string }) {
+  const others = s.same_library ?? [];
+  const first = others[0];
+  const here = first.gse_id === gseId;
+  return (
+    <div className="text-[11px] text-muted-foreground" title="The same library, found by its shared cell barcodes. It is counted once across the atlas.">
+      same library as{" "}
+      <Link to={`/study/${first.gse_id}#${first.gsm_id}`} onClick={(e) => e.stopPropagation()} className="text-primary hover:underline">
+        {first.gsm_id}
+        {here ? "" : ` in ${first.gse_id}`}
+      </Link>
+      {others.length > 1 && ` +${others.length - 1}`}
+    </div>
+  );
+}
+
 function ExpandedRow({ s, gseId, studyTitle, colSpan, qc }: { s: GsmRow; gseId: string; studyTitle: string | null; colSpan: number; qc?: SampleQc }) {
   const ch = s.characteristics ?? {};
   const chEntries = Object.entries(ch);
@@ -128,6 +146,18 @@ function ExpandedRow({ s, gseId, studyTitle, colSpan, qc }: { s: GsmRow; gseId: 
               {s.sex && <Detail label="Sex">{s.sex}</Detail>}
               {s.donor_id && <Detail label="Donor">{s.donor_id}</Detail>}
               {s.disease && <Detail label="Disease">{s.disease}</Detail>}
+              {!!s.same_library?.length && (
+                <Detail label="Same library as">
+                  {s.same_library.map((o, i) => (
+                    <Fragment key={o.gsm_id}>
+                      {i > 0 && ", "}
+                      <Link to={`/study/${o.gse_id}#${o.gsm_id}`} className="text-primary hover:underline">{o.gsm_id}</Link>
+                      {o.gse_id !== gseId && ` (${o.gse_id})`}
+                      {o.counted && " counted"}
+                    </Fragment>
+                  ))}
+                </Detail>
+              )}
             </dl>
           </div>
 
@@ -453,6 +483,7 @@ export function StudySamplesTable({ gseId, studyTitle, samples, highlightGsm, co
                     <td className="whitespace-nowrap">
                       <span className="font-mono text-[12.5px] text-foreground">{s.gsm_id}</span>
                       {s.organism_label && <div className="text-[11px] text-muted-foreground">{s.organism_label}</div>}
+                      {!!s.same_library?.length && <SameLibraryNote s={s} gseId={gseId} />}
                     </td>
                     <td className={cn("num text-[12.5px]", s.suspect_cells && "text-warning")}>
                       {s.n_cells == null ? (
