@@ -5,7 +5,7 @@ name: Smoke
 # - push to main: wait for Cloudflare Pages to build and deploy, then test
 #   https://singlet.bio. CI (ci.yml) only proves the build compiles; this proves
 #   the deployed Functions, headers and data actually answer.
-# - every 6 hours: catches outages and data regressions between deploys.
+# - once a day: catches outages and data regressions between deploys.
 # - by hand: optionally against another base URL (e.g. a branch preview,
 #   https://<branch>.singlet-4gc.pages.dev).
 #
@@ -14,8 +14,11 @@ name: Smoke
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "public/data/hpc/**"
+      - "**/*.md"
   schedule:
-    - cron: "23 */6 * * *"
+    - cron: "23 13 * * *"
   workflow_dispatch:
     inputs:
       base_url:
@@ -32,6 +35,7 @@ concurrency:
 
 permissions:
   contents: read
+  checks: read
 
 jobs:
   smoke:
@@ -42,19 +46,20 @@ jobs:
 
       - name: Wait for the Cloudflare Pages deploy
         if: github.event_name == 'push'
-        # A deploy takes a few minutes and nothing in the response says which commit is
-        # live yet, so wait a fixed 150 s, then confirm the site answers with the
-        # security-header middleware (this also proves the Functions bundle compiled).
-        # The smoke step below retries once after 120 s, which covers a slow deploy.
+        # Cloudflare reports each deploy as the check "Cloudflare Pages" on the commit, so
+        # wait for that one: testing earlier reads the site that is being replaced.
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          sleep 150
-          for i in $(seq 1 72); do
-            if curl -s -m 20 -o /dev/null -D - https://singlet.bio/api/stats | tr -d '\r' | grep -qi '^strict-transport-security:'; then
-              echo "deploy is live after $((i*10)) s"; exit 0
-            fi
-            sleep 10
+          for i in $(seq 1 28); do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=Cloudflare%20Pages" --jq '.check_runs[0].conclusion // ""' || true)
+            case "$state" in
+              success) echo "deployed"; sleep 20; exit 0 ;;
+              failure|cancelled|timed_out) echo "::error::the Cloudflare Pages deploy ended with $state"; exit 1 ;;
+            esac
+            sleep 30
           done
-          echo "::warning::deploy not confirmed after 12 minutes; testing anyway"
+          echo "::warning::deploy not confirmed after 14 minutes; testing anyway"
 
       - name: Smoke test (retried once after 120 s)
         env:

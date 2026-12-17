@@ -10,10 +10,10 @@ const WITHHELD = new Set<string>([...policy.withheld_studies, ...withdrawn.withh
 const WITHDRAWN = new Set<string>(withdrawn.blocked_keys);
 const EXCLUDED = new Set<string>(policy.excluded_samples);
 
-const STUDY_RE = /^\/?(?:s1|v2)\/(?:m|cells)\/(GSE\d+)\.(?:json|cells)$/;
+const STUDY_RE = /^\/?(?:s1|v2)\/(?:m|cells|x)\/(GSE\d+)(?:\.(?:json|cells)|\/[0-9a-f]{32}\.pb1)$/;
 const SAMPLE_RE = /^\/?(?:s1|v2)\/[sa]\/(GSM\d+)\//;
 
-/** True when a path or R2 key names a withheld study's manifest or cell table, or an excluded sample's object or label sidecar. */
+/** True when a path or R2 key names a withheld study's manifest, cell table or expression summary, or an excluded sample's object or label sidecar. */
 export function isBlocked(path: string): boolean {
   if (WITHDRAWN.has(path.replace(/^\//, "").replace(/^v2\//, "s1/"))) return true;
   const s = STUDY_RE.exec(path);

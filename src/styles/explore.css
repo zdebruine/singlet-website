@@ -1,0 +1,121 @@
+/* The analysis pages: /explore and the study page's comparison and gene sections. Scoped under .sp; figure styles are in study.css. */
+.sp{--up:#c2601a; --down:#2f6fb5; --grid:#ebeded; --axis:#a3a8ab; --ns:#b4babc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sp{--up:#f0934e; --down:#6aa5e8; --grid:#22302d; --axis:#5F706C; --ns:#5d726c}}
+
+.sp .fig svg .halo{paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
+.sp .fig svg .lab{fill:var(--ink)}
+.sp .fig svg .pick:hover>rect:first-child{fill:var(--sel)}
+.sp .fig svg .pick:focus-visible{outline:2px solid var(--vio);outline-offset:-2px;border-radius:6px}
+.sp .fig .ft .acts{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.sp .fig .scroll{overflow-x:auto}
+.sp .fig .scroll svg{max-width:none}
+.sp .fig .hint{color:var(--ink3);font-size:12.5px;line-height:18px;margin:10px 0 0}
+.sp .bt.asst{color:var(--reads);border-color:color-mix(in srgb,var(--reads) 45%,var(--edge))}
+.sp .bt:disabled{opacity:.5}
+.sp .shim.tall{height:420px}
+
+/* lists that open from a control */
+.sp .pop{z-index:30;width:320px;max-width:calc(100vw - 24px);border:1px solid var(--edge);border-radius:12px;background:var(--card);box-shadow:var(--shadow);color:var(--ink);overflow:hidden;font-size:13.5px;white-space:normal}
+.sp .pop.wide{width:468px}
+.sp .pop.menu{width:150px;padding:5px}
+.sp .pop.menu button{display:flex;justify-content:space-between;width:100%;padding:7px 10px;border-radius:7px}
+.sp .pop.menu button:hover,.sp .pop .choices button:hover:not(:disabled),.sp .pop.hits button:hover{background:var(--sel)}
+.sp .pop small{color:var(--ink3);font-size:12px}
+.sp .pop .ph{display:flex;align-items:center;gap:8px;padding:14px 16px 10px}
+.sp .pop .ph h2{font:600 16px/22px "IBM Plex Sans",sans-serif;flex:1;margin:0}
+.sp .pop .pb{padding:0 16px 14px}
+.sp .pop .opts{display:grid;gap:4px;margin-bottom:12px}
+.sp .pop .opt{display:flex;align-items:center;gap:9px;min-height:34px;padding:5px 9px;border-radius:6px;text-align:left}
+.sp .pop .opt.on{background:var(--sel);font-weight:600}
+.sp .pop .opt i{flex:none;width:14px;height:14px;border-radius:50%;border:1px solid var(--edge);background:var(--card)}
+.sp .pop .opt.on i{border:4.5px solid var(--act)}
+.sp .pop .codebox.long{max-height:220px}
+.sp .pop .find{width:calc(100% - 16px);margin:8px 8px 2px;height:34px;padding:0 10px;border:1px solid var(--edge);border-radius:7px;background:var(--card)}
+.sp .pop .choices{margin:0;padding:5px;list-style:none;max-height:min(380px,55vh);overflow:auto}
+.sp .pop .choices button{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;padding:7px 10px;border-radius:7px;text-align:left}
+.sp .pop .choices button small{flex:none}
+.sp .pop .choices button.under{padding-left:26px;color:var(--ink2)}
+.sp .pop .choices button[aria-pressed=true]{background:var(--sel);font-weight:600}
+.sp .pop .choices button:disabled{color:var(--ink4)}
+.sp .pop .choices .none{padding:8px 10px;color:var(--ink3)}
+
+.sp .genefield{position:relative}
+.sp .genefield input{height:36px;width:220px;padding:0 12px;border:1px solid var(--edge);border-radius:8px;background:var(--card);color:var(--ink)}
+.sp .genefield input::placeholder{color:var(--ink3)}
+.sp .pop.hits{position:absolute;top:40px;left:0;width:220px;margin:0;padding:5px;list-style:none}
+.sp .pop.hits button{width:100%;padding:6px 10px;border-radius:7px;text-align:left;font-style:italic}
+.sp .gene{font-style:italic}
+.sp .lookup{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.sp .chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:15px;border:1px solid var(--edge);font-size:13px;background:var(--card);color:var(--ink)}
+.sp .chip button{color:var(--ink3);font-size:15px;line-height:1;padding:4px 0 4px 2px}
+.sp .chip.on,.sp .chip[aria-pressed=true]{border-color:var(--reads);background:var(--onset);font-weight:600}
+
+/* cell types of a comparison */
+.sp .lins{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:8px;margin:14px 0 16px}
+.sp .lin{display:block;border:1px solid var(--hair2);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0;text-align:left;color:var(--ink)}
+.sp button.lin:hover{border-color:var(--ink)}
+.sp .lin.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.sp .lin>span{display:block}
+.sp .lin .n{font-weight:600;font-size:13.5px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp .lin .s{color:var(--ink3);font-size:12px;line-height:16px}
+.sp .lin .s+.s{margin-top:5px}
+.sp .lin>.v{display:flex;align-items:baseline;gap:6px;margin-top:6px;font-size:12px;color:var(--ink3)}
+.sp .lin .v b{font:600 18px/20px "IBM Plex Sans",sans-serif;color:var(--ink)}
+.sp .lin>.split{display:flex;height:4px;border-radius:2px;overflow:hidden;margin-top:6px;background:var(--grid)}
+.sp .lin.no{background:transparent;border-style:dashed}
+.sp .lin.no .n{color:var(--ink2);font-weight:500}
+
+/* the explorer */
+.sp.ex .frame{width:min(1248px,calc(100% - 64px))}
+.sp.ex .lede{color:var(--ink2);font-size:16px;line-height:24px;margin:6px 0 20px;max-width:60ch}
+.sp .field{display:flex;align-items:center;gap:14px;min-height:58px;padding:9px 18px;border:1px solid var(--ink2);border-radius:12px;background:var(--card);box-shadow:0 2px 10px rgb(0 0 0 / .05);font-size:17px;line-height:26px}
+.sp .field input{flex:1;min-width:0;background:transparent;outline:none;color:var(--ink)}
+.sp .field:focus-within{border-color:var(--ink)}
+.sp .field .u{font-size:14px;white-space:nowrap}
+.sp :is(.field,.examples) .id{font:500 14px/1 "IBM Plex Mono",monospace;padding:6px 9px;border-radius:6px;background:var(--onset);color:var(--reads);white-space:nowrap}
+.sp .field .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp .field .m{color:var(--ink3);font-size:14px;white-space:nowrap}
+.sp .examples{margin:22px 0 8px;padding:0;list-style:none;border-top:1px solid var(--hair)}
+.sp .examples li{border-bottom:1px solid var(--hair)}
+.sp .examples a{display:flex;align-items:center;gap:14px;padding:12px 4px;font-size:15px}
+.sp .examples a:hover{background:var(--sel)}
+.sp .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.sp .bar .reset{margin-left:auto;font-size:14px}
+.sp .pill{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--edge);border-radius:18px;background:var(--card);max-width:100%}
+.sp .pill>button{display:inline-flex;align-items:center;gap:6px;min-height:34px;min-width:0;text-align:left}
+.sp .pill b{font-weight:600}
+.sp .pill.on{border-color:var(--reads);background:var(--onset)}
+.sp .pill svg{color:var(--ink3);flex:none}
+.sp .tabs{display:flex;gap:28px;border-top:1px solid var(--ink);border-bottom:1px solid var(--hair);margin-top:18px;padding-top:4px;font-size:15px;overflow-x:auto;scrollbar-width:none}
+.sp .tabs button{padding:13px 0 11px;color:var(--ink2);white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+.sp .tabs button[aria-current]{color:var(--ink);font-weight:600;border-color:var(--ink)}
+.sp .tabs button:disabled{color:var(--ink4)}
+.sp .head{display:flex;align-items:center;gap:14px;margin:22px 0 16px;flex-wrap:wrap}
+.sp .head .big{font:600 38px/42px "IBM Plex Sans",sans-serif;letter-spacing:-.5px}
+.sp .head .what{color:var(--ink2);font-size:17px;line-height:24px;flex:1;min-width:220px;margin:0}
+.sp .head .what b{color:var(--ink);font-weight:600}
+.sp .seg.big button{display:inline-flex;align-items:center;height:36px;padding:0 14px;font-size:14px}
+.sp .seg button:disabled{color:var(--ink4)}
+.sp .stack{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.sp .cols{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.sp .cols.wide{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+.sp .slides{display:grid;gap:18px 20px;margin-top:10px}
+.sp .slides .tl{display:block;font-size:13px;line-height:20px;color:var(--ink2);margin:0 0 2px;text-align:left}
+.sp .slides .tl b{color:var(--ink);font-weight:600}
+.sp .fig.one{padding:18px 22px}
+.sp .pickslide{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:12px}
+.sp .pickslide select{height:32px;border:1px solid var(--edge);border-radius:7px;background:var(--card);padding:0 8px}
+
+@media(max-width:1000px){.sp .cols,.sp .cols.wide{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+  .sp.ex .frame{width:calc(100% - 32px)}
+  .sp .field{font-size:15px;min-height:50px;padding:8px 12px;gap:10px;flex-wrap:wrap}
+  .sp .field .t{flex:1 1 60%}
+  .sp .field .m{font-size:13px;flex:1}
+  .sp .head{margin:16px 0 12px;gap:8px 12px}
+  .sp .head .big{font-size:30px;line-height:34px}
+  .sp .head .what{font-size:15px;line-height:21px}
+  .sp .tabs{gap:22px}
+  .sp .lins{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:156px;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}
+  .sp .fig.one{padding:14px}
+}

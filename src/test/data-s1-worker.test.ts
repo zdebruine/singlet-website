@@ -333,6 +333,23 @@ describe("handle: routing, methods, CORS", () => {
     expect((await t.get(`/s1/s/GSM2/${HEX2}.s1`)).status).toBe(200);
   });
 
+  it("serves a study's expression summary: a short-lived index, immutable files by range, nothing else beside them", async () => {
+    const t = setup();
+    t.bucket.put("s1/x/GSE1.json", stored(BYTES));
+    t.bucket.put(`s1/x/GSE1/${HEX}.pb1`, stored(BYTES));
+    t.bucket.put(`s1/ref/${HEX}.genes`, stored(BYTES));
+    const index = await t.get("/s1/x/GSE1.json");
+    expect(index.status).toBe(200);
+    expect(h(index, "Cache-Control")).not.toContain("immutable");
+    for (const key of [`/s1/x/GSE1/${HEX}.pb1`, `/s1/ref/${HEX}.genes`]) {
+      const r = await t.get(key, { Range: "bytes=0-3" });
+      expect(r.status).toBe(206);
+      expect(h(r, "Cache-Control")).toContain("immutable");
+      expect((await r.arrayBuffer()).byteLength).toBe(4);
+    }
+    for (const key of ["/s1/x/", "/s1/x/GSE1.pb1", "/s1/x/GSE1/latest.pb1", "/s1/x/GSE1/private.json"]) expect((await t.get(key)).status).toBe(404);
+  });
+
   it("never lets a dot segment leave the key space: the URL is normalised before routing and still has to match", async () => {
     const t = setup();
     const r = await t.get(`/s1/s/GSM1/../GSM2/${HEX2}.s1`);

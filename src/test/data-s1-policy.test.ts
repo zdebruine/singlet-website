@@ -15,6 +15,9 @@ describe("Research Alpha policy on /s1/*", () => {
     expect(isBlocked(`/v2/m/${WITHHELD_GSE}.json`)).toBe(true);
     expect(isBlocked(`s1/cells/${WITHHELD_GSE}.cells`)).toBe(true);
     expect(isBlocked("s1/m/GSE1.json")).toBe(false);
+    expect(isBlocked(`s1/x/${WITHHELD_GSE}.json`)).toBe(true);
+    expect(isBlocked(`/s1/x/${WITHHELD_GSE}/${HEX}.pb1`)).toBe(true);
+    expect(isBlocked(`s1/x/GSE1/${HEX}.pb1`)).toBe(false);
   });
 
   it("blocks excluded samples' objects and label sidecars", () => {

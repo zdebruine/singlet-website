@@ -76,6 +76,13 @@ export const CAPABILITIES: Capability[] = [
   { id: "related", what: "Related studies (same paper, or same organism, tissue and disease)", site: ["/api/gse/[id]/related"], tools: ["get_study", "find_matched_controls"], how: "get_study `include_related: true`" },
   { id: "design", what: "A study's curated design and its contrasts", site: ["/api/gse/[id]/design"], tools: ["get_design", "get_contrast"] },
   { id: "recurring-contrasts", what: "Contrasts that recur across studies", site: ["/contrasts"], tools: ["find_contrasts"] },
+  {
+    id: "explore",
+    what: "One study drawn in the browser: genes that differ between its groups, a gene across cell types, cells per sample, slides and quality",
+    site: ["/explore"],
+    tools: ["get_contrast", "build_contrast", "export_cells", "search_cells", "get_sample_qc"],
+    how: "the page tests in the visitor's browser; an assistant gets the groups, the counts (with `genes`, means and shares per cell type) and the quality behind the same figures, and runs the test itself",
+  },
   { id: "sample-qc", what: "Per-sample QC and the gates each sample crossed", site: ["/api/bundle/[gse]/[action]"], tools: ["get_sample_qc", "assess_study"] },
   {
     id: "download",
