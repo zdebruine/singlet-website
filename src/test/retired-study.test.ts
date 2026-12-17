@@ -29,6 +29,7 @@ import { onRequestPost as ingestS1 } from "../../functions/api/ingest/s1-study";
 import { onRequestGet as manifestGet } from "../../functions/api/manifest";
 import { onRequestGet as searchGet } from "../../functions/api/search";
 import { onRequestGet as sitemapGet } from "../../functions/sitemap.xml";
+import { onRequest as studyPageGet } from "../../functions/study/[id]";
 import { getCohort } from "../../functions/_shared/product";
 import { recomputeMeta, refreshNext } from "../../functions/_shared/catalog-refresh";
 import { clearRulesCache } from "../../functions/_shared/vocab";
@@ -308,6 +309,34 @@ describe("REST: a retired study answers from s1", () => {
     const xml = await (await get(sitemapGet, env, "/sitemap.xml")).text();
     expect(xml).toContain(`/study/${RETIRED}`);
     expectNoLegacy("sitemap", xml);
+  });
+
+  it("/study/:gse names the manifest as the Dataset's download and no legacy file", async () => {
+    const env = await world();
+    const shell = '<html><head><title>x</title></head><body><div id="root"></div></body></html>';
+    const ASSETS = { fetch: async () => new Response(shell, { headers: { "Content-Type": "text/html" } }) };
+    const res = await studyPageGet({ request: new Request(`https://singlet.bio/study/${RETIRED}`), env: { ...env, ASSETS }, params: {}, waitUntil: () => undefined } as never);
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain(`"contentUrl":"${MANIFEST}"`);
+    expect(html).toContain(`href="/api/croissant/${RETIRED}"`);
+    expectNoLegacy("study page", html);
+  });
+
+  it("a recompute that changes nothing keeps gse_meta.updated_at, so the sitemap's lastmod moves only with the study", async () => {
+    const env = await world();
+    const stamp = (gse: string) => (env.DB.raw.prepare(`SELECT updated_at FROM gse_meta WHERE gse_id = ?`).get(gse) as { updated_at: string }).updated_at;
+    await recomputeMeta(env.DB, LEGACY_ONLY, "2026-12-01T00:00:00Z");
+    expect(stamp(LEGACY_ONLY)).toBe("2026-12-01T00:00:00Z");
+    env.DB.raw.prepare(`UPDATE gse_meta SET n_usable_samples = NULL WHERE gse_id = ?`).run(LEGACY_ONLY);
+    await recomputeMeta(env.DB, LEGACY_ONLY, "2026-12-02T00:00:00Z");
+    expect(stamp(LEGACY_ONLY)).toBe("2026-12-01T00:00:00Z");
+    expect((env.DB.raw.prepare(`SELECT n_usable_samples FROM gse_meta WHERE gse_id = ?`).get(LEGACY_ONLY) as { n_usable_samples: number }).n_usable_samples).toBe(1);
+    env.DB.raw.prepare(`UPDATE sample_qc SET n_cells_called = 500 WHERE gse_id = ?`).run(LEGACY_ONLY);
+    await recomputeMeta(env.DB, LEGACY_ONLY, "2026-12-03T00:00:00Z");
+    expect(stamp(LEGACY_ONLY)).toBe("2026-12-03T00:00:00Z");
+    const xml = await (await get(sitemapGet, env, "/sitemap.xml")).text();
+    expect(xml).toContain(`<loc>https://singlet.bio/study/${LEGACY_ONLY}</loc><lastmod>2026-12-03</lastmod>`);
   });
 
   it("a saved cohort's items carry the file URL that exists", async () => {

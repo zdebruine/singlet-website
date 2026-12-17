@@ -2,6 +2,13 @@
 
 Changes to what singlet.bio publishes. Newest first.
 
+## 2026-12-17 — Study pages readable without JavaScript
+
+The HTML of each study page (/study/GSE…) now carries the study's own title, description, canonical address and
+schema.org/Dataset record, and a short summary with the loaders and the MCP connector, so search engines, link previews and
+assistants read it without running the app. A study that is withheld or unknown answers 404. The sitemap's last-modified dates
+move only when a study's data changes.
+
 ## 2026-12-11 — A simpler home page, and Get started in one card
 
 The home page's first screen fills the window and holds Get started: Claude, ChatGPT, Claude Code, Codex, Cursor, GitHub
