@@ -11,8 +11,9 @@
 import { handleOptions } from "../../_shared/cors";
 import type { AppEnv } from "../../_shared/env";
 import { resolveIdentity } from "../../_shared/identity";
-import { cachedJson, cacheKey, CELLS_CACHE_TTL, cellSearchResponse, errorResponse, parseCellRequest } from "../../_shared/cells/http";
+import { cachedJson, cacheKey, CELLS_CACHE_TTL, cellSearchResponse, errorResponse, parseCellRequest, refuseApiCaller } from "../../_shared/cells/http";
 import { guarded, safeEpoch } from "../../_shared/cells/reliability";
+import { withBrowserCookie } from "../../_shared/usage";
 
 async function handle(request: Request, env: AppEnv, waitUntil: (p: Promise<unknown>) => void, body: Record<string, unknown> | null): Promise<Response> {
   const id = await resolveIdentity(request, env, waitUntil);
@@ -23,11 +24,11 @@ async function handle(request: Request, env: AppEnv, waitUntil: (p: Promise<unkn
   } catch (e) {
     return errorResponse(e, "parse");
   }
-  const run = () => cellSearchResponse(env, id.identity, waitUntil, p).catch((e) => errorResponse(e, "query"));
+  const run = async () => (await refuseApiCaller(env, request, id.identity)) ?? (await cellSearchResponse(env, id.identity, waitUntil, p, request).catch((e) => errorResponse(e, "query")));
   // keyed by facts_epoch too, so an answer cached before a metadata backfill is not served after it; without an epoch (D1 unreadable) the answer is not cached
   const epoch = await safeEpoch(env.DB);
-  if (epoch === null) return run();
-  return cachedJson(request, waitUntil, run, { ttl: CELLS_CACHE_TTL, key: `${cacheKey(p)}&e=${encodeURIComponent(epoch)}` });
+  const res = epoch === null ? await run() : await cachedJson(request, waitUntil, run, { ttl: CELLS_CACHE_TTL, key: `${cacheKey(p)}&e=${encodeURIComponent(epoch)}` });
+  return withBrowserCookie(id.identity, res);
 }
 
 export const onRequestGet: PagesFunction<AppEnv> = ({ request, env, waitUntil }) => guarded(() => handle(request, env, waitUntil, null));

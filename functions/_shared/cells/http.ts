@@ -13,7 +13,6 @@ import { withCellLines } from "./cell-lines";
 import { cachedJson, NO_CACHE_HEADER } from "../cache";
 import { CORS_HEADERS } from "../cors";
 import type { AppEnv, WaitUntil } from "../env";
-import type { Identity } from "../identity";
 import { interpretQuery } from "../interpret";
 import { loadRules } from "../vocab";
 import { configureS1, s1Url } from "../s1-urls";
@@ -25,6 +24,8 @@ import { sampleFacts, type SampleFacts } from "./sample-facts";
 import { siteOrigin } from "../channel";
 import { PAGE_CELLS_MAX, slicePage, slicePython } from "./slice";
 import { workerHeaders } from "./export";
+import { allowanceResponse, chargeLater, chargeOrRefuse, SITE_COST_MICROS } from "../usage";
+import { isSiteRequest, type Identity } from "../identity";
 import { buildCube, studyTitles } from "./cube";
 
 export const CELLS_CACHE_TTL = 300;
@@ -176,8 +177,18 @@ export function json(status: number, body: unknown, headers: Record<string, stri
   return new Response(JSON.stringify(body), { status, headers: { ...CORS_HEADERS, "content-type": "application/json; charset=utf-8", ...headers } });
 }
 
+/**
+ * The refusal of a caller whose month is used up, for a search or contrast computed here. Pages of this site are not asked or charged
+ * (searching is free on the website); a script's request is charged, unless the edge cache answered it.
+ */
+export async function refuseApiCaller(env: AppEnv, request: Request, identity: Identity): Promise<Response | null> {
+  if (isSiteRequest(request)) return null;
+  const refusal = await chargeOrRefuse(env, identity, SITE_COST_MICROS.cells);
+  return refusal && allowanceResponse(refusal);
+}
+
 /** Run a whole /api/cells request (no caching here). */
-export async function cellSearchResponse(env: AppEnv, identity: Identity, waitUntil: WaitUntil, p: ParsedRequest): Promise<Response> {
+export async function cellSearchResponse(env: AppEnv, identity: Identity, waitUntil: WaitUntil, p: ParsedRequest, request: Request | null = null): Promise<Response> {
   const t0 = Date.now();
   const inputs = await loadInputs(env, waitUntil);
   let nl: Awaited<ReturnType<typeof readQuestion>> | null = null;
@@ -200,13 +211,13 @@ export async function cellSearchResponse(env: AppEnv, identity: Identity, waitUn
     const t = Date.now();
     const res = await fetch(s1Url("s1/cidx/query"), {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: workerHeaders(env, request, identity),
       body: JSON.stringify({ version: inputs.idx.version, where: w, return: "count", by: ["study"] }),
     });
     const a = (await res.json().catch(() => ({}))) as Record<string, unknown>;
     rowScan = res.ok
       ? { cells: a.count, complete: a.complete, cursor: a.cursor ?? null, rows_scanned: a.rows_scanned, by_study: ((a.groups as unknown[]) ?? []).slice(0, query.limit), ms: Date.now() - t, note: "Cells that also pass the per-cell ranges; the totals above count every cell of the other filters." }
-      : { error: a.message ?? a.error ?? `HTTP ${res.status}` };
+      : { error: a.message ?? a.error ?? `HTTP ${res.status}`, ...(a.error === "allowance_used" ? { code: "allowance_used" } : {}) };
   }
   const tc = Date.now();
   const cube = p.cube ? await buildCube(where, r, inputs.idx, inputs.facts, (g) => studyTitles(env.DB, g)) : null;
@@ -247,11 +258,13 @@ export async function cellSearchResponse(env: AppEnv, identity: Identity, waitUn
     "Server-Timing": `inputs;dur=${Math.max(inputs.ms.index, inputs.ms.facts)}, eval;dur=${evalMs}, total;dur=${Date.now() - t0}`,
     "X-Cell-Index": inputs.idx.version,
   };
-  if (nl && !nl.cacheable) headers[NO_CACHE_HEADER] = "1";
+  // one visitor's refusal or a passing error is not the next visitor's answer
+  if ((nl && !nl.cacheable) || rowScan?.error) headers[NO_CACHE_HEADER] = "1";
   return json(200, body, headers);
 }
 
 export async function sliceResponse(env: AppEnv, request: Request, waitUntil: WaitUntil, p: ParsedRequest, identity: Identity): Promise<Response> {
+  chargeLater(env, identity, waitUntil, SITE_COST_MICROS.cells);
   const inputs = await loadInputs(env, waitUntil);
   let where = p.query.where;
   if (p.q) {
@@ -267,7 +280,7 @@ export async function sliceResponse(env: AppEnv, request: Request, waitUntil: Wa
     modalities: p.modalities,
     // only a personal API key means something to the data Worker (an MCP OAuth token does not)
     authorization: /^Bearer sk_live_/.test(request.headers.get("authorization") ?? "") ? request.headers.get("authorization") : null,
-    // name the caller (key, signed-in account or the visitor's address) so the data Worker counts them, not the site
+    // name the caller (key, signed-in account or the visitor's browser and address) so the data Worker counts them, not the site
     headers: workerHeaders(env, request, identity),
   });
   const params = new URLSearchParams();

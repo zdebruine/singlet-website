@@ -21,8 +21,9 @@
  * provenance.groups says which cells are in which group (`cells`: GSM -> matrix columns), with each group's filter, its matching totals
  * and its cells per study. The site adds a `group` column to obs.tsv.gz from it (src/lib/group-bundle.ts).
  *
- * No account is needed to open a link. With the Pages secret CIDX_INTERNAL_SECRET (the data Worker's), the Worker counts the request
- * against whoever opened it (their address, or their account when an MCP client asks) rather than against the site.
+ * No account is needed to open a link, up to LIMITS.downloadCells.signedOut cells in the whole download (`total_cells`). With the Pages
+ * secret CIDX_INTERNAL_SECRET (the data Worker's), the Worker counts the request against whoever opened it (../usage.ts) rather than
+ * against the site, and answers with X-Usage-Percent.
  */
 import { siteOrigin } from "../channel";
 import { chemistryLabel } from "../chemistry";
@@ -31,6 +32,7 @@ import type { AppEnv, WaitUntil } from "../env";
 import type { CellIndex } from "./atlas-index";
 import type { Identity } from "../identity";
 import { s1Url } from "../s1-urls";
+import { chargeLater, SITE_COST_MICROS, trustedHeaders } from "../usage";
 import { assertQuestionUnderstood, loadInputs, parseCellRequest, readQuestion, type Inputs, type ParsedRequest } from "./http";
 import { parseCellQuestion } from "./nl";
 import { canonicalWhere, cellPushdown, joinOf, parseWhere, QueryError, rowScanWhere, runCellQuery, type CellQuery, type CellSearchResult, type Expr } from "./query";
@@ -455,16 +457,8 @@ export async function planGroupExport(env: AppEnv, identity: Identity, waitUntil
 export function workerHeaders(env: AppEnv, request: Request | null, identity: Identity): Record<string, string> {
   const h: Record<string, string> = { "content-type": "application/json" };
   const auth = request?.headers.get("authorization") ?? "";
-  if (/^Bearer sk_live_/.test(auth)) h.authorization = auth;
-  else if (env.CIDX_INTERNAL_SECRET) {
-    h["x-cidx-internal"] = env.CIDX_INTERNAL_SECRET;
-    if (identity.kind !== "anonymous") h["x-cidx-subject"] = `acct:${identity.userId}`;
-    else {
-      const ip = request?.headers.get("cf-connecting-ip");
-      if (ip) h["x-cidx-client-ip"] = ip;
-    }
-  }
-  return h;
+  if (/^Bearer sk_live_/.test(auth)) return { ...h, authorization: auth };
+  return { ...h, ...trustedHeaders(env, identity) };
 }
 
 export async function callExport(env: AppEnv, request: Request | null, identity: Identity, body: Record<string, unknown>): Promise<Response> {
@@ -477,17 +471,18 @@ export async function overBudget(res: Response): Promise<boolean> {
   return j.error === "over_budget";
 }
 
-const PASS = ["content-type", "content-disposition", "x-export-cells", "x-export-genes", "x-export-nnz", "x-export-ms", "retry-after"];
+const PASS = ["content-type", "content-disposition", "x-export-cells", "x-export-genes", "x-export-nnz", "x-export-ms", "x-usage-percent", "retry-after"];
 
 /** GET /api/cells/export: the zip (or the summary JSON), streamed from the data Worker. */
 export async function exportResponse(env: AppEnv, request: Request, waitUntil: WaitUntil, er: ExportRequest, identity: Identity): Promise<Response> {
   if (!er.groups && !er.p.query.where && !er.p.q) throw new QueryError("Give `where` or `q` (the filter of /api/cells), or `groups`.");
   const auth = /^Bearer sk_live_/.test(request.headers.get("authorization") ?? "") ? request.headers.get("authorization") : null;
   const planOnce = (narrow: boolean) => (er.groups ? planGroupExport(env, identity, waitUntil, er, auth, request, narrow) : planExport(env, identity, waitUntil, er, auth, false, request, narrow));
+  chargeLater(env, identity, waitUntil, SITE_COST_MICROS.cells);
   let plan = await planOnce(false);
   const h = new Headers(CORS_HEADERS);
   h.set("Cache-Control", "no-store");
-  h.set("Access-Control-Expose-Headers", "Content-Disposition, X-Export-Cells, X-Export-Genes, X-Export-Nnz, X-Export-Ms, X-Export-Next, X-Export-Draw-Next, X-Export-Progress, X-Export-Groups, Link");
+  h.set("Access-Control-Expose-Headers", "Content-Disposition, X-Export-Cells, X-Export-Genes, X-Export-Nnz, X-Export-Ms, X-Export-Next, X-Export-Draw-Next, X-Export-Progress, X-Export-Groups, X-Usage-Percent, Link");
   const progress = (p: PlannedExport) => h.set("X-Export-Progress", `${p.page.progress.samples_done}/${p.page.progress.samples_total} samples, ${p.page.progress.cells_total} cells in all`);
   progress(plan);
   if (!plan.page.cells.length) {

@@ -69,13 +69,11 @@ describe("mcp_calls log", () => {
     expect(String(r.at)).toMatch(/^\d{4}-\d\d-\d\dT/);
   });
 
-  it("logs public calls under the address hash with no account", async () => {
+  it("says which address a call came in on", async () => {
     const env = await setup();
-    await run(publicPost, rpc("/mcp/public", call("save_cohort", { name: "x" })), env);
+    await run(publicPost, rpc("/mcp/public", call("save_cohort", { name: "x" }), { Authorization: `Bearer ${KEY}` }), env);
     const r = await env.DB.prepare(`SELECT subject, user_id, endpoint, ok, error FROM mcp_calls`).first<Record<string, unknown>>();
-    expect(r?.subject).toMatch(/^anon:/);
-    expect(r).toMatchObject({ user_id: null, endpoint: "public", ok: 0 });
-    expect(String(r?.error)).toMatch(/^sign_in_required: /);
+    expect(r).toMatchObject({ subject: "user:u1", user_id: "u1", endpoint: "public", ok: 0 });
   });
 
   it("names the OAuth client when the call came through one", async () => {
@@ -134,7 +132,7 @@ describe("GET /api/admin/mcp-calls", () => {
     const auth = { Authorization: `Bearer ${KEY}` };
     await run(mcpPost, rpc("/mcp", call("get_atlas_stats", {}, 1), auth), env);
     await run(mcpPost, rpc("/mcp", call("search_datasets", { query: "microglia" }, 2), auth), env);
-    await run(publicPost, rpc("/mcp/public", call("save_cohort", { name: "x" })), env);
+    await run(publicPost, rpc("/mcp/public", call("save_cohort", { name: "x" }, 3), auth), env);
 
     const res = await run(adminCalls, get("days=7", ADMIN_KEY), env);
     expect(res.status).toBe(200);
@@ -145,17 +143,17 @@ describe("GET /api/admin/mcp-calls", () => {
     };
     expect(body.total).toBe(3);
     expect(body.rows.map((r) => r.tool)).toEqual(["save_cohort", "search_datasets", "get_atlas_stats"]);
-    expect(body.rows[1].email).toBe("ada@example.org");
+    expect(body.rows[0].email).toBe("ada@example.org");
     expect(body.summary.totals).toMatchObject({ calls: 3, users: 1 });
     expect(body.summary.per_tool).toHaveLength(3);
     expect(typeof body.summary.per_tool[0].p50_ms).toBe("number");
-    expect(body.summary.top_users[0]).toMatchObject({ email: "ada@example.org", calls: 2 });
-    expect(body.summary.sequences).toEqual([expect.objectContaining({ from_tool: "get_atlas_stats", to_tool: "search_datasets", n: 1 })]);
+    expect(body.summary.top_users[0]).toMatchObject({ email: "ada@example.org", calls: 3 });
+    expect(body.summary.sequences).toContainEqual(expect.objectContaining({ from_tool: "get_atlas_stats", to_tool: "search_datasets", n: 1 }));
     expect(body.summary.per_day).toHaveLength(1);
-    expect(body.summary.repeat.subjects).toBe(2);
+    expect(body.summary.repeat.subjects).toBe(1);
 
     const byUser = (await (await run(adminCalls, get("days=30&user=ada@", ADMIN_KEY), env)).json()) as { total: number };
-    expect(byUser.total).toBe(2);
+    expect(byUser.total).toBe(3);
     const byText = (await (await run(adminCalls, get("days=30&q=microglia", ADMIN_KEY), env)).json()) as { rows: { tool: string }[] };
     expect(byText.rows.map((r) => r.tool)).toEqual(["search_datasets"]);
     // This test database has no catalog, so the two catalog tools answer with tool errors too.

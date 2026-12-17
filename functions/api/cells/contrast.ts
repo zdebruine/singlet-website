@@ -17,8 +17,8 @@
  */
 import { handleOptions } from "../../_shared/cors";
 import type { AppEnv } from "../../_shared/env";
-import { resolveIdentity } from "../../_shared/identity";
-import { cachedJson, CELLS_CACHE_TTL, errorResponse, json, loadInputs } from "../../_shared/cells/http";
+import { resolveIdentity, type Identity } from "../../_shared/identity";
+import { cachedJson, CELLS_CACHE_TTL, errorResponse, json, loadInputs, refuseApiCaller } from "../../_shared/cells/http";
 import { buildContrast, parseContrastRequest, parseRecurringRequest, recurringContrasts, type ContrastRequest, type RecurringRequest } from "../../_shared/cells/contrast";
 import { canonicalWhere, QueryError } from "../../_shared/cells/query";
 import { factsEpoch } from "../../_shared/cells/sample-facts";
@@ -26,9 +26,10 @@ import { factsEpoch } from "../../_shared/cells/sample-facts";
 async function handle(request: Request, env: AppEnv, waitUntil: (p: Promise<unknown>) => void, body: Record<string, unknown> | null): Promise<Response> {
   const id = await resolveIdentity(request, env, waitUntil);
   if (!id.ok) return id.response;
+  const { identity } = id;
   const url = new URL(request.url);
   const flag = body && "recurring" in body ? body.recurring : url.searchParams.get("recurring");
-  if (flag === true || flag === "1" || flag === "true") return recurring(request, env, waitUntil, body);
+  if (flag === true || flag === "1" || flag === "true") return recurring(request, env, waitUntil, body, identity);
   let req: ContrastRequest;
   try {
     req = parseContrastRequest(url, body);
@@ -36,6 +37,8 @@ async function handle(request: Request, env: AppEnv, waitUntil: (p: Promise<unkn
     return errorResponse(e, "contrast-parse");
   }
   const run = async () => {
+    const refusal = await refuseApiCaller(env, request, identity);
+    if (refusal) return refusal;
     try {
       const inputs = await loadInputs(env, waitUntil);
       return json(200, { ...buildContrast(req, inputs.idx, inputs.facts), basis: { index_version: inputs.idx.version, facts_built_at: inputs.facts.built_at } });
@@ -48,7 +51,7 @@ async function handle(request: Request, env: AppEnv, waitUntil: (p: Promise<unkn
 }
 
 /** The contrasts that recur across studies: a read over the same in-memory index and facts, cached like a contrast. */
-async function recurring(request: Request, env: AppEnv, waitUntil: (p: Promise<unknown>) => void, body: Record<string, unknown> | null): Promise<Response> {
+async function recurring(request: Request, env: AppEnv, waitUntil: (p: Promise<unknown>) => void, body: Record<string, unknown> | null, identity: Identity): Promise<Response> {
   let req: RecurringRequest;
   try {
     req = parseRecurringRequest(new URL(request.url), body);
@@ -56,6 +59,8 @@ async function recurring(request: Request, env: AppEnv, waitUntil: (p: Promise<u
     return errorResponse(e, "contrast-parse");
   }
   const run = async () => {
+    const refusal = await refuseApiCaller(env, request, identity);
+    if (refusal) return refusal;
     try {
       const inputs = await loadInputs(env, waitUntil);
       return json(200, { ...recurringContrasts(req, inputs.idx, inputs.facts), basis: { index_version: inputs.idx.version, facts_built_at: inputs.facts.built_at } });

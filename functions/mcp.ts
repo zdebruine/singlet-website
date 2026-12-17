@@ -15,10 +15,9 @@
  *                               X-API-Key; /account). Each call is counted per
  *                               account and month, limited to MCP_RATE_PER_MIN
  *                               calls a minute. A search that needs the AI
- *                               reading of the question also spends the owner's
- *                               monthly token allowance (_shared/spend);
- *                               readings the vocabulary can make, and cached
- *                               ones, cost none.
+ *                               reading of the question spends more of the
+ *                               owner's one monthly allowance (_shared/usage),
+ *                               which every call draws on a little.
  *
  * With no credential, initialize, tools/call and resources/read answer HTTP 401
  * with `WWW-Authenticate: Bearer resource_metadata=…` — the signal Claude's
@@ -59,6 +58,7 @@ import { buildContrastTool, CELL_TOOLS, cellFieldsTool, cellsPageTool, exportCel
 import { combineRev, fileRev, knownRev, unchangedBody } from "./_shared/rev";
 import { getS1State, isLegacyAlive } from "./_shared/s1-catalog";
 import { configureS1, s1ManifestUrl } from "./_shared/s1-urls";
+import { meter, SITE_COST_MICROS, trustedHeaders, type MeterResult } from "./_shared/usage";
 import { MODALITIES_PROP } from "./_shared/s1-load-modalities";
 import {
   ACCOUNT_URL,
@@ -96,10 +96,8 @@ What each sample carries: gene counts (spliced and unspliced), splice junctions 
 
 Every number and every "why" string is computed, not generated — quote them, don't paraphrase. Catalog cell counts can differ from the file's own QC; the file is the truth. {{access}}`;
 
-/** The access paragraph of the instructions: /mcp needs an account; /mcp/public needs none and serves the read-only tools. */
-const ACCESS_ACCOUNT = `Every tool call needs a free singlet.bio account: sign in when your client asks, or send a personal API key from ${ACCOUNT_URL}; calls are counted per account and tool. Downloads themselves (the data.singlet.bio links) never need one. search_datasets reads questions with the built-in vocabulary (no model, no allowance); interpret:"ai" asks the server's model, up to 200 readings a day.`;
-const ACCESS_PUBLIC = `No account is needed here. Calls are counted per tool and salted network-address hash, and limited per address. Downloads themselves (the data.singlet.bio links) never need an account. search_datasets reads questions with the built-in vocabulary only (no model; interpret:"ai" is read the same way here): you are the language model, so put what you understood into its structured filters.`;
-const PUBLIC_HEAD = `Public endpoint: read-only tools, rate-limited per network address; sign in at ${SITE}/mcp to save cohorts and for the server's model readings.`;
+/** The access paragraph of the instructions. */
+const ACCESS_ACCOUNT = `Every tool call needs a free singlet.bio account: sign in when your client asks, or send a personal API key from ${ACCOUNT_URL}; calls are counted per account and tool. Downloads themselves (the data.singlet.bio links) never need one. search_datasets reads questions with the built-in vocabulary (no model); interpret:"ai" asks the server's model and uses more of the month's allowance. Everything an account does counts toward one free monthly allowance; \`_meta.quota\` on each answer says what percent is used.`;
 
 
 /** Added to the instructions only once some study is served from s1 (see _shared/s1-gate). */
@@ -107,10 +105,10 @@ const S1_INSTRUCTIONS = `For a study stored per sample, get_download_url returns
 const REV_INSTRUCTIONS = `Answers about a study carry a \`rev\`; send it back as \`known_rev\` to get {unchanged: true} instead of the same answer again.`;
 const DIET_INSTRUCTIONS = `Results hold their data in structuredContent with a short text; pass verbose=true for the full text too.`;
 
-export function instructions(s1: boolean, diet: boolean, pub = false): string {
+export function instructions(s1: boolean, diet: boolean): string {
   const extra = [s1 ? S1_INSTRUCTIONS : null, REV_INSTRUCTIONS, diet ? DIET_INSTRUCTIONS : null].filter(Boolean).join(" ");
-  const base = INSTRUCTIONS_BASE.replace("{{access}}", pub ? ACCESS_PUBLIC : ACCESS_ACCOUNT);
-  return (pub ? `${PUBLIC_HEAD}\n\n` : "") + base.replace("\n\nWhat each sample carries:", `\n\n${extra}\n\nWhat each sample carries:`);
+  const base = INSTRUCTIONS_BASE.replace("{{access}}", ACCESS_ACCOUNT);
+  return base.replace("\n\nWhat each sample carries:", `\n\n${extra}\n\nWhat each sample carries:`);
 }
 
 // ── JSON-RPC plumbing ───────────────────────────────────────────────────────
@@ -142,7 +140,7 @@ const TOOLS = [
     name: "search_datasets",
     title: "Search single-cell studies",
     description:
-      "Find public scRNA-seq studies (or individual samples) in the singlet.bio atlas from a plain-English question, e.g. \"microglia in the aging mouse brain\" or \"human PBMC covid-19 10x\". GEO accessions (GSE…, GSM…) are looked up directly. The question is turned into structured filters (organism, tissue, disease, assay, cell type) which are ANDed and never relaxed silently; when nothing matches, `suggestions` says what dropping one filter would return. Each result carries a deterministic `why` explaining the match, the download URL and one-line Python/R loaders. Needs a free singlet.bio account (sign in when connecting, or an API key from https://singlet.bio/account). By default the server reads `query` with its built-in vocabulary only and runs no model: you are the language model, so put what you understood into the structured filters (organism, tissue, disease, assay, cell_type_label, sex_genetic, ancestry_genetic) and check `Read as` / `Not recognised` in the answer. `interpret: \"ai\"` asks the server's model instead (uses your monthly AI token allowance, shown in `_meta.quota`).",
+      "Find public scRNA-seq studies (or individual samples) in the singlet.bio atlas from a plain-English question, e.g. \"microglia in the aging mouse brain\" or \"human PBMC covid-19 10x\". GEO accessions (GSE…, GSM…) are looked up directly. The question is turned into structured filters (organism, tissue, disease, assay, cell type) which are ANDed and never relaxed silently; when nothing matches, `suggestions` says what dropping one filter would return. Each result carries a deterministic `why` explaining the match, the download URL and one-line Python/R loaders. Needs a free singlet.bio account (sign in when connecting, or an API key from https://singlet.bio/account). By default the server reads `query` with its built-in vocabulary only and runs no model: you are the language model, so put what you understood into the structured filters (organism, tissue, disease, assay, cell_type_label, sex_genetic, ancestry_genetic) and check `Read as` / `Not recognised` in the answer. `interpret: \"ai\"` asks the server's model instead (uses more of your monthly allowance, shown in `_meta.quota`).",
     inputSchema: {
       type: "object",
       properties: {
@@ -210,7 +208,7 @@ const TOOLS = [
     name: "get_sample_qc",
     title: "Per-sample QC",
     description:
-      "Per-sample quality control read from the study's own files: cells called, median UMI and genes per cell, uniquely mapped %, mitochondrial %, reads-in-cells %, input reads, protocol, reference build and pipeline version — plus study-level totals. Samples with fewer than 500 cells or under 60% uniquely mapped are listed in `warnings`. Not metered.",
+      "Per-sample quality control read from the study's own files: cells called, median UMI and genes per cell, uniquely mapped %, mitochondrial %, reads-in-cells %, input reads, protocol, reference build and pipeline version — plus study-level totals. Samples with fewer than 500 cells or under 60% uniquely mapped are listed in `warnings`.",
     inputSchema: {
       type: "object",
       properties: {
@@ -226,7 +224,7 @@ const TOOLS = [
     name: "list_bundle_files",
     title: "What is inside the file",
     description:
-      "List everything inside a study's files: each sample's matrices and QC files with their sizes, plus the study-level files (metadata). For Visium samples a gsm_id call also lists spatial_files (positions, scale factors, tissue images). Use it before get_partial_download. Not metered.",
+      "List everything inside a study's files: each sample's matrices and QC files with their sizes, plus the study-level files (metadata). For Visium samples a gsm_id call also lists spatial_files (positions, scale factors, tissue images). Use it before get_partial_download.",
     inputSchema: {
       type: "object",
       properties: {
@@ -242,7 +240,7 @@ const TOOLS = [
     name: "get_modalities",
     title: "What data types the study has",
     description:
-      "What a study's file actually supports beyond gene counts: splice junctions and PSI, genotype-free donor demultiplexing, non-host (microbial/viral) abundance, V(D)J segment usage, cell-cycle scores, Visium spatial positions with tissue images (modality spatial) and per-sample QC. Genotypes, mitochondrial allele data, ambient-RNA and doublet calls are not offered. Returns each modality present, how many samples have it, and the exact Python and R one-liners that read it — plus how to build a conventional combined counts matrix with spliced/unspliced layers. Older bundles predate some outputs, so always check here before promising a user a modality. Not metered.",
+      "What a study's file actually supports beyond gene counts: splice junctions and PSI, genotype-free donor demultiplexing, non-host (microbial/viral) abundance, V(D)J segment usage, cell-cycle scores, Visium spatial positions with tissue images (modality spatial) and per-sample QC. Genotypes, mitochondrial allele data, ambient-RNA and doublet calls are not offered. Returns each modality present, how many samples have it, and the exact Python and R one-liners that read it — plus how to build a conventional combined counts matrix with spliced/unspliced layers. Older bundles predate some outputs, so always check here before promising a user a modality.",
     inputSchema: {
       type: "object",
       properties: {
@@ -258,7 +256,7 @@ const TOOLS = [
     name: "get_partial_download",
     title: "Fetch one sample's file",
     description:
-      "Get the HTTP byte range for one file of one sample inside that sample's file on the data host, so a multi-GB study can be used by downloading only the sample you need. Returns the URL, the Range header, the compression method, compressed and uncompressed sizes, and ready-to-run curl and Python snippets (raw-deflate inflate included). Not metered.",
+      "Get the HTTP byte range for one file of one sample inside that sample's file on the data host, so a multi-GB study can be used by downloading only the sample you need. Returns the URL, the Range header, the compression method, compressed and uncompressed sizes, and ready-to-run curl and Python snippets (raw-deflate inflate included).",
     inputSchema: {
       type: "object",
       properties: {
@@ -275,7 +273,7 @@ const TOOLS = [
     name: "export_manifest",
     title: "Export a download manifest",
     description:
-      "Turn a search, a filter set or an explicit list of accessions (max 2,000 studies) into a download manifest: TSV, JSON, a curl or wget script, or a Python/R snippet that loads every study. Returns the manifest text, the study count and the total bytes. Not metered.",
+      "Turn a search, a filter set or an explicit list of accessions (max 2,000 studies) into a download manifest: TSV, JSON, a curl or wget script, or a Python/R snippet that loads every study. Returns the manifest text, the study count and the total bytes.",
     inputSchema: {
       type: "object",
       properties: {
@@ -335,7 +333,7 @@ const TOOLS = [
     name: "compare_studies",
     title: "Compare studies side by side",
     description:
-      "Side-by-side comparison of 2–8 studies: organism, tissue/disease/assay groups, conditions, samples (in the file vs in the catalog), cells (file QC vs catalog), reference build, pipeline version, year, PubMed, file size and per-sample QC medians — plus a `differences` list naming every field the studies disagree on, so confounds are explicit. Not metered.",
+      "Side-by-side comparison of 2–8 studies: organism, tissue/disease/assay groups, conditions, samples (in the file vs in the catalog), cells (file QC vs catalog), reference build, pipeline version, year, PubMed, file size and per-sample QC medians — plus a `differences` list naming every field the studies disagree on, so confounds are explicit.",
     inputSchema: {
       type: "object",
       properties: {
@@ -378,7 +376,7 @@ const TOOLS = [
   },
 ];
 
-const S1_ONLY = "Only studies already moved to the per-sample format are searched or sliced. Not metered.";
+const S1_ONLY = "Only studies already moved to the per-sample format are searched or sliced.";
 
 const NEW_TOOLS = [
   {
@@ -483,7 +481,7 @@ const NEW_TOOLS = [
     name: "resolve_features",
     title: "Row numbers to feature names",
     description:
-      "Row numbers of a count matrix to feature names (or whitelist column numbers to barcodes). Give a `pack` id (from get_partial_download or slice_cells), or gse_id, gsm_id and file. Up to 500 numbers. Not metered.",
+      "Row numbers of a count matrix to feature names (or whitelist column numbers to barcodes). Give a `pack` id (from get_partial_download or slice_cells), or gse_id, gsm_id and file. Up to 500 numbers.",
     inputSchema: {
       type: "object",
       properties: {
@@ -538,16 +536,15 @@ const S1_PROPS: Record<string, Record<string, unknown>> = {
 };
 
 const ALL_TOOL_NAMES = new Set([...TOOLS, ...NEW_TOOLS, ...DESIGN_TOOLS].map((t) => t.name));
-/** /mcp/public serves only the tools that read (readOnlyHint): every tool but save_cohort. */
+/** The tools that only read (readOnlyHint): every tool but save_cohort. */
 export const PUBLIC_TOOL_NAMES: ReadonlySet<string> = new Set([...TOOLS, ...NEW_TOOLS, ...DESIGN_TOOLS].filter((t) => t.annotations.readOnlyHint).map((t) => t.name));
 
 /**
  * The tools as advertised. The original fourteen always, each with `known_rev` where it applies; `verbose` only when the response diet is on
  * (MCP_DIET=1); the s1 tools and the s1-only inputs only once some study is served from s1 (or S1_TOOLS=1, see _shared/s1-gate).
- * The public endpoint lists the same definitions, read-only ones only.
  */
-function toolList(opts: { s1: boolean; diet: boolean; pub?: boolean; design?: boolean }) {
-  return [...(opts.s1 ? [...TOOLS, ...NEW_TOOLS] : TOOLS), ...(opts.design ? DESIGN_TOOLS : [])].filter((t) => !opts.pub || PUBLIC_TOOL_NAMES.has(t.name)).map((t) => {
+function toolList(opts: { s1: boolean; diet: boolean; design?: boolean }) {
+  return [...(opts.s1 ? [...TOOLS, ...NEW_TOOLS] : TOOLS), ...(opts.design ? DESIGN_TOOLS : [])].map((t) => {
     const extra = { ...(REV_PROPS[t.name] ?? {}), ...(opts.s1 ? (S1_PROPS[t.name] ?? {}) : {}), ...(opts.diet ? { verbose: VERBOSE_PROP } : {}) };
     return Object.keys(extra).length ? { ...t, inputSchema: { ...t.inputSchema, properties: { ...t.inputSchema.properties, ...extra } } } : t;
   });
@@ -555,10 +552,6 @@ function toolList(opts: { s1: boolean; diet: boolean; pub?: boolean; design?: bo
 
 /** MCP calls per minute and key (override with MCP_RATE_PER_MIN). */
 const DEFAULT_MCP_RATE_PER_MIN = 60;
-/** /mcp/public: calls an hour per salted network-address hash (MCP_PUBLIC_RATE_PER_HOUR), and a daily ceiling for all addresses together (MCP_PUBLIC_DAILY_CAP). */
-const DEFAULT_PUBLIC_RATE_PER_HOUR = 60;
-const DEFAULT_PUBLIC_DAILY_CAP = 5000;
-const PUBLIC_ALL_SUBJECT = "anon:*";
 /** Requests are small JSON-RPC messages; anything bigger is refused before parsing. */
 const MAX_BODY_BYTES = 256 * 1024;
 const MAX_BATCH = 10;
@@ -700,12 +693,17 @@ async function readResource(env: Env, uri: string) {
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
 /**
- * `_meta.quota` goes on every tool result. It speaks in AI tokens: this month's
- * allowance, what is left, when it renews. Never money, never request counts.
+ * `_meta.quota` goes on every tool result: what percent of the month's one allowance is used and when it renews. Never money, never
+ * request counts. Without the ledger (an older data Worker) it falls back to the month's AI tokens.
  */
-async function quotaMeta(env: Env, identity: Identity | null) {
+async function quotaMeta(env: Env, identity: Identity | null, usage?: MeterResult) {
   if (!identity || identity.kind === "anonymous") {
-    return { quota: { metered: false, note: "Sign in when your client asks, or create a free API key at " + ACCOUNT_URL + ", to use the tools and get a monthly AI token allowance." } };
+    return { quota: { metered: false, note: "Sign in when your client asks, or create a free API key at " + ACCOUNT_URL + ", to use the tools." } };
+  }
+  const u = usage ?? (await meter(env, identity, { op: "status" }));
+  if (u.state === "ok" && u.usage.percent !== null) {
+    const used = u.usage.percent;
+    return { quota: { metered: true, unit: "percent of this month's free use", used, limit: 100, remaining: Math.round((100 - used) * 10) / 10, resets_at: u.usage.resets_at } };
   }
   const snap = await allowanceFor(env.DB, env, identity.subject);
   return {
@@ -888,7 +886,7 @@ async function searchDatasets(
     for (const n of cov.notes) lines.push(n);
     if (b.dropped.length) lines.push(`Not recognised: ${b.dropped.map((d) => `${d.field} "${d.value}"`).join(", ")}.`);
     if (b.note) lines.push(b.note);
-    if (b.quota_exceeded) lines.push("This month's AI allowance is used up; the question was read with the built-in vocabulary only.");
+    if (b.quota_exceeded) lines.push("No AI reading this time; the question was read with the built-in vocabulary only.");
     lines.push("");
     const fullCount = Math.min(rows.length, b.groups?.full ?? rows.length);
     for (const [index, s] of rows.entries()) {
@@ -1144,27 +1142,8 @@ interface CallContext {
   auth: CredentialCheck | { ok: false; reason: "missing"; message: string };
   /** Who metered search is charged to: the key's owner, or the anonymous IP subject. */
   identity: Identity;
-  /** /mcp/public: no account, read-only tools, vocabulary-only search, limited per address (publicRefusal). */
+  /** The call came in on the older address, /mcp/public; only the call log tells them apart. */
   pub: boolean;
-}
-
-/** _meta.quota on the public endpoint: nothing there is metered in AI tokens. */
-function publicMeta(env: Env) {
-  const perHour = Number.parseInt(env.MCP_PUBLIC_RATE_PER_HOUR ?? "", 10) || DEFAULT_PUBLIC_RATE_PER_HOUR;
-  return { quota: { metered: false, public: true, calls_per_hour: perHour, note: `Public endpoint: read-only tools and vocabulary-only search, ${perHour} calls an hour per network address. Sign in at ${SITE}/mcp (free) to save cohorts and for the server's model readings.` } };
-}
-
-/** The public endpoint's limits: per salted address hash per hour, then all addresses together per day. The refusal text, or null. */
-async function publicRefusal(ctx: CallContext): Promise<string | null> {
-  const perHour = Number.parseInt(ctx.env.MCP_PUBLIC_RATE_PER_HOUR ?? "", 10) || DEFAULT_PUBLIC_RATE_PER_HOUR;
-  if (!(await withinRate(ctx.env.DB, ctx.identity.subject, "mcp_public", perHour, 3_600_000))) {
-    return `Rate limit: the public endpoint allows ${perHour} calls an hour per network address. Try again next hour, or sign in at ${SITE}/mcp (free).`;
-  }
-  const perDay = Number.parseInt(ctx.env.MCP_PUBLIC_DAILY_CAP ?? "", 10) || DEFAULT_PUBLIC_DAILY_CAP;
-  if (!(await withinRate(ctx.env.DB, PUBLIC_ALL_SUBJECT, "mcp_public_all", perDay, 86_400_000))) {
-    return `The public endpoint has reached its daily limit for all visitors. Try again tomorrow, or sign in at ${SITE}/mcp (free).`;
-  }
-  return null;
 }
 
 /** Product actions run in-process; failures come back as tool errors, not JSON-RPC errors. */
@@ -1188,20 +1167,8 @@ async function callTool(ctx: CallContext, params: Record<string, unknown>) {
 
 async function callToolInner(ctx: CallContext, params: Record<string, unknown>) {
   const name = typeof params.name === "string" ? params.name : "";
-  let args = (params.arguments && typeof params.arguments === "object" ? params.arguments : {}) as Record<string, unknown>;
+  const args = (params.arguments && typeof params.arguments === "object" ? params.arguments : {}) as Record<string, unknown>;
   if (!ALL_TOOL_NAMES.has(name)) return { error: rpcError(null, -32602, `Unknown tool: ${name}`) };
-  if (ctx.pub) {
-    if (!PUBLIC_TOOL_NAMES.has(name)) {
-      return { result: toolError(`${name} is not on the public endpoint: it saves to an account. Connect ${SITE}/mcp and sign in (free) to use it.`, { auth: "sign_in_required", tool: name, endpoint: `${SITE}/mcp` }) };
-    }
-    const refused = await publicRefusal(ctx);
-    if (refused) return { result: toolError(refused, { error: "rate_limited", ...publicMeta(ctx.env) }) };
-    await recordToolCall(ctx.env.DB, ctx.identity.subject, name);
-    // The vocabulary reads every question here: no model is called for an anonymous caller.
-    if (name === "search_datasets") args = { ...args, interpret: "vocabulary" };
-    return runTool(ctx, name, args, publicMeta(ctx.env), false, null);
-  }
-
   const hasKey = ctx.auth.ok;
   // A key that was sent but is wrong or revoked is always an error, whatever
   // the tool: silently downgrading it to anonymous would hide the mistake.
@@ -1225,11 +1192,13 @@ async function callToolInner(ctx: CallContext, params: Record<string, unknown>) 
       }),
     };
   }
+  const usage = await meter(ctx.env, ctx.identity, { op: "charge", micros: SITE_COST_MICROS.tool });
+  if (usage.state === "used") return { result: toolError(usage.refusal.message, { error: usage.refusal.error, resets_at: usage.refusal.resets_at }) };
   await recordToolCall(ctx.env.DB, ctx.identity.subject, name);
-  return runTool(ctx, name, args, await quotaMeta(ctx.env, ctx.identity), hasKey, ctx.auth.userId);
+  return runTool(ctx, name, args, await quotaMeta(ctx.env, ctx.identity, usage), hasKey, ctx.auth.userId);
 }
 
-/** Runs one tool once access and limits are settled. uid is null on the public endpoint (a link cohort opens with its token alone). */
+/** Runs one tool once access and limits are settled. */
 async function runTool(ctx: CallContext, name: string, args: Record<string, unknown>, meta: Record<string, unknown>, hasKey: boolean, uid: string | null) {
   const db = { db: ctx.env.DB, waitUntil: ctx.waitUntil, data: (ctx.env as { SINGLET_DATA?: R2Bucket }).SINGLET_DATA };
   try {
@@ -1239,7 +1208,7 @@ async function runTool(ctx: CallContext, name: string, args: Record<string, unkn
     args = alpha.args;
     switch (name) {
       case "search_datasets":
-        return { result: await searchDatasets(ctx.env, ctx.identity, ctx.waitUntil, args, hasKey, ctx.pub ? meta : undefined) };
+        return { result: await searchDatasets(ctx.env, ctx.identity, ctx.waitUntil, args, hasKey, args.interpret === "ai" ? undefined : meta) };
       case "get_study":
         return { result: withQuota(await getStudy(ctx.env, args), meta) };
       case "get_download_url":
@@ -1263,7 +1232,7 @@ async function runTool(ctx: CallContext, name: string, args: Record<string, unkn
       case "assess_study":
         return { result: withQuota(await assessStudy(db, args), meta) };
       case "find_cells":
-        return { result: withQuota(await findCells(db, args), meta) };
+        return { result: withQuota(await findCells(db, args, { headers: trustedHeaders(ctx.env, ctx.identity) ?? {} }), meta) };
       case "slice_cells":
         return { result: withQuota(await sliceCells(db, args), meta) };
       case "resolve_features":
@@ -1356,7 +1325,7 @@ async function handleMessage(ctx: CallContext, msg: JsonRpcRequest): Promise<unk
         protocolVersion,
         capabilities: { tools: { listChanged: false }, prompts: { listChanged: false }, resources: { listChanged: false, subscribe: false } },
         serverInfo: SERVER_INFO,
-        instructions: instructions(await s1ToolsVisible(ctx.env), dietEnabled(ctx.env), ctx.pub),
+        instructions: instructions(await s1ToolsVisible(ctx.env), dietEnabled(ctx.env)),
       });
     }
     case "notifications/initialized":
@@ -1366,7 +1335,7 @@ async function handleMessage(ctx: CallContext, msg: JsonRpcRequest): Promise<unk
     case "ping":
       return rpcResult(id, {});
     case "tools/list":
-      return rpcResult(id, { tools: toolList({ s1: await s1ToolsVisible(ctx.env), diet: dietEnabled(ctx.env), pub: ctx.pub, design: await designToolsVisible(ctx.env) }) });
+      return rpcResult(id, { tools: toolList({ s1: await s1ToolsVisible(ctx.env), diet: dietEnabled(ctx.env), design: await designToolsVisible(ctx.env) }) });
     case "tools/call": {
       const started = Date.now();
       const r = await callTool(ctx, params);
@@ -1382,14 +1351,13 @@ async function handleMessage(ctx: CallContext, msg: JsonRpcRequest): Promise<unk
       // singlet://stats and singlet://vocab run aggregate queries over the catalog, so reading them
       // is a metered tool call like any other: it needs a key and counts against the per-key limit
       // (on the public endpoint, against the per-address limit).
-      if (ctx.pub) {
-        const refused = await publicRefusal(ctx);
-        if (refused) return rpcError(id, -32002, refused);
-      } else if (!ctx.auth.ok) return rpcError(id, -32001, `Reading resources needs a singlet.bio account: sign in when your client asks, or create an API key at ${ACCOUNT_URL}.`);
+      if (!ctx.auth.ok) return rpcError(id, -32001, `Reading resources needs a singlet.bio account: sign in when your client asks, or create an API key at ${ACCOUNT_URL}.`);
       const perMinute = Number.parseInt(ctx.env.MCP_RATE_PER_MIN ?? "", 10) || DEFAULT_MCP_RATE_PER_MIN;
-      if (!ctx.pub && !(await withinRate(ctx.env.DB, ctx.identity.subject, "mcp", perMinute, 60_000))) {
+      if (!(await withinRate(ctx.env.DB, ctx.identity.subject, "mcp", perMinute, 60_000))) {
         return rpcError(id, -32002, `Rate limit: ${perMinute} MCP calls a minute per key.`);
       }
+      const usage = await meter(ctx.env, ctx.identity, { op: "charge", micros: SITE_COST_MICROS.tool });
+      if (usage.state === "used") return rpcError(id, -32002, usage.refusal.message);
       await recordToolCall(ctx.env.DB, ctx.identity.subject, "resources/read");
       const uri = typeof params.uri === "string" ? params.uri : "";
       const contents = await readResource(ctx.env, uri).catch(() => null);
@@ -1422,11 +1390,7 @@ async function authFor(env: Env, request: Request, waitUntil: (p: Promise<unknow
 /** Methods that need an account: without a credential they answer 401 so the client starts sign-in. */
 const NEEDS_ACCOUNT = new Set(["initialize", "tools/call", "resources/read"]);
 
-/**
- * The POST handler of /mcp, or with `pub` of /mcp/public (functions/mcp/public.ts). The public endpoint never answers 401: it ignores
- * credentials, serves every caller as the salted hash of their network address, lists and runs only the read-only tools, reads search
- * questions with the vocabulary alone and limits calls per address (publicRefusal). /mcp keeps its 401s so connectors start sign-in.
- */
+/** The POST handler of /mcp and, with `pub`, of its older address /mcp/public (functions/mcp/public.ts): both need an account. */
 export function mcpPostHandler(opts: { pub: boolean }): PagesFunction<Env> {
   return async ({ env, request, waitUntil }) => {
     configureS1(env);
@@ -1454,12 +1418,6 @@ export function mcpPostHandler(opts: { pub: boolean }): PagesFunction<Env> {
       return json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: `Unsupported MCP-Protocol-Version: ${version}. Supported: ${PROTOCOL_VERSIONS.join(", ")}` } }, 400);
     }
 
-    if (opts.pub) {
-      const identity: Identity = { kind: "anonymous", subject: await anonSubjectFromIp(clientIp(request)) };
-      const auth = { ok: false as const, reason: "missing" as const, message: "" };
-      return reply(payload, messages, { env, request, waitUntil, auth, identity, pub: true }, versionOk, version);
-    }
-
     const issuer = issuerFor(request);
     const auth = await authFor(env, request, waitUntil);
     // A credential that was sent but is wrong, revoked or expired is an HTTP 401 for the
@@ -1479,7 +1437,7 @@ export function mcpPostHandler(opts: { pub: boolean }): PagesFunction<Env> {
       });
     }
     const identity: Identity = auth.ok ? credentialIdentity(auth) : { kind: "anonymous", subject: await anonSubjectFromIp(clientIp(request)) };
-    return reply(payload, messages, { env, request, waitUntil, auth, identity, pub: false }, versionOk, version);
+    return reply(payload, messages, { env, request, waitUntil, auth, identity, pub: opts.pub }, versionOk, version);
   };
 }
 
@@ -1505,9 +1463,9 @@ export function mcpGetHandler(opts: { pub: boolean }): PagesFunction<Env> {
         name: SERVER_INFO.name,
         transport: "streamable-http",
         endpoint: opts.pub ? `${SITE}/mcp/public` : `${SITE}/mcp`,
-        access: opts.pub ? "no account; read-only tools; vocabulary-only search; limited per network address" : "free account (sign-in or API key) for initialize and tools/call",
+        access: "free account (sign-in or API key) for initialize and tools/call",
         protocol_versions: PROTOCOL_VERSIONS,
-        tools: toolList({ s1: await s1ToolsVisible(env), diet: false, pub: opts.pub, design: await designToolsVisible(env) }).map((t) => t.name),
+        tools: toolList({ s1: await s1ToolsVisible(env), diet: false, design: await designToolsVisible(env) }).map((t) => t.name),
         docs: `${SITE}/docs/mcp`,
         note: "POST JSON-RPC 2.0 messages to this URL. Server-initiated streams are not offered.",
       },

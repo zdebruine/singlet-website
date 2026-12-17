@@ -302,8 +302,8 @@ describe("export inputs", () => {
 
   it("trusts a forwarded subject only with the internal secret", async () => {
     const h = { "x-cidx-subject": "acct:e9d8c1c2-81f9-4017-8e14-cdd67be31459", "x-cidx-client-ip": "203.0.113.9", "cf-connecting-ip": "198.51.100.1" };
-    expect(await identify(new Request("https://x/", { headers: h }), null, Date.now(), true)).toEqual({ id: "acct:e9d8c1c2-81f9-4017-8e14-cdd67be31459", tier: "key" });
-    const anonFwd = await identify(new Request("https://x/", { headers: { "x-cidx-client-ip": "203.0.113.9" } }), null, Date.now(), true);
+    expect(await identify(new Request("https://x/", { headers: h }), null, { trusted: true })).toMatchObject({ id: "acct:e9d8c1c2-81f9-4017-8e14-cdd67be31459", tier: "key", signedIn: true });
+    const anonFwd = await identify(new Request("https://x/", { headers: { "x-cidx-client-ip": "203.0.113.9" } }), null, { trusted: true });
     const anonSame = await identify(new Request("https://x/", { headers: { "cf-connecting-ip": "203.0.113.9" } }), null);
     expect(anonFwd).toEqual(anonSame);
     const untrusted = await identify(new Request("https://x/", { headers: h }), null);
@@ -334,7 +334,7 @@ describe("export inputs", () => {
       samples: [{ gsm_id: "GSM6112146", gse_id: "GSE202371", cells: 293 }],
       summary: { cells: 1106, genes: [{ id: "ENSG00000153563", symbol: "CD8A" }], groups: [{ cell_type: "effector memory CD8-positive, alpha-beta T cell", cells: 808, genes: [{ mean: 1.234, mean_cp10k: 9.87, frac_expressing: 0.61 }] }], missing_genes: [] },
     });
-    expect(text.split("\n")[0]).toBe("Download (no account needed): https://singlet.bio/api/cells/export?where=x");
+    expect(text.split("\n")[0]).toBe("Download (opens in a browser, no account needed): https://singlet.bio/api/cells/export?where=x");
     expect(text).toMatch(/Next page: https:\/\/singlet\.bio\/api\/cells\/export\?where=x&cursor=y/);
     expect(text).toMatch(/effector memory CD8-positive, alpha-beta T cell\t808\t1\.23 \/ 9\.9 \/ 61%/);
   });

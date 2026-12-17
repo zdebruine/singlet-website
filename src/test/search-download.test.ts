@@ -1,12 +1,11 @@
 // The search page's download (owner review 2026-12-14, cap changed 2026-12-15): from at most 50 studies for every visitor, no cap on
 // cells, drawn as a uniform random sample; chemistry read as 5' and 3'; a different example each visit.
 import { describe, expect, it } from "vitest";
-import { binSamples, BIN_SAMPLES, BIN_SIZE, BIN_STUDIES, DAILY_CELLS, BALANCED_BIN, BALANCED_MAX, DOWNLOAD_STUDIES, drawBalanced, drawUniform, FILE_CELLS, pickStudies, reachOf, rng, type UniSample } from "../lib/uniform";
+import { binSamples, BIN_SAMPLES, BIN_SIZE, BIN_STUDIES, BALANCED_BIN, BALANCED_MAX, DOWNLOAD_STUDIES, drawBalanced, drawUniform, FILE_CELLS, pickStudies, reachOf, rng, type UniSample } from "../lib/uniform";
 import { amountSteps, balancedParts } from "../lib/download";
 import { BALANCED_STUDIES, planBalanced, planSpread, refused, takeCells } from "../../functions/_shared/cells/spread";
 import { DOWNLOAD_STUDIES as SERVER_STUDIES, parseStudies, parseTotal } from "../../functions/_shared/cells/uniform";
 import { parseExportRequest } from "../../functions/_shared/cells/export";
-import { DEFAULT_LIMITS } from "../../workers/data/src/limits";
 import { QueryError } from "../../functions/_shared/cells/query";
 import { chemistryLabel } from "../../functions/_shared/chemistry";
 import { protocolLabel } from "../lib/catalog-display";
@@ -79,10 +78,6 @@ describe("the download cap", () => {
       expect(d.total).toBe(Math.min(target, r.cells));
       for (const b of d.bins) for (const s of b.samples) expect(picked.has(s.study)).toBe(true);
     }
-  });
-
-  it("the page quotes the data Worker's daily allowance", () => {
-    expect(DAILY_CELLS).toEqual({ anon: DEFAULT_LIMITS.anon.cellsPerDay, signedIn: DEFAULT_LIMITS.key.cellsPerDay });
   });
 
   it("each study is picked with the same chance", () => {

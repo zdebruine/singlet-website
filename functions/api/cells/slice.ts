@@ -11,14 +11,15 @@ import type { AppEnv } from "../../_shared/env";
 import { resolveIdentity } from "../../_shared/identity";
 import { guarded } from "../../_shared/cells/reliability";
 import { errorResponse, parseCellRequest, sliceResponse } from "../../_shared/cells/http";
+import { withBrowserCookie } from "../../_shared/usage";
 
 async function handle(request: Request, env: AppEnv, waitUntil: (p: Promise<unknown>) => void, body: Record<string, unknown> | null): Promise<Response> {
   const id = await resolveIdentity(request, env, waitUntil);
   if (!id.ok) return id.response;
   try {
-    return await sliceResponse(env, request, waitUntil, parseCellRequest(new URL(request.url), body), id.identity);
+    return withBrowserCookie(id.identity, await sliceResponse(env, request, waitUntil, parseCellRequest(new URL(request.url), body), id.identity));
   } catch (e) {
-    return errorResponse(e, "slice");
+    return withBrowserCookie(id.identity, errorResponse(e, "slice"));
   }
 }
 

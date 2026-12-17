@@ -12,7 +12,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { classify, type R2BucketLike, type R2ObjectBodyLike } from "../../workers/data/src/handler";
 import { clearMemos, estimateCost, hash32, nameAncestry, openDirectory, OverBudget, planSamples, readGroup, runQuery, shardHeader, type QueryLimits } from "../../workers/data/src/cidx";
 import { FR_END, FR_ERROR, FR_PREFIX, FR_RUN, FRAME_BYTES, membersFor, planGather, runGather, runPart, type GatherLimits } from "../../workers/data/src/gather";
-import { CidxQuota, DEFAULT_LIMITS, charge, identify, limitsFor } from "../../workers/data/src/limits";
+import { DEFAULT_LIMITS, identify, limitsFor } from "../../workers/data/src/limits";
 import { handleCidx, type CidxDeps } from "../../workers/data/src/routes";
 import { decodeChunk, parseScxHeader } from "../../workers/data/src/scx";
 
@@ -340,10 +340,9 @@ describe("gather", () => {
     const n = g.cells.reduce((k, [, c]) => k + c.length, 0);
     await expect(runGather({ deps, limits: { ...GL, maxCells: n - 1 } }, { cells: g.cells })).rejects.toThrow(/limit per request/);
     await expect(runGather({ deps, limits: { ...GL, maxStudies: 1 } }, { cells: g.cells })).rejects.toThrow(/studies/);
-    const charged: [number, number][] = [];
     const usd: number[] = [];
-    await gatherOnce({ charge: async (c, b, u) => void (charged.push([c, b]), usd.push(u)) });
-    expect(charged).toEqual([[n, g.bytes]]);
+    await gatherOnce({ charge: async (u) => void usd.push(u) });
+    expect(usd).toHaveLength(1);
     expect(usd[0]).toBeGreaterThan(0);
     expect(usd[0]).toBeLessThan(0.01);
   });
@@ -404,7 +403,7 @@ describe("limits and routes", () => {
       prepare: () => ({ bind: (h: unknown) => ({ first: async <T,>() => (h ? ({ id: "k1", expires_at: null, revoked_at: null } as T) : null) }) }),
     };
     const k = await identify(new Request("https://x/", { headers: { authorization: "Bearer sk_live_abcdefgh" } }), db);
-    expect(k).toEqual({ id: "key:k1", tier: "key" });
+    expect(k).toMatchObject({ id: "key:k1", tier: "key", signedIn: true });
     const revoked = { prepare: () => ({ bind: () => ({ first: async <T,>() => ({ id: "k2", expires_at: null, revoked_at: "2026-01-01" }) as T }) }) };
     await expect(identify(new Request("https://x/", { headers: { authorization: "Bearer sk_other_abcdefgh" } }), revoked)).rejects.toThrow(/revoked/);
   });
@@ -412,47 +411,6 @@ describe("limits and routes", () => {
   it("limits come from the tier, overridable by CIDX_LIMITS", () => {
     expect(limitsFor("anon").maxRowsScanned).toBeLessThan(limitsFor("key").maxRowsScanned);
     expect(limitsFor("anon", JSON.stringify({ anon: { maxCellsPerRequest: 5 } })).maxCellsPerRequest).toBe(5);
-  });
-
-  it("the quota object adds up per UTC day and refuses past the allowance", async () => {
-    const kv = new Map<string, unknown>();
-    const q = new CidxQuota({ storage: { get: async <T,>(k: string) => kv.get(k) as T, put: async (k: string, v: unknown) => void kv.set(k, v) } });
-    const call = (cells: number, now: number) => q.fetch(new Request("https://q/charge", { method: "POST", body: JSON.stringify({ cells, bytes: cells * 10, cellsPerDay: 100, bytesPerDay: 1e9, now }) }));
-    const day = Date.parse("2026-11-01T10:00:00Z");
-    expect((await call(60, day)).status).toBe(200);
-    expect((await call(50, day)).status).toBe(429);
-    expect((await call(40, day)).status).toBe(200);
-    expect((await call(60, day + 86_400_000)).status).toBe(200);
-    const ns = { idFromName: (n: string) => n, get: () => ({ fetch: (u: string, i?: RequestInit) => q.fetch(new Request(u, i)) }) };
-    await expect(charge(ns, { id: "anon:x", tier: "anon" }, { ...limitsFor("anon"), cellsPerDay: 100 }, 1000, 1)).rejects.toThrow(/Daily allowance/);
-  });
-
-  it("the daily dollar allowance stops a subject whatever mix of requests it sends", async () => {
-    const kv = new Map<string, unknown>();
-    const q = new CidxQuota({ storage: { get: async <T,>(k: string) => kv.get(k) as T, put: async (k: string, v: unknown) => void kv.set(k, v) } });
-    const ns = { idFromName: (n: string) => n, get: () => ({ fetch: (u: string, i?: RequestInit) => q.fetch(new Request(u, i)) }) };
-    const L = { ...limitsFor("anon"), usdPerDay: 0.05 };
-    const s = { id: "anon:y", tier: "anon" as const };
-    for (let i = 0; i < 16; i++) await charge(ns, s, L, 1, 1, 0, 0.003); // 16 worst-case gathers: $0.048
-    await expect(charge(ns, s, L, 1, 1, 0, 0.003)).rejects.toThrow(/worst case/);
-  });
-
-  it("row-scan queries stop once the day's row budget is used; summary counts are not metered", async () => {
-    const kv = new Map<string, unknown>();
-    const q = new CidxQuota({ storage: { get: async <T,>(k: string) => kv.get(k) as T, put: async (k: string, v: unknown) => void kv.set(k, v) } });
-    const ns = { idFromName: (n: string) => n, get: () => ({ fetch: (u: string, i?: RequestInit) => q.fetch(new Request(u, i)) }) };
-    const pending: Promise<unknown>[] = [];
-    const d2: CidxDeps = { ...deps, quota: ns, waitUntil: (p) => void pending.push(p), limitsOverride: JSON.stringify({ anon: { rowsPerDay: 600 } }) };
-    const scan = () => handleCidx(new Request("https://data.singlet.bio/s1/cidx/query", { method: "POST", body: JSON.stringify({ where: { ranges: { n_umi: [0, null] } } }) }), d2);
-    expect((await scan()).status).toBe(200); // scans 450 rows
-    await Promise.all(pending);
-    expect((await scan()).status).toBe(200); // 450 < 600: allowed, overshoots to 900
-    await Promise.all(pending);
-    const r = await scan();
-    expect(r.status).toBe(429);
-    expect(((await r.json()) as { message: string }).message).toMatch(/rows scanned/);
-    const summary = await handleCidx(new Request("https://data.singlet.bio/s1/cidx/query", { method: "POST", body: JSON.stringify({ where: { cell_type: "T cell" } }) }), d2);
-    expect(summary.status).toBe(200);
   });
 
   it("routes: preflight, method, JSON errors, plans in over-budget answers, internal part endpoint", async () => {

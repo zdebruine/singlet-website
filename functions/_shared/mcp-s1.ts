@@ -499,12 +499,12 @@ interface LabelCells {
 }
 
 /** The cells of these samples that carry the labels, from the atlas cell index (one POST; a seeded sample of at most 10,000 cells). */
-async function cidxLabelCells(gsms: string[], labels: CellLabels): Promise<LabelCells | { error: string }> {
+async function cidxLabelCells(gsms: string[], labels: CellLabels, headers: Record<string, string>): Promise<LabelCells | { error: string }> {
   let res: Response;
   try {
     res = await fetch(s1Url("s1/cidx/query"), {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", ...headers },
       body: JSON.stringify({ where: { samples: gsms, ...labels }, return: "cells", n: CIDX_MAX_CELLS, seed: 0 }),
     });
   } catch (e) {
@@ -549,7 +549,7 @@ interface SampleRow {
   study_rev: string;
 }
 
-export async function findCells(ctx: S1ToolCtx, args: Record<string, unknown>, opts: { maxRequests?: number } = {}): Promise<ToolResult> {
+export async function findCells(ctx: S1ToolCtx, args: Record<string, unknown>, opts: { maxRequests?: number; /** name the caller to the data Worker (./usage.ts) */ headers?: Record<string, string> } = {}): Promise<ToolResult> {
   const maxRequests = opts.maxRequests ?? MAX_REQUESTS;
   // scope
   const gseIds = Array.isArray(args.gse_ids) ? [...new Set((args.gse_ids as unknown[]).map((v) => String(v).trim().toUpperCase()))].filter((v) => GSE_RE.test(v)) : [];
@@ -737,10 +737,10 @@ export async function findCells(ctx: S1ToolCtx, args: Record<string, unknown>, o
     const lineGsms = deferred.filter((x) => lines.has(x.r.gsm_id) && lineMatches(lines.get(x.r.gsm_id)!, wanted!)).map((x) => x.r.gsm_id);
     const plain = deferred.filter((x) => !lines.has(x.r.gsm_id)).map((x) => x.r.gsm_id);
     const li: LabelCells | { error: string } = plain.length
-      ? await cidxLabelCells(plain, lab.labels)
+      ? await cidxLabelCells(plain, lab.labels, opts.headers ?? {})
       : { cols: new Map(), eligible: 0, returned: 0, complete: true, version: null };
     if (lineGsms.length && !("error" in li)) {
-      const lo = Object.keys(otherLabels).length ? await cidxLabelCells(lineGsms, otherLabels) : null;
+      const lo = Object.keys(otherLabels).length ? await cidxLabelCells(lineGsms, otherLabels, opts.headers ?? {}) : null;
       requests += lo ? 1 : 0;
       if (lo && "error" in lo) for (const g of lineGsms) li.cols.delete(g);
       for (const x of deferred) {

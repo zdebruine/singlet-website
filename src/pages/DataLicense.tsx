@@ -89,7 +89,7 @@ const DataLicense = () => {
                             </li>
                             <li className="flex items-start gap-2">
                                 <span className="text-primary font-bold mt-0.5">•</span>
-                                <span><span className="text-foreground font-medium">Access:</span> Files are served publicly from data.singlet.bio at no cost. No account or API key is required to download.</span>
+                                <span><span className="text-foreground font-medium">Access:</span> Files are served publicly from data.singlet.bio at no cost. Downloading needs no account or API key up to a free monthly amount; a free account raises it.</span>
                             </li>
                         </ul>
                     </div>
