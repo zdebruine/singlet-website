@@ -49,9 +49,12 @@ export const SPREAD_SEED = 0;
 export const SPREAD_RULE =
   "A sample spread across studies: each study gets at least a quarter of an equal share of the cells (or all it has), the rest in proportion to its matching cells. At most 10 studies (those with the most matching cells) and 16 samples per file, fewer when they are large; within a study, cells come from its drawn samples in proportion to their matching cells. Cells are drawn at random with a fixed seed, in runs of neighboring cells, so the same request gives the same file.";
 
-/** Studies a balanced file draws from: one cell-index request each, so every study gives its own share. */
-export const BALANCED_STUDIES = FILE_REQUESTS;
-export const BALANCED_RULE = `The same number of cells from each study (all it has, when fewer; the others make up the difference). At most ${FILE_REQUESTS} studies (those with the most matching cells) and 16 samples per file, fewer when they are large; within a study, cells come from its drawn samples in proportion to their matching cells. Cells are drawn at random with a fixed seed, in runs of neighboring cells, so the same request gives the same file.`;
+/** Studies a balanced file draws from, and the cell-index requests it may take (each reads millions of index rows of the caller's day). */
+export const BALANCED_STUDIES = 6;
+export const BALANCED_REQUESTS = 2;
+/** asked over the need, since the index's draw is of whole chunks and lands near a share, not on it */
+const BALANCED_MARGIN = 1.3;
+export const BALANCED_RULE = `The same number of cells from each study (all it has, when fewer; the others make up the difference). At most ${BALANCED_STUDIES} studies (those with the most matching cells) and 16 samples per file, fewer when they are large; within a study, cells come from its drawn samples in proportion to their matching cells. Cells are drawn at random with a fixed seed, in runs of neighboring cells, so the same request gives the same file.`;
 
 /** A matching sample: its matching cells, and the rows the cell index returns for it (all its cells when the filter is applied here). */
 export interface SpreadSample {
@@ -262,7 +265,7 @@ export const BAND = 1.5;
  * sample's exact count around its share. When the filter is applied here the index draws from every cell of the samples, so the
  * request asks for more in proportion.
  */
-export function planRequests(samples: PlannedSample[], maxRequests: number, band = BAND): SpreadRequest[] {
+export function planRequests(samples: PlannedSample[], maxRequests: number): SpreadRequest[] {
   const studies = new Map<string, PlannedSample[]>();
   for (const s of samples) if (s.quota > 0 && s.cells > 0) (studies.get(s.gse) ?? studies.set(s.gse, []).get(s.gse)!).push(s);
   const rows = [...studies.entries()]
@@ -275,13 +278,38 @@ export function planRequests(samples: PlannedSample[], maxRequests: number, band
   const bands: (typeof rows)[] = [];
   for (const x of rows) {
     const cur = bands[bands.length - 1];
-    if (cur && (x.r * band >= cur[0].r || bands.length >= Math.max(1, maxRequests))) cur.push(x);
+    if (cur && (x.r * BAND >= cur[0].r || bands.length >= Math.max(1, maxRequests))) cur.push(x);
     else bands.push([x]);
   }
   return bands.map((b) => ({
     samples: b.flatMap((x) => x.list).sort((p, q) => (p.gsm < q.gsm ? -1 : 1)),
     n: Math.max(1, Math.min(REQUEST_CELLS, Math.ceil(b.reduce((n, x) => n + x.ask, 0)))),
   }));
+}
+
+/**
+ * A balanced file's cell-index requests: at most `maxRequests`, each asking for enough that the study needing the largest fraction of its
+ * cells gets its share; takeCells then cuts every study to its own. Studies are sorted by that fraction and cut where the cells asked for
+ * are fewest, so one small study does not make a request draw everything from the large ones.
+ */
+export function planBalanced(samples: PlannedSample[], maxRequests = BALANCED_REQUESTS): SpreadRequest[] {
+  const studies = new Map<string, PlannedSample[]>();
+  for (const s of samples) if (s.quota > 0 && s.cells > 0) (studies.get(s.gse) ?? studies.set(s.gse, []).get(s.gse)!).push(s);
+  const rows = [...studies.entries()]
+    .map(([gse, list]) => ({ gse, list, r: Math.min(1, list.reduce((n, s) => n + s.quota, 0) / list.reduce((n, s) => n + s.cells, 0)), all: list.reduce((n, s) => n + s.budget, 0) }))
+    .sort((a, b) => b.r - a.r || (a.gse < b.gse ? -1 : 1));
+  const ask = (xs: typeof rows) => {
+    const all = xs.reduce((n, x) => n + x.all, 0);
+    return Math.min(all, Math.ceil(all * xs[0].r * BALANCED_MARGIN));
+  };
+  let cuts = rows.length ? [rows] : [];
+  if (maxRequests > 1)
+    for (let i = 1; i < rows.length; i++) {
+      const two = [rows.slice(0, i), rows.slice(i)];
+      const most = (c: (typeof rows)[]) => c.reduce((n, xs) => n + ask(xs), 0);
+      if (most(two) < most(cuts)) cuts = two;
+    }
+  return cuts.map((xs) => ({ samples: xs.flatMap((x) => x.list).sort((p, q) => (p.gsm < q.gsm ? -1 : 1)), n: Math.max(1, Math.min(REQUEST_CELLS, ask(xs))) }));
 }
 
 /**
@@ -344,6 +372,9 @@ export interface SpreadFetchOpts {
   fetcher?: (url: string, init: RequestInit) => Promise<Response>;
 }
 
+/** Said when a caller's daily allowance at the data Worker is spent. */
+export const ALLOWANCE_USED = "Today's free allowance for this network is used up. It starts again at midnight UTC; signing in or sending an API key gives a larger one.";
+
 /** One cell-index request: the matching columns of its samples (filtered here when the index cannot apply the filter). */
 async function fetchCells(req: SpreadRequest, where: Expr | null, push: Record<string, unknown> | null, idx: CellIndex, facts: SampleFacts, o: SpreadFetchOpts): Promise<Map<string, number[]>> {
   const body = {
@@ -364,6 +395,7 @@ async function fetchCells(req: SpreadRequest, where: Expr | null, push: Record<s
     message?: string;
     error?: string;
   };
+  if (res.status === 429 && ans.error === "quota_exceeded") throw new QueryError(ALLOWANCE_USED, { status: 429, error: "quota_exceeded" });
   if (!res.ok || !ans.cells) throw new QueryError(`The cell index refused the sample: ${ans.message ?? ans.error ?? `HTTP ${res.status}`}`, { status: res.status });
   const c = ans.cells;
   const keep: ArrayLike<number> = push ? Array.from({ length: c.gsm.length }, (_, i) => i) : filterCellRows(where, idx, facts, { gsm: c.gsm, cell_type: c.cell_type ?? [], sex: c.sex ?? [], ancestry: c.ancestry ?? [] });
@@ -410,14 +442,14 @@ export async function spreadCells(groups: SpreadGroupInput[], cellsPerGroup: num
     { maxSampleCells, maxStudies: o.balanced ? BALANCED_STUDIES : lim.maxStudies, maxSamples: lim.maxSamples, balanced: o.balanced }
   );
   const perGroup = Math.max(1, Math.floor(FILE_REQUESTS / Math.max(1, groups.length)));
-  const reqs = plans.map((p) => planRequests(p.samples, perGroup, o.balanced ? 1 : BAND));
+  const reqs = plans.map((p) => (o.balanced ? planBalanced(p.samples) : planRequests(p.samples, perGroup)));
   const answers = await Promise.all(reqs.map((rs, g) => Promise.all(rs.map((r) => fetchCells(r, groups[g].where, groups[g].push, idx, facts, o)))));
   return plans.map((plan, g) => {
     const got = new Map<string, number[]>();
     for (const a of answers[g]) for (const [gsm, cols] of a) got.set(gsm, [...(got.get(gsm) ?? []), ...cols]);
     // the index returned the group's cells (its draw spreads each request over its samples); a filter applied here can leave more
     // than the shares, which are then cut to them
-    const kept = groups[g].push ? got : takeCells(plan.samples, got);
+    const kept = groups[g].push && !o.balanced ? got : takeCells(plan.samples, got);
     const gseOf = new Map(plan.samples.map((s) => [s.gsm, s.gse]));
     const studies: Record<string, number> = {};
     const cells = [...kept.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));

@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { binSamples, BIN_SAMPLES, BIN_SIZE, BIN_STUDIES, DAILY_CELLS, BALANCED_BIN, BALANCED_MAX, DOWNLOAD_STUDIES, drawBalanced, drawUniform, FILE_CELLS, pickStudies, reachOf, rng, type UniSample } from "../lib/uniform";
 import { amountSteps, balancedParts } from "../lib/download";
-import { BALANCED_STUDIES, planRequests, planSpread } from "../../functions/_shared/cells/spread";
+import { BALANCED_STUDIES, planBalanced, planSpread, takeCells } from "../../functions/_shared/cells/spread";
 import { DOWNLOAD_STUDIES as SERVER_STUDIES, parseStudies, parseTotal } from "../../functions/_shared/cells/uniform";
 import { parseExportRequest } from "../../functions/_shared/cells/export";
 import { DEFAULT_LIMITS } from "../../workers/data/src/limits";
@@ -108,11 +108,18 @@ describe("the balanced draw", () => {
     expect(balancedParts(xs, 6_000, null, false).every((p) => p.even && !p.draw)).toBe(true);
   });
 
-  it("is planned as equal shares by the server, one index request a study, small studies made up by the others", () => {
+  it("is planned as equal shares by the server in two index requests, small studies made up by the others", () => {
     const s = (gse: string, cells: number) => ({ si: 0, gsm: `${gse}1`, gse, cells, budget: cells });
     const [g] = planSpread([[s("GSE1", 50_000), s("GSE2", 4_000), s("GSE3", 100)]], 2_100, { maxStudies: BALANCED_STUDIES, balanced: true });
     expect(Object.fromEntries(g.studies.map((x) => [x.gse, x.quota]))).toEqual({ GSE1: 1_000, GSE2: 1_000, GSE3: 100 });
-    expect(planRequests(g.samples, 6, 1)).toHaveLength(3);
+    const reqs = planBalanced(g.samples);
+    expect(reqs.map((r) => [r.samples.map((x) => x.gse), r.n])).toEqual([
+      [["GSE2", "GSE3"], 4_100],
+      [["GSE1"], 1_300],
+    ]);
+    // more comes back than is kept: every study is cut to its own share
+    const got = new Map(g.samples.map((x) => [x.gsm, Array.from({ length: Math.min(x.cells, 1_500) }, (_, i) => i)]));
+    expect([...takeCells(g.samples, got)].map(([, c]) => c.length).sort((a, b) => a - b)).toEqual([100, 1_000, 1_000]);
     const ask = (b: Record<string, unknown>) => parseExportRequest(new URL("https://x/api/cells/export"), { max_cells: 100, ...b });
     expect(ask({ sampling: "balanced" }).sampling).toBe("balanced");
     expect(() => ask({ sampling: "fair" })).toThrow(QueryError);

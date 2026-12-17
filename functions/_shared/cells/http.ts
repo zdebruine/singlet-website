@@ -411,7 +411,7 @@ function paramsObject(p: URLSearchParams): Record<string, string> {
 const round = (x: number) => Math.round(x * 10000) / 10000;
 
 export function errorResponse(e: unknown, where: string): Response {
-  if (e instanceof QueryError) return json(400, { error: "bad_query", message: e.message, ...e.detail }, { "Cache-Control": "no-store" });
+  if (e instanceof QueryError) return json(e.detail.status === 429 ? 429 : 400, { error: "bad_query", message: e.message, ...e.detail }, { "Cache-Control": "no-store" });
   console.error(`[cells ${where}]`, e instanceof Error ? (e.stack ?? e.message) : String(e));
   return json(503, { error: "unavailable", message: "Cell search could not answer right now. Try again in a minute." }, { "Cache-Control": "no-store" });
 }
