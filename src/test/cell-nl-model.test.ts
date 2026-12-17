@@ -51,7 +51,7 @@ describe("cell questions: the model step", () => {
     for (const g of [both.groups!.a, both.groups!.b]) expect(JSON.stringify(g.where)).toContain("UBERON:0002048");
   });
 
-  it("is a small call: about 300 input tokens", () => {
+  it("is a small call: under 500 input tokens", () => {
     const chars = CELL_WORDS_SYSTEM.length + cellWordsPrompt("COVID-19 vs healthy kids from the gut", ["kids", "gut"]).length + JSON.stringify(CELL_WORDS_SCHEMA).length;
     expect(chars / 4).toBeLessThan(500);
   });
