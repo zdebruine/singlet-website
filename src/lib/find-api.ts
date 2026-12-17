@@ -8,6 +8,8 @@ import type { RecurringResult } from "../../functions/_shared/cells/contrast";
 import type { CellSample, CubeWire } from "./cube";
 import { scoped } from "./choices";
 import type { SampleGroup } from "./examples";
+import { CURATED_CONTRAST_RE, curatedComparison } from "./study-contrasts";
+import type { StudyDesignView } from "../../functions/_shared/design-view";
 
 const DATA = "https://data.singlet.bio";
 
@@ -67,6 +69,7 @@ export interface Comparison {
 
 /** The two sides of a contrast that recurs across studies (a row of /contrasts), by its key and the covariates held fixed. */
 export async function recurringSides(key: string, hold: string, signal?: AbortSignal): Promise<Comparison> {
+  if (CURATED_CONTRAST_RE.test(key)) return studyContrastSides(key, signal);
   const res = await fetch(`${API_BASE}/api/cells/contrast?${new URLSearchParams({ recurring: "1", hold, key })}`, { signal, headers: { Accept: "application/json" } });
   const body = (await res.json().catch(() => ({}))) as Partial<RecurringResult> & { error?: string; message?: string };
   const d = body.detail;
@@ -78,6 +81,17 @@ export async function recurringSides(key: string, hold: string, signal?: AbortSi
     ],
     studies: d.studies,
   };
+}
+
+/** The two sides of one study's curated contrast (a study page's "Open both"), by its id: GSE138867.c1. */
+export async function studyContrastSides(id: string, signal?: AbortSignal): Promise<Comparison> {
+  const study = id.slice(0, id.lastIndexOf("."));
+  const res = await fetch(`${API_BASE}/api/gse/${study}/design`, { signal, headers: { Accept: "application/json" } });
+  const body = (await res.json().catch(() => ({}))) as Partial<StudyDesignView> & { error?: string; message?: string };
+  if (!res.ok || !body.factors) throw new FindError(body.message ?? body.error ?? `HTTP ${res.status}`, res.status, body);
+  const c = curatedComparison(body as StudyDesignView, id);
+  if (!c) throw new FindError(`${study} has no curated contrast ${id}.`, 404);
+  return c;
 }
 
 /** A sample of up to 10,000 cells (from the 10 studies with most matching cells) with their counts, for the histograms. */

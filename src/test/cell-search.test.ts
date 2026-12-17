@@ -437,6 +437,21 @@ describe("cell search: vocabulary", () => {
   });
 });
 
+describe("cell search: one set of totals", () => {
+  it("totals the vocabulary over the same samples as a search with no filter, and says when the index was built", () => {
+    // GSM3 is in the facts, which are live, but the daily index has not read it yet: it must not raise the sample count
+    const keep = ROWS.flatMap((r, i) => (r[0] === 3 ? [] : [i]));
+    const ahead: CellIndex = { ...idx, version: "20261028T0000Z-00000000", n: keep.length };
+    for (const k of ["ct", "sex", "anc", "so", "cells"] as const) (ahead as unknown as Record<string, unknown>)[k] = idx[k].filter((_: number, i: number) => keep.includes(i));
+    const all = runCellQuery({ where: null, include_low_qc: false, limit: 20, offset: 0 }, ahead, facts);
+    expect(all.totals).toMatchObject({ cells: 230, samples: 2, studies: 1 });
+    const b = fieldsBody({ idx: ahead, facts, ms: { index: 0, facts: 0 }, cold: { index: false, facts: "edge" } }) as { totals: Record<string, number>; basis: Record<string, unknown> };
+    expect(b.totals).toEqual({ cells: 230, samples: 2, studies: 1 });
+    expect(b.basis).toHaveProperty("index_created_at");
+    expect(b.basis.served).toMatch(/rebuilt daily/);
+  });
+});
+
 describe("cell search: coverage gaps of the filters", () => {
   it("counts the served samples and cells a sample-level filter cannot see", () => {
     const u = unmappedFor(parseWhere({ cell_type: "T cell", disease: "cancer", tissue: "lung" }), false, idx, facts);

@@ -1,3 +1,6 @@
+import { Link } from "react-router-dom";
+import { LABEL_AGREEMENT, SEX_CELL_LINE_TEXT, SEX_CHECK } from "@/lib/site-facts";
+
 /** One number with its label: the stat tile of the annotations panel. */
 export function Stat({ value, label, detail }: { value: string; label: string; detail?: string }) {
   return (
@@ -18,25 +21,32 @@ export function AnnotationsPanel() {
       <h3 id="annotations-h" className="text-[17px] font-semibold text-foreground">Annotations</h3>
       <div className="mt-3">
       <p className="max-w-3xl text-[14px] text-muted-foreground">
-        Per-cell labels from Singlet's validated labeller. Accuracy is measured on real data with independent labels; the evidence
-        is small, so read these as early numbers.
+        Per-cell labels called by the pipeline, compared with the labels authors published and the sex GEO records state. These numbers
+        measure agreement: either source can be wrong. Deeper cell types agree less than half the time, so treat them as previews.
       </p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat value="0.84" label="cell-type agreement with author labels, compartment level" detail="16 studies with curated author labels, per study; measured once on an earlier release" />
-        <Stat value="0.75" label="lineage level" detail="cell type 0.43, subtype 0.32: deeper levels are a preview" />
-        <Stat value="98.1%" label="of samples agree with GEO sex metadata" detail="153 of 156 called, of 157 samples; the 3 disagreements were GEO errors" />
+        <Stat value={LABEL_AGREEMENT.compartment} label="cell-type agreement with author labels, compartment level" detail="16 studies with curated author labels, per study; measured once on an earlier release" />
+        <Stat value={LABEL_AGREEMENT.lineage} label="lineage level" detail={`cell type ${LABEL_AGREEMENT.cellType}, subtype ${LABEL_AGREEMENT.subtype}: deeper levels are a preview`} />
+        <Stat
+          value={SEX_CHECK.agree_pct}
+          label="of samples match the sex in GEO"
+          detail={`${SEX_CHECK.opposite} of ${SEX_CHECK.samples.toLocaleString("en-US")} samples with a stated sex are called the opposite`}
+        />
         <Stat value="22" label="real donors in the ancestry check" detail="with self-reported ancestry; donors simulated from 1000 Genomes corroborate only" />
       </div>
       <ul className="mt-4 max-w-3xl list-disc pl-5 space-y-1 text-[13.5px] text-muted-foreground">
         <li>Cell type: Cell Ontology labels. A cell stops at the deepest level its evidence supports.</li>
-        <li>Chromosomal sex: human and mouse. Some cells stay "ambiguous".</li>
+        <li>
+          Chromosomal sex: some cells stay "ambiguous". {SEX_CELL_LINE_TEXT}{" "}
+          <Link to="/benchmarking/curation-sex" className="text-primary underline underline-offset-2">The sex check</Link>
+        </li>
         <li>
           Genetic ancestry: continental HANCESTRO groups, only for human donors with enough genotype coverage, a minority of
           studies. Mixed ancestry is reported as "admixed". No genotypes are published.
         </li>
       </ul>
       <p className="mt-3 text-[12px] text-muted-foreground">
-        Source:{" "}
+        Cell type and ancestry:{" "}
         <a href={ANNOTATION_DOC} target="_blank" rel="noopener noreferrer" className="font-mono text-primary underline underline-offset-2">
           docs/cell_annotation.md
         </a>

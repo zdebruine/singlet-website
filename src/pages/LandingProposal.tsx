@@ -152,7 +152,7 @@ const LandingProposal = () => {
           <div className="container-site hp-hero-grid">
             <div className="hp-hero-copy">
               <h1>Ask for cells.</h1>
-              <p className="hp-sub">Every public single-cell study, reprocessed one way and labelled the same way.</p>
+              <p className="hp-sub">Public human single-cell studies from GEO, reprocessed and labeled with one pipeline.</p>
               <Ask />
               <ul className="hp-try" aria-label="Questions to try">
                 {HERO_ASKS.slice(0, 3).map((x) => (
@@ -194,6 +194,7 @@ const LandingProposal = () => {
                   <dd>{stats ? <CountUp value={stats.samples_in_files} show={fmt} /> : "–"}</dd>
                 </div>
               </dl>
+              <p className="mt-4 text-[13px] text-muted-foreground">Counted live. The figure above and search use an index rebuilt daily, so their totals can trail these.</p>
               <ol className="hp-chain" aria-label="How every study is made">
                 <li>
                   <Link to="/docs/processing">raw reads from SRA</Link>

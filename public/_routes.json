@@ -12,7 +12,8 @@
     "/croissant.json",
     "/blog",
     "/blog/*",
-    "/campaign"
+    "/campaign",
+    "/study/*"
   ],
   "exclude": []
 }

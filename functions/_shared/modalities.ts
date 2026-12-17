@@ -55,7 +55,7 @@ export const MODALITIES: Modality[] = [
     "Barcode, is_cell and the cell-calling statistics per barcode.",
     `b.read("cell_calls", gsm)`, `singlet_read(path, gsm, "cell_calls")`),
   M("cell_qc", "table", "Counts", ["cell_qc_metrics.tsv"],
-    "Per-cell QC metrics (UMIs, genes, mitochondrial fraction, …).",
+    "Per-cell QC metrics (UMIs, genes, mitochondrial reads, …).",
     `b.read("cell_qc", gsm)`, `singlet_read(path, gsm, "cell_qc")`),
   // ── Splicing ──────────────────────────────────────────────────────────────
   M("junctions", "matrix", "Splicing", ["sj_counts.1pz"],

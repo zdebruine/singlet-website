@@ -12,8 +12,8 @@ export function RelatedStudies({ related }: RelatedStudiesProps) {
   const items = related.slice(0, 8);
 
   return (
-    <section className="mt-8" aria-labelledby="related-h">
-      <h2 id="related-h" className="text-[18px] mb-3">Related studies</h2>
+    <section className="sec" aria-labelledby="related-h">
+      <h2 id="related-h" className="mb-3">Related studies</h2>
       <div className="grid gap-2 sm:grid-cols-2">
         {items.map((r) => (
           <Link
@@ -24,7 +24,7 @@ export function RelatedStudies({ related }: RelatedStudiesProps) {
             <div className="flex items-center justify-between gap-2 mb-1">
               <span className="font-mono text-[12.5px] text-primary font-medium">{r.gse_id}</span>
               {r.reason && (
-                <span className="text-[11px] text-muted-foreground bg-secondary/70 rounded-sm px-1.5 py-0.5 shrink-0">{r.reason}</span>
+                <span className="text-[11px] text-muted-foreground bg-secondary/70 rounded-sm px-1.5 py-0.5 min-w-0 truncate">{r.reason}</span>
               )}
             </div>
             <p className="text-[13.5px] text-foreground leading-snug line-clamp-2">{r.title ?? "Untitled study"}</p>

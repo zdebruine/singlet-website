@@ -1,11 +1,4 @@
-/* The search page (src/pages/Find.tsx, src/components/find/). Scoped under .fx. Green is group A and what is chosen, violet is group B.
-   --ink3 is the lightest colour that text may take (4.5:1 on the page); --ink4 is for disabled controls. */
-.fx{--bg:#fcfcfb; --card:#fff; --ink:#15181a; --ink2:#5b6166; --ink3:#686e73; --ink4:#a3a8ab; --hair:#e6e8e8; --hair2:#d3d6d7; --edge:#c2c7c8; --box:#b4babc;
-  --act:#0E8C7E; --reads:#0e6b5b; --onset:#e9f4f0; --sel:#eef4f2; --vio:#5b3fd1; --viobg:#f1eefc; --err:#b3261e;
-  --none:#eceeee; --shim:#f6f7f7; --inhist:#7fb2a5; --outhist:#dcdfe0; --cell:#BFCFCA; --tick:#fff; --onink:#fff; --shadow:0 14px 44px rgb(0 0 0 / .18)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fx{--bg:#0E1615; --card:#15201E; --ink:#E6EEEC; --ink2:#B9C7C3; --ink3:#93A5A1; --ink4:#5F706C; --hair:#22302d; --hair2:#344742; --edge:#3B514C; --box:#5d726c;
-  --act:#1f9c8d; --reads:#4fc9b6; --onset:#14302a; --sel:#1a2a26; --vio:#a894ff; --viobg:#22204a; --err:#F07B70;
-  --none:#1c2825; --shim:#24322e; --inhist:#2c7465; --outhist:#33423e; --cell:#3B514C; --tick:#0E1615; --onink:#0E1615; --shadow:0 14px 44px rgb(0 0 0 / .6)}}
+/* The search page (src/pages/Find.tsx, src/components/find/). Scoped under .fx. The colors are in palette.css. */
 .fx *{box-sizing:border-box;margin:0;padding:0}
 .fx{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:400 14px/20px "IBM Plex Sans",sans-serif;font-feature-settings:"tnum" 1,"ss02" 1;-webkit-font-smoothing:antialiased}
 .fx main{flex:1;padding:24px 0 56px}

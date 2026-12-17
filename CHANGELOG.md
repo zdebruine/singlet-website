@@ -2,11 +2,32 @@
 
 Changes to what singlet.bio publishes. Newest first.
 
+## 2026-12-17 — New study pages
+
+A study page now opens with what the study compared: one column per sample, the groups, what the record states for each, and
+what else differs between the groups. Below it are the cell types in every sample and, for Visium studies, the spots on the
+tissue, colored by cell type, quality or any gene. Ready requests for an assistant and the two lines that load the study sit
+beside them. The full record stays at the end of the page.
+
+## 2026-12-17 — Study pages readable without JavaScript
+
+The HTML of each study page (/study/GSE…) now carries the study's own title, description, canonical address and
+schema.org/Dataset record, and a short summary with the loaders and the MCP connector, so search engines, link previews and
+assistants read it without running the app. A study that is withheld or unknown answers 404. The sitemap's last-modified dates
+move only when a study's data changes.
+
 ## 2026-12-16 — One free monthly amount for everything
 
 Downloads, searches from scripts, the MCP server and AI readings now share one free monthly amount, shown as a percent on the
 account page and at `/api/usage`. It replaces the daily limits on cells and AI searches. Signing in (free) raises it about ten
 times. A download of more than 100,000 cells and every MCP tool call need an account, including at `/mcp/public`.
+
+## 2026-12-17 — The connector reads everything the study pages show
+
+`get_study` pages through every sample (`sample_offset`, `gsm_ids`) and returns each sample's organism, assay, runs and
+structured facts, the labels called from the cells, authors, completeness, the Croissant URL and, on request, related studies.
+`search_datasets` returns the search page's filter counts with `facets: true`; `get_atlas_stats` adds the layer counts.
+The server describes itself with a description, website and icons (MCP version 1.2.0).
 
 ## 2026-12-11 — A simpler home page, and Get started in one card
 

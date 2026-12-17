@@ -88,7 +88,7 @@ const n = (x) => x.toLocaleString("en-US");
 const p1 = (x) => `${(x * 100).toFixed(1)}%`;
 
 const NOT_MEASURED_GOLD =
-  "No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.";
+  "No second source for this label exists in the catalog, so measuring it needs a hand-labeled reference set, which does not exist yet.";
 const ABSENT_GEO =
   "Not recorded: the sample's GEO record does not state the value in a form these rules accept. It does not mean the sample has none.";
 const GEO = {
@@ -97,7 +97,7 @@ const GEO = {
   scope: "human samples",
   citation: "Huang et al., Genome Biology 26:274, 2025",
 };
-const GAP_CLASSES = "The class of each value is not stored, so the share of each class cannot be reported yet (gaps G39, G48).";
+const GAP_CLASSES = "The class of each value is not stored, so the share of each class cannot be reported yet.";
 
 /** The sorted-gate check as the metrics and details every axis that uses it carries. */
 function sortedChecks() {
@@ -111,8 +111,8 @@ function sortedChecks() {
     independent: true,
     date,
     n: sg.gates_reported,
-    n_unit: "sorted gates with at least 100,000 cells",
-    summary: `${n(good)} of ${n(sg.gates_reported)} gates agree for 80% or more of their cells; ${n(zero)} agree for none.`,
+    n_unit: "sorted populations with at least 100,000 cells",
+    summary: `${n(good)} of ${n(sg.gates_reported)} sorted populations agree for 80% or more of their cells; ${n(zero)} agree for none.`,
     headline: heads.map((r) => ({ gate: r.gate, label: r.label, cells: r.cells, same_or_finer_cells: r.same_or_finer_cells, agreement: r.agreement, cultured_share: r.cultured_share })),
     rows: sg.rows.map((r) => ({
       gate: r.gate, label: r.label, composite: r.composite, cells: r.cells, samples: r.samples, studies: r.studies,
@@ -120,8 +120,8 @@ function sortedChecks() {
       cultured_share: r.cultured_share, median_sample_share: r.per_sample?.median_share ?? null,
     })),
     reading:
-      "Consistency, not accuracy: a sort is never pure and the authors can be wrong. The pluripotent and embryonic stem cell gates agree for no cell because the labeller files cultured material " +
-      "under CL:0000010 cultured cell (" + p1(gate("CL:0002248").cultured_share) + " of the pluripotent gate's cells); a sorted gate of PBMC, bone marrow cells or mononuclear cells of marrow is a mixture and is not a claim about one type.",
+      "Consistency, not accuracy: a sort is never pure and the authors can be wrong. The pluripotent and embryonic stem cell sorts agree for no cell because the labeller files cultured material " +
+      "under CL:0000010 cultured cell (" + p1(gate("CL:0002248").cultured_share) + " of the pluripotent sort's cells); a sort of PBMC, bone marrow cells or mononuclear cells of marrow is a mixture and is not a claim about one type.",
   };
 }
 
@@ -130,7 +130,7 @@ function sortedMetrics(prefix = "") {
   for (const r of ["CL:0000084", "CL:0000738", "CL:0002248"].map(gate)) {
     out.push({
       id: `${prefix}sorted_${r.gate.replace(":", "_").toLowerCase()}`,
-      name: `${r.label}: cells called the gate or finer`,
+      name: `${r.label}: cells called the sorted type or finer`,
       unit: "fraction", category: "agreement", dataset: "sorted_gate", direction: "higher",
       singlet: { value: Number(r.agreement.toFixed(4)) },
       rule: { type: "informational", rationale: "a consistency check has no agreed pass mark" },
@@ -159,7 +159,7 @@ const AXES = [
     absence: "Unknown: the cell stayed at the root or shows fewer than 100 genes, or the sample's species is not human or mouse or labelling did not finish.",
     conclusion: () => {
       const [t, l, p] = ["CL:0000084", "CL:0000738", "CL:0002248"].map(gate);
-      return `where a sample states its sorted type, ${p1(t.agreement)} of ${t.label} gate cells are called that type or finer, ${p1(l.agreement)} for ${l.label}, ${p1(p.agreement)} for ${p.label} (${p1(p.cultured_share)} are called cultured cell instead).`;
+      return `among samples that state their sorted type, the share of cells called that type or a finer one is ${p1(t.agreement)} in ${t.label} sorts, ${p1(l.agreement)} in ${l.label} sorts and ${p1(p.agreement)} in ${p.label} sorts (${p1(p.cultured_share)} are called cultured cell instead).`;
     },
     checks: () => [
       sortedChecks(),
@@ -180,7 +180,7 @@ const AXES = [
     absence: "Not recorded: most samples are not sorted, and a sample whose record names no population (all cells, live, unsorted) has none. It is not evidence that the sample was unsorted.",
     conclusion: () => {
       const [t, l, p] = ["CL:0000084", "CL:0000738", "CL:0002248"].map(gate);
-      return `where a sample states its sorted type, ${p1(t.agreement)} of ${t.label} gate cells are called that type or finer, ${p1(l.agreement)} for ${l.label}, ${p1(p.agreement)} for ${p.label} (${p1(p.cultured_share)} are called cultured cell instead).`;
+      return `among samples that state their sorted type, the share of cells called that type or a finer one is ${p1(t.agreement)} in ${t.label} sorts, ${p1(l.agreement)} in ${l.label} sorts and ${p1(p.agreement)} in ${p.label} sorts (${p1(p.cultured_share)} are called cultured cell instead).`;
     },
     checks: () => [sortedChecks()],
     metrics: () => sortedMetrics(),
@@ -209,11 +209,11 @@ const AXES = [
     absence: "Not recorded: the record names no disease or health state in a form these rules accept. An empty disease is not evidence of health.",
   },
   {
-    id: "tumour-role", label: "Tumour role", question: "The sample's role in a tumour.",
+    id: "tumour-role", label: "Tumor role", question: "The sample's role in a tumor.",
     fields: [["tumor_sample_type", "Tumor sample"]],
     provenance: [["matched", null]],
     provenance_note: GAP_CLASSES,
-    absence: "Not recorded: no characteristic's whole value is one of the tumour sample types. Most samples are not tumour samples, so this is mostly not applicable rather than missing.",
+    absence: "Not recorded: no characteristic's whole value is one of the tumor sample types. Most samples are not tumor samples, so this is mostly not applicable rather than missing.",
   },
   {
     id: "life-stage", label: "Life stage", question: "How old the donor was.",
@@ -234,7 +234,7 @@ const AXES = [
         n: sx.decisive_samples, n_unit: "samples with a stated sex and a decisive call",
         value: sx.disagreement_rate_samples,
         summary:
-          `${p1(sx.disagreement_rate_samples)} of ${n(sx.decisive_samples)} samples (${n(sx.samples.disagree)} samples); ` +
+          `${p1(sx.disagreement_rate_samples)} of ${n(sx.decisive_samples)} samples (${n(sx.samples.disagree)}) are called the opposite of the sex their record states; ` +
           `${n(sx.studies_with_a_disagreement)} of ${n(sx.studies_decisive)} studies (${p1(sx.studies_with_a_disagreement_share)}) have at least one.`,
         details: sx,
         reading: sx.reading + " Literature puts wrong sex labels in public transcriptomic data at about 1-2% of samples; no audit of public single-cell data existed.",
@@ -386,7 +386,7 @@ for (const a of AXES) {
     title: `${a.label}: curation`,
     conclusion,
     methods: measured
-      ? "Two sources already in the catalog are compared; no labels were written by hand. " + checks.map((c) => c.name + ".").join(" ") + " These are consistency checks, not accuracy: both sources can be wrong, a sorted gate is never pure, and a disagreement does not say which source is at fault."
+      ? "Two sources already in the catalog are compared; no labels were written by hand. " + checks.map((c) => c.name + ".").join(" ") + " These are consistency checks, not accuracy: both sources can be wrong, a sorted population is never pure, and a disagreement does not say which source is at fault."
       : "No measurement. " + reason,
     status: "draft",
     generated_at: CHECKS.generated_at,

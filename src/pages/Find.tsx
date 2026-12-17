@@ -23,6 +23,7 @@ import { filterTree, type FilterNode } from "@/lib/filter-tree";
 import { aiSearches, ask, cellSample, downloads, FindError, FREE_AI_SEARCHES, FREE_DOWNLOADS, rangeCount, recurringSides } from "@/lib/find-api";
 import type { Take } from "@/lib/plan";
 import SNAPSHOT from "@/generated/atlas-snapshot.json";
+import "@/styles/palette.css";
 import "@/styles/finder.css";
 
 // The search page is the product. It opens on every cell of the atlas with a bar of filters, nothing set: first from the counts made
