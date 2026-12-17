@@ -215,6 +215,19 @@ describe("ContrastDesign, two groups", () => {
     expect(screen.getByText(/Across studies: not available/)).toBeInTheDocument();
   });
 
+  it("names the fields a matched control adds against the group as the server read it, and lists it once", async () => {
+    const r = two();
+    const read = { and: [{ field: "donor_status", any: ["healthy"] }, { field: "tissue_general", any: ["UBERON:0002048"] }] };
+    r.groups[1] = { ...r.groups[1], where: read };
+    r.matched_control = { where: { and: [...read.and, { field: "assay", any: ["EFO:0009922"] }] }, why: "group b limited to the assay most of group a has" };
+    r.controls = [{ ...r.controls[0], rank: 1, tier: 7, tier_name: "cross-study covariate match", where: r.matched_control.where, why: r.matched_control.why, confounds: [confound("study", "high")] }];
+    answer(200, r);
+    // the group as kept is in flat form: its fields are still not counted as added
+    panel([DEX, group("Healthy lung", { donor_status: "healthy", tissue_general: "lung" })]);
+    expect(await screen.findByText(/Healthy lung can be limited to the assay most of Dexamethasone has/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Show other controls/ })).toBeNull();
+  });
+
   it("names a matched control by the fields it adds", async () => {
     const r = two();
     const m = { and: [VEHICLE, { field: "tissue_general", any: ["UBERON:0002048"] }] };
@@ -224,5 +237,8 @@ describe("ContrastDesign, two groups", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Show other controls/ }));
     expect(screen.getByText(/^Matched on organ/)).toBeInTheDocument();
     expect(screen.queryByText(/group b limited/)).toBeNull();
+    // the API rates a matched control's study caveat high; the chip follows where the control sits (it shares one study here)
+    const item = screen.getByText(/^Matched on organ/).closest("li")!;
+    expect(item.textContent).toMatch(/Partly different studies/);
   });
 });

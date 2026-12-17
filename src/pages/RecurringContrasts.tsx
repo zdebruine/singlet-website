@@ -41,7 +41,7 @@ function Components({ g }: { g: RecurringGroup }) {
   const rows = g.components.filter((c) => c.match !== "unrecorded");
   return (
     <div className="mt-2 overflow-x-auto">
-    <table className="w-full min-w-[28rem] text-[13.5px]">
+    <table className="w-full text-[13.5px]">
       <thead>
         <tr className="text-left text-muted-foreground">
           <th scope="col" className="py-1 pr-3 font-normal">Covariate</th>
@@ -54,7 +54,7 @@ function Components({ g }: { g: RecurringGroup }) {
           <tr key={c.field} className="border-t lp-hair align-top">
             <th scope="row" className="py-1 pr-3 text-left font-normal">{labelOf(c.field)}</th>
             <td className="py-1 pr-3">{c.match === "held" ? "held fixed" : c.match === "all" ? "the same" : "differs"}</td>
-            <td className="py-1 text-muted-foreground">
+            <td className="break-words py-1 text-muted-foreground">
               {c.values.map((v) => `${v.value} (${v.studies})`).join(", ")}
               {c.recorded_studies < g.studies && <span> · recorded in {c.recorded_studies} of {g.studies}</span>}
             </td>

@@ -30,6 +30,8 @@ export function ContrastDesign({ groups, onAdd, onSet }: { groups: Group[]; onAd
   const rest = groups.slice(2).map((g) => ({ name: g.name, where: g.where }));
   // the API answers 400 when a lone group names nothing that has a natural control: that is a prompt, not a failure
   const noControl = !b && q.isError && (q.error as { status?: number } | null)?.status === 400;
+  // with both groups given the matched control has its own offer above the list, so the list leaves it out
+  const others = (r?.controls ?? []).filter((c) => !(b && r?.matched_control && c.tier === 7));
 
   return (
     <section aria-label="Study design" aria-busy={q.isLoading} className="mt-2 border-t pt-4 lp-hair">
@@ -61,7 +63,7 @@ export function ContrastDesign({ groups, onAdd, onSet }: { groups: Group[]; onAd
           {b && r.matched_control && (
             <div>
               <p>
-                {nameB} can be limited to the {matchedFields(r.matched_control.where, b.where)} most of {nameA} has, so the groups differ less by study.
+                {nameB} can be limited to the {matchedFields(r.matched_control.where, r.groups[1]?.where ?? b.where)} most of {nameA} has, so the groups differ less by study.
               </p>
               <button type="button" className="sc-action mt-2" onClick={() => onSet([{ name: nameA, where: a.where }, { name: nameB, where: r.matched_control!.where }, ...rest])}>
                 Match {nameB} to {nameA}
@@ -69,8 +71,8 @@ export function ContrastDesign({ groups, onAdd, onSet }: { groups: Group[]; onAd
             </div>
           )}
           {r.donor_pairing && (b || !!r.groups[0]?.cells) && <DonorPairing r={r} nameA={nameA} nameB={b ? nameB : null} onKeep={(w) => onSet([{ name: nameA, where: w.a }, { name: b ? nameB : "Control", where: w.b }, ...(b ? rest : [])])} />}
-          {b && (r.controls?.length ?? 0) > 0 && (
-            <OtherControls controls={r.controls} r={r} nameA={nameA} nameB={nameB} onUse={(c) => onSet([{ name: nameA, where: a.where }, { name: nameB, where: c.where }, ...rest])} />
+          {b && others.length > 0 && (
+            <OtherControls controls={others} r={r} nameA={nameA} nameB={nameB} onUse={(c) => onSet([{ name: nameA, where: a.where }, { name: nameB, where: c.where }, ...rest])} />
           )}
           {r.curated.length > 0 && (
             <div>
@@ -173,7 +175,7 @@ function ControlBody({ c, r, nameA, best }: { c: Control; r: ContrastResult; nam
         <span className="mt-1 flex flex-wrap gap-1.5">
           {c.confounds.map((x) => (
             <span key={x.id} className="rounded-full border px-2 text-[12px] lp-hair" title={confoundNote(x)}>
-              {confoundLabel(x)}
+              {confoundLabel(x, c.design)}
             </span>
           ))}
         </span>
@@ -223,7 +225,7 @@ const REASONS: Record<number, string> = {
   4: "Each donor is compared with themselves.",
   5: "Other donors; the rest of the filter is kept.",
   6: "Normal tissue taken next to the tumour.",
-  7: "The closest match in other studies.",
+  7: "Narrowed to what most of the group has, to differ less by study.",
 };
 
 /** What a control is, in words: the API's `why`, except the matched control, whose `why` names fields. */
@@ -267,7 +269,9 @@ const CONFOUND_NOTES: Record<string, string> = {
   donor_pool: "Other donors, so age, sex and genotype can differ.",
   donor_status_unreliable: "Rests on a label most tumour samples lack, so it may be incomplete.",
 };
-export const confoundLabel = (x: Confound): string => (x.id === "study" ? (x.severity === "high" ? "Different studies" : "Partly different studies") : (CONFOUND_LABELS[x.id] ?? x.id.replace(/_/g, " ")));
+/** A caveat in a few words. The study caveat follows where the control actually sits (the API rates a matched control's study caveat high even when it shares studies). */
+export const confoundLabel = (x: Confound, design?: Control["design"]): string =>
+  x.id === "study" ? ((design ? design === "mixed" : x.severity !== "high") ? "Partly different studies" : "Different studies") : (CONFOUND_LABELS[x.id] ?? x.id.replace(/_/g, " "));
 const confoundNote = (x: Confound): string => CONFOUND_NOTES[x.id] ?? x.note;
 
 /** The API's notes, less the ones the panel already says in its own words. */
