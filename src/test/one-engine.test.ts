@@ -74,6 +74,18 @@ describe("one engine for a comparison question", { timeout: 60_000 }, () => {
     expect(src).toContain('healthy_where: { and: [{ field: "study", any: [c.r.gse_id] }, { field: "donor_status", any: ["healthy"] }] }');
   });
 
+  it("says when adjacent normal cannot be held to the tumour's disease or organ", () => {
+    expect(parseCellQuestion("lung adenocarcinoma vs adjacent normal", idx, facts).notes.join(" ")).toMatch(/Adjacent normal is not limited to lung adenocarcinoma/);
+    expect(parseCellQuestion("lung tumour versus adjacent normal", idx, facts).notes.join(" ")).toMatch(/Adjacent normal is limited to lung, a tissue/);
+    const c = contrastAnswer({ a: null, b: null, scope: "any", include_low_qc: false, limit: 5, question: "lung adenocarcinoma vs adjacent normal" }, idx, facts);
+    expect(c.notes.join(" ")).toMatch(/Adjacent normal is not limited/);
+  });
+
+  it("counts samples that record no donor as possible donors, and says so", () => {
+    const c = contrastAnswer({ a: null, b: null, scope: "any", include_low_qc: false, limit: 5, question: "IPF lung with controls matched on age and sex" }, idx, facts);
+    expect(c.verdict.reasons.join(" ")).toMatch(/record no donor and are counted as one donor each|with no donor recorded/);
+  });
+
   it("routes every surface through the same reader", () => {
     const read = (f: string) => readFileSync(f, "utf8");
     expect(read("functions/api/cells/contrast.ts")).toContain("contrastAnswer(");

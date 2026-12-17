@@ -185,7 +185,7 @@ describe("ranked controls", async () => {
     const r = contrast({ disease: "COVID-19" });
     expect(r.groups.map((g) => [g.samples, g.donors])).toEqual([[1, 0], [1, 0]]);
     expect(r.verdict).toMatchObject({ supported: false, level: "none" });
-    expect(r.verdict.reasons[0]).toMatch(/1 sample from no recorded donor: a comparison across donors needs at least 3/);
+    expect(r.verdict.reasons[0]).toMatch(/1 sample: 0 recorded donors and 1 sample with no donor recorded\. A comparison across donors needs at least 3/);
     expect(contrastText(r as never)).toMatch(/Verdict: the design cannot support this comparison/);
   });
 

@@ -175,13 +175,12 @@ xfo=$(curl -s -m 30 -o /dev/null -D - "$BASE/" | tr -d '\r' | grep -i '^x-frame-
 if printf '%s' "$xfo" | grep -q -i -E '^x-frame-options: *DENY$'; then ok "x-frame-options on /"; else bad "x-frame-options on / (got '${xfo:-none}')"; fi
 
 # on the rolling channel. The cell tools (find_cells, slice_cells, resolve_features,
-# search_cells, get_cells_page, export_cells and list_cell_fields) are listed once a study is served from s1.
-# search_cells, get_cells_page, export_cells and list_cell_fields are listed only then).
+# search_cells, get_cells_page, export_cells, build_contrast and list_cell_fields) are listed once a study is served from s1.
 mcp=$(curl -s -m 30 -X POST "$BASE/mcp" -H 'content-type: application/json' \
   -H 'accept: application/json, text/event-stream' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}')
 n=$(printf '%s' "$mcp" | grep -o '"name":"[a-z_]*","title"' | wc -l | tr -d ' ')
-if [ "$n" = "21" ] || [ "$n" = "25" ]; then ok "mcp tools/list ($n)"; else bad "mcp tools/list ($n tools, want 21 or 25)"; fi
+if [ "$n" = "21" ] || [ "$n" = "26" ]; then ok "mcp tools/list ($n)"; else bad "mcp tools/list ($n tools, want 21 or 26)"; fi
 
 # Cell export (functions/_shared/cells/export.ts -> data Worker POST /s1/cidx/export): a small page of a cell search as a zip, no
 # account. Needs the data Worker with the export route deployed (workers/data/README.md).

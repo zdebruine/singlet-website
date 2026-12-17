@@ -313,6 +313,15 @@ export function pairedDonors(perA: Float64Array, perB: Float64Array | null, fact
   return { donors: donors.sort(), studies, a_samples: na, b_samples: nb };
 }
 
+/** Samples with cells in `per` that no donor id covers: each may be a donor of its own, or one already counted. */
+export function samplesWithoutDonor(per: Float64Array, facts: SampleFacts): number {
+  const covered = new Uint8Array(facts.n);
+  for (const list of Object.values(facts.sets?.donor_id ?? {})) for (const i of list) covered[i] = 1;
+  let n = 0;
+  for (let i = 0; i < facts.n; i++) if (per[i] > 0 && !covered[i]) n++;
+  return n;
+}
+
 /** Distinct donors (the facet's `GSE/donor` keys) with a sample that has cells in `per`. */
 export function donorsIn(per: Float64Array, facts: SampleFacts): number {
   let n = 0;
@@ -609,10 +618,14 @@ function verdictOf(groups: ContrastResult["groups"], design: ContrastResult["des
   const reasons: string[] = [];
   for (const g of groups) if (!g.cells) reasons.push(`Group ${g.name} has no cells.`);
   if (reasons.length) return { supported: false, level: "none", reasons };
-  const units = (g: ContrastResult["groups"][number]) => (g.donors ? g.donors : g.samples);
-  for (const g of groups)
-    if (units(g) < MIN_DONORS)
-      reasons.push(`Group ${g.name} has ${g.samples} sample${g.samples === 1 ? "" : "s"} from ${g.donors ? `${g.donors} recorded donor${g.donors === 1 ? "" : "s"}` : "no recorded donor"}: a comparison across donors needs at least ${MIN_DONORS} on each side. Cells of one donor are not independent replicates.`);
+  // replicates: recorded donors, plus samples that record no donor (each counted once: it may repeat a donor, so this is an upper bound)
+  const loose = [samplesWithoutDonor(perA, facts), samplesWithoutDonor(perB, facts)];
+  const units = (k: number) => groups[k].donors + loose[k];
+  const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  groups.forEach((g, k) => {
+    if (units(k) < MIN_DONORS)
+      reasons.push(`Group ${g.name} has ${plural(g.samples, "sample")}: ${plural(g.donors, "recorded donor")}${loose[k] ? ` and ${plural(loose[k], "sample")} with no donor recorded` : ""}. A comparison across donors needs at least ${MIN_DONORS} on each side; cells of one donor are not independent replicates.`);
+  });
   if (bSuggested && !bStates) reasons.push("The control does not state healthy or untreated cells, so it may hold diseased or treated cells.");
   if (reasons.length) return { supported: false, level: "none", reasons };
   // within studies: donors (or samples) of each group inside the studies that hold both
@@ -630,16 +643,19 @@ function verdictOf(groups: ContrastResult["groups"], design: ContrastResult["des
     };
     const pa = only(perA);
     const pb = only(perB);
-    wa = donorsIn(pa, facts) || within.a.samples;
-    wb = donorsIn(pb, facts) || within.b.samples;
+    wa = donorsIn(pa, facts) + samplesWithoutDonor(pa, facts);
+    wb = donorsIn(pb, facts) + samplesWithoutDonor(pb, facts);
   }
+  groups.forEach((g, k) => {
+    if (loose[k]) reasons.push(`Group ${g.name}: ${plural(loose[k], "sample")} record no donor and are counted as one donor each, which overstates replication if a donor gave several.`);
+  });
   if (within.studies && wa >= MIN_DONORS && wb >= MIN_DONORS) {
     if (design !== "within") reasons.push(`${within.studies} stud${within.studies === 1 ? "y holds" : "ies hold"} both groups; compare inside them (within_study.where) and treat the rest as between-study.`);
     return { supported: true, level: "within-study", reasons };
   }
   reasons.push(
     within.studies
-      ? `The studies that hold both groups have too few donors on one side (${wa} vs ${wb}); a comparison rests on differences between studies.`
+      ? `The studies that hold both groups have too few donors on one side (${wa} vs ${wb}, a sample with no donor recorded counted as one); a comparison rests on differences between studies.`
       : "No study holds both groups: every difference between them is also a difference between studies (lab, protocol, batch). Include study as a covariate; it cannot be separated from the groups.",
   );
   return { supported: true, level: "between-study", reasons };

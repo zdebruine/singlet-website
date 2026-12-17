@@ -347,6 +347,16 @@ function finish(A: Reading[], Bin: Reading[] | null, _x: unknown[], whole: SpanR
     onlyA.push(...Aa);
     onlyB.push(...B);
   }
+  // adjacent normal keeps no disease or organ of the tumour side: those samples rarely carry either label, so a filter would empty it
+  for (const [normal, tumour] of [[onlyB, onlyA], [onlyA, onlyB]] as const) {
+    if (!adjacent(normal)) continue;
+    const lost = tumour.filter((r) => !r.negated && (r.field === "disease" || r.field === "disease_group"));
+    const kept = shared.filter((r) => !r.negated && family(r.field) === "tissue");
+    if (lost.length)
+      notes.push(`Adjacent normal is not limited to ${lost.flatMap((r) => r.labels).join(", ")}: adjacent-normal samples rarely carry a disease label. Compare inside the studies that hold both groups (the contrast's within-study filters).`);
+    if (kept.length)
+      notes.push(`Adjacent normal is limited to ${kept.flatMap((r) => r.labels).join(", ")}, a tissue that adjacent-normal samples rarely record, so it may find few cells. Without the tissue, compare inside the studies that hold both groups.`);
+  }
   const aR = [...shared, ...onlyA];
   const bR = [...shared, ...onlyB];
   const a: Group = { name: sideName(onlyA), where: toWhere(aR), source: "question" };
