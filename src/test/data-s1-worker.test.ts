@@ -219,6 +219,14 @@ describe("classify", () => {
     expect(ok("/store/m/GSE100001.json")).toBeNull();
   });
 
+  it("serves study results: the index briefly cached, the blob immutable; nothing else under s1/r", () => {
+    expect(ok("/s1/r/GSE138867.json")).toMatchObject({ key: "s1/r/GSE138867.json", contentType: "application/json; charset=utf-8", cacheControl: "public, max-age=300" });
+    expect(ok(`/s1/r/GSE138867/${HEX}.bin`)).toMatchObject({ key: `s1/r/GSE138867/${HEX}.bin`, cacheControl: "public, max-age=31536000, immutable" });
+    expect(ok(`/s1/r/GSE138867/${HEX}.tsv`)).toBeNull();
+    expect(ok(`/s1/r/GSM1/${HEX}.bin`)).toBeNull();
+    expect(ok("/s1/d/GSE138867.json")).toBeNull();
+  });
+
   it("serves the cohort bit index: the dictionary and versioned binaries only", () => {
     expect(ok("/search-index/v1/index.json")).toMatchObject({ key: "search-index/v1/index.json", cacheControl: "public, max-age=300" });
     expect(ok("/search-index/v1/index.20261201-7f382b79.sbix")).toMatchObject({ cacheControl: "public, max-age=31536000, immutable" });

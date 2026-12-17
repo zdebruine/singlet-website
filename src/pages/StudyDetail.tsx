@@ -16,6 +16,12 @@ import { FileTreePanel } from "@/components/study/FileTreePanel";
 import { ProvenancePanel } from "@/components/study/ProvenancePanel";
 import { SpatialSection } from "@/components/study/SpatialSection";
 import { RelatedStudies } from "@/components/study/RelatedStudies";
+import { StudyContrasts } from "@/components/study/StudyContrasts";
+import { WhatChanged } from "@/components/study/WhatChanged";
+import { StudyEmbedding } from "@/components/study/StudyEmbedding";
+import { CodeBlock } from "@/components/CodeBlock";
+import { loadStudyResults } from "@/lib/study-results";
+import type { PaperSummary } from "../../functions/_shared/publication";
 import { apiClient, bundleUrl, isApiError } from "@/integrations/api/client";
 import type { GseDetailResponse, GsmRow, PublicationRow } from "@/integrations/api/types";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -24,17 +30,30 @@ import { cn } from "@/lib/utils";
 
 const GEO = (acc: string) => `https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${acc}`;
 
-function PublicationCard({ pub }: { pub: PublicationRow }) {
+/** The catalog's publication row with what PubMed adds where the row is empty (the catalog often holds only the PubMed id). */
+export function withPaper(pub: PublicationRow, paper: PaperSummary | undefined): PublicationRow & { authors: string | null } {
+  return {
+    ...pub,
+    title: pub.title ?? paper?.title ?? null,
+    journal: pub.journal ?? paper?.journal ?? null,
+    year: pub.year ?? paper?.year ?? null,
+    doi: pub.doi ?? paper?.doi ?? null,
+    authors: paper?.authors ?? null,
+  };
+}
+
+function PublicationCard({ pub, loading }: { pub: PublicationRow & { authors?: string | null }; loading?: boolean }) {
   const [open, setOpen] = useState(false);
+  const where = [pub.journal, pub.year].filter(Boolean).join(" · ");
   return (
     <div className="surface p-4">
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium text-foreground leading-snug">{pub.title ?? "Untitled"}</p>
-          <p className="text-xs text-muted-foreground mt-1">
-            {pub.journal ?? "Journal unknown"}
-            {pub.year ? ` · ${pub.year}` : ""}
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-foreground leading-snug">
+            {pub.title ?? (loading ? <span className="text-muted-foreground" aria-busy="true">Looking up PubMed {pub.pmid}…</span> : `PubMed ${pub.pmid}`)}
           </p>
+          {pub.authors && <p className="text-xs text-muted-foreground mt-1">{pub.authors}</p>}
+          {where && <p className="text-xs text-muted-foreground mt-0.5">{where}</p>}
         </div>
         <div className="flex items-center gap-3 shrink-0 text-xs">
           {pub.doi && (
@@ -148,6 +167,30 @@ const StudyDetail = () => {
     retry: 1,
   });
 
+  // Precomputed results (differential expression per contrast, the cells map): a small index, absent for most studies so far.
+  const { data: results } = useQuery({
+    queryKey: ["study-results", gseId],
+    queryFn: ({ signal }) => loadStudyResults(gseId, fetch, signal),
+    enabled: !!data,
+    staleTime: 600_000,
+    retry: false,
+  });
+  const [deContrast, setDeContrast] = useState<string | null>(null);
+  const showResults = useCallback((id: string) => {
+    setDeContrast(id);
+    setTimeout(() => document.getElementById("what-changed")?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
+  }, []);
+
+  // Papers whose catalog row holds only the PubMed id: their title, journal and year from PubMed (edge-cached, no D1 write).
+  const needPaper = !!rawData && (rawData.publications.some((p) => !p.title) || (rawData.publications.length === 0 && rawData.series.pubmed_ids.length > 0));
+  const { data: papers, isLoading: papersLoading } = useQuery({
+    queryKey: ["study-papers", gseId],
+    queryFn: ({ signal }) => apiClient.gsePublication(gseId, signal),
+    enabled: needPaper,
+    staleTime: 3_600_000,
+    retry: false,
+  });
+
   const qcByGsm = useMemo(() => {
     if (!bundleSamples) return undefined;
     const map: Record<string, (typeof bundleSamples.samples)[number]> = {};
@@ -156,6 +199,15 @@ const StudyDetail = () => {
   }, [bundleSamples]);
 
   // Cells actually called in the published file (null when no file QC is known).
+  const cellsByGsm = useMemo(() => {
+    if (!bundleSamples) return undefined;
+    const m: Record<string, number | null> = {};
+    for (const s of bundleSamples.samples) m[s.gsm_id.toUpperCase()] = s.n_cells_called ?? null;
+    return m;
+  }, [bundleSamples]);
+  const inFile = useMemo(() => new Set((data?.samples ?? []).map((s) => s.gsm_id)), [data]);
+  const withResults = useMemo(() => new Set((results?.de ?? []).filter((c) => c.results.some((r) => r.block)).map((c) => c.contrast_id)), [results]);
+
   const fileCells = useMemo(() => {
     const vals = (bundleSamples?.samples ?? []).map((s) => s.n_cells_called).filter((v): v is number => v != null);
     return vals.length ? vals.reduce((a, v) => a + v, 0) : null;
@@ -313,7 +365,12 @@ const StudyDetail = () => {
     );
   }
 
-  const { samples, conditions, publications } = data as GseDetailResponse;
+  const { samples, conditions } = data as GseDetailResponse;
+  const paperBy = new Map((papers?.papers ?? []).map((p) => [p.pmid, p]));
+  const publications =
+    data.publications.length > 0
+      ? data.publications.map((p) => withPaper(p, paperBy.get(p.pmid)))
+      : (papers?.papers ?? []).map((p) => withPaper({ pmid: p.pmid, title: null, doi: null, abstract: null, year: null, journal: null }, p));
   const {
     processed,
     totalCells,
@@ -442,6 +499,18 @@ const StudyDetail = () => {
             <p className="mb-6 text-[12.5px] text-muted-foreground">Per-sample QC metrics were not recorded for this study.</p>
           )}
 
+          {/* Load it: the two lines most visitors want, before anything else (the panel beside has the download and curl) */}
+          {(processed.length > 0 || series.s1) && (
+            <div className="mb-6 grid gap-2 sm:grid-cols-2" aria-label="Load this study">
+              <CodeBlock compact label="Python" code={`import singlet\nadata = singlet.load("${gseId}")`} />
+              <CodeBlock compact label="R" code={`library(singlet)\nsce <- singlet::load("${gseId}")`} />
+            </div>
+          )}
+
+          {design && <StudyContrasts design={design} inFile={inFile} cellsByGsm={cellsByGsm} withResults={withResults} onShowResults={showResults} />}
+          {results && results.de.length > 0 && <WhatChanged gse={gseId} results={results} contrastId={deContrast} onContrast={setDeContrast} />}
+          {results?.embedding && <StudyEmbedding gse={gseId} results={results} />}
+
           {/* Conditions */}
           <section className="mb-6" aria-labelledby="conditions-h">
             <div className="flex items-baseline justify-between gap-3 mb-2">
@@ -464,10 +533,11 @@ const StudyDetail = () => {
             {design && !showRawConditions ? (
               <DesignPanel
                 design={design}
-                inFile={new Set(samples.map((s) => s.gsm_id))}
+                inFile={inFile}
                 active={condition}
                 onToggle={toggleCondition}
                 onShowRaw={() => { setShowRawConditions(true); setCondition(null); }}
+                comparisons={false}
               />
             ) : (
               <ConditionsPanel
@@ -528,7 +598,7 @@ const StudyDetail = () => {
               <h2 id="pubs-h" className="text-[18px] mb-2">Publication{publications.length !== 1 ? "s" : ""}</h2>
               <div className="space-y-2">
                 {publications.map((p) => (
-                  <PublicationCard key={p.pmid} pub={p} />
+                  <PublicationCard key={p.pmid} pub={p} loading={papersLoading} />
                 ))}
               </div>
             </section>

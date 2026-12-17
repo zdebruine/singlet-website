@@ -15,6 +15,7 @@
  * payload degrades to an empty section instead of a crash.
  */
 import type { StudyDesignView } from "../../../functions/_shared/design-view";
+import type { PaperSummary } from "../../../functions/_shared/publication";
 import type {
   ApiKeyCreated,
   AuthMe,
@@ -995,6 +996,11 @@ export const apiClient = {
       if (isApiError(e) && e.status === 404) return null;
       throw e;
     }
+  },
+
+  /** GET /api/gse/:id/publication — the study's papers from PubMed, for a record that holds only their PubMed ids. */
+  async gsePublication(id: string, signal?: AbortSignal): Promise<{ study: string; papers: PaperSummary[]; unavailable?: boolean }> {
+    return get(`/api/gse/${encodeURIComponent(id)}/publication`, undefined, signal);
   },
 
   /** GET /api/bundle/:gse/index — what is actually inside the published file. */

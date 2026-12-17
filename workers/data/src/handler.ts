@@ -123,6 +123,9 @@ const KEY_PATTERNS: { re: RegExp; contentType: string; cacheControl: string }[] 
   { re: /^\/s1\/sp\/GSM\d{1,12}\/[0-9a-f]{32}\.jpg$/, contentType: "image/jpeg", cacheControl: CACHE_CONTROL_IMMUTABLE },
   { re: /^\/s1\/sp\/GSM\d{1,12}\/[0-9a-f]{32}\.tif$/, contentType: "image/tiff", cacheControl: CACHE_CONTROL_IMMUTABLE },
   { re: /^\/s1\/sp\/GSE\d{1,12}\.json$/, contentType: JSON_TYPE, cacheControl: CACHE_CONTROL_SHORT },
+  // study results (docs/STUDY-RESULTS.md): a small index per study pointing at one content-addressed blob read by byte range
+  { re: /^\/s1\/r\/GSE\d{1,12}\.json$/, contentType: JSON_TYPE, cacheControl: CACHE_CONTROL_SHORT },
+  { re: /^\/s1\/r\/GSE\d{1,12}\/[0-9a-f]{32}\.bin$/, contentType: OCTET, cacheControl: CACHE_CONTROL_IMMUTABLE },
   // cohort bit index read by /api/cohort/* (functions/_shared/cohort-index.ts): the dictionary and its versioned binaries
   { re: /^\/search-index\/v1\/index\.json$/, contentType: JSON_TYPE, cacheControl: CACHE_CONTROL_SHORT },
   { re: /^\/search-index\/v1\/index\.\d{8}-[0-9a-f]{8}\.sbix$/, contentType: OCTET, cacheControl: CACHE_CONTROL_IMMUTABLE },
