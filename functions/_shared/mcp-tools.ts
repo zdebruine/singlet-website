@@ -530,7 +530,6 @@ export async function exportManifest(
 // ── 5. find_matched_controls ────────────────────────────────────────────────
 
 const HEALTHY_GROUPS = new Set(["Healthy / control"]);
-const NEUTRAL_GROUPS = new Set(["Healthy / control", "Other / unspecified"]);
 
 interface CandidateRow {
   gse_id: string;
@@ -610,8 +609,8 @@ export async function findMatchedControls(ctx: SampleQcArgs, args: Record<string
       const nInFile = r.n_in_file != null ? Number(r.n_in_file) : r.n_done != null ? Number(r.n_done) : null;
       return { r, diseases, rowAssays, nInFile };
     })
-    .filter(({ diseases }) => diseases.length === 0 || diseases.every((d) => NEUTRAL_GROUPS.has(d)))
-    .filter(({ diseases }) => diseases.length === 0 || diseases.some((d) => HEALTHY_GROUPS.has(d)) || diseases.every((d) => NEUTRAL_GROUPS.has(d)))
+    // a control must state healthy: a study with no disease label, or only "Other / unspecified", may be all patients
+    .filter(({ diseases }) => diseases.some((d) => HEALTHY_GROUPS.has(d)))
     .filter(({ nInFile }) => (nInFile ?? 0) >= minSamples)
     .filter(({ rowAssays }) => !sameAssay || rowAssays.some((a) => assays.includes(a)))
     .map((c) => {
@@ -633,14 +632,13 @@ export async function findMatchedControls(ctx: SampleQcArgs, args: Record<string
   const candidates = ranked
     .map((c) => {
       const s1 = facts.get(c.r.gse_id) ?? null;
-      const healthy = c.diseases.some((d) => HEALTHY_GROUPS.has(d));
       const why = [
         `same organism (${organismToCommon(organism)})`,
         `tissue ${tissue}`,
         c.assayMatch ? `assay ${c.rowAssays.filter((a) => assays.includes(a)).join("/")}` : `assay ${c.rowAssays.join("/") || "unknown"} (differs)`,
         c.buildMatch ? `same reference ${refBuild}` : c.r.reference_build ? `reference ${c.r.reference_build}` : null,
         `${fmt(c.nInFile)} samples in file`,
-        healthy ? "healthy / control" : c.diseases.length ? c.diseases.join("/") : "no disease label",
+        c.diseases.every((d) => HEALTHY_GROUPS.has(d)) ? "healthy / control" : `healthy / control beside ${c.diseases.filter((d) => !HEALTHY_GROUPS.has(d)).join("/")}: take only its healthy samples (healthy_where)`,
       ]
         .filter(Boolean)
         .join(", ");
@@ -663,6 +661,8 @@ export async function findMatchedControls(ctx: SampleQcArgs, args: Record<string
         download_url: downloadUrl(c.r.gse_id, s1),
         study_url: `${SITE}/study/${c.r.gse_id}`,
         why,
+        // the cells to use: the study's samples stated healthy, as a search_cells / build_contrast filter
+        healthy_where: { and: [{ field: "study", any: [c.r.gse_id] }, { field: "donor_status", any: ["healthy"] }] },
         loader: `singlet.load("${c.r.gse_id}")`,
       };
     });
@@ -683,7 +683,8 @@ export async function findMatchedControls(ctx: SampleQcArgs, args: Record<string
   const coverage = { unmapped_studies: nUnmapped, unmapped_note: unmapped, unclassified_candidates: unclassified };
 
   const caveats = [
-    "The disease label is study-level: a study labelled healthy can still contain treated samples — check per-sample characteristics with get_study.",
+    "Only studies that state healthy or control donors are listed; a study with no disease label may be all patients, so it is not offered as a control.",
+    "The disease label is study-level: a study labelled healthy can still contain treated or diseased samples. Use each candidate's healthy_where (its samples stated healthy) with search_cells or as build_contrast's b; build_contrast ranks sample-level controls for cells, with donors and a verdict.",
     "Assay families marked \"10x (version unconfirmed)\" come from GEO text, not from the reads.",
     refBuild
       ? `Studies on a different reference build than ${refBuild} need gene ids re-matched before merging.`
@@ -693,7 +694,7 @@ export async function findMatchedControls(ctx: SampleQcArgs, args: Record<string
 
   if (!candidates.length) {
     const lines = [
-      `No control candidates for ${gse}: no other ${organismToCommon(organism)} ${tissue} study with a built file${sameAssay ? " on the same assay" : ""} has at least ${minSamples} samples and no disease label.`,
+      `No control candidates for ${gse}: no other ${organismToCommon(organism)} ${tissue} study with a built file${sameAssay ? " on the same assay" : ""} has at least ${minSamples} samples and states healthy or control donors.`,
     ];
     unclassifiedLines(lines);
     return toolResult(lines.join("\n"), { gse_id: gse, organism: organismToCommon(organism), tissue, candidates: [], ...coverage, caveats });

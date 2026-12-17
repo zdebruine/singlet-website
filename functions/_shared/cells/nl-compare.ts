@@ -183,7 +183,7 @@ function sideName(rs: Reading[]): string {
 }
 
 /** The cells of either group: one leaf with both values when the groups differ in one value of one field, else an or. */
-function unionOf(a: Expr | null, b: Expr | null): Expr | null {
+export function unionOf(a: Expr | null, b: Expr | null): Expr | null {
   if (!a || !b) return null;
   // healthy donors are the disease "normal" (fields.ts), so a disease and healthy donors make one disease leaf
   const asDisease = (e: Expr): Expr => ("field" in e && e.field === "donor_status" && e.any?.join() === "healthy" ? { field: "disease", any: [HEALTHY] } : e);
@@ -201,7 +201,13 @@ function unionOf(a: Expr | null, b: Expr | null): Expr | null {
       return all.length === 1 ? all[0] : { and: all };
     }
   }
-  return { or: [a, b] };
+  // what both groups share, once, and either group's own filters
+  const common = leaves(a).filter((_, i) => kb.includes(ka[i]));
+  const side = (xs: Expr[]): Expr | null => (xs.length === 0 ? null : xs.length === 1 ? xs[0] : { and: xs });
+  const sa = side(onlyA);
+  const sb = side(onlyB);
+  if (!sa || !sb) return side(common);
+  return common.length ? { and: [...common, { or: [sa, sb] }] } : { or: [sa, sb] };
 }
 
 // ── the reading ─────────────────────────────────────────────────────────────
@@ -356,4 +362,20 @@ function finish(A: Reading[], Bin: Reading[] | null, _x: unknown[], whole: SpanR
     groups: { a, b },
     ...base,
   };
+}
+
+/** Add readings that hold for both groups (the model's reading of left-over words) to a reading, groups and all. */
+export function withShared(nl: NlParse, extra: Reading[], placed: string[]): NlParse {
+  if (!extra.length) return nl;
+  const done = new Set(placed);
+  const unparsed = nl.unparsed.filter((w) => !done.has(w));
+  const readings = [...nl.readings, ...extra];
+  if (!nl.groups) return { ...nl, readings, unparsed, where: toWhere(readings) };
+  const add = (w: Expr | null): Expr | null => {
+    const e = toWhere(extra);
+    return w && e ? { and: [...("and" in w ? w.and : [w]), ...("and" in e ? e.and : [e])] } : (w ?? e);
+  };
+  const a = { ...nl.groups.a, where: add(nl.groups.a.where) };
+  const b = { ...nl.groups.b, where: add(nl.groups.b.where) };
+  return { ...nl, readings, unparsed, groups: { a, b }, where: unionOf(a.where, b.where) };
 }

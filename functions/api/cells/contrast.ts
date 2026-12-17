@@ -19,7 +19,8 @@ import { handleOptions } from "../../_shared/cors";
 import type { AppEnv } from "../../_shared/env";
 import { resolveIdentity } from "../../_shared/identity";
 import { cachedJson, CELLS_CACHE_TTL, errorResponse, json, loadInputs } from "../../_shared/cells/http";
-import { buildContrast, parseContrastRequest, parseRecurringRequest, recurringContrasts, type ContrastRequest, type RecurringRequest } from "../../_shared/cells/contrast";
+import { contrastAnswer } from "../../_shared/cells/contrast-question";
+import { parseContrastRequest, parseRecurringRequest, recurringContrasts, type ContrastRequest, type RecurringRequest } from "../../_shared/cells/contrast";
 import { canonicalWhere, QueryError } from "../../_shared/cells/query";
 import { factsEpoch } from "../../_shared/cells/sample-facts";
 
@@ -38,12 +39,12 @@ async function handle(request: Request, env: AppEnv, waitUntil: (p: Promise<unkn
   const run = async () => {
     try {
       const inputs = await loadInputs(env, waitUntil);
-      return json(200, { ...buildContrast(req, inputs.idx, inputs.facts), basis: { index_version: inputs.idx.version, facts_built_at: inputs.facts.built_at } });
+      return json(200, { ...contrastAnswer(req, inputs.idx, inputs.facts), basis: { index_version: inputs.idx.version, facts_built_at: inputs.facts.built_at } });
     } catch (e) {
       return errorResponse(e, "contrast");
     }
   };
-  const key = new URLSearchParams({ a: canonicalWhere(req.a), b: canonicalWhere(req.b), s: req.scope, l: String(req.limit), low: req.include_low_qc ? "1" : "0", n: (req.names ?? []).join(","), e: await factsEpoch(env.DB) }).toString();
+  const key = new URLSearchParams({ a: canonicalWhere(req.a), b: canonicalWhere(req.b), s: req.scope, l: String(req.limit), low: req.include_low_qc ? "1" : "0", n: (req.names ?? []).join(","), q: req.question ?? "", bal: (req.balance ?? []).join(","), e: await factsEpoch(env.DB) }).toString();
   return cachedJson(request, waitUntil, run, { ttl: CELLS_CACHE_TTL, key });
 }
 

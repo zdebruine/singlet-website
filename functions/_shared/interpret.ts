@@ -47,7 +47,7 @@ import {
 } from "./vocab";
 
 /** Bump whenever the parser policy, the prompt or its pinned examples change, so cached readings expire at once. */
-export const INTERPRET_RULES_VERSION = "13-compact";
+export const INTERPRET_RULES_VERSION = "14-cells";
 
 export type InterpretEnv = Pick<
   AppEnv,

@@ -55,6 +55,10 @@ export interface Group {
   where: Expr | null;
   /** how the side was made: read from the question, or the natural control of group a (contrast.ts suggestControls) */
   source: "question" | "control";
+  /** set by the endpoint (http.ts groupsCounted): the group's own cells, samples, donors and studies */
+  counts?: { cells: number; samples: number; studies: number; donors: number };
+  /** set by the endpoint: the terms each of the group's filters covers (as /api/cells `filters`) */
+  filters?: unknown[];
 }
 
 export interface NlParse {
@@ -524,7 +528,7 @@ export function readSpan(text: string, idx: CellIndex, facts: SampleFacts, opts:
         unparsed.push(t);
         const sci = SPECIES_WORDS[t] ?? SPECIES_WORDS[`${t} ${toks[i + 1]}`];
         notes.push(`The atlas holds ${facts.vocab.organism.join(" and ") || "human"} cells only, so "${t}" (${sci}) was not used.`);
-      } else if (!STOP.has(t) && t !== "and" && t !== "&") unparsed.push(t);
+      } else if (!STOP.has(t.replace(/['’]+$/, "")) && t !== "and" && t !== "&") unparsed.push(t);
       i++;
       continue;
     }

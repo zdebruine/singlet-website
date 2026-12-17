@@ -390,6 +390,22 @@ describe("MCP: a retired study answers from s1", () => {
     expect(byId.get(ALIVE).download_url).toBe(`https://data.singlet.bio/data/${ALIVE}/${ALIVE}.singlet`);
     expect(byId.get(LEGACY_ONLY)).toMatchObject({ download_url: `https://data.singlet.bio/data/${LEGACY_ONLY}/${LEGACY_ONLY}.singlet`, format: "singlet-v1" });
     expectNoLegacy("controls", byId.get(RETIRED));
+    expect(byId.get(ALIVE).healthy_where).toEqual({ and: [{ field: "study", any: [ALIVE] }, { field: "donor_status", any: ["healthy"] }] });
+  });
+
+  it("find_matched_controls offers only studies that state healthy donors, never one with no disease label or a disease alone", async () => {
+    const env = await world();
+    seedStudy(env, "GSE9", ["GSM9000001"]);
+    env.DB.raw.exec(`
+      UPDATE gse_meta SET disease_groups = '[]' WHERE gse_id = '${ALIVE}';
+      UPDATE gse_meta SET disease_groups = '["Other / unspecified"]' WHERE gse_id = '${LEGACY_ONLY}';
+      UPDATE gse_meta SET disease_groups = '["Healthy / control", "Infectious"]' WHERE gse_id = '${RETIRED}';`);
+    const r = await rpc(env, "find_matched_controls", { gse_id: "GSE9" });
+    const ids = r.structuredContent.candidates.map((c: any) => c.gse_id);
+    expect(ids).toContain(RETIRED);
+    expect(ids).not.toContain(ALIVE);
+    expect(ids).not.toContain(LEGACY_ONLY);
+    expect(r.structuredContent.candidates.find((c: any) => c.gse_id === RETIRED).why).toMatch(/take only its healthy samples/);
   });
 
   it("find_matched_controls and search_datasets count studies with no tissue group and list the unclassified ones whose GEO text names it", async () => {

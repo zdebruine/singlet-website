@@ -316,7 +316,7 @@ const TOOLS = [
     name: "find_matched_controls",
     title: "Find matched control studies",
     description:
-      "Candidate control studies for a given study: same organism and tissue group, no disease label (or a healthy/control one), preferring the same assay family and reference build, ordered by samples in the file then year. Each candidate carries a deterministic `why` and its loader line, plus honest `caveats` about study-level labels and batch effects. The answer says how many same-organism studies have no tissue group (and so could not match), and lists those whose GEO text names the tissue as `unclassified_candidates`. Deterministic (no model call); needs an account like every tool, and uses no AI tokens.",
+      "Candidate control studies for a given study: same organism and tissue group, stating healthy or control donors (a study with no disease label is not offered: it may be all patients), preferring the same assay family and reference build, ordered by samples in the file then year. Each candidate carries a deterministic `why`, `healthy_where` (its samples stated healthy, as a filter for search_cells or build_contrast's b) and its loader line, plus honest `caveats` about study-level labels and batch effects. The answer says how many same-organism studies have no tissue group (and so could not match), and lists those whose GEO text names the tissue as `unclassified_candidates`. Deterministic (no model call); needs an account like every tool, and uses no AI tokens.",
     inputSchema: {
       type: "object",
       properties: {

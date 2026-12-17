@@ -16,6 +16,7 @@ import { choicesWhere, describeChoices, describeFields, scoped, whereToChoices }
 import { ABSENCE, absenceLabel, AGE_BINS, AGE_TOP, ageText, broadName, cellHist, Cube, estimateQc, exactQc, FIELDS, logBins, NONE, noChoices, relaxHints, type CellSample, type Choices, type CubeWire, type Recount, type StudyRow } from "@/lib/cube";
 import { amountSteps, balancedParts, balancedReach, busy, downloadReach, runDownload, uniformParts, type DlState } from "@/lib/download";
 import { offeredExamples, pickExample, type Example } from "@/lib/examples";
+import { readComparison, sharedChoices } from "@/lib/question-groups";
 import { aiSearches, ask, cellSample, downloads, FILE_LAYERS, FindError, fitParts, FREE_AI_SEARCHES, FREE_DOWNLOADS, LAYERS, rangeCount, recurringSides, type Comparison, type Part } from "@/lib/find-api";
 import { readAmount } from "../../functions/_shared/cells/amount";
 import { stageStart } from "../../functions/_shared/life-stages";
@@ -203,7 +204,11 @@ export default function Find() {
     retry: false,
   });
   const contrastQ = useQuery({ queryKey: ["contrast-sides", contrast, hold], queryFn: ({ signal }) => recurringSides(contrast, hold, signal), enabled: !!contrast && !q, staleTime: 300_000, retry: false });
-  const comparison = useMemo<Comparison | undefined>(() => (q ? (example?.groups ? { groups: example.groups, equal: example.equal } : undefined) : contrastQ.data), [q, example, contrastQ.data]);
+  // a comparison: an example's groups, the two groups a question was read into, or a recurring contrast's sides
+  const comparison = useMemo<Comparison | undefined>(
+    () => (q ? (example?.groups ? { groups: example.groups, equal: example.equal } : readComparison(cube, readQ.data?.answer)) : contrastQ.data),
+    [q, example, cube, readQ.data, contrastQ.data]
+  );
   // the samples an example or a comparison brings
   const origin = useMemo(() => {
     if (!cube || !comparison) return null;
@@ -261,10 +266,15 @@ export default function Find() {
       filters = readQ.data.answer.filters;
     } else return;
     applied.current = key;
-    const r = whereToChoices(where, filters, cube);
+    // two groups read from the question: the boxes both share, and each group's samples kept
+    const read = !example?.where && comparison ? readQ.data?.answer : undefined;
+    const r = read ? sharedChoices(cube, read, origin) : whereToChoices(where, filters, cube);
     asked.current = choiceParams(cube, r.choices, origin).toString();
     open(r.choices);
-    setSaid({ q, line: example?.where ? `Set ${example.groups?.map((g) => g.name).join(" vs ") ?? "the samples"}.` : setLine(cube, r.choices, r.unplaced), unplaced: example?.where ? [] : r.unplaced });
+    // every word of the question is used or shown: the words the reading could not place are shown with what the boxes could not hold
+    const notUsed = [...r.unplaced, ...(readQ.data?.answer.question?.unparsed ?? [])];
+    const named = example?.where ? example.groups : read ? comparison?.groups : undefined;
+    setSaid({ q, line: named ? `Set ${named.map((g) => g.name).join(" vs ")}.` : setLine(cube, r.choices, r.unplaced), unplaced: example?.where ? [] : notUsed });
   }, [cube, q, readQ.data, example, again, address, params, linked, contrast, comparison, origin]);
   // the choices go in the address as they are made, in place, so a reload or a copied link opens the same cells
   const settled = useDebounced(choices, 300);

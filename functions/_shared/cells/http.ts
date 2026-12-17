@@ -4,7 +4,8 @@
  *
  *   where=<JSON filter>        tree or flat form (./query.ts parseWhere)
  *   <field>=a|b, not_<field>=x flat filters as parameters (AND-ed; | ORs values; numbers as min..max)
- *   q=<plain English>          read by ./nl.ts (vocabulary first; the catalog interpreter for words it cannot place, ai=0 to skip)
+ *   q=<plain English>          read by ./nl.ts (vocabulary first; ./nl-model.ts for words it cannot place, ai=0 to skip). A comparison
+ *                              is read into two named groups (question.groups); the filter is then the cells of either group.
  *   include_low_qc=1, limit=, offset=
  *
  * Answers are edge-cached by their canonical query (Cache API, 5 minutes), so a repeated question costs one cache read.
@@ -14,12 +15,13 @@ import { cachedJson, NO_CACHE_HEADER } from "../cache";
 import { CORS_HEADERS } from "../cors";
 import type { AppEnv, WaitUntil } from "../env";
 import type { Identity } from "../identity";
-import { interpretQuery } from "../interpret";
-import { loadRules } from "../vocab";
 import { configureS1, s1Url } from "../s1-urls";
 import { cellIndex, type CellIndex } from "./atlas-index";
 import { FIELDS, fieldDef, UNAVAILABLE } from "./fields";
-import { parseCellQuestion, toWhere, type Reading } from "./nl";
+import { parseCellQuestion, type NlParse, type Reading } from "./nl";
+import { withShared } from "./nl-compare";
+import { donorsIn } from "./contrast";
+import { readWordsWithModel, wordsForModel } from "./nl-model";
 import { canonicalWhere, cellPushdown, joinOf, labelIdsFor, leavesOf, parseWhere, QueryError, relaxations, rowScanWhere, runCellQuery, SET_FIELDS, type CellQuery, type Expr } from "./query";
 import { sampleFacts, type SampleFacts } from "./sample-facts";
 import { siteOrigin } from "../channel";
@@ -120,7 +122,6 @@ export async function loadInputs(env: AppEnv, waitUntil: WaitUntil): Promise<Inp
   return { idx: withCellLines(idx, facts), facts, ms: { index: msIndex, facts: msFacts }, cold: { index: !wasWarm, facts: facts.source } };
 }
 
-/** The natural-language reading: vocabulary first, then the catalog interpreter for what is left (charged to the caller's AI allowance). */
 /** A question that placed no term must not fall through to "every cell": it is an error that names what was not understood. */
 export function assertQuestionUnderstood(q: string, nl: { where: Expr | null; readings: unknown[]; unparsed: string[] }, hasWhere: boolean): void {
   const content = nl.unparsed.filter((w) => w.length > 2);
@@ -128,48 +129,83 @@ export function assertQuestionUnderstood(q: string, nl: { where: Expr | null; re
     throw new QueryError(`Could not place ${content.map((w) => `"${w}"`).join(", ")} in the vocabulary. Use an ontology id (CL:0000084), a label or a synonym; GET /api/cells/fields lists the fields.`, { unparsed: content, q });
 }
 
-export async function readQuestion(
-  env: AppEnv,
-  identity: Identity,
-  waitUntil: WaitUntil,
-  p: ParsedRequest,
-  inputs: Inputs
-): Promise<{ readings: Reading[]; unparsed: string[]; source: string; model?: string; note?: string; amount?: number; cacheable: boolean; where: Expr | null }> {
-  const nl = parseCellQuestion(p.q!, inputs.idx, inputs.facts);
-  let readings = nl.readings;
+/** The question, read: vocabulary first, then the model for the words it could not place (./nl-model.ts; charged to the caller's AI allowance). */
+export interface QuestionReading {
+  readings: Reading[];
+  unparsed: string[];
+  used: string[];
+  notes: string[];
+  groups?: NlParse["groups"];
+  balance?: NlParse["balance"];
+  match?: boolean;
+  source: string;
+  model?: string;
+  note?: string;
+  amount?: number;
+  cacheable: boolean;
+  where: Expr | null;
+}
+
+export async function readQuestion(env: AppEnv, identity: Identity, waitUntil: WaitUntil, p: ParsedRequest, inputs: Inputs): Promise<QuestionReading> {
+  let nl = parseCellQuestion(p.q!, inputs.idx, inputs.facts);
   let source = "vocabulary";
   let model: string | undefined;
   let note: string | undefined;
   let cacheable = true;
-  const content = nl.unparsed.filter((w) => w.length > 2);
-  if (content.length && p.ai) {
-    const rules = await loadRules(env.DB, waitUntil);
-    const r = await interpretQuery(env, { db: env.DB, rules, waitUntil }, identity, content.join(" "));
-    if (r.degraded || r.quotaExceeded) cacheable = false;
-    if (r.quotaExceeded) note = r.quotaExceeded.message;
-    const i = r.interpreted;
-    const add = (field: string, values: string[], text: string) => {
-      if (!values.length || readings.some((x) => x.field === field)) return;
-      const def = fieldDef(field)!;
-      readings = [...readings, { text, field: def.name, level: def.level, values, labels: values, negated: false }];
-    };
-    const cts = i.cell_type.flatMap((c) => labelIdsFor(inputs.idx, inputs.facts, c));
-    add("cell_type", cts, i.cell_type.join(", "));
-    add("organism", i.organism.filter((o) => inputs.facts.vocab.organism.includes(o)), i.organism.join(", "));
-    add("tissue_group", i.tissue_group.filter((t) => inputs.facts.vocab.tissue_group.includes(t)), i.tissue_group.join(", "));
-    add("disease_group", i.disease_group.filter((t) => inputs.facts.vocab.disease_group.includes(t)), i.disease_group.join(", "));
-    add("assay", i.assay_family.filter((t) => inputs.facts.vocab.assay.includes(t)), i.assay_family.join(", "));
-    if (i.year_min !== null || i.year_max !== null) readings = [...readings, { text: "year", field: "year", level: "study", values: [`${i.year_min ?? ""}..${i.year_max ?? ""}`], labels: [], negated: false }];
-    if (r.source !== "vocabulary") {
-      source = `vocabulary+${r.source}`;
-      model = r.model;
+  const words = wordsForModel(nl.unparsed);
+  if (words.length && p.ai) {
+    const m = await readWordsWithModel(env, identity, waitUntil, p.q!, words, inputs.idx, inputs.facts);
+    if (m.degraded) cacheable = false;
+    if (m.note) note = m.note;
+    if (m.readings.length) {
+      nl = withShared(nl, m.readings, m.placed);
+      source = `vocabulary+${m.source}`;
+      model = m.model;
     }
   }
-  const where = toWhere(readings.filter((r) => r.field !== "year"));
-  const year = readings.find((r) => r.field === "year");
-  const withYear: Expr | null = year ? (where ? { and: [where, parseWhere({ year: year.values[0] })!] } : parseWhere({ year: year.values[0] })) : where;
-  const placed = new Set(readings.flatMap((r) => r.text.split(/[\s/,]+/)));
-  return { readings, unparsed: nl.unparsed.filter((w) => !placed.has(w)), source, model, note, amount: nl.amount, cacheable, where: withYear };
+  return {
+    readings: nl.readings,
+    unparsed: nl.unparsed,
+    used: nl.used,
+    notes: nl.notes,
+    ...(nl.groups ? { groups: nl.groups } : {}),
+    ...(nl.balance !== undefined ? { balance: nl.balance } : {}),
+    ...(nl.match ? { match: true } : {}),
+    source,
+    model,
+    note,
+    amount: nl.amount,
+    cacheable,
+    where: nl.where,
+  };
+}
+
+/** A comparison's groups with their own counts (donors and samples as well as cells) and the terms their filters cover. */
+export function groupsCounted(groups: NonNullable<NlParse["groups"]>, extra: Expr | null, query: CellQuery, inputs: Inputs): NonNullable<NlParse["groups"]> {
+  const one = (g: NonNullable<NlParse["groups"]>["a"]) => {
+    const where = g.where && extra ? { and: [g.where, extra] } : (g.where ?? extra);
+    const r = runCellQuery({ ...query, where, limit: 1, offset: 0 }, inputs.idx, inputs.facts);
+    return { ...g, counts: { cells: r.totals.cells, samples: r.totals.samples, studies: r.totals.studies, donors: donorsIn(r.perSample, inputs.facts) }, filters: r.filters };
+  };
+  return { a: one(groups.a), b: one(groups.b) };
+}
+
+/** What a response says about the question: the reading, the two groups of a comparison, and the words not used. */
+export function questionBody(q: string, nl: QuestionReading) {
+  return {
+    q,
+    readings: nl.readings,
+    unparsed: nl.unparsed,
+    used: nl.used,
+    ...(nl.notes.length ? { notes: nl.notes } : {}),
+    ...(nl.groups ? { groups: nl.groups } : {}),
+    ...(nl.balance !== undefined ? { balance: nl.balance } : {}),
+    ...(nl.match ? { match: true } : {}),
+    source: nl.source,
+    ...(nl.model ? { model: nl.model } : {}),
+    ...(nl.note ? { note: nl.note } : {}),
+    ...(nl.amount ? { amount: nl.amount } : {}),
+  };
 }
 
 export function json(status: number, body: unknown, headers: Record<string, string> = {}): Response {
@@ -180,7 +216,7 @@ export function json(status: number, body: unknown, headers: Record<string, stri
 export async function cellSearchResponse(env: AppEnv, identity: Identity, waitUntil: WaitUntil, p: ParsedRequest): Promise<Response> {
   const t0 = Date.now();
   const inputs = await loadInputs(env, waitUntil);
-  let nl: Awaited<ReturnType<typeof readQuestion>> | null = null;
+  let nl: QuestionReading | null = null;
   let where = p.query.where;
   if (p.q) {
     nl = await readQuestion(env, identity, waitUntil, p, inputs);
@@ -190,6 +226,8 @@ export async function cellSearchResponse(env: AppEnv, identity: Identity, waitUn
   const query: CellQuery = { ...p.query, where };
   const t1 = Date.now();
   const r = runCellQuery(query, inputs.idx, inputs.facts);
+  // each group of a comparison counted on its own: cells, samples, donors and studies, and the terms its filters cover
+  if (nl?.groups) nl = { ...nl, groups: groupsCounted(nl.groups, p.query.where, query, inputs) };
   const evalMs = Date.now() - t1;
   // per-cell ranges: the cell index's row scan (data Worker), on the samples with matching cells
   let rowScan: Record<string, unknown> | null = null;
@@ -217,7 +255,7 @@ export async function cellSearchResponse(env: AppEnv, identity: Identity, waitUn
   if (query.include_low_qc) params.set("include_low_qc", "1");
   const body = {
     query: { where: where ? JSON.parse(canonicalWhere(where)) : null, include_low_qc: query.include_low_qc, limit: query.limit, offset: query.offset },
-    ...(nl ? { question: { q: p.q, readings: nl.readings, unparsed: nl.unparsed, source: nl.source, ...(nl.model ? { model: nl.model } : {}), ...(nl.note ? { note: nl.note } : {}), ...(nl.amount ? { amount: nl.amount } : {}) } } : {}),
+    ...(nl ? { question: questionBody(p.q!, nl) } : {}),
     totals: r.totals,
     ...(rowScan ? { row_scan: rowScan } : {}),
     studies: r.studies,

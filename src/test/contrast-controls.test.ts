@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { CellIndex } from "../../functions/_shared/cells/atlas-index";
 import { buildFacts, hydrateFacts } from "../../functions/_shared/cells/sample-facts";
 import { canonicalWhere, leavesOf, parseWhere, QueryError } from "../../functions/_shared/cells/query";
-import { buildContrast, canonLevel, donorControl, parseRecurringRequest, recurringContrasts, sendable, suggestControls, type RecurringRequest } from "../../functions/_shared/cells/contrast";
+import { buildContrast, canonLevel, controlStates, donorControl, parseRecurringRequest, recurringContrasts, sendable, suggestControls, type RecurringRequest } from "../../functions/_shared/cells/contrast";
 import { contrastText } from "../../functions/_shared/cells/mcp";
 import { createTestD1 } from "./helpers/d1-sqlite";
 
@@ -160,6 +160,41 @@ describe("ranked controls", async () => {
     const none = contrast({ disease: "COVID-19" }, { donor_status: "healthy" });
     expect(none.donor_pairing.within_study.available).toBe(false);
     expect(none.donor_pairing.within_study.note).toMatch(/No donor/);
+  });
+
+  it("says what each control states, and never suggests one that states neither healthy nor untreated", () => {
+    const r = contrast({ contrast_group: "GSE10.c1:test" });
+    expect(r.controls.map((c) => [c.tier, c.states])).toEqual([[1, "the study's declared reference arm"], [4, null]]);
+    expect(r.notes.join(" ")).toMatch(/1 control does not state healthy or untreated cells/);
+    // dexamethasone in GSE10: the vehicle control is suggested; the same donor's other samples are listed after it
+    const d = contrast({ and: [{ perturbation_agent: "CHEBI:41879" }, { study: "GSE10" }] });
+    expect(d.suggested_control?.tier).toBe(3);
+    expect(d.controls.at(-1)?.states).toBeNull();
+    expect(controlStates(parseWhere({ donor_status: "healthy" }))).toBe("healthy donors");
+    expect(controlStates(parseWhere({ not: { disease: "COVID-19" } }))).toBeNull();
+  });
+
+  it("ranks controls inside group a's studies first, and reports how each matches", () => {
+    const r = contrast({ perturbation_agent: "CHEBI:41879" });
+    const top = r.controls[0];
+    expect(top.match.same_study).toBe(1);
+    expect(r.controls.every((c, i, all) => i === 0 || (all[i - 1].match.same_study > 0 ? 1 : 0) >= (c.match.same_study > 0 ? 1 : 0) || !c.states || !c.cells)).toBe(true);
+  });
+
+  it("says plainly when the design cannot support the comparison, counting donors and samples", () => {
+    const r = contrast({ disease: "COVID-19" });
+    expect(r.groups.map((g) => [g.samples, g.donors])).toEqual([[1, 0], [1, 0]]);
+    expect(r.verdict).toMatchObject({ supported: false, level: "none" });
+    expect(r.verdict.reasons[0]).toMatch(/1 sample from no recorded donor: a comparison across donors needs at least 3/);
+    expect(contrastText(r as never)).toMatch(/Verdict: the design cannot support this comparison/);
+  });
+
+  it("balances by sex: each side's strata, and filters keeping the ones both hold", () => {
+    const r = buildContrast({ a: parseWhere({ perturbation_agent: "CHEBI:41879" }), b: parseWhere({ perturbation_role: "vehicle control" }), scope: "any", include_low_qc: false, limit: 50, balance: ["sex", "donor"] }, index(), facts);
+    const sex = r.balance!.find((p) => p.field === "sex")!;
+    expect(sex.strata.map((x) => [x.value, x.a.samples, x.b.samples])).toEqual([["female", 3, 4]]);
+    expect(sex.note).toMatch(/Both groups hold female/);
+    expect(r.balance!.find((p) => p.field === "donor")!.strata[0].a.donors).toBe(1);
   });
 
   it("counts the donors the authors recorded in each control", () => {

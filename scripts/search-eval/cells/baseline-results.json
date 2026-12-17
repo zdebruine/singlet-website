@@ -2614,15 +2614,15 @@
   "type": "impossible",
   "split": "dev",
   "q": "spatial transcriptomics of mouse brain",
-  "filter": true,
+  "filter": false,
   "unused": true,
   "extras": true,
   "silent": [],
   "empty": false,
   "wrongEmpty": false,
-  "right": true,
+  "right": false,
   "got": "AND(assay=Spatial,tissue=UBERON:0000955)",
-  "want": "AND(assay=Spatial,tissue=UBERON:0000955)"
+  "want": "AND(assay=EFO:0010961,tissue=UBERON:0000955)"
  },
  {
   "id": "imp-08",

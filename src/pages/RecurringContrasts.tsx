@@ -8,9 +8,16 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { API_BASE } from "@/integrations/api/client";
 import { fieldName } from "@/integrations/api/cells";
 import { fmtInt } from "@/lib/catalog-display";
-import type { Covariate, RecurringGroup, RecurringResult } from "../../functions/_shared/cells/contrast";
+import type { ContrastKind, Covariate, RecurringGroup, RecurringResult } from "../../functions/_shared/cells/contrast";
 
 type Detail = RecurringResult["detail"];
+
+/** The kinds of contrast, in the order the list gives them (functions/_shared/cells/contrast.ts contrastKind). */
+const KINDS: { kind: ContrastKind; title: string; about: string }[] = [
+  { kind: "biology", title: "Biology", about: "A disease, treatment, tissue or genotype against its reference." },
+  { kind: "technical", title: "Technical", about: "Batch, run, library, chemistry or replicate: how the cells were measured, not what they are." },
+  { kind: "versus_rest", title: "One level against the rest", about: "One group against every other sample of its study, so the reference is a mixture." },
+];
 
 const COVARIATES: { id: Covariate; label: string }[] = [
   { id: "organism", label: "Species" },
@@ -225,17 +232,27 @@ const RecurringContrasts = () => {
         ) : (
           <>
             {r.groups.length > 0 ? (
-              <ol className="mt-8 max-w-3xl space-y-3" aria-label="Recurring contrasts">
-                {r.groups.map((g) => (
-                  <GroupRow key={g.key} g={g} hold={hold} />
-                ))}
-              </ol>
+              KINDS.filter((k) => r.groups.some((g) => (g.kind ?? "biology") === k.kind)).map((k) => (
+                <section key={k.kind} className="mt-8 max-w-3xl" aria-labelledby={`kind-${k.kind}`}>
+                  <h2 id={`kind-${k.kind}`} className="text-[15px] font-semibold text-foreground">
+                    {k.title}
+                  </h2>
+                  <p className="mt-1 text-[13px] text-muted-foreground">{k.about}</p>
+                  <ol className="mt-3 space-y-3" aria-label={k.title}>
+                    {r.groups
+                      .filter((g) => (g.kind ?? "biology") === k.kind)
+                      .map((g) => (
+                        <GroupRow key={g.key} g={g} hold={hold} />
+                      ))}
+                  </ol>
+                </section>
+              ))
             ) : (
               <p className="mt-8 text-muted-foreground">No comparison recurs with these settings. {hold.length ? "Hold fewer covariates fixed" : "Lower the number of studies"}.</p>
             )}
             {r.totals.groups > r.groups.length && (
               <p className="mt-3 max-w-3xl text-[13px] text-muted-foreground">
-                The first {fmtInt(r.groups.length)} of {fmtInt(r.totals.groups)}, most studies first.
+                The first {fmtInt(r.groups.length)} of {fmtInt(r.totals.groups)}: biology first, then technical, then against the rest; most studies first within each.
               </p>
             )}
             <div className="mt-8 max-w-3xl space-y-1 text-[13px] text-muted-foreground">

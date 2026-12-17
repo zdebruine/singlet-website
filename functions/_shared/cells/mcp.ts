@@ -9,7 +9,8 @@ import { fmt, fmtBytes, toolError, toolResult, type ToolResult } from "../mcp-co
 import { cellSearchResponse, fieldsBody, loadInputs, parseCellRequest, sliceResponse } from "./http";
 import { FIELDS } from "./fields";
 import { siteOrigin } from "../channel";
-import { buildContrast, parseContrastRequest } from "./contrast";
+import { parseContrastRequest } from "./contrast";
+import { contrastAnswer } from "./contrast-question";
 import { callExport, exportBase, exportLink, overBudget, parseExportRequest, planExport } from "./export";
 
 const FIELD_LIST = FIELDS.map((f) => `${f.name} (${f.level}${f.ontology ? `, ${f.ontology.join("/")}` : ""})`).join(", ");
@@ -81,10 +82,12 @@ export const CELL_TOOLS = [
     name: "build_contrast",
     title: "Build a natural contrast from any two filters",
     description:
-      "Two groups of cells, each a search_cells filter over any field (tissue, disease, cell type, sample_source, assay, perturbation_agent, design_level, contrast_group, donor_id, ...): where both groups occur in the same study (a within-study contrast, same lab and protocol) and where only one does (between studies). Give `b` too, or leave it out to have the best control used as `b`. Returns per group cells, samples and studies; `design` (within, between, mixed or empty); the studies holding both, with filters restricted to them; `controls`, every control group A has, best first (rank; tier 1-7: the study's declared reference arm, its curated design reference, a vehicle or non-targeting control, the same donor's other samples, healthy donors, adjacent normal, a cross-study covariate match), each with `where`, `why`, `confounds`, cells, samples, donors, studies and its design against A (with `b` given these are the alternatives to it; a control with no cells is listed last); `suggested_control`, the first of them, when `b` was left out; `confounds`, what the comparison as returned is confounded with, as {id, severity, note} with id study, vehicle_exposure, donor_pool or donor_status_unreliable; `donor_pairing`: within_study (donors the authors recorded with samples in both groups, and filters limiting both groups to them) and cross_study, always {available: false, status: \"unavailable\"} because no donor-identity key joins studies; a matched control for between-study groups; the curated contrasts the studies already hold (as ready filters); and what else differs between the groups. Every returned filter can be sent back unchanged: a list longer than 100 values comes split over an `or` of leaves, and a filter that would pass the 48-leaf limit is left out (null, or the control is not listed). Pass the filters to search_cells, get_cells_page, export_cells or back to build_contrast. The Python and R clients call the same endpoint (singlet.contrast / singlet::contrast). Not metered; no model.",
+      "Two groups of cells, each a search_cells filter over any field (tissue, disease, cell type, sample_source, assay, perturbation_agent, design_level, contrast_group, donor_id, ...): where both groups occur in the same study (a within-study contrast, same lab and protocol) and where only one does (between studies). Give `b` too, or leave it out to have the best control used as `b`, or give the contrast in words as `question`. Returns per group cells, samples, donors and studies; `verdict` (supported, level within-study / between-study / none, and the reasons: fewer than 3 donors on a side, no study holding both, a control that does not state healthy or untreated cells); `design` (within, between, mixed or empty); the studies holding both, with filters restricted to them; `controls`, every control group A has, best first (rank; tier 1-7: the study's declared reference arm, its curated design reference, a vehicle or non-targeting control, the same donor's other samples, healthy donors, adjacent normal, a cross-study covariate match), each with `where`, `why`, `states` (what the control says its cells are: healthy donors, untreated or vehicle, the declared reference arm, adjacent normal; null when it says none, and then it is listed last and never suggested), `match` (same_study, tissue, assay, age, sex, each 0-1; ranked by same study first, then tier, then those), `confounds`, cells, samples, donors, studies and its design against A (with `b` given these are the alternatives to it; a control with no cells is listed last); `suggested_control`, the first of them, when `b` was left out; `confounds`, what the comparison as returned is confounded with, as {id, severity, note} with id study, vehicle_exposure, donor_pool or donor_status_unreliable; `donor_pairing`: within_study (donors the authors recorded with samples in both groups, and filters limiting both groups to them) and cross_study, always {available: false, status: \"unavailable\"} because no donor-identity key joins studies; a matched control for between-study groups; the curated contrasts the studies already hold (as ready filters); and what else differs between the groups. Every returned filter can be sent back unchanged: a list longer than 100 values comes split over an `or` of leaves, and a filter that would pass the 48-leaf limit is left out (null, or the control is not listed). Pass the filters to search_cells, get_cells_page, export_cells or back to build_contrast. The Python and R clients call the same endpoint (singlet.contrast / singlet::contrast). Not metered; no model.",
     inputSchema: {
       type: "object",
       properties: {
+        question: { type: "string", description: "The contrast in words instead of filters (\"IPF vs healthy lung fibroblasts\", \"Alzheimer's microglia with age-matched controls\"), read by the same vocabulary reader as search_cells' question, with no model. The reading is returned under `reading` and named in `notes`; words it could not place are listed there." },
+        balance: { type: "array", items: { type: "string", enum: ["sex", "age_band", "donor"] }, description: "Even the groups out on these: each field's strata on both sides and filters keeping the strata both hold (`balance`). Read from the question when it says \"balanced by sex\" or \"age-matched\"." },
         a: { ...WHERE_PROP, description: "Group A (the case). " + WHERE_PROP.description },
         b: { ...WHERE_PROP, description: "Group B (the reference). Leave out to have the control of A suggested. Same syntax as a." },
         scope: { type: "string", enum: ["any", "within", "between"], description: "within: only studies holding both groups; between: list single-group studies too (default any)." },
@@ -92,7 +95,6 @@ export const CELL_TOOLS = [
         include_low_qc: { type: "boolean" },
         limit: { type: "integer", minimum: 1, maximum: 500, description: "Studies listed (default 50)." },
       },
-      required: ["a"],
       additionalProperties: false,
     },
     annotations: { title: "Build a natural contrast", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
@@ -359,7 +361,8 @@ export async function buildContrastTool(env: AppEnv, waitUntil: WaitUntil, args:
   try {
     const req = parseContrastRequest(new URL(`${siteOrigin()}/api/cells/contrast`), args);
     const inputs = await loadInputs(env, waitUntil);
-    j = buildContrast(req, inputs.idx, inputs.facts) as unknown as Record<string, any>;
+    if (!req.a && !req.question) throw new Error("Give `a` (a filter) or `question` (the contrast in words).");
+    j = contrastAnswer(req, inputs.idx, inputs.facts) as unknown as Record<string, any>;
   } catch (e) {
     return toolError(e instanceof Error ? e.message : String(e));
   }
@@ -370,7 +373,9 @@ export async function buildContrastTool(env: AppEnv, waitUntil: WaitUntil, args:
 export function contrastText(j: Record<string, any>): string {
   const L: string[] = [];
   const [a, b] = j.groups;
-  L.push(`${a.name}: ${fmt(a.cells)} cells in ${fmt(a.samples)} samples of ${fmt(a.studies)} studies. ${b.name}: ${fmt(b.cells)} cells in ${fmt(b.samples)} samples of ${fmt(b.studies)} studies.`);
+  const side = (g: any) => `${g.name}: ${fmt(g.cells)} cells in ${fmt(g.samples)} samples${g.donors !== undefined ? ` from ${fmt(g.donors)} recorded donors` : ""} of ${fmt(g.studies)} studies.`;
+  L.push(`${side(a)} ${side(b)}`);
+  if (j.verdict) L.push(`Verdict: ${j.verdict.supported ? `supported, ${j.verdict.level}` : "the design cannot support this comparison"}.${j.verdict.reasons.length ? ` ${j.verdict.reasons.join(" ")}` : ""}`);
   if (j.suggested_control) L.push(`${b.name} was suggested: ${j.suggested_control.why}. Filter: ${JSON.stringify(j.suggested_control.where)}`);
   const w = j.within_study;
   const design = { within: "Every study holding a group holds both: a within-study contrast.", between: "No study holds both groups: a between-study contrast, so correct for study.", mixed: "Some studies hold both groups.", empty: "One group matches no cells." }[j.design as string];
@@ -388,8 +393,13 @@ export function contrastText(j: Record<string, any>): string {
     L.push("", `Controls for ${a.name}, best first (rank, tier; pass \`where\` as b):`);
     for (const c of j.controls.slice(0, 8)) {
       const conf = c.confounds?.length ? `; confounded with ${c.confounds.map((x: any) => x.id).join(", ")}` : "";
-      L.push(`- ${c.rank}. tier ${c.tier} (${c.tier_name}): ${c.why}; ${fmt(c.cells)} cells in ${fmt(c.samples)} samples, ${fmt(c.donors ?? 0)} donors, ${fmt(c.studies)} studies; ${c.design} against ${a.name}${conf}. where = ${JSON.stringify(c.where)}`);
+      L.push(`- ${c.rank}. tier ${c.tier} (${c.tier_name}): ${c.why}; ${c.states ? `states ${c.states}` : "states neither healthy nor untreated"}; ${c.match ? `${Math.round(100 * c.match.same_study)}% in ${a.name}'s studies;` : ""} ${fmt(c.cells)} cells in ${fmt(c.samples)} samples, ${fmt(c.donors ?? 0)} donors, ${fmt(c.studies)} studies; ${c.design} against ${a.name}${conf}. where = ${JSON.stringify(c.where)}`);
     }
+  }
+  for (const p of j.balance ?? []) {
+    L.push("", `Balance by ${p.field.replace("_", " ")}: ${p.note}`);
+    for (const x of p.strata) L.push(`- ${x.value}: ${a.name} ${fmt(x.a.samples)} samples, ${fmt(x.a.donors)} donors; ${b.name} ${fmt(x.b.samples)} samples, ${fmt(x.b.donors)} donors`);
+    if (p.where) L.push(`Filters: a = ${JSON.stringify(p.where.a)}; b = ${JSON.stringify(p.where.b)}`);
   }
   const dp = j.donor_pairing;
   if (dp) {
