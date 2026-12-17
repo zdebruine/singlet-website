@@ -1,0 +1,36 @@
+"@context": https://schema.org
+"@type": SoftwareApplication
+"@id": https://github.com/zdebruine/singlet-website
+identifier: zdebruine/singlet-website
+name: singlet.bio
+description: >-
+  Search and load public single-cell RNA-seq studies from NCBI GEO, reprocessed from all of their raw reads with one
+  pipeline. Tools return study and sample metadata, QC, per-cell labels (Cell Ontology cell type, chromosomal sex,
+  genetic ancestry), cell counts, download links and one-line Python and R loaders. Data is CC0; the read-only
+  endpoint needs no account.
+codeRepository: https://github.com/zdebruine/singlet-website
+url: https://singlet.bio/mcp/public
+maintainer:
+  - "@type": Person
+    name: Zachary DeBruine
+license: https://spdx.org/licenses/MIT.html
+applicationCategory: Health
+keywords:
+  - single-cell
+  - scRNA-seq
+  - transcriptomics
+  - gene expression
+  - GEO
+  - cell atlas
+  - Cell Ontology
+  - datasets
+programmingLanguage:
+  - TypeScript
+softwareHelp:
+  "@type": CreativeWork
+  url: https://singlet.bio/docs/mcp
+featureList:
+  - Search studies by organism, tissue, disease, assay and called cell type
+  - Study and sample metadata, QC and completeness
+  - Cell counts and cell export by label
+  - Download links, manifests and Python/R loaders

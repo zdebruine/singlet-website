@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "singlet-bio": {
+      "type": "http",
+      "url": "https://singlet.bio/mcp/public"
+    }
+  }
+}

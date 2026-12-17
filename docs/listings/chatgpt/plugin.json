@@ -1,0 +1,25 @@
+{
+  "name": "singlet-bio",
+  "displayName": "singlet.bio",
+  "shortDescription": "Public single-cell RNA-seq",
+  "longDescription": "singlet.bio is a catalog of public single-cell RNA-seq studies from NCBI GEO, reprocessed from all of their raw reads in SRA with one pipeline. Each sample has count matrices, a per-cell table, QC and provenance, with per-cell labels for cell type (Cell Ontology), chromosomal sex and genetic ancestry. The data is CC0.\n\nAsk for studies or cells in plain English or with filters (organism, tissue, disease, assay, cell type), read a study's samples, conditions, QC and completeness, and get the download link and the one-line Python or R command that loads it. Export a download manifest for many studies, or matching cells as 10x-style files. Every number is computed from the catalog.",
+  "developerName": "DeBruine Lab, Grand Valley State University",
+  "category": "Research",
+  "websiteURL": "https://singlet.bio",
+  "supportURL": "https://github.com/zdebruine/singlet-website/issues",
+  "privacyPolicyURL": "https://singlet.bio/privacy",
+  "termsOfServiceURL": "https://singlet.bio/terms",
+  "defaultPrompt": [
+    "Find single-cell datasets of human lung fibrosis with healthy controls",
+    "What is in GSE138867, and how do I load it in Python?",
+    "How many T cells from human blood are in the atlas, by disease?"
+  ],
+  "keywords": ["single-cell", "scRNA-seq", "RNA-seq", "GEO", "SRA", "gene expression", "cell atlas", "bioinformatics", "genomics", "AnnData", "Seurat", "Cell Ontology", "datasets", "CC0"],
+  "logo": "assets/logo.png",
+  "composerIcon": "assets/icon.png",
+  "extensions": {
+    "com.openai": {
+      "auth": { "type": "none" }
+    }
+  }
+}

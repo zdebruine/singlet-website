@@ -7,13 +7,11 @@
 import { serverError } from "../../_shared/errors";
 import { corsOk, handleOptions } from "../../_shared/cors";
 import { cachedJson, metaCached } from "../../_shared/cache";
-import { computeLayerStats } from "../../_shared/layers-core";
+import { computeLayerStats, LAYER_STATS_KEY, LAYER_STATS_MAX_AGE_MS } from "../../_shared/layers-core";
 
 interface Env {
   DB: D1Database;
 }
-
-const MAX_AGE_MS = 12 * 3600 * 1000;
 
 export const onRequestGet: PagesFunction<Env> = async ({ env, request, waitUntil }) =>
   cachedJson(
@@ -21,7 +19,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, request, waitUntil
     waitUntil,
     async () => {
       try {
-        return corsOk(await metaCached(env.DB, waitUntil, "stats:layers:v4", MAX_AGE_MS, () => computeLayerStats(env.DB)));
+        return corsOk(await metaCached(env.DB, waitUntil, LAYER_STATS_KEY, LAYER_STATS_MAX_AGE_MS, () => computeLayerStats(env.DB)));
       } catch (e) {
         return serverError(e, "stats/layers");
       }

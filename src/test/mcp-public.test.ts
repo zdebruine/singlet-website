@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const nlSearch = vi.hoisted(() => vi.fn(async () => ({ ok: false as const, status: 503, error: "stub", message: "stubbed search" })));
 vi.mock("../../functions/_shared/nl-search-core", async (orig) => ({ ...(await orig<typeof import("../../functions/_shared/nl-search-core")>()), nlSearch }));
 
-import { onRequestPost as mcpPost } from "../../functions/mcp";
+import { onRequestPost as mcpPost, publicDescription } from "../../functions/mcp";
 import { onRequestGet as publicGet, onRequestPost as publicPost } from "../../functions/mcp/public";
 import { createTestD1 } from "./helpers/d1-sqlite";
 
@@ -54,7 +54,12 @@ describe("/mcp/public", () => {
     expect(full.map((t) => t.name)).toContain("save_cohort");
     expect(open.map((t) => t.name)).not.toContain("save_cohort");
     expect(open.length).toBe(full.length - 1);
-    for (const t of open) expect(t, t.name).toEqual(full.find((f) => f.name === t.name));
+    for (const t of open) {
+      const f = full.find((x) => x.name === t.name)!;
+      expect(t, t.name).toEqual({ ...f, description: publicDescription(f.description) });
+      expect(t.description, t.name).not.toMatch(/needs (a free singlet\.bio|an) account/i);
+    }
+    expect(full.find((t) => t.name === "search_datasets")!.description).toMatch(/Needs a free singlet\.bio account/);
   });
 
   it("refuses save_cohort and writes nothing", async () => {

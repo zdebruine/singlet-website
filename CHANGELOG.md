@@ -2,6 +2,14 @@
 
 Changes to what singlet.bio publishes. Newest first.
 
+## 2026-12-17 — The connector reads everything the study pages show
+
+`get_study` pages through every sample (`sample_offset`, `gsm_ids`) and returns each sample's organism, assay, runs and
+structured facts, the labels called from the cells, authors, completeness, the Croissant URL and, on request, related studies.
+`search_datasets` returns the search page's filter counts with `facets: true`; `get_atlas_stats` adds the layer counts.
+The server describes itself with a description, website and icons (MCP version 1.2.0). On `/mcp/public` the tool descriptions
+no longer say an account is needed.
+
 ## 2026-12-11 — A simpler home page, and Get started in one card
 
 The home page's first screen fills the window and holds Get started: Claude, ChatGPT, Claude Code, Codex, Cursor, GitHub
