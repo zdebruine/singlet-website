@@ -77,8 +77,8 @@ export function balancedParts(samples: UniSample[], target: number, where: unkno
   }));
 }
 
-/** Every file of `plan` in every layer, joined into one zip and saved. Reports progress through `show`. */
-export async function runDownload(plan: Part[], layers: string[], signal: AbortSignal, show: (s: DlState) => void): Promise<DlState> {
+/** Every file of `plan` in every layer, joined into one zip and saved. Reports progress through `show`. `tag` ends the file's name. */
+export async function runDownload(plan: Part[], layers: string[], signal: AbortSignal, show: (s: DlState) => void, tag?: string): Promise<DlState> {
   const queue = layers.flatMap((layer) => plan.map((p) => ({ layer, p })));
   const files: string[] = [];
   const got_: { blob: Blob; name: string; layer: string }[] = [];
@@ -138,7 +138,7 @@ export async function runDownload(plan: Part[], layers: string[], signal: AbortS
   });
   if (!got_.length) throw new Error("No cells came back.");
   // one file: the parts joined in the browser (each layer, and each species, its own folder inside)
-  const name = got_[0].name.replace(/_part\d+(?=\.zip$)/, "");
+  const name = got_[0].name.replace(/_part\d+(?=\.zip$)/, "").replace(/(?=\.zip$)/, tag ? `_${tag}` : "");
   const size = got_.reduce((a, g) => a + g.blob.size, 0);
   let apart = false;
   if (got_.length === 1) saveBlob(got_[0].blob, name);

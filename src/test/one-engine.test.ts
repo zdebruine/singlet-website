@@ -11,7 +11,7 @@ import { groupsCounted, questionBody, readQuestion, type Inputs, type ParsedRequ
 import { contrastAnswer } from "../../functions/_shared/cells/contrast-question";
 import { canonicalWhere, runCellQuery } from "../../functions/_shared/cells/query";
 import { Cube, type CubeWire } from "../../src/lib/cube";
-import { readComparison } from "../../src/lib/question-groups";
+import { fromAnswer, merge } from "../../src/lib/contrasts";
 import type { FindAnswer } from "../../src/lib/find-api";
 import type { AppEnv } from "../../functions/_shared/env";
 import type { Identity } from "../../functions/_shared/identity";
@@ -55,13 +55,15 @@ describe("one engine for a comparison question", { timeout: 60_000 }, () => {
 
       // the page: the same groups, and the samples it keeps for each are the samples the server counts
       const answer = { query: { where: read.where }, question: body, totals: { cells: 0, samples: 0, studies: 0 }, filters: [] } as unknown as FindAnswer;
-      const cmp = readComparison(cube, answer)!;
-      expect(cmp.groups.map((g) => key(g.where))).toEqual(want);
+      const page = fromAnswer(cube, answer);
+      expect(page.contrasts).toHaveLength(1);
+      const sides = [page.contrasts[0].a, page.contrasts[0].b];
       for (const [i, g] of [nl.groups!.a, nl.groups!.b].entries()) {
         const per = runCellQuery({ where: g.where, include_low_qc: false, limit: 1, offset: 0 }, idx, facts).perSample;
         const server = new Set<string>();
         per.forEach((n, s) => n > 0 && server.add(facts.gsm[s]));
-        expect(new Set(cmp.groups[i].gsms), `${q}: group ${i ? "b" : "a"}`).toEqual(server);
+        const kept = cube.tally(merge(page.shared, sides[i].c)).perSample;
+        expect(new Set(cube.w.samples.gsm.filter((_, s) => kept[s] > 0)), `${q}: group ${i ? "b" : "a"}`).toEqual(server);
       }
     });
   }
@@ -91,6 +93,6 @@ describe("one engine for a comparison question", { timeout: 60_000 }, () => {
     expect(read("functions/api/cells/contrast.ts")).toContain("contrastAnswer(");
     expect(read("functions/_shared/cells/mcp.ts")).toContain("contrastAnswer(");
     expect(read("functions/_shared/cells/http.ts")).toMatch(/readQuestion[\s\S]*parseCellQuestion\(p\.q!/);
-    expect(read("src/pages/Find.tsx")).toContain("readComparison(cube, readQ.data?.answer)");
+    expect(read("src/pages/Find.tsx")).toContain("fromAnswer(cube, answer)");
   });
 });

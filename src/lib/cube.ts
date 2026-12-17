@@ -254,6 +254,9 @@ export interface Recount {
   ms: number;
 }
 
+/** The cells each sample keeps, and their totals: the part of a recount a download, a comparison and the studies table need. */
+export type Tally = Pick<Recount, "cells" | "samples" | "studies" | "perSample">;
+
 type Rows = { s: ArrayLike<number>; ct: ArrayLike<number>; sex: ArrayLike<number>; anc: ArrayLike<number>; n: ArrayLike<number> };
 const u32 = (a: ArrayLike<number>) => (a instanceof Uint32Array ? a : Uint32Array.from(a));
 const u16 = (a: ArrayLike<number>) => (a instanceof Uint16Array ? a : Uint16Array.from(a));
@@ -524,6 +527,53 @@ export class Cube {
     const g = new Uint8Array(this.nSamples);
     for (let i = 0; i < this.nSamples; i++) if ((!c.low && this.qcTier[i]) || (c.keep && !c.keep.has(i))) g[i] = 1;
     return g;
+  }
+
+  /**
+   * The cells each sample keeps under the choices, and nothing else: what a comparison's groups and the studies table need, at a
+   * fraction of a full recount. A left-out study is left out here as in `recount`.
+   */
+  tally(c: Choices): Tally {
+    const S = this.nSamples;
+    const gone = this.gone(c);
+    const study = this.w.samples.study;
+    const set = FIELDS.filter((f) => f.level === "sample" && c.out[f.key]?.size).map((f) => ({ codes: this.sampleCodes[f.key], out: c.out[f.key] }));
+    const ok = new Uint8Array(S);
+    for (let i = 0; i < S; i++) {
+      if (gone[i] || c.studies.has(study[i])) continue;
+      const a = this.ages[i];
+      if (Number.isNaN(a) ? c.noAge : c.age && !(a >= c.age[0] && a <= c.age[1])) continue;
+      const y = this.years[i];
+      if (c.year && (!y || y < c.year[0] || y > c.year[1])) continue;
+      if (set.every((f) => samplePasses(f.codes[i], f.out))) ok[i] = 1;
+    }
+    const ctOut = this.ctOutMask(c);
+    const sexOut = c.out.sex ?? new Set<number>();
+    const ancOut = c.out.ancestry ?? new Set<number>();
+    const sexes = Uint8Array.from({ length: 256 }, (_, k) => (sexOut.has(k) ? 1 : 0));
+    const ancs = Uint8Array.from({ length: 256 }, (_, k) => (ancOut.has(k) ? 1 : 0));
+    const ranged = this.qcBasis !== "none";
+    const perSample = new Float64Array(S);
+    for (let r = 0; r < this.n; r++) {
+      const i = this.s[r];
+      if (!ok[i] || ctOut[this.ct[r]] || sexes[this.sex[r]] || ancs[this.anc[r]]) continue;
+      perSample[i] += ranged ? this.cells[r] * this.qc[r] : this.cells[r];
+    }
+    return this.totals(perSample);
+  }
+
+  /** The totals of a per-sample count. */
+  totals(perSample: Float64Array): Tally {
+    let cells = 0;
+    let samples = 0;
+    const studies = new Set<number>();
+    for (let i = 0; i < perSample.length; i++)
+      if (perSample[i] > 0) {
+        cells += perSample[i];
+        samples++;
+        studies.add(this.w.samples.study[i]);
+      }
+    return { cells: Math.round(cells), samples, studies: studies.size, perSample };
   }
 
   /**

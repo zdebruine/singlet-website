@@ -12,6 +12,7 @@ vi.mock("@/components/auth/AccountMenu", () => ({ AccountMenu: () => null }));
 
 import Index from "../pages/Index";
 import Find, { activeFields } from "../pages/Find";
+import { WAYS } from "../components/find/GetCells";
 import { FIELDS, noChoices, type Cube } from "@/lib/cube";
 import { describeFields } from "@/lib/choices";
 import { FIGURE_LABELS } from "@/components/landing/AtlasFigure";
@@ -157,78 +158,62 @@ describe("home page", () => {
   });
 });
 
-// The search page is the atlas explorer: every cell checked to start, the prompt (read by AI, never said above the panels), one
-// example to try (a different one on each visit, owner 2026-12-14), every field listed and folded, cell type open from the build's
-// counts, a search's fields first and open (owner 2026-12-15), and a footer with the licenses and the credit only (no counts).
+// The search page: the prompt (read by AI, never said above the filters), one example to try (a different one on each visit, owner
+// 2026-12-14), a bar of filters with nothing set, the count with three ways to take the cells, and the studies in a table whose columns
+// the visitor picks (owner 2026-12-16).
 describe("search page", () => {
   it("opens on the prompt and one example, with no AI toggle or keyword mode", () => {
     localStorage.clear();
     const { container } = renderSearch();
-    // a chat box: two lines tall to start (it grows as you type)
-    expect(container.querySelector('textarea[aria-label="Describe the cells you need"]')?.getAttribute("rows")).toBe("2");
+    // one line tall to start; it grows as you type
+    expect(container.querySelector('textarea[aria-label^="Describe the cells you need"]')?.getAttribute("rows")).toBe("1");
     const tries = [...container.querySelectorAll(".said .try a")].map((a) => a.textContent);
     expect(tries).toHaveLength(1);
     // the next visit offers another example
     const again = renderSearch().container.querySelector(".said .try a")?.textContent;
     expect(again).not.toBe(tries[0]);
-    expect(container.querySelector(".aitog")).toBeNull();
-    expect(container.querySelector(".top")?.textContent).not.toMatch(/research preview|preview|\bAI\b|keyword/i);
+    expect(container.querySelector(".field")?.textContent).not.toMatch(/\bAI\b/);
     expect(container.textContent).not.toMatch(/research preview|keyword/i);
   });
 
-  it("lists every field folded to a line that says what is set, cell type open, with no way to hide fields", () => {
+  it("has a pill for the filters asked for most, with nothing set, and the rest one click away", () => {
     const { container } = renderSearch();
-    const heads = () => [...container.querySelectorAll(".side .p h3.fh button")] as HTMLButtonElement[];
-    const head = (t: string) => heads().find((h) => h.querySelector(".ft")?.textContent === t);
-    for (const t of ["Cell type", "Tissue", "Disease", "Species", "Sex", "Age and stage", "Ancestry", "Donor", "Assay", "Year"]) expect(head(t), t).toBeDefined();
-    // organs are the top level of Tissue, versions sit under their assay, and age is the chart over the stages
-    for (const t of ["Organ", "Age", "Development stage", "Assay family", "Chemistry"]) expect(head(t), t).toBeUndefined();
-    expect(heads().length).toBe(19);
-    expect(heads()[0].querySelector(".ft")?.textContent).toBe("Cell type");
-    expect(heads().filter((h) => h.getAttribute("aria-expanded") === "true")).toHaveLength(1);
-    expect(container.querySelector("button.morefields")).toBeNull();
-    expect(container.querySelector(".headline .n")?.textContent).toMatch(/^\d{1,3}(,\d{3}){2,}$/);
-    // cell type opens first, drawn from the build's counts; the others say "any" until something is set
-    expect(head("Cell type")!.getAttribute("aria-expanded")).toBe("true");
-    expect(container.querySelectorAll(".bars .r").length).toBeGreaterThan(5);
-    expect(head("Tissue")!.getAttribute("aria-expanded")).toBe("false");
-    // unset fields still announce it, and add their coverage after it
-    expect(head("Tissue")!.querySelector(".fs")?.textContent).toMatch(/^any( \u00b7 recorded for .+ of cells)?$/);
-    const before = container.querySelectorAll(".bars .r").length;
-    fireEvent.click(head("Tissue")!);
-    expect(head("Tissue")!.getAttribute("aria-expanded")).toBe("true");
-    expect(container.querySelectorAll(".bars .r").length).toBeGreaterThan(before);
-    // counts in at most four characters, the exact number on hover
-    for (const v of container.querySelectorAll(".bars .r .v")) expect((v.textContent ?? "").length).toBeLessThanOrEqual(4);
-    // studies a page at a time
-    expect(container.querySelectorAll(".studies tbody tr").length).toBe(25);
+    const pills = [...container.querySelectorAll(".bar .pill")].map((p) => p.textContent?.trim());
+    expect(pills).toEqual(["Cell type", "Tissue", "Disease", "Species", "Assay", "Sex", "Age", "Sample source", "Perturbation", "More filters"]);
+    expect(container.querySelector(".bar .pill.on")).toBeNull();
+    expect(container.querySelector(".strip .n")?.textContent).toMatch(/^\d{1,3}(,\d{3}){2,}$/);
     expect(container.textContent).not.toMatch(/\bonly\b/);
+    // the values come with the atlas: a panel opened before it says so
+    fireEvent.click(container.querySelector('[data-pill="bar.tissue"] .pt')!);
+    expect(container.querySelector('.fpop[role="dialog"]')?.getAttribute("aria-label")).toBe("Tissue");
   });
 
-  it("offers three ways to get the cells, each a title and its logos; the chosen one says what it gives and needs", () => {
+  it("says what each way to take the cells is, in plain words", () => {
     const { container } = renderSearch();
     const ways = [...container.querySelectorAll(".get .way")];
-    expect(ways.map((w) => w.querySelector(".wt .long")?.textContent)).toEqual(["Download a file", "Ask your AI assistant", "Load in Python or R"]);
-    // the narrow panel beside the studies uses the short names
-    expect(ways.map((w) => w.querySelector(".wt .short")?.textContent)).toEqual(["Download", "AI assistant", "Python or R"]);
-    expect(container.querySelector(".get .way .wb")).toBeNull();
-    expect(container.textContent).not.toMatch(/Best for/);
-    expect(ways.map((w) => w.querySelectorAll(".wi img").length)).toEqual([0, 4, 2]);
-    const intro = container.querySelectorAll(".get .wayi");
-    expect(intro).toHaveLength(1);
-    expect(intro[0].textContent?.length).toBeGreaterThan(30);
-    expect(intro[0].querySelector(".wn")?.textContent).toMatch(/Free/);
+    expect(ways.map((w) => w.querySelector("b")?.textContent)).toEqual(["Download a file", "Analyze with AI", "Load in Python or R"]);
+    for (const w of ways) expect(w.querySelector("small")?.textContent?.length).toBeGreaterThan(10);
+    for (const w of WAYS) {
+      expect(w.body.length).toBeGreaterThan(60);
+      expect(w.need).toMatch(/^Free/);
+    }
   });
 
-  it("puts the count straight over the studies, with a bar that jumps to each part on a phone", () => {
+  it("lists the studies a page at a time, with columns to pick and sort by", () => {
+    localStorage.clear();
     const { container } = renderSearch();
-    expect(container.querySelector(".studies h3")).toBeNull();
-    expect(container.querySelector(".studies th.acc")?.textContent).toMatch(/^Study/);
-    const jump = [...container.querySelectorAll('nav.jump[aria-label="On this page"] button')].map((b) => b.textContent);
-    expect(jump).toHaveLength(3);
-    expect(jump[0]).toBe("Fields");
-    expect(jump[1]).toMatch(/^Studies · [\d,]+$/);
-    expect(jump[2]).toBe("Get cells");
+    expect(container.querySelectorAll(".studies tbody tr").length).toBe(25);
+    const heads = () => [...container.querySelectorAll(".studies thead th")].map((h) => h.textContent);
+    expect(heads()).toEqual(["Keep", "Study", "Title", "Tissue", "Disease", "Assay", "Samples", "Cells"]);
+    expect(container.querySelector('.studies th[aria-sort="descending"]')?.textContent).toBe("Cells");
+    fireEvent.click([...container.querySelectorAll("button")].find((b) => b.textContent?.trim() === "Columns")!);
+    const boxes = [...container.querySelectorAll(".menu label")];
+    expect(boxes.length).toBeGreaterThan(20);
+    fireEvent.click(boxes.find((b) => b.textContent === "Year")!.querySelector("input")!);
+    expect(heads()).toContain("Year");
+    // the choice is kept for the next visit
+    expect(JSON.parse(localStorage.getItem("singlet:find:columns")!)).toContain("year");
+    localStorage.clear();
   });
 
   it("says what a search set, field by field, for its chips", () => {

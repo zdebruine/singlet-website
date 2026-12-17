@@ -55,7 +55,7 @@ function renderedIds(pathname: string): Set<string> {
 
 /** Every "/docs…#anchor" the search page and its parts link to. */
 function searchPageTargets(): string[] {
-  const src = ["src/pages/Find.tsx", "src/components/find/parts.tsx"].map((f) => fs.readFileSync(f, "utf8")).join("\n");
+  const src = ["src/pages/Find.tsx", ...fs.readdirSync("src/components/find").map((f) => `src/components/find/${f}`)].map((f) => fs.readFileSync(f, "utf8")).join("\n");
   const literal = [...src.matchAll(/["'`](\/docs[^"'`\s#]*#[\w-]+)["'`]/g)].map((m) => m[1]);
   return [...new Set([...literal, ...FIELDS.map((f) => f.doc), ...LAYERS.map((l) => l.doc)])];
 }
