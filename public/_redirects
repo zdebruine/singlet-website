@@ -17,6 +17,7 @@
 # extension on purpose: Pages answers a rule that points at "/spa.html" with a redirect to "/spa", which loops.
 /browse          /spa   200
 /search          /spa   200
+/explore         /spa   200
 /cells           /spa   200
 /analyze         /spa   200
 /analyze/*       /spa   200
