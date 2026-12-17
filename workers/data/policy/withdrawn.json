@@ -1,6 +1,7 @@
 {
   "version": "withdrawn-2026-12-13+withdraw-private-20261214+withdraw-species-20261214+withdraw-librarytype-20261214+withhold-nonhost-reads-20261216+withhold-nonhost-orphans-20261216+withdraw-private-20261217+withdraw-librarytype-20261217",
   "withheld_studies": [
+    "GSE163367",
     "GSE303934",
     "GSE350364",
     "GSE273045",
@@ -729,6 +730,12 @@
     "s1/s/GSM7453675/9fad04b11d39a7b09812842334fd53a3.s1",
     "s1/s/GSM7453677/b6e8b86ef3981cba0fdbb824a4e41ed2.s1",
     "s1/s/GSM9131815/57f75fe0659250cd555beebfecbb37b7.s1",
-    "s1/s/GSM9131819/53419468fd22e1c61ae896e1a0f0ae22.s1"
+    "s1/s/GSM9131819/53419468fd22e1c61ae896e1a0f0ae22.s1",
+    "s1/s/GSM4977697/004fe21f609cf29f992138bf6a733461.s1",
+    "s1/a/GSM4977697/9f729fd291373d0634b75072568c2f72.parquet",
+    "s1/s/GSM4977698/e4665b112896f26a4d3a851cf91a2c09.s1",
+    "s1/a/GSM4977698/f79494b2432ba64df6ea7e5269382070.parquet",
+    "s1/s/GSM4977699/307d3125f3040f73ed26552392ac193f.s1",
+    "s1/a/GSM4977699/05e9910fbdafadc8d74c80c03711bd3e.parquet"
   ]
 }
