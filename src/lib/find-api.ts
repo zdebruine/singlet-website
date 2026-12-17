@@ -23,7 +23,7 @@ export interface Reading {
 
 export interface FindAnswer {
   query: { where: unknown };
-  question?: { q: string; readings: Reading[]; unparsed: string[]; source: string; note?: string };
+  question?: { q: string; readings: Reading[]; unparsed: string[]; notes?: string[]; source: string; note?: string };
   totals: { cells: number; samples: number; studies: number };
   filters: { field: string; values: { value: string; ids?: string[]; labels?: (string | null)[] }[]; exact?: boolean; covered?: string[] }[];
   relaxations?: { filter: string; alone: number; without: number }[];

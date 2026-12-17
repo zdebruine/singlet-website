@@ -19,7 +19,8 @@
  *
  * A side may leave out the noun the other side ends on ("CD4 vs CD8 T cells"): it is read with it. A question may make several
  * comparisons: "A vs B vs healthy" and "A and B vs healthy" are A and B each against healthy; with no control named, each is set
- * against the last ("CD4 vs CD8 vs NK cells"). `contrasts` then lists them all and `groups` is the first.
+ * against the last ("CD4 vs CD8 vs NK cells"). "COPD vs healthy and lupus vs healthy" is two comparisons, each read by itself; what only
+ * the end of the question names ("... in blood") holds for all of them. `contrasts` then lists them all and `groups` is the first.
  */
 import { fieldDef } from "./fields";
 import type { CellIndex } from "./atlas-index";
@@ -287,6 +288,69 @@ function chain(text: string, idx: CellIndex, facts: SampleFacts, used: string[],
   return several(parts, ctrl >= 0 ? undefined : `Each group is compared with the last one named (${sideName(own[ref])}).`);
 }
 
+/** "COPD vs healthy and lupus vs healthy": the pieces that each hold one comparison, or null when the question is not such a list. */
+export function listedComparisons(text: string): string[] | null {
+  const marks = (s: string) => s.match(new RegExp(MARKER.source, "gi"))?.length ?? 0;
+  if (marks(text) < 2) return null;
+  const out: string[] = [];
+  let before = "";
+  for (const piece of text.replace(/^\s*(?:compare|comparing|contrast)\s+/i, "").split(/(\s*[;,]\s*(?:and\s+|also\s+)?|\s+(?:and|plus|&)\s+(?:also\s+)?)/i)) {
+    const n = marks(before + piece);
+    if (marks(piece) > 1) return null;
+    // words before a comparison belong to the next one ("lung cancer and COPD vs healthy")
+    before += piece;
+    if (n) {
+      out.push(before.trim());
+      before = "";
+    }
+  }
+  if (out.length < 2 || out.length > MAX_CONTRASTS) return null;
+  // and words after the last one belong to it ("male vs female, in lung and liver")
+  out[out.length - 1] = `${out[out.length - 1]}${before}`.trim();
+  return out.map((s) => s.replace(/^(?:[;,&]|and\b|also\b|plus\b)+\s*/i, "").replace(/\s*[;,]$/, ""));
+}
+
+function listed(text: string, idx: CellIndex, facts: SampleFacts, used: string[], base: Partial<NlParse>): NlParse | null {
+  const pieces = listedComparisons(text);
+  if (!pieces) return null;
+  const parts = pieces.map((p) => readComparison(p, idx, facts));
+  const read = parts.filter((p) => p.groups);
+  if (!read.length) return null;
+  // what holds for both sides of one comparison holds for all when it opens or ends the question and no other comparison names that kind
+  const own = (p: NlParse) => new Set(p.readings.map((r) => family(r.field)));
+  const common = parts.flatMap((p, i) => {
+    const opening = pieces[i].split(MARKER)[0].toLowerCase();
+    const others = parts.filter((_, k) => k !== i).map(own);
+    return p.readings.filter((r) => !r.side && !others.some((o) => o.has(family(r.field))) && (i === parts.length - 1 || (i === 0 && opening.includes(r.text.toLowerCase())))).map((r) => ({ r, i }));
+  });
+  for (const p of read) {
+    const add = common.filter((c) => parts[c.i] !== p).map((c) => c.r);
+    if (!add.length) continue;
+    p.readings = [...add, ...p.readings];
+    const side = (s: "a" | "b") => toWhere(p.readings.filter((r) => !r.side || r.side === s));
+    for (const g of [p.groups!, ...(p.contrasts ?? []).filter((x) => x !== p.groups)]) {
+      if (p.contrasts && p.contrasts.length > 1) {
+        // several comparisons of their own ("A and B vs healthy"): the shared filters go on each
+        g.a = { ...g.a, where: withAll(g.a.where, add) };
+        g.b = { ...g.b, where: withAll(g.b.where, add) };
+      } else {
+        g.a = { ...g.a, where: side("a") };
+        g.b = { ...g.b, where: side("b") };
+      }
+    }
+    p.where = unionOf(p.groups!.a.where, p.groups!.b.where);
+  }
+  const said = text.match(new RegExp(MARKER.source, "gi"))?.map((m) => m.trim()) ?? [];
+  const all = several([...read, ...parts.filter((p) => !p.groups)]);
+  return { ...all, ...base, used: [...new Set([...used, ...said, ...all.used])], contrasts: read.flatMap((p) => p.contrasts ?? [p.groups!]).slice(0, MAX_CONTRASTS) };
+}
+
+const withAll = (where: Expr | null, add: Reading[]): Expr | null => {
+  const more = toWhere(add);
+  if (!where || !more) return where ?? more;
+  return { and: [...("and" in more ? more.and : [more]), ...("and" in where ? where.and : [where])] };
+};
+
 /** The same kind of thing named twice and set against one control ("lung cancer and COPD vs healthy"): a comparison for each. */
 function apart(A: Reading[], B: Reading[]): Reading[][] | null {
   if (!isControl(B)) return null;
@@ -308,6 +372,8 @@ export function readComparison(q: string, idx: CellIndex, facts: SampleFacts): N
     ...(meta.balance !== undefined ? { balance: meta.balance } : {}),
     ...(meta.match ? { match: true } : {}),
   };
+  const list = listed(meta.rest, idx, facts, used, base);
+  if (list) return list;
   const many = chain(meta.rest, idx, facts, used, base);
   if (many) return many;
   const split = splitSides(meta.rest);

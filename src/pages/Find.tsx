@@ -122,7 +122,7 @@ export default function Find() {
   }, []);
 
   const [loaded, setLoaded] = useState(0);
-  const atlasQ = useQuery({ queryKey: ["atlas"], queryFn: ({ signal }) => loadAtlas(signal, setLoaded), staleTime: Infinity, gcTime: Infinity, retry: 1 });
+  const atlasQ = useQuery({ queryKey: ["atlas"], queryFn: ({ signal }) => loadAtlas(signal, setLoaded), staleTime: Infinity, gcTime: Infinity, retry: 3, retryDelay: (n) => 800 * 2 ** n });
   const cube = useMemo(() => (atlasQ.data ? new Cube(atlasQ.data.atlas as unknown as CubeWire) : null), [atlasQ.data]);
   const readQ = useQuery({
     queryKey: ["read", q],
@@ -138,7 +138,7 @@ export default function Find() {
 
   const [held, setHeld] = useState<Held>(bare);
   const [open, setOpen] = useState<Open | null>(null);
-  const [said, setSaid] = useState<{ q: string; nothing: boolean; unplaced: string[] } | null>(null);
+  const [said, setSaid] = useState<{ q: string; nothing: boolean; unplaced: string[]; notes?: string[] } | null>(null);
   /** comparisons the question or the link held past the limit */
   const [more, setMore] = useState(0);
   const [again, setAgain] = useState(0);
@@ -191,6 +191,7 @@ export default function Find() {
     let h: Held;
     let beyond = 0;
     let unplaced: string[] = [];
+    let notes: string[] = [];
     if (named) h = { shared: noChoices(), pairs: [named], active: named.id };
     else if (example?.where) h = { ...bare(), shared: whereToChoices(example.where, [], cube).choices };
     else if (readQ.data) {
@@ -206,11 +207,14 @@ export default function Find() {
       }
       // every word of the question is used or shown: the words the reading could not place are shown with what the filters cannot hold
       unplaced = [...unplaced, ...(answer.question?.unparsed ?? [])].filter((w) => !BALANCED.test(w));
+      // a species the atlas does not hold is said in full, in place of "not matched"
+      notes = (answer.question?.notes ?? []).filter((n) => /^The atlas holds /.test(n));
+      unplaced = unplaced.filter((w) => !notes.some((n) => n.includes(`"${w}"`)));
     } else return;
     applied.current = key;
     asked.current = own(h).toString();
     set(h, beyond);
-    setSaid({ q, nothing: !h.pairs.length && !hasChoices(h.shared), unplaced });
+    setSaid({ q, nothing: !h.pairs.length && !hasChoices(h.shared), unplaced, notes });
   }, [cube, q, readQ.data, example, again, address, params, linked, recurring, recurringQ.error, named, own, max, signingIn]);
   // the choices go in the address as they are made, in place, so a reload or a copied link opens the same cells
   const settled = useDebounced(held, 300);
@@ -594,6 +598,9 @@ export default function Find() {
                       Not matched: <b>{said.unplaced.join("; ")}</b>
                     </span>
                   )}
+                  {said?.notes?.map((n) => (
+                    <span key={n}>{n}</span>
+                  ))}
                   {more > 0 && (
                     <span>
                       {plural(more, "more comparison does", "more comparisons do")} not fit.
