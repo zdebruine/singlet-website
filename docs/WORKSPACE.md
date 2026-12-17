@@ -37,8 +37,8 @@ has a browser kernel and the cells fit (`browser_max_cells`), otherwise a connec
 The browser's differential expression reads cells this way: `/api/cells/slice` gives each group's (sample, columns); at most
 `max_cells_per_sample` per sample and `max_cells_per_group` per group are kept; `POST data.singlet.bio/s1/cidx/export` with those
 cells returns decoded gene counts (spliced plus unspliced) as 10x-style files; the worker sums cells per sample and runs Welch's
-t-test on log2-CPM pseudobulks with Benjamini-Hochberg adjustment. No account is needed; the data host's anonymous daily
-allowance applies.
+t-test on log2-CPM pseudobulks with Benjamini-Hochberg adjustment. No account is needed; the reads count toward the
+signed-out monthly amount of the network address (docs/USAGE-CAP.md).
 
 Connected machines pair through the connector relay (`RELAY_URL`, secret `RELAY_TOKEN`). The relay knows one site credential; this
 site keeps which user owns which machine (`workspace_target`) and forwards only job-spec fields (tool, version, params, inputs).

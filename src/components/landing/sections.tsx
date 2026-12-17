@@ -164,13 +164,13 @@ export function Why() {
           n="02"
           id="uniform"
           flip
-          title="Every study, reprocessed the same way."
-          text="Every sample starts again from its raw reads, through one pipeline and one reference per species. Cells from different labs compare directly."
+          title="Each study, reprocessed the same way."
+          text="Every sample starts again from its raw reads, through one pipeline and one reference, so studies from different labs share the same genes and counting rules."
           stats={
             <>
               <Stat value={stats ? fmtInt(stats.studies_with_files) : "…"} label="studies" live />
               <Stat value={stats ? fmtInt(stats.samples_in_files) : "…"} label="samples" live />
-              <Stat value={stats ? String(stats.species_count) : "…"} label="species" />
+              <Stat value="Human" label="10x Genomics libraries" />
             </>
           }
           more={{ to: "/docs/processing", label: "How it is made" }}

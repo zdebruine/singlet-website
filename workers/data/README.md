@@ -84,8 +84,8 @@ studies, from many samples in one streamed `application/x-singlet-gather` answer
 413 and a client-side plan if its worst-case cost (every read missing the cache) would exceed $0.01 or a cap; `dry_run: true` returns the
 plan and its estimate. Answers carry `estimate` and `cost`. Specification: `docs/format-s1-cell-index.md` in singlet-bio (sections 6-8); costs:
 `docs/format-s1-cell-index-costs.md`. Code: `src/routes.ts` (routing, identity, limits), `src/cidx.ts` (directory, shard reads, query
-planning and execution), `src/gather.ts` (plan, stream, fan-out), `src/scx.ts` (shard decoder), `src/limits.ts` (tiers, rate limits,
-the `CidxQuota` Durable Object). Every internal read goes through `handle()`, so it shares the Cache API copy and the R2 fallback of
+planning and execution), `src/gather.ts` (plan, stream, fan-out), `src/scx.ts` (shard decoder), `src/limits.ts` (who is asking, caps per
+request, rate limits), `src/ledger.ts` (the monthly cap per person: the `CidxQuota` Durable Object, [docs/USAGE-CAP.md](../../docs/USAGE-CAP.md)). Every internal read goes through `handle()`, so it shares the Cache API copy and the R2 fallback of
 public GETs; gather passes `rangeFillMax: 0` so sample objects are filled into the cache on their second ranged miss, not the first.
 
 Bindings (all optional; without one its layer is off and the per-request caps in `src/limits.ts` still bound every request):
@@ -94,9 +94,9 @@ Bindings (all optional; without one its layer is off and the per-request caps in
 |---|---|
 | `DB` (D1 `singlet-catalog`) | API keys, read only (`SELECT ... FROM api_keys WHERE key_hash = ?`) |
 | `CIDX_RL_ANON`, `CIDX_RL_KEY` (Rate Limiting) | requests per minute per subject |
-| `CIDX_QUOTA` (Durable Object `CidxQuota`, SQLite) | daily cells, bytes, scanned rows and worst-case dollars per subject ($0.05 anonymous, $1.00 per API key) |
-| `SELF` (service binding to this Worker) + secret `CIDX_INTERNAL_SECRET` | big gathers split across sub-invocations (`POST /s1/cidx/_part`, refused without the secret) |
-| `CIDX_LIMITS` (var, JSON) | overrides of the tier limits, e.g. `{"anon": {"maxCellsPerRequest": 5000, "usdPerDay": 0.02}}` |
+| `CIDX_QUOTA` (Durable Object `CidxQuota`, SQLite) | what each person has cost this UTC month ($1.00 an account, $0.10 a browser or keyless script, $1.00 an address signed out) |
+| `SELF` (service binding to this Worker) + secret `CIDX_INTERNAL_SECRET` | big gathers split across sub-invocations (`POST /s1/cidx/_part`), and the website's charges and meter (`POST /s1/cidx/_meter`); both refused without the secret. It also salts address hashes |
+| `CIDX_LIMITS` (var, JSON) | overrides of the tier limits, e.g. `{"anon": {"maxCellsPerRequest": 5000}, "monthly": {"browser": 0.05}}` |
 
 ### Cell export (`POST /s1/cidx/export`)
 
@@ -119,7 +119,7 @@ node <tmp>/export-live.mjs '{"cell_type":"T cell","tissue":"lung"}' out.zip 2000
 ```
 
 With the Worker's `CIDX_INTERNAL_SECRET` also set as a Pages secret, the website forwards who asked (`x-cidx-subject: acct:<id>` for an
-MCP call, `x-cidx-client-ip` for someone opening a link), so the daily allowance is the downloader's, not the site's. `[limits] cpu_ms`
+account, else `x-cidx-browser` and `x-cidx-client-ip`), so the use is the downloader's, not the site's. The same secret must be on both. `[limits] cpu_ms`
 in wrangler.toml is raised to 120 s for the decode.
 
 ### Deploy the cell index (owner)

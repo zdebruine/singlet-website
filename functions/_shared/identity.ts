@@ -14,18 +14,21 @@
  *     `Authorization: Bearer sat_…`, an access token from /oauth/token
  *     (mcp-oauth.ts). It acts as its owner exactly like a key, but only on
  *     the origin that issued it;
- *   - everyone else: anonymous, metered by a salted hash of the IP.
+ *   - everyone else: anonymous, metered by browser and by a salted hash of the
+ *     IP (usage.ts).
  *
- * Downloads never need any of this; accounts exist for AI budgets, API keys,
- * private projects, cohorts and workspaces.
+ * Small downloads never need any of this; accounts exist for larger downloads,
+ * AI assistants, API keys, private projects, cohorts and workspaces.
  */
 import type { WaitUntil } from "./env";
 import { CORS_HEADERS } from "./cors";
 import { sha256Hex } from "./hash";
 import { ACCESS_TOKEN_RE, checkAccessToken } from "./mcp-oauth";
 import { lookupSession, nowIso, type SessionUser } from "./session";
+import { visitorOf, type Visitor } from "./usage";
+import { normalizeIp } from "./usage-cap";
 
-export { sha256Hex };
+export { normalizeIp, sha256Hex };
 
 const ANON_SALT = "singlet-ai-quota-v1";
 
@@ -79,21 +82,6 @@ export function clientIp(request: Request): string {
       request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim() ??
       "0.0.0.0",
   );
-}
-
-/**
- * An IPv6 subscriber usually holds a whole /64, so the address alone is not a visitor: collapse it to its
- * /64 (first four groups). IPv4 and IPv4-mapped addresses are returned as they are.
- */
-export function normalizeIp(ip: string): string {
-  const v = ip.trim();
-  if (!v.includes(":") || /^::ffff:\d+\.\d+\.\d+\.\d+$/i.test(v)) return v;
-  const [head, tail = ""] = v.split("::");
-  const headGroups = head ? head.split(":") : [];
-  const tailGroups = v.includes("::") && tail ? tail.split(":") : [];
-  const fill = v.includes("::") ? Array(Math.max(0, 8 - headGroups.length - tailGroups.length)).fill("0") : [];
-  const groups = [...headGroups, ...fill, ...tailGroups].slice(0, 4).map((g) => g.toLowerCase().replace(/^0+(?=.)/, ""));
-  return `${groups.join(":")}::/64`;
 }
 
 /** The `sk_live_…` key on the request, if any (header wins over bearer). */
@@ -229,7 +217,7 @@ export type Identity =
    * routing hint, not a credential: anyone can send those headers, so the
    * sandbox allowance is tiny and every call is also capped globally.
    */
-  | { kind: "anonymous"; subject: string; sandbox?: boolean }
+  | { kind: "anonymous"; subject: string; sandbox?: boolean; visitor?: Visitor }
   | { kind: "session"; subject: string; userId: string; user: SessionUser }
   | { kind: "api_key"; subject: string; userId: string; keyId: string }
   /** An OAuth access token (an MCP client such as a Claude connector); acts as its owner like an API key. */
@@ -281,7 +269,7 @@ export function sameOriginOrSafe(request: Request): boolean {
  */
 export async function resolveIdentity(
   request: Request,
-  env: { DB: D1Database; ANON_IP_SALT?: string },
+  env: { DB: D1Database; ANON_IP_SALT?: string; CIDX_INTERNAL_SECRET?: string },
   waitUntil: WaitUntil,
 ): Promise<IdentityOutcome> {
   const check = await checkCredential(env, request, waitUntil);
@@ -293,7 +281,9 @@ export async function resolveIdentity(
     const user = await lookupSession(env.DB, request, waitUntil);
     if (user) return { ok: true, identity: { kind: "session", subject: `user:${user.userId}`, userId: user.userId, user } };
   }
-  return { ok: true, identity: { kind: "anonymous", subject: await anonSubjectFromIp(clientIp(request), env.ANON_IP_SALT?.trim() || ANON_SALT), sandbox: isSiteRequest(request) } };
+  const sandbox = isSiteRequest(request);
+  const [subject, visitor] = await Promise.all([anonSubjectFromIp(clientIp(request), env.ANON_IP_SALT?.trim() || ANON_SALT), visitorOf(request, env, sandbox)]);
+  return { ok: true, identity: { kind: "anonymous", subject, sandbox, visitor } };
 }
 
 const SITE_ORIGIN_RE = /^https:\/\/(singlet\.bio|[a-z0-9-]+\.singlet-4gc\.pages\.dev|alpha\.singlet\.bio)$/i;

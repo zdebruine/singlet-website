@@ -1,8 +1,8 @@
 /**
- * Corpus-wide statistics computed live from `gsm`, shared by /api/stats and
+ * Corpus-wide statistics computed live from D1, shared by /api/stats and
  * the MCP `get_atlas_stats` tool.
  *
- * Two correctness rules are enforced here:
+ * The rules enforced here:
  *
  *  1. **Cells are cells called in files.** The catalog's `gsm.n_cells` is raw
  *     barcodes (up to 400x the called cells) and is not reported. `total_cells`
@@ -11,17 +11,22 @@
  *  2. **Yield is reported against the real denominator.** `gsm` holds only
  *     samples that were ingested, so DONE/COUNT(gsm) measures survivors, not
  *     yield. `SUM(gse.n_gsm_total)` is the number of samples GEO advertises for
- *     the studies we track, which is the honest denominator for coverage.
- *
- *  4. **Withdrawals.** Samples that are not part of the atlas and withheld
- *     studies (./withdrawals) are left out of every number here.
+ *     the studies we track, which is the denominator for coverage.
  *
  *  3. **One headline definition.** The home page, /about and the MCP
  *     `get_atlas_stats` text lead with `studies_with_files`,
- *     `samples_in_files` (usable samples only) and `cells_in_files`. Every
- *     other count here (`series_count`, `success_samples`, `total_cells`,
- *     `geo_samples_known`, `species_count`, …) is catalog metadata and is
- *     labelled as such wherever it is shown.
+ *     `samples_in_files` (usable samples only), `cells_in_files` and
+ *     `species_count`, all counted over the same downloadable studies. A study
+ *     is published when `gse_meta.has_bundle = 1`, the flag DOWNLOADABLE_SQL
+ *     starts from, so published = downloadable + withheld always holds.
+ *     (`bundle_manifest` lists only some of the files and is not counted.)
+ *     Every other count here (`series_count`, `success_samples`,
+ *     `geo_samples_known`, …) is catalog metadata and is labelled as such
+ *     wherever it is shown. The cell index (/api/cells) applies the same rule
+ *     to a daily snapshot, so its totals trail these by up to a day.
+ *
+ *  4. **Withdrawals.** Samples that are not part of the atlas and withheld
+ *     studies (./withdrawals) are left out of every number here.
  */
 import { DOWNLOADABLE_SQL } from "./search-core";
 import { sampleServedSql, studyServedSql } from "./withdrawals";
@@ -45,13 +50,13 @@ interface StatsRow {
   total_samples: number;
   success_samples: number;
   failed_samples: number;
-  species_count: number;
   series_count: number;
   avg_mapping_rate: number | null;
   avg_median_genes: number | null;
 }
 
 interface FileStatsRow {
+  species_count?: number | null;
   files_published?: number | null;
   studies_with_files: number;
   samples_in_files: number;
@@ -78,7 +83,7 @@ export interface CorpusStats {
   success_samples: number;
   /** Kept for older clients: equals cells_in_files (cells called in files). The catalog's raw barcode counts are not reported. */
   total_cells: number;
-  /** Distinct normalised species (gsm.organism_primary) in the catalog. See SPECIES_COUNT_SQL. */
+  /** Distinct normalised species (gsm.organism_primary) among the samples in files; species the catalog lists but has not processed are not counted. See SPECIES_COUNT_SQL. */
   species_count: number;
   series_count: number;
   avg_mapping_rate: number | null;
@@ -89,12 +94,12 @@ export interface CorpusStats {
   geo_samples_known: number;
   /** Ingested / advertised. */
   ingestion_rate: number | null;
-  /** DONE / advertised — the honest end-to-end yield. */
+  /** DONE / advertised — the end-to-end yield. */
   coverage_rate: number | null;
   failure_categories: { value: string; count: number }[];
   /** Studies a visitor can download and use: a published file, at least one usable sample, a reference that matches the species (DOWNLOADABLE_SQL). */
   studies_with_files: number;
-  /** Files published in total, usable or not. `studies_with_files + studies_withheld`. */
+  /** Studies with a published file (gse_meta.has_bundle), usable or not. Always `studies_with_files + studies_withheld`. */
   files_published: number;
   /** Published files withheld from the headline and from default searches: no usable sample, or a reference/species mismatch. */
   studies_withheld: number;
@@ -214,6 +219,8 @@ export function accountFor(a: AccountInputs): Accounting {
 /** Samples (gsm / sample_qc rows) that are part of the atlas: not excluded, not in a withheld study. */
 const SERVED_GSM = `${sampleServedSql("gsm.gsm_id")} AND ${studyServedSql("gsm.gse_id")}`;
 const SERVED_QC = `${sampleServedSql("q.gsm_id")} AND ${studyServedSql("q.gse_id")}`;
+/** A study with a published file, usable or not: the base DOWNLOADABLE_SQL narrows. */
+const PUBLISHED = `m.has_bundle = 1 AND ${studyServedSql("m.gse_id")}`;
 
 export async function computeStats(db: D1Database): Promise<CorpusStats | null> {
   const [row, failures, fileStats, coverage] = await Promise.all([
@@ -223,7 +230,6 @@ export async function computeStats(db: D1Database): Promise<CorpusStats | null> 
            COUNT(*)                                                   AS total_samples,
            SUM(CASE WHEN status = 'DONE' THEN 1 ELSE 0 END)           AS success_samples,
            SUM(CASE WHEN status IN ('FAIL', 'HARD_FAIL') THEN 1 ELSE 0 END) AS failed_samples,
-           ${SPECIES_COUNT_SQL}                                       AS species_count,
            COUNT(DISTINCT gse_id)                                     AS series_count,
            AVG(CASE WHEN status = 'DONE' THEN mapping_rate END)       AS avg_mapping_rate,
            AVG(CASE WHEN status = 'DONE' THEN median_genes END)       AS avg_median_genes
@@ -246,12 +252,15 @@ export async function computeStats(db: D1Database): Promise<CorpusStats | null> 
       .prepare(
         `SELECT
            (SELECT COUNT(*) FROM gse_meta m WHERE ${DOWNLOADABLE_SQL}) AS studies_with_files,
-           (SELECT COUNT(*) FROM bundle_manifest b WHERE ${studyServedSql("b.gse_id")}) AS files_published,
-           (SELECT COUNT(*) FROM gse_meta m WHERE m.has_bundle = 1 AND ${studyServedSql("m.gse_id")} AND NOT ${DOWNLOADABLE_SQL}) AS studies_withheld,
+           (SELECT COUNT(*) FROM gse_meta m WHERE ${PUBLISHED}) AS files_published,
+           (SELECT COUNT(*) FROM gse_meta m WHERE ${PUBLISHED} AND NOT ${DOWNLOADABLE_SQL}) AS studies_withheld,
            (SELECT COUNT(*) FROM sample_qc q WHERE q.usable = 1 AND COALESCE(q.qc_tier, 0) = 0 AND ${SERVED_QC}
                AND q.gse_id IN (SELECT m.gse_id FROM gse_meta m WHERE ${DOWNLOADABLE_SQL})) AS samples_in_files,
            (SELECT SUM(COALESCE(q.n_cells_called, 0)) FROM sample_qc q WHERE q.usable = 1 AND COALESCE(q.qc_tier, 0) = 0 AND ${SERVED_QC}
                AND q.gse_id IN (SELECT m.gse_id FROM gse_meta m WHERE ${DOWNLOADABLE_SQL})) AS cells_in_files,
+           (SELECT ${SPECIES_COUNT_SQL} FROM gsm WHERE gsm_id IN (SELECT q.gsm_id FROM sample_qc q
+             WHERE q.usable = 1 AND COALESCE(q.qc_tier, 0) = 0 AND ${SERVED_QC}
+               AND q.gse_id IN (SELECT m.gse_id FROM gse_meta m WHERE ${DOWNLOADABLE_SQL}))) AS species_count,
            (SELECT COUNT(*) FROM sample_qc q WHERE usable = 1 AND qc_tier = 2 AND ${SERVED_QC}) AS qc_removed,
            (SELECT COUNT(*) FROM sample_qc q WHERE usable = 1 AND qc_tier = 1 AND ${SERVED_QC}) AS qc_low,
            (SELECT COALESCE(SUM(n_cells_called), 0) FROM sample_qc q WHERE usable = 1 AND qc_tier = 1 AND ${SERVED_QC}) AS qc_low_cells,
@@ -259,9 +268,9 @@ export async function computeStats(db: D1Database): Promise<CorpusStats | null> 
            (SELECT COUNT(*) FROM sample_qc q WHERE usable = 0 AND ${SERVED_QC}) AS samples_unusable,
            (SELECT COUNT(*) FROM sample_qc q WHERE ${SERVED_QC}) AS qc_rows,
            (SELECT COUNT(*) FROM sample_qc q WHERE usable = 1 AND ${SERVED_QC}) AS usable_all,
-           (SELECT COUNT(*) FROM bundle_manifest b WHERE ${studyServedSql("b.gse_id")} AND NOT EXISTS (SELECT 1 FROM sample_qc q WHERE q.gse_id = b.gse_id)) AS awaiting_index,
-           (SELECT COUNT(*) FROM bundle_manifest m
-             WHERE ${studyServedSql("m.gse_id")}
+           (SELECT COUNT(*) FROM gse_meta m WHERE ${PUBLISHED} AND NOT EXISTS (SELECT 1 FROM sample_qc q WHERE q.gse_id = m.gse_id)) AS awaiting_index,
+           (SELECT COUNT(*) FROM gse_meta m
+             WHERE ${PUBLISHED}
                AND EXISTS (SELECT 1 FROM sample_qc q WHERE q.gse_id = m.gse_id AND ${SERVED_QC})
                AND NOT EXISTS (SELECT 1 FROM sample_qc q WHERE q.gse_id = m.gse_id AND q.usable = 1 AND ${SERVED_QC})) AS studies_unusable`
       )
@@ -286,7 +295,7 @@ export async function computeStats(db: D1Database): Promise<CorpusStats | null> 
     total_samples: total,
     success_samples: done,
     total_cells: fileStats?.cells_in_files ?? 0,
-    species_count: row.species_count ?? 0,
+    species_count: fileStats?.species_count ?? 0,
     series_count: row.series_count ?? 0,
     avg_mapping_rate: row.avg_mapping_rate,
     avg_median_genes: row.avg_median_genes != null ? Math.round(row.avg_median_genes) : null,

@@ -4,8 +4,12 @@
  * is optional: the page works from the cube alone.
  */
 import { API_BASE } from "@/integrations/api/client";
+import type { RecurringResult } from "../../functions/_shared/cells/contrast";
 import type { CellSample, CubeWire } from "./cube";
 import { scoped } from "./choices";
+import type { SampleGroup } from "./examples";
+import { CURATED_CONTRAST_RE, curatedComparison } from "./study-contrasts";
+import type { StudyDesignView } from "../../functions/_shared/design-view";
 
 const DATA = "https://data.singlet.bio";
 
@@ -21,7 +25,7 @@ export interface Reading {
 
 export interface FindAnswer {
   query: { where: unknown };
-  question?: { q: string; readings: Reading[]; unparsed: string[]; source: string; note?: string };
+  question?: { q: string; readings: Reading[]; unparsed: string[]; notes?: string[]; source: string; note?: string };
   totals: { cells: number; samples: number; studies: number };
   filters: { field: string; values: { value: string; ids?: string[]; labels?: (string | null)[] }[]; exact?: boolean; covered?: string[] }[];
   relaxations?: { filter: string; alone: number; without: number }[];
@@ -55,6 +59,39 @@ export async function ask(input: { q?: string; where?: unknown; ai: boolean; inc
   const body = (await res.json().catch(() => ({}))) as FindAnswer;
   if (!res.ok) throw new FindError(body.message ?? body.error ?? `HTTP ${res.status}`, res.status, body);
   return { answer: body, ms: performance.now() - t0, quota: res.headers.get("X-Singlet-Quota") };
+}
+
+export interface Comparison {
+  groups: SampleGroup[];
+  equal?: boolean;
+  studies?: number;
+}
+
+/** The two sides of a contrast that recurs across studies (a row of /contrasts), by its key and the covariates held fixed. */
+export async function recurringSides(key: string, hold: string, signal?: AbortSignal): Promise<Comparison> {
+  if (CURATED_CONTRAST_RE.test(key)) return studyContrastSides(key, signal);
+  const res = await fetch(`${API_BASE}/api/cells/contrast?${new URLSearchParams({ recurring: "1", hold, key })}`, { signal, headers: { Accept: "application/json" } });
+  const body = (await res.json().catch(() => ({}))) as Partial<RecurringResult> & { error?: string; message?: string };
+  const d = body.detail;
+  if (!res.ok || !d?.where) throw new FindError(body.message ?? body.error ?? `HTTP ${res.status}`, res.status, body);
+  return {
+    groups: [
+      { name: d.test, gsms: d.gsms.test, where: d.where.a },
+      { name: d.reference, gsms: d.gsms.reference, where: d.where.b },
+    ],
+    studies: d.studies,
+  };
+}
+
+/** The two sides of one study's curated contrast (a study page's "Open both"), by its id: GSE138867.c1. */
+export async function studyContrastSides(id: string, signal?: AbortSignal): Promise<Comparison> {
+  const study = id.slice(0, id.lastIndexOf("."));
+  const res = await fetch(`${API_BASE}/api/gse/${study}/design`, { signal, headers: { Accept: "application/json" } });
+  const body = (await res.json().catch(() => ({}))) as Partial<StudyDesignView> & { error?: string; message?: string };
+  if (!res.ok || !body.factors) throw new FindError(body.message ?? body.error ?? `HTTP ${res.status}`, res.status, body);
+  const c = curatedComparison(body as StudyDesignView, id);
+  if (!c) throw new FindError(`${study} has no curated contrast ${id}.`, 404);
+  return c;
 }
 
 /** A sample of up to 10,000 cells (from the 10 studies with most matching cells) with their counts, for the histograms. */
@@ -134,6 +171,8 @@ export interface Part {
    * bin still gives after this file (more files continue the same draw with `after`, the previous file's X-Export-Draw-Next).
    */
   draw?: { total: number; studies?: number; rest: number; after?: string | null };
+  /** the same number of cells from each study */
+  even?: boolean;
 }
 
 /** The non-zero values a file may hold (the data Worker refuses over 30 M), with room for the estimate's error. */
@@ -191,6 +230,7 @@ export function splitPart(p: Part, ratio: number): Part[] {
     const n = Math.floor(p.maxCells / (ratio * 1.15));
     return n >= 1 ? [{ ...p, maxCells: n, draw: { ...p.draw, rest: p.draw.rest + (p.maxCells - n) } }] : [];
   }
+  if (p.even) return p.maxCells > 1 ? [{ ...p, maxCells: Math.floor(p.maxCells / (ratio * 1.15)) }] : [];
   // groups: a file for each group (each still carries its group's name)
   if (p.groups && p.groups.length > 1) return p.groups.map((g) => ({ where: p.where, maxCells: p.maxCells, groups: [g], low: p.low }));
   if (p.groups) return p.maxCells > 1 ? [{ ...p, maxCells: Math.floor(p.maxCells / (ratio * 1.15)) }] : [];
@@ -221,6 +261,7 @@ export async function downloadPart(part: Part, layer: string, onBytes: (n: numbe
   const body: Record<string, unknown> = { where: part.where, max_cells: part.maxCells, modality: layer, format: "mtx" };
   if (part.groups) body.groups = part.groups;
   if (part.low) body.include_low_qc = true;
+  if (part.even) body.sampling = "balanced";
   if (part.draw) {
     body.sampling = "uniform";
     body.total_cells = part.draw.total;
@@ -242,18 +283,20 @@ export async function downloadPart(part: Part, layer: string, onBytes: (n: numbe
   }
   const cd = res.headers.get("content-disposition") ?? "";
   const name = /filename="?([^";]+)"?/.exec(cd)?.[1] ?? `singlet_cells_${layer}.zip`;
-  const reader = res.body.getReader();
-  const chunks: Uint8Array[] = [];
+  // straight into a blob, which the browser may keep on disk, instead of holding every piece in the page's memory
   let got = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    got += value.length;
-    onBytes(got);
-  }
+  const counted = res.body.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(piece, out) {
+        got += piece.length;
+        onBytes(got);
+        out.enqueue(piece);
+      },
+    })
+  );
+  const blob = await new Response(counted, { headers: { "content-type": "application/zip" } }).blob();
   const cells = Number(res.headers.get("x-export-cells")) || part.maxCells * (part.groups?.length ?? 1);
-  return { blob: new Blob(chunks, { type: "application/zip" }), name, cells, next: res.headers.get("x-export-draw-next") };
+  return { blob, name, cells, next: res.headers.get("x-export-draw-next") };
 }
 
 export function saveBlob(blob: Blob, name: string): void {

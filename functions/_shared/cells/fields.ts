@@ -75,7 +75,7 @@ export const FIELDS: FieldDef[] = [
     level: "sample",
     kind: "ontology",
     ontology: ["HsapDv", "MmusDv"],
-    description: "Developmental stage of the donor (HsapDv human, MmusDv mouse), mapped from GEO age and life-stage fields.",
+    description: "Developmental stage of the donor (HsapDv human, MmusDv mouse), mapped from GEO age and life-stage fields. A sample with an exact age carries that term alone; a broad stage (\"adult stage\") matches every age in it.",
     source: "D1 sample_term (attr development_stage)",
     aliases: ["stage", "life_stage"],
   },
@@ -122,11 +122,11 @@ export const FIELDS: FieldDef[] = [
     kind: "ontology",
     ontology: ["EFO"],
     description:
-      "Assay as the reads prove it: the EFO term of the chemistry the pipeline detected (10x 3' v2 / v3 / v4, 10x 5' v2 / v3, 10x multiome, Visium), as CELLxGENE's assay. A term matches its children, so \"10x 3' transcription profiling\" (or the older label \"10x 3'\") finds every 3' version. What GEO claimed is assay_stated.",
+      "Assay as the reads prove it: the EFO term of the chemistry the pipeline detected (10x 3' v2 / v3 / v4, 10x 5' v2 / v3, 10x multiome, Visium), as CELLxGENE's assay. A term matches its children, so \"10x 3' transcription profiling\" (or the older label \"10x 3'\") finds every 3' version. The family on the catalog record is assay_stated.",
     source: "pipeline: sample_qc.protocol mapped to EFO (ids and parents checked on OLS 2026-12-16)",
     aliases: ["assay_ontology_term_id", "assay_family"],
   },
-  { name: "assay_stated", level: "sample", kind: "enum", description: "Assay family the sample's GEO record states (10x 3', 10x 5', ...). The reads-proven assay is `assay`.", source: "D1 gsm.assay_family (GEO text)" },
+  { name: "assay_stated", level: "sample", kind: "enum", description: "Assay family on the sample's catalog record (10x 3', 10x 5', ...). Mostly the chemistry detected from the reads, in family form, so it is not an independent record of what the authors stated. Use `assay`.", source: "D1 gsm.assay_family" },
   { name: "chemistry", level: "sample", kind: "enum", description: "Chemistry the pipeline detected from the reads (10xv2, 10xv3, ...).", source: "D1 sample_qc.protocol", aliases: ["protocol"] },
   {
     name: "tissue_general",
@@ -183,6 +183,38 @@ export const FIELDS: FieldDef[] = [
     aliases: ["agent", "treatment_agent", "target_gene"],
   },
   {
+    name: "perturbation_dose",
+    level: "sample",
+    kind: "enum",
+    description: "Dose of an agent the sample received, as the authors gave it, in one unit per size (\"100 nM\", \"10 ng/mL\", \"2 Gy\"; 1000 nM is 1 µM). Combine with perturbation_agent.",
+    source: "D1 sample_perturbation.dose_value / dose_unit of perturbed rows",
+    aliases: ["dose"],
+  },
+  {
+    name: "perturbation_duration",
+    level: "sample",
+    kind: "enum",
+    description: "How long the sample was exposed to an agent (\"6 hours\", \"3 days\"; 72 hours is 3 days).",
+    source: "D1 sample_perturbation.duration_value / duration_unit of perturbed rows",
+    aliases: ["duration", "treatment_time", "treatment_duration"],
+  },
+  {
+    name: "time_point",
+    level: "sample",
+    kind: "enum",
+    description: "Time point the authors gave the sample: of a treatment, an infection, a differentiation or a follow-up (\"0 (start)\", \"7 days\", \"8 weeks\"). What it counts from is the study's own.",
+    source: "D1 sample_attr (attr timepoint, source geo)",
+    aliases: ["timepoint", "time"],
+  },
+  {
+    name: "genotype",
+    level: "sample",
+    kind: "enum",
+    description: "Genotype the authors stated for the sample's donor or cells (\"wild type\", \"APOE 3/3\", \"GRN-/-\"), as written apart from spelling. From GEO text alone: genotypes read from the sequences are never served.",
+    source: "D1 sample_attr (attr genotype, source geo)",
+    aliases: ["stated_genotype"],
+  },
+  {
     name: "control_label_source",
     level: "sample",
     kind: "enum",
@@ -227,22 +259,25 @@ export const FIELDS: FieldDef[] = [
   { name: "tumor_sample_type", level: "sample", kind: "enum", values: ["tumor", "primary tumor", "metastatic", "recurrent tumor", "adjacent normal"], description: "Tumour or adjacent normal tissue, in the GDC/TCGA sample_type vocabulary (adjacent normal = Solid Tissue Normal), when the sample's GEO fields say so. The cancer is the disease term, the site the tissue term.", source: "D1 sample_property (GEO evidence)", aliases: ["tumor_status", "sample_type_gdc"] },
   { name: "median_umi", level: "sample", kind: "number", unit: "UMIs", description: "Median UMIs per called cell of the sample.", source: "D1 sample_qc.median_umi" },
   { name: "median_genes", level: "sample", kind: "number", unit: "genes", description: "Median genes per called cell of the sample.", source: "D1 sample_qc.median_genes" },
-  { name: "mito_fraction", level: "sample", kind: "number", unit: "fraction", description: "Median mitochondrial fraction of the sample's called cells (per-cell mt fraction is not in the cell index).", source: "D1 sample_qc.median_mito_fraction" },
+  { name: "mito_fraction", level: "sample", kind: "number", unit: "fraction", description: "Median mitochondrial fraction of the sample's called cells. Not filled yet: no sample has a value, so this filter matches nothing. Each sample's file has every cell's mitochondrial read count (qc_mito_reads).", source: "D1 sample_qc.median_mito_fraction" },
   { name: "cells_called", level: "sample", kind: "number", unit: "cells", description: "Cells called in the sample.", source: "D1 sample_qc.n_cells_called" },
   { name: "mapping_rate", level: "sample", kind: "number", unit: "fraction", description: "Fraction of reads mapped.", source: "D1 sample_qc.mapping_rate" },
+  { name: "sample_size", level: "sample", kind: "enum", values: ["under 500 cells", "500 to 2,000 cells", "2,000 to 5,000 cells", "5,000 to 10,000 cells", "10,000 cells and over"], description: "Cells called in the sample, in bands. cells_called takes a range.", source: "computed from D1 sample_qc.n_cells_called" },
   { name: "qc", level: "sample", kind: "enum", values: ["pass", "low"], description: "QC tier of the sample: pass, or low (only searched with include_low_qc).", source: "D1 sample_qc.qc_tier" },
   { name: "sample", level: "sample", kind: "accession", description: "GEO sample accessions (GSM).", source: "D1 s1_sample", aliases: ["gsm", "gsm_id"] },
   // ── per study
   { name: "study", level: "study", kind: "accession", description: "GEO series accessions (GSE).", source: "D1 s1_sample", aliases: ["gse", "gse_id"] },
   { name: "year", level: "study", kind: "number", description: "Year of the GEO series' public date (GEO DataSets pdat).", source: "D1 gse_meta.year" },
-  { name: "has_publication", level: "study", kind: "boolean", description: "The series lists a PubMed id.", source: "D1 gse.pubmed_ids" },
+  { name: "has_publication", level: "study", kind: "boolean", description: "The study has a paper in PubMed.", source: "D1 gse.pubmed_ids, gse_authors.pmid" },
+  { name: "publication", level: "study", kind: "enum", values: ["published"], description: "has_publication as a value: published when the study has a paper in PubMed.", source: "D1 gse.pubmed_ids, gse_authors.pmid" },
+  { name: "also_in", level: "study", kind: "enum", values: ["CELLxGENE"], description: "Another atlas that holds the same study: CELLxGENE, when a collection there cites the same paper (DOI).", source: "D1 study_also_in" },
 ];
 
 /** Asked for, but not in the catalog today. */
 export const UNAVAILABLE: { name: string; why: string }[] = [
   { name: "submitter", why: "GEO contact names are not in the catalog (D1 has no submitter column)." },
   { name: "sra_accession", why: "SRR run ids are stored per sample but not indexed; search by GSM/GSE." },
-  { name: "mt_fraction (per cell)", why: "The cell index has no per-cell mitochondrial fraction; mito_fraction filters on the sample median." },
+  { name: "mt_fraction (per cell)", why: "The cell index has no mitochondrial fraction, per cell or per sample (mito_fraction is not filled yet). Each sample's file has every cell's mitochondrial read count: qc_mito_reads, beside qc_n_reads." },
   { name: "tissue / disease / stage per cell", why: "These are sample facts: a cell inherits its sample's terms." },
 ];
 

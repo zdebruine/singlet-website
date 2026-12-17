@@ -1,8 +1,8 @@
 /**
- * Optional accounts. Signing in is free and only changes AI budgets
- * (200 AI searches a day instead of 10, plus AI explanations) and unlocks
- * API keys for scripts and the MCP server. Browsing, searching and
- * downloading never need it.
+ * Optional accounts. Signing in is free. It raises the free monthly use
+ * (functions/_shared/usage-cap.ts), adds AI explanations and larger downloads
+ * (product-limits.ts), and unlocks API keys and the MCP server. Browsing and
+ * searching never need it.
  *
  * Providers: GitHub and Google, both OAuth apps of our own driven by Pages
  * Functions (functions/_shared/oauth.ts). Signing in is a full-page redirect

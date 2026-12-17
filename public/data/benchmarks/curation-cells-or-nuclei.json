@@ -5,7 +5,7 @@
  "kind": "curation",
  "title": "Cells or nuclei: curation",
  "conclusion": "Cells or nuclei: 93.1% of 1,080 samples are called nucleus, 6.9% are not called, and none is called cell. Consistency check, measured 2026-12-16; both sources can be wrong.",
- "methods": "Two sources already in the catalog are compared; no labels were written by hand. Samples whose record says nuclei that are called nucleus. These are consistency checks, not accuracy: both sources can be wrong, a sorted gate is never pure, and a disagreement does not say which source is at fault.",
+ "methods": "Two sources already in the catalog are compared; no labels were written by hand. Samples whose record says nuclei that are called nucleus. These are consistency checks, not accuracy: both sources can be wrong, a sorted population is never pure, and a disagreement does not say which source is at fault.",
  "status": "draft",
  "generated_at": "2026-12-16T19:39:43.859Z",
  "owner": "curation-benchmark",
@@ -107,7 +107,7 @@
      "share": null
     }
    ],
-   "note": "From the share of intronic reads; the record's words settle a sample in the middle band. The class of each value is not stored, so the share of each class cannot be reported yet (gaps G39, G48)."
+   "note": "From the share of intronic reads; the record's words settle a sample in the middle band. The class of each value is not stored, so the share of each class cannot be reported yet."
   },
   "coverage": {
    "as_of": "2026-12-16",

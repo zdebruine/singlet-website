@@ -2,53 +2,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { CircleUserRound, KeyRound, Loader2, LogOut, UserRound } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { UsageMeter } from "@/components/UsageMeter";
 import { cn } from "@/lib/utils";
-import { fmtInt } from "@/lib/catalog-display";
-import { useAiQuota } from "@/lib/ai-quota";
-import { apiClient, isApiError } from "@/integrations/api/client";
 import { useAuth } from "./AuthProvider";
-
-export interface UsageToday {
-  search: number;
-  explain: number;
-  /** This deployment's daily limits, when the server reported them. */
-  searchLimit?: number | null;
-  explainLimit?: number | null;
-}
-
-/**
- * Today's counters straight from the database (the local copy can be stale on
- * a new device). On failure `usage` stays null, so callers fall back to the
- * local count or a placeholder rather than showing zeros.
- */
-export function useUsageToday(enabled: boolean): { usage: UsageToday | null; failed: boolean } {
-  const { refresh } = useAuth();
-  const [state, setState] = useState<{ usage: UsageToday | null; failed: boolean }>({ usage: null, failed: false });
-  useEffect(() => {
-    setState({ usage: null, failed: false });
-    if (!enabled) return;
-    const controller = new AbortController();
-    apiClient.auth
-      .usage(controller.signal)
-      .then((u) => {
-        if (!controller.signal.aborted) setState({ usage: u, failed: false });
-      })
-      .catch((e: unknown) => {
-        if (controller.signal.aborted) return;
-        setState({ usage: null, failed: true });
-        // The session ended elsewhere: let the nav catch up.
-        if (isApiError(e) && e.status === 401) void refresh();
-      });
-    return () => controller.abort();
-  }, [enabled, refresh]);
-  return state;
-}
-
-function UsageValue({ used, limit, failed }: { used: number | null; limit: number; failed: boolean }) {
-  if (used != null) return <>{`${fmtInt(used)} / ${fmtInt(limit)}`}</>;
-  if (failed) return <span className="text-muted-foreground">— / {fmtInt(limit)}</span>;
-  return <span className="inline-block h-3 w-10 rounded bg-secondary animate-pulse" />;
-}
 
 /** Nav slot: "Sign in" when anonymous, a small account popover when signed in. */
 export function AccountMenu({ className, variant = "nav" }: { className?: string; variant?: "nav" | "menu" }) {
@@ -56,9 +12,6 @@ export function AccountMenu({ className, variant = "nav" }: { className?: string
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
-  const { usage, failed: usageFailed } = useUsageToday(open && !!user);
-  const searchQuota = useAiQuota("search");
-  const explainQuota = useAiQuota("explain");
 
   // A stale error shouldn't greet the next opening; nor should the popover
   // spring back open if the visitor signs in again without a reload.
@@ -101,10 +54,6 @@ export function AccountMenu({ className, variant = "nav" }: { className?: string
 
   const email = user.email ?? user.displayName ?? "Signed in";
   const initial = (user.displayName?.[0] ?? user.email?.[0] ?? "?").toUpperCase();
-  const searchLimit = usage?.searchLimit ?? (searchQuota?.kind === "user" ? searchQuota.limit : 200);
-  const explainLimit = usage?.explainLimit ?? (explainQuota?.kind === "user" ? explainQuota.limit : 100);
-  const searchUsed = usage?.search ?? (searchQuota?.kind === "user" ? searchQuota.used : null);
-  const explainUsed = usage?.explain ?? (explainQuota?.kind === "user" ? explainQuota.used : null);
 
   return (
     <span className={cn("inline-flex items-center gap-4", variant === "menu" && "flex-col items-start gap-3")}>
@@ -135,21 +84,7 @@ export function AccountMenu({ className, variant = "nav" }: { className?: string
             {email}
           </p>
         </div>
-        <dl className="px-3 py-2.5 text-[12.5px] space-y-1">
-          <div className="flex justify-between gap-3">
-            <dt className="text-muted-foreground">AI searches today</dt>
-            <dd className="tabular text-foreground">
-              <UsageValue used={searchUsed} limit={searchLimit} failed={usageFailed} />
-            </dd>
-          </div>
-          <div className="flex justify-between gap-3">
-            <dt className="text-muted-foreground">AI explanations today</dt>
-            <dd className="tabular text-foreground">
-              <UsageValue used={explainUsed} limit={explainLimit} failed={usageFailed} />
-            </dd>
-          </div>
-          <p className="pt-1 text-[11.5px] text-muted-foreground leading-snug">Counts reset at 00:00 UTC. Repeated questions are served from cache and don't count.</p>
-        </dl>
+        <UsageMeter className="px-3 py-2.5" />
         <div className="border-t border-border p-1.5 space-y-0.5">
           <Link to="/account" onClick={() => setOpen(false)} className="btn-ghost w-full justify-start">
             <UserRound size={14} />

@@ -280,6 +280,7 @@ describe("disclosure", () => {
     expect(readme).toContain("a sample spread across the studies that match it");
     expect(readme).toContain("20 cells from 2 studies and 3 samples");
     expect(readme).toContain("GSE1 (12), GSE2 (8)");
+    expect(readme).toContain("singlet.read_cells(");
     const text = exportCellsText({
       link: "https://singlet.bio/api/cells/export?where=x",
       page: { cells: 20, samples: 3 },

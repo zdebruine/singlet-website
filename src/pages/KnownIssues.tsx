@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { FeedbackButton } from "@/components/FeedbackDialog";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { ATLAS_ASSAYS, ATLAS_SPECIES, SEX_CELL_LINE_TEXT, SEX_CHECK_TEXT } from "@/lib/site-facts";
 
 // Known issues in the files. Owner rule: excluded samples and studies are
 // never listed, counted or linked here; the page states the inclusion criteria only. Each issue leads with what it
@@ -30,7 +31,7 @@ const ISSUES: Issue[] = [
   {
     id: "coverage",
     title: "Coverage: the catalog is still filling",
-    effect: "Not every GEO study or sample is here yet. Studies are processed continuously and more are added every day.",
+    effect: `Not every GEO study or sample is here yet. Every sample so far is ${ATLAS_SPECIES}, from ${ATLAS_ASSAYS}. Studies are processed continuously and more are added every day.`,
     action: <>Search to see what is in so far.</>,
     details: (
       <p>
@@ -53,8 +54,8 @@ const ISSUES: Issue[] = [
             levels; every level can be queried per cell through the cell index.
           </li>
           <li>
-            <span className="font-medium">Chromosomal sex</span>, human and mouse. Some cells stay "ambiguous", mostly in samples that
-            pool donors of both sexes or have few reads per cell.
+            <span className="font-medium">Chromosomal sex</span>. {SEX_CHECK_TEXT} {SEX_CELL_LINE_TEXT} Some cells stay "ambiguous", mostly in
+            samples that pool donors of both sexes or have few reads per cell.
           </li>
           <li>
             <span className="font-medium">Genetic ancestry</span>, as continental HANCESTRO groups, only for human donors with enough
@@ -91,7 +92,7 @@ const ISSUES: Issue[] = [
     id: "metadata",
     title: "Metadata: some labels are uncurated",
     effect: "Some GEO labels, such as sex, tissue and disease, may be wrong.",
-    action: "For sex, prefer the per-cell chromosomal sex measured from the reads.",
+    action: "For sex, compare the GEO value with the per-cell chromosomal sex called from the reads. For a cell line, use its Cellosaurus record.",
     details: (
       <p>
         Sample characteristics come from each sample's own GEO record. Tissue, disease, development stage, cell line and sample type
@@ -107,7 +108,7 @@ const ISSUES: Issue[] = [
       "Claude and other assistants can hand over the cells they find with export_cells: a download link to a zip of gene counts with per-cell labels, up to 10,000 cells from 10 studies per link, with a link to the next page.",
     action: (
       <>
-        Open the link in scanpy (read_10x_mtx) or Seurat (Read10X). For more cells or other layers, load them with the Python or R
+        Open the zip with read_cells in the Python or R package, or the unzipped folder with scanpy (read_10x_mtx) or Seurat (Read10X). For more cells or other layers, load them with the Python or R
         package. See <L to="/docs/mcp">the MCP docs</L>.
       </>
     ),

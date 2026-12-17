@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PUBLIC_TOOL_NAMES } from "../../functions/mcp";
 
-const read = (p: string) => readFileSync(p, "utf8");
+const read = (p: string) => readFileSync(p, "utf8").replace(/\r\n/g, "\n"); // a Windows checkout (autocrlf) has CRLF line ends
 const DOCS = [
   "src/pages/Docs.tsx",
   "src/pages/DocsMcp.tsx",
@@ -30,7 +30,7 @@ describe("the docs are current", () => {
     expect(ref).toBeGreaterThan(0);
     const beforeRef = body.slice(0, ref);
     expect(beforeRef).not.toMatch(/MCP_PUBLIC_URL|mcp\/public|without an account|Try it/);
-    expect(body.match(/MCP_PUBLIC_URL/g)?.length).toBe(1);
+    expect(body).not.toMatch(/MCP_PUBLIC_URL|mcp\/public/);
   });
 
   it("list every MCP tool the server offers", () => {

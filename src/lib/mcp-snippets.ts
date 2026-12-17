@@ -1,8 +1,6 @@
 // Shared MCP config snippets used by /docs, /docs/mcp and the home page.
 import { SITE_BASE } from "./channel";
 export const MCP_URL = `${SITE_BASE}/mcp`;
-/** No account: read-only tools, vocabulary-only search, limited per network address (functions/mcp/public.ts). */
-export const MCP_PUBLIC_URL = `${MCP_URL}/public`;
 
 /** With no key: the client signs in when it connects (OAuth). Without sign-in or a key, initialize and every tools/call answer 401. */
 export const claudeDesktopConfigNoKey = `{
