@@ -55,7 +55,8 @@ export function Comparison({
   answers: (CellAnswer | undefined)[];
   onRename: (id: string, name: string) => void;
   onRemove: (id: string) => void;
-  onOpen: (g: Group) => void;
+  /** Open a group's filter to narrow it; left out where no page reads a filter (the Open button is not shown). */
+  onOpen?: (g: Group) => void;
   /** Add a condition to every group. */
   onMatch: (clause: Clause, said: string) => void;
   onClear: () => void;
@@ -131,9 +132,11 @@ export function Comparison({
                   {answers[i] ? `${fmtInt(cellsOf(i))} cells` : "Counting…"}
                 </p>
                 <p className="flex gap-4">
-                  <button type="button" onClick={() => onOpen(g)} className="lp-tool !h-7 !text-[13px]" aria-label={`Open ${g.name} to narrow it`}>
-                    Open
-                  </button>
+                  {onOpen && (
+                    <button type="button" onClick={() => onOpen(g)} className="lp-tool !h-7 !text-[13px]" aria-label={`Open ${g.name} to narrow it`}>
+                      Open
+                    </button>
+                  )}
                   <button type="button" onClick={() => onRemove(g.id)} className="lp-tool !h-7 !text-[13px]" aria-label={`Remove ${g.name}`}>
                     Remove
                   </button>

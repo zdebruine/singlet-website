@@ -83,7 +83,7 @@ function GroupRow({ g, hold }: { g: RecurringGroup; hold: Covariate[] }) {
       { name: g.test.slice(0, 48), where: g.where.a, cells: g.cells.test },
       { name: g.reference.slice(0, 48), where: g.where.b, cells: g.cells.reference },
     ]);
-    navigate("/search");
+    navigate("/compare");
   };
   return (
     <li className="surface p-4">
@@ -158,6 +158,7 @@ const RecurringContrasts = () => {
     path: "/contrasts",
   });
   const [hold, setHold] = useState<Covariate[]>(["organism"]);
+  const { groups } = useGroups();
   const [minStudies, setMinStudies] = useState(2);
   // the field is text while it is typed ("1" on the way to "10"); the number is taken once it is a valid one, after a pause
   const [minText, setMinText] = useState("2");
@@ -180,6 +181,13 @@ const RecurringContrasts = () => {
             A comparison that several studies make is stronger evidence than any one study's arms. These are the comparisons that more than one study's own curated design contains, counted by study.
             Choose what to hold fixed: a contrast then counts only among studies whose cells share it.
           </p>
+          {groups.length > 0 && (
+            <p className="mt-3 text-[14px]">
+              <Link to="/compare" className="text-primary underline underline-offset-2">
+                Your comparison ({groups.length} {groups.length === 1 ? "group" : "groups"})
+              </Link>
+            </p>
+          )}
           <fieldset className="mt-5">
             <legend className="text-[13px] text-muted-foreground">Hold fixed</legend>
             <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[14px]">
