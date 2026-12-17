@@ -227,7 +227,7 @@ export const FIELDS: FieldDef[] = [
   { name: "tumor_sample_type", level: "sample", kind: "enum", values: ["tumor", "primary tumor", "metastatic", "recurrent tumor", "adjacent normal"], description: "Tumour or adjacent normal tissue, in the GDC/TCGA sample_type vocabulary (adjacent normal = Solid Tissue Normal), when the sample's GEO fields say so. The cancer is the disease term, the site the tissue term.", source: "D1 sample_property (GEO evidence)", aliases: ["tumor_status", "sample_type_gdc"] },
   { name: "median_umi", level: "sample", kind: "number", unit: "UMIs", description: "Median UMIs per called cell of the sample.", source: "D1 sample_qc.median_umi" },
   { name: "median_genes", level: "sample", kind: "number", unit: "genes", description: "Median genes per called cell of the sample.", source: "D1 sample_qc.median_genes" },
-  { name: "mito_fraction", level: "sample", kind: "number", unit: "fraction", description: "Median mitochondrial fraction of the sample's called cells (per-cell mt fraction is not in the cell index).", source: "D1 sample_qc.median_mito_fraction" },
+  { name: "mito_fraction", level: "sample", kind: "number", unit: "fraction", description: "Median mitochondrial fraction of the sample's called cells. Not filled yet: no sample has a value, so this filter matches nothing. Each sample's file has every cell's mitochondrial read count (qc_mito_reads).", source: "D1 sample_qc.median_mito_fraction" },
   { name: "cells_called", level: "sample", kind: "number", unit: "cells", description: "Cells called in the sample.", source: "D1 sample_qc.n_cells_called" },
   { name: "mapping_rate", level: "sample", kind: "number", unit: "fraction", description: "Fraction of reads mapped.", source: "D1 sample_qc.mapping_rate" },
   { name: "qc", level: "sample", kind: "enum", values: ["pass", "low"], description: "QC tier of the sample: pass, or low (only searched with include_low_qc).", source: "D1 sample_qc.qc_tier" },
@@ -242,7 +242,7 @@ export const FIELDS: FieldDef[] = [
 export const UNAVAILABLE: { name: string; why: string }[] = [
   { name: "submitter", why: "GEO contact names are not in the catalog (D1 has no submitter column)." },
   { name: "sra_accession", why: "SRR run ids are stored per sample but not indexed; search by GSM/GSE." },
-  { name: "mt_fraction (per cell)", why: "The cell index has no per-cell mitochondrial fraction; mito_fraction filters on the sample median." },
+  { name: "mt_fraction (per cell)", why: "The cell index has no mitochondrial fraction, per cell or per sample (mito_fraction is not filled yet). Each sample's file has every cell's mitochondrial read count: qc_mito_reads, beside qc_n_reads." },
   { name: "tissue / disease / stage per cell", why: "These are sample facts: a cell inherits its sample's terms." },
 ];
 

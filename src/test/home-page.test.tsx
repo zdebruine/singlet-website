@@ -310,7 +310,7 @@ describe("label explorer", () => {
     expect(panel()).toMatch(/84%/);
     expect(panel()).toMatch(/earlier release/);
     fireEvent.click(tab("Sex"));
-    expect(panel()).toMatch(/98\.1%/);
+    expect(panel()).toMatch(/96\.7%/);
     fireEvent.click(tab("Tissue"));
     expect(panel()).toMatch(/not been benchmarked/);
   });

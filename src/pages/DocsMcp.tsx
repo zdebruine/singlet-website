@@ -33,7 +33,7 @@ const EXAMPLES: { ask: string; tools: string; gets: string }[] = [
     gets: "The count, the studies and samples, a download link to a zip of those cells' gene counts with their labels, and per cell type the mean and fraction expressing of each gene.",
   },
   {
-    ask: "Find mouse brain studies with at least 20,000 cells.",
+    ask: "Find brain studies with at least 20,000 cells.",
     tools: "search_datasets",
     gets: "A ranked list of studies with a one-line reason each and the loader command.",
   },
@@ -45,7 +45,7 @@ const EXAMPLES: { ask: string; tools: string; gets: string }[] = [
   {
     ask: `What does the QC look like for ${GSE}?`,
     tools: "get_sample_qc",
-    gets: "Per-sample cells, UMI, genes, mapping and mito for the approved samples.",
+    gets: "Per-sample cells, UMI, genes and mapping for the approved samples.",
   },
   {
     ask: `Does ${GSE} have splice junctions? How do I read them in R?`,

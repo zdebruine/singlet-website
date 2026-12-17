@@ -152,7 +152,7 @@ const LandingProposal = () => {
           <div className="container-site hp-hero-grid">
             <div className="hp-hero-copy">
               <h1>Ask for cells.</h1>
-              <p className="hp-sub">Every public single-cell study, reprocessed one way and labelled the same way.</p>
+              <p className="hp-sub">Public human single-cell studies from GEO, reprocessed and labeled with one pipeline.</p>
               <Ask />
               <ul className="hp-try" aria-label="Questions to try">
                 {HERO_ASKS.slice(0, 3).map((x) => (

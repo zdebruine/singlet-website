@@ -33,6 +33,7 @@
  * 2025-03-26. initialize negotiates the version in its body, so its header is
  * never a reason to refuse it (Claude's connector check sends its own latest).
  */
+import { SEX_CHECK } from "./_shared/atlas-scope";
 import { ensureCatalogColumns } from "./_shared/catalog-refresh";
 import { CORS_HEADERS } from "./_shared/cors";
 import type { AppEnv } from "./_shared/env";
@@ -142,7 +143,7 @@ const TOOLS = [
     name: "search_datasets",
     title: "Search single-cell studies",
     description:
-      "Find public scRNA-seq studies (or individual samples) in the singlet.bio atlas from a plain-English question, e.g. \"microglia in the aging mouse brain\" or \"human PBMC covid-19 10x\". GEO accessions (GSE…, GSM…) are looked up directly. The question is turned into structured filters (organism, tissue, disease, assay, cell type) which are ANDed and never relaxed silently; when nothing matches, `suggestions` says what dropping one filter would return. Each result carries a deterministic `why` explaining the match, the download URL and one-line Python/R loaders. Needs a free singlet.bio account (sign in when connecting, or an API key from https://singlet.bio/account). By default the server reads `query` with its built-in vocabulary only and runs no model: you are the language model, so put what you understood into the structured filters (organism, tissue, disease, assay, cell_type_label, sex_genetic, ancestry_genetic) and check `Read as` / `Not recognised` in the answer. `interpret: \"ai\"` asks the server's model instead (uses your monthly AI token allowance, shown in `_meta.quota`).",
+      "Find public scRNA-seq studies (or individual samples) in the singlet.bio atlas from a plain-English question, e.g. \"microglia in the aging brain\" or \"human PBMC covid-19 10x\". GEO accessions (GSE…, GSM…) are looked up directly. The question is turned into structured filters (organism, tissue, disease, assay, cell type) which are ANDed and never relaxed silently; when nothing matches, `suggestions` says what dropping one filter would return. Each result carries a deterministic `why` explaining the match, the download URL and one-line Python/R loaders. Needs a free singlet.bio account (sign in when connecting, or an API key from https://singlet.bio/account). By default the server reads `query` with its built-in vocabulary only and runs no model: you are the language model, so put what you understood into the structured filters (organism, tissue, disease, assay, cell_type_label, sex_genetic, ancestry_genetic) and check `Read as` / `Not recognised` in the answer. `interpret: \"ai\"` asks the server's model instead (uses your monthly AI token allowance, shown in `_meta.quota`).",
     inputSchema: {
       type: "object",
       properties: {
@@ -156,7 +157,7 @@ const TOOLS = [
         disease: { type: "array", items: { type: "string", enum: DISEASE_GROUPS as unknown as string[] }, description: "Extra canonical disease groups." },
         assay: { type: "array", items: { type: "string", enum: ASSAY_FAMILIES as unknown as string[] }, description: "Extra canonical assay families." },
         min_cells: { type: "integer", minimum: 0, description: "Only studies/samples with at least this many cells." },
-        sex_genetic: { type: "array", items: { type: "string", enum: ["female", "male"] }, description: "Chromosomal sex called from the cells (XIST vs chrY; 98.1% sample agreement with GEO)." },
+        sex_genetic: { type: "array", items: { type: "string", enum: ["female", "male"] }, description: "Chromosomal sex called from the cells (XIST vs chrY). It matches the sex in GEO for " + SEX_CHECK.agree_pct + " of samples that state one; female cell lines are often called male." },
         ancestry_genetic: { type: "array", items: { type: "string" }, description: "Genetic ancestry called from the cells (HANCESTRO id or label: European, African, East Asian, South Asian, Hispanic or Latin American, admixed ancestry). Human donors only." },
         cell_type_label: { type: "array", items: { type: "string" }, description: "Cell types called in the cells (Cell Ontology id or label, e.g. CL:0000084 or \"T cell\"; includes subtypes). Unlike the GEO-text cell type, this comes from the expression." },
         tissue_type: { type: "array", items: { type: "string", enum: ["tissue", "organoid", "primary cell culture", "cell line"] }, description: "CELLxGENE tissue_type from the sample's own GEO fields: tissue (xenografts included), organoid, primary cell culture or cell line (stem-cell-derived cultures included)." },
@@ -202,7 +203,7 @@ const TOOLS = [
   {
     name: "get_atlas_stats",
     title: "Atlas size",
-    description: "Live atlas size. Headline: studies with a published file, usable samples in those files and cells called in them (studies_with_files, samples_in_files, cells_in_files — the numbers singlet.bio shows). Also catalog metadata, labelled as such: studies tracked, samples processed, cells recorded, species, mean mapping rate and the most common failure reasons.",
+    description: "Live atlas size. Headline: studies with a published file, usable samples in those files, cells called in them and the species they come from (studies_with_files, samples_in_files, cells_in_files, species_count — the numbers singlet.bio shows). Also catalog metadata, labelled as such: studies tracked, samples processed, mean mapping rate and the most common failure reasons.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     annotations: { title: "Atlas size", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
@@ -210,7 +211,7 @@ const TOOLS = [
     name: "get_sample_qc",
     title: "Per-sample QC",
     description:
-      "Per-sample quality control read from the study's own files: cells called, median UMI and genes per cell, uniquely mapped %, mitochondrial %, reads-in-cells %, input reads, protocol, reference build and pipeline version — plus study-level totals. Samples with fewer than 500 cells or under 60% uniquely mapped are listed in `warnings`. Not metered.",
+      "Per-sample quality control read from the study's own files: cells called, median UMI and genes per cell, uniquely mapped %, reads-in-cells %, input reads, protocol, reference build and pipeline version — plus study-level totals. Samples with fewer than 500 cells or under 60% uniquely mapped are listed in `warnings`. Not metered.",
     inputSchema: {
       type: "object",
       properties: {
@@ -572,7 +573,7 @@ const PROMPTS = [
     name: "assemble_cohort",
     title: "Assemble a cohort",
     description: "Walk from a biological question to a downloadable cohort: search, assess each study, find controls, export a manifest.",
-    arguments: [{ name: "question", description: "The biological question, e.g. \"microglia in aged mouse brain vs young\".", required: true }],
+    arguments: [{ name: "question", description: "The biological question, e.g. \"microglia in aged brain vs young\".", required: true }],
   },
   {
     name: "qc_review",
@@ -617,7 +618,7 @@ Quote the tool numbers and \`why\` strings verbatim — they are computed, not g
           `Review the quality of ${gse} for me.
 
 1. get_study ${gse} — what the experiment is, its conditions and how many samples were processed.
-2. get_sample_qc ${gse} — per-sample cells, UMI, genes, mapping and mitochondrial fraction.
+2. get_sample_qc ${gse} — per-sample cells, UMI, genes and mapping.
 
 Then write a short QC narrative: overall verdict in one sentence, the numbers that support it, every sample in \`warnings\` named with its problem, and what I should check myself before using it. Use only the returned numbers.`
         ),
@@ -648,7 +649,7 @@ const RESOURCES = [
     uri: "singlet://stats",
     name: "atlas_stats",
     title: "Atlas statistics",
-    description: "Live atlas size: studies, usable samples and cells in published files (the headline), plus catalog metadata (samples processed, cells recorded, species, mapping rate).",
+    description: "Live atlas size: studies, usable samples, cells and species in published files (the headline), plus catalog metadata (samples processed, mapping rate).",
     mimeType: "application/json",
   },
   {
@@ -1124,9 +1125,9 @@ async function getAtlasStats(env: Env) {
   // is in the published files, usable samples only. Catalog numbers follow,
   // labelled as such.
   const text = [
-    `In published files: ${fmt(s.studies_with_files)} studies · ${fmt(s.samples_in_files)} samples that passed QC · ${fmt(s.cells_in_files)} cells called`,
+    `In published files: ${fmt(s.studies_with_files)} studies · ${fmt(s.samples_in_files)} samples that passed QC · ${fmt(s.cells_in_files)} cells called · ${fmt(s.species_count)} species`,
     `QC: ${fmt(s.qc.removed_samples)} failed samples removed and ${fmt(s.qc.low_qc_samples)} flagged low QC (left out of every count and of searches unless include_low_qc is set)`,
-    `Catalog metadata: ${fmt(s.series_count)} studies · ${fmt(s.success_samples)} samples processed (of ${fmt(s.total_samples)} ingested) · ${fmt(s.species_count)} species`,
+    `Catalog metadata: ${fmt(s.series_count)} studies · ${fmt(s.success_samples)} samples processed (of ${fmt(s.total_samples)} ingested)`,
     s.avg_mapping_rate != null ? `Catalog means: mapping rate ${(s.avg_mapping_rate * 100).toFixed(1)}% · median genes per cell ${fmt(s.avg_median_genes)}` : null,
     s.failure_categories.length ? `Most common failure reasons: ${s.failure_categories.slice(0, 5).map((f) => `${f.value} (${fmt(f.count)})`).join(", ")}` : null,
   ]

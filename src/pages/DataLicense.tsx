@@ -76,7 +76,7 @@ const DataLicense = () => {
                             </li>
                             <li className="flex items-start gap-2">
                                 <span className="text-primary font-bold mt-0.5">•</span>
-                                <span><span className="text-foreground font-medium">No attribution required:</span> CC0 imposes no conditions. Citation is appreciated but not legally required.</span>
+                                <span><span className="text-foreground font-medium">Please cite:</span> CC0 sets no conditions, and citing the original GEO study credits the people who made the data. How to cite is below.</span>
                             </li>
                             <li className="flex items-start gap-2">
                                 <span className="text-primary font-bold mt-0.5">•</span>
@@ -134,15 +134,11 @@ const DataLicense = () => {
                     <h2 className="font-display text-2xl font-bold text-foreground mb-4">How to Cite</h2>
                     <div className="rounded-xl border border-border bg-card p-6">
                         <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-                            Citation is not required, but it helps others find the resource and supports continued work.
-                            If you use the atlas or the <span className="font-mono">singlet</span> software in a publication,
-                            please cite singlet.bio with the year you accessed the data:
+                            If you use the data in a publication, please cite the original GEO studies, by their papers or their GEO accession
+                            numbers. Their authors made the data. Please also cite singlet.bio, with the year you accessed it:
                         </p>
                         <p className="text-sm text-foreground leading-relaxed mb-4 font-mono">
                             DeBruine, Z. J. singlet.bio: public single-cell RNA-seq studies, reprocessed from raw reads. https://singlet.bio ({new Date().getFullYear()}).
-                        </p>
-                        <p className="text-sm text-muted-foreground leading-relaxed">
-                            For specific datasets, include the original GEO accession number.
                         </p>
                     </div>
                 </section>

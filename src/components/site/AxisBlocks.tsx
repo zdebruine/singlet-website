@@ -88,7 +88,7 @@ function HowWellBlock({ c, axis }: { c: CurationAxis; axis: string }) {
         ))}
       </ul>
       <p className="text-muted-foreground">
-        These are consistency checks, not accuracy: both sources can be wrong, a sorted gate is never pure, and a disagreement does not say which source is at fault.{" "}
+        These are consistency checks, not accuracy: both sources can be wrong, a sorted population is never pure, and a disagreement does not say which source is at fault.{" "}
         <Link to={`/benchmarking/curation-${axis}`}>Full result</Link>.
       </p>
     </>

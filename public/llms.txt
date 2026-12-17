@@ -1,16 +1,16 @@
 # singlet.bio
 
-> An open atlas of public single-cell RNA-seq studies from GEO, reprocessed from raw reads with one pipeline. Each sample has count matrices, a per-cell table, QC and provenance, with per-cell labels for cell type, chromosomal sex and genetic ancestry. Use it from an AI assistant through the MCP connector, load studies and cells with the Python and R packages, or search on the website. Developed by the DeBruine Lab at Grand Valley State University.
+> An open atlas of public human single-cell RNA-seq studies from GEO, reprocessed from raw reads with one pipeline. Each sample has count matrices, a per-cell table, QC and provenance, with per-cell labels for cell type, chromosomal sex and genetic ancestry. Use it from an AI assistant through the MCP connector, load studies and cells with the Python and R packages, or search on the website. Developed by the DeBruine Lab at Grand Valley State University.
 
-Studies are reprocessed from all of their reads in SRA. More are added every day. Send feedback from any page of https://singlet.bio.
+Studies are reprocessed from all of their reads in SRA. Every sample so far is human, from 10x Genomics 3′ and 5′ gene expression, Multiome and Visium. More are added every day. Send feedback from any page of https://singlet.bio.
 
 - Known issues: https://singlet.bio/known-issues
-- Benchmarks against the authors' own results: https://singlet.bio/benchmarking
+- Benchmarks, including agreement with the authors' own labels: https://singlet.bio/benchmarking
 - How search works, how the data is processed, and every label with how it is measured: https://singlet.bio/docs/search, https://singlet.bio/docs/processing, https://singlet.bio/docs/labels
 
 What each sample carries: transcriptomics (gene expression as spliced, unspliced and ambiguous counts, splice junctions and exon inclusion from them, cell calls and per-cell QC) and per-cell labels:
 - cell type (Cell Ontology, every level of the call; levels below lineage are previews);
-- chromosomal sex (human, mouse; XIST against chrY);
+- chromosomal sex (XIST against chrY; matches the sex in GEO for 96.7% of 4,292 samples, but female cell lines are often called male);
 - genetic ancestry (HANCESTRO continental group, human donors with enough covered sites).
 The labels are public, searchable cell metadata. Genotypes and mitochondrial alleles are not published; ambient-RNA and doublet scores are not part of a default load. Samples below the QC cut-off are left out of counts and search by default.
 
@@ -39,4 +39,4 @@ The labels are public, searchable cell metadata. Genotypes and mitochondrial all
 
 - Data: CC0 1.0 (public domain dedication). https://singlet.bio/data-license
 - Code (website, catalog API, MCP server, singlet packages): MIT.
-- Cite the original GEO study and: DeBruine, Z. J. singlet.bio: public single-cell RNA-seq studies, reprocessed from raw reads. https://singlet.bio (YEAR).
+- Please cite the original GEO study, whose authors made the data, and: DeBruine, Z. J. singlet.bio: public single-cell RNA-seq studies, reprocessed from raw reads. https://singlet.bio (YEAR).

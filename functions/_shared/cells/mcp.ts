@@ -335,7 +335,7 @@ export function exportCellsText(j: Record<string, any>): string {
     );
     if (j.next_link) L.push(`Next page: ${j.next_link}`);
   }
-  L.push("", `Files: ${j.format}. Python: adata = scanpy.read_10x_mtx("<folder>"), then join obs.tsv.gz. R: Seurat::Read10X("<folder>").`);
+  L.push("", `Files: ${j.format}. Python (singlet 1.4.12 or later): adata = singlet.read_cells("<file>.zip"). R: singlet::read_cells("<file>.zip"). scanpy.read_10x_mtx and Seurat::Read10X open the unzipped folder.`);
   const smp = (j.samples ?? []) as any[];
   L.push(`Samples in this ${sp ? "file" : "page"}: ${smp.slice(0, 30).map((s) => `${s.gsm_id} (${s.gse_id}) ${s.cells}`).join(", ")}${smp.length > 30 ? ", ..." : ""}`);
   const s = j.summary;

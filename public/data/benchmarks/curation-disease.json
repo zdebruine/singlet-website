@@ -4,8 +4,8 @@
  "capability": "curation-disease",
  "kind": "curation",
  "title": "Disease: curation",
- "conclusion": "Not yet measured. No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
- "methods": "No measurement. No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
+ "conclusion": "Not yet measured. No second source for this label exists in the catalog, so measuring it needs a hand-labeled reference set, which does not exist yet.",
+ "methods": "No measurement. No second source for this label exists in the catalog, so measuring it needs a hand-labeled reference set, which does not exist yet.",
  "status": "draft",
  "generated_at": "2026-12-16T19:39:43.859Z",
  "owner": "curation-benchmark",
@@ -42,7 +42,7 @@
   }
  ],
  "caveats": [
-  "No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet."
+  "No second source for this label exists in the catalog, so measuring it needs a hand-labeled reference set, which does not exist yet."
  ],
  "curation": {
   "axis": "disease",
@@ -69,7 +69,7 @@
      "share": null
     }
    ],
-   "note": "Donor status is derived from the disease term. The class of each value is not stored, so the share of each class cannot be reported yet (gaps G39, G48)."
+   "note": "Donor status is derived from the disease term. The class of each value is not stored, so the share of each class cannot be reported yet."
   },
   "coverage": {
    "as_of": "2026-12-16",
@@ -107,7 +107,7 @@
   },
   "how_well": {
    "state": "not-yet-measured",
-   "reason": "No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
+   "reason": "No second source for this label exists in the catalog, so measuring it needs a hand-labeled reference set, which does not exist yet.",
    "checks": []
   }
  }

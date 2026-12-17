@@ -87,9 +87,9 @@ og = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1
 <rect width="1200" height="630" fill="{P["ink"]}"/>
 {mark_svg(lit=P["teal_bright"], cell="#2F4642", s=1.9, x0=80, y0=72, r=4)}
 <g transform="translate(80,{300 + asc*scale:.2f})">{wm_group(paths, P["white"])}{wm_group(paths2, P["teal_bright"], width*scale)}</g>
-{line_paths("Every public scRNA-seq study on GEO, reprocessed the same way.", REG, 30, "#CADCD8", 80, 468)}
+{line_paths("Public human single-cell studies from GEO, reprocessed the same way.", REG, 30, "#CADCD8", 80, 468)}
 {line_paths("Find it in plain English. Load it in one line. Free, CC0.", REG, 30, "#CADCD8", 80, 512)}
-{line_paths("pip install git+https://github.com/Singlet-Bio/singlet", MONO, 22, P["teal_bright"], 80, 578)}
+{line_paths("pip install singlet", MONO, 22, P["teal_bright"], 80, 578)}
 </svg>'''
 write("og-default.svg", og)
 json.dump(dict(total_w=total_w, upm=upm, asc=asc, desc=desc), open(os.path.join(OUT, "meta.json"), "w"))

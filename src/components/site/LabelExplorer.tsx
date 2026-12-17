@@ -8,7 +8,7 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { cellShare, useCellFields, type CellFieldInfo } from "@/lib/cell-fields";
-import { LABEL_AGREEMENT, LABEL_CHECKS } from "@/lib/site-facts";
+import { LABEL_AGREEMENT, LABEL_CHECKS, SEX_CELL_LINE_TEXT, SEX_CHECK } from "@/lib/site-facts";
 import { cn } from "@/lib/utils";
 
 type Fields = CellFieldInfo[] | undefined;
@@ -93,10 +93,10 @@ export const LABELS: LabelInfo[] = [
     group: "reads",
     what: "Chromosomal sex of each cell: female or male.",
     how: "From XIST against chrY gene expression, pooled per donor.",
-    measure: "Agreement with the donor sex GEO records, sample by sample, where GEO records it.",
+    measure: `Compared with the donor sex GEO records, on ${SEX_CHECK.samples.toLocaleString("en-US")} samples that have both. ${SEX_CELL_LINE_TEXT}`,
     figure: (f) => ({
       value: LABEL_AGREEMENT.sexWithGeo,
-      caption: "of samples agree with GEO",
+      caption: "of samples match the sex in GEO",
       bars: [
         { label: "Cells with a sex call", value: cellShare(f, "sex") ?? num(LABEL_AGREEMENT.sexCalled) / 100, ours: true },
         { label: "Cells whose sex GEO records", value: cellShare(f, "donor_sex") ?? num(LABEL_AGREEMENT.sexInGeo) / 100 },
@@ -124,7 +124,7 @@ export const LABELS: LabelInfo[] = [
     id: "cells",
     name: "Cells and QC",
     group: "reads",
-    what: "Which barcodes are cells, with molecules, genes and mitochondrial share per cell.",
+    what: "Which barcodes are cells, with molecules, genes and mitochondrial reads per cell.",
     how: "A knee call on molecules per barcode, with an EmptyDrops-style test against empty droplets alongside.",
     measure: `Recall and precision against published cell lists, on ${LABEL_CHECKS.cellsDatasets} reference datasets.`,
     figure: () => ({

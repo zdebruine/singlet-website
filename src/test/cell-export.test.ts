@@ -216,6 +216,9 @@ describe("export route", () => {
     expect(res.headers.get("content-type")).toBe("application/zip");
     const files = unzip(new Uint8Array(await res.arrayBuffer()));
     expect([...files.keys()].sort()).toEqual(["t/README.txt", "t/barcodes.tsv.gz", "t/features.tsv.gz", "t/manifest.json", "t/matrix.mtx.gz", "t/obs.tsv.gz"]);
+    const readme = new TextDecoder().decode(files.get("t/README.txt")!);
+    expect(readme.indexOf('singlet.read_cells("t.zip")')).toBeGreaterThan(0); // the package first, then scanpy and Seurat
+    expect(readme.indexOf("read_10x_mtx")).toBeGreaterThan(readme.indexOf("singlet.read_cells"));
     const mtx = new TextDecoder().decode(await gunzip(files.get("t/matrix.mtx.gz")!)).trim().split("\n");
     expect(mtx[0]).toBe("%%MatrixMarket matrix coordinate integer general");
     const [nr, nc, nnz] = mtx[2].split(" ").map(Number);

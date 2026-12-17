@@ -11,7 +11,7 @@
  *
  *   format "mtx" (default): a zip, streamed, of <name>/matrix.mtx.gz (MatrixMarket coordinate integer, genes x cells, as 10x writes it),
  *     features.tsv.gz (gene id, symbol, "Gene Expression"), barcodes.tsv.gz (cell ids <GSM>_<column>), obs.tsv.gz (per-cell labels and
- *     the given sample columns), README.txt and manifest.json. Readable by scanpy.read_10x_mtx and Seurat::Read10X.
+ *     the given sample columns), README.txt and manifest.json. Readable by singlet.read_cells, scanpy.read_10x_mtx and Seurat::Read10X.
  *   format "summary": JSON, per cell type: cells, and for each requested gene (at most SUMMARY_MAX_GENES) the mean count, the mean
  *     counts per 10k and the fraction of cells expressing it.
  *
@@ -616,13 +616,21 @@ Files (10x Genomics layout, genes x cells):
   barcodes.tsv.gz   cell id <GSM>_<column> (column = the cell's row in the sample's cells table)
   obs.tsv.gz        per cell: sample, study, cell type (Cell Ontology), chromosomal sex, genetic ancestry, UMIs, and sample facts
 
+Open it with the singlet package, which reads the zip as it is and joins each cell's labels:
+Python:   pip install -U singlet        (1.4.12 or later)
+          import singlet
+          adata = singlet.read_cells("${name}.zip")                  # AnnData
+R:        sce <- singlet::read_cells("${name}.zip")                  # or as = "seurat"
+
+Without the package, unzip it first:
 Python:   import scanpy as sc, pandas as pd
           adata = sc.read_10x_mtx("${name}")
           adata.obs = adata.obs.join(pd.read_csv("${name}/obs.tsv.gz", sep="\\t", index_col=0))
 R:        m <- Seurat::Read10X("${name}"); obs <- read.delim("${name}/obs.tsv.gz", row.names = 1)
 
 Cell-type labels below lineage level are previews. Agreement with authors' own labels, measured once on 16 studies of an
-earlier release and not yet remeasured on current samples: compartment 0.84, lineage 0.75, cell type 0.43, subtype 0.32. Sex is called per cell from XIST and chrY; ancestry only for donors with enough covered sites.
-More: https://singlet.bio/docs/mcp
+earlier release and not yet remeasured on current samples: compartment 0.84, lineage 0.75, cell type 0.43, subtype 0.32. Sex is called per cell from XIST and chrY, and female cell lines are often called male; ancestry only for donors with enough covered sites.
+Please cite the original GEO studies (the study column of obs.tsv.gz) and singlet.bio.
+More: https://singlet.bio/docs
 `;
 }

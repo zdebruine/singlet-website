@@ -9,6 +9,7 @@
  *
  * Answers are edge-cached by their canonical query (Cache API, 5 minutes), so a repeated question costs one cache read.
  */
+import { SEX_CELL_LINE_TEXT, SEX_CHECK_TEXT } from "../atlas-scope";
 import { withCellLines } from "./cell-lines";
 import { cachedJson, NO_CACHE_HEADER } from "../cache";
 import { CORS_HEADERS } from "../cors";
@@ -33,10 +34,14 @@ const RESERVED = new Set(["where", "q", "include_low_qc", "limit", "offset", "ai
 export const LABEL_CAVEATS = [
   "Cell types are called by singlet's pipeline from each cell's expression (Cell Ontology). Agreement with authors' own labels was measured once, per study on 16 studies of an earlier release, at four depths: compartment 0.84, lineage 0.75, cell type 0.43, subtype 0.32. It has not yet been remeasured on current samples, and it measures agreement with the labels authors assigned, not accuracy against independent truth. Filters at cell-type and subtype depth are previews: expect many wrong calls there; lineage-level terms (T cell, B cell, myeloid cell) are the reliable ones.",
   "A calibrated cell-type model and its benchmark against CellTypist, scANVI, Seurat mapping and SingleR exist in the singlet package but do not produce the served labels; the labels served are the guide labels described above.",
-  "Chromosomal sex is called per cell from XIST and chrY expression; at sample level it agrees with GEO's recorded sex for 98.1% of samples. A cell without enough signal is 'unknown' and a mixed call 'ambiguous'.",
+  `Chromosomal sex is called per cell from XIST and chrY expression. ${SEX_CHECK_TEXT} ${SEX_CELL_LINE_TEXT} A cell without enough signal is 'unknown' and a mixed call 'ambiguous'.`,
   "Genetic ancestry is called only for human donors with enough covered sites; cells without a call are left out of an ancestry filter.",
   "Tissue, disease and developmental stage are sample facts mapped from GEO text to UBERON / MONDO / HsapDv-MmusDv: a cell inherits its sample's terms, and samples whose GEO record does not say are 'not recorded'.",
 ];
+
+/** What every cell total counts, and why it can trail the headline numbers of /api/stats. */
+const SERVED_BASIS =
+  "QC-passed samples of downloadable studies, exclusions applied (include_low_qc adds low-QC samples). /api/stats counts by the same rule on the live catalog; the cell index is rebuilt daily, so these totals are as of index_created_at and can trail it.";
 
 export interface ParsedRequest {
   query: CellQuery;
@@ -237,7 +242,7 @@ export async function cellSearchResponse(env: AppEnv, identity: Identity, waitUn
       index_created_at: inputs.idx.created_at,
       facts_built_at: inputs.facts.built_at,
       release_policy: inputs.facts.policy,
-      served: "QC-passed samples of downloadable studies, exclusions applied (include_low_qc adds low-QC samples)",
+      served: SERVED_BASIS,
     },
     caveats: LABEL_CAVEATS,
     ...(cube ? { cube } : {}),
@@ -341,12 +346,14 @@ export function fieldsBody(inputs: Inputs): Record<string, unknown> {
   const r = runCellQuery({ where: null, include_low_qc: false, limit: 1, offset: 0 }, idx, facts);
   const per = r.perSample;
   const totalCells = r.totals.cells;
-  const passSamples = facts.qc_tier.filter((t) => t === 0).length;
+  // The samples whose cells the index holds, as in /api/cells: the facts are newer than the index and can list samples it has not read yet.
+  const indexed = (i: number) => facts.qc_tier[i] === 0 && per[i] > 0;
+  const indexedSamples = r.totals.samples;
   const sampleCov = (has: (i: number) => boolean) => {
     let s = 0;
     let c = 0;
-    for (let i = 0; i < n; i++) if (facts.qc_tier[i] === 0 && has(i)) (s++, (c += per[i]));
-    return { samples: s, samples_share: round(s / passSamples), cells: c, cells_share: round(c / totalCells) };
+    for (let i = 0; i < n; i++) if (indexed(i) && has(i)) (s++, (c += per[i]));
+    return { samples: s, samples_share: round(s / Math.max(indexedSamples, 1)), cells: c, cells_share: round(c / totalCells) };
   };
   /** from runCellQuery's own count over the whole dictionary: the facets are truncated and summing one undercounts */
   const cellCov = (cells: number) => ({ cells, cells_share: round(cells / totalCells) });
@@ -396,8 +403,8 @@ export function fieldsBody(inputs: Inputs): Record<string, unknown> {
       question: "/api/cells?q=female%20CD8%20T%20cells%20from%20adult%20lung%20tumours",
       ontology: "Ontology fields match a term and every descendant (exact: true for the term alone). Values are ontology ids or labels and synonyms.",
     },
-    totals: { cells: totalCells, samples: passSamples, studies: r.totals.studies },
-    basis: { index_version: idx.version, facts_built_at: facts.built_at, release_policy: facts.policy },
+    totals: { cells: totalCells, samples: indexedSamples, studies: r.totals.studies },
+    basis: { index_version: idx.version, index_created_at: idx.created_at, facts_built_at: facts.built_at, release_policy: facts.policy, served: SERVED_BASIS },
     caveats: LABEL_CAVEATS,
   };
 }

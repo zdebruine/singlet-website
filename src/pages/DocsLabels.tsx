@@ -3,6 +3,7 @@ import { DocsTopicPage, TopicPart, TopicSection } from "@/components/site/docs-s
 import { LabelExplorer } from "@/components/site/LabelExplorer";
 import { AxisBlocks } from "@/components/site/AxisBlocks";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { SEX_CELL_LINE_TEXT, SEX_CHECK_TEXT } from "@/lib/site-facts";
 
 // Every label the atlas assigns and how each is gathered: where the home page's "Labels your AI can trust" leads and where every "?"
 // of the search page points (src/lib/cube.ts FIELDS doc, src/lib/docs-nav.ts LABEL_GROUPS). It replaces /ai-ready.
@@ -27,7 +28,7 @@ const DocsLabels = () => {
       </TopicSection>
 
       <TopicSection id="from-expression" title="From each cell's reads">
-        <p>Called by the pipeline's labeller from each sample's own counts, cell by cell, for human and mouse samples.</p>
+        <p>Called by the pipeline's labeller from each sample's own counts, cell by cell. The labeler covers human and mouse; every sample in the atlas so far is human.</p>
 
         <TopicPart id="cell-type" title="Cell type">
           <p>
@@ -83,11 +84,15 @@ const DocsLabels = () => {
             <strong>Unknown</strong> means no sex was stored for the cell (species other than human and mouse, or a sample not labelled). Agreement with the sex GEO records:{" "}
             <Link to="/benchmarking/chromosomal-sex">Benchmark</Link>.
           </p>
+          <p>
+            {SEX_CHECK_TEXT} {SEX_CELL_LINE_TEXT}
+          </p>
           <AxisBlocks
             axis="sex"
             field="sex"
             source={"The pipeline's labeller: XIST molecules against those of Y-chromosome genes outside the pseudoautosomal regions, per cell, pooled per donor or per sample. The donor sex a record states is a separate field, donor sex, read from the sample's GEO characteristics."}
             failures={[
+              SEX_CELL_LINE_TEXT,
               "A pooled sample of donors of both sexes cannot be split without genotypes: its cells stay ambiguous.",
               "A cell with both XIST and Y signal is ambiguous, as is a cell with neither in a mixed group.",
               "A sample whose record states one sex and whose reads are the other is reported as called, not corrected; the record can be wrong, the sample can be swapped, or the call can be.",
