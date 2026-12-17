@@ -108,7 +108,7 @@ const SITE_KEYS = new Set([
 ]);
 /** A site value that describes cells, a line or a culture rather than a place ("tissue: dermal fibroblasts", "tissue: iPSC-derived"). */
 const NOT_A_PLACE =
-  /\b(cells?|line|lines|clones?|derived|cultur\w*|co-?cultur\w*|organoids?|spheroids?|in vitro|differentiat\w*|passages?|sorted|facs|ipscs?|escs?|pscs?|\w+(?:cytes?|blasts?|phages?)|neurons?|lymphocytes?|monocytes?|nuclei)\b/i;
+  /\b(cells?|line|lines|clones?|derived|cultur\w*|co-?cultur\w*|organoids?|spheroids?|in vitro|differentiat\w*|passages?|sorted|facs|ipscs?|escs?|pscs?|pd[ocx]s?|\w+(?:cytes?|blasts?|phages?)|neurons?|lymphocytes?|monocytes?|nuclei)\b/i;
 /** Words that say the material was grown or changed outside the body. */
 const CULTURE_WORD = /\bcultur(e|ed|es|ing)\b|\bin vitro\b|\bdifferentiat|\bpassag(e|ed|es|ing)\b/i;
 /** Phrases that carry a culture word and say nothing about the sample's state: a freezing reagent, or a tumour's histological grade
@@ -116,6 +116,11 @@ const CULTURE_WORD = /\bcultur(e|ed|es|ing)\b|\bin vitro\b|\bdifferentiat|\bpass
 const CULTURE_FALSE =
   /\b(?:cell )?culture (?:grade|freezing medi(?:um|a))\b|\bfreezing medi(?:um|a)\b|\b(?:well|moderately|poorly|un|de)[- ]?differentiated\b|\bdifferentiation (?:grade|status)\b/gi;
 /** Keys whose values are reagents, kits, storage or histology, never the material's state. */
+/** An unresolved "cell line" value that reads as a line's code ("WM989 A6-G3", "1231A3", "MDA-MB-231-D4"): a digit, at most three tokens,
+ *  and none of the words records use for a person or a non-line ("Patient 15", "CD8 T cells", "tumor sample"). */
+const LINE_CODE = /^(?=[^\s]*\d)(?!.*\b(patients?|donors?|samples?|subjects?|case|individual|tumou?r|tissue|primary|cells?|male|female|none|no|n\/?a|years?|day|week)\b)\S+(?: \S+){0,2}$/i;
+// a passage field that says the cells were not passaged ("passages: Freshly isolated") is no culture evidence
+const NOT_PASSAGED = /^(n\/?a|none|-|0|p0)$|\b(fresh(ly)?|uncultured|not (passaged|cultured))\b/i;
 const CULTURE_SILENT_KEYS = /\b(reagent|kit|freezing|cryopreserv\w*|storage|grade|histolog\w*|pathology)\b/;
 
 const lc = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
@@ -183,13 +188,15 @@ export function classifySampleType(
     // Tissue only from an explicit site field, and only when nothing in the record says the material was cultured or derived. A site key
     // holding a lexicon tissue reads at 0.8, any other place it names at 0.7 ("tissue: nasopharynx", "body site: sigmoid"); the
     // source field only for a lexicon tissue. Before sample-type-2026-12-17 only "tissue" / "organ" / "source" with a lexicon tissue counted,
-    // and any culture word anywhere ("Cell Culture Freezing Medium", "poorly differentiated") vetoed it (gap G20). A passage number and
-    // material from stem cells now count as culture evidence.
+    // and any culture word anywhere ("Cell Culture Freezing Medium", "poorly differentiated") vetoed it (gap G20). A passage number,
+    // material from stem cells and a line code in a cell line field now count as culture evidence.
     // culture evidence: a culture word outside reagent and grade phrases, a passage number, or material from stem cells
     const culturePair =
       pairs.find((p) => !CULTURE_SILENT_KEYS.test(p.key) && CULTURE_WORD.test(p.value.replace(CULTURE_FALSE, " "))) ??
-      pairs.find((p) => /^passages?( number)?$/.test(p.key) && p.value && !/^(n\/?a|none|-|0|p0)$/i.test(p.value.trim())) ??
-      pairs.find((p) => STEM_CONTEXT.test(p.value));
+      pairs.find((p) => /^passages?( number)?$/.test(p.key) && p.value && !NOT_PASSAGED.test(p.value.trim())) ??
+      pairs.find((p) => STEM_CONTEXT.test(p.value)) ??
+      // a cell line field naming a line that did not resolve still says the material is a line, not tissue
+      pairs.find((p) => LINE_KEYS.has(p.key) && !STRAIN.test(p.value.trim()) && LINE_CODE.test(p.value.trim()));
     const lexicon = pairs.find((p) => (SITE_KEYS.has(p.key) || p.key === "source") && p.value && (normTissue(p.value) || tissueInText(p.value)));
     const place = lexicon
       ? null
@@ -241,7 +248,8 @@ function isPlace(v: string): boolean {
   if (!t || t.length > 48 || isMissingValue(t)) return false;
   if (/^(healthy|normal|control|disease[sd]?|tumou?rs?|cancer|malignant|benign|adjacent|lesion(al)?|non[- ]?lesional|involved|uninvolved|inflamed|uninflamed|case|patient|donor|mixed|other|various|whole|total|bulk|pool(ed)?)$/i.test(t)) return false;
   if (NOT_A_PLACE.test(t)) return false;
-  if (/^[a-z]{0,3}[-_ ]?\d+[a-z]?$/i.test(t)) return false;
+  // a sample or donor code ("P12", "MOSR11", "BM158"), not a place
+  if (/^[a-z]{0,6}[-_ ]?\d+[a-z]?$/i.test(t)) return false;
   return /[a-z]{3,}/i.test(t);
 }
 

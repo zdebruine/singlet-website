@@ -45,6 +45,13 @@ describe("sample source from a named site (G20)", () => {
     expect(facts("tissue: Adult human vessel;; passage: 1")).toEqual({ tissue_type: "primary cell culture", sample_kind: "primary" });
     expect(facts("tissue: lung;; passage: 3;; cell type: iPSC-derived AT2 cells").tissue_type).not.toBe("primary cell culture");
     expect(facts("tissue: lung;; passage: 3", "lung cells from iPSC").tissue_type).toBeUndefined();
+    // GSM4257515: "passages: Freshly isolated" says the cells were not passaged
+    expect(facts("tissue: peripheral blood;; passages: Freshly isolated").tissue_type).toBe("tissue");
+    // GSM9463965 and GSM8031354: a line code that did not resolve, and a patient-derived organoid, are not tissue
+    expect(facts("tissue: hindbrain;; cell line: 1231A3;; cell type: Stem cells").tissue_type).toBeUndefined();
+    expect(facts("tissue: melanoma;; cell line: WM989 A6-G3").tissue_type).toBeUndefined();
+    expect(facts("tissue: Pdo;; tissue source: MOSR11").tissue_type).toBeUndefined();
+    expect(facts("tissue: lung;; cell line: Patient 15").tissue_type).toBe("tissue");
   });
   it("declines a site key that describes cells, a code or a health word, and never reads the source field's free text as a place", () => {
     expect(reasons("tissue: dermal fibroblasts")).toEqual(["tissue_type:not_a_site"]);

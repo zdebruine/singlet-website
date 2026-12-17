@@ -1104,3 +1104,123 @@ gate's 0% results are both true at once — nearly every cell *has* a call, and 
 call is `CL:0000010 cultured cell`. Coverage measures presence; the gate measures whether presence is useful.
 Any documentation page quoting 98.3% must say so on the same screen, or it will read as a quality claim that
 §16.2 does not support.
+
+## 18. Curation rules in the daily pipeline: G20, G19, G49, G47
+
+The extractors the Clipper job imports (`attr-extract.ts`, `sample-type.ts`) were changed, and annotation posts are now checked
+against a vocabulary. Versions: `EXTRACTOR_VERSION = geo-rules-2026-12-17`, `SAMPLE_TYPE_VERSION = sample-type-2026-12-17`.
+Measured offline: study texts read from `/api/gse/<id>` at under 10 requests a minute, old and new rules run on the same text.
+No gold set exists, so the numbers below are counts of values, not accuracy. Every changed value is listed for review in
+`scripts/benchmarks/out/curation-rules-2026-12-17.csv` (1,755 rows: sample, field, before, after, source, characteristics).
+
+### 18.1 G20: the rule, and what it now reads
+
+The cause was one branch of `classifySampleType`: `tissue_type` was set only from the keys `tissue` / `organ` / `source`, only
+for a value in the small tissue lexicon, and only when no culture word appeared anywhere in the record. "tissue: Substantia Nigra",
+"tissue: nucleus pulposus" or "body site: sigmoid" are not lexicon words, and "Cell Culture Freezing Medium" or "poorly
+differentiated" vetoed the rest. The new branch reads a named place from 17 site keys (lexicon tissue at 0.8, any other place at
+0.7), and declines with a reason when the record shows culture: a culture word outside reagent, storage and grade phrases, a
+passage number, material from stem cells, or a cell line field naming a line code that did not resolve ("WM989 A6-G3"). A named
+site whose material was passaged reads as `primary cell culture` (0.75). Values that describe cells, lines, organoids or sample
+codes ("dermal fibroblasts", "Pdo", "MOSR11") are not places.
+
+| G20 set (all 210 studies, 1,699 samples, 11,185,598 cells) | before | after |
+|---|---|---|
+| samples with `tissue_type` | 0 | 1,420 |
+| cells in those samples | 0 | 9,552,818 (85%) |
+
+Still without a source: 186 samples whose record shows culture (declined `culture_evidence`), 46 whose site field names cells
+(`not_a_site`), 47 with no site key at all. In a review of 90 random added values, each sample's own record names the place or material sampled ("CSF" and "urine" count);
+two false readings found in review ("tissue: Pdo", a site plus an unresolved iPSC line) were fixed before these counts.
+
+### 18.2 G19: where tissue is missed
+
+100 random studies of the G19 set (549 samples, 4.24M cells) say the gap is mostly not extraction:
+
+- 307 of 549 samples already have an extractor `tissue` row; the value is verbatim and has no ontology term. 62 distinct values,
+  led by organoids ("cortical organoid" 51), cell populations ("T cells", "CAR T"), tumours ("GBM biopsy", "melanoma") and
+  a few plain tissues ("nasal polyp", "fetal eye", "buffy coat"). Mapping those to UBERON happens in the job's value map, not here.
+- 242 have no tissue row: 103 are cell lines, 24 organoids, 13 typed as tissue without a site key, and 102 carry nothing typed.
+  52 of those name a tissue only in the title or source, mixed with cell words ("Head and Neck Tumor infiltrating lymphocytes").
+
+Rules added for the clear cases: a tissue named alone among sampling words ("normal lung", "Lung Biopsy", "skin-derived",
+"Primary airway cells") reads as that tissue at 0.8, where it was verbatim at 0.7; a sorted cell type that is itself a lexicon tissue
+("cell type: peripheral blood mononuclear cell") gives a tissue row; "peripheral blood mononuclear cells" folds to PBMC instead of
+three tissues (which read as none).
+
+| G19 sample (549 samples) | before | after |
+|---|---|---|
+| tissue row | 300 | 307 |
+| tissue row placed in the lexicon (≥ 0.8) | 1 | 18 |
+| `tissue_type` | 297 | 414 |
+| cells with `tissue_type` | 2,363,193 | 3,341,620 |
+
+Control: 30 random studies outside both sets (372 samples) are unchanged on every field.
+
+### 18.3 G49: declined values carry a reason
+
+`extractAttrs` returns `declined: {attr, key, value, evidence, reason}[]` and `classifySampleType` returns
+`declined: {property, reason, key, value, evidence}[]`; reasons are the closed lists `DECLINE_REASONS` and `TYPE_DECLINE_REASONS`.
+`rows`, `facts` and `cellLines` keep their shape, so `annotate_extract.mts` reads them unchanged. Over the 3,281 samples read, the
+commonest: unresolved cell line 309 samples, culture evidence 212, sample type that names no line 121, unparsed age 98, site that names
+cells 80. `sampledSiteCondition` and `controlLabelSource` are exported from `cells/sample-facts.ts`; the read path calls them and
+its output is unchanged. Two literal backspace bytes in regexes (one in `main` since 2026-12-04, which made the cell-line guard
+never match) are fixed, and a test now fails on any control character in `functions/_shared`.
+
+### 18.4 G47: annotation posts checked against a vocabulary
+
+`functions/_shared/annotation-vocab.ts` holds the attribute names, the closed value lists and the ontology id rules for
+`sample_attr`, `sample_term`, `sample_property` and `sample_perturbation`; unknown ids are probed against `ontology_term` (an
+ontology not loaded there is left unchecked). `POST /api/ingest/sample_attr` checks every post: with `ANNOTATION_VALIDATION =
+report` (the default in `wrangler.toml`) it writes and lists the issues in the response; with `enforce` it refuses the post with
+422 and writes nothing. A request can ask for `enforce` but not loosen it. `POST /api/ingest/annotations-check` checks rows of any
+of the four tables and writes nothing. The Clipper job writes its annotation tables with SQL, not through these routes, so it is
+covered only if it calls the check route.
+
+### 18.5 Ancestry: stated against called (§16.4)
+
+`node scripts/benchmarks/curation-checks.mjs --only ancestry` was run against the public API on 2026-12-17 (result in
+`scripts/benchmarks/out/curation-checks.json`). 646 samples in 45 studies state an ancestry; 540 are decisive (at least 50 called cells, 90% in one group).
+
+| | samples |
+|---|---|
+| stated and called agree | 503 (93.1% of decisive) |
+| disagree | 37 (6.9%), in 11 studies |
+| called admixed, stated one group | 43 |
+| too few called cells | 61 |
+| stated two ancestries | 2 |
+
+24 of the 37 disagreements are stated European and called Latin or Admixed American, 18 of them in two studies (GSE269335 13,
+GSE266616 5): a record that gives race and not Hispanic ethnicity reads this way, so these are not shown to be errors. No sample was
+`mixed`: every sample's called cells share one group, so the call is per donor or per sample, not per cell. Jewish Israeli, Middle
+Eastern and Indigenous American (16 samples) have no group in the five-population panel and are listed as not comparable.
+
+### 18.6 What a re-run writes
+
+The job does not decide what to redo from the extractor versions: `annotate_meta.py` marks a sample pending when its ledger
+`VERSION` (`annotate-meta-2026-11-25`), text hash or groups change. Raising the two constants here changes nothing until the job
+raises its own `VERSION` or reads them. Estimates, with `write-cost.ts` weights (`sample_attr` 5, default 4):
+
+| scope | samples | rows billed (estimate) |
+|---|---|---|
+| G20 only | 1,699 | about 50,000: 2,840 new `sample_property` rows (×4), every extractor `sample_attr` row rewritten because `extractor_version` is in the job's diff (about 5,900 ×5), ledger and `gse_meta` |
+| whole catalogue, forced | about 23,000 | about 540,000: `sample_attr` about 80,000 ×5, ledger about 92,000, `sample_property` changes up to 36,000, `gse_meta` 12,600 |
+
+Both are inside the 1.5M daily ingest budget; the full run is about $0.50 past the monthly allowance. Dropping `extractor_version`
+from the job's `sample_attr` comparison would cut the forced run to the rows whose values change.
+
+### 18.7 Unverified
+
+- No gold set: 90 added `tissue_type` values were read by one reviewer; the other 1,330 were not.
+- The catalogue total behind the full-run estimate (about 23,000 samples) and the ledger row weight are approximate.
+- Why plain values in G19 ("peripheral blood", "nasal polyp") have no term was not traced; it may be the job's value map or
+  samples not yet re-annotated.
+- `/api/gse/GSE220243` answered 500 once, then 200.
+
+### 18.8 Questions for Zach
+
+1. Should `annotate_meta.py` take `EXTRACTOR_VERSION` and `SAMPLE_TYPE_VERSION` into its ledger version, so a rule change re-runs
+   the samples it affects? Today it does not.
+2. Can `extractor_version` leave the job's `sample_attr` diff, so a version change alone writes nothing?
+3. Should the job call `/api/ingest/annotations-check` before its SQL writes, and when should `ANNOTATION_VALIDATION` become `enforce`?
+4. A passaged sample from a named site now reads as `primary cell culture`, not `tissue`. Is that the label you want on the site?
