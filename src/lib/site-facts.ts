@@ -3,6 +3,10 @@
  * (cells, samples, studies) always come from /api/stats, never from here.
  */
 
+import { SEX_CHECK } from "../../functions/_shared/atlas-scope";
+
+export { ATLAS_ASSAYS, ATLAS_SPECIES, SEX_CELL_LINES, SEX_CELL_LINE_TEXT, SEX_CHECK, SEX_CHECK_TEXT } from "../../functions/_shared/atlas-scope";
+
 /** The study the examples load: the IPF Cell Atlas (lung, idiopathic pulmonary fibrosis and controls). */
 export const EXAMPLE_STUDY = "GSE136831";
 
@@ -11,8 +15,8 @@ export const DEMO_QUESTION = "T cells in lung from people with idiopathic pulmon
 
 /** Label agreement, from the atlas's own validation (get_atlas_stats, 2026-12-10). */
 export const LABEL_AGREEMENT = {
-  /** Share of samples whose genetic sex call agrees with the sex GEO records. */
-  sexWithGeo: "98.1%",
+  /** Share of samples whose sex call matches the sex GEO records, where both exist (source: functions/_shared/atlas-scope.ts). */
+  sexWithGeo: SEX_CHECK.agree_pct,
   /** Agreement with the authors' own cell-type labels, by level. */
   compartment: "0.84",
   lineage: "0.75",

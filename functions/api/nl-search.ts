@@ -9,10 +9,10 @@
  *
  * Identity (../_shared/identity): the `__Host-singlet_session` cookie
  * (browser), `Authorization: Bearer sk_live_…` / `X-API-Key` (scripts, MCP)
- * or nothing (anonymous, metered by a salted IP hash). An unknown / revoked /
+ * or nothing (anonymous, metered by browser and address). An unknown / revoked /
  * expired key is refused with 401 before anything else runs; a valid key is
- * charged to its owner's signed-in budget. Only a fresh model reading of the
- * query spends budget; vocabulary-only and cached readings are free.
+ * charged to its owner's monthly allowance. Only a fresh model reading of the
+ * query spends any; vocabulary-only and cached readings are free.
  *
  * Response:
  *   { configured, interpreted, applied, hard_applied, dropped, level, data, total,
@@ -29,6 +29,7 @@ import { cachedJson, CATALOG_CACHE_TTL } from "../_shared/cache";
 import type { AppEnv, WaitUntil } from "../_shared/env";
 import { resolveIdentity, type Identity } from "../_shared/identity";
 import { nlSearch } from "../_shared/nl-search-core";
+import { withBrowserCookie } from "../_shared/usage";
 import { canonicalQuery, parseSearchParams } from "../_shared/search-core";
 
 async function respond(env: AppEnv, identity: Identity, waitUntil: WaitUntil, url: URL): Promise<Response> {
@@ -53,7 +54,7 @@ export const onRequestGet: PagesFunction<AppEnv> = async ({ env, request, waitUn
   const identity = id.identity;
   const url = new URL(request.url);
   const key = canonicalQuery(parseSearchParams(url)) + (url.searchParams.get("interpret") === "0" ? "&interpret=0" : "");
-  return cachedJson(request, waitUntil, () => respond(env, identity, waitUntil, url), { ttl: CATALOG_CACHE_TTL, key });
+  return withBrowserCookie(identity, await cachedJson(request, waitUntil, () => respond(env, identity, waitUntil, url), { ttl: CATALOG_CACHE_TTL, key }));
 };
 
 export const onRequestPost: PagesFunction<AppEnv> = async ({ env, request, waitUntil }) => {
@@ -67,7 +68,7 @@ export const onRequestPost: PagesFunction<AppEnv> = async ({ env, request, waitU
       if (Array.isArray(v)) v.forEach((x) => url.searchParams.append(k, String(x)));
       else if (v != null && v !== "") url.searchParams.set(k, String(v));
     }
-    return await respond(env, id.identity, waitUntil, url);
+    return withBrowserCookie(id.identity, await respond(env, id.identity, waitUntil, url));
   } catch (e) {
     return serverError(e, "nl-search");
   }

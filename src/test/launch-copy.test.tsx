@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,6 +7,7 @@ vi.mock("@/components/auth/AuthProvider", () => ({ useAuth: () => ({ user: null 
 
 import { SiteNotice } from "@/components/SiteNotice";
 import { DownloadPanel } from "@/components/DownloadPanel";
+import { SEX_CELL_LINES, SEX_CHECK } from "../../functions/_shared/atlas-scope";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
@@ -50,6 +51,40 @@ describe("launch copy", { timeout: 20_000 }, () => {
     const pages = read("src/pages/Index.tsx") + ["src/pages/DocsProcessing.tsx", "src/pages/DocsSearch.tsx", "src/pages/DocsLabels.tsx", "src/components/site/LabelExplorer.tsx", "src/components/site/kit.tsx", "src/lib/site-facts.ts"].map(read).join("\n") + read("src/components/landing/Modalities.tsx");
     for (const claim of [/Only high-quality samples/, /Every modality, one file/, /in every study file/, /four modalities/, /3,198 datasets/, /ready for RNA velocity/, /Mitochondrial variants/]) {
       expect(pages).not.toMatch(claim);
+    }
+  });
+
+  it("states the scope, the sex check and the license as the data does", () => {
+    const files = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(`${dir}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${dir}/${e.name}`] : []));
+    const site = [...files("src/pages"), ...files("src/components"), ...files("src/lib"), "src/hooks/usePageMeta.ts", "index.html", "public/llms.txt", "brand/gen.py"];
+    const api = ["functions/mcp.ts", "functions/_shared/cells/http.ts", "functions/_shared/croissant.ts", "workers/data/src/export.ts"];
+    const bench = readdirSync("public/data/benchmarks").filter((f) => /^(curation-|index\.json)/.test(f)).map((f) => `public/data/benchmarks/${f}`);
+    const wrong: [RegExp, string[]][] = [
+      // the atlas is a part of GEO: never all of it
+      [/every public (GEO |scRNA|<span|single)|every read of public|all public single-cell/i, [...site, ...api]],
+      // assays with no sample in files
+      [/Drop-seq|Seq-Well|BD Rhapsody|SPLiT-seq/, ["src/pages/DocsProcessing.tsx", "public/llms.txt", ...api]],
+      // the 157-sample check, replaced by the 4,292-sample one
+      [/98\.1\s?%|153 of 156/, [...site, ...api]],
+      [/validated label|independent labels|gates passed/i, [...site, ...api]],
+      [/no attribution required|citation is not required/i, [...site, ...api]],
+      // plan and gap ids belong in the planning documents
+      [/\bgaps? G\d+|plan section/, [...site, ...bench]],
+    ];
+    for (const [claim, where] of wrong) for (const f of where) expect(read(f), `${f} says ${claim}`).not.toMatch(claim);
+    expect(read("src/pages/DocsProcessing.tsx")).toContain("{ATLAS_ASSAYS}");
+  });
+
+  it("takes the sex agreement from the published check, and says it fails on female cell lines", () => {
+    const check = JSON.parse(read("public/data/benchmarks/curation-sex.json")).curation.how_well.checks.find((c: { id: string }) => c.id === "sex_stated_vs_called");
+    expect(check.n).toBe(SEX_CHECK.samples);
+    expect(Math.round(check.value * check.n)).toBe(SEX_CHECK.opposite);
+    expect(SEX_CHECK.opposite_pct).toBe(`${(100 * check.value).toFixed(1)}%`);
+    expect(SEX_CHECK.agree_pct).toBe(`${(100 * (1 - check.value)).toFixed(1)}%`);
+    expect(SEX_CELL_LINES.female_called_male / SEX_CELL_LINES.female_samples).toBeCloseTo(0.5, 1); // "about half"
+    for (const f of ["src/components/benchmarks/AnnotationsPanel.tsx", "src/pages/Benchmarking.tsx", "src/pages/DocsLabels.tsx", "src/pages/KnownIssues.tsx", "functions/_shared/cells/http.ts"]) {
+      expect(read(f), f).toContain("SEX_CELL_LINE_TEXT");
     }
   });
 

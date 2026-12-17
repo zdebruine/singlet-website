@@ -29,6 +29,7 @@ import { onRequestPost as ingestS1 } from "../../functions/api/ingest/s1-study";
 import { onRequestGet as manifestGet } from "../../functions/api/manifest";
 import { onRequestGet as searchGet } from "../../functions/api/search";
 import { onRequestGet as sitemapGet } from "../../functions/sitemap.xml";
+import { onRequest as studyPageGet } from "../../functions/study/[id]";
 import { getCohort } from "../../functions/_shared/product";
 import { recomputeMeta, refreshNext } from "../../functions/_shared/catalog-refresh";
 import { clearRulesCache } from "../../functions/_shared/vocab";
@@ -310,6 +311,34 @@ describe("REST: a retired study answers from s1", () => {
     expectNoLegacy("sitemap", xml);
   });
 
+  it("/study/:gse names the manifest as the Dataset's download and no legacy file", async () => {
+    const env = await world();
+    const shell = '<html><head><title>x</title></head><body><div id="root"></div></body></html>';
+    const ASSETS = { fetch: async () => new Response(shell, { headers: { "Content-Type": "text/html" } }) };
+    const res = await studyPageGet({ request: new Request(`https://singlet.bio/study/${RETIRED}`), env: { ...env, ASSETS }, params: {}, waitUntil: () => undefined } as never);
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain(`"contentUrl":"${MANIFEST}"`);
+    expect(html).toContain(`href="/api/croissant/${RETIRED}"`);
+    expectNoLegacy("study page", html);
+  });
+
+  it("a recompute that changes nothing keeps gse_meta.updated_at, so the sitemap's lastmod moves only with the study", async () => {
+    const env = await world();
+    const stamp = (gse: string) => (env.DB.raw.prepare(`SELECT updated_at FROM gse_meta WHERE gse_id = ?`).get(gse) as { updated_at: string }).updated_at;
+    await recomputeMeta(env.DB, LEGACY_ONLY, "2026-12-01T00:00:00Z");
+    expect(stamp(LEGACY_ONLY)).toBe("2026-12-01T00:00:00Z");
+    env.DB.raw.prepare(`UPDATE gse_meta SET n_usable_samples = NULL WHERE gse_id = ?`).run(LEGACY_ONLY);
+    await recomputeMeta(env.DB, LEGACY_ONLY, "2026-12-02T00:00:00Z");
+    expect(stamp(LEGACY_ONLY)).toBe("2026-12-01T00:00:00Z");
+    expect((env.DB.raw.prepare(`SELECT n_usable_samples FROM gse_meta WHERE gse_id = ?`).get(LEGACY_ONLY) as { n_usable_samples: number }).n_usable_samples).toBe(1);
+    env.DB.raw.prepare(`UPDATE sample_qc SET n_cells_called = 500 WHERE gse_id = ?`).run(LEGACY_ONLY);
+    await recomputeMeta(env.DB, LEGACY_ONLY, "2026-12-03T00:00:00Z");
+    expect(stamp(LEGACY_ONLY)).toBe("2026-12-03T00:00:00Z");
+    const xml = await (await get(sitemapGet, env, "/sitemap.xml")).text();
+    expect(xml).toContain(`<loc>https://singlet.bio/study/${LEGACY_ONLY}</loc><lastmod>2026-12-03</lastmod>`);
+  });
+
   it("a saved cohort's items carry the file URL that exists", async () => {
     const env = await world();
     const now = "2026-10-22T00:00:00Z";
@@ -351,6 +380,31 @@ describe("MCP: a retired study answers from s1", () => {
     expect(legacyRequests(RETIRED)).toEqual([]);
   });
 
+  it("get_study pages its samples, picks samples by accession, and returns what the study page shows", async () => {
+    const env = await world();
+    env.DB.raw.exec(`CREATE TABLE study_label (gse_id TEXT, attr TEXT, value TEXT, ontology_id TEXT, n_samples INTEGER, updated_at TEXT);
+      CREATE TABLE gse_authors (gse_id TEXT PRIMARY KEY, authors TEXT, n_authors INTEGER, pmid TEXT, source TEXT, fetched_at TEXT)`);
+    env.DB.raw.exec(`INSERT INTO study_label VALUES ('${RETIRED}', 'cell_type', 'T cell', 'CL:0000084', 2, ''), ('${RETIRED}', 'sex_genetic', 'female', NULL, 1, ''),
+      ('${RETIRED}', 'cell_type', 'B cell', 'CL:0000236', 1, ''); INSERT INTO gse_authors VALUES ('${RETIRED}', 'Ada Lovelace, et al.', 4, NULL, 'geo', '')`);
+    const first = (await rpc(env, "get_study", { gse_id: RETIRED })).structuredContent;
+    expect(first).toMatchObject({ n_samples_listed: 2, sample_offset: 0, next_sample_offset: null, authors: "Ada Lovelace, et al.", n_authors: 4, croissant_url: `https://singlet.bio/api/croissant/${RETIRED}` });
+    expect(first.samples.map((x: any) => x.gsm_id)).toEqual(RETIRED_GSMS);
+    expect(first.samples[0]).toMatchObject({ organism: expect.any(String), assay: "10x 3", srr_ids: [], facts: {} });
+    expect(first.labels.cell_type).toEqual([{ value: "T cell", ontology_id: "CL:0000084", n_samples: 2 }, { value: "B cell", ontology_id: "CL:0000236", n_samples: 1 }]);
+    expect(first.labels.sex_genetic).toEqual([{ value: "female", ontology_id: null, n_samples: 1 }]);
+    expect(first.completeness).toBeTruthy();
+    expect(first).not.toHaveProperty("related");
+    const page = await rpc(env, "get_study", { gse_id: RETIRED, sample_offset: 1, known_rev: first.rev });
+    expect(page.structuredContent.unchanged).toBeUndefined();
+    expect(page.structuredContent.samples.map((x: any) => x.gsm_id)).toEqual(["GSM1000002"]);
+    const one = (await rpc(env, "get_study", { gse_id: RETIRED, gsm_ids: ["gsm1000002", "GSM9"] })).structuredContent;
+    expect(one.samples.map((x: any) => x.gsm_id)).toEqual(["GSM1000002"]);
+    const rel = await rpc(env, "get_study", { gse_id: RETIRED, include_related: true });
+    expect(rel.isError, rel.content[0].text).toBeUndefined();
+    expect(rel.structuredContent.related.map((x: any) => x.gse_id).sort()).toEqual([LEGACY_ONLY, ALIVE].sort());
+    expect(rel.content[0].text).toContain("Called from the cells — cell types: T cell, B cell; sex: female");
+  });
+
   it("get_partial_download takes the member's range from the catalog", async () => {
     const env = await world();
     const r = await rpc(env, "get_partial_download", { gse_id: RETIRED, gsm_id: "GSM1000001", file: "summary.json" });
@@ -380,6 +434,22 @@ describe("MCP: a retired study answers from s1", () => {
     expect(old).toMatchObject({ bundle_url: `https://data.singlet.bio/data/${LEGACY_ONLY}/${LEGACY_ONLY}.singlet`, format: "singlet-v1", manifest_url: null });
   });
 
+  it("search_datasets with facets returns the search page's filter counts for the same filters", async () => {
+    const env = await world();
+    // The label and sample-fact tables the facet statements read (empty here, as on a study with no labels yet).
+    env.DB.raw.exec(readFileSync("schema/039_s1_labels.sql", "utf8") + readFileSync("schema/041_sample_fact_tables.sql", "utf8"));
+    nlSearch.mockImplementation(async () => {
+      const applied = { organism: ["Homo sapiens"], tissue_group: [], disease_group: [], assay_family: [], cell_type: [], min_cells: null, year_min: null, year_max: null, q: "" };
+      return { ok: true, body: { level: "gse", data: [], total: 0, page: 1, limit: 10, applied, dropped: [], note: null, quota_exceeded: false, groups: undefined, suggestions: [], interpreted: {}, totals: {}, why: {} } };
+    });
+    const without = await rpc(env, "search_datasets", { query: "human" });
+    expect(without.structuredContent).not.toHaveProperty("facets");
+    const r = await rpc(env, "search_datasets", { query: "human", facets: true });
+    expect(r.isError, r.content[0].text).toBeUndefined();
+    expect(r.structuredContent.facets.level).toBe("gse");
+    expect(r.structuredContent.facets.tissue_group).toEqual([expect.objectContaining({ value: "Blood", count: 3 })]);
+  });
+
   it("find_matched_controls offers a retired study through its manifest and a live one through its file", async () => {
     const env = await world();
     seedStudy(env, "GSE9", ["GSM9000001"]); // the study to find controls for: same organism and tissue
@@ -390,6 +460,22 @@ describe("MCP: a retired study answers from s1", () => {
     expect(byId.get(ALIVE).download_url).toBe(`https://data.singlet.bio/data/${ALIVE}/${ALIVE}.singlet`);
     expect(byId.get(LEGACY_ONLY)).toMatchObject({ download_url: `https://data.singlet.bio/data/${LEGACY_ONLY}/${LEGACY_ONLY}.singlet`, format: "singlet-v1" });
     expectNoLegacy("controls", byId.get(RETIRED));
+    expect(byId.get(ALIVE).healthy_where).toEqual({ and: [{ field: "study", any: [ALIVE] }, { field: "donor_status", any: ["healthy"] }] });
+  });
+
+  it("find_matched_controls offers only studies that state healthy donors, never one with no disease label or a disease alone", async () => {
+    const env = await world();
+    seedStudy(env, "GSE9", ["GSM9000001"]);
+    env.DB.raw.exec(`
+      UPDATE gse_meta SET disease_groups = '[]' WHERE gse_id = '${ALIVE}';
+      UPDATE gse_meta SET disease_groups = '["Other / unspecified"]' WHERE gse_id = '${LEGACY_ONLY}';
+      UPDATE gse_meta SET disease_groups = '["Healthy / control", "Infectious"]' WHERE gse_id = '${RETIRED}';`);
+    const r = await rpc(env, "find_matched_controls", { gse_id: "GSE9" });
+    const ids = r.structuredContent.candidates.map((c: any) => c.gse_id);
+    expect(ids).toContain(RETIRED);
+    expect(ids).not.toContain(ALIVE);
+    expect(ids).not.toContain(LEGACY_ONLY);
+    expect(r.structuredContent.candidates.find((c: any) => c.gse_id === RETIRED).why).toMatch(/take only its healthy samples/);
   });
 
   it("find_matched_controls and search_datasets count studies with no tissue group and list the unclassified ones whose GEO text names it", async () => {

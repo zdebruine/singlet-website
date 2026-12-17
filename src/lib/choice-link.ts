@@ -16,6 +16,8 @@ const SEP = "*";
 const RANGES = ["age", "year", "umi", "genes"] as const;
 /** Every parameter this file writes; anything else in the address is left alone. */
 const OWN = new Set(["f", "no_age", "low", "samples", "not.studies", "studies", ...RANGES, ...FIELDS.flatMap((f) => [f.key, `not.${f.key}`])]);
+/** The comparisons' own parameters (src/lib/contrasts.ts). */
+const CONTRAST = /^(?:c\d+\.[ab]\..+|on)$/;
 /** Past this the address would be refused somewhere on its way (thousands of studies unchecked one by one): the choices are left out of it. */
 export const MAX_LINK = 7000;
 
@@ -58,7 +60,7 @@ export const hasLink = (p: URLSearchParams): boolean => p.get("f") === "1";
 /** `params` with its choices replaced by `own` (null: none, what the question or the comparison sets). */
 export function withChoices(params: URLSearchParams, own: URLSearchParams | null): URLSearchParams {
   const out = new URLSearchParams();
-  for (const [k, v] of params) if (!OWN.has(k)) out.append(k, v);
+  for (const [k, v] of params) if (!OWN.has(k) && !CONTRAST.test(k)) out.append(k, v);
   if (!own || own.toString().length > MAX_LINK) return out;
   out.set("f", "1");
   for (const [k, v] of own) out.set(k, v);

@@ -68,7 +68,7 @@ namespace_id = "7302"
   limit = 300
   period = 60
 
-# Daily cells/bytes per subject, strictly consistent: one Durable Object per subject.
+# What each person has cost this UTC month (src/ledger.ts, docs/USAGE-CAP.md): one Durable Object per payer.
 [[durable_objects.bindings]]
 name = "CIDX_QUOTA"
 class_name = "CidxQuota"

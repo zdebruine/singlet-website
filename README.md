@@ -34,11 +34,11 @@ Everything runs on Cloudflare; there is no other backend.
 |------|---------|
 | Pages | Project `singlet` serves the Vite build of `src/` (React 18 + TypeScript + Tailwind + shadcn/ui) from `dist/` |
 | Pages Functions | `functions/api/*` (catalog, search, accounts, API keys, private projects), `functions/auth/*` (GitHub / Google sign-in), `functions/mcp.ts` (MCP server), shared code in `functions/_shared/` |
-| D1 | `singlet-beta-catalog` (internal name), bound as `DB`: the catalog, plus users, sessions, API keys, daily AI budgets, AI caches and private projects |
+| D1 | `singlet-beta-catalog` (internal name), bound as `DB`: the catalog, plus users, sessions, API keys, AI budgets, AI caches and private projects |
 | R2 | `singlet-beta-data` (public, `https://data.singlet.bio` through `workers/data`, the per-sample study files), `singlet-user-data` (private uploads, bound as `USER_DATA`) and `singlet-hpc-dashboard` (HPC dashboard snapshots, bound as `HPC_DASHBOARD`) |
 | Workers AI | bound as `AI`, called through AI Gateway `AI_GATEWAY_ID`: interprets search questions the built-in vocabulary cannot read, and writes result explanations. Set `ANTHROPIC_API_KEY` to use the Anthropic API instead |
 
-Sign-in is optional (browsing, search and downloads never need it). GitHub and Google OAuth run in Pages Functions (`functions/_shared/oauth.ts`); both apps use the callback `https://singlet.bio/auth/<provider>/callback`, and sign-ins started on a preview are relayed back to it. Sessions are an HttpOnly cookie backed by D1. Signed-in visitors get 200 AI searches a day instead of 10, the MCP connector, 100 AI explanations, API keys (`sk_live_…`, only a SHA-256 hash is stored) and private projects, cohorts and workspaces.
+Sign-in is optional for browsing, search and downloads up to 100,000 cells. GitHub and Google OAuth run in Pages Functions (`functions/_shared/oauth.ts`); both apps use the callback `https://singlet.bio/auth/<provider>/callback`, and sign-ins started on a preview are relayed back to it. Sessions are an HttpOnly cookie backed by D1. Each person has one monthly allowance, ten times larger signed in ([docs/USAGE-CAP.md](docs/USAGE-CAP.md)). Signed-in visitors also get the MCP connector, AI explanations, API keys (`sk_live_…`, only a SHA-256 hash is stored) and private projects, cohorts and workspaces.
 
 ## Development
 
@@ -61,7 +61,9 @@ npx wrangler d1 execute singlet-beta-catalog --remote --file=schema/010_accounts
 npx wrangler d1 execute singlet-beta-catalog --remote --file=schema/011_product.sql
 ```
 
-Variables (`wrangler.toml` `[vars]`): `GITHUB_CLIENT_ID`, `AI_MODEL`, `AI_GATEWAY_ID`.
+Variables (`wrangler.toml` `[vars]`): `GITHUB_CLIENT_ID`, `AI_MODEL`, `AI_GATEWAY_ID`, `ANNOTATION_VALIDATION` (`report` or `enforce`:
+whether `POST /api/ingest/sample_attr` only lists rows outside the annotation vocabulary or refuses them; `POST /api/ingest/annotations-check`
+checks rows of the four annotation tables and writes nothing).
 
 Secrets (Pages → singlet → Settings → Variables and Secrets, for Production and Preview):
 
@@ -114,7 +116,7 @@ Once both bots upload here:
 
 `https://singlet.bio/mcp` (Streamable HTTP, stateless JSON-RPC 2.0) serves the tools listed at `/docs/mcp#tools` (`tools/list` gives the live set; `src/test/docs-current.test.ts` checks the page lists every tool). Results carry their data in `structuredContent` with a short text (`verbose: true` adds the full text), and `get_study`, `get_sample_qc`, `list_bundle_files`, `get_modalities` and `get_partial_download` return a `rev` that can be sent back as `known_rev` to get `{unchanged: true}`.
 
-Every tool call (and `initialize`) needs sign-in (OAuth, when the client connects) or a personal API key; without one the server answers HTTP 401 with `sign_in_required`. `tools/list` and `ping` stay open. Calls are limited to 60 a minute per account. Only `search_datasets` can call a model, and only with `interpret: "ai"` (the default reads questions with the built-in vocabulary): 200 a day per account (reset 00:00 UTC) and a monthly AI token allowance, reported in `_meta.quota`. A link cohort opens with its share token in `get_cohort`. Downloads from `data.singlet.bio` never need an account. `https://singlet.bio/mcp/public` (`functions/mcp/public.ts`) serves the same definitions without an account: read-only tools only (no `save_cohort`), `search_datasets` read with the vocabulary only (no model), 60 calls an hour per salted network-address hash and 5,000 a day in all (`MCP_PUBLIC_RATE_PER_HOUR`, `MCP_PUBLIC_DAILY_CAP`); it never answers 401, so `/mcp` keeps the 401 that starts sign-in. Keys go in `Authorization: Bearer sk_live_…` or `X-API-Key` and are charged to their owner. Client configs are documented at `/docs/mcp`.
+Every tool call (and `initialize`) needs sign-in (OAuth, when the client connects) or a personal API key; without one the server answers HTTP 401 with `sign_in_required`. `tools/list` and `ping` stay open. Calls are limited to 60 a minute per account. Only `search_datasets` can call a model, and only with `interpret: "ai"` (the default reads questions with the built-in vocabulary). Every call counts toward the account's one monthly allowance ([docs/USAGE-CAP.md](docs/USAGE-CAP.md)); the percent used is in `_meta.quota`. A link cohort opens with its share token in `get_cohort`. `https://singlet.bio/mcp/public` (`functions/mcp/public.ts`) is an older address of the same server, with the same 401 and tool list. Keys go in `Authorization: Bearer sk_live_…` or `X-API-Key` and are charged to their owner. Client configs are documented at `/docs/mcp`.
 
 ## Related
 

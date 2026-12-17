@@ -178,10 +178,12 @@ export function leavesOf(e: Expr | null): Leaf[] {
 /** Common names the ontology labels do not carry. */
 export const CELL_TYPE_ALIASES: Record<string, string[]> = {
   "cd8 t cell": ["CL:0000625"],
+  "cd8 cell": ["CL:0000625"],
   "cd8+ t cell": ["CL:0000625"],
   "cd8-positive t cell": ["CL:0000625"],
   "cytotoxic t cell": ["CL:0000625"],
   "cd4 t cell": ["CL:0000624"],
+  "cd4 cell": ["CL:0000624"],
   "cd4+ t cell": ["CL:0000624"],
   "cd4-positive t cell": ["CL:0000624"],
   "helper t cell": ["CL:0000624"],
@@ -328,7 +330,7 @@ const SAMPLE_TERM_FIELD: Record<string, string> = {
 };
 
 /** Multi-valued enum fields held as value -> samples in the snapshot (SampleFacts.sets). */
-export const SET_FIELDS = ["sample_source", "suspension_type", "perturbation_type", "perturbation_role", "perturbation_agent", "perturbation_status", "perturbation_modality", "control_label_source", "sampled_site_condition", "donor_id", "design_factor", "design_level", "design_role", "contrast_group"] as const;
+export const SET_FIELDS = ["sample_source", "suspension_type", "perturbation_type", "perturbation_role", "perturbation_agent", "perturbation_status", "perturbation_modality", "control_label_source", "sampled_site_condition", "donor_id", "perturbation_dose", "perturbation_duration", "time_point", "genotype", "sample_size", "publication", "also_in", "design_factor", "design_level", "design_role", "contrast_group"] as const;
 const isSetField = (name: string) => (SET_FIELDS as readonly string[]).includes(name);
 
 /** Sample properties stored as 0 (unknown) or 1 + index into a fixed list. */

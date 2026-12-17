@@ -405,7 +405,9 @@ describe("cell search: ages and sources in words", () => {
     // one side alone stays what it was, and "normal" is a donor only in a comparison
     expect(parseCellQuestion("T cells from healthy donors", idx, facts).where).toEqual({ and: [{ field: "cell_type", any: ["CL:0000084"] }, { field: "donor_status", any: ["healthy"] }] });
     expect(parseCellQuestion("lung cancer normal", idx, facts).unparsed).toEqual(["normal"]);
-    expect(parseCellQuestion("lung cancer vs liver", idx, facts).unparsed).toEqual(["vs"]);
+    // two sides that share no kind of filter are each what they say
+    const vs = parseCellQuestion("lung cancer vs liver", idx, facts);
+    expect([vs.unparsed, vs.groups?.a.where, vs.groups?.b.where]).toEqual([[], { field: "disease", any: ["MONDO:0008903"] }, { field: "tissue", any: ["UBERON:0002107"] }]);
     expect(parseCellQuestion("healthy donors not lung cancer", idx, facts).where).toEqual({ and: [{ field: "donor_status", any: ["healthy"] }, { not: { field: "disease", any: ["MONDO:0008903"] } }] });
   });
   it("reads a possessive name as the ontology writes it", () => {
@@ -432,6 +434,21 @@ describe("cell search: vocabulary", () => {
     expect(cov.disease).toMatchObject({ samples: 2, cells: 230 });
     expect(cov.ancestry).toMatchObject({ cells: 150 });
     expect(b.fields.map((f) => f.name)).toEqual(expect.arrayContaining(["cell_type", "sex", "ancestry", "tissue", "disease", "development_stage", "study", "year"]));
+  });
+});
+
+describe("cell search: one set of totals", () => {
+  it("totals the vocabulary over the same samples as a search with no filter, and says when the index was built", () => {
+    // GSM3 is in the facts, which are live, but the daily index has not read it yet: it must not raise the sample count
+    const keep = ROWS.flatMap((r, i) => (r[0] === 3 ? [] : [i]));
+    const ahead: CellIndex = { ...idx, version: "20261028T0000Z-00000000", n: keep.length };
+    for (const k of ["ct", "sex", "anc", "so", "cells"] as const) (ahead as unknown as Record<string, unknown>)[k] = idx[k].filter((_: number, i: number) => keep.includes(i));
+    const all = runCellQuery({ where: null, include_low_qc: false, limit: 20, offset: 0 }, ahead, facts);
+    expect(all.totals).toMatchObject({ cells: 230, samples: 2, studies: 1 });
+    const b = fieldsBody({ idx: ahead, facts, ms: { index: 0, facts: 0 }, cold: { index: false, facts: "edge" } }) as { totals: Record<string, number>; basis: Record<string, unknown> };
+    expect(b.totals).toEqual({ cells: 230, samples: 2, studies: 1 });
+    expect(b.basis).toHaveProperty("index_created_at");
+    expect(b.basis.served).toMatch(/rebuilt daily/);
   });
 });
 
@@ -469,7 +486,14 @@ describe("cell export: sample columns", () => {
       age_years: 60,
       cell_line: null,
     });
+    // CELLxGENE's names and its words for "not stated" and "does not apply"
+    expect(cols.GSM1).toMatchObject({ organism_ontology_term_id: "NCBITaxon:9606", assay_stated: "10x 3'", is_primary_data: "True", self_reported_ethnicity_ontology_term_id: "unknown", ancestry_stated: null });
+    expect(cols.GSM3).toMatchObject({ self_reported_ethnicity: "na" });
     expect(cols.GSM3).toMatchObject({ organism: "Mus musculus", tissue: "liver", disease: null, cell_line: "K-562" });
+    const f = makeFacts();
+    f.termSamples.set("ancestry", new Map([["HANCESTRO:0016", [0]]]));
+    f.sets = { ...f.sets, donor_id: { "GSE1/D1": [0] }, genotype: { "APOE 3/3": [0], "TP53 knockout": [0] } };
+    expect(sampleColumns(f, ["GSM1"]).GSM1).toMatchObject({ self_reported_ethnicity: "African American", self_reported_ethnicity_ontology_term_id: "HANCESTRO:0568", donor_id: "GSE1/D1", genotype: "APOE 3/3 || TP53 knockout" });
     // the K-562 sample's cells take its line as cell type in the export
     expect(cellLineTypes(makeFacts(), ["GSM1", "GSM3", "GSM3"])).toEqual({ GSM3: { id: "CVCL_0004", label: "K-562" } });
   });

@@ -1,13 +1,9 @@
 /**
- * https://singlet.bio/mcp/public — the MCP server without an account, for trying the tools.
+ * https://singlet.bio/mcp/public — the older address of the MCP server that once answered without an account.
  *
- * Same protocol, tool definitions, prompts and resources as /mcp (functions/mcp.ts), with these differences:
- *   - never HTTP 401: credentials are ignored and every caller is the salted hash of their network address;
- *   - tools/list and tools/call cover the read-only tools only (every tool but save_cohort);
- *   - search_datasets reads questions with the built-in vocabulary only, so no model is ever called;
- *   - tools/call and resources/read are limited per address an hour (MCP_PUBLIC_RATE_PER_HOUR, default 60)
- *     and for all addresses a day (MCP_PUBLIC_DAILY_CAP, default 5000), and counted per tool and month.
- * /mcp stays as it is: Claude's connectors start sign-in only on its 401.
+ * Every tool needs a free account now (docs/USAGE-CAP.md), so this address answers exactly as /mcp does: initialize, tools/call and
+ * resources/read without a credential are HTTP 401 with the WWW-Authenticate challenge that starts sign-in. ping, tools/list, prompts and
+ * the description on GET stay open, so a directory that lists this address can still index the tools.
  */
 import type { AppEnv } from "../_shared/env";
 import { mcpGetHandler, mcpPostHandler } from "../mcp";

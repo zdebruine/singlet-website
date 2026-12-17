@@ -32,7 +32,7 @@ const Footer = () => {
       <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
         <div className="max-w-[380px]">
           <Logo variant="lockup" theme="auto" height={24} />
-          <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">Every public single-cell study, reprocessed one way and ready for your AI. Developed by the DeBruine Lab at Grand Valley State University. Data CC0, code MIT.</p>
+          <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">Public human single-cell studies from GEO, reprocessed with one pipeline. Developed by the DeBruine Lab at Grand Valley State University. Data CC0, code MIT.</p>
         </div>
         <nav aria-label="Footer" className="flex max-w-[520px] flex-wrap gap-x-6 gap-y-1">
           {LINKS.filter((l) => !(l.guest && signedIn)).map((l) =>

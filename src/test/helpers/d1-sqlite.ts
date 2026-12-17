@@ -72,7 +72,8 @@ export function createTestD1(schemaSql = ""): TestD1 & D1Database {
       raw.exec("BEGIN");
       try {
         const out = [];
-        for (const s of stmts) out.push(await s.run());
+        // As D1 does, a statement that reads returns its rows (facet counts are read in one batch).
+        for (const s of stmts) out.push(/^\s*(SELECT|WITH)\b/i.test(s.sql) ? await s.all() : await s.run());
         raw.exec("COMMIT");
         return out;
       } catch (e) {

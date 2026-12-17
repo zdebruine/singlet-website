@@ -28,9 +28,9 @@ const Terms = () => {
               Singlet Bio is an open single-cell resource. It consists of a public single-cell dataset (the atlas),
               the open-source <span className="font-mono">singlet</span> software package (Python, R, and C++), and this website,
               which lets you search and download the data. It is developed by the DeBruine Lab at Grand Valley State University. Data
-              downloads are public, served from data.singlet.bio with no account and no API key required. A free account, created
-              at your first sign-in with Google or GitHub, is needed to use the MCP connector, to issue API keys, and for
-              AI-assisted searches beyond the free daily allowance; AI-assisted searches are limited per account by day and by month.
+              downloads are public, served from data.singlet.bio, and need no account or API key up to a free monthly amount. A free
+              account, created at your first sign-in with Google or GitHub, raises that amount and is needed for larger downloads, to
+              use the MCP connector and to issue API keys. Accounts have a monthly limit on use too.
             </p>
           </section>
 
@@ -38,7 +38,7 @@ const Terms = () => {
             <h2 className="font-display text-lg font-bold text-foreground mb-3">3. License and Use</h2>
             <p className="text-sm leading-relaxed">
               The atlas data is dedicated to the public domain under CC0 1.0 and may be used for any purpose,
-              including commercial use, with no attribution required. The <span className="font-mono">singlet</span> software
+              including commercial use. We ask you to cite the original GEO study, whose authors made the data. The <span className="font-mono">singlet</span> software
               and the code of this website are released under the MIT License. See our{" "}
               <a href="/data-license" className="text-primary hover:underline">License</a> page for details.
               The Service is provided on an as-is basis, and we may modify or discontinue any part of it at any time.

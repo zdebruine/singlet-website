@@ -233,6 +233,9 @@ export function StudySamplesTable({ gseId, studyTitle, samples, highlightGsm, co
   const [showAll, setShowAll] = useState(false);
 
   const hasQc = useMemo(() => samples.some((s) => s.mapping_rate != null || s.median_genes != null), [samples]);
+  // the catalog's own mapping rate is often empty; the file's QC has it
+  const mapped = (s: GsmRow) => s.mapping_rate ?? qcByGsm?.[s.gsm_id.toUpperCase()]?.mapping_rate ?? null;
+  const hasMapped = samples.some((s) => mapped(s) != null);
   const hasReads = useMemo(() => !!qcByGsm && samples.some((s) => qcByGsm[s.gsm_id.toUpperCase()]?.n_input_reads != null), [samples, qcByGsm]);
   // Saturation was never computed by the pipeline (0/null everywhere); only show the column if a real value exists.
   const hasSaturation = useMemo(() => !!qcByGsm && samples.some((s) => (qcByGsm[s.gsm_id.toUpperCase()]?.sequencing_saturation ?? 0) > 0), [samples, qcByGsm]);
@@ -309,7 +312,7 @@ export function StudySamplesTable({ gseId, studyTitle, samples, highlightGsm, co
           break;
 
         case "mapping_rate":
-          cmp = (a.mapping_rate ?? -1) - (b.mapping_rate ?? -1);
+          cmp = (mapped(a) ?? -1) - (mapped(b) ?? -1);
           break;
         case "median_genes":
           cmp = (a.median_genes ?? -1) - (b.median_genes ?? -1);
@@ -342,7 +345,7 @@ export function StudySamplesTable({ gseId, studyTitle, samples, highlightGsm, co
     // One cell count: cells called in the published file (the API's n_cells). The catalog's raw barcode count is not shown.
     { col: "n_cells", label: "Cells", cls: "num" },
 
-    { col: "mapping_rate", label: "Mapped", cls: "num", hidden: !hasQc },
+    { col: "mapping_rate", label: "Mapped", cls: "num", hidden: !hasMapped },
     { col: "median_genes", label: "Genes / cell", cls: "num", hidden: !hasQc },
     { col: "n_input_reads", label: "Input reads", cls: "num", hidden: !hasReads },
     { col: "seq_saturation", label: "Seq. saturation", cls: "num", hidden: !hasSaturation },
@@ -416,7 +419,7 @@ export function StudySamplesTable({ gseId, studyTitle, samples, highlightGsm, co
               const open = expanded.has(s.gsm_id.toUpperCase()) || expanded.has(s.gsm_id);
               const pairs = conditionPairs(s.characteristics, 3);
               const nPairs = Object.keys(s.characteristics ?? {}).length;
-              const tissueCell = [s.tissue, s.cell_type].filter(Boolean).join(" · ");
+              const tissueCell = [s.tissue ?? s.characteristics?.tissue ?? s.tissue_group, s.cell_type].filter(Boolean).join(" · ");
               const f = s.facts ?? {};
               const factLine = [
                 f.tissue_type,
@@ -463,7 +466,7 @@ export function StudySamplesTable({ gseId, studyTitle, samples, highlightGsm, co
                       )}
                     </td>
 
-                    {hasQc && <td className="num text-[12.5px]">{fmtPct(s.mapping_rate)}</td>}
+                    {hasMapped && <td className="num text-[12.5px]">{fmtPct(mapped(s))}</td>}
                     {hasQc && <td className="num text-[12.5px]">{fmtInt(s.median_genes)}</td>}
                     {hasReads && <td className="num text-[12.5px]">{qc?.n_input_reads != null ? <Reads n={qc.n_input_reads} /> : "—"}</td>}
                     {hasSaturation && <td className="num text-[12.5px]"><NotComputed v={qc?.sequencing_saturation} /></td>}

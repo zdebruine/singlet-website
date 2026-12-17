@@ -67,10 +67,19 @@ export const FIELDS: FieldSpec[] = [
   { key: "perturbation_type", title: "Perturbation type", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
   { key: "perturbation_agent", title: "Agent", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
   { key: "perturbation_role", title: "Control kind", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
+  { key: "perturbation_dose", title: "Dose", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
+  { key: "perturbation_duration", title: "Treatment time", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
+  { key: "time_point", title: "Time point", level: "sample", source: "from GEO", doc: "/docs/labels#time-genotype" },
+  { key: "genotype", title: "Genotype", level: "sample", source: "from GEO", doc: "/docs/labels#time-genotype" },
+  { key: "donor_ancestry", title: "Ancestry, as stated", level: "sample", source: "from GEO", doc: "/docs/labels#ancestry" },
+  { key: "sampled_site_condition", title: "Sampled site", level: "sample", source: "from GEO", doc: "/docs/labels#tumor" },
   { key: "cell_line", title: "Cell line", level: "sample", source: "from GEO", doc: "/docs/labels#cell-line" },
   { key: "tumor_sample_type", title: "Tumor sample", level: "sample", source: "from GEO", doc: "/docs/labels#tumor" },
   { key: "sorted", title: "Sorted population", level: "sample", source: "from GEO", doc: "/docs/labels#sorted" },
   { key: "organism", title: "Species", level: "sample", source: "from GEO", doc: "/docs/labels#species" },
+  { key: "sample_size", title: "Cells in the sample", level: "sample", source: "from reads", doc: "/docs/labels#cell-type" },
+  { key: "publication", title: "Paper", level: "sample", source: "from PubMed", doc: "/docs/labels#paper" },
+  { key: "also_in", title: "Also in", level: "sample", source: "by the paper's DOI", doc: "/docs/labels#paper" },
 ];
 
 /** Sample fields holding several values per sample: ontology terms, and the multi-valued enum fields (sample source, perturbation, ...). */
@@ -87,9 +96,18 @@ export const TERM_FIELDS: Record<string, string> = {
   perturbation_type: "perturbation_type",
   perturbation_agent: "perturbation_agent",
   perturbation_role: "perturbation_role",
+  perturbation_dose: "perturbation_dose",
+  perturbation_duration: "perturbation_duration",
+  time_point: "time_point",
+  genotype: "genotype",
+  donor_ancestry: "ancestry",
+  sampled_site_condition: "sampled_site_condition",
+  sample_size: "sample_size",
+  publication: "publication",
+  also_in: "also_in",
 };
 /** Of those, the ones whose values are keys of a closed list, not ontology ids. */
-export const SET_FIELDS = new Set(["sample_source", "suspension_type", "perturbation_type", "perturbation_agent", "perturbation_role"]);
+export const SET_FIELDS = new Set(["sample_source", "suspension_type", "perturbation_type", "perturbation_agent", "perturbation_role", "perturbation_dose", "perturbation_duration", "time_point", "genotype", "sampled_site_condition", "sample_size", "publication", "also_in"]);
 const CODE_FIELDS = ["tissue_type", "sample_kind", "donor_status", "tumor_sample_type"] as const; // 0 unknown, else 1 + index
 const VOCAB_FIELDS = ["organism", "assay_stated", "chemistry"] as const; // index, or null / -1 unknown
 
@@ -166,6 +184,15 @@ export const ABSENCE: Record<string, { kind: AbsenceKind; label: string; cover: 
   perturbation_type: absent("na", "not a perturbation study", "applies to"),
   perturbation_agent: absent("na", "not a perturbation study", "applies to"),
   perturbation_role: absent("na", "not a perturbation study", "applies to"),
+  perturbation_dose: absent("unstated", "no dose stated", "recorded for"),
+  perturbation_duration: absent("unstated", "no time stated", "recorded for"),
+  time_point: absent("unstated", "no time point stated", "recorded for"),
+  genotype: absent("unstated", "not stated by authors", "recorded for"),
+  donor_ancestry: absent("unstated", "not stated by authors", "recorded for"),
+  sampled_site_condition: absent("unstated", "not stated by authors", "recorded for"),
+  sample_size: absent("uncalled", "not counted", "called for"),
+  publication: absent("unstated", "no paper in PubMed", "recorded for"),
+  also_in: absent("unstated", "not in CELLxGENE", "recorded for"),
   cell_line: absent("na", "not a cell line", "applies to"),
   sorted: absent("na", "not a sorted population", "applies to"),
   tumor_sample_type: absent("na", "not a tumor sample", "applies to"),
@@ -253,6 +280,9 @@ export interface Recount {
   perSample: Float64Array;
   ms: number;
 }
+
+/** The cells each sample keeps, and their totals: the part of a recount a download, a comparison and the studies table need. */
+export type Tally = Pick<Recount, "cells" | "samples" | "studies" | "perSample">;
 
 type Rows = { s: ArrayLike<number>; ct: ArrayLike<number>; sex: ArrayLike<number>; anc: ArrayLike<number>; n: ArrayLike<number> };
 const u32 = (a: ArrayLike<number>) => (a instanceof Uint32Array ? a : Uint32Array.from(a));
@@ -524,6 +554,53 @@ export class Cube {
     const g = new Uint8Array(this.nSamples);
     for (let i = 0; i < this.nSamples; i++) if ((!c.low && this.qcTier[i]) || (c.keep && !c.keep.has(i))) g[i] = 1;
     return g;
+  }
+
+  /**
+   * The cells each sample keeps under the choices, and nothing else: what a comparison's groups and the studies table need, at a
+   * fraction of a full recount. A left-out study is left out here as in `recount`.
+   */
+  tally(c: Choices): Tally {
+    const S = this.nSamples;
+    const gone = this.gone(c);
+    const study = this.w.samples.study;
+    const set = FIELDS.filter((f) => f.level === "sample" && c.out[f.key]?.size).map((f) => ({ codes: this.sampleCodes[f.key], out: c.out[f.key] }));
+    const ok = new Uint8Array(S);
+    for (let i = 0; i < S; i++) {
+      if (gone[i] || c.studies.has(study[i])) continue;
+      const a = this.ages[i];
+      if (Number.isNaN(a) ? c.noAge : c.age && !(a >= c.age[0] && a <= c.age[1])) continue;
+      const y = this.years[i];
+      if (c.year && (!y || y < c.year[0] || y > c.year[1])) continue;
+      if (set.every((f) => samplePasses(f.codes[i], f.out))) ok[i] = 1;
+    }
+    const ctOut = this.ctOutMask(c);
+    const sexOut = c.out.sex ?? new Set<number>();
+    const ancOut = c.out.ancestry ?? new Set<number>();
+    const sexes = Uint8Array.from({ length: 256 }, (_, k) => (sexOut.has(k) ? 1 : 0));
+    const ancs = Uint8Array.from({ length: 256 }, (_, k) => (ancOut.has(k) ? 1 : 0));
+    const ranged = this.qcBasis !== "none";
+    const perSample = new Float64Array(S);
+    for (let r = 0; r < this.n; r++) {
+      const i = this.s[r];
+      if (!ok[i] || ctOut[this.ct[r]] || sexes[this.sex[r]] || ancs[this.anc[r]]) continue;
+      perSample[i] += ranged ? this.cells[r] * this.qc[r] : this.cells[r];
+    }
+    return this.totals(perSample);
+  }
+
+  /** The totals of a per-sample count. */
+  totals(perSample: Float64Array): Tally {
+    let cells = 0;
+    let samples = 0;
+    const studies = new Set<number>();
+    for (let i = 0; i < perSample.length; i++)
+      if (perSample[i] > 0) {
+        cells += perSample[i];
+        samples++;
+        studies.add(this.w.samples.study[i]);
+      }
+    return { cells: Math.round(cells), samples, studies: studies.size, perSample };
   }
 
   /**

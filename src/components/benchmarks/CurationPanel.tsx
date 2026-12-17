@@ -3,9 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { loadIndex } from "@/lib/benchmarks";
 
 /**
- * Curation benchmarks beside the pipeline ones: for each metadata axis, a consistency check between two sources already in the catalog, or the
+ * Curation benchmarks beside the pipeline ones: for each metadata label, a consistency check between two sources already in the catalog, or the
  * words "not yet measured". Read from public/data/benchmarks/index.json (scripts/benchmarks/build-index.mjs). A consistency check has no agreed
- * pass mark, so the panel counts axes measured and gates passed rather than giving the section one word.
+ * pass mark, so the panel counts the labels measured and gives the section no verdict.
  */
 export function CurationPanel() {
   const { data } = useQuery({ queryKey: ["benchmark-index"], queryFn: ({ signal }) => loadIndex(signal), staleTime: 5 * 60_000 });
@@ -20,8 +20,7 @@ export function CurationPanel() {
         say which one is.
       </p>
       <p className="mt-3 text-[14px] text-foreground">
-        {c.n_measured} of {c.n_axes} axes have a measurement · {c.n_gates_pass} of {c.n_gates} gates passed
-        <span className="text-muted-foreground"> (a consistency check has no pass mark, so none is set)</span>
+        {c.n_measured} of {c.n_axes} labels have been measured so far.
       </p>
       <ul className="mt-3 max-w-3xl divide-y divide-border rounded-lg border border-border">
         {c.axes.map((a) => (

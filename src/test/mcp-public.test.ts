@@ -28,7 +28,6 @@ const rpc = (method: string, params: Record<string, unknown> = {}, id = 1) => ({
 const call = (name: string, args: Record<string, unknown> = {}, id = 1) => rpc("tools/call", { name, arguments: args }, id);
 
 type Tool = { name: string; inputSchema: unknown; description: string };
-type ToolReply = { result: { isError?: boolean; content: { text: string }[]; _meta?: { error?: string } } };
 
 beforeEach(() => {
   nlSearch.mockClear();
@@ -36,94 +35,57 @@ beforeEach(() => {
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
 });
 
-describe("/mcp/public", () => {
-  it("initializes without an account and says what it is", async () => {
-    const res = await pub(rpc("initialize", { protocolVersion: "2025-06-18" }), setup());
-    expect(res.status).toBe(200);
-    expect(res.headers.get("WWW-Authenticate")).toBeNull();
-    const body = (await res.json()) as { result: { instructions: string; protocolVersion: string } };
-    expect(body.result.protocolVersion).toBe("2025-06-18");
-    expect(body.result.instructions).toMatch(/^Public endpoint: read-only tools, rate-limited per network address/);
-    expect(body.result.instructions).not.toMatch(/Every tool call needs a free singlet.bio account/);
-  });
-
-  it("lists the same definitions as /mcp, read-only tools only", async () => {
+describe("/mcp/public, the older address", () => {
+  it("asks for an account with the same 401 challenge as /mcp", async () => {
     const env = setup();
-    const full = ((await (await post(mcpPost, "/mcp", rpc("tools/list"), env)).json()) as { result: { tools: Tool[] } }).result.tools;
-    const open = ((await (await pub(rpc("tools/list"), env)).json()) as { result: { tools: Tool[] } }).result.tools;
-    expect(full.map((t) => t.name)).toContain("save_cohort");
-    expect(open.map((t) => t.name)).not.toContain("save_cohort");
-    expect(open.length).toBe(full.length - 1);
-    for (const t of open) expect(t, t.name).toEqual(full.find((f) => f.name === t.name));
-  });
-
-  it("refuses save_cohort and writes nothing", async () => {
-    const env = setup();
-    const res = await pub(call("save_cohort", { name: "x", gse_ids: ["GSE1"] }), env);
-    expect(res.status).toBe(200);
-    const body = (await res.json()) as ToolReply;
-    expect(body.result.isError).toBe(true);
-    expect(body.result.content[0].text).toMatch(/not on the public endpoint/);
-    const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM cohorts`).first<{ n: number }>();
+    for (const body of [rpc("initialize", { protocolVersion: "2025-06-18" }), call("search_datasets", { query: "microglia" }), rpc("resources/read", { uri: "singlet://stats" }), [rpc("ping"), call("get_atlas_stats")]]) {
+      const res = await pub(body, env);
+      const same = await post(mcpPost, "/mcp", body, env);
+      expect(res.status).toBe(401);
+      expect(res.headers.get("WWW-Authenticate")).toMatch(/resource_metadata=/);
+      expect(res.headers.get("WWW-Authenticate")).toBe(same.headers.get("WWW-Authenticate"));
+      expect(await res.json()).toEqual(await same.json());
+    }
+    expect(nlSearch).not.toHaveBeenCalled();
+    const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM mcp_usage`).first<{ n: number }>();
     expect(n?.n).toBe(0);
   });
 
-  it("reads search questions with the vocabulary only, whatever interpret says", async () => {
-    const res = await pub(call("search_datasets", { query: "microglia in the aging mouse brain", interpret: "ai" }), setup());
+  it("lists the tools and answers ping without one, so directories can index it", async () => {
+    const env = setup();
+    const full = ((await (await post(mcpPost, "/mcp", rpc("tools/list"), env)).json()) as { result: { tools: Tool[] } }).result.tools;
+    const res = await pub(rpc("tools/list"), env);
     expect(res.status).toBe(200);
-    expect(nlSearch).toHaveBeenCalledTimes(1);
-    const calls = nlSearch.mock.calls as unknown as [unknown, { kind: string }, unknown, URL][];
-    expect(calls[0][3].searchParams.get("interpret")).toBe("vocab");
-    expect(calls[0][1].kind).toBe("anonymous");
+    expect(((await res.json()) as { result: { tools: Tool[] } }).result.tools).toEqual(full);
+    expect((await pub(rpc("ping"), env)).status).toBe(200);
   });
 
-  it("limits calls per network address an hour and counts them per tool", async () => {
-    const env = setup({ MCP_PUBLIC_RATE_PER_HOUR: "2" });
-    const out: string[] = [];
-    for (let i = 0; i < 3; i++) {
-      const body = (await (await pub(call("get_atlas_stats", {}, i), env)).json()) as ToolReply;
-      out.push(body.result._meta?.error === "rate_limited" ? "limited" : "ran");
-    }
-    expect(out).toEqual(["ran", "ran", "limited"]);
-    // another address has its own allowance
-    const other = (await (await pub(call("get_atlas_stats"), env, { "CF-Connecting-IP": "198.51.100.9" })).json()) as ToolReply;
-    expect(other.result._meta?.error).not.toBe("rate_limited");
-    const rows = await env.DB.prepare(`SELECT subject, tool, calls FROM mcp_usage ORDER BY calls DESC`).all<{ subject: string; tool: string; calls: number }>();
-    expect(rows.results[0]).toMatchObject({ tool: "get_atlas_stats", calls: 2 });
-    expect(rows.results.every((r) => r.subject.startsWith("anon:"))).toBe(true);
-  });
-
-  it("has a daily ceiling for all addresses together", async () => {
-    const env = setup({ MCP_PUBLIC_DAILY_CAP: "1" });
-    await pub(call("get_atlas_stats"), env);
-    const body = (await (await pub(call("get_atlas_stats"), env, { "CF-Connecting-IP": "198.51.100.9" })).json()) as ToolReply;
-    expect(body.result.content[0].text).toMatch(/daily limit for all visitors/);
-  });
-
-  it("ignores credentials, so a stale key is never a 401 here", async () => {
+  it("refuses a wrong key", async () => {
     const res = await pub(rpc("tools/list"), setup(), { Authorization: "Bearer sk_live_" + "b".repeat(32) });
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(401);
+    expect(res.headers.get("WWW-Authenticate")).toMatch(/invalid_token/);
   });
 
   it("describes itself on GET", async () => {
     const res = await publicGet({ request: new Request("https://singlet.bio/mcp/public"), env: setup() } as never);
-    const body = (await res.json()) as { endpoint: string; tools: string[] };
+    const body = (await res.json()) as { endpoint: string; access: string; tools: string[] };
     expect(body.endpoint).toBe("https://singlet.bio/mcp/public");
-    expect(body.tools).not.toContain("save_cohort");
+    expect(body.access).toMatch(/^free account/);
+    expect(body.tools).toContain("search_datasets");
   });
 });
 
-describe("/mcp is unchanged", () => {
+describe("/mcp", () => {
   it("still answers initialize without a credential with 401, so connectors start sign-in", async () => {
     const res = await post(mcpPost, "/mcp", rpc("initialize", { protocolVersion: "2025-06-18" }), setup());
     expect(res.status).toBe(401);
     expect(res.headers.get("WWW-Authenticate")).toMatch(/resource_metadata=/);
   });
 
-  it("names the account and the 200-a-day model readings in its instructions", async () => {
+  it("names the account and the one monthly allowance in its instructions", async () => {
     const { instructions } = await import("../../functions/mcp");
     const text = instructions(true, false);
-    expect(text).toMatch(/search_datasets reads questions with the built-in vocabulary \(no model, no allowance\); interpret:"ai" asks the server's model, up to 200 readings a day/);
+    expect(text).toMatch(/search_datasets reads questions with the built-in vocabulary \(no model\); interpret:"ai" asks the server's model and uses more of the month's allowance/);
     expect(text).not.toMatch(/legacy \.singlet|singlet-v2/);
   });
 });

@@ -69,13 +69,14 @@ export const LABEL_GROUPS = [
       { id: "stage", label: "Development stage" },
       { id: "age", label: "Age" },
       { id: "treatment", label: "Perturbation" },
+      { id: "time-genotype", label: "Time point and genotype" },
       { id: "design", label: "Study design" },
       { id: "cell-line", label: "Cell line" },
       { id: "tumor", label: "Tumor sample" },
       { id: "sorted", label: "Sorted population" },
     ],
   },
-  { id: "from-study", label: "From the study's GEO record", sub: [{ id: "year", label: "Year" }] },
+  { id: "from-study", label: "From the study's GEO record", sub: [{ id: "year", label: "Year" }, { id: "paper", label: "Paper" }] },
 ] as const;
 
 export const DOCS_NAV: readonly DocPage[] = [

@@ -25,6 +25,10 @@ export interface ContrastRequest {
   names?: [string, string];
   /** studies listed */
   limit: number;
+  /** what to even out between the groups: sex, age_band, donor (study is held by the within-study filters) */
+  balance?: string[];
+  /** a plain-English question, read into a and b by the cell reader (./contrast-question.ts) when a is not given */
+  question?: string;
 }
 
 export interface SideCount {
@@ -59,8 +63,19 @@ export interface CuratedOffer {
 
 export interface RankedControl extends ControlCandidate {
   rank: number;
+  /** what the control's own filter says its cells are (healthy donors, untreated or vehicle cells, a declared reference arm, adjacent
+   * normal tissue); null when it says none, and then it is listed for reference but never suggested */
+  states: string | null;
+  /**
+   * How well the control matches group a, each 0 (nothing in common) to 1 (the same): the share of the control's cells in studies that
+   * hold group a (study stands in for batch: no batch is recorded across studies), then tissue, assay, age (development stage) and sex as
+   * 1 minus the distance between the groups' cell shares. Null where either group records too little of the field to say.
+   */
+  match: { same_study: number; tissue: number | null; assay: number | null; age: number | null; sex: number | null };
   cells: number;
   samples: number;
+  /** distinct donors the authors recorded among the control's samples (samples with no donor recorded are not counted) */
+  donors: number;
   studies: number;
   /** against group a: within (every study holds both), between (none does), mixed, or empty (the control has no cells) */
   design: ContrastResult["design"];
@@ -93,8 +108,30 @@ const CROSS_STUDY_DONOR = {
   requires: "A genotype-derived donor-identity key (a hash or a same_donor_as link). Genotypes are private to the pipeline; what may cross that boundary is an open data-governance question.",
 };
 
+export interface BalanceStratum {
+  value: string;
+  a: { cells: number; samples: number; donors: number };
+  b: { cells: number; samples: number; donors: number };
+}
+
+export interface BalancePlan {
+  field: string;
+  strata: BalanceStratum[];
+  /** both groups limited to the strata both hold; take the same number of samples (or cells) from each stratum on each side */
+  where: { a: Expr; b: Expr } | null;
+  note: string;
+}
+
+export interface Verdict {
+  /** whether the groups can carry a comparison across donors at all */
+  supported: boolean;
+  /** within-study: studies hold both groups with enough donors; between-study: only across studies (study confounds the groups) */
+  level: "within-study" | "between-study" | "none";
+  reasons: string[];
+}
+
 export interface ContrastResult {
-  groups: { name: string; where: Expr | null; cells: number; samples: number; studies: number }[];
+  groups: { name: string; where: Expr | null; cells: number; samples: number; donors: number; studies: number }[];
   /** how the groups can be compared: within (every study holding a group holds both), between (no study holds both) or mixed */
   design: "within" | "between" | "mixed" | "empty";
   within_study: { studies: number; a: SideCount; b: SideCount; rows: StudyRow[]; where: { a: Expr | null; b: Expr | null } | null };
@@ -114,6 +151,10 @@ export interface ContrastResult {
   donor_pairing: DonorPairing;
   curated: CuratedOffer[];
   differences: Difference[];
+  /** with `balance`: each field's strata on each side, and filters keeping the strata both groups hold */
+  balance?: BalancePlan[];
+  /** whether the design can support the comparison, and why not when it cannot */
+  verdict: Verdict;
   notes: string[];
 }
 
@@ -229,7 +270,8 @@ export function suggestControls(a: Expr | null, facts: SampleFacts): ControlCand
   }
   const pert = leaves.filter((l) => ["perturbation_agent", "perturbation_type", "perturbation", "perturbation_role"].includes(l.field) && l.any?.length);
   if (pert.length && !pert.some((l) => l.field === "perturbation_role" && l.any!.every((v) => v !== "perturbed")) && !pert.some((l) => l.field === "perturbation" && l.any!.includes("control"))) {
-    const genetic = pert.some((l) => l.field === "perturbation" && l.any!.includes("genetic")) || pert.some((l) => l.field === "perturbation_type" && l.any!.some((v) => /crispr|rna|overexpression|knock|base editing|genetic/i.test(v)));
+    const genetic = pert.some((l) => l.field === "perturbation" && l.any!.includes("genetic")) || pert.some((l) => l.field === "perturbation_type" && l.any!.some((v) => /crispr|rna|overexpression|knock|base editing|genetic/i.test(v))) ||
+      pert.some((l) => l.field === "perturbation_agent" && l.any!.every((v) => /^ENS[A-Z]*G\d/.test(v)));
     const roles = genetic ? CONTROL_ROLES_GENETIC : CONTROL_ROLES_TREATMENT;
     const keepType = pert.filter((l) => l.field === "perturbation_type");
     out.push(candidate(3, andOf([...rest((x) => pert.includes(x)), ...keepType, { field: "perturbation_role", any: roles }]), genetic ? "non-targeting guide and wild-type controls" : "vehicle, untreated and mock controls"));
@@ -271,6 +313,22 @@ export function pairedDonors(perA: Float64Array, perB: Float64Array | null, fact
   return { donors: donors.sort(), studies, a_samples: na, b_samples: nb };
 }
 
+/** Samples with cells in `per` that no donor id covers: each may be a donor of its own, or one already counted. */
+export function samplesWithoutDonor(per: Float64Array, facts: SampleFacts): number {
+  const covered = new Uint8Array(facts.n);
+  for (const list of Object.values(facts.sets?.donor_id ?? {})) for (const i of list) covered[i] = 1;
+  let n = 0;
+  for (let i = 0; i < facts.n; i++) if (per[i] > 0 && !covered[i]) n++;
+  return n;
+}
+
+/** Distinct donors (the facet's `GSE/donor` keys) with a sample that has cells in `per`. */
+export function donorsIn(per: Float64Array, facts: SampleFacts): number {
+  let n = 0;
+  for (const list of Object.values(facts.sets?.donor_id ?? {})) if (list.some((i) => per[i] > 0)) n++;
+  return n;
+}
+
 /** The most values a leaf of a filter takes (query.ts parseWhere) and the most leaves a filter has: longer lists are split over an `or`. */
 const LEAF_VALUES = 100;
 const FILTER_LEAVES = 40;
@@ -281,6 +339,16 @@ function anyOf(field: string, values: string[]): Expr | null {
   const leaves: Leaf[] = [];
   for (let i = 0; i < sorted.length; i += LEAF_VALUES) leaves.push({ field, any: sorted.slice(i, i + LEAF_VALUES) });
   return leaves.length === 1 ? leaves[0] : { or: leaves };
+}
+
+/** Whether a filter can be sent back as it is: parseWhere takes it (at most 48 leaves of 100 values, 8 levels deep). */
+export function sendable(e: Expr | null): boolean {
+  try {
+    parseWhere(e);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** A filter without the values the data does not hold; null when a leaf loses all of them (it would no longer say what it was for). */
@@ -314,7 +382,9 @@ export function donorControl(a: Expr | null, donors: string[]): ControlCandidate
   const cell = leaves.filter((l) => fieldDef(l.field)?.level === "cell");
   const arm = leaves.filter((l) => !cell.includes(l) && l.field !== "donor_id");
   if (!arm.length) return null;
-  return candidate(4, { and: [anyOf("donor_id", donors)!, ...cell, { not: andOf(arm) }] }, "the same donors' other samples, in the same study");
+  const where: Expr = { and: [anyOf("donor_id", donors)!, ...cell, { not: andOf(arm) }] };
+  // the donor list and the group's own filters together can pass the leaf limit: a control that cannot be sent back is no control
+  return sendable(where) ? candidate(4, where, "the same donors' other samples, in the same study") : null;
 }
 
 /** Fields the two filters are told apart by (with their families): the comparison itself. */
@@ -438,6 +508,159 @@ function studyDesign(perA: Float64Array, perB: Float64Array, facts: SampleFacts)
 /** The study confound a design implies: none inside the studies, partial when some studies hold only one group, dominant when none holds both. */
 const studyConfound = (design: ContrastResult["design"]): Confound[] => (design === "between" ? [confound("study", "high")] : design === "mixed" ? [confound("study", "medium")] : []);
 
+/**
+ * What a control's filter states its cells are: healthy donors, untreated, vehicle, mock, wild-type or non-targeting cells, the study's
+ * declared or curated reference, or adjacent normal tissue. Null for a control that states none of these (the same donor's other samples,
+ * a filter that only leaves the case out): such a control can hold diseased or treated cells, so it is never suggested.
+ */
+export function controlStates(where: Expr | null): string | null {
+  for (const l of topLeaves(where) ?? []) {
+    const any = l.any ?? [];
+    if (!any.length) continue;
+    if ((l.field === "donor_status" && any.every((v) => v === "healthy")) || (l.field === "disease" && any.every((v) => v === HEALTHY))) return "healthy donors";
+    if (l.field === "perturbation_role" && any.every((v) => [...CONTROL_ROLES_TREATMENT, ...CONTROL_ROLES_GENETIC].includes(v))) return any.map((v) => v.replace(/ control$/, "")).join(", ");
+    if (l.field === "perturbation" && any.every((v) => v === "control")) return "untreated";
+    if (l.field === "tumor_sample_type" && any.every((v) => v === "adjacent normal")) return "adjacent normal tissue";
+    if (l.field === "contrast_group" && any.every((v) => v.endsWith(":reference"))) return "the study's declared reference arm";
+    if (l.field === "design_level") return "the curated design's reference level";
+  }
+  return null;
+}
+
+/** 1 minus the total-variation distance between two groups' cell shares of a field; null when either records too little of it. */
+function similarity(ra: CellSearchResult, rb: CellSearchResult, field: string): number | null {
+  const sa = shares(ra, field);
+  const sb = shares(rb, field);
+  if (sa.recorded < MIN_RECORDED || sb.recorded < MIN_RECORDED || !sa.parts.length || !sb.parts.length) return null;
+  const ma = new Map(sa.parts.map((p) => [p.value, p.share]));
+  const mb = new Map(sb.parts.map((p) => [p.value, p.share]));
+  let d = 0;
+  for (const v of new Set([...ma.keys(), ...mb.keys()])) d += Math.abs((ma.get(v) ?? 0) - (mb.get(v) ?? 0));
+  return Math.round((1 - d / 2) * 1000) / 1000;
+}
+
+/** The share of `per`'s cells in studies that hold cells of `perA`. */
+function sameStudyShare(perA: Float64Array, per: Float64Array, facts: SampleFacts): number {
+  const studies = new Set<string>();
+  for (let i = 0; i < facts.n; i++) if (perA[i]) studies.add(facts.gse[i]);
+  let inside = 0;
+  let all = 0;
+  for (let i = 0; i < facts.n; i++) {
+    if (!per[i]) continue;
+    all += per[i];
+    if (studies.has(facts.gse[i])) inside += per[i];
+  }
+  return all ? Math.round((inside / all) * 1000) / 1000 : 0;
+}
+
+/** Age bands as ranges of recorded years (the bands recurring contrasts use). */
+const AGE_BANDS: [string, number | null, number | null][] = [
+  ["infant (under 1)", null, 1],
+  ["child (1-12)", 1, 13],
+  ["adolescent (13-17)", 13, 18],
+  ["adult (18-64)", 18, 65],
+  ["older adult (65+)", 65, null],
+];
+const MIN_DONORS = 3;
+
+/** Each field's strata on both sides and filters keeping the strata both hold (balance by sex, age band or donor). */
+function balancePlans(fields: string[], a: Expr, b: Expr, ra: CellSearchResult, rb: CellSearchResult, run: (w: Expr) => CellSearchResult, facts: SampleFacts): BalancePlan[] {
+  const out: BalancePlan[] = [];
+  const count = (r: CellSearchResult) => ({ cells: r.totals.cells, samples: r.totals.samples, donors: donorsIn(r.perSample, facts) });
+  for (const field of [...new Set(fields)]) {
+    if (field === "donor") {
+      const per = (r: CellSearchResult) => {
+        const cells: number[] = [];
+        for (const [, list] of Object.entries(facts.sets?.donor_id ?? {})) {
+          const c = list.reduce((s, i) => s + (r.perSample[i] || 0), 0);
+          if (c) cells.push(c);
+        }
+        return cells.sort((x, y) => x - y);
+      };
+      const ca = per(ra);
+      const cb = per(rb);
+      const least = Math.min(ca[0] ?? 0, cb[0] ?? 0);
+      out.push({
+        field,
+        strata: [{ value: "donors recorded", a: { cells: ca.reduce((s, x) => s + x, 0), samples: ra.totals.samples, donors: ca.length }, b: { cells: cb.reduce((s, x) => s + x, 0), samples: rb.totals.samples, donors: cb.length } }],
+        where: null,
+        note: ca.length && cb.length ? `Take the same number of cells from every donor: the donor with fewest cells has ${least}. Samples with no donor recorded cannot be balanced by donor.` : "A group has no donor recorded by the authors, so it cannot be balanced by donor.",
+      });
+      continue;
+    }
+    const leaves: [string, Leaf][] =
+      field === "sex" ? [["female", { field: "sex", any: ["female"] }], ["male", { field: "sex", any: ["male"] }]] : field === "age_band" ? AGE_BANDS.map(([v, lo, hi]) => [v, { field: "age_years", ...(lo !== null ? { min: lo } : {}), ...(hi !== null ? { max: hi - 0.0001 } : {}) }]) : [];
+    if (!leaves.length) continue;
+    const strata: BalanceStratum[] = [];
+    for (const [value, leaf] of leaves) {
+      const sa = run({ and: [a, leaf] });
+      const sb = run({ and: [b, leaf] });
+      if (sa.totals.cells || sb.totals.cells) strata.push({ value, a: count(sa), b: count(sb) });
+    }
+    const both = strata.filter((x) => x.a.samples && x.b.samples);
+    const keep = leaves.filter(([v]) => both.some((x) => x.value === v)).map(([, l]) => l);
+    const lim: Expr | null = keep.length === 1 ? keep[0] : keep.length ? { or: keep } : null;
+    const missing = strata.filter((x) => !x.a.samples || !x.b.samples).map((x) => x.value);
+    out.push({
+      field,
+      strata,
+      where: lim && keep.length < leaves.length ? { a: { and: [a, lim] }, b: { and: [b, lim] } } : lim ? { a, b } : null,
+      note: !both.length
+        ? `No ${field.replace("_", " ")} is held by both groups, so they cannot be balanced on it.`
+        : `Both groups hold ${both.map((x) => x.value).join(", ")}${missing.length ? `; ${missing.join(", ")} only one does, so it is left out` : ""}. Take from each the same share of samples on both sides.${field === "age_band" ? " Samples with no age recorded are left out." : ""}`,
+    });
+  }
+  return out;
+}
+
+/** Whether the groups can carry a comparison across donors, and on what footing. */
+function verdictOf(groups: ContrastResult["groups"], design: ContrastResult["design"], within: { a: SideCount; b: SideCount; studies: number }, perA: Float64Array, perB: Float64Array, facts: SampleFacts, bStates: string | null, bSuggested: boolean): Verdict {
+  const reasons: string[] = [];
+  for (const g of groups) if (!g.cells) reasons.push(`Group ${g.name} has no cells.`);
+  if (reasons.length) return { supported: false, level: "none", reasons };
+  // replicates: recorded donors, plus samples that record no donor (each counted once: it may repeat a donor, so this is an upper bound)
+  const loose = [samplesWithoutDonor(perA, facts), samplesWithoutDonor(perB, facts)];
+  const units = (k: number) => groups[k].donors + loose[k];
+  const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  groups.forEach((g, k) => {
+    if (units(k) < MIN_DONORS)
+      reasons.push(`Group ${g.name} has ${plural(g.samples, "sample")}: ${plural(g.donors, "recorded donor")}${loose[k] ? ` and ${plural(loose[k], "sample")} with no donor recorded` : ""}. A comparison across donors needs at least ${MIN_DONORS} on each side; cells of one donor are not independent replicates.`);
+  });
+  if (bSuggested && !bStates) reasons.push("The control does not state healthy or untreated cells, so it may hold diseased or treated cells.");
+  if (reasons.length) return { supported: false, level: "none", reasons };
+  // within studies: donors (or samples) of each group inside the studies that hold both
+  let wa = 0;
+  let wb = 0;
+  if (within.studies) {
+    const shared = new Set<string>();
+    const sa = new Set<string>();
+    for (let i = 0; i < facts.n; i++) if (perA[i]) sa.add(facts.gse[i]);
+    for (let i = 0; i < facts.n; i++) if (perB[i] && sa.has(facts.gse[i])) shared.add(facts.gse[i]);
+    const only = (per: Float64Array) => {
+      const p = new Float64Array(per.length);
+      for (let i = 0; i < facts.n; i++) if (per[i] && shared.has(facts.gse[i])) p[i] = per[i];
+      return p;
+    };
+    const pa = only(perA);
+    const pb = only(perB);
+    wa = donorsIn(pa, facts) + samplesWithoutDonor(pa, facts);
+    wb = donorsIn(pb, facts) + samplesWithoutDonor(pb, facts);
+  }
+  groups.forEach((g, k) => {
+    if (loose[k]) reasons.push(`Group ${g.name}: ${plural(loose[k], "sample")} record no donor and are counted as one donor each, which overstates replication if a donor gave several.`);
+  });
+  if (within.studies && wa >= MIN_DONORS && wb >= MIN_DONORS) {
+    if (design !== "within") reasons.push(`${within.studies} stud${within.studies === 1 ? "y holds" : "ies hold"} both groups; compare inside them (within_study.where) and treat the rest as between-study.`);
+    return { supported: true, level: "within-study", reasons };
+  }
+  reasons.push(
+    within.studies
+      ? `The studies that hold both groups have too few donors on one side (${wa} vs ${wb}, a sample with no donor recorded counted as one); a comparison rests on differences between studies.`
+      : "No study holds both groups: every difference between them is also a difference between studies (lab, protocol, batch). Include study as a covariate; it cannot be separated from the groups.",
+  );
+  return { supported: true, level: "between-study", reasons };
+}
+
 export function buildContrast(req: ContrastRequest, idx: CellIndex, facts: SampleFacts): ContrastResult {
   const notes: string[] = [];
   const run = (where: Expr | null) => runCellQuery({ where, include_low_qc: req.include_low_qc, limit: 1, offset: 0 }, idx, facts);
@@ -470,7 +693,8 @@ export function buildContrast(req: ContrastRequest, idx: CellIndex, facts: Sampl
     }
     const d = studyDesign(ra.perSample, r.perSample, facts);
     const have = new Set(c.confounds.map((x) => x.id));
-    return { ...c, confounds: [...c.confounds, ...studyConfound(d.design).filter((x) => !have.has(x.id))], rank: 0, cells: r.totals.cells, samples: r.totals.samples, studies: r.totals.studies, design: d.design, shared_studies: d.shared };
+    const match = { same_study: sameStudyShare(ra.perSample, r.perSample, facts), tissue: similarity(ra, r, "tissue_general"), assay: similarity(ra, r, "assay"), age: similarity(ra, r, "development_stage"), sex: similarity(ra, r, "sex") };
+    return { ...c, confounds: [...c.confounds, ...studyConfound(d.design).filter((x) => !have.has(x.id))], rank: 0, states: controlStates(c.where), match, cells: r.totals.cells, samples: r.totals.samples, donors: donorsIn(r.perSample, facts), studies: r.totals.studies, design: d.design, shared_studies: d.shared };
   };
   // a control with no cells is kept (it says what was tried) but ranks after the ones that hold cells
   // a candidate naming a value the data does not hold (no vehicle control in this catalogue) is no control: it is left out
@@ -486,18 +710,26 @@ export function buildContrast(req: ContrastRequest, idx: CellIndex, facts: Sampl
         return [];
       }
     })
-    .sort((x, y) => (x.cells > 0 ? 0 : 1) - (y.cells > 0 ? 0 : 1) || x.tier - y.tier);
+    .sort(byMatch);
   let suggested: ContrastResult["suggested_control"] = null;
   let bWhere = req.b;
   if (!bWhere) {
-    const top = controls[0];
+    // only a control that states healthy or untreated cells is suggested
+    const top = controls.find((c) => c.states && c.cells > 0) ?? controls.find((c) => c.states);
     if (!top && firstError) throw firstError;
-    if (!top) throw new QueryError("Group `b` is missing and group `a` names nothing with a natural control (a disease, a perturbation, a tumour, a curated contrast side or design level, or a donor with samples outside it). Give `b` as a filter.");
+    if (!top)
+      throw new QueryError(
+        controls.length
+          ? "Group `b` is missing and no control of group `a` states healthy or untreated cells (the same donor's other samples can be diseased or treated). Give `b` as a filter; `controls` would have listed them."
+          : "Group `b` is missing and group `a` names nothing with a natural control (a disease, a perturbation, a tumour, a curated contrast side or design level, or a donor with samples outside it). Give `b` as a filter.",
+      );
     suggested = { tier: top.tier, tier_name: top.tier_name, where: top.where, why: top.why, confounds: top.confounds };
     bWhere = top.where;
     notes.push(`Group b was suggested: ${suggested.why}.`);
-    if (controls.length > 1) notes.push(`${controls.length - 1} other ${controls.length === 2 ? "control is" : "controls are"} listed in \`controls\`, weaker by tier.`);
+    if (controls.length > 1) notes.push(`${controls.length - 1} other ${controls.length === 2 ? "control is" : "controls are"} listed in \`controls\`, ranked by how well they match group a.`);
   }
+  const unstated = controls.filter((c) => !c.states).length;
+  if (unstated) notes.push(`${unstated} control${unstated === 1 ? " does" : "s do"} not state healthy or untreated cells and ${unstated === 1 ? "is" : "are"} listed last, never suggested.`);
   const rb = runMemo(bWhere);
   const perA = ra.perSample;
   const perB = rb.perSample;
@@ -521,7 +753,8 @@ export function buildContrast(req: ContrastRequest, idx: CellIndex, facts: Sampl
   const sum = (rows: StudyRow[], side: "a" | "b"): SideCount => rows.reduce((s, r) => ({ cells: s.cells + r[side].cells, samples: s.samples + r[side].samples }), { cells: 0, samples: 0 });
   const design: ContrastResult["design"] = !studies.size || !ra.totals.cells || !rb.totals.cells ? "empty" : !both.length ? "between" : !aOnly.length && !bOnly.length ? "within" : "mixed";
   const ids = both.map((r) => r.gse_id);
-  const withinWhere = both.length && both.length <= 100 ? { a: withStudies(req.a, ids), b: withStudies(bWhere, ids) } : both.length ? { a: req.a, b: bWhere } : null;
+  const narrowed = both.length && both.length <= 100 ? { a: withStudies(req.a, ids), b: withStudies(bWhere, ids) } : null;
+  const withinWhere = narrowed && sendable(narrowed.a) && sendable(narrowed.b) ? narrowed : both.length ? { a: req.a, b: bWhere } : null;
   if (both.length > 100) notes.push(`${both.length} studies hold both groups; the within-study filters are the groups as given, compared study by study.`);
 
   const told = contrastFields(req.a, bWhere);
@@ -530,19 +763,22 @@ export function buildContrast(req: ContrastRequest, idx: CellIndex, facts: Sampl
     const m = matchedOn(ra, told);
     const have = new Set(leavesOf(bWhere).map((l) => l.field));
     const add = m.filter((l) => !have.has(l.field));
-    if (add.length) {
-      const b2 = bWhere ? { and: [bWhere, ...add] } : andOf(add);
+    const b2: Expr | null = add.length ? (bWhere ? { and: [bWhere, ...add] } : andOf(add)) : null;
+    if (b2 && sendable(b2)) {
       matched = { where: b2, why: `group b limited to the ${add.map((l) => l.field.replace(/_/g, " ")).join(", ")} most of group a has` };
       controls.push({ ...rankedOf(candidate(7, b2, matched.why)), rank: 0 });
     }
   }
   const scoped = (rows: StudyRow[]) => rows.slice(0, req.limit);
   const names = req.names ?? ["A", "B"];
-  const sideOf = (r: CellSearchResult, name: string, where: Expr | null) => ({ name, where, cells: r.totals.cells, samples: r.totals.samples, studies: r.totals.studies });
+  const sideOf = (r: CellSearchResult, name: string, where: Expr | null) => ({ name, where, cells: r.totals.cells, samples: r.totals.samples, donors: donorsIn(r.perSample, facts), studies: r.totals.studies });
   if (overlap) notes.push(`${overlap} samples have cells in both groups; their cells are counted on each side the filters place them.`);
   if (req.scope === "within" && !both.length) notes.push("No study holds both groups, so there is no within-study contrast. A between-study contrast confounds the groups with the studies; correct for study.");
+  controls.sort(byMatch);
   controls.forEach((c, i) => (c.rank = i + 1));
   const pair = pairedDonors(perA, perB, facts);
+  const pairWhere = pair.donors.length && pair.donors.length <= MAX_DONORS ? { a: { and: [req.a, anyOf("donor_id", pair.donors)!] }, b: { and: [bWhere, anyOf("donor_id", pair.donors)!] } } : null;
+  const pairSendable = !!pairWhere && sendable(pairWhere.a) && sendable(pairWhere.b);
   const withDonor = new Set<number>();
   for (const list of Object.values(facts.sets?.donor_id ?? {})) for (const i of list) if (perA[i]) withDonor.add(i);
   let aSamples = 0;
@@ -554,17 +790,21 @@ export function buildContrast(req: ContrastRequest, idx: CellIndex, facts: Sampl
       studies: pair.studies.size,
       samples: { a: pair.a_samples, b: pair.b_samples },
       coverage: { a_samples: aSamples, a_samples_with_donor: withDonor.size },
-      where: pair.donors.length && pair.donors.length <= MAX_DONORS ? { a: { and: [req.a, anyOf("donor_id", pair.donors)!] }, b: { and: [bWhere, anyOf("donor_id", pair.donors)!] } } : null,
+      where: pairSendable ? pairWhere : null,
       note: pair.donors.length
-        ? `${pair.donors.length} donor${pair.donors.length === 1 ? "" : "s"} recorded by the authors ${pair.donors.length === 1 ? "has" : "have"} samples in both groups (${pair.studies.size} stud${pair.studies.size === 1 ? "y" : "ies"}); compare each donor with itself.${pair.donors.length > MAX_DONORS ? ` More than ${MAX_DONORS} donors, so no filter is listed.` : ""}`
+        ? `${pair.donors.length} donor${pair.donors.length === 1 ? "" : "s"} recorded by the authors ${pair.donors.length === 1 ? "has" : "have"} samples in both groups (${pair.studies.size} stud${pair.studies.size === 1 ? "y" : "ies"}); compare each donor with itself.${pair.donors.length > MAX_DONORS ? ` More than ${MAX_DONORS} donors, so no filter is listed.` : !pairSendable ? " The donor list and the groups' filters together pass the filter limit, so no filter is listed." : ""}`
         : `No donor the authors recorded has samples in both groups (${withDonor.size} of ${aSamples} samples of group a record a donor).`,
     },
     cross_study: CROSS_STUDY_DONOR,
   };
   const confounds = [...(suggested?.confounds ?? []), ...studyConfound(design).filter((x) => !(suggested?.confounds ?? []).some((y) => y.id === x.id))];
   const curatedStudies = new Set((both.length ? both : [...aOnly, ...bOnly]).map((r) => r.gse_id));
+  const groups = [sideOf(ra, names[0], req.a), sideOf(rb, names[1], bWhere)];
+  const within = { studies: both.length, a: sum(both, "a"), b: sum(both, "b") };
+  const verdict = verdictOf(groups, design, within, perA, perB, facts, controlStates(bWhere), !req.b);
+  const balance = req.balance?.length && bWhere ? balancePlans(req.balance, req.a, bWhere, ra, rb, runMemo, facts) : undefined;
   return {
-    groups: [sideOf(ra, names[0], req.a), sideOf(rb, names[1], bWhere)],
+    groups,
     design,
     within_study: { studies: both.length, a: sum(both, "a"), b: sum(both, "b"), rows: scoped(both), where: withinWhere },
     between_study: req.scope === "within" ? { a_only_studies: aOnly.length, b_only_studies: bOnly.length, a: sum(aOnly, "a"), b: sum(bOnly, "b"), rows: [] } : { a_only_studies: aOnly.length, b_only_studies: bOnly.length, a: sum(aOnly, "a"), b: sum(bOnly, "b"), rows: scoped([...aOnly, ...bOnly]) },
@@ -576,8 +816,25 @@ export function buildContrast(req: ContrastRequest, idx: CellIndex, facts: Sampl
     donor_pairing,
     curated: curatedOffers(facts, perA, perB, curatedStudies),
     differences: differences(ra, rb, told),
+    ...(balance ? { balance } : {}),
+    verdict,
     notes,
   };
+}
+
+/**
+ * Controls best first: those with cells; those that state healthy or untreated cells; those inside group a's studies (study stands in for
+ * batch); then by tier; then by how closely tissue, assay, age and sex match group a.
+ */
+function byMatch(x: RankedControl, y: RankedControl): number {
+  const close = (c: RankedControl) => [c.match.tissue, c.match.assay, c.match.age, c.match.sex].reduce<number>((s, v) => s + (v ?? 0.5), 0);
+  return (
+    (x.cells > 0 ? 0 : 1) - (y.cells > 0 ? 0 : 1) ||
+    (x.states ? 0 : 1) - (y.states ? 0 : 1) ||
+    (x.match.same_study > 0 ? 0 : 1) - (y.match.same_study > 0 ? 0 : 1) ||
+    x.tier - y.tier ||
+    close(y) - close(x)
+  );
 }
 
 /** The request, from query parameters or a JSON body (GET and POST /api/cells/contrast, the MCP tool). */
@@ -591,7 +848,21 @@ export function parseContrastRequest(url: URL, body: Record<string, unknown> | n
   const names = (Array.isArray(rawNames) ? rawNames.map(String) : typeof rawNames === "string" ? rawNames.split(",") : []).map((s) => s.trim()).filter(Boolean);
   const limit = Math.max(1, Math.min(500, Number(get("limit") ?? 50) || 50));
   const low = get("include_low_qc");
-  return { a, b, scope: scope as ContrastScope, include_low_qc: low === true || low === "1" || low === "true", names: names.length === 2 ? [names[0], names[1]] : undefined, limit };
+  const rawBalance = get("balance");
+  const balance = (Array.isArray(rawBalance) ? rawBalance.map(String) : typeof rawBalance === "string" ? rawBalance.split(/[,|]/) : []).map((x) => x.trim()).filter(Boolean);
+  const badBalance = balance.filter((x) => !["sex", "age_band", "donor"].includes(x));
+  if (badBalance.length) throw new QueryError(`balance takes sex, age_band and donor; not ${badBalance.join(", ")}.`);
+  const question = get("question") ?? get("q");
+  return {
+    a,
+    b,
+    scope: scope as ContrastScope,
+    include_low_qc: low === true || low === "1" || low === "true",
+    names: names.length === 2 ? [names[0], names[1]] : undefined,
+    limit,
+    ...(balance.length ? { balance } : {}),
+    ...(typeof question === "string" && question.trim() ? { question: question.trim().slice(0, 500) } : {}),
+  };
 }
 
 
@@ -622,8 +893,25 @@ export interface RecurringComponent {
   values: { value: string; studies: number }[];
 }
 
+/**
+ * What a recurring contrast compares: biology (a disease, a treatment, a tissue, a genotype), technical (batch, run, library, chemistry,
+ * replicate: a difference in how the cells were measured) or one level against all the others in its study ("the rest").
+ */
+export type ContrastKind = "biology" | "technical" | "versus_rest";
+
+const TECHNICAL_LEVEL = /\b(?:batch(?:es)?|runs?|lanes?|replicates?|reps?|librar(?:y|ies)|sequencing|seq|chips?|channels?|pools?|plates?|wells?|kits?|chemistry|chemistries|v[1-4]|protocols?|10x|lots?|flow ?cells?|technical|captures?|gem|fresh|frozen|fixed|cryopreserved|dissociation|platform|sample \d+|donor \d+|run \d+)\b/;
+const REST_LEVEL = /\b(?:the rest|rest|others?|all other|remaining|everything else|other (?:samples|levels|groups|cells))\b/;
+
+export function contrastKind(test: string, reference: string): ContrastKind {
+  if (REST_LEVEL.test(canonLevel(reference)) || REST_LEVEL.test(normLabel(reference))) return "versus_rest";
+  if (TECHNICAL_LEVEL.test(normLabel(test)) || TECHNICAL_LEVEL.test(normLabel(reference))) return "technical";
+  return "biology";
+}
+const KIND_ORDER: Record<ContrastKind, number> = { biology: 0, technical: 1, versus_rest: 2 };
+
 export interface RecurringGroup {
   key: string;
+  kind: ContrastKind;
   test: string;
   reference: string;
   /** the labels as the studies wrote them, when more than one spelling (doses and times are folded together) */
@@ -644,7 +932,7 @@ export interface RecurringResult {
   mode: "recurring";
   hold: Covariate[];
   min_studies: number;
-  totals: { curated_contrasts: number; studies_with_contrast: number; distinct_contrasts: number; recurring_contrasts: number; groups: number };
+  totals: { curated_contrasts: number; studies_with_contrast: number; distinct_contrasts: number; recurring_contrasts: number; groups: number; by_kind?: Record<ContrastKind, number> };
   groups: RecurringGroup[];
   detail?: RecurringGroup & { differences: Difference[]; cells_test: number; cells_reference: number; gsms: { test: string[]; reference: string[] } };
   notes: string[];
@@ -855,6 +1143,7 @@ export function recurringContrasts(req: RecurringRequest, idx: CellIndex, facts:
     });
     built.push({
       key,
+      kind: contrastKind(list[0].test, list[0].reference),
       test: list[0].test,
       reference: list[0].reference,
       variants: { test: spellings("test"), reference: spellings("reference") },
@@ -868,12 +1157,14 @@ export function recurringContrasts(req: RecurringRequest, idx: CellIndex, facts:
       where: ids.length <= MAX_IDS ? { a: anyOf("contrast_group", ids.map((i) => `${i}:test`))!, b: anyOf("contrast_group", ids.map((i) => `${i}:reference`))! } : null,
     });
   }
-  built.sort((x, y) => y.studies - x.studies || Math.min(y.cells.test, y.cells.reference) - Math.min(x.cells.test, x.cells.reference) || (x.key < y.key ? -1 : 1));
+  // biology first; technical contrasts and contrasts against "the rest" after it, each kind by replication
+  built.sort((x, y) => KIND_ORDER[x.kind] - KIND_ORDER[y.kind] || y.studies - x.studies || Math.min(y.cells.test, y.cells.reference) - Math.min(x.cells.test, x.cells.reference) || (x.key < y.key ? -1 : 1));
   const notes = [
     "Replication counts studies, not independent laboratories or donors: no donor-identity key exists across studies, so a donor who appears in several studies counts in each.",
     "Contrasts are matched by their two level labels with doses and times folded away; the spellings found are listed under variants. A contrast whose reference is \"the rest\" matches only on its test label.",
+    "Listed biology first (a disease, treatment, tissue or genotype), then technical contrasts (batch, run, library, chemistry, replicate), then contrasts of one level against the rest of its study; `kind` says which.",
   ];
-  const out: RecurringResult = { mode: "recurring", hold: req.hold, min_studies: req.min_studies, totals: { ...totals, groups: built.length }, groups: built.slice(req.offset, req.offset + req.limit).map((g) => ({ ...g, members: g.members.slice(0, 50) })), notes };
+  const out: RecurringResult = { mode: "recurring", hold: req.hold, min_studies: req.min_studies, totals: { ...totals, groups: built.length, by_kind: { biology: built.filter((g) => g.kind === "biology").length, technical: built.filter((g) => g.kind === "technical").length, versus_rest: built.filter((g) => g.kind === "versus_rest").length } }, groups: built.slice(req.offset, req.offset + req.limit).map((g) => ({ ...g, members: g.members.slice(0, 50) })), notes };
   if (req.key) {
     const g = built.find((x) => x.key === req.key);
     if (!g) throw new QueryError("No recurring contrast has that key; list /api/cells/contrast?recurring=1 and use a group's `key`.");

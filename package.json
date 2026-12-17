@@ -10,6 +10,8 @@
     "enrich:attrs": "esbuild scripts/enrich/extract-attrs.ts --bundle --platform=node --format=esm --outfile=scripts/enrich/.run-attrs.mjs --log-level=error && node scripts/enrich/.run-attrs.mjs",
     "enrich:ingest": "esbuild scripts/enrich/ingest.ts --bundle --platform=node --format=esm --outfile=scripts/enrich/.run-ingest.mjs --log-level=error && node scripts/enrich/.run-ingest.mjs",
     "enrich:cards": "esbuild scripts/enrich/make-cards.ts --bundle --platform=node --format=esm --outfile=scripts/enrich/.run-cards.mjs --log-level=error && node scripts/enrich/.run-cards.mjs",
+    "eval:cells": "esbuild scripts/search-eval/cells/run.ts --bundle --platform=node --format=esm --outfile=scripts/search-eval/cells/.run-eval.mjs --log-level=error && node scripts/search-eval/cells/.run-eval.mjs",
+    "eval:cells:fixture": "esbuild scripts/search-eval/cells/build-fixture.ts --bundle --platform=node --format=esm --outfile=scripts/search-eval/cells/.run-fixture.mjs --log-level=error && node scripts/search-eval/cells/.run-fixture.mjs",
     "eval:search": "esbuild scripts/search-eval/run.ts --bundle --platform=node --format=esm --outfile=scripts/search-eval/.run.mjs --log-level=error && node scripts/search-eval/.run.mjs",
     "check": "vitest run && tsc -p tsconfig.functions.json --noEmit && wrangler pages functions build --outdir /tmp/fnbuild && tsc -p workers/data/tsconfig.json --noEmit",
     "build": "node scripts/landing-snapshot.mjs && npm run snapshot:atlas && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",

@@ -9,10 +9,10 @@ import { QueryParse } from "@/components/landing/QueryParse";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { LEAD_SEARCH } from "@/lib/snapshot";
 
-// One job: say what AI Search is and get the visitor signed in. Limits match functions/_shared/quota.ts.
+// One job: say what AI Search is and get the visitor signed in. The limits are in functions/_shared/usage-cap.ts.
 
 const PERKS = [
-  "200 AI searches a day (10 without an account)",
+  "Ten times the free monthly use: downloads, AI searches and the MCP server",
   "AI explanations of why each study matches",
   "Free API keys for Python, R and Claude",
   "Libraries to save the studies you find",
@@ -21,7 +21,7 @@ const PERKS = [
 const AiSearch = () => {
   usePageMeta({
     title: "AI Search",
-    description: "Ask for single-cell data in plain English. Sign in free for 200 AI searches a day, explanations, API keys and libraries.",
+    description: "Ask for single-cell data in plain English. Sign in free for more AI searches, explanations, API keys and libraries.",
     path: "/ai-search",
   });
   const { user, loading, providers, signInWithOAuth } = useAuth();
@@ -48,7 +48,7 @@ const AiSearch = () => {
               <QueryParse />
             </div>
             <p className="mt-6 text-[14px] text-muted-foreground">
-              Browsing, filtering and downloading never need an account.{" "}
+              Browsing and filtering never need an account, and neither do downloads up to 100,000 cells.{" "}
               <Link to="/docs/processing#made" className="inline-flex min-h-6 items-center text-[var(--accent-text)] underline underline-offset-4">
                 How search works
               </Link>

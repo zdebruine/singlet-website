@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
@@ -8,9 +8,16 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { API_BASE } from "@/integrations/api/client";
 import { fieldName } from "@/integrations/api/cells";
 import { fmtInt } from "@/lib/catalog-display";
-import type { Covariate, RecurringGroup, RecurringResult } from "../../functions/_shared/cells/contrast";
+import type { ContrastKind, Covariate, RecurringGroup, RecurringResult } from "../../functions/_shared/cells/contrast";
 
 type Detail = RecurringResult["detail"];
+
+/** The kinds of contrast, in the order the list gives them (functions/_shared/cells/contrast.ts contrastKind). */
+const KINDS: { kind: ContrastKind; title: string; about: string }[] = [
+  { kind: "biology", title: "Biology", about: "A disease, treatment, tissue or genotype against its reference." },
+  { kind: "technical", title: "Technical", about: "Batch, run, library, chemistry or replicate: how the cells were measured, not what they are." },
+  { kind: "versus_rest", title: "One level against the rest", about: "One group against every other sample of its study, so the reference is a mixture." },
+];
 
 const COVARIATES: { id: Covariate; label: string }[] = [
   { id: "organism", label: "Species" },
@@ -39,20 +46,21 @@ async function fetchRecurring(hold: Covariate[], minStudies: number, key: string
 function Components({ g }: { g: RecurringGroup }) {
   const rows = g.components.filter((c) => c.match !== "unrecorded");
   return (
-    <table className="mt-2 w-full text-[13.5px]">
+    <div className="mt-2 overflow-x-auto">
+    <table className="w-full text-[13.5px]">
       <thead>
         <tr className="text-left text-muted-foreground">
-          <th className="py-1 pr-3 font-normal">Covariate</th>
-          <th className="py-1 pr-3 font-normal">Across the studies</th>
-          <th className="py-1 font-normal">Values (studies)</th>
+          <th scope="col" className="py-1 pr-3 font-normal">Covariate</th>
+          <th scope="col" className="py-1 pr-3 font-normal">Across the studies</th>
+          <th scope="col" className="py-1 font-normal">Values (studies)</th>
         </tr>
       </thead>
       <tbody>
         {rows.map((c) => (
           <tr key={c.field} className="border-t lp-hair align-top">
-            <td className="py-1 pr-3">{labelOf(c.field)}</td>
+            <th scope="row" className="py-1 pr-3 text-left font-normal">{labelOf(c.field)}</th>
             <td className="py-1 pr-3">{c.match === "held" ? "held fixed" : c.match === "all" ? "the same" : "differs"}</td>
-            <td className="py-1 text-muted-foreground">
+            <td className="break-words py-1 text-muted-foreground">
               {c.values.map((v) => `${v.value} (${v.studies})`).join(", ")}
               {c.recorded_studies < g.studies && <span> · recorded in {c.recorded_studies} of {g.studies}</span>}
             </td>
@@ -60,6 +68,7 @@ function Components({ g }: { g: RecurringGroup }) {
         ))}
       </tbody>
     </table>
+    </div>
   );
 }
 
@@ -67,12 +76,14 @@ function GroupRow({ g, hold }: { g: RecurringGroup; hold: Covariate[] }) {
   const [open, setOpen] = useState(false);
   const detail = useQuery({ queryKey: ["recurring-detail", g.key, hold.join(",")], queryFn: ({ signal }) => fetchRecurring(hold, g.studies, g.key, signal), enabled: open, staleTime: 300_000, retry: false });
   const d: Detail = detail.data?.detail;
-  // a study can make the same comparison more than once
-  const studies = [...new Map(g.members.map((m) => [m.gse_id, m])).values()];
+  const panel = useId();
+  // members are contrasts: a study with two of them is one study, and the list is cut at 50 contrasts
+  const studies = [...new Set(g.members.map((m) => m.gse_id))];
+  const more = g.studies - Math.min(studies.length, 8);
   return (
     <li className="surface p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="min-w-0 text-[16px] font-semibold leading-snug">
+        <h2 className="min-w-0 break-words text-[16px] font-semibold leading-snug">
           {g.test} <span className="font-normal text-muted-foreground">vs</span> {g.reference}
         </h2>
         <p className="text-[14px]">
@@ -84,29 +95,31 @@ function GroupRow({ g, hold }: { g: RecurringGroup; hold: Covariate[] }) {
         {fmtInt(g.cells.test)} test cells in {fmtInt(g.samples.test)} samples · {fmtInt(g.cells.reference)} reference cells in {fmtInt(g.samples.reference)} samples
       </p>
       <p className="mt-1 text-[13.5px]">
-        {studies.slice(0, 8).map((m, i) => (
-          <span key={m.gse_id}>
+        {studies.slice(0, 8).map((gse, i) => (
+          <span key={gse}>
             {i > 0 && ", "}
-            <Link to={`/study/${m.gse_id}`} className="text-primary underline underline-offset-2">
-              {m.gse_id}
+            <Link to={`/study/${gse}`} className="text-primary underline underline-offset-2">
+              {gse}
             </Link>
           </span>
         ))}
-        {studies.length > 8 && <span className="text-muted-foreground"> and {studies.length - 8} more</span>}
+        {more > 0 && <span className="text-muted-foreground"> and {fmtInt(more)} more</span>}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        {g.where && (
+        {g.where ? (
           <Link className="sc-action" aria-label={`Compare these cells: ${g.test} vs ${g.reference}`} to={`/search?${new URLSearchParams({ contrast: g.key, hold: hold.join(",") })}`}>
             Compare these cells
           </Link>
+        ) : (
+          <span className="text-[13px] text-muted-foreground">Too many contrasts to compare at once; hold a covariate fixed.</span>
         )}
-        <button type="button" className="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button type="button" className="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)}>
           <ChevronRight size={14} className={open ? "rotate-90 transition-transform" : "transition-transform"} aria-hidden="true" />
           What matches and what differs
         </button>
       </div>
       {open && (
-        <div className="mt-2 text-[14px]">
+        <div id={panel} className="mt-2 text-[14px]">
           <Components g={g} />
           {g.variants.test.length + g.variants.reference.length > 2 && (
             <p className="mt-2 text-[13px] text-muted-foreground">
@@ -115,11 +128,13 @@ function GroupRow({ g, hold }: { g: RecurringGroup; hold: Covariate[] }) {
           )}
           <p className="mt-3 font-medium">Between its test and reference cells</p>
           {detail.isLoading ? (
-            <p className="text-muted-foreground">Checking…</p>
+            <p className="text-[13.5px] text-muted-foreground" role="status">
+              Checking…
+            </p>
           ) : d && d.differences.length ? (
             <ul className="mt-1 space-y-0.5 text-[13.5px]">
               {d.differences.map((x) => (
-                <li key={x.field}>
+                <li key={x.field} className="break-words">
                   {fieldName(x.field)}: {x.a.map((v) => v.label).join(", ")} against {x.b.map((v) => v.label).join(", ")}
                   <span className="text-muted-foreground"> (distance {x.distance})</span>
                 </li>
@@ -142,6 +157,14 @@ const RecurringContrasts = () => {
   });
   const [hold, setHold] = useState<Covariate[]>(["organism"]);
   const [minStudies, setMinStudies] = useState(2);
+  // the field is text while it is typed ("1" on the way to "10"); the number is taken once it is a valid one, after a pause
+  const [minText, setMinText] = useState("2");
+  useEffect(() => {
+    const n = Number(minText);
+    if (!Number.isInteger(n) || n < 2 || n > 50) return;
+    const t = setTimeout(() => setMinStudies(n), 400);
+    return () => clearTimeout(t);
+  }, [minText]);
   const q = useQuery({ queryKey: ["recurring", hold.join(","), minStudies], queryFn: ({ signal }) => fetchRecurring(hold, minStudies, null, signal), staleTime: 300_000, retry: false });
   const r = q.data;
   const toggle = (c: Covariate) => setHold((h) => (h.includes(c) ? h.filter((x) => x !== c) : [...h, c]));
@@ -168,28 +191,70 @@ const RecurringContrasts = () => {
           </fieldset>
           <label className="mt-3 inline-flex items-center gap-2 text-[14px]">
             At least
-            <input type="number" min={2} max={50} value={minStudies} onChange={(e) => setMinStudies(Math.max(2, Number(e.target.value) || 2))} className="h-8 w-16 rounded border bg-background px-2" />
+            <input
+              type="number"
+              inputMode="numeric"
+              min={2}
+              max={50}
+              value={minText}
+              onChange={(e) => setMinText(e.target.value)}
+              onBlur={() => {
+                const n = Number(minText);
+                if (Number.isInteger(n) && n >= 2 && n <= 50) setMinStudies(n);
+                else setMinText(String(minStudies));
+              }}
+              aria-describedby="min-studies-range"
+              className="h-8 w-16 rounded border bg-background px-2"
+            />
             studies
+            <span id="min-studies-range" className="sr-only">
+              2 to 50
+            </span>
           </label>
           {r && (
-            <p className="mt-4 text-[14px] text-muted-foreground">
+            <p className="mt-4 text-[14px] text-muted-foreground" role="status">
               {fmtInt(r.totals.curated_contrasts)} curated contrasts in {fmtInt(r.totals.studies_with_contrast)} studies make {fmtInt(r.totals.distinct_contrasts)} distinct comparisons; {fmtInt(r.totals.recurring_contrasts)} of them
               recur, and {fmtInt(r.totals.groups)} {r.totals.groups === 1 ? "group holds" : "groups hold"} at least {minStudies} studies with the chosen covariates held fixed.
             </p>
           )}
         </div>
         {q.isLoading ? (
-          <p className="mt-8 text-muted-foreground">Reading the curated designs…</p>
+          <p className="mt-8 text-muted-foreground" role="status">
+            Reading the curated designs…
+          </p>
         ) : q.isError || !r ? (
-          <p className="mt-8 text-muted-foreground">This list is not available right now.</p>
+          <p className="mt-8 text-muted-foreground" role="alert">
+            This list is not available right now.{" "}
+            <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={() => q.refetch()}>
+              Try again
+            </button>
+          </p>
         ) : (
           <>
-            <ol className="mt-8 max-w-3xl space-y-3">
-              {r.groups.map((g) => (
-                <GroupRow key={g.key} g={g} hold={hold} />
-              ))}
-            </ol>
-            {r.groups.length === 0 && <p className="mt-8 text-muted-foreground">No comparison recurs with these settings. Hold fewer covariates fixed.</p>}
+            {r.groups.length > 0 ? (
+              KINDS.filter((k) => r.groups.some((g) => (g.kind ?? "biology") === k.kind)).map((k) => (
+                <section key={k.kind} className="mt-8 max-w-3xl" aria-labelledby={`kind-${k.kind}`}>
+                  <h2 id={`kind-${k.kind}`} className="text-[15px] font-semibold text-foreground">
+                    {k.title}
+                  </h2>
+                  <p className="mt-1 text-[13px] text-muted-foreground">{k.about}</p>
+                  <ol className="mt-3 space-y-3" aria-label={k.title}>
+                    {r.groups
+                      .filter((g) => (g.kind ?? "biology") === k.kind)
+                      .map((g) => (
+                        <GroupRow key={g.key} g={g} hold={hold} />
+                      ))}
+                  </ol>
+                </section>
+              ))
+            ) : (
+              <p className="mt-8 text-muted-foreground">No comparison recurs with these settings. {hold.length ? "Hold fewer covariates fixed" : "Lower the number of studies"}.</p>
+            )}
+            {r.totals.groups > r.groups.length && (
+              <p className="mt-3 max-w-3xl text-[13px] text-muted-foreground">
+                The first {fmtInt(r.groups.length)} of {fmtInt(r.totals.groups)}: biology first, then technical, then against the rest; most studies first within each.
+              </p>
+            )}
             <div className="mt-8 max-w-3xl space-y-1 text-[13px] text-muted-foreground">
               {r.notes.map((n) => (
                 <p key={n}>{n}</p>

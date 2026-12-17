@@ -372,11 +372,15 @@ export interface SpreadFetchOpts {
   fetcher?: (url: string, init: RequestInit) => Promise<Response>;
 }
 
-/** Said when a caller's daily allowance at the data Worker is spent. */
+/** Said when an older data Worker, which counts by the day, refuses. */
 export const ALLOWANCE_USED = "Today's free allowance for this network is used up. It starts again at midnight UTC; signing in or sending an API key gives a larger one.";
 
 /** The cell index's refusal, as the caller reads it. */
 export function refused(status: number, ans: { message?: string; error?: string }): QueryError {
+  if (ans.error === "allowance_used") {
+    const { message, ...rest } = ans;
+    return new QueryError(message ?? "You have used this month's allowance.", { status: 429, ...rest });
+  }
   if (ans.error === "quota_exceeded") return new QueryError(ALLOWANCE_USED, { status: 429, error: "quota_exceeded" });
   return new QueryError(`The cell index refused the sample: ${ans.message ?? ans.error ?? `HTTP ${status}`}`, { status });
 }

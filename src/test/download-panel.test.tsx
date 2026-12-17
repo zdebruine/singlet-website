@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it } from "vitest";
 import { DownloadPanel } from "@/components/DownloadPanel";
@@ -27,33 +27,35 @@ beforeEach(() => {
   }
 });
 
+const files = () => fireEvent.click(screen.getByRole("tab", { name: "Files" }));
+
 describe("DownloadPanel", () => {
-  it("is unchanged for a study that is still one file", () => {
-    panel({});
-    expect(screen.getByText("GSE1 · study file")).toBeInTheDocument();
+  it("links the single file while a study is still one", () => {
+    panel({ s1: s1() });
+    files();
     expect(screen.getByRole("link", { name: /Download/ })).toHaveAttribute("href", LEGACY);
     expect(screen.queryByText(/File list/)).toBeNull();
-    expect(screen.getByText(/One file per study/)).toBeInTheDocument();
+    expect(screen.queryByText(/manifest/i)).toBeNull();
   });
 
-  it("keeps the single-file download while it exists and does not name the storage layout", () => {
-    panel({ s1: s1() });
-    expect(screen.getByRole("link", { name: /Download/ })).toHaveAttribute("href", LEGACY);
-    expect(screen.queryByText(/manifest|one file per sample/i)).toBeNull();
-  });
-
-  it("offers the file list once the single file is retired, and says how to load the study", () => {
+  it("offers the file list once the single file is retired, and the same loader in both languages", () => {
     panel({ bundleUrl: null, bundleBytes: null, s1: s1({ legacy_available: false }) });
-    expect(screen.getByText("GSE1 · 12 sample files")).toBeInTheDocument();
+    expect(screen.getByText(/adata = singlet\.load\("GSE1"\)/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "R" }));
+    expect(screen.getByText(/singlet::load\("GSE1"\)/)).toBeInTheDocument();
+    files();
+    expect(screen.getByText(/The study is 12 sample files/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /File list/ })).toHaveAttribute("href", "https://data.singlet.bio/s1/m/GSE1.json");
-    expect(screen.getByText(/gives AnnData in Python/)).toBeInTheDocument();
-    // the loaders do not change
-    expect(screen.getAllByText(/singlet\.load\("GSE1"\)/).length).toBeGreaterThan(0);
+  });
+
+  it("opens the study's cells in search", () => {
+    panel({});
+    expect(screen.getByRole("link", { name: /Choose cells/ })).toHaveAttribute("href", "/search?f=1&studies=GSE1");
   });
 
   it("still says the file is pending for a study with neither", () => {
     panel({ bundleUrl: null });
-    expect(screen.getByText("File pending")).toBeInTheDocument();
+    expect(screen.getByText("File pending.")).toBeInTheDocument();
   });
 });
 

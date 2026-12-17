@@ -21,8 +21,9 @@
  * provenance.groups says which cells are in which group (`cells`: GSM -> matrix columns), with each group's filter, its matching totals
  * and its cells per study. The site adds a `group` column to obs.tsv.gz from it (src/lib/group-bundle.ts).
  *
- * No account is needed to open a link. With the Pages secret CIDX_INTERNAL_SECRET (the data Worker's), the Worker counts the request
- * against whoever opened it (their address, or their account when an MCP client asks) rather than against the site.
+ * No account is needed to open a link, up to LIMITS.downloadCells.signedOut cells in the whole download (`total_cells`). With the Pages
+ * secret CIDX_INTERNAL_SECRET (the data Worker's), the Worker counts the request against whoever opened it (../usage.ts) rather than
+ * against the site, and answers with X-Usage-Percent.
  */
 import { siteOrigin } from "../channel";
 import { chemistryLabel } from "../chemistry";
@@ -31,6 +32,7 @@ import type { AppEnv, WaitUntil } from "../env";
 import type { CellIndex } from "./atlas-index";
 import type { Identity } from "../identity";
 import { s1Url } from "../s1-urls";
+import { chargeLater, SITE_COST_MICROS, trustedHeaders } from "../usage";
 import { assertQuestionUnderstood, loadInputs, parseCellRequest, readQuestion, type Inputs, type ParsedRequest } from "./http";
 import { parseCellQuestion } from "./nl";
 import { canonicalWhere, cellPushdown, joinOf, parseWhere, QueryError, rowScanWhere, runCellQuery, type CellQuery, type CellSearchResult, type Expr } from "./query";
@@ -141,7 +143,29 @@ async function hash8(s: string): Promise<string> {
   return [...new Uint8Array(h).slice(0, 4)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Per-sample columns for the cell table, from the sample facts (the same terms search_cells filters on). */
+const TAXON: Record<string, string> = {
+  "Homo sapiens": "NCBITaxon:9606",
+  "Mus musculus": "NCBITaxon:10090",
+  "Rattus norvegicus": "NCBITaxon:10116",
+  "Macaca mulatta": "NCBITaxon:9544",
+  "Danio rerio": "NCBITaxon:7955",
+};
+/**
+ * Stated ancestry as CELLxGENE's self-reported ethnicity, which takes HANCESTRO's terms for what people say and not its terms for genetic
+ * ancestry. "White" and "Caucasian" (HANCESTRO:0005) have no such term that does not also say where somebody lives, so they stay "unknown"
+ * there and in words in `ancestry_stated`.
+ */
+const ETHNICITY: Record<string, [string, string]> = {
+  "HANCESTRO:0016": ["HANCESTRO:0568", "African American"],
+  "HANCESTRO:0014": ["HANCESTRO:0612", "Hispanic or Latin"],
+  "HANCESTRO:0008": ["HANCESTRO:0847", "Asian"],
+  "HANCESTRO:0588": ["HANCESTRO:0588", "Jewish Israeli"],
+};
+
+/**
+ * Per-sample columns for the cell table, from the sample facts (the same terms search_cells filters on), named as in CELLxGENE's schema
+ * where it has the column: <name> and <name>_ontology_term_id, several terms joined by " || ", "unknown" and "na" for ethnicity.
+ */
 export function sampleColumns(facts: SampleFacts, gsms: string[]): Record<string, Record<string, string | number | null>> {
   const want = new Map<number, string>();
   for (const g of gsms) {
@@ -152,25 +176,42 @@ export function sampleColumns(facts: SampleFacts, gsms: string[]): Record<string
   for (const [si, g] of want) {
     out[g] = {
       organism: facts.vocab.organism[facts.organism[si]] ?? null,
+      organism_ontology_term_id: TAXON[facts.vocab.organism[facts.organism[si]]] ?? null,
+      // the EFO term below takes its place where the sample has one
       assay: facts.vocab.assay[facts.assay[si]] ?? null,
+      assay_stated: facts.vocab.assay[facts.assay[si]] ?? null,
       chemistry: facts.vocab.chemistry[facts.chemistry[si]] ?? null,
       chemistry_label: chemistryLabel(facts.vocab.chemistry[facts.chemistry[si]]) || null,
       age_years: facts.age[si],
       donor_status: facts.donor_status[si] ? DONOR_STATUS[facts.donor_status[si] - 1] : null,
       tissue_type: facts.tissue_type[si] ? TISSUE_TYPES[facts.tissue_type[si] - 1] : null,
       tumor_sample_type: facts.tumor_sample_type[si] ? TUMOR_SAMPLE_TYPES[facts.tumor_sample_type[si] - 1] : null,
+      is_primary_data: "True",
     };
   }
-  for (const attr of ["tissue", "disease", "development_stage", "cell_line"]) {
-    const terms = facts.termSamples.get(attr);
-    if (!terms) continue;
+  for (const attr of ["tissue", "disease", "development_stage", "cell_line", "assay", "ancestry"]) {
+    const terms = facts.termSamples.get(attr) ?? new Map<string, number[]>();
     const per = new Map<number, string[]>();
     for (const [term, list] of terms) for (const si of list) if (want.has(si)) (per.get(si) ?? per.set(si, []).get(si)!).push(term);
     for (const [si, g] of want) {
       const t = (per.get(si) ?? []).sort();
-      out[g][attr] = t.map((x) => facts.labels[x] ?? x).join("; ") || null;
-      out[g][`${attr}_ontology_term_id`] = t.join("; ") || null;
+      const labels = t.map((x) => facts.labels[x] ?? x).join(" || ") || null;
+      if (attr !== "ancestry") {
+        if (labels || attr !== "assay") out[g][attr] = labels;
+        out[g][`${attr}_ontology_term_id`] = t.join(" || ") || null;
+        continue;
+      }
+      const none = out[g].tissue_type === "cell line" || out[g].organism !== "Homo sapiens" ? "na" : "unknown";
+      const said = t.every((x) => ETHNICITY[x]) ? t.map((x) => ETHNICITY[x]).sort((a, b) => (a[0] < b[0] ? -1 : 1)) : [];
+      out[g].ancestry_stated = labels;
+      out[g].self_reported_ethnicity = said.map((x) => x[1]).join(" || ") || none;
+      out[g].self_reported_ethnicity_ontology_term_id = said.map((x) => x[0]).join(" || ") || none;
     }
+  }
+  for (const attr of ["donor_id", "suspension_type", "genotype", "time_point", "perturbation_agent", "perturbation_dose", "perturbation_duration"]) {
+    const per = new Map<number, string[]>();
+    for (const [v, list] of Object.entries(facts.sets?.[attr] ?? {})) for (const si of list) if (want.has(si)) (per.get(si) ?? per.set(si, []).get(si)!).push(attr === "donor_id" ? v : (facts.set_labels?.[v] ?? v));
+    for (const [si, g] of want) out[g][attr] = (per.get(si) ?? []).sort().join(" || ") || null;
   }
   return out;
 }
@@ -455,16 +496,8 @@ export async function planGroupExport(env: AppEnv, identity: Identity, waitUntil
 export function workerHeaders(env: AppEnv, request: Request | null, identity: Identity): Record<string, string> {
   const h: Record<string, string> = { "content-type": "application/json" };
   const auth = request?.headers.get("authorization") ?? "";
-  if (/^Bearer sk_live_/.test(auth)) h.authorization = auth;
-  else if (env.CIDX_INTERNAL_SECRET) {
-    h["x-cidx-internal"] = env.CIDX_INTERNAL_SECRET;
-    if (identity.kind !== "anonymous") h["x-cidx-subject"] = `acct:${identity.userId}`;
-    else {
-      const ip = request?.headers.get("cf-connecting-ip");
-      if (ip) h["x-cidx-client-ip"] = ip;
-    }
-  }
-  return h;
+  if (/^Bearer sk_live_/.test(auth)) return { ...h, authorization: auth };
+  return { ...h, ...trustedHeaders(env, identity) };
 }
 
 export async function callExport(env: AppEnv, request: Request | null, identity: Identity, body: Record<string, unknown>): Promise<Response> {
@@ -477,17 +510,18 @@ export async function overBudget(res: Response): Promise<boolean> {
   return j.error === "over_budget";
 }
 
-const PASS = ["content-type", "content-disposition", "x-export-cells", "x-export-genes", "x-export-nnz", "x-export-ms", "retry-after"];
+const PASS = ["content-type", "content-disposition", "x-export-cells", "x-export-genes", "x-export-nnz", "x-export-ms", "x-usage-percent", "retry-after"];
 
 /** GET /api/cells/export: the zip (or the summary JSON), streamed from the data Worker. */
 export async function exportResponse(env: AppEnv, request: Request, waitUntil: WaitUntil, er: ExportRequest, identity: Identity): Promise<Response> {
   if (!er.groups && !er.p.query.where && !er.p.q) throw new QueryError("Give `where` or `q` (the filter of /api/cells), or `groups`.");
   const auth = /^Bearer sk_live_/.test(request.headers.get("authorization") ?? "") ? request.headers.get("authorization") : null;
   const planOnce = (narrow: boolean) => (er.groups ? planGroupExport(env, identity, waitUntil, er, auth, request, narrow) : planExport(env, identity, waitUntil, er, auth, false, request, narrow));
+  chargeLater(env, identity, waitUntil, SITE_COST_MICROS.cells);
   let plan = await planOnce(false);
   const h = new Headers(CORS_HEADERS);
   h.set("Cache-Control", "no-store");
-  h.set("Access-Control-Expose-Headers", "Content-Disposition, X-Export-Cells, X-Export-Genes, X-Export-Nnz, X-Export-Ms, X-Export-Next, X-Export-Draw-Next, X-Export-Progress, X-Export-Groups, Link");
+  h.set("Access-Control-Expose-Headers", "Content-Disposition, X-Export-Cells, X-Export-Genes, X-Export-Nnz, X-Export-Ms, X-Export-Next, X-Export-Draw-Next, X-Export-Progress, X-Export-Groups, X-Usage-Percent, Link");
   const progress = (p: PlannedExport) => h.set("X-Export-Progress", `${p.page.progress.samples_done}/${p.page.progress.samples_total} samples, ${p.page.progress.cells_total} cells in all`);
   progress(plan);
   if (!plan.page.cells.length) {

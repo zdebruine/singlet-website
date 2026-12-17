@@ -3,9 +3,9 @@
  "schema_version": "1.1.0",
  "capability": "curation-tumour-role",
  "kind": "curation",
- "title": "Tumour role: curation",
- "conclusion": "Not yet measured. No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
- "methods": "No measurement. No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
+ "title": "Tumor role: curation",
+ "conclusion": "Not yet measured. No second source for this label exists in the catalog, so measuring it needs a hand-labeled reference set, which does not exist yet.",
+ "methods": "No measurement. No second source for this label exists in the catalog, so measuring it needs a hand-labeled reference set, which does not exist yet.",
  "status": "draft",
  "generated_at": "2026-12-16T19:39:43.859Z",
  "owner": "curation-benchmark",
@@ -42,12 +42,12 @@
   }
  ],
  "caveats": [
-  "No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet."
+  "No second source for this label exists in the catalog, so measuring it needs a hand-labeled reference set, which does not exist yet."
  ],
  "curation": {
   "axis": "tumour-role",
-  "label": "Tumour role",
-  "question": "The sample's role in a tumour.",
+  "label": "Tumor role",
+  "question": "The sample's role in a tumor.",
   "state": "not-yet-measured",
   "state_label": "not yet measured",
   "provenance": {
@@ -57,7 +57,7 @@
      "share": null
     }
    ],
-   "note": "The class of each value is not stored, so the share of each class cannot be reported yet (gaps G39, G48)."
+   "note": "The class of each value is not stored, so the share of each class cannot be reported yet."
   },
   "coverage": {
    "as_of": "2026-12-16",
@@ -81,11 +81,11 @@
    ]
   },
   "absence": {
-   "meaning": "Not recorded: no characteristic's whole value is one of the tumour sample types. Most samples are not tumour samples, so this is mostly not applicable rather than missing."
+   "meaning": "Not recorded: no characteristic's whole value is one of the tumor sample types. Most samples are not tumor samples, so this is mostly not applicable rather than missing."
   },
   "how_well": {
    "state": "not-yet-measured",
-   "reason": "No second source for this axis exists in the catalog, so it needs the hand-labelled gold set (plan section 5, gap G37), which does not exist yet.",
+   "reason": "No second source for this label exists in the catalog, so measuring it needs a hand-labeled reference set, which does not exist yet.",
    "checks": []
   }
  }

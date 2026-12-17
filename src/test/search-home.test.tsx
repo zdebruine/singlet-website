@@ -48,7 +48,7 @@ describe("/search with nothing asked", () => {
     expect(links.map((a) => a.getAttribute("href"))).toEqual(["/docs/search", "/docs/processing", "/docs/labels"]);
     expect(links.map((a) => a.textContent?.trim())).toEqual(["Learn more", "Learn more", "Learn more"]);
     expect(await screen.findByText(/Search 111M cells/)).toBeTruthy();
-    expect(screen.getByText(/2,447 GEO studies in 17 species/)).toBeTruthy();
+    expect(screen.getByText(/2,447 human GEO studies, all from raw reads/)).toBeTruthy();
     expect(cards[2].textContent).toMatch(/94% of cells; GEO states it for 19%/);
   });
 

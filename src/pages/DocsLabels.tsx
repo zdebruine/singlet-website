@@ -3,6 +3,7 @@ import { DocsTopicPage, TopicPart, TopicSection } from "@/components/site/docs-s
 import { LabelExplorer } from "@/components/site/LabelExplorer";
 import { AxisBlocks } from "@/components/site/AxisBlocks";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { SEX_CELL_LINE_TEXT, SEX_CHECK_TEXT } from "@/lib/site-facts";
 
 // Every label the atlas assigns and how each is gathered: where the home page's "Labels your AI can trust" leads and where every "?"
 // of the search page points (src/lib/cube.ts FIELDS doc, src/lib/docs-nav.ts LABEL_GROUPS). It replaces /ai-ready.
@@ -27,7 +28,7 @@ const DocsLabels = () => {
       </TopicSection>
 
       <TopicSection id="from-expression" title="From each cell's reads">
-        <p>Called by the pipeline's labeller from each sample's own counts, cell by cell, for human and mouse samples.</p>
+        <p>Called by the pipeline's labeller from each sample's own counts, cell by cell. The labeler covers human and mouse; every sample in the atlas so far is human.</p>
 
         <TopicPart id="cell-type" title="Cell type">
           <p>
@@ -83,11 +84,15 @@ const DocsLabels = () => {
             <strong>Unknown</strong> means no sex was stored for the cell (species other than human and mouse, or a sample not labelled). Agreement with the sex GEO records:{" "}
             <Link to="/benchmarking/chromosomal-sex">Benchmark</Link>.
           </p>
+          <p>
+            {SEX_CHECK_TEXT} {SEX_CELL_LINE_TEXT}
+          </p>
           <AxisBlocks
             axis="sex"
             field="sex"
             source={"The pipeline's labeller: XIST molecules against those of Y-chromosome genes outside the pseudoautosomal regions, per cell, pooled per donor or per sample. The donor sex a record states is a separate field, donor sex, read from the sample's GEO characteristics."}
             failures={[
+              SEX_CELL_LINE_TEXT,
               "A pooled sample of donors of both sexes cannot be split without genotypes: its cells stay ambiguous.",
               "A cell with both XIST and Y signal is ambiguous, as is a cell with neither in a mixed group.",
               "A sample whose record states one sex and whose reads are the other is reported as called, not corrected; the record can be wrong, the sample can be swapped, or the call can be.",
@@ -379,6 +384,17 @@ const DocsLabels = () => {
           />
         </TopicPart>
 
+        <TopicPart id="time-genotype" title="Time point and genotype">
+          <p>
+            Both as the authors stated them. A time point is a number with its unit; hours that make whole days are written as days, and a number with no unit is left out. What
+            it counts from (treatment, infection, differentiation, follow-up) is the study's own, so compare time points within a study.
+          </p>
+          <p>
+            A genotype is kept when the text names one: an allele pair, a variant, a knockout, a karyotype or wild type. Spellings of wild type, knockout and the APOE alleles
+            are folded together, and the rest is as written. It comes from GEO text alone. Genotypes read from the sequences are never published.
+          </p>
+        </TopicPart>
+
         <TopicPart id="design" title="Study design">
           <p>
             Each curated study's factors, the levels of each factor and the role of each level (test or reference), and the curated contrasts built from them. They let two
@@ -465,6 +481,12 @@ const DocsLabels = () => {
               "It is the public date, not the date of submission."
             ]}
           />
+        </TopicPart>
+        <TopicPart id="paper" title="Paper, and the same study elsewhere">
+          <p>
+            The study's paper in PubMed, from the PubMed id in the series' GEO record. A study whose authors never added one has no paper here. Journal and DOI are PubMed's. A study
+            is marked as also in CELLxGENE when a collection there cites the same DOI, so a collection with no DOI, or with another paper's, is missed.
+          </p>
         </TopicPart>
       </TopicSection>
 
