@@ -39,6 +39,9 @@ check() { # name, expected-status, url, [body-pattern], [content-type-pattern]
 
 check "home"                 200 "$BASE/"                                   "<div id=\"root\""
 check "study page (SPA)"     200 "$BASE/study/GSE138867"                    "<div id=\"root\""     "text/html"
+check "study page canonical" 200 "$BASE/study/GSE138867"                    "rel=\"canonical\" href=\"https://singlet.bio/study/GSE138867\""
+check "study page dataset"   200 "$BASE/study/GSE138867"                    "\"@type\":\"Dataset\""
+check "unknown study 404"    404 "$BASE/study/GSE1"                         "noindex"
 check "labels docs page"     200 "$BASE/docs/labels"                        "<div id=\"root\""     "text/html"
 check "study api"            200 "$BASE/api/gse/GSE138867"                  "GSE138867"
 check "study completeness"   200 "$BASE/api/gse/GSE138867"                  "\"completeness\": *{"

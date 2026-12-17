@@ -104,6 +104,18 @@ export async function servedEntries<T extends Pick<ZipEntry, "p">>(db: D1Databas
 }
 
 /**
+ * The start of a CASE that is true when a recompute changes what a study page or the search shows. `updated_at` moves only then, so the
+ * sitemap's <lastmod> (functions/sitemap.xml.ts) changes when the study does and crawlers do not refetch every page a recompute touched.
+ * n_usable_samples is left out: every path that queues a recompute sets it to NULL first. The row is written either way (same cost).
+ */
+const ROLLUP_CHANGED = `CASE WHEN gse_meta.updated_at IS NULL OR ${[
+  "organism_primary", "organisms", "tissue_groups", "disease_groups", "assay_families", "tissues_raw", "cell_types_raw",
+  "n_done", "n_total", "n_cells", "has_bundle", "n_usable_cells", "n_lowqc_samples", "n_lowqc_cells",
+]
+  .map((c) => `gse_meta.${c} IS NOT excluded.${c}`)
+  .join(" OR ")}`;
+
+/**
  * The rollup columns of `gse_meta` for every study `where` selects (`g` = gse), with excluded samples left out. One
  * definition for the catalog crank (recomputeMeta, one study) and the withdrawals loader (every study touched by a list), so
  * the two cannot drift. `id` is the SQL expression of the study id inside the per-study subqueries: `?1` for one bound
@@ -138,7 +150,7 @@ export function metaRollupSql(id: string, where: string, hasFile: string, stamp:
          organism_primary = excluded.organism_primary, organisms = excluded.organisms, tissue_groups = excluded.tissue_groups,
          disease_groups = excluded.disease_groups, assay_families = excluded.assay_families, tissues_raw = excluded.tissues_raw,
          cell_types_raw = excluded.cell_types_raw, n_done = excluded.n_done, n_total = excluded.n_total, n_cells = excluded.n_cells,
-         has_bundle = excluded.has_bundle, year = COALESCE(gse_meta.year, excluded.year), updated_at = excluded.updated_at,
+         has_bundle = excluded.has_bundle, year = COALESCE(gse_meta.year, excluded.year), updated_at = ${ROLLUP_CHANGED} THEN excluded.updated_at ELSE gse_meta.updated_at END,
          n_usable_samples = excluded.n_usable_samples, n_usable_cells = excluded.n_usable_cells,
          n_lowqc_samples = excluded.n_lowqc_samples, n_lowqc_cells = excluded.n_lowqc_cells`;
 }
