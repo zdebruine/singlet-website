@@ -19,13 +19,15 @@ interface Props {
   /** the contrast to show (a contrast card's "What changed" sets it) */
   contrastId: string | null;
   onContrast: (id: string) => void;
+  /** the study is spatial: a "cell" is a spot of several cells */
+  spots?: boolean;
 }
 
 /**
  * What changed between the two sides of each curated contrast, one lineage at a time: precomputed pseudobulk differential expression
  * (docs/STUDY-RESULTS.md). The table and figure are fetched when the section comes into view (one ranged read of a few hundred KB).
  */
-export function WhatChanged({ gse, results, contrastId, onContrast }: Props) {
+export function WhatChanged({ gse, results, contrastId, onContrast, spots = false }: Props) {
   const [host, seen] = useInView<HTMLElement>();
   const contrasts = useMemo(() => {
     const rank = { biological: 0, descriptive: 1, technical: 2 } as const;
@@ -151,6 +153,7 @@ export function WhatChanged({ gse, results, contrastId, onContrast }: Props) {
         )}
         <p className="mt-3 text-[12px] text-muted-foreground">
           <span className="text-foreground">Method.</span> {tested ? c.method : c.effect_method} Lineages are the cell labeller's second level.
+          {spots && " Each spot on a slide holds several cells: its lineage is the spot's main label, and genes of neighboring cells count with it."}
         </p>
       </div>
     </section>
@@ -168,8 +171,8 @@ function DeTable({ rows, tested, test, reference }: { rows: DeRow[]; tested: boo
             <th scope="col" className="py-1 pr-3 text-left font-normal">Gene</th>
             <th scope="col" className="py-1 pr-3 text-right font-normal" title={`log2 of ${test} over ${reference}`}>log2 FC</th>
             {tested && <th scope="col" className="py-1 pr-3 text-right font-normal">Adj. p</th>}
-            <th scope="col" className="py-1 pr-3 text-right font-normal" title="Counts per million in the pseudobulk, mean over units">CPM {test.length > 14 ? "test" : test}</th>
-            <th scope="col" className="py-1 pr-3 text-right font-normal">CPM {reference.length > 14 ? "ref." : reference}</th>
+            <th scope="col" className="py-1 pr-3 text-right font-normal" title={`Counts per million in the pseudobulk, mean over units: ${test}`}>CPM {test.length > 14 ? "test" : test}</th>
+            <th scope="col" className="py-1 pr-3 text-right font-normal" title={`Counts per million in the pseudobulk, mean over units: ${reference}`}>CPM {reference.length > 14 ? "ref." : reference}</th>
             <th scope="col" className="py-1 text-right font-normal" title="Fraction of cells with at least one count, test / reference">Cells expressing</th>
           </tr>
         </thead>

@@ -206,6 +206,7 @@ const StudyDetail = () => {
     return m;
   }, [bundleSamples]);
   const inFile = useMemo(() => new Set((data?.samples ?? []).map((s) => s.gsm_id)), [data]);
+  const isSpatial = (data?.samples ?? []).some((s) => s.assay_family === "Spatial" || /visium/i.test(s.protocol ?? ""));
   const withResults = useMemo(() => new Set((results?.de ?? []).filter((c) => c.results.some((r) => r.block)).map((c) => c.contrast_id)), [results]);
 
   const fileCells = useMemo(() => {
@@ -509,7 +510,7 @@ const StudyDetail = () => {
           )}
 
           {design && <StudyContrasts design={design} inFile={inFile} cellsByGsm={cellsByGsm} withResults={withResults} onShowResults={showResults} />}
-          {results && results.de.length > 0 && <WhatChanged gse={gseId} results={results} contrastId={deContrast} onContrast={setDeContrast} />}
+          {results && results.de.length > 0 && <WhatChanged gse={gseId} results={results} contrastId={deContrast} onContrast={setDeContrast} spots={isSpatial} />}
           {results?.embedding && <StudyEmbedding gse={gseId} results={results} />}
 
           {/* Conditions */}
@@ -682,7 +683,7 @@ const StudyDetail = () => {
       </section>
 
       {/* Spatial: Visium samples only; loads when scrolled into view */}
-      {samples.some((s) => s.assay_family === "Spatial" || /visium/i.test(s.protocol ?? "")) && <SpatialSection gse={gseId} />}
+      {isSpatial && <SpatialSection gse={gseId} />}
 
       {/* Related studies */}
       <RelatedStudies related={relatedData?.related ?? []} />

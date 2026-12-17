@@ -134,10 +134,12 @@ describe("parseGeneExport", () => {
   it("maps the matrix to spot columns by barcode", () => {
     const enc = new TextEncoder();
     const gz = (t: string) => gzipSync(enc.encode(t));
+    const cat = (a: Uint8Array, b: Uint8Array) => { const c = new Uint8Array(a.length + b.length); c.set(a); c.set(b, a.length); return c; };
     const parts = zipParts([
       { name: "g/features.tsv.gz", data: gz("ENSG00000042832\tTG\tGene Expression\n") },
       { name: "g/barcodes.tsv.gz", data: gz("GSM1_0\nGSM1_2\nGSM1_3\n") },
-      { name: "g/matrix.mtx.gz", data: gz("%%MatrixMarket matrix coordinate integer general\n1 3 2\n1 2 5\n1 3 1\n") },
+      // two gzip members, as the export writes the matrix: header, then entries
+      { name: "g/matrix.mtx.gz", data: cat(gz("%%MatrixMarket matrix coordinate integer general\n1 3 2\n"), gz("1 2 5\n1 3 1\n")) },
     ]);
     const zip = new Uint8Array(parts.reduce((a, p) => a + p.length, 0));
     let o = 0;

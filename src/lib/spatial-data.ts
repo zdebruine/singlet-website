@@ -8,7 +8,7 @@
  * gene asked for.
  */
 import { decompress } from "fzstd";
-import { gunzipSync } from "fflate";
+import { Gunzip } from "fflate";
 import { openCells } from "../../functions/_shared/s1-cells";
 import { sampleSpatial, type SampleSpatial, type SpatialEntry } from "../../functions/_shared/s1-spatial";
 import { readMembers, type ObjectMember } from "./s1-object";
@@ -211,6 +211,17 @@ export async function loadGene(gsm: string, nCalled: number, gene: string, f: Fe
   return parseGeneExport(new Uint8Array(await r.arrayBuffer()), gsm, nCalled, gene);
 }
 
+/** Every member of a gzip file: the export writes some files as several members, and gunzipSync stops after the first. */
+export function gunzipAll(data: Uint8Array): Uint8Array {
+  const parts: Uint8Array[] = [];
+  const g = new Gunzip((chunk) => parts.push(chunk));
+  g.push(data, true);
+  const out = new Uint8Array(parts.reduce((a, p) => a + p.length, 0));
+  let o = 0;
+  for (const p of parts) (out.set(p, o), (o += p.length));
+  return out;
+}
+
 /** The counts of the first gene of an export zip, by matrix column (barcodes are <GSM>_<column>). */
 export function parseGeneExport(zip: Uint8Array, gsm: string, nCalled: number, asked: string): { gene: string; counts: Float64Array } {
   const entries = readStoredZip(zip);
@@ -218,7 +229,7 @@ export function parseGeneExport(zip: Uint8Array, gsm: string, nCalled: number, a
   const text = (suffix: string) => {
     const e = get(suffix);
     if (!e) throw new Error(`The export has no ${suffix}.`);
-    return new TextDecoder().decode(gunzipSync(e.data));
+    return new TextDecoder().decode(gunzipAll(e.data));
   };
   const features = text("features.tsv.gz").split("\n").filter(Boolean);
   if (!features.length) throw new Error(`${asked} is not a gene in this sample's reference.`);

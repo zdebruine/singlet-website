@@ -78,12 +78,18 @@ function SideBox({ s, href, label }: { s: SideView; href: string; label: string 
     <div className="min-w-0 rounded border border-border px-3 py-2">
       <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</div>
       <div className="font-medium text-foreground truncate" title={s.name}>{s.name}</div>
+      {/* samples and cells count what is in the file; donors come from the design, which covers the whole study */}
       <div className="mt-0.5 text-[12.5px] text-muted-foreground tabular">
         {fmtInt(s.gsms.length)} {s.gsms.length === 1 ? "sample" : "samples"}
-        {s.donors != null ? ` · ${fmtInt(s.donors)} ${s.donors === 1 ? "donor" : "donors"}` : ""}
         {s.cells != null ? ` · ${fmtCompact(s.cells)} cells` : ""}
-        {off > 0 ? <span title="Samples in the study whose counts are not in the published file"> · {fmtInt(off)} not in the file</span> : null}
+        {off > 0 || s.donors != null ? " in the file" : ""}
       </div>
+      {(off > 0 || s.donors != null) && (
+        <div className="text-[12px] text-muted-foreground tabular" title="The study's own counts, including samples whose counts are not in the published file">
+          Study: {fmtInt(s.nStudy)} {s.nStudy === 1 ? "sample" : "samples"}
+          {s.donors != null ? ` · ${fmtInt(s.donors)} ${s.donors === 1 ? "donor" : "donors"}` : ""}
+        </div>
+      )}
       {s.gsms.length > 0 && (
         <Link to={href} className="mt-1 inline-block text-[12.5px] text-primary hover:underline">
           Open in search →
