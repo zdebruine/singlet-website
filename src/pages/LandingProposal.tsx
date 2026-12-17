@@ -194,6 +194,7 @@ const LandingProposal = () => {
                   <dd>{stats ? <CountUp value={stats.samples_in_files} show={fmt} /> : "–"}</dd>
                 </div>
               </dl>
+              <p className="mt-4 text-[13px] text-muted-foreground">Counted live. The figure above and search use an index rebuilt daily, so their totals can trail these.</p>
               <ol className="hp-chain" aria-label="How every study is made">
                 <li>
                   <Link to="/docs/processing">raw reads from SRA</Link>

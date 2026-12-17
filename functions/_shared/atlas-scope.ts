@@ -25,4 +25,4 @@ export const SEX_CELL_LINES = { female_samples: 727, female_called_male: 372, ma
 
 export const SEX_CHECK_TEXT = `The sample-level call matches the sex the GEO record states for ${SEX_CHECK.agree_pct} of ${SEX_CHECK.samples.toLocaleString("en-US")} samples that have both; ${SEX_CHECK.opposite_pct} are called the opposite sex, and either source can be wrong.`;
 export const SEX_CELL_LINE_TEXT =
-  "Female cell lines are the main exception: cultured lines often lose XIST expression, and about half of their samples are called male. For a cell line, use the sex in its Cellosaurus record.";
+  "The sex call is unreliable for female cell lines: cultured lines often lose XIST expression, and about half of the samples with a call are called male. For a cell line, use the sex in its Cellosaurus record.";
