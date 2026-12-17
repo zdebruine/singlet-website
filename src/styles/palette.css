@@ -1,0 +1,10 @@
+/* Colors of the search page and the study pages. Green is the group under study and what is chosen, gray the reference group, violet a
+   second group. --ink3 is the lightest color that text may take (4.5:1 on the page); --ink4 is for disabled controls. */
+:is(.fx,.sp){--bg:#fcfcfb; --card:#fff; --ink:#15181a; --ink2:#5b6166; --ink3:#686e73; --ink4:#a3a8ab; --hair:#e6e8e8; --hair2:#d3d6d7; --edge:#c2c7c8; --box:#b4babc;
+  --act:#0E8C7E; --reads:#0e6b5b; --onset:#e9f4f0; --sel:#eef4f2; --vio:#5b3fd1; --viobg:#f1eefc; --err:#b3261e;
+  --none:#eceeee; --shim:#f6f7f7; --inhist:#7fb2a5; --outhist:#dcdfe0; --cell:#BFCFCA; --tick:#fff; --onink:#fff; --shadow:0 14px 44px rgb(0 0 0 / .18);
+  --ctl:#7d858a; --c0:#0072B2; --c1:#D55E00; --c2:#009E73; --c3:#E69F00; --c4:#CC79A7; --c5:#56B4E9; --c6:#B8A800; --c7:#3b3f42; --cn:#dfe2e3; --co:#9aa0a4; --codebg:#f6f7f7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.fx,.sp){--bg:#0E1615; --card:#15201E; --ink:#E6EEEC; --ink2:#B9C7C3; --ink3:#93A5A1; --ink4:#5F706C; --hair:#22302d; --hair2:#344742; --edge:#3B514C; --box:#5d726c;
+  --act:#1f9c8d; --reads:#4fc9b6; --onset:#14302a; --sel:#1a2a26; --vio:#a894ff; --viobg:#22204a; --err:#F07B70;
+  --none:#1c2825; --shim:#24322e; --inhist:#2c7465; --outhist:#33423e; --cell:#3B514C; --tick:#0E1615; --onink:#0E1615; --shadow:0 14px 44px rgb(0 0 0 / .6);
+  --ctl:#9aa7a4; --c0:#4aa3df; --c1:#ee7b3a; --c2:#2fbf95; --c3:#f0b429; --c4:#e195bf; --c5:#7cc8f2; --c6:#d6c83a; --c7:#c9d2cf; --cn:#31403c; --co:#6f807c; --codebg:#101a18}}
