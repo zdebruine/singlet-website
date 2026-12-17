@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PUBLIC_TOOL_NAMES } from "../../functions/mcp";
 
-const read = (p: string) => readFileSync(p, "utf8");
+const read = (p: string) => readFileSync(p, "utf8").replace(/\r\n/g, "\n"); // a Windows checkout (autocrlf) has CRLF line ends
 const DOCS = [
   "src/pages/Docs.tsx",
   "src/pages/DocsMcp.tsx",

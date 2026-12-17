@@ -180,7 +180,7 @@ describe("the uniform draw", () => {
     // and the relative error is small where the draw is not too sparse to measure
     const rel = bins.map((b, i) => Math.abs(sum[i] / runs / (f * b.cells) - 1));
     expect(rel.reduce((k, x) => k + x, 0) / rel.length).toBeLessThan(0.05);
-  });
+  }, 30_000); // 12,000 seeded draws: about 5 s on a laptop, over the default 5 s
 
   it("the same selection gives the same draw", () => {
     const xs = selection();
