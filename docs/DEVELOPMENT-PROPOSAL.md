@@ -1190,8 +1190,8 @@ covered only if it calls the check route.
 | too few called cells | 61 |
 | stated two ancestries | 2 |
 
-24 of the 37 disagreements are stated European and called Latin or Admixed American, 18 of them in two studies (GSE269335 13,
-GSE266616 5): a record that gives race and not Hispanic ethnicity reads this way, so these are not shown to be errors. No sample was
+24 of the 37 disagreements are stated European and called Latin or Admixed American, 15 of them in two studies (GSE269335 9,
+GSE266616 6): a record that gives race and not Hispanic ethnicity reads this way, so these are not shown to be errors. No sample was
 `mixed`: every sample's called cells share one group, so the call is per donor or per sample, not per cell. Jewish Israeli, Middle
 Eastern and Indigenous American (16 samples) have no group in the five-population panel and are listed as not comparable.
 
