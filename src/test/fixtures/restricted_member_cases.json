@@ -1,0 +1,20 @@
+{
+  "about": "Member names inside a sample object and whether a public object may hold them. Kept identical in singlet-agents (hpc/clipper/campaign/tests/fixtures) and singlet-website (src/test/fixtures); both rules are tested against it.",
+  "restricted": [
+    "private", "private/genotype/donors.vcf.gz", "private/hla/calls.tsv", "restricted/x.bin",
+    "nonhost/nonhost_confirmed_reads.bin", "nonhost_confirmed_reads",
+    "reads.bam", "x/reads.1fq", "R1.fastq", "R1.fastq.gz", "R2.fq", "R2.fq.gz", "READS.BAM",
+    "donor/donor_genotypes.vcf", "donor/donor_ids.tsv", "donor/",
+    "mt/mt_variants.tsv", "mt/mt_consensus.fa", "mt/",
+    "ase_counts.tsv", "mt_heteroplasmy.1pz", "mt_variants.tsv", "ancestry_call.json",
+    "snp_ad.1pz", "pileup/snp_dp.1pz", "x/donor1.vcf", "calls.bcf", "calls.vcf.gz", "calls.BCF.GZ",
+    "GSM1_mt_consensus.fa", "pileup/GSM1_mt_variants.tsv"
+  ],
+  "public": [
+    "cells", "exon_counts.1pz", "intron_counts.1pz", "summary.json", "call_policy.json",
+    "nonhost/nonhost_summary.json", "nonhost/nonhost_candidates.tsv", "nonhost/nonhost_per_cell.1pz",
+    "cr4_probe/cr4_SJ.out.tab", "mt_reference.fa", "vdj_gene_usage.1pz.pool",
+    "donor/donor_assignments.tsv", "mt/mt_summary.tsv", "sj_counts.1pz", "privately.tsv", "snpx/a.tsv",
+    "sex_call.json", "doublet_scores.tsv", "x/ancestry_call.json.bak"
+  ]
+}
