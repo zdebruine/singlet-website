@@ -466,7 +466,7 @@ export function Panel({ title, field, source, doc, levels, values, total, atlasT
     <Row
       key={`${depth}:${v.key}`}
       k={keyOf(v.key)}
-      label={note ? `${v.label} · ${note}` : v.label}
+      label={note ?? v.label}
       cells={v.cells}
       total={v.key === NONE ? total : denom}
       state={v.out ? "off" : "on"}

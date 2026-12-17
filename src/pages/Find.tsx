@@ -706,9 +706,10 @@ function AgeChart({ rc, atlas, choices, setChoices, total }: { rc: Recount; atla
         onDraft={setDraft}
         onRange={(r) => setChoices((c) => ({ ...c, age: r }))}
       />
-      <div className="bars" style={{ marginTop: 6 }}>
+      {/* the stages under the chart already count what is missing; this row is for leaving it out of an age range */}
+      {(choices.age || choices.noAge) && <div className="bars" style={{ marginTop: 6 }}>
         <Row label="no age in years or weeks" absent cells={rc.age.unknown} total={total} state={choices.noAge ? "off" : "on"} onToggle={() => setChoices((c) => ({ ...c, noAge: !c.noAge }))} />
-      </div>
+      </div>}
     </div>
   );
 }

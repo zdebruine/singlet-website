@@ -87,7 +87,7 @@ describe("search rail panels", () => {
     const open = (name: string) => fireEvent.click(within(row(name)).getByRole("button", { name: "Show what is under it" }));
     open("adult stage");
     open("late adult stage");
-    expect(names()).toEqual(["prenatal stage", "pediatric stage", "adult stage", "adult stage · no exact age", "young adult stage", "late adult stage", "60-79 year-old stage", "not stated by authors"]);
+    expect(names()).toEqual(["prenatal stage", "pediatric stage", "adult stage", "no exact age", "young adult stage", "late adult stage", "60-79 year-old stage", "not stated by authors"]);
     fireEvent.click(row("late adult stage"));
     expect(set).toEqual([[[1], false]]);
     // a hit opens every row above it (jsdom has no scrollIntoView)
