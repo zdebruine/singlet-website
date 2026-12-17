@@ -4,8 +4,8 @@
  "capability": "curation-cell-type",
  "kind": "curation",
  "title": "Cell type: curation",
- "conclusion": "Cell type: where a sample states its sorted type, 88.8% of T cell gate cells are called that type or finer, 89.2% for leukocyte, 0.0% for pluripotent stem cell (94.6% are called cultured cell instead). Consistency check, measured 2026-12-16; both sources can be wrong.",
- "methods": "Two sources already in the catalog are compared; no labels were written by hand. Cells called the sorted type or a finer one, in samples that state that sort. Agreement with the authors' own cell-type labels. These are consistency checks, not accuracy: both sources can be wrong, a sorted gate is never pure, and a disagreement does not say which source is at fault.",
+ "conclusion": "Cell type: among samples that state their sorted type, the share of cells called that type or a finer one is 88.8% in T cell sorts, 89.2% in leukocyte sorts and 0.0% in pluripotent stem cell sorts (94.6% are called cultured cell instead). Consistency check, measured 2026-12-16; both sources can be wrong.",
+ "methods": "Two sources already in the catalog are compared; no labels were written by hand. Cells called the sorted type or a finer one, in samples that state that sort. Agreement with the authors' own cell-type labels. These are consistency checks, not accuracy: both sources can be wrong, a sorted population is never pure, and a disagreement does not say which source is at fault.",
  "status": "draft",
  "generated_at": "2026-12-16T19:39:43.859Z",
  "owner": "curation-benchmark",
@@ -41,7 +41,7 @@
  "metrics": [
   {
    "id": "sorted_cl_0000084",
-   "name": "T cell: cells called the gate or finer",
+   "name": "T cell: cells called the sorted type or finer",
    "unit": "fraction",
    "category": "agreement",
    "dataset": "sorted_gate",
@@ -58,7 +58,7 @@
   },
   {
    "id": "sorted_cl_0000738",
-   "name": "leukocyte: cells called the gate or finer",
+   "name": "leukocyte: cells called the sorted type or finer",
    "unit": "fraction",
    "category": "agreement",
    "dataset": "sorted_gate",
@@ -75,7 +75,7 @@
   },
   {
    "id": "sorted_cl_0002248",
-   "name": "pluripotent stem cell: cells called the gate or finer",
+   "name": "pluripotent stem cell: cells called the sorted type or finer",
    "unit": "fraction",
    "category": "agreement",
    "dataset": "sorted_gate",
@@ -106,7 +106,7 @@
  ],
  "caveats": [
   "Consistency, not accuracy. A disagreement does not say which source is wrong.",
-  "Consistency, not accuracy: a sort is never pure and the authors can be wrong. The pluripotent and embryonic stem cell gates agree for no cell because the labeller files cultured material under CL:0000010 cultured cell (94.6% of the pluripotent gate's cells); a sorted gate of PBMC, bone marrow cells or mononuclear cells of marrow is a mixture and is not a claim about one type.",
+  "Consistency, not accuracy: a sort is never pure and the authors can be wrong. The pluripotent and embryonic stem cell sorts agree for no cell because the labeller files cultured material under CL:0000010 cultured cell (94.6% of the pluripotent sort's cells); a sort of PBMC, bone marrow cells or mononuclear cells of marrow is a mixture and is not a claim about one type.",
   "Agreement with labels authors assigned, not accuracy against an independent truth. Quoted from /api/cells/fields caveats."
  ],
  "curation": {
@@ -126,7 +126,7 @@
      "share": null
     }
    ],
-   "note": "Called from the reads; the cells of a cell-line sample carry the line named in the record. The class of each value is not stored, so the share of each class cannot be reported yet (gaps G39, G48)."
+   "note": "Called from the reads; the cells of a cell-line sample carry the line named in the record. The class of each value is not stored, so the share of each class cannot be reported yet."
   },
   "coverage": {
    "as_of": "2026-12-16",
@@ -163,8 +163,8 @@
      "independent": true,
      "date": "2026-12-16",
      "n": 40,
-     "n_unit": "sorted gates with at least 100,000 cells",
-     "summary": "9 of 40 gates agree for 80% or more of their cells; 5 agree for none.",
+     "n_unit": "sorted populations with at least 100,000 cells",
+     "summary": "9 of 40 sorted populations agree for 80% or more of their cells; 5 agree for none.",
      "headline": [
       {
        "gate": "CL:0000084",
@@ -713,7 +713,7 @@
        "median_sample_share": 0
       }
      ],
-     "reading": "Consistency, not accuracy: a sort is never pure and the authors can be wrong. The pluripotent and embryonic stem cell gates agree for no cell because the labeller files cultured material under CL:0000010 cultured cell (94.6% of the pluripotent gate's cells); a sorted gate of PBMC, bone marrow cells or mononuclear cells of marrow is a mixture and is not a claim about one type."
+     "reading": "Consistency, not accuracy: a sort is never pure and the authors can be wrong. The pluripotent and embryonic stem cell sorts agree for no cell because the labeller files cultured material under CL:0000010 cultured cell (94.6% of the pluripotent sort's cells); a sort of PBMC, bone marrow cells or mononuclear cells of marrow is a mixture and is not a claim about one type."
     },
     {
      "id": "authors_labels",

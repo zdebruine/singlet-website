@@ -15,7 +15,7 @@ const JSON_LD = {
       "@id": `${SITE_BASE}/#website`,
       url: `${SITE_BASE}/`,
       name: "singlet.bio",
-      description: "Every public single-cell study, reprocessed one way and ready for your AI. Connect Claude, Codex or ChatGPT, or load studies in Python and R.",
+      description: "Public human single-cell studies from GEO, reprocessed with one pipeline. Connect Claude, Codex or ChatGPT, or load studies in Python and R.",
       potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${SITE_BASE}/search?q={search_term_string}` }, "query-input": "required name=search_term_string" },
     },
     {
@@ -23,7 +23,7 @@ const JSON_LD = {
       "@id": `${SITE_BASE}/#catalog`,
       name: "singlet.bio atlas",
       url: `${SITE_BASE}/search`,
-      description: "Single cells from public GEO studies, reprocessed from every read in SRA with one pipeline, quality-checked, labelled by cell type, sex and ancestry, and searchable by tissue, disease, age, treatment and assay.",
+      description: "Human single cells from public GEO studies, reprocessed from every read in SRA with one pipeline, quality-checked, labelled by cell type, sex and ancestry, and searchable by tissue, disease, age, treatment and assay.",
       license: "https://creativecommons.org/publicdomain/zero/1.0/",
       keywords: ["single-cell RNA-seq", "scRNA-seq", "GEO", "SRA", "AnnData", "SingleCellExperiment", "MCP"],
       publisher: { "@type": "CollegeOrUniversity", name: "Grand Valley State University", department: { "@type": "Organization", name: "DeBruine Lab" } },

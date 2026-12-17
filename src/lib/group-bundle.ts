@@ -132,6 +132,10 @@ export function groupsReadme(groups: BundleGroup[], o: { when: Date; cells: numb
     );
   if (o.overlap) lines.push(`${fmt(o.overlap)} cells match more than one group. They appear once, and their group column names every group they are in, separated by "; ".`, "");
   lines.push(
+    "Python:  import singlet; adata = singlet.read_cells(\"this file.zip\")   (pip install -U singlet, 1.4.12 or later)",
+    "R:       sce <- singlet::read_cells(\"this file.zip\")",
+    "",
+    "Without the package, from the unzipped folder:",
     "Python:  import scanpy as sc, pandas as pd",
     `         adata = sc.read_10x_mtx("${o.folder}")`,
     `         adata.obs = pd.read_csv("${o.folder}/obs.tsv.gz", sep="\\t", index_col="cell").loc[adata.obs_names]`,

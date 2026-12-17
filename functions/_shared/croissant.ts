@@ -17,6 +17,7 @@
  * described. Cells are cells called in the files (sample_qc.n_cells_called). Every number comes from D1 or the manifest; the
  * copy below only restates numbers that are published elsewhere on the site (known issues, llms.txt).
  */
+import { ATLAS_ASSAYS, ATLAS_SPECIES, SEX_CELL_LINE_TEXT, SEX_CHECK_TEXT } from "./atlas-scope";
 import { DOWNLOADABLE_SQL } from "./search-core";
 import { WITHDRAWAL_POLICY_VERSION, sampleServedSql } from "./withdrawals";
 import { QC_LOW_MIN_GENES, QC_LOW_MIN_MAPPING, QC_REMOVED_MAX_GENES, QC_REMOVED_MAX_MAPPING } from "./qc-rules";
@@ -699,7 +700,7 @@ function policyText(policy: ReleasePolicy): string {
 }
 
 const PREPROCESSING = [
-  "One pipeline (singlet) for every sample: every read of every SRA run of the sample; barcode and UMI layout detected from the reads; alignment and counting with the GPU engine, a port of STAR's alignment, against one reference per species (human GRCh38, GENCODE v44; mouse GRCm39, vM33; rat mRatBN7.2; macaque Mmul_10; zebrafish GRCz11).",
+  `One pipeline (singlet) for every sample: every read of every SRA run of the sample; barcode and UMI layout detected from the reads; alignment and counting with the GPU engine, a port of STAR's alignment, against one reference per species. Every sample in the atlas today is ${ATLAS_SPECIES}, mapped to GRCh38 (2024-A, GENCODE v44), from ${ATLAS_ASSAYS}.`,
   "Gene counts are split into spliced, unspliced and ambiguous for every cell, with exon, intron and multimapping-read counts and splice junctions alongside.",
   "Cells are called with an EmptyDrops-style test that gives every barcode an FDR.",
   QC_TEXT,
@@ -713,14 +714,15 @@ const ANNOTATION_PROTOCOL = [
 
 const ANNOTATION_ANALYSIS = [
   "Cell type: where a study's files record the labeller's per-study agreement with authors' own labels (measured once on an earlier release), the study document quotes it under rai:dataLimitations.",
-  "Chromosomal sex is checked against the sex recorded in GEO; genetic ancestry against 1000 Genomes reference panels.",
-  "Measurements: https://singlet.bio/benchmarking#alpha-annotations",
+  `Chromosomal sex is checked against the sex recorded in GEO. ${SEX_CHECK_TEXT} Genetic ancestry is checked against 1000 Genomes reference panels.`,
+  "Measurements: https://singlet.bio/benchmarking#annotations",
 ];
 
 const LIMITATIONS = [
-  "Coverage is partial: studies are processed continuously and more are added every day.",
+  `Coverage is partial: every sample so far is ${ATLAS_SPECIES}, from ${ATLAS_ASSAYS}. Studies are processed continuously and more are added every day.`,
   "Cell type labels: levels 3 and deeper are previews.",
   "Chromosomal sex: some cells stay ambiguous, mostly in pools of both sexes or samples with few reads per cell.",
+  SEX_CELL_LINE_TEXT,
   "Genetic ancestry is computed only for human donors with enough genotype coverage; elsewhere it is missing. Mixed ancestry is reported as admixed.",
   "Transcriptomics only: antibody tags (ADT), hashtags (HTO), ATAC, spatial coordinates, CRISPR guides and V(D)J clonotypes are not served. Doublet, ambient-RNA and mitochondrial allele layers are not offered.",
   "GEO metadata (sex, tissue, disease) is not curated and may be wrong. A cell or sample count in the catalog can differ from the QC inside a file; the file is the truth. A sample GEO lists under two series is in both studies, so atlas-wide totals count it twice.",
@@ -741,7 +743,7 @@ const USE_CASES = [
 ];
 
 const SOCIAL_IMPACT =
-  "Uniform reprocessing makes public single-cell studies comparable and reusable without running a pipeline per study. Models trained on it inherit its skew toward human and mouse, toward the tissues and assays most often deposited, and toward the donors with ancestry calls; the dataBiases field gives the numbers.";
+  "Uniform reprocessing makes public single-cell studies comparable and reusable without running a pipeline per study. Models trained on it inherit its limits: the species and assays in the atlas, the tissues most often deposited, and the donors with ancestry calls; the dataBiases field gives the numbers.";
 
 function maintenance(policy: ReleasePolicy): string[] {
   return [

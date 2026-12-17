@@ -1,5 +1,5 @@
 /**
- * The consistency checks of the curation benchmarks (gap G40), read from the live public API. Reads only; nothing is written.
+ * The consistency checks of the curation benchmarks, read from the live public API. Reads only; nothing is written.
  *   node scripts/benchmarks/curation-checks.mjs [--base https://singlet.bio] [--out scripts/benchmarks/out/curation-checks.json]
  *        [--min-gate-cells 100000] [--only sorted_gate,assay,suspension,sex,ancestry] [--per-min 10]
  *
@@ -9,7 +9,7 @@
  *   suspension    the intronic-share call against the record's own words "nuclei" / "snRNA-seq" (/api/search, sample text)
  *   sex           the sex called from the reads against the donor sex the record states, per sample (/api/cells)
  *   ancestry      the genetic ancestry called from the reads against the ancestry or ethnicity the record states, per sample (/api/cells)
- * These are consistency checks, not accuracy: both sources can be wrong, and a sorted gate is never pure. A disagreement does not say which
+ * These are consistency checks, not accuracy: both sources can be wrong, and a sorted population is never pure. A disagreement does not say which
  * source is at fault. build-curation.mjs turns the output into public/data/benchmarks/curation-<axis>.json.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -117,7 +117,7 @@ async function sortedGate(base) {
       totalsOf({ sorted_cell_type: g.id, cell_type: CL_ROOT }),
       totalsOf({ sorted_cell_type: g.id, cell_type: CL_CULTURED }),
     ]);
-    // per sample: the share of each sample's cells called the gate or finer; the cell-weighted number is dominated by a few large studies
+    // per sample: the share of each sample's cells called the sorted type or finer; the cell-weighted number is dominated by a few large studies
     let sampleStats = null;
     if (gate.samples <= 3000) {
       const [gs, ss] = await Promise.all([allSamples({ sorted_cell_type: g.id }), allSamples({ sorted_cell_type: g.id, cell_type: g.id })]);
@@ -460,7 +460,7 @@ const result = {
   generated_at: new Date().toISOString(),
   base: BASE,
   catalog: { index_version: fields.basis?.index_version ?? null, facts_built_at: fields.basis?.facts_built_at ?? null, totals: base.totals },
-  note: "Consistency checks, not accuracy. Both sources can be wrong, a sorted gate is never pure, and a disagreement does not say which source is at fault.",
+  note: "Consistency checks, not accuracy. Both sources can be wrong, a sorted population is never pure, and a disagreement does not say which source is at fault.",
   checks: {},
 };
 const steps = { sorted_gate: () => sortedGate(base), assay: () => assay(base), suspension: () => suspension(), sex: () => sex(), ancestry: () => ancestry(base) };
