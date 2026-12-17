@@ -75,7 +75,7 @@ describe("/study/<GSE> HTML", () => {
     expect(html).not.toContain('name="robots"');
     const desc = html.match(/<meta name="description" content="([^"]*)"/)![1];
     expect(desc.length).toBeLessThanOrEqual(158);
-    expect(desc).toContain("Human · Lung · 12 samples · 45K cells.");
+    expect(desc).toBe("GSE138867: Single-cell atlas of the human lung. Human · Lung · 12 samples · 45K cells. Load it in one line or through MCP.");
     const ld = JSON.parse(html.match(/<script type="application\/ld\+json" id="route-jsonld">([\s\S]*?)<\/script>/)![1]);
     expect(ld).toMatchObject({
       "@type": "Dataset",
@@ -189,7 +189,8 @@ describe("study page text", () => {
   it("keeps the description under 160 characters for a long title", () => {
     const d = studyDescription({ ...base, title: "x ".repeat(200).trim(), organisms: ["Mus musculus"], samples: 3, cells: 1200 });
     expect(d.length).toBeLessThanOrEqual(158);
-    expect(d).toContain("3 samples · 1.2K cells.");
+    expect(d.match(/…/g)).toHaveLength(1);
+    expect(d).toMatch(/… Mouse · 3 samples · 1\.2K cells\. Load it in one line or through MCP\.$/);
   });
 
   it("gives a Dataset description of at least 50 characters with no abstract", () => {

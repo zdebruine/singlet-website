@@ -132,17 +132,22 @@ export function studyTitle(f: StudyFacts): string {
   return `${f.title ? `${f.gse} — ${f.title}` : f.gse} · ${SITE_NAME}`;
 }
 
-/** The meta description: what the study is and what the file holds, under 160 characters. */
+/** The meta description: what the study is and what the file holds, at most 158 characters, cut once at most. */
 export function studyDescription(f: StudyFacts): string {
+  const MAX = 158;
   const facts = [
     organismWords(f.organisms),
     f.tissues.slice(0, 2).join(", "),
     f.samples != null ? `${whole(f.samples)} sample${f.samples === 1 ? "" : "s"}` : "",
     f.cells ? `${compact(f.cells)} cells` : "",
   ].filter(Boolean);
-  const tail = `${facts.length ? `${facts.join(" · ")}. ` : ""}Reprocessed single-cell RNA-seq; load it in one line or through MCP.`;
   const head = f.title ? `${f.gse}: ${f.title}` : `${f.gse}, reprocessed single-cell RNA-seq from GEO`;
-  return clip(`${clip(head, Math.max(60, 158 - tail.length - 1))} ${tail}`, 158);
+  const load = "Load it in one line or through MCP.";
+  for (const tail of [facts.length ? `${facts.join(" · ")}. ${load}` : load, facts.length ? `${facts.join(" · ")}.` : load]) {
+    const room = MAX - tail.length - 1;
+    if (room >= 60) return `${clip(head.endsWith(".") ? head : `${head}.`, room)} ${tail}`;
+  }
+  return clip(head, MAX);
 }
 
 /** schema.org/Dataset, with the fields Google Dataset Search reads (name, description, url, license, creator, distribution). */
