@@ -11,11 +11,11 @@ import { cellLineTypes, sampleColumns } from "../../functions/_shared/cells/expo
 import { withCellLines } from "../../functions/_shared/cells/cell-lines";
 import { buildAtlasCube, unlistedAbove } from "../../functions/_shared/cells/atlas-cube";
 import { Cube, exactQc, NONE, noChoices, planParts, absenceLabel, ABSENCE, type Choices, type CubeWire } from "../lib/cube";
-import { anyOf, choicesWhere, scoped, whereToChoices, type FilterInfo } from "../lib/choices";
+import { anyOf, choicesWhere, describeFields, scoped, whereToChoices, type FilterInfo } from "../lib/choices";
 import { choiceParams, choicesFrom, hasLink, MAX_LINK, withChoices } from "../lib/choice-link";
 import { decodeAtlas } from "../lib/atlas";
-import { diseaseGroup } from "../../functions/_shared/disease-groups";
-import { atlasLevels, DISEASE_HEADINGS, diseaseHeading, levelRows, matchLevel, NO_NOT_RECORDED, sortLevels, type SortBy } from "../lib/levels";
+import { DISEASE_BRANCHES, diseaseGroup, diseaseTree } from "../../functions/_shared/disease-groups";
+import { atlasLevels, levelRows, matchLevel, NO_NOT_RECORDED, sortLevels, type SortBy } from "../lib/levels";
 import { finestStages, LIFE_STAGES, stageGroups, stageRow, stageStart } from "../../functions/_shared/life-stages";
 import { cellTypeSentence, promptFor } from "../lib/prompt";
 
@@ -872,7 +872,9 @@ describe("search rail: type-ahead by synonym and id, with ancestors", () => {
     expect(c.w.term_syn?.["MONDO:0008903"]).toContain("nsclc");
     expect(c.w.term_anc?.["MONDO:0008903"]).toEqual(expect.arrayContaining(["MONDO:0004992", "MONDO:0005070"]));
     expect(c.w.anc_labels?.["MONDO:0004992"]).toBe("cancer");
-    expect(c.w.disease_group).toMatchObject({ "MONDO:0008903": "Cancer and tumors", "PATO:0000461": "Healthy" });
+    const inTree = (id: string) => (c.w.disease_tree ?? []).filter((n) => n.keys.includes((c.w.terms.disease ?? []).findIndex(([t]) => t === id))).map((n) => n.label);
+    expect(inTree("MONDO:0008903")[0]).toBe("Cancer and tumors");
+    expect(inTree("PATO:0000461")).toEqual([]);
     expect(c.w.tissue_organ?.["UBERON:0002048"]).toBe("UBERON:0002048");
     // only terms the atlas lists
     expect(c.w.term_syn?.["CL:0000084"] ?? []).not.toContain("k562");
@@ -1022,7 +1024,7 @@ describe("search rail: cell types under two parents", () => {
   });
 });
 
-describe("search rail: organs, disease headings and life-stage bands", () => {
+describe("search rail: organs, the disease tree, assays and life-stage bands", () => {
   it("lists tissues under their organ and counts a sample once in an organ whatever tissues it carries", () => {
     const wire = {
       v: 1,
@@ -1066,12 +1068,54 @@ describe("search rail: organs, disease headings and life-stage bands", () => {
     expect(diseaseGroup("MONDO:0010797", ["MONDO:0002254"])).toBe("Other");
   });
 
-  it("puts a disease under the heading the atlas gives it, and healthy donors first", () => {
-    const l = (id: string, group?: string) => ({ key: 0, label: "x", atlas: 1, id, group });
-    expect(DISEASE_HEADINGS[0]).toBe("Healthy");
-    expect(diseaseHeading(l("PATO:0000461"))).toBe("Healthy");
-    expect(diseaseHeading(l("MONDO:0800029", "Lung and airway"))).toBe("Lung and airway");
-    expect(diseaseHeading(l("MONDO:1"))).toBe("Other");
+  it("draws diseases as deep as MONDO nests them, each in the narrowest row above it, and once", () => {
+    const up: Record<string, string[]> = {
+      "PATO:0000461": [],
+      "MONDO:0005070": [], // neoplasm
+      "MONDO:0005061": ["MONDO:0005233", "MONDO:0008903", "MONDO:0021117", "MONDO:0004992", "MONDO:0005070"], // lung adenocarcinoma
+      "MONDO:0005233": ["MONDO:0008903", "MONDO:0021117", "MONDO:0004992", "MONDO:0005070"], // non-small cell lung carcinoma
+      "MONDO:0008903": ["MONDO:0021117", "MONDO:0004992", "MONDO:0005070"], // lung cancer
+      "MONDO:0008433": ["MONDO:0008903", "MONDO:0021117", "MONDO:0004992", "MONDO:0005070"], // small cell lung carcinoma
+      "MONDO:0002447": ["MONDO:0021117", "MONDO:0005070"], // a lung tumor beside the cancers
+      "MONDO:0005011": ["MONDO:0005265"],
+    };
+    const terms = Object.keys(up).map((id) => [id, `t${id.slice(-4)}`] as const);
+    const t = diseaseTree(terms, (id) => up[id]);
+    const path = (i: number): string => (t[i].parent === undefined ? "" : `${path(t[i].parent!)} > `) + t[i].label;
+    expect(t.map((_, i) => path(i))).toEqual([
+      "Cancer and tumors",
+      "Cancer and tumors > lung neoplasm",
+      "Cancer and tumors > lung neoplasm > t8903",
+      "Cancer and tumors > lung neoplasm > t8903 > t5233",
+      "Gut and digestive",
+    ]);
+    expect(t[3].keys.map((k) => terms[k][0]).sort()).toEqual(["MONDO:0005061", "MONDO:0005233"]);
+    // a row holds everything under it, and every disease but normal is in exactly one group
+    for (const n of t) if (n.parent !== undefined) expect(n.keys.every((k) => t[n.parent!].keys.includes(k))).toBe(true);
+    expect(t.filter((n) => n.parent === undefined).flatMap((n) => n.keys).sort()).toEqual(terms.flatMap(([id], k) => (id === "PATO:0000461" ? [] : [k])));
+    for (const b of DISEASE_BRANCHES) if (b.parent) expect(DISEASE_BRANCHES.findIndex((x) => x.id === b.parent)).toBeLessThan(DISEASE_BRANCHES.indexOf(b));
+  });
+
+  it("lists the versions of a 10x assay under it, and an assay with one version by itself", () => {
+    const wire = {
+      v: 1,
+      rows: { s: [0, 1, 2], ct: [0, 0, 0], sex: [0, 0, 0], anc: [0, 0, 0], n: [1, 2, 4] },
+      samples: { gsm: ["GSM1", "GSM2", "GSM3"], study: [0, 0, 0], assay_efo: [[0], [1], [2]] },
+      studies: [{ gse: "GSE1", title: null, year: 2021 }],
+      terms: { assay_efo: [["EFO:0009922", "10x 3' v3"], ["EFO:0009899", "10x 3' v2"], ["EFO:0030059", "10x multiome"]] },
+      vocab: {},
+      cell_types: [{ id: null, label: "unknown", parent: -1, depth: 0 }],
+      sexes: ["unknown"],
+      ancestries: [{ id: null, label: "unknown" }],
+      scan: null,
+      index_version: "t",
+    } as unknown as CubeWire;
+    const cube = new Cube(wire);
+    expect(cube.groupsOf("assay")).toEqual([{ id: "EFO:0030003", label: "10x 3'", keys: [0, 1] }]);
+    expect(cube.termInfo("assay", 0)).toMatchObject({ path: ["10x 3'"], syn: ["10xv3"] });
+    const c = noChoices();
+    c.out.assay = new Set([2, NONE]);
+    expect(describeFields(cube, c, 2)[0].text).toBe("10x 3'");
   });
 
   it("finds a cell type by the names of a term above it that the atlas does not list", () => {

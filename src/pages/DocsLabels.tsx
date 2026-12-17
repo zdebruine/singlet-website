@@ -151,8 +151,8 @@ const DocsLabels = () => {
         <TopicPart id="assay" title="Assay">
           <p>
             The EFO term of the chemistry the pipeline detects in the reads (below), such as 10x 3' v3 or 10x multiome. Searching 10x 3' also finds every version of it. A
-            chemistry with no exact EFO term takes its parent, so 10x 5' v3 is filed as 10x 5'. The assay family on the sample's catalog record is kept apart as <strong>assay family</strong>,
-            so a record and the reads can be compared.
+            chemistry with no exact EFO term takes its parent, so 10x 5' v3 is filed as 10x 5'. The search page lists the versions of an assay under it. Assay family
+            and chemistry are two more names for the same call, kept as fields of the API so older queries still work.
           </p>
           <AxisBlocks
             axis="assay"

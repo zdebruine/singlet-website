@@ -7,7 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { Link } from "react-router-dom";
 import { ABSENCE, NONE, type Recount, type Value } from "@/lib/cube";
 import type { TreeSource } from "@/lib/atlas-snapshot";
-import { levelRows, PANEL_ROWS, sortLevels, SORTS, type Level, type LevelRow, type SortBy } from "@/lib/levels";
+import { levelRows, PANEL_ROWS, sortLevels, SORTS, wholeGroups, type Level, type LevelRow, type SortBy } from "@/lib/levels";
 
 export const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
@@ -38,7 +38,8 @@ export function useTween(value: number, ms = 320): number {
     const a = from.current;
     const b = value;
     if (a === b) return;
-    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    // a hidden tab draws no frames, so a number would stop halfway
+    if (typeof window !== "undefined" && (document.hidden || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)) {
       from.current = b;
       setShown(b);
       return;
@@ -149,7 +150,7 @@ export function Check({ state }: { state: "on" | "off" | "some" }) {
     <span className={`cb ${state}`} aria-hidden="true">
       {state === "on" && (
         <svg width="10" height="10" viewBox="0 0 10 10">
-          <path d="M2 5.2l2 2 4-4.4" stroke="#fff" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M2 5.2l2 2 4-4.4" stroke="var(--tick)" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       )}
       {state === "some" && <i />}
@@ -162,73 +163,57 @@ const isOntologyId = (id: string | null | undefined): id is string => !!id && (/
 
 const faint = { color: "var(--ink3)", fontSize: 11, lineHeight: "14px" } as const;
 
+/**
+ * One value: a checkbox with its count, and a caret when there are values under it.
+ * The whole line toggles on a click. For the keyboard each list is one tab stop (see Fixed): arrows move, Space checks, Right and
+ * Left open and close, and Tab goes on to the row's own buttons.
+ */
 export function Row({ label, cells, total, state, onToggle, depth = 0, caret, open, onOpen, absent, sub, also, id, onLocate, k, flash }: { label: string; cells: number; total: number; state: "on" | "off" | "some"; onToggle: () => void; depth?: number; caret?: boolean; open?: boolean; onOpen?: () => void; /** the row for what is missing: quiet, and its bar against every cell */ absent?: boolean; /** a line under the label: where the value sits, or what it matched by */ sub?: string; /** listed under more than one parent: the other parent */ also?: string; /** the ontology id, on hover only */ id?: string | null; /** a find hit: show it in the list */ onLocate?: () => void; k?: string | number; flash?: boolean }) {
   const w = total > 0 ? Math.max(cells > 0 ? 0.6 : 0, Math.min(100, (100 * cells) / total)) : 0;
   const style: Record<string, string | number> = { ["--w"]: `${w}%`, ["--d"]: depth };
   if (sub) Object.assign(style, { height: "auto", minHeight: 22, paddingTop: 2, paddingBottom: 2 });
   if (flash) style.outline = "2px solid var(--vio)";
+  const act = (f: () => void) => (e: { stopPropagation: () => void }) => {
+    e.stopPropagation();
+    f();
+  };
   return (
-    <div
-      className={`r ${state}${cells > 0 ? "" : " z"}${absent ? " nr" : ""}`}
-      role="checkbox"
-      tabIndex={0}
-      aria-checked={state === "on" ? true : state === "off" ? false : "mixed"}
-      title={`${label} · ${fmt(cells)} cells${isOntologyId(id) ? ` · ${id}` : ""}${sub ? ` · ${sub}` : ""}`}
-      data-k={k}
-      style={style}
-      onClick={onToggle}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onToggle();
-        }
-        if (caret && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
-          e.preventDefault();
-          if ((e.key === "ArrowRight") !== !!open) onOpen?.();
-        }
-      }}
-    >
-      {depth > 0 || caret !== undefined ? (
-        <span
-          className={`car${caret ? "" : " leaf"}`}
-          role={caret ? "button" : undefined}
-          aria-label={caret ? (open ? "Hide what is under it" : "Show what is under it") : undefined}
-          onClick={(e) => {
-            if (!caret) return;
-            e.stopPropagation();
-            onOpen?.();
-          }}
-        >
-          {caret ? (open ? "▾" : "▸") : ""}
-        </span>
+    <div className={`r ${state}${cells > 0 ? "" : " z"}${absent ? " nr" : ""}`} title={`${label} · ${fmt(cells)} cells${isOntologyId(id) ? ` · ${id}` : ""}${sub ? ` · ${sub}` : ""}`} data-k={k} style={style} onClick={onToggle}>
+      {caret ? (
+        <button type="button" className="car" tabIndex={-1} aria-expanded={!!open} aria-label={`${open ? "Hide" : "Show"} what is under ${label}`} onClick={act(() => onOpen?.())}>
+          {open ? "▾" : "▸"}
+        </button>
+      ) : depth > 0 || caret !== undefined ? (
+        <span className="car leaf" aria-hidden="true" />
       ) : null}
-      <Check state={state} />
-      <span className="l">
-        {label}
-        {also && <span style={faint}> · also under {also}</span>}
-        {sub && <span style={{ ...faint, display: "block", overflow: "hidden", textOverflow: "ellipsis" }}>{sub}</span>}
+      <span
+        className="rk"
+        role="checkbox"
+        tabIndex={0}
+        aria-checked={state === "on" ? true : state === "off" ? false : "mixed"}
+        aria-label={`${label}, ${fmt(cells)} cells${caret ? (open ? ", open" : ", has more under it") : ""}`}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onToggle();
+          }
+          if (caret && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+            e.preventDefault();
+            if ((e.key === "ArrowRight") !== !!open) onOpen?.();
+          }
+        }}
+      >
+        <Check state={state} />
+        <span className="l">
+          {label}
+          {also && <span style={faint}> · also under {also}</span>}
+          {sub && <span style={{ ...faint, display: "block", overflow: "hidden", textOverflow: "ellipsis" }}>{sub}</span>}
+        </span>
       </span>
       {onLocate && (
-        <span
-          role="button"
-          tabIndex={0}
-          title="Show it in the list"
-          aria-label={`Show ${label} in the list`}
-          style={{ ...faint, cursor: "pointer", textDecoration: "underline", whiteSpace: "nowrap" }}
-          onClick={(e) => {
-            e.stopPropagation();
-            onLocate();
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              e.stopPropagation();
-              onLocate();
-            }
-          }}
-        >
+        <button type="button" className="o loc" aria-label={`Show ${label} in the list`} onClick={act(onLocate)}>
           show
-        </span>
+        </button>
       )}
       <Num className="v" value={cells} short />
     </div>
@@ -267,7 +252,7 @@ export function FoldHead({ title, summary, fold, cover }: { title: string; summa
   const text = set || !cover ? summary : `${summary} \u00b7 ${cover}`;
   return (
     <h3 className="fh">
-      <button type="button" aria-expanded={fold.open} onClick={fold.onToggle}>
+      <button type="button" aria-expanded={fold.open} aria-label={`${title}: ${text}`} onClick={fold.onToggle}>
         <svg className="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
           <path d="M3.5 2l3 3-3 3" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -342,12 +327,51 @@ function PanelHead({ title, source, doc, all, onAll, fold, summary, cover }: { t
 
 const allState = (vs: { out: boolean }[]): "on" | "off" | "some" => (vs.every((v) => !v.out) ? "on" : vs.every((v) => v.out) ? "off" : "some");
 
-/** A box of `rows` rows (fewer when the field has fewer values) that scrolls inside: its height never changes with the counts. */
-function Fixed({ rows, tree, children }: { rows: number; tree?: boolean; children: ReactNode }) {
+/**
+ * A box of `rows` rows (fewer when the field has fewer values) that scrolls inside: its height never changes with the counts. The list
+ * is one tab stop: Tab lands on the row last visited, and the up and down arrows, Home and End move between rows.
+ */
+function Fixed({ rows, tree, label, children }: { rows: number; tree?: boolean; label: string; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const boxes = () => [...(box.current?.querySelectorAll<HTMLElement>('[role="checkbox"]') ?? [])];
+  const stop = (at?: HTMLElement) => {
+    const all = boxes();
+    const keep = at ?? all.find((x) => x.dataset.at) ?? all[0];
+    for (const x of all) {
+      x.tabIndex = x === keep ? 0 : -1;
+      if (x === keep && at) x.dataset.at = "1";
+      else if (x !== keep) delete x.dataset.at;
+    }
+  };
+  useEffect(() => stop());
   return (
-    <div className={`bars fix fx-scroll${tree ? " tree" : ""}`} style={{ ["--rows" as string]: Math.max(1, rows) }}>
+    <div
+      ref={box}
+      role="group"
+      aria-label={label}
+      className={`bars fix fx-scroll${tree ? " tree" : ""}`}
+      style={{ ["--rows" as string]: Math.max(1, rows) }}
+      onFocus={(e) => (e.target as HTMLElement).getAttribute("role") === "checkbox" && stop(e.target as HTMLElement)}
+      onKeyDown={(e) => {
+        if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+        const all = boxes();
+        const i = all.indexOf(e.target as HTMLElement);
+        if (i < 0) return;
+        e.preventDefault();
+        all[e.key === "Home" ? 0 : e.key === "End" ? all.length - 1 : Math.max(0, Math.min(all.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))]?.focus();
+      }}
+    >
       {children}
     </div>
+  );
+}
+
+/** The last line of a list: the values with no cells in the selection, put away until asked for. */
+function Empties({ n, shown, onToggle }: { n: number; shown: boolean; onToggle: () => void }) {
+  return (
+    <button type="button" className="empties" aria-expanded={shown} onClick={onToggle}>
+      {shown ? "Hide" : "Show"} {fmt(n)} with no cells in this selection
+    </button>
   );
 }
 
@@ -403,11 +427,6 @@ function useLocate(): [string | null, (k: string) => void, RefObject<HTMLDivElem
   return [at, setAt, box as RefObject<HTMLDivElement>];
 }
 
-/** Headings of a flat list: its values under a few named groups, in an order fixed by the page, not by the cells. */
-export interface Headings {
-  order: string[];
-  of: (l: Level) => string;
-}
 /** A group of values listed under one, checkable, with its own count (a sample counted once whatever it carries). */
 export interface PanelGroup {
   id: string | null;
@@ -417,28 +436,40 @@ export interface PanelGroup {
   parent?: number;
 }
 
+/** The rows checked in full, most cells first: a group whose every value is checked, else what is checked under it. */
+function checkedRows(groups: PanelGroup[] | undefined, on: LevelRow[]): { label: string; cells: number }[] {
+  const kept = new Map(on.map((v) => [v.key, v]));
+  const whole = wholeGroups(groups, new Set(kept.keys()));
+  return [...whole.groups.map((g) => ({ label: g.label, cells: g.keys.reduce((a, k) => a + kept.get(k)!.cells, 0) })), ...whole.rest.map((k) => kept.get(k)!)].sort((a, b) => b.cells - a.cells);
+}
+
 /**
- * A field's values as checkbox rows: every value of the atlas (`levels`), in an order fixed by the atlas or the chosen sort, in a box
- * of PANEL_ROWS rows that scrolls. The counts (`values`, the current recount) change in place; a value with none shows 0, dimmed.
+ * A field's values as checkbox rows, in an order fixed by the atlas or the chosen sort, in a box of PANEL_ROWS rows that scrolls. The
+ * counts (`values`, the current recount) change in place. A value with no cells in the selection is put away behind a last line that
+ * brings it back; an unchecked value always stays.
  *
  * Bars run against the cells that have a value in the field (the selection less its "not recorded" row), so a field recorded for 16%
  * of cells fills its bars; the "not recorded" row is always listed, last, and its bar runs against every cell. The find box matches
- * labels, ids and synonyms. With `groups` the values sit under checkable groups (the organs of tissue, the stages of development); with
- * `headings` under plain headings (disease). With `rank` the panel keeps that one order, groups as given, and offers no sort.
+ * labels, ids and synonyms, and a hit checked while the field is at "any" is checked alone: someone who looked a value up wants it. With
+ * `groups` the values sit in a tree of checkable groups (organs, diseases, stages, assays); a value that is a group itself is listed
+ * first in it under the name `broad` gives. With `rank` the panel keeps that one order and offers no sort. `out` is what is
+ * unchecked now, when the counts are still on their way.
  */
-export function Panel({ title, field, source, doc, levels, values, total, atlasTotal, onToggle, onAll, onSet, hideNone, fold, groups, groupCells, groupCellsIn, headings, rank, noun, set, children }: { title: string; field?: string; source: string; doc: string; levels: Level[]; values: Value[]; total: number; atlasTotal?: number; onToggle: (k: number) => void; onAll: (on: boolean) => void; onSet?: (keys: number[], keep: boolean) => void; hideNone?: boolean; fold?: Fold; groups?: PanelGroup[]; groupCells?: ArrayLike<number>; groupCellsIn?: ArrayLike<number>; headings?: Headings; rank?: (l: Level) => number; /** what one value is called, when the title does not say ("stage") */ noun?: string; /** what else is set in the panel (the age range above the stages), for the folded line */ set?: string; children?: ReactNode }) {
+export function Panel({ title, field, source, doc, levels, values, out, total, atlasTotal, onToggle, onAll, onSet, onOnly, fold, groups, groupCells, groupCellsIn, broad, rank, noun, set, children }: { title: string; field?: string; source: string; doc: string; levels: Level[]; values: Value[]; out?: ReadonlySet<number>; total: number; atlasTotal?: number; onToggle: (k: number) => void; onAll: (on: boolean) => void; onSet?: (keys: number[], keep: boolean) => void; onOnly?: (keys: number[]) => void; fold?: Fold; groups?: PanelGroup[]; groupCells?: ArrayLike<number>; groupCellsIn?: ArrayLike<number>; /** the name of a value stated only as broadly as its group ("lung, part not stated") */ broad?: (label: string) => string; rank?: (l: Level) => number; /** what one value is called, when the title does not say ("stage") */ noun?: string; /** what else is set in the panel (the age range above the stages), for the folded line */ set?: string; children?: ReactNode }) {
   const [find, setFind] = useState("");
   const [sort, setSort] = useState<SortBy>("most");
   const [openG, setOpenG] = useState<Set<number>>(new Set());
+  const [zeros, setZeros] = useState(false);
   const [at, locateAt, box] = useLocate();
+  const now = useMemo(() => (out ? values.map((v) => (v.out === out.has(v.key) ? v : { ...v, out: out.has(v.key) })) : values), [values, out]);
   const ranked = useMemo(() => (rows: LevelRow[]) => (rank ? [...rows].sort((a, b) => Number(a.key === NONE) - Number(b.key === NONE) || rank(a) - rank(b) || 0) : rows), [rank]);
-  const every = useMemo(() => ranked(levelRows(levels, values, sort, { hideNone })), [levels, values, sort, hideNone, ranked]);
+  const every = useMemo(() => ranked(levelRows(levels, now, sort)), [levels, now, sort, ranked]);
   const finding = !!find.trim();
-  const rows = useMemo(() => (finding ? ranked(levelRows(levels, values, sort, { hideNone, find })) : every), [every, levels, values, sort, hideNone, find, finding, ranked]);
+  const rows = useMemo(() => (finding ? ranked(levelRows(levels, now, sort, { find })) : every), [every, levels, now, sort, find, finding, ranked]);
   const many = every.length > PANEL_ROWS;
   const st = allState(every);
   const on = every.filter((v) => !v.out);
-  const boxes = setSummary([...on].sort((a, b) => b.cells - a.cells).map((v) => v.label), every.length);
+  const boxes = st === "on" ? "any" : setSummary(checkedRows(groups, on).map((v) => v.label), -1);
   const summary = set ? (st === "on" ? set : `${set} · ${boxes}`) : boxes;
   const none = every.find((v) => v.key === NONE);
   const cover = coverText(field, levels.find((l) => l.key === NONE)?.atlas, atlasTotal);
@@ -449,49 +480,55 @@ export function Panel({ title, field, source, doc, levels, values, total, atlasT
   const recorded = none && !none.out ? Math.max(0, total - none.cells) : total;
   const denom = Math.max(recorded, ...every.filter((v) => v.key !== NONE).map((v) => v.cells));
   const keyOf = (k: number) => String(k);
-  const nested = !!groups?.some((g) => g.parent !== undefined);
   const groupOf = new Map<number, number[]>();
   groups?.forEach((g, gi) => g.keys.forEach((k) => groupOf.set(k, [...(groupOf.get(k) ?? []), gi])));
+  const empty = (v: LevelRow) => v.cells <= 0 && !v.out && v.key !== NONE;
+  const away = every.filter(empty);
+  const listed = zeros || away.length === every.length ? every : every.filter((v) => !empty(v));
   const locate = (k: number) => {
     setFind("");
+    if (away.some((v) => v.key === k)) setZeros(true);
+    // open the group it is drawn in (the last that holds it) and every group above that
     const gs = groupOf.get(k);
-    // open the group it is drawn in and every group above that
     const open = new Set<number>();
     for (let g = gs?.length ? gs[gs.length - 1] : undefined; g !== undefined; g = groups?.[g].parent) open.add(g);
-    if (!nested && gs?.length) open.add(gs[0]);
     setOpenG((s) => new Set([...s, ...open]));
     locateAt(keyOf(k));
   };
-  const line = (v: (typeof every)[number], depth = 0, also?: string, hit = false, note?: string) => (
+  const line = (v: LevelRow, depth = 0, hit = false, name?: string) => (
     <Row
       key={`${depth}:${v.key}`}
       k={keyOf(v.key)}
-      label={note ?? v.label}
+      label={name ?? v.label}
       cells={v.cells}
       total={v.key === NONE ? total : denom}
       state={v.out ? "off" : "on"}
       absent={v.key === NONE}
       depth={depth}
-      also={also}
+      // a value beside groups keeps its box in line with theirs
+      caret={groups?.length && !hit && depth === 0 ? false : undefined}
       id={v.id}
-      sub={hit ? hitLine(v, groups && groupOf.get(v.key)?.length && !nested ? groups[groupOf.get(v.key)![0]].label : undefined) : undefined}
+      sub={hit ? hitLine(v) : undefined}
       flash={at === keyOf(v.key)}
-      onLocate={hit && v.key !== NONE && (many || groups || headings) ? () => locate(v.key) : undefined}
-      onToggle={() => onToggle(v.key)}
+      onLocate={hit && v.key !== NONE && (many || groups) ? () => locate(v.key) : undefined}
+      onToggle={() => (hit && st === "on" && onOnly ? onOnly([v.key]) : onToggle(v.key))}
     />
   );
   const body: ReactNode[] = [];
-  if (finding) rows.forEach((v) => body.push(line(v, 0, undefined, true)));
+  if (finding) rows.forEach((v) => body.push(line(v, 0, true)));
   else if (groups?.length) {
-    const byKey = new Map(every.map((v) => [v.key, v]));
-    const sum = (g: PanelGroup) => g.keys.reduce((a, k) => a + (byKey.get(k)?.atlas ?? 0), 0);
-    const top = groups.map((g, gi) => gi).filter((gi) => groups[gi].parent === undefined);
-    const order = rank ? top : top.sort((a, b) => (sort === "az" ? groups[a].label.localeCompare(groups[b].label) : sort === "za" ? groups[b].label.localeCompare(groups[a].label) : sort === "fewest" ? sum(groups[a]) - sum(groups[b]) : sum(groups[b]) - sum(groups[a])));
+    const byKey = new Map(listed.map((v) => [v.key, v]));
     const place = new Map(every.map((v, i) => [v.key, i]));
-    const first = (g: PanelGroup) => Math.min(...g.keys.map((k) => place.get(k) ?? Infinity));
-    const draw = (gi: number, depth: number) => {
+    type Item = { label: string; atlas: number; at: number; go: () => void };
+    const inOrder = (a: Item, b: Item) => (rank ? a.at - b.at : sort === "az" ? a.label.localeCompare(b.label) : sort === "za" ? b.label.localeCompare(a.label) : sort === "fewest" ? a.atlas - b.atlas : b.atlas - a.atlas) || a.at - b.at;
+    const groupItem = (gi: number, depth: number): Item | null => {
       const g = groups[gi];
-      const members = every.filter((v) => g.keys.includes(v.key));
+      const members = g.keys.flatMap((k) => byKey.get(k) ?? []);
+      return members.length ? { label: g.label, atlas: members.reduce((a, v) => a + v.atlas, 0), at: Math.min(...g.keys.map((k) => place.get(k) ?? Infinity)), go: () => draw(gi, members, depth) } : null;
+    };
+    const valueItem = (v: LevelRow, depth: number): Item => ({ label: v.label, atlas: v.atlas, at: place.get(v.key)!, go: () => body.push(line(v, depth)) });
+    const draw = (gi: number, members: LevelRow[], depth: number) => {
+      const g = groups[gi];
       const gst = allState(members);
       const isOpen = openG.has(gi);
       body.push(
@@ -511,42 +548,27 @@ export function Panel({ title, field, source, doc, levels, values, total, atlasT
         />
       );
       if (!isOpen) return;
-      // its own groups and the values in none of them, in the panel's order; a value stated only as broadly as the group comes first
+      // a value stated only as broadly as the group comes first, then its groups and the values in none of them, in the panel's order
       const kids = groups.map((x, i) => i).filter((i) => groups[i].parent === gi);
       const inKid = new Set(kids.flatMap((i) => groups[i].keys));
-      const items = [...kids.map((i) => ({ at: first(groups[i]), go: () => draw(i, depth + 1) })), ...members.filter((v) => !inKid.has(v.key)).map((v) => ({ at: v.id && v.id === g.id ? -1 : place.get(v.key)!, go: () => leaf(v) }))];
-      const leaf = (v: LevelRow) => {
-        const gs = groupOf.get(v.key) ?? [];
-        body.push(line(v, depth + 1, !nested && gs.length > 1 && gs[0] !== gi ? groups[gs[0]].label : undefined, false, nested && v.id === g.id ? "no exact age" : undefined));
-      };
-      items.sort((a, b) => a.at - b.at).forEach((x) => x.go());
+      const own = members.filter((v) => !inKid.has(v.key));
+      own.filter((v) => v.id && v.id === g.id).forEach((v) => body.push(line(v, depth + 1, false, broad?.(v.label))));
+      [...kids.flatMap((i) => groupItem(i, depth + 1) ?? []), ...own.filter((v) => !v.id || v.id !== g.id).map((v) => valueItem(v, depth + 1))].sort(inOrder).forEach((x) => x.go());
     };
-    for (const gi of order) draw(gi, 0);
-    // values under no group, then what is missing
-    every.filter((v) => v.key !== NONE && !groupOf.has(v.key)).forEach((v) => body.push(line(v)));
+    const top = groups.flatMap((g, gi) => (g.parent === undefined ? (groupItem(gi, 0) ?? []) : []));
+    const loose = listed.filter((v) => v.key !== NONE && !groupOf.has(v.key)).map((v) => valueItem(v, 0));
+    [...top, ...loose].sort(inOrder).forEach((x) => x.go());
     if (none) body.push(line(none));
-  } else if (headings) {
-    const named = every.filter((v) => v.key !== NONE);
-    for (const h of headings.order) {
-      const members = named.filter((v) => headings.of(v) === h);
-      if (!members.length) continue;
-      body.push(
-        <div key={`h:${h}`} style={{ ...faint, textTransform: "uppercase", letterSpacing: ".04em", padding: "6px 4px 2px" }}>
-          {h}
-        </div>
-      );
-      members.forEach((v) => body.push(line(v)));
-    }
-    if (none) body.push(line(none));
-  } else rows.forEach((v) => body.push(line(v)));
+  } else listed.forEach((v) => body.push(line(v)));
   return (
     <div className={`p${fold ? " unfolded" : ""}`}>
       {head}
       {children}
-      {(many || groups || headings) && <Tools title={noun ?? title} find={find} setFind={setFind} sort={sort} setSort={rank ? undefined : setSort} onEnter={finding && rows[0] && rows[0].key !== NONE ? () => locate(rows[0].key) : undefined} />}
+      {(many || groups) && <Tools title={noun ?? title} find={find} setFind={setFind} sort={sort} setSort={rank ? undefined : setSort} onEnter={finding && rows[0] && rows[0].key !== NONE ? () => locate(rows[0].key) : undefined} />}
       <div ref={box}>
-        <Fixed rows={Math.min(PANEL_ROWS, Math.max(1, every.length))}>
+        <Fixed rows={Math.min(PANEL_ROWS, Math.max(1, every.length))} label={title}>
           {body}
+          {!finding && away.length > 0 && away.length < every.length && <Empties n={away.length} shown={zeros} onToggle={() => setZeros((z) => !z)} />}
           {!every.length && <p className="none">No values</p>}
           {every.length > 0 && finding && !rows.length && <p className="none">None match “{find.trim()}”</p>}
         </Fixed>
@@ -573,12 +595,13 @@ type TreeExtras = {
  * counts its cells once. The find box matches names, synonyms and ids; a hit shows the calls above it, and "show" (or Enter) opens
  * the tree at that call.
  */
-export function TreePanel({ cube, rc, atlasTree, atlasOwn, cover, total, onSet, opened, setOpened, fold }: { cube: TreeSource; rc: Recount; atlasTree: ArrayLike<number>; atlasOwn?: ArrayLike<number>; cover?: string; total: number; onSet: (keys: number[], keep: boolean) => void; opened: Set<number>; setOpened: (f: (s: Set<number>) => Set<number>) => void; fold?: Fold }) {
+export function TreePanel({ cube, rc, atlasTree, atlasOwn, cover, total, checkedOut, onSet, onOnly, opened, setOpened, fold }: { cube: TreeSource; rc: Recount; /** what is unchecked now, when the counts are still on their way */ checkedOut?: ReadonlySet<number>; onOnly?: (keys: number[]) => void; atlasTree: ArrayLike<number>; atlasOwn?: ArrayLike<number>; cover?: string; total: number; onSet: (keys: number[], keep: boolean) => void; opened: Set<number>; setOpened: (f: (s: Set<number>) => Set<number>) => void; fold?: Fold }) {
   const [find, setFind] = useState("");
   const [sort, setSort] = useState<SortBy>("most");
   const [at, locateAt, box] = useLocate();
   const x = cube as TreeSource & TreeExtras;
-  const out = useMemo(() => new Set((rc.fields.cell_type ?? []).filter((v) => v.out).map((v) => v.key)), [rc]);
+  const [zeros, setZeros] = useState(false);
+  const out = useMemo(() => checkedOut ?? new Set((rc.fields.cell_type ?? []).filter((v) => v.out).map((v) => v.key)), [rc, checkedOut]);
   const info = useMemo(() => {
     const n = cube.w.cell_types.length;
     const inC = new Float64Array(n);
@@ -650,14 +673,22 @@ export function TreePanel({ cube, rc, atlasTree, atlasOwn, cover, total, onSet, 
       { find: f }
     );
   }, [cube, x, atlasTree, sort, f]);
+  // calls with no cells in the selection are put away, with everything under them, unless something there is unchecked
+  let away = 0;
   if (f) for (const h of hits) lines.push({ k: h.key, depth: 0, parent: -2 });
   else {
+    const empty = (k: number) => !(info.allC[k] > 0) && state(k) === "on";
+    const anyCells = kidsOf(-1).some((k) => !empty(k));
     const seen = new Set<string>();
     const emit = (k: number, depth: number, parent: number) => {
       // a call listed under two parents is drawn under each, but a loop is drawn once
       const key = `${parent}/${k}`;
       if (seen.has(key) || depth > 24) return;
       seen.add(key);
+      if (anyCells && empty(k)) {
+        away++;
+        if (!zeros) return;
+      }
       lines.push({ k, depth, parent });
       if (opened.has(k)) for (const c of kidsOf(k)) emit(c, depth + 1, k);
     };
@@ -689,6 +720,7 @@ export function TreePanel({ cube, rc, atlasTree, atlasOwn, cover, total, onSet, 
       for (let p = cube.ctParent[k], i = 0; p >= 0 && i < 24; p = cube.ctParent[p], i++) n.add(p);
       return n;
     });
+    if (!(info.allC[k] > 0)) setZeros(true);
     locateAt(String(k));
   };
   return (
@@ -696,7 +728,7 @@ export function TreePanel({ cube, rc, atlasTree, atlasOwn, cover, total, onSet, 
       {head}
       <Tools title="Cell type" find={find} setFind={setFind} sort={sort} setSort={setSort} onEnter={f && hits[0] ? () => locate(hits[0].key) : undefined} />
       <div ref={box}>
-        <Fixed rows={PANEL_ROWS} tree>
+        <Fixed rows={PANEL_ROWS} tree label="Cell type">
           {lines.map(({ k, depth, parent }, li) => {
             const kids = !f && kidsOf(k).length > 0;
             const st = state(k);
@@ -726,10 +758,11 @@ export function TreePanel({ cube, rc, atlasTree, atlasOwn, cover, total, onSet, 
                     return n;
                   })
                 }
-                onToggle={() => onSet(cube.subtree(k), st !== "on")}
+                onToggle={() => (hit && out.size === 0 && onOnly ? onOnly(cube.subtree(k)) : onSet(cube.subtree(k), st !== "on"))}
               />
             );
           })}
+          {!f && away > 0 && <Empties n={away} shown={zeros} onToggle={() => setZeros((z) => !z)} />}
           {f && !lines.length && <p className="none">None match “{find.trim()}”</p>}
         </Fixed>
       </div>

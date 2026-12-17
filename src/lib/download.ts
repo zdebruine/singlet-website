@@ -5,7 +5,7 @@
  */
 import { downloadPart, overBudget, saveBlob, splitPart, type Part } from "./find-api";
 import { mergeInWorker } from "./merge-zip";
-import { drawUniform, FILE_CELLS, reachOf, seedOf, type UniSample } from "./uniform";
+import { drawBalanced, drawUniform, FILE_CELLS, reachOf, seedOf, type UniSample } from "./uniform";
 import { scoped } from "./choices";
 
 export type DlState =
@@ -22,9 +22,11 @@ const STEPS = [1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1e
  * The amounts the download control offers: the steps below what the download can hold (the matching cells of the studies it draws
  * from, uniform.ts reachOf), then all of them. No cap on cells, the same for every visitor.
  */
-export function amountSteps(cells: number): number[] {
+export function amountSteps(cells: number, asked?: number): number[] {
   const cap = Math.max(0, Math.floor(cells));
-  return [...STEPS.filter((s) => s < cap), cap];
+  // the amount a question named is a step of its own
+  const steps = asked && !STEPS.includes(asked) ? [...STEPS, asked].sort((a, b) => a - b) : STEPS;
+  return [...steps.filter((s) => s < cap), cap];
 }
 
 /** The seed of a selection's draw: the same selection picks the same studies and the same cells. */
@@ -32,6 +34,12 @@ export const drawSeed = (where: unknown, low: boolean) => seedOf(JSON.stringify(
 
 /** What a download of the selection can hold (uniform.ts reachOf), with the selection's own seed. */
 export const downloadReach = (samples: UniSample[], where: unknown, low: boolean) => reachOf(samples, drawSeed(where, low));
+
+/** What a balanced download can hold (uniform.ts drawBalanced), and the selection's studies. */
+export const balancedReach = (samples: UniSample[], where: unknown, low: boolean) => {
+  const d = drawBalanced(samples, Infinity, drawSeed(where, low));
+  return { cells: d.total, studies: d.studies, of: new Set(samples.filter((s) => s.cells > 0).map((s) => s.study)).size };
+};
 
 export const busy = (s: DlState) => s.kind === "getting" || s.kind === "downloading" || s.kind === "joining";
 
@@ -55,6 +63,18 @@ export function uniformParts(samples: UniSample[], target: number, where: unknow
       draw: { total: d.total, studies: d.studies, rest: b.take - first },
     };
   });
+}
+
+/** The files of a balanced download: the same number of cells from each study. */
+export function balancedParts(samples: UniSample[], target: number, where: unknown, low: boolean): Part[] {
+  return drawBalanced(samples, target, drawSeed(where, low)).files.map((f) => ({
+    where: scoped(where, f.samples.map((s) => s.gsm)),
+    maxCells: f.take,
+    low,
+    base: where,
+    samples: f.samples.map((s) => ({ gsm: s.gsm, cells: s.cells })),
+    even: true,
+  }));
 }
 
 /** Every file of `plan` in every layer, joined into one zip and saved. Reports progress through `show`. */

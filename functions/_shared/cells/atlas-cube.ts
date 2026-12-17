@@ -11,7 +11,7 @@
  * The header is the answer cube's wire (samples, terms, vocab, cell types, sexes, ancestries) without `rows`, plus each cell type's
  * ancestors (the ids a cell-type filter matches it by), the samples' QC tier, and each study's title, year, PubMed id and authors.
  */
-import { diseaseGroup } from "../disease-groups";
+import { diseaseTree, type DiseaseNode } from "../disease-groups";
 import { tissueGeneral } from "../ontology-fields";
 import type { CellIndex } from "./atlas-index";
 import { buildCube, type CubeWire } from "./cube";
@@ -37,8 +37,8 @@ export interface AtlasHeader extends Omit<CubeWire, "rows" | "studies"> {
   term_syn: Record<string, string[]>;
   term_anc: Record<string, string[]>;
   anc_labels: Record<string, string>;
-  /** per disease term id, the group the page lists it under (functions/_shared/disease-groups.ts), from its full ancestor list */
-  disease_group: Record<string, string>;
+  /** the diseases as a tree of rows (functions/_shared/disease-groups.ts), worked out here because it needs each term's full ancestor list */
+  disease_tree: DiseaseNode[];
   /** per tissue term id, the organ it rolls up to (tissue_general, from its full ancestor list; `term_anc` is shortened) */
   tissue_organ: Record<string, string>;
   /** names and synonyms of the Cell Ontology terms that sit above a listed cell type but are not listed themselves, so "Treg" finds its subtypes */
@@ -47,7 +47,7 @@ export interface AtlasHeader extends Omit<CubeWire, "rows" | "studies"> {
 }
 
 /** Raise when the header changes: the atlas is cached as immutable under an address that carries this (functions/api/cells/atlas.ts). */
-export const ATLAS_LAYOUT = 2;
+export const ATLAS_LAYOUT = 3;
 
 const MAX_SYN = 8;
 const MAX_SYN_LEN = 48;
@@ -130,7 +130,7 @@ export async function buildAtlasCube(idx: CellIndex, facts: SampleFacts, info: (
     studies: cube.studies.map((s) => ({ ...s, pmid: infoMemo.get(s.gse)?.pmid ?? null, authors: infoMemo.get(s.gse)?.authors ?? null })),
     cell_type_anc,
     cell_type_above: unlistedAbove(ids, cell_type_anc, facts),
-    disease_group: Object.fromEntries((cube.terms.disease ?? []).map(([id]) => [id, diseaseGroup(id, facts.ancestors[id] ?? [])])),
+    disease_tree: diseaseTree(cube.terms.disease ?? [], (id) => facts.ancestors[id] ?? []),
     tissue_organ: Object.fromEntries((cube.terms.tissue ?? []).flatMap(([id]) => {
       const g = tissueGeneral(id, facts.ancestors[id] ?? []);
       return g ? [[id, g]] : [];

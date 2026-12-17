@@ -22,6 +22,11 @@ export function compact(n: number): string {
   return n.toLocaleString("en-US");
 }
 
+/** The atlas's cell count as the home page writes it: millions with one decimal ("162.7M"). The page imports this, so the two agree. */
+export function millions(n: number): string {
+  return n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : whole(n);
+}
+
 /** Same output as fmtInt in src/lib/catalog-display.ts. */
 export function whole(n: number): string {
   return Math.round(n).toLocaleString("en-US");
@@ -61,6 +66,7 @@ export function fillHomeTotals(html: string, live: HomeTotals): string {
     if (from !== to) out = out.split(`>${from}<`).join(`>${to}<`);
   };
   swap(compact(built.cells_in_files), compact(live.cells_in_files));
+  swap(millions(built.cells_in_files), millions(live.cells_in_files));
   swap(whole(built.samples_in_files), whole(live.samples_in_files));
   swap(whole(built.studies_with_files), whole(live.studies_with_files));
   return out.replace(TAG, `<script type="application/json" id="atlas-stats">${JSON.stringify(live)}</script>`);

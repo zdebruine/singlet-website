@@ -39,7 +39,7 @@ describe("search rail panels", () => {
       </MemoryRouter>
     );
     fireEvent.change(screen.getByLabelText("Find a cell type"), { target: { value: "Treg" } });
-    const row = screen.getByRole("checkbox", { name: /regulatory T cell/ });
+    const row = screen.getByRole("checkbox", { name: /regulatory T cell/ }).closest<HTMLElement>(".r")!;
     expect(within(row).getByText(/matches “treg”/).textContent).toBe("matches “treg” · T cell");
     expect(within(row).getByText("show")).toBeTruthy();
   });
@@ -77,14 +77,14 @@ describe("search rail panels", () => {
     const set: [number[], boolean][] = [];
     const { container } = render(
       <MemoryRouter>
-        <Panel title="Age and stage" field="development_stage" source="from GEO" doc="/docs/labels#stage" levels={levels} values={values} total={226} atlasTotal={226} onToggle={() => {}} onAll={() => {}} onSet={(k, on) => set.push([k, on])} groups={groups} groupCells={groups.map(() => 9)} groupCellsIn={groups.map(() => 9)} rank={(l) => stageStart(l.id, l.label)} noun="stage" fold={{ open: true, onToggle: () => {} }} />
+        <Panel title="Age and stage" field="development_stage" source="from GEO" doc="/docs/labels#stage" levels={levels} values={values} total={226} atlasTotal={226} onToggle={() => {}} onAll={() => {}} onSet={(k, on) => set.push([k, on])} groups={groups} groupCells={groups.map(() => 9)} groupCellsIn={groups.map(() => 9)} rank={(l) => stageStart(l.id, l.label)} broad={() => "no exact age"} noun="stage" fold={{ open: true, onToggle: () => {} }} />
       </MemoryRouter>
     );
     const names = () => [...container.querySelectorAll(".r .l")].map((x) => x.textContent);
     expect(names()).toEqual(["prenatal stage", "pediatric stage", "adult stage", "not stated by authors"]);
     expect(screen.queryByLabelText("Sort stage")).toBeNull();
     const row = (name: string) => [...container.querySelectorAll<HTMLElement>(".r")].find((r) => r.querySelector(".l")?.textContent === name)!;
-    const open = (name: string) => fireEvent.click(within(row(name)).getByRole("button", { name: "Show what is under it" }));
+    const open = (name: string) => fireEvent.click(within(row(name)).getByRole("button", { name: /^Show what is under/ }));
     open("adult stage");
     open("late adult stage");
     expect(names()).toEqual(["prenatal stage", "pediatric stage", "adult stage", "no exact age", "young adult stage", "late adult stage", "60-79 year-old stage", "not stated by authors"]);
@@ -95,6 +95,40 @@ describe("search rail panels", () => {
     fireEvent.change(screen.getByLabelText("Find a stage"), { target: { value: "18th week" } });
     fireEvent.click(screen.getByText("show"));
     expect(names().slice(0, 3)).toEqual(["prenatal stage", "fetal stage", "18th week post-fertilization stage"]);
+  });
+
+  it("checks a found value alone while nothing is set, puts empty values away, and is one tab stop", () => {
+    const levels = [
+      { key: 0, label: "lung", atlas: 60 },
+      { key: 1, label: "liver", atlas: 30 },
+      { key: 2, label: "skin", atlas: 10 },
+      ...Array.from({ length: 10 }, (_, i) => ({ key: 3 + i, label: `site ${i}`, atlas: 1 })),
+    ];
+    const values = levels.map((l) => ({ key: l.key, label: l.label, id: null, cells: l.key === 2 ? 0 : l.atlas, out: false }));
+    const only: number[][] = [];
+    const toggled: number[] = [];
+    const { container } = render(
+      <MemoryRouter>
+        <Panel title="Tissue" field="tissue" source="from GEO" doc="/docs/labels#tissue" levels={levels} values={values} total={100} atlasTotal={110} onToggle={(k) => toggled.push(k)} onOnly={(k) => only.push(k)} onAll={() => {}} fold={{ open: true, onToggle: () => {} }} />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole("checkbox", { name: /^lung/ }));
+    expect(toggled).toEqual([0]);
+    // a value with no cells in the selection is put away until asked for
+    expect(screen.queryByRole("checkbox", { name: /^skin/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Show 1 with no cells in this selection" }));
+    expect(screen.getByRole("checkbox", { name: /^skin/ })).toBeTruthy();
+    // the list is one tab stop, and the arrows move in it
+    const boxes = () => [...container.querySelectorAll<HTMLElement>('.fix [role="checkbox"]')];
+    expect(boxes().filter((b) => b.tabIndex === 0)).toHaveLength(1);
+    boxes()[0].focus();
+    fireEvent.keyDown(boxes()[0], { key: "ArrowDown" });
+    expect(document.activeElement).toBe(boxes()[1]);
+    expect(boxes().map((b) => b.tabIndex).slice(0, 3)).toEqual([-1, 0, -1]);
+    fireEvent.change(screen.getByLabelText("Find a tissue"), { target: { value: "liv" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: /^liver/ }));
+    expect(only).toEqual([[1]]);
+    expect(toggled).toEqual([0]);
   });
 
   it("says how many cells have the field on the folded line", () => {

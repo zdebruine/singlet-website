@@ -157,6 +157,8 @@ export interface Part {
    * bin still gives after this file (more files continue the same draw with `after`, the previous file's X-Export-Draw-Next).
    */
   draw?: { total: number; studies?: number; rest: number; after?: string | null };
+  /** the same number of cells from each study */
+  even?: boolean;
 }
 
 /** The non-zero values a file may hold (the data Worker refuses over 30 M), with room for the estimate's error. */
@@ -214,6 +216,7 @@ export function splitPart(p: Part, ratio: number): Part[] {
     const n = Math.floor(p.maxCells / (ratio * 1.15));
     return n >= 1 ? [{ ...p, maxCells: n, draw: { ...p.draw, rest: p.draw.rest + (p.maxCells - n) } }] : [];
   }
+  if (p.even) return p.maxCells > 1 ? [{ ...p, maxCells: Math.floor(p.maxCells / (ratio * 1.15)) }] : [];
   // groups: a file for each group (each still carries its group's name)
   if (p.groups && p.groups.length > 1) return p.groups.map((g) => ({ where: p.where, maxCells: p.maxCells, groups: [g], low: p.low }));
   if (p.groups) return p.maxCells > 1 ? [{ ...p, maxCells: Math.floor(p.maxCells / (ratio * 1.15)) }] : [];
@@ -244,6 +247,7 @@ export async function downloadPart(part: Part, layer: string, onBytes: (n: numbe
   const body: Record<string, unknown> = { where: part.where, max_cells: part.maxCells, modality: layer, format: "mtx" };
   if (part.groups) body.groups = part.groups;
   if (part.low) body.include_low_qc = true;
+  if (part.even) body.sampling = "balanced";
   if (part.draw) {
     body.sampling = "uniform";
     body.total_cells = part.draw.total;
@@ -265,18 +269,20 @@ export async function downloadPart(part: Part, layer: string, onBytes: (n: numbe
   }
   const cd = res.headers.get("content-disposition") ?? "";
   const name = /filename="?([^";]+)"?/.exec(cd)?.[1] ?? `singlet_cells_${layer}.zip`;
-  const reader = res.body.getReader();
-  const chunks: Uint8Array[] = [];
+  // straight into a blob, which the browser may keep on disk, instead of holding every piece in the page's memory
   let got = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    got += value.length;
-    onBytes(got);
-  }
+  const counted = res.body.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(piece, out) {
+        got += piece.length;
+        onBytes(got);
+        out.enqueue(piece);
+      },
+    })
+  );
+  const blob = await new Response(counted, { headers: { "content-type": "application/zip" } }).blob();
   const cells = Number(res.headers.get("x-export-cells")) || part.maxCells * (part.groups?.length ?? 1);
-  return { blob: new Blob(chunks, { type: "application/zip" }), name, cells, next: res.headers.get("x-export-draw-next") };
+  return { blob, name, cells, next: res.headers.get("x-export-draw-next") };
 }
 
 export function saveBlob(blob: Blob, name: string): void {

@@ -6,7 +6,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { askCells } from "@/integrations/api/cells";
 import { useCellFields } from "@/lib/cell-fields";
 import { fmtCompact, fmtInt } from "@/lib/catalog-display";
-import { BIN_SAMPLES, BIN_STUDIES, DOWNLOAD_STUDIES, FILE_CELLS } from "@/lib/uniform";
+import { BIN_SAMPLES, BALANCED_BIN, BALANCED_MAX, BIN_STUDIES, DOWNLOAD_STUDIES, FILE_CELLS } from "@/lib/uniform";
 
 // How search works: where the home page's "Search every cell in under a second" leads. The searches below run in the
 // visitor's browser and show the time they took there (warm round trips measured 0.17 to 0.5 s on 2026-12-11).
@@ -127,12 +127,17 @@ const DocsSearch = () => {
             come together, so the sample is clustered at that scale.
           </li>
           <li>The seed is fixed: the same selection, asked again, gives the same cells. The files are joined into one in your browser.</li>
+          <li>
+            Balanced across studies gives each study the same number of cells, or all it has when that is fewer. It draws from at most {BALANCED_MAX} studies of one species and holds
+            up to {fmtInt((BALANCED_MAX / BALANCED_BIN) * FILE_CELLS)} cells. A question that says "balanced" or "evenly" picks it, and one that names a number of cells sets the amount.
+          </li>
           <li>A study's samples (open its row in the Studies table) download the same way, one sample at a time.</li>
         </ul>
         <p>
           From the API, <code className="code-inline">/api/cells/export</code> with <code className="code-inline">sampling=uniform</code> and{" "}
           <code className="code-inline">total_cells</code> draws the same way, one file per request; each answer's{" "}
-          <code className="code-inline">X-Export-Draw-Next</code> header is the <code className="code-inline">after</code> of the next file. Without it, the export and the
+          <code className="code-inline">X-Export-Draw-Next</code> header is the <code className="code-inline">after</code> of the next file. <code className="code-inline">sampling=balanced</code> gives one file of equal shares from at most {BALANCED_BIN}{" "}
+          studies. Without either, the export and the
           connector's export_cells spread up to 10,000 cells over at most 10 studies, giving each study a share first. Every call counts toward a daily limit on cells (
           <Link to="/docs/mcp#limits">Limits</Link>).
         </p>

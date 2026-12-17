@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { AccountMenu } from "@/components/auth/AccountMenu";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { Logo as SiteLogo } from "@/components/Logo";
-import { Check, coverText, Copy, fmt, fmtK, FoldHead, Logo, Num, Panel, Prompt, Q, RangeHist, Row, SearchMark, TreePanel, type Fold, type Headings } from "@/components/find/parts";
+import Footer from "@/components/Footer";
+import Navbar from "@/components/Navbar";
+import { Check, coverText, Copy, fmt, fmtK, FoldHead, Logo, Num, Panel, pctText, Prompt, Q, RangeHist, Row, SearchMark, TreePanel, type Fold } from "@/components/find/parts";
 import { Download } from "lucide-react";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { apiClient } from "@/integrations/api/client";
@@ -13,16 +13,16 @@ import { loadAtlas } from "@/lib/atlas";
 import { snapshotView, type Snapshot } from "@/lib/atlas-snapshot";
 import { choiceParams, choicesFrom, hasLink, withChoices } from "@/lib/choice-link";
 import { choicesWhere, describeChoices, describeFields, scoped, whereToChoices } from "@/lib/choices";
-import { ABSENCE, absenceLabel, AGE_BINS, AGE_TOP, ageText, cellHist, Cube, estimateQc, exactQc, FIELDS, logBins, NONE, noChoices, relaxHints, type CellSample, type Choices, type CubeWire, type Recount, type StudyRow } from "@/lib/cube";
-import { amountSteps, busy, downloadReach, runDownload, uniformParts, type DlState } from "@/lib/download";
+import { ABSENCE, absenceLabel, AGE_BINS, AGE_TOP, ageText, broadName, cellHist, Cube, estimateQc, exactQc, FIELDS, logBins, NONE, noChoices, relaxHints, type CellSample, type Choices, type CubeWire, type Recount, type StudyRow } from "@/lib/cube";
+import { amountSteps, balancedParts, balancedReach, busy, downloadReach, runDownload, uniformParts, type DlState } from "@/lib/download";
 import { offeredExamples, pickExample, type Example } from "@/lib/examples";
 import { aiSearches, ask, cellSample, downloads, FILE_LAYERS, FindError, fitParts, FREE_AI_SEARCHES, FREE_DOWNLOADS, LAYERS, rangeCount, recurringSides, type Comparison, type Part } from "@/lib/find-api";
-import { GITHUB_REPO } from "@/lib/install-snippets";
+import { readAmount } from "../../functions/_shared/cells/amount";
 import { stageStart } from "../../functions/_shared/life-stages";
-import { atlasLevels, DISEASE_HEADINGS, diseaseHeading, type Level } from "@/lib/levels";
+import { atlasLevels, type Level } from "@/lib/levels";
 import { MCP_URL } from "@/lib/mcp-snippets";
 import { promptFor } from "@/lib/prompt";
-import { DAILY_CELLS, DOWNLOAD_STUDIES, FILE_CELLS, type UniSample } from "@/lib/uniform";
+import { DAILY_CELLS, FILE_CELLS, type UniSample } from "@/lib/uniform";
 import SNAPSHOT from "@/generated/atlas-snapshot.json";
 import "@/styles/finder.css";
 
@@ -99,6 +99,10 @@ function useDebounced<T>(value: T, ms: number): T {
 
 const hasChoices = (c: Choices) => Object.values(c.out).some((s) => s.size) || c.studies.size > 0 || !!c.keep || !!c.age || !!c.year || !!c.noAge || c.low || !!c.umi || !!c.genes;
 
+/** A question that asks for even shares ("50,000 balanced macrophages"). */
+const BALANCED = /\b(balanced?|evenly|equally)\b/i;
+const NO_KEYS: ReadonlySet<number> = new Set();
+
 const plural = (n: number, one: string, many: string) => `${fmt(n)} ${n === 1 ? one : many}`;
 
 /** One field's missing cells, said as what they are: "70M cells have no tissue stated and are excluded." */
@@ -122,8 +126,6 @@ function setLine(cube: Cube, c: Choices, unplaced: string[]): string {
 /** Every field of the column, in its usual order (all always listed; only cell type opens by default). */
 const FIELD_ORDER = ["cell_type", "tissue", "tissue_general", "disease", "organism", "sex", "age", "development_stage", "donor_status", "sample_source", "perturbation", "perturbation_type", "perturbation_agent", "perturbation_role", "tumor_sample_type", "cell_line", "sorted", "ancestry", "assay", "assay_stated", "chemistry", "suspension_type", "year"];
 
-/** Disease lists its values under headings (src/lib/levels.ts), not as a tree. */
-const DISEASE_LIST: Headings = { order: DISEASE_HEADINGS, of: diseaseHeading };
 /** Development stages keep the order of development, whatever their counts. */
 const byStage = (l: Level) => stageStart(l.id, l.label);
 /** The panel that holds a field: age and development stage are one panel, the age chart over the stages. */
@@ -131,10 +133,12 @@ const panelOf = (key: string) => (key === "age" ? "development_stage" : key);
 const STAGE_PANEL = "Age and stage";
 
 /**
- * The panels of the column. Age is drawn in the development stage panel. Tissue lists its values under their organs, so Organ has a
- * panel of its own only while something is set in it (a question or a link that names an organ), to show and clear it.
+ * The panels of the column. Age is drawn in the development stage panel. Tissue lists its values under their organs, and Assay its
+ * versions under their assay, so Organ, Assay family and Chemistry say nothing more: each has a panel only while something is set in
+ * it (a question or a link that names one), to show and clear it.
  */
-const inRail = (key: string, c: Choices) => key !== "age" && (key !== "tissue_general" || !!c.out.tissue_general?.size);
+const FOLDED_IN = new Set(["tissue_general", "assay_stated", "chemistry"]);
+const inRail = (key: string, c: Choices) => key !== "age" && (!FOLDED_IN.has(key) || !!c.out[key]?.size);
 
 /** The fields with something set in them. */
 export function activeFields(c: Choices): string[] {
@@ -167,7 +171,7 @@ export default function Find() {
   const [text, setText] = useState(q);
   const [gate, setGate] = useState<null | "search" | "download">(null);
   useEffect(() => setText(q), [q]);
-  usePageMeta({ path: q ? `/search?${new URLSearchParams({ q })}` : "/", title: q ? `${q} · singlet.bio` : undefined });
+  usePageMeta({ path: q ? `/search?${new URLSearchParams({ q })}` : "/", title: q || (contrast ? "Compare cells" : "Search every cell") });
 
   // a suggestion picked at random on each visit (never the last one shown), drawn once the page is in the browser so the
   // prerendered page and the first paint agree (the line is hidden until then)
@@ -275,9 +279,11 @@ export default function Find() {
   }, [settled]);
 
   const [qcTick, setQcTick] = useState(0);
+  // a click checks its box at once; the recount, which takes longer, follows
+  const counted = useDeferredValue(choices);
   // qcTick: the per-cell range shares inside the cube changed
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const rc = useMemo<Recount | null>(() => (cube ? cube.recount(choices) : null), [cube, choices, qcTick]);
+  const rc = useMemo<Recount | null>(() => (cube ? cube.recount(counted) : null), [cube, counted, qcTick]);
   // until the atlas is here, the page is drawn from the counts made at build time
   const snap = useMemo(() => snapshotView(snapshot), []);
   const view = rc ?? snap.rc;
@@ -382,12 +388,13 @@ export default function Find() {
   // every value of a field checked, or none ("not recorded" too), so the visitor can check only what they want
   const setAll = (field: string, on: boolean) =>
     setChoices((c) => ({ ...c, out: { ...c.out, [field]: on ? new Set<number>() : new Set([...(levels[field] ?? []).map((v) => v.key), ...(rc?.fields[field] ?? []).map((v) => v.key), NONE]) } }));
-  const setCalls = (keys: number[], keep: boolean) =>
+  /** Check these values and no others of the field. */
+  const setOnly = (field: string, keys: number[]) =>
     setChoices((c) => {
-      const out = new Set(c.out.cell_type ?? []);
-      for (const k of keys) if (keep) out.delete(k);
-      else out.add(k);
-      return { ...c, out: { ...c.out, cell_type: out } };
+      const all = field === "cell_type" && cube ? cube.w.cell_types.map((_, i) => i) : [...(levels[field] ?? []).map((v) => v.key), ...(rc?.fields[field] ?? []).map((v) => v.key), NONE];
+      const out = new Set(all);
+      for (const k of keys) out.delete(k);
+      return { ...c, out: { ...c.out, [field]: out } };
     });
   const toggleStudy = (i: number) =>
     setChoices((c) => {
@@ -476,10 +483,12 @@ export default function Find() {
         onToggle={(k) => toggle(key, k)}
         onAll={(on) => setAll(key, on)}
         onSet={(keys, keep) => setKeys(key, keys, keep)}
+        onOnly={(keys) => setOnly(key, keys)}
+        out={choices.out[key] ?? NO_KEYS}
+        broad={(l) => broadName(key, l)}
         groups={groups.length ? groups : undefined}
         groupCells={view.groups?.[key]}
         groupCellsIn={view.groupsIn?.[key]}
-        headings={key === "disease" ? DISEASE_LIST : undefined}
         rank={key === "development_stage" ? byStage : undefined}
         noun={key === "development_stage" ? "stage" : undefined}
         set={key === "development_stage" && (choices.age || choices.noAge) ? `age ${ageSummary(choices)}` : undefined}
@@ -497,31 +506,24 @@ export default function Find() {
   }, [cube, atlasRc]);
   const reading = !!q && !example?.where && readQ.isFetching;
   const waiting = !!q && said?.q !== q && !readQ.error; // asked, and the boxes are not yet checked for it
+  // the whole atlas's counts are not the answer to a question, a comparison or a link that is still being read
+  const counting = !atlasQ.error && ((!!q && !linked && waiting) || (!cube && !wholeAtlas) || (!!contrast && !q && !comparison && !contrastQ.error));
   const err = readQ.error as FindError | null;
   const changed = hasChoices(choices);
   const hints = useMemo(() => (cube && rc && rc.cells === 0 ? relaxHints(cube, choices) : []), [cube, rc, choices]);
 
   return (
-    <div className="fx">
-      <header>
-        <div className="frame">
-          <Link to="/" className="mark" aria-label="singlet.bio home" onClick={startOver}>
-            <SiteLogo variant="lockup" theme="light" height={22} link={false} />
-          </Link>
-          <nav>
-            <Link to="/docs">Docs</Link>
-            <a href={GITHUB_REPO} target="_blank" rel="noreferrer">
-              <Logo name="github" size={15} />
-              GitHub
-            </a>
-            <AccountMenu />
-          </nav>
-        </div>
-      </header>
+    <div className="min-h-screen flex flex-col">
+    <a href="#found" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-background focus:p-3">
+      Skip to the cells found
+    </a>
+    <Navbar />
+    <div className="fx flex-1">
       <main>
         <div className="frame">
           <div className="sheet">
             <div className="top">
+              <h1 className="sr-only">Search cells</h1>
               <Prompt value={text} onChange={setText} onSubmit={() => submit()} busy={reading} placeholder="Describe the cells you need" />
               <div className="said" aria-live="polite">
                 {q ? (
@@ -537,7 +539,7 @@ export default function Find() {
                       {said?.line}
                     </span>
                   ) : (
-                    <Chips words={describeFields(cube, choices, 2, rc ?? undefined)} unplaced={said?.unplaced ?? []} asked onOpen={showField} onClear={clearField} onReset={changed ? startOver : undefined} />
+                    <Chips words={describeFields(cube, choices, 2, rc ?? undefined)} unplaced={(said?.unplaced ?? []).filter((w) => !BALANCED.test(w))} asked onOpen={showField} onClear={clearField} onReset={changed ? startOver : undefined} />
                   )
                 ) : contrast ? (
                   contrastQ.error ? (
@@ -576,10 +578,10 @@ export default function Find() {
                   </span>
                 )}
               </div>
-              <div className="headline">
-                <Num className="n" value={head.cells} />
+              <div className="headline" id="found" aria-busy={counting}>
+                {counting ? <span className="n" aria-label="Counting">…</span> : <Num className="n" value={head.cells} />}
                 <span className="of">
-                  cells · {fmt(head.samples)} samples · {plural(head.studies, "study", "studies")}
+                  cells{!counting && <> · {fmt(head.samples)} samples · {plural(head.studies, "study", "studies")}</>}
                   {cube?.qcBasis === "estimate" && " · about, until the cell index counts the ranges"}
                 </span>
                 {!rc ? (
@@ -638,7 +640,7 @@ export default function Find() {
             <aside ref={sideRef} className={`side${rc && cube ? "" : " wait"}`} aria-busy={!rc} aria-label="Fields">
               {[...lead, ...FIELD_ORDER.filter((k) => !lead.includes(k))].filter((k) => inRail(k, choices)).map((k) =>
                 k === "cell_type" ? (
-                  <TreePanel key={k} cube={cube ?? snap.tree} rc={view} atlasTree={atlasRc.ctTree} atlasOwn={atlasRc.ctOwn} cover={ctCover} total={total} onSet={setCalls} opened={opened} setOpened={setOpened} fold={foldOf("cell_type")} />
+                  <TreePanel key={k} cube={cube ?? snap.tree} rc={view} atlasTree={atlasRc.ctTree} atlasOwn={atlasRc.ctOwn} cover={ctCover} total={total} checkedOut={cube ? (choices.out.cell_type ?? NO_KEYS) : undefined} onSet={(keys, keep) => setKeys("cell_type", keys, keep)} onOnly={(keys) => setOnly("cell_type", keys)} opened={opened} setOpened={setOpened} fold={foldOf("cell_type")} />
                 ) : k === "development_stage" ? (
                   panel(k, <AgeChart rc={view} atlas={atlasRc} choices={choices} setChoices={setChoices} total={total} />)
                 ) : k === "year" ? (
@@ -650,7 +652,7 @@ export default function Find() {
             </aside>
             <div className="getcol" ref={getRef}>
               {cube && rc ? (
-                <Rail cube={cube} rc={rc} choices={choices} setChoices={setChoices} sample={sample} sampleLoading={!!scan && sampleQ.isLoading} scanOk={!!scanKey} comparison={comparison} signedIn={!!user} onGate={() => setGate("download")} gated={gateDownload} layers={layers} setLayers={setLayers} />
+                <Rail cube={cube} rc={rc} choices={choices} setChoices={setChoices} sample={sample} sampleLoading={!!scan && sampleQ.isLoading} scanOk={!!scanKey} comparison={comparison} question={q} signedIn={!!user} onGate={() => setGate("download")} gated={gateDownload} layers={layers} setLayers={setLayers} />
               ) : (
                 <RailWaiting />
               )}
@@ -661,28 +663,6 @@ export default function Find() {
           </div>
         </div>
       </main>
-      <footer className="foot">
-        <div className="frame">
-          <span className="r">
-            <Link to="/data-license" className="u">
-              Data CC0
-            </Link>
-            {" · "}
-            <a href={`${GITHUB_REPO}/blob/main/LICENSE`} target="_blank" rel="noreferrer" className="u">
-              Code MIT
-            </a>
-            {" · "}
-            <span>singlet.bio is developed and maintained by the DeBruine Lab, Grand Valley State University · </span>
-            <Link to="/docs#citation" className="u">
-              Cite
-            </Link>
-            {" · "}
-            <a href={GITHUB_REPO} target="_blank" rel="noreferrer" className="u">
-              GitHub
-            </a>
-          </span>
-        </div>
-      </footer>
       {gate && (
         <div className="modal" role="dialog" aria-modal="true" onClick={() => setGate(null)}>
           <div onClick={(e) => e.stopPropagation()}>
@@ -716,6 +696,8 @@ export default function Find() {
           </div>
         </div>
       )}
+    </div>
+    <Footer />
     </div>
   );
 }
@@ -1146,6 +1128,7 @@ function fileBodies(plan: Part[]): { body: Record<string, unknown>; cells: numbe
       where: p.where ?? null,
       ...(p.groups ? { groups: p.groups.map((g) => ({ name: g.name, where: g.where })) } : {}),
       ...(p.low ? { include_low_qc: true } : {}),
+      ...(p.even ? { sampling: "balanced" } : {}),
       ...(p.draw ? { sampling: "uniform", total_cells: p.draw.total, ...(p.draw.studies ? { download_studies: p.draw.studies } : {}) } : {}),
     },
     cells: p.maxCells + (p.draw?.rest ?? 0),
@@ -1225,6 +1208,7 @@ function Rail({
   sampleLoading,
   scanOk,
   comparison,
+  question,
   signedIn,
   onGate,
   gated,
@@ -1239,6 +1223,8 @@ function Rail({
   sampleLoading: boolean;
   scanOk: boolean;
   comparison?: Comparison;
+  /** the question asked: it may say how many cells, and whether to balance them */
+  question: string;
   signedIn: boolean;
   onGate: () => void;
   gated: () => boolean;
@@ -1249,11 +1235,26 @@ function Rail({
   const [tab, setTab] = useState("claude");
   const [lang, setLang] = useState<"python" | "r">("python");
   const [want, setWant] = useState(10000);
+  // each study the same number of cells, or every cell the same chance
+  const [even, setEven] = useState(false);
+  useEffect(() => {
+    const said = readAmount(question).amount;
+    if (said) setWant(said);
+    setEven(BALANCED.test(question));
+  }, [question]);
   const [dl, setDl] = useState<DlState>({ kind: "idle" });
   // how to open the file folds under the button, and opens once a download has started
   const [openIt, setOpenIt] = useState(false);
   useEffect(() => {
     if (dl.kind !== "idle" && dl.kind !== "error") setOpenIt(true);
+  }, [dl.kind]);
+  // how long the first bytes have taken
+  const [waited, setWaited] = useState(0);
+  useEffect(() => {
+    setWaited(0);
+    if (dl.kind !== "getting") return;
+    const t = setInterval(() => setWaited((s) => s + 1), 1000);
+    return () => clearInterval(t);
   }, [dl.kind]);
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
@@ -1264,8 +1265,9 @@ function Rail({
   const low = choices.low;
   const uni = useMemo(() => uniSamples(cube, rc), [cube, rc]);
   // a download draws from at most DOWNLOAD_STUDIES studies: what those hold is the most it offers
-  const reach = useMemo(() => downloadReach(uni, where, low), [uni, where, low]);
-  const steps = amountSteps(reach.cells);
+  const balanced = even && !groups;
+  const reach = useMemo(() => (balanced ? balancedReach(uni, where, low) : downloadReach(uni, where, low)), [balanced, uni, where, low]);
+  const steps = amountSteps(reach.cells, want);
   const cap = steps[steps.length - 1];
   const target = Math.min(want, cap);
   const pos = Math.max(0, steps.findIndex((s) => s >= target));
@@ -1298,16 +1300,28 @@ function Rail({
     else if (groups && target <= FILE_CELLS) {
       // one file, a share for each group (split into a file per group if it is too much to read at once)
       parts = [{ where, maxCells: perGroup, low, groups: groups.map((g) => ({ name: g.name, where: g.where ? (where ? { and: [where, g.where] } : g.where) : scoped(where, g.gsms), gsms: g.gsms })) }];
-    } else parts = uniformParts(uni, target, where, low);
+    } else parts = balanced ? balancedParts(uni, target, where, low) : uniformParts(uni, target, where, low);
     // files the export would refuse for holding too many values (dense cells), split before asking
     const genesOf = (gsm: string) => Number(cube.w.samples.genes?.[gIdx.get(gsm) ?? -1]) || 2000;
     return fitParts(parts, genesOf, cellsOf, equal);
-  }, [where, low, cube, rc, uni, groups, target, perGroup, equal, gIdx, cellsOf]);
-  // the studies the cells will come from
+  }, [where, low, cube, rc, uni, groups, balanced, target, perGroup, equal, gIdx, cellsOf]);
+  // the studies and samples the cells will come from, and the largest study's part of them
   const spread = useMemo(() => {
-    const st = new Set<number>();
-    for (const p of plan) for (const x of p.samples ?? p.groups?.flatMap((g) => (g.gsms ?? []).map((gsm) => ({ gsm }))) ?? []) st.add(cube.w.samples.study[gIdx.get(x.gsm) ?? -1]);
-    return st.size;
+    const st = new Map<number, number>();
+    const samples = new Set<string>();
+    for (const p of plan) {
+      const xs = p.samples ?? [];
+      const all = xs.reduce((a, x) => a + x.cells, 0) || 1;
+      const studies = new Set(xs.map((x) => cube.w.samples.study[gIdx.get(x.gsm) ?? -1]));
+      for (const x of xs) {
+        const s = cube.w.samples.study[gIdx.get(x.gsm) ?? -1];
+        samples.add(x.gsm);
+        const take = p.maxCells + (p.draw?.rest ?? 0);
+        st.set(s, (st.get(s) ?? 0) + (p.even ? take / studies.size / xs.filter((y) => cube.w.samples.study[gIdx.get(y.gsm) ?? -1] === s).length : (take * x.cells) / all));
+      }
+    }
+    const sum = [...st.values()].reduce((a, b) => a + b, 0);
+    return { studies: st.size, samples: samples.size, top: sum ? Math.max(...st.values()) / sum : 0 };
   }, [plan, cube, gIdx]);
   const shown = groups && target <= FILE_CELLS ? plan.reduce((a, p) => a + (p.groups ?? []).reduce((k, g) => k + Math.min(p.maxCells, (g.gsms ?? []).reduce((n, x) => n + cellsOf(x), 0)), 0), 0) : target;
   const download = async () => {
@@ -1358,7 +1372,7 @@ function Rail({
                     <Num value={shown} />
                   </b>
                 </div>
-                <input type="range" className="one" min={0} max={steps.length - 1} value={pos} aria-label="Cells to download" style={{ ["--p" as string]: `${steps.length > 1 ? (100 * pos) / (steps.length - 1) : 100}%` }} onChange={(e) => setWant(steps[Number(e.target.value)])} />
+                <input type="range" className="one" min={0} max={steps.length - 1} value={pos} aria-label="Cells to download" aria-valuetext={`${fmt(shown)} cells`} style={{ ["--p" as string]: `${steps.length > 1 ? (100 * pos) / (steps.length - 1) : 100}%` }} onChange={(e) => setWant(steps[Number(e.target.value)])} />
                 {groups ? (
                   <div className="cap" style={{ textAlign: "left" }}>
                     {target <= FILE_CELLS ? (
@@ -1371,14 +1385,21 @@ function Rail({
                     )}
                   </div>
                 ) : (
-                  <p className="tip" hidden={!rc.cells}>
-                    Drawn at random from {fmt(spread)} of {plural(reach.of || rc.studies, "study", "studies")}
-                    {reach.of > DOWNLOAD_STUDIES && <> · {DOWNLOAD_STUDIES} at most</>}
-                    <Q
-                      to="/docs/search#sample"
-                      title={reach.of > DOWNLOAD_STUDIES ? `A download draws from at most ${DOWNLOAD_STUDIES} studies, picked at random; every cell of those has the same chance` : "Every cell of your selection has the same chance to be drawn"}
-                    />
-                  </p>
+                  <>
+                    <div className="draw" role="radiogroup" aria-label="How the cells are drawn" hidden={!rc.cells || rc.studies < 2}>
+                      <label>
+                        <input type="radio" name="draw" checked={!even} onChange={() => setEven(false)} /> Every cell the same chance
+                      </label>
+                      <label>
+                        <input type="radio" name="draw" checked={even} onChange={() => setEven(true)} /> Balanced across studies
+                      </label>
+                    </div>
+                    <p className="tip" hidden={!rc.cells}>
+                      From {plural(spread.samples, "sample", "samples")} in {fmt(spread.studies)} of {plural(reach.of || rc.studies, "study", "studies")}.
+                      {balanced ? <> About {fmt(target / Math.max(1, spread.studies))} cells from each study, fewer where a study has fewer.</> : spread.studies > 1 && spread.top >= 0.25 && <> About {pctText(spread.top)} of them from the largest study.</>}
+                      <Q to="/docs/search#sample" title="How the cells of a download are drawn" />
+                    </p>
+                  </>
                 )}
                 {!groups && shown > (signedIn ? DAILY_CELLS.signedIn : DAILY_CELLS.anon) && (
                   <p className="tip daily">
@@ -1404,7 +1425,7 @@ function Rail({
                 {dl.kind === "getting" && (
                   <>
                     <SearchMark size={14} busy light />
-                    Getting cells{dl.parts > 1 ? ` · file ${dl.part} of ${dl.parts}` : ""}
+                    Finding the cells{waited >= 5 ? ` · ${waited} s` : ""}{dl.parts > 1 ? ` · file ${dl.part} of ${dl.parts}` : ""}
                   </>
                 )}
                 {dl.kind === "downloading" && (
@@ -1423,6 +1444,8 @@ function Rail({
                 {dl.kind === "done" && <>✓ Downloaded · {fmt(dl.cells)} cells{dl.apart ? ` in ${dl.files.length} files` : " in one file"}</>}
               </button>
               {dl.kind === "error" && <p className="err">{dl.message}</p>}
+              {dl.kind === "getting" && waited >= 5 && <p className="tip">The cells are read from each sample's own file before the download starts, which can take a minute.</p>}
+              {dl.kind === "done" && dl.cells < 0.98 * shown && <p className="tip">The samples drawn gave {fmt(dl.cells)} of the {fmt(shown)} cells asked for.</p>}
             </div>
             <details className={`open${dl.kind === "done" ? " now" : ""}`} open={openIt} onToggle={(e) => setOpenIt((e.target as HTMLDetailsElement).open)}>
               <summary>Then open it in Python or R</summary>

@@ -67,6 +67,8 @@ function GroupRow({ g, hold }: { g: RecurringGroup; hold: Covariate[] }) {
   const [open, setOpen] = useState(false);
   const detail = useQuery({ queryKey: ["recurring-detail", g.key, hold.join(",")], queryFn: ({ signal }) => fetchRecurring(hold, g.studies, g.key, signal), enabled: open, staleTime: 300_000, retry: false });
   const d: Detail = detail.data?.detail;
+  // a study can make the same comparison more than once
+  const studies = [...new Map(g.members.map((m) => [m.gse_id, m])).values()];
   return (
     <li className="surface p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -82,19 +84,19 @@ function GroupRow({ g, hold }: { g: RecurringGroup; hold: Covariate[] }) {
         {fmtInt(g.cells.test)} test cells in {fmtInt(g.samples.test)} samples · {fmtInt(g.cells.reference)} reference cells in {fmtInt(g.samples.reference)} samples
       </p>
       <p className="mt-1 text-[13.5px]">
-        {g.members.slice(0, 8).map((m, i) => (
-          <span key={m.contrast_id}>
+        {studies.slice(0, 8).map((m, i) => (
+          <span key={m.gse_id}>
             {i > 0 && ", "}
             <Link to={`/study/${m.gse_id}`} className="text-primary underline underline-offset-2">
               {m.gse_id}
             </Link>
           </span>
         ))}
-        {g.members.length > 8 && <span className="text-muted-foreground"> and {g.members.length - 8} more</span>}
+        {studies.length > 8 && <span className="text-muted-foreground"> and {studies.length - 8} more</span>}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         {g.where && (
-          <Link className="sc-action" to={`/search?${new URLSearchParams({ contrast: g.key, hold: hold.join(",") })}`}>
+          <Link className="sc-action" aria-label={`Compare these cells: ${g.test} vs ${g.reference}`} to={`/search?${new URLSearchParams({ contrast: g.key, hold: hold.join(",") })}`}>
             Compare these cells
           </Link>
         )}

@@ -7,8 +7,10 @@
  * shows what it would add back. Per-cell ranges are not in the rows: `qc` holds, per (sample, cell type, sex), the share
  * of cells inside the ranges, first estimated from a sample of cells and then replaced by the cell index's exact count.
  */
+import type { DiseaseNode } from "../../functions/_shared/disease-groups";
 import { stageGroups } from "../../functions/_shared/life-stages";
 import { chemistryLabel } from "../../functions/_shared/chemistry";
+import { ASSAY_BY_CHEMISTRY, EFO_TERMS } from "../../functions/_shared/ontology-fields";
 import { acyclicParents } from "../../functions/_shared/cells/ct-tree";
 
 export interface CubeWire {
@@ -33,8 +35,8 @@ export interface CubeWire {
   cell_type_above?: Record<string, string[]>;
   /** the organ each tissue rolls up to, by term id: the same roll-up as the `tissue_general` field */
   tissue_organ?: Record<string, string>;
-  /** the group each disease is listed under, by term id (functions/_shared/disease-groups.ts) */
-  disease_group?: Record<string, string>;
+  /** the diseases as a tree: groups, MONDO branches and diseases with others under them (functions/_shared/disease-groups.ts) */
+  disease_tree?: DiseaseNode[];
 }
 
 /** A field the page shows as a panel of values. `level` says whether a value belongs to a cell or to its sample. */
@@ -445,7 +447,7 @@ export class Cube {
    * What a panel's find box matches for a value, besides its label: the id, the synonyms, and where the term sits. A cell type's path
    * is its parents in the tree; another term's is its ancestors (general first). Null where the atlas carries none of it.
    */
-  termInfo(field: string, key: number): { id: string | null; syn: string[]; path: string[]; group?: string } | null {
+  termInfo(field: string, key: number): { id: string | null; syn: string[]; path: string[] } | null {
     if (key === NONE) return null;
     const id = this.id(field, key);
     if (!id) return null;
@@ -457,9 +459,16 @@ export class Cube {
       const above = (this.w.cell_type_anc?.[key] ?? []).flatMap((a) => this.w.cell_type_above?.[a] ?? []);
       if (above.length) syn.push(...above.filter((s) => !syn.includes(s)));
       for (let p = this.ctParent[key], n = 0; p >= 0 && n < 12; p = this.ctParent[p], n++) path.unshift(this.w.cell_types[p].label);
-    } else path = (this.w.term_anc?.[id] ?? []).map((a) => this.w.anc_labels?.[a] ?? a);
-    const group = field === "disease" ? this.w.disease_group?.[id] : undefined;
-    return { id, syn, path, ...(group ? { group } : {}) };
+    } else {
+      // where the panel lists it, when the panel is a tree; otherwise the ontology's terms above it
+      const gs = this.groupsOf(field);
+      let at = gs.reduce((best, g, i) => (g.id !== id && g.keys.includes(key) && (best < 0 || g.keys.length <= gs[best].keys.length) ? i : best), -1);
+      if (at < 0) path = gs.length ? [] : (this.w.term_anc?.[id] ?? []).map((a) => this.w.anc_labels?.[a] ?? a);
+      for (; at >= 0; at = gs[at].parent ?? -1) path.unshift(gs[at].label);
+    }
+    // the pipeline's chemistry codes ("10xv3") find the assay they stand for
+    if (field === "assay") syn.push(...Object.entries(ASSAY_BY_CHEMISTRY).flatMap(([code, t]) => (t === id ? [code.toLowerCase()] : [])));
+    return { id, syn, path };
   }
 
   private groupMemo = new Map<string, { id: string | null; label: string; keys: number[]; parent?: number }[]>();
@@ -468,6 +477,8 @@ export class Cube {
    * (the curated roll-up, `tissue_general`, which the atlas states per tissue), so an organ's count here is the Organ field's. The many
    * UBERON nodes between an organ and a tissue that hold no cells are not listed: only values the atlas has. Empty when the atlas
    * carries no roll-up.
+   *
+   * Disease: groups, MONDO branches and the diseases under them. Assay: the versions of 10x 3' and 10x 5' under each.
    *
    * Development stage: the HsapDv stages in order of development (functions/_shared/life-stages.ts), each group naming the one it is in.
    */
@@ -481,6 +492,15 @@ export class Cube {
       out = (this.w.terms.tissue_general ?? [])
         .map(([id, label]) => ({ id, label, keys: terms.flatMap(([t], k) => (organ[t] === id ? [k] : [])) }))
         .filter((g) => g.keys.length);
+    }
+    if (field === "disease") out = this.w.disease_tree ?? [];
+    if (field === "assay") {
+      // the versions of a 10x assay under it, as EFO has them; an assay with one version, or none, is a row of its own
+      const terms = this.w.terms[TERM_FIELDS.assay] ?? [];
+      for (const id of ["EFO:0030003", "EFO:0030004"]) {
+        const keys = terms.flatMap(([t], k) => (t === id || EFO_TERMS[t]?.parents.includes(id) ? [k] : []));
+        if (keys.length > 1) out.push({ id, label: id === "EFO:0030003" ? "10x 3'" : "10x 5'", keys });
+      }
     }
     if (field === "development_stage") out = stageGroups((this.w.terms.development_stage ?? []).map(([id, label], key) => ({ key, id, label })));
     this.groupMemo.set(field, out);
@@ -714,6 +734,15 @@ export function relaxHints(cube: Cube, c: Choices): { what: string; cells: numbe
     .sort((a, b) => b.cells - a.cells)
     .slice(0, 4);
 }
+
+/** What a value is called inside its own group: the sample says lung, and not which part of it. */
+const BROAD: Record<string, (label: string) => string> = {
+  tissue: (l) => `${l}, part not stated`,
+  disease: (l) => `${l}, type not stated`,
+  development_stage: () => "no exact age",
+  assay: (l) => `${l}, version not stated`,
+};
+export const broadName = (field: string, label: string): string => BROAD[field]?.(label) ?? label;
 
 export function ancestryLabel(l: string): string {
   return l

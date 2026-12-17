@@ -49,6 +49,10 @@ export const SPREAD_SEED = 0;
 export const SPREAD_RULE =
   "A sample spread across studies: each study gets at least a quarter of an equal share of the cells (or all it has), the rest in proportion to its matching cells. At most 10 studies (those with the most matching cells) and 16 samples per file, fewer when they are large; within a study, cells come from its drawn samples in proportion to their matching cells. Cells are drawn at random with a fixed seed, in runs of neighboring cells, so the same request gives the same file.";
 
+/** Studies a balanced file draws from: one cell-index request each, so every study gives its own share. */
+export const BALANCED_STUDIES = FILE_REQUESTS;
+export const BALANCED_RULE = `The same number of cells from each study (all it has, when fewer; the others make up the difference). At most ${FILE_REQUESTS} studies (those with the most matching cells) and 16 samples per file, fewer when they are large; within a study, cells come from its drawn samples in proportion to their matching cells. Cells are drawn at random with a fixed seed, in runs of neighboring cells, so the same request gives the same file.`;
+
 /** A matching sample: its matching cells, and the rows the cell index returns for it (all its cells when the filter is applied here). */
 export interface SpreadSample {
   si: number;
@@ -189,7 +193,7 @@ export function pickSamples<T>(ranked: T[], k: number): T[] {
  * Where each group's cells come from: the studies, the samples drawn from and each sample's share (the rule in the file comment).
  * `groups` are each group's matching samples (one organism); `cellsPerGroup` the cells each group should give. Pure.
  */
-export function planSpread(groups: SpreadSample[][], cellsPerGroup: number, o: { maxStudies?: number; maxSamples?: number; maxSampleCells?: number } = {}): GroupSpread[] {
+export function planSpread(groups: SpreadSample[][], cellsPerGroup: number, o: { maxStudies?: number; maxSamples?: number; maxSampleCells?: number; /** every study the same share, not at least a quarter of one */ balanced?: boolean } = {}): GroupSpread[] {
   const studyRows = groups.map(studiesOf);
   const chosen = chooseStudies(
     studyRows.map((rows) => rows.map((r) => ({ gse: r.gse, cells: r.cells }))),
@@ -221,9 +225,9 @@ export function planSpread(groups: SpreadSample[][], cellsPerGroup: number, o: {
     const k = mine.length;
     const studyQuota = apportion(
       cellsPerGroup,
-      mine.map((r) => r.cells),
+      mine.map((r) => (o.balanced ? 1 : r.cells)),
       capacity,
-      k ? Math.floor(cellsPerGroup / (4 * k)) : 0
+      k && !o.balanced ? Math.floor(cellsPerGroup / (4 * k)) : 0
     );
     const samples: PlannedSample[] = [];
     const studies: PlannedStudy[] = mine.map((r, i) => {
@@ -258,7 +262,7 @@ export const BAND = 1.5;
  * sample's exact count around its share. When the filter is applied here the index draws from every cell of the samples, so the
  * request asks for more in proportion.
  */
-export function planRequests(samples: PlannedSample[], maxRequests: number): SpreadRequest[] {
+export function planRequests(samples: PlannedSample[], maxRequests: number, band = BAND): SpreadRequest[] {
   const studies = new Map<string, PlannedSample[]>();
   for (const s of samples) if (s.quota > 0 && s.cells > 0) (studies.get(s.gse) ?? studies.set(s.gse, []).get(s.gse)!).push(s);
   const rows = [...studies.entries()]
@@ -271,7 +275,7 @@ export function planRequests(samples: PlannedSample[], maxRequests: number): Spr
   const bands: (typeof rows)[] = [];
   for (const x of rows) {
     const cur = bands[bands.length - 1];
-    if (cur && (x.r * BAND >= cur[0].r || bands.length >= Math.max(1, maxRequests))) cur.push(x);
+    if (cur && (x.r * band >= cur[0].r || bands.length >= Math.max(1, maxRequests))) cur.push(x);
     else bands.push([x]);
   }
   return bands.map((b) => ({
@@ -396,17 +400,17 @@ export function spreadLimits(narrow: boolean): { maxStudies: number; maxSamples:
   return narrow ? { maxStudies: Math.ceil(FILE_STUDIES / 2), maxSamples: FILE_SAMPLES / 2, minSampleCells: 30_000 } : { maxStudies: FILE_STUDIES, maxSamples: FILE_SAMPLES, minSampleCells: 60_000 };
 }
 
-export async function spreadCells(groups: SpreadGroupInput[], cellsPerGroup: number, idx: CellIndex, facts: SampleFacts, o: SpreadFetchOpts & { narrow?: boolean }): Promise<SpreadResult[]> {
+export async function spreadCells(groups: SpreadGroupInput[], cellsPerGroup: number, idx: CellIndex, facts: SampleFacts, o: SpreadFetchOpts & { narrow?: boolean; balanced?: boolean }): Promise<SpreadResult[]> {
   const lim = spreadLimits(!!o.narrow);
   // the cells of the samples drawn from, as far as the file's bytes allow after the cells kept (at least a few samples' worth)
   const maxSampleCells = Math.max(lim.minSampleCells, (FILE_BYTES - CELL_BYTES * cellsPerGroup * groups.length) / SAMPLE_BYTES);
   const plans = planSpread(
     groups.map((g) => g.samples),
     cellsPerGroup,
-    { maxSampleCells, maxStudies: lim.maxStudies, maxSamples: lim.maxSamples }
+    { maxSampleCells, maxStudies: o.balanced ? BALANCED_STUDIES : lim.maxStudies, maxSamples: lim.maxSamples, balanced: o.balanced }
   );
   const perGroup = Math.max(1, Math.floor(FILE_REQUESTS / Math.max(1, groups.length)));
-  const reqs = plans.map((p) => planRequests(p.samples, perGroup));
+  const reqs = plans.map((p) => planRequests(p.samples, perGroup, o.balanced ? 1 : BAND));
   const answers = await Promise.all(reqs.map((rs, g) => Promise.all(rs.map((r) => fetchCells(r, groups[g].where, groups[g].push, idx, facts, o)))));
   return plans.map((plan, g) => {
     const got = new Map<string, number[]>();

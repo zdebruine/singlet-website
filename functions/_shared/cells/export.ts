@@ -37,7 +37,7 @@ import { canonicalWhere, cellPushdown, joinOf, parseWhere, QueryError, rowScanWh
 import { DONOR_STATUS, TISSUE_TYPES, TUMOR_SAMPLE_TYPES, type SampleFacts } from "./sample-facts";
 import { cellLineOf, CULTURED_CELL } from "./cell-lines";
 import { PAGE_CELLS_MAX, slicePage, startCursor, type SlicePage } from "./slice";
-import { SPREAD_RULE, SPREAD_SEED, spreadCells, type SpreadGroupInput, type SpreadResult, type SpreadSample } from "./spread";
+import { BALANCED_RULE, SPREAD_RULE, SPREAD_SEED, spreadCells, type SpreadGroupInput, type SpreadResult, type SpreadSample } from "./spread";
 import { parseStudies, parseTotal, UNIFORM_RULE, UNIFORM_SEED, uniformCells } from "./uniform";
 
 export const EXPORT_DEFAULT_CELLS = 2000;
@@ -53,7 +53,7 @@ export interface ExportRequest {
   /** Named filters exported together (one matrix, a group per cell); null for the usual one filter. */
   groups: ExportGroup[] | null;
   /** "spread" (the default: ./spread.ts) or "uniform" (./uniform.ts: every matching cell equally likely; what the site asks for) */
-  sampling: "spread" | "uniform";
+  sampling: "spread" | "uniform" | "balanced";
   /** uniform: the previous file's X-Export-Draw-Next, to continue the same draw */
   after: string | null;
   /** cells of the whole download this file belongs to (the site's chain of files) */
@@ -112,7 +112,8 @@ export function parseExportRequest(url: URL, body: Record<string, unknown> | nul
   const groups = parseGroups(get("groups"));
   if (groups && format !== "mtx") throw new QueryError("Groups are exported as files (format=mtx).");
   const sampling = String(get("sampling") ?? "spread");
-  if (sampling !== "spread" && sampling !== "uniform") throw new QueryError("sampling is spread (the default) or uniform.");
+  if (sampling !== "spread" && sampling !== "uniform" && sampling !== "balanced") throw new QueryError("sampling is spread (the default), balanced (the same number of cells from each study) or uniform.");
+  if (sampling === "balanced" && (groups || p.cursor)) throw new QueryError("A balanced sample is one filter without a cursor.");
   if (sampling === "uniform" && (groups || p.cursor)) throw new QueryError("A uniform sample is one filter without a cursor (continue it with `after`).");
   const a = get("after");
   const after = sampling === "uniform" && typeof a === "string" && a ? a : null;
@@ -306,12 +307,13 @@ export async function planExport(env: AppEnv, identity: Identity, waitUntil: Wai
   } else {
     const t0 = Date.now();
     const sp = spreadInputs([{ where, result: r }], inputs.idx, inputs.facts);
-    const [res] = await spreadCells(sp.groups, er.maxCells, inputs.idx, inputs.facts, { headers, narrow });
+    const [res] = await spreadCells(sp.groups, er.maxCells, inputs.idx, inputs.facts, { headers, narrow, balanced: er.sampling === "balanced" });
     const got = res.cells.reduce((n, [, c]) => n + c.length, 0);
     const next = got >= r.totals.cells ? null : await startCursor(query, inputs.idx);
     const gse = Object.fromEntries(res.plan.samples.map((s) => [s.gsm, s.gse]));
     page = sampledPage(where, query, r, inputs.idx, res.cells, gse, res.plan.quota, next, sp.groups[0].push ? "index" : "here", Date.now() - t0);
     sampling = samplingNote([res], sp.organism, {
+      ...(er.sampling === "balanced" ? { method: "balanced across studies", rule: BALANCED_RULE } : {}),
       cells: got,
       studies_matching: r.totals.studies,
       samples_matching: r.totals.samples,
@@ -319,7 +321,7 @@ export async function planExport(env: AppEnv, identity: Identity, waitUntil: Wai
       next: next ? "`next` starts the walk through every matching cell in accession order, file by file; it holds this file's cells again." : null,
     });
   }
-  const name = `singlet_cells_${await hash8(canonicalWhere(where) + "|" + query.include_low_qc + "|" + (er.genes ?? []).join(",") + (er.sampling === "uniform" ? "|uniform" : ""))}${er.p.cursor ? `_${await hash8(er.p.cursor)}` : er.after ? `_${await hash8(er.after)}` : ""}`;
+  const name = `singlet_cells_${await hash8(canonicalWhere(where) + "|" + query.include_low_qc + "|" + (er.genes ?? []).join(",") + (er.sampling === "balanced" ? "|balanced" : er.sampling === "uniform" ? "|uniform" : ""))}${er.p.cursor ? `_${await hash8(er.p.cursor)}` : er.after ? `_${await hash8(er.after)}` : ""}`;
   const gsms = page.cells.map((c) => c[0]);
   const body = {
     version: page.index_version,

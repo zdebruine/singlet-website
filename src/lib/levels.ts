@@ -3,8 +3,7 @@
  * (most cells first by default, or as the visitor sorts), so checking and unchecking never moves a row; values with no cells in the
  * current selection stay, dimmed, with 0. Pure: src/components/find/parts.tsx draws the rows.
  */
-import { DISEASE_GROUPS } from "../../functions/_shared/disease-groups";
-import { HEALTHY, NONE, type Value } from "./cube";
+import { NONE, type Value } from "./cube";
 
 export type SortBy = "most" | "fewest" | "az" | "za";
 
@@ -34,8 +33,6 @@ export interface Level {
   id?: string | null;
   syn?: string[];
   path?: string[];
-  /** a disease's heading */
-  group?: string;
 }
 
 export interface LevelRow extends Level {
@@ -47,13 +44,13 @@ export interface LevelRow extends Level {
 }
 
 /** What the find box knows of a value: see Cube.termInfo. */
-export type InfoOf = (key: number) => { id: string | null; syn: string[]; path: string[]; group?: string } | null;
+export type InfoOf = (key: number) => { id: string | null; syn: string[]; path: string[] } | null;
 
 /** The atlas's values of a field (a recount with every box checked). */
 export function atlasLevels(values: Value[] | undefined, info?: InfoOf): Level[] {
   return (values ?? []).map((v) => {
     const i = info?.(v.key);
-    return { key: v.key, label: v.label, atlas: v.cells, ...(i ? { id: i.id ?? v.id ?? null, syn: i.syn, path: i.path, ...(i.group ? { group: i.group } : {}) } : v.id ? { id: v.id } : {}) };
+    return { key: v.key, label: v.label, atlas: v.cells, ...(i ? { id: i.id ?? v.id ?? null, syn: i.syn, path: i.path } : v.id ? { id: v.id } : {}) };
   });
 }
 
@@ -146,14 +143,14 @@ export function levelRows(levels: Level[], values: Value[], sort: SortBy, o: { h
   return [...rows, ...none];
 }
 
-// ── headings for the lists that are not trees ──────────────────────────────────
-
-/**
- * Disease is a flat list, most cells first, under a few headings people look diseases up by. Not a MONDO tree: its upper levels are
- * not how anyone finds IPF or AML (type a name or a synonym instead). The atlas says which heading each disease goes under
- * (functions/_shared/disease-groups.ts works it out from the MONDO ids).
- */
-export const DISEASE_HEADINGS: string[] = [...DISEASE_GROUPS];
-
-/** The heading of a disease (see DISEASE_HEADINGS). */
-export const diseaseHeading = (l: Level): string => (l.id === HEALTHY ? "Healthy" : (l.group ?? "Other"));
+/** The groups whose every value is kept, highest first, and the kept values in none of them: how a tree's choice is said in few words. */
+export function wholeGroups<G extends { keys: number[] }>(groups: readonly G[] | undefined, kept: ReadonlySet<number>): { groups: G[]; rest: number[] } {
+  const left = new Set(kept);
+  const out: G[] = [];
+  for (const g of groups ?? []) {
+    if (g.keys.length < 2 || !g.keys.every((k) => kept.has(k)) || !g.keys.some((k) => left.has(k))) continue;
+    g.keys.forEach((k) => left.delete(k));
+    out.push(g);
+  }
+  return { groups: out, rest: [...left] };
+}

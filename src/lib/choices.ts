@@ -5,7 +5,8 @@
  * (src/lib/cube.ts: samplePasses), so the cells downloaded are the cells counted.
  */
 import { SAMPLE_SOURCES, SOURCE_TO_SAMPLE_KIND, SOURCE_TO_TISSUE_TYPE } from "../../functions/_shared/ontology-fields";
-import { ageText, FIELDS, NONE, noChoices, SET_FIELDS, TERM_FIELDS, type Choices, type Cube, type Recount } from "./cube";
+import { wholeGroups } from "./levels";
+import { ageText, broadName, FIELDS, NONE, noChoices, SET_FIELDS, TERM_FIELDS, type Choices, type Cube, type Recount } from "./cube";
 
 type Tree = Record<string, unknown>;
 type Leaf = { field: string; any?: string[]; min?: number | null; max?: number | null; exact?: boolean; is?: boolean };
@@ -239,26 +240,29 @@ export function describeFields(cube: Cube, c: Choices, max = 3, rc?: Recount): {
     const o = c.out[f.key];
     if (!o?.size) continue;
     const vals = valueNames(cube, f.key);
-    let kept = vals.filter((v) => !o.has(v.key));
-    if (!kept.length) continue;
-    // cell types: the highest checked call of each checked branch (macrophage, not its twelve kinds)
-    if (f.key === "cell_type") {
-      const on = new Set(kept.map((v) => v.key));
-      kept = kept.filter((v) => !on.has(cube.ctParent[v.key]));
+    const kept = vals.filter((v) => !o.has(v.key));
+    if (!kept.length) {
+      out.push({ key: f.key, title: f.title, text: "none" });
+      continue;
     }
     const cells = cellsOf(f.key);
-    const byCells = [...kept].sort((a, b) => (cells.get(b.key) ?? 0) - (cells.get(a.key) ?? 0));
-    const labels = byCells.map((v) => cube.label(f.key, v.key));
-    const dropped = vals.length - vals.filter((v) => !o.has(v.key)).length;
-    const text =
-      kept.length <= max
-        ? labels.join(", ")
-        : dropped <= max && f.key !== "cell_type"
-          ? `not ${vals
-              .filter((v) => o.has(v.key))
-              .map((v) => cube.label(f.key, v.key))
-              .join(", ")}`
-          : list(labels.slice(0, max), kept.length);
+    const groups = cube.groupsOf(f.key);
+    // a value stated only as broadly as its group says so: leaving out "brain" alone keeps every part of the brain
+    const own = new Set(groups.flatMap((g) => (g.id ? [g.id] : [])));
+    const name = (k: number) => (own.has(cube.id(f.key, k) ?? "") ? broadName(f.key, cube.label(f.key, k)) : cube.label(f.key, k));
+    const said = (keys: number[]): string[] => {
+      // cell types: the highest checked call of each checked branch (macrophage, not its twelve kinds); a tree's whole groups likewise
+      if (f.key === "cell_type") {
+        const on = new Set(keys);
+        const top = keys.filter((k) => !on.has(cube.ctParent[k]));
+        return top.sort((a, b) => (cells.get(b) ?? 0) - (cells.get(a) ?? 0)).map((k) => cube.label(f.key, k));
+      }
+      const w = wholeGroups(groups, new Set(keys));
+      return [...w.groups.map((g) => ({ label: g.label, n: g.keys.reduce((a, k) => a + (cells.get(k) ?? 0), 0) })), ...w.rest.map((k) => ({ label: name(k), n: cells.get(k) ?? 0 }))].sort((a, b) => b.n - a.n).map((x) => x.label);
+    };
+    const labels = said(kept.map((v) => v.key));
+    const dropped = f.key === "cell_type" ? [] : said(vals.filter((v) => o.has(v.key)).map((v) => v.key));
+    const text = labels.length <= max ? labels.join(", ") : dropped.length && dropped.length <= max ? `not ${dropped.join(", ")}` : list(labels.slice(0, max), labels.length);
     out.push({ key: f.key, title: f.title, text });
   }
   if (c.age) out.push({ key: "age", title: "Age", text: ageText(c.age) });

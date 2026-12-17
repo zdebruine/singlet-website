@@ -10,6 +10,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { MCP_URL } from "@/lib/mcp-snippets";
 import { CITATION } from "@/lib/site-facts";
 import { HERO_ASKS } from "@/lib/snapshot";
+import { millions } from "../../functions/_shared/home-totals";
 import "@/styles/home.css";
 
 // The home page (UX review, 2026-12-15) in two screens. The first: one line of promise and a box to ask in, beside the atlas by
@@ -19,7 +20,6 @@ import "@/styles/home.css";
 
 const toSearch = (q: string) => `/search?q=${encodeURIComponent(q)}`;
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
-const big = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : fmt(n));
 
 const ASSISTANTS: { mark: MarkName; name: string }[] = [
   { mark: "claude", name: "Claude" },
@@ -181,7 +181,7 @@ const LandingProposal = () => {
                 <div>
                   <dt>cells</dt>
                   <dd>
-                    {stats ? <CountUp value={stats.cells_in_files} show={big} /> : "–"}
+                    {stats ? <CountUp value={stats.cells_in_files} show={millions} /> : "–"}
                     <LiveDot className="hp-live" />
                   </dd>
                 </div>

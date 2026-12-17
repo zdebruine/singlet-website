@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { fireEvent, render, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
@@ -180,9 +181,9 @@ describe("search page", () => {
     const heads = () => [...container.querySelectorAll(".side .p h3.fh button")] as HTMLButtonElement[];
     const head = (t: string) => heads().find((h) => h.querySelector(".ft")?.textContent === t);
     for (const t of ["Cell type", "Tissue", "Disease", "Species", "Sex", "Age and stage", "Ancestry", "Donor", "Assay", "Year"]) expect(head(t), t).toBeDefined();
-    // organs are the top level of Tissue, and age is the chart over the stages
-    for (const t of ["Organ", "Age", "Development stage"]) expect(head(t), t).toBeUndefined();
-    expect(heads().length).toBe(21);
+    // organs are the top level of Tissue, versions sit under their assay, and age is the chart over the stages
+    for (const t of ["Organ", "Age", "Development stage", "Assay family", "Chemistry"]) expect(head(t), t).toBeUndefined();
+    expect(heads().length).toBe(19);
     expect(heads()[0].querySelector(".ft")?.textContent).toBe("Cell type");
     expect(heads().filter((h) => h.getAttribute("aria-expanded") === "true")).toHaveLength(1);
     expect(container.querySelector("button.morefields")).toBeNull();
@@ -231,7 +232,7 @@ describe("search page", () => {
   });
 
   it("says what a search set, field by field, for its chips", () => {
-    const cube = { w: { sexes: ["male", "female", "ambiguous"], cell_types: [], ancestries: [], terms: {}, vocab: {} }, ctParent: [], nStudies: 40, label: (_f: string, k: number) => ["male", "female", "ambiguous"][k] } as unknown as Cube;
+    const cube = { w: { sexes: ["male", "female", "ambiguous"], cell_types: [], ancestries: [], terms: {}, vocab: {} }, ctParent: [], nStudies: 40, groupsOf: () => [], id: () => null, label: (_f: string, k: number) => ["male", "female", "ambiguous"][k] } as unknown as Cube;
     const c = noChoices();
     c.out.sex = new Set([0, 2]);
     c.year = [2019, 2022];
@@ -258,15 +259,14 @@ describe("search page", () => {
     expect(await findByText(/The atlas did not load/, undefined, { timeout: 5000 })).not.toBeNull();
   });
 
-  it("credits the DeBruine Lab in a footer without counts", () => {
+  it("is a page of the site: one heading, its header and footer, and a link past them", () => {
     const { container } = renderSearch();
-    const foot = container.querySelector(".foot")?.textContent ?? "";
-    expect(foot).toMatch(/Data CC0/);
-    expect(foot).toMatch(/Code MIT/);
-    expect(foot).toMatch(/developed and maintained by the DeBruine Lab, Grand Valley State University/);
-    expect(foot).toMatch(/Cite/);
-    expect(foot).toMatch(/GitHub/);
-    expect(foot).not.toMatch(/\d[\d,]* (cells|samples|GEO studies)/);
+    expect([...container.querySelectorAll("h1")].map((h) => h.textContent)).toEqual(["Search cells"]);
+    expect(container.querySelector('a[href="#found"]')).not.toBeNull();
+    expect(container.querySelector("#found")).not.toBeNull();
+    const src = readFileSync("src/pages/Find.tsx", "utf8");
+    expect(src).toMatch(/<Navbar \/>/);
+    expect(src).toMatch(/<Footer \/>/);
   });
 });
 

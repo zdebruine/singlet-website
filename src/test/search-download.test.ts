@@ -1,8 +1,9 @@
 // The search page's download (owner review 2026-12-14, cap changed 2026-12-15): from at most 50 studies for every visitor, no cap on
 // cells, drawn as a uniform random sample; chemistry read as 5' and 3'; a different example each visit.
 import { describe, expect, it } from "vitest";
-import { binSamples, BIN_SAMPLES, BIN_SIZE, BIN_STUDIES, DAILY_CELLS, DOWNLOAD_STUDIES, drawUniform, FILE_CELLS, pickStudies, reachOf, rng, type UniSample } from "../lib/uniform";
-import { amountSteps } from "../lib/download";
+import { binSamples, BIN_SAMPLES, BIN_SIZE, BIN_STUDIES, DAILY_CELLS, BALANCED_BIN, BALANCED_MAX, DOWNLOAD_STUDIES, drawBalanced, drawUniform, FILE_CELLS, pickStudies, reachOf, rng, type UniSample } from "../lib/uniform";
+import { amountSteps, balancedParts } from "../lib/download";
+import { BALANCED_STUDIES, planRequests, planSpread } from "../../functions/_shared/cells/spread";
 import { DOWNLOAD_STUDIES as SERVER_STUDIES, parseStudies, parseTotal } from "../../functions/_shared/cells/uniform";
 import { parseExportRequest } from "../../functions/_shared/cells/export";
 import { DEFAULT_LIMITS } from "../../workers/data/src/limits";
@@ -91,6 +92,35 @@ describe("the download cap", () => {
     for (let seed = 1; seed <= runs; seed++) for (const st of pickStudies(xs, seed)) hits.set(st, (hits.get(st) ?? 0) + 1);
     const p = 50 / 120;
     for (let st = 0; st < 120; st++) expect(Math.abs((hits.get(st) ?? 0) / runs - p), String(st)).toBeLessThan(0.04);
+  });
+});
+
+describe("the balanced draw", () => {
+  it("gives every study the same number of cells, at most BALANCED_MAX studies and a file's worth per file", () => {
+    const xs = selection();
+    const d = drawBalanced(xs, 6_000, 5);
+    expect(BALANCED_BIN).toBe(BALANCED_STUDIES);
+    expect(d.studies).toBe(BALANCED_MAX);
+    expect(d.total).toBe(6_000);
+    expect(d.files).toHaveLength(BALANCED_MAX / BALANCED_BIN);
+    expect(d.files.every((f) => f.take <= FILE_CELLS && new Set(f.samples.map((s) => s.study)).size <= BALANCED_BIN)).toBe(true);
+    expect(drawBalanced(xs, 6_000, 5)).toEqual(d);
+    expect(balancedParts(xs, 6_000, null, false).every((p) => p.even && !p.draw)).toBe(true);
+  });
+
+  it("is planned as equal shares by the server, one index request a study, small studies made up by the others", () => {
+    const s = (gse: string, cells: number) => ({ si: 0, gsm: `${gse}1`, gse, cells, budget: cells });
+    const [g] = planSpread([[s("GSE1", 50_000), s("GSE2", 4_000), s("GSE3", 100)]], 2_100, { maxStudies: BALANCED_STUDIES, balanced: true });
+    expect(Object.fromEntries(g.studies.map((x) => [x.gse, x.quota]))).toEqual({ GSE1: 1_000, GSE2: 1_000, GSE3: 100 });
+    expect(planRequests(g.samples, 6, 1)).toHaveLength(3);
+    const ask = (b: Record<string, unknown>) => parseExportRequest(new URL("https://x/api/cells/export"), { max_cells: 100, ...b });
+    expect(ask({ sampling: "balanced" }).sampling).toBe("balanced");
+    expect(() => ask({ sampling: "fair" })).toThrow(QueryError);
+  });
+
+  it("offers the amount a question named as a step", () => {
+    expect(amountSteps(100_000, 3_000)).toContain(3_000);
+    expect(amountSteps(2_500, 3_000)).toEqual([1000, 2000, 2500]);
   });
 });
 
