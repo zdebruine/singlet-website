@@ -23,7 +23,7 @@
  */
 import { parsePairs, tissueInText, normTissue, type Pair } from "./attr-extract";
 
-export const SAMPLE_TYPE_VERSION = "sample-type-2026-10-28";
+export const SAMPLE_TYPE_VERSION = "sample-type-2026-12-17";
 
 export const TISSUE_TYPES = ["tissue", "organoid", "primary cell culture", "cell line"] as const;
 export type TissueType = (typeof TISSUE_TYPES)[number];
@@ -49,9 +49,31 @@ export interface CellLineFact extends CellLineHit {
   evidence: string;
 }
 
+/**
+ * Why the classifier read a field and set no value from it (docs/DEVELOPMENT-PROPOSAL.md section 6 rule 3, gap G49):
+ *   culture_evidence  a tissue is named, but the record also says the material was cultured, passaged, differentiated or in vitro
+ *   not_a_site        a site key ("tissue", "organ", "body site") holds a description of cells, a line or a culture, not a place
+ *   line_unresolved   a cell line field names no single Cellosaurus line of the sample's species
+ *   strain_in_line    a cell line field holds a mouse strain or a genotype ("C57BL/6", "WT")
+ *   cell_line_sample  a tumour value on a cell-line sample (the line's origin, not a sampled site)
+ */
+export const TYPE_DECLINE_REASONS = ["culture_evidence", "not_a_site", "line_unresolved", "strain_in_line", "cell_line_sample"] as const;
+export type TypeDeclineReason = (typeof TYPE_DECLINE_REASONS)[number];
+
+export interface TypeDeclined {
+  property: "tissue_type" | "tumor_sample_type" | "cell_line";
+  reason: TypeDeclineReason;
+  key: string;
+  value: string;
+  /** The segment the decision rests on: the culture statement for culture_evidence, else the declined field itself. */
+  evidence: string;
+}
+
 export interface SampleTypeResult {
   facts: Fact[];
   cellLines: CellLineFact[];
+  /** Fields read and declined, with the reason. Added in sample-type-2026-12-17; older readers ignore it. */
+  declined: TypeDeclined[];
 }
 
 export const LINE_KEYS = new Set(["cell line", "cell line name", "cellline", "cell lines", "parental cell line", "cell line background"]);
@@ -76,6 +98,25 @@ const STEM_CONTEXT = /\b(h?ipscs?|i ?ps cells?|h?escs?|h?pscs?|pluripotent|embry
 /** A named line grown in an animal (syngeneic or xenografted tumour, transplant) and sampled from it: the sample is tissue. */
 const IN_VIVO = /\b(tumou?rs?|xenografts?|allografts?|injected|implanted|transplanted|engrafted|orthotopic|subcutaneous(?:ly)?|in vivo|tumou?r[- ]bearing)\b/i;
 const IN_VIVO_KEYS = new Set(["tissue", "source", "cell type", "treatment", "sample type", "tissue type", "in vitro or in vivo", "model", "condition", "group"]);
+/**
+ * Keys that name the place a sample was taken from (the site keys of ./attr-extract's tissue rule, without "tissue type", which holds
+ * tumour / normal, and a bare "region", which holds sampling codes). "source" is the GEO source field, read only for a lexicon tissue.
+ */
+const SITE_KEYS = new Set([
+  "tissue", "organ", "tissue source", "tissue origin", "tissue region", "tissue sampled", "source tissue", "sample tissue", "organ type", "tissue organ",
+  "anatomical site", "anatomic site", "anatomical region", "body site", "biopsy site", "brain region", "tissue site",
+]);
+/** A site value that describes cells, a line or a culture rather than a place ("tissue: dermal fibroblasts", "tissue: iPSC-derived"). */
+const NOT_A_PLACE =
+  /\b(cells?|line|lines|clones?|derived|cultur\w*|co-?cultur\w*|organoids?|spheroids?|in vitro|differentiat\w*|passages?|sorted|facs|ipscs?|escs?|pscs?|\w+(?:cytes?|blasts?|phages?)|neurons?|lymphocytes?|monocytes?|nuclei)\b/i;
+/** Words that say the material was grown or changed outside the body. */
+const CULTURE_WORD = /\bcultur(e|ed|es|ing)\b|\bin vitro\b|\bdifferentiat|\bpassag(e|ed|es|ing)\b/i;
+/** Phrases that carry a culture word and say nothing about the sample's state: a freezing reagent, or a tumour's histological grade
+ *  ("treatment: culture medium" still says the cells were cultured). */
+const CULTURE_FALSE =
+  /\b(?:cell )?culture (?:grade|freezing medi(?:um|a))\b|\bfreezing medi(?:um|a)\b|\b(?:well|moderately|poorly|un|de)[- ]?differentiated\b|\bdifferentiation (?:grade|status)\b/gi;
+/** Keys whose values are reagents, kits, storage or histology, never the material's state. */
+const CULTURE_SILENT_KEYS = /\b(reagent|kit|freezing|cryopreserv\w*|storage|grade|histolog\w*|pathology)\b/;
 
 const lc = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
 
@@ -103,6 +144,7 @@ export function classifySampleType(
   if (src) pairs.push({ key: "source", value: src, evidence: src });
   const facts: Fact[] = [];
   const cellLines: CellLineFact[] = [];
+  const declined: TypeDeclined[] = [];
   const typed = pairs.filter((p) => TYPE_KEYS.has(p.key) && p.value);
 
   const first = (re: RegExp) => typed.find((p) => re.test(p.value));
@@ -111,9 +153,11 @@ export function classifySampleType(
     if (!p.value) continue;
     // a "cell line" field (not a strain), or a type field that says "cell line" ("cell type: K562 leukemia cell line")
     const lineField = LINE_KEYS.has(p.key) && !STRAIN.test(p.value.trim());
+    if (LINE_KEYS.has(p.key) && !lineField) declined.push({ property: "cell_line", reason: "strain_in_line", key: p.key, value: p.value, evidence: p.evidence });
     if (!lineField && !(TYPE_KEYS.has(p.key) && CELL_LINE_WORD.test(p.value))) continue;
     const hit = lookupLine(p.value, stemContext);
     if (hit && !cellLines.some((c) => c.ac === hit.ac)) cellLines.push({ ...hit, raw: p.value, evidence: p.evidence });
+    else if (!hit && lineField) declined.push({ property: "cell_line", reason: "line_unresolved", key: p.key, value: p.value, evidence: p.evidence });
   }
 
   // an "organoid" field with a value names one ("organoid: HEO"), like an organoid word under a type key
@@ -136,10 +180,27 @@ export function classifySampleType(
   else if (lineWord) tt = { value: "cell line", ev: lineWord.evidence, conf: 0.8 };
   else if (culture) tt = { value: "primary cell culture", ev: culture.evidence, conf: 0.85 };
   else {
-    // Tissue only from an explicit tissue field, and only when nothing in the record says the material was cultured or derived.
-    const anyCultureWord = pairs.some((p) => /\bcultur(e|ed|es|ing)\b|\bin vitro\b|\bdifferentiat/i.test(p.value));
-    const tissuePair = pairs.find((p) => (p.key === "tissue" || p.key === "organ" || p.key === "source") && p.value && (normTissue(p.value) || tissueInText(p.value)));
-    if (!anyCultureWord && tissuePair) tt = { value: "tissue", ev: tissuePair.evidence, conf: xeno ? 0.85 : 0.8 };
+    // Tissue only from an explicit site field, and only when nothing in the record says the material was cultured or derived. A site key
+    // holding a lexicon tissue reads at 0.8, any other place it names at 0.7 ("tissue: nasopharynx", "body site: sigmoid"); the
+    // source field only for a lexicon tissue. Before sample-type-2026-12-17 only "tissue" / "organ" / "source" with a lexicon tissue counted,
+    // and any culture word anywhere ("Cell Culture Freezing Medium", "poorly differentiated") vetoed it (gap G20). A passage number and
+    // material from stem cells now count as culture evidence.
+    // culture evidence: a culture word outside reagent and grade phrases, a passage number, or material from stem cells
+    const culturePair =
+      pairs.find((p) => !CULTURE_SILENT_KEYS.test(p.key) && CULTURE_WORD.test(p.value.replace(CULTURE_FALSE, " "))) ??
+      pairs.find((p) => /^passages?( number)?$/.test(p.key) && p.value && !/^(n\/?a|none|-|0|p0)$/i.test(p.value.trim())) ??
+      pairs.find((p) => STEM_CONTEXT.test(p.value));
+    const lexicon = pairs.find((p) => (SITE_KEYS.has(p.key) || p.key === "source") && p.value && (normTissue(p.value) || tissueInText(p.value)));
+    const place = lexicon
+      ? null
+      : pairs.find((p) => SITE_KEYS.has(p.key) && isPlace(p.value));
+    const tissuePair = lexicon ?? place;
+    if (tissuePair && culturePair) declined.push({ property: "tissue_type", reason: "culture_evidence", key: tissuePair.key, value: tissuePair.value, evidence: culturePair.evidence });
+    else if (tissuePair) tt = { value: "tissue", ev: tissuePair.evidence, conf: lexicon ? 0.8 : 0.7 };
+    else {
+      const cells = pairs.find((p) => SITE_KEYS.has(p.key) && p.value && !isMissingValue(p.value) && NOT_A_PLACE.test(p.value));
+      if (cells) declined.push({ property: "tissue_type", reason: "not_a_site", key: cells.key, value: cells.value, evidence: cells.evidence });
+    }
   }
   if (tt) facts.push({ property: "tissue_type", value: tt.value, evidence: tt.ev, confidence: tt.conf });
 
@@ -155,17 +216,30 @@ export function classifySampleType(
   if (kind) facts.push({ property: "sample_kind", value: kind.value, evidence: kind.ev, confidence: kind.conf });
 
   // tumour vs adjacent normal (GDC sample_type)
-  if (tt?.value !== "cell line") {
-    for (const p of pairs) {
-      if (!TUMOR_KEYS.has(p.key) || !p.value) continue;
-      const t = tumorType(p.value);
-      if (t) {
-        facts.push({ property: "tumor_sample_type", value: t, evidence: p.evidence, confidence: 0.9 });
-        break;
-      }
-    }
+  for (const p of pairs) {
+    if (!TUMOR_KEYS.has(p.key) || !p.value) continue;
+    const t = tumorType(p.value);
+    if (!t) continue;
+    if (tt?.value === "cell line") declined.push({ property: "tumor_sample_type", reason: "cell_line_sample", key: p.key, value: p.value, evidence: p.evidence });
+    else facts.push({ property: "tumor_sample_type", value: t, evidence: p.evidence, confidence: 0.9 });
+    break;
   }
-  return { facts, cellLines };
+  return { facts, cellLines, declined };
+}
+
+const isMissingValue = (v: string) => /^(n\/?a|na|none|null|unknown|not applicable|not available|not specified|unspecified|not reported|-+|\?)$/i.test(v.trim());
+
+/**
+ * A site value that names a place: not absent, not a health or tumour word, not a description of cells or a culture, not a bare code
+ * ("R1", "S3"), at most 48 characters (a sentence is not a label) and at least one word of three letters.
+ */
+function isPlace(v: string): boolean {
+  const t = v.trim();
+  if (!t || t.length > 48 || isMissingValue(t)) return false;
+  if (/^(healthy|normal|control|disease[sd]?|tumou?rs?|cancer|malignant|benign|adjacent|lesion(al)?|non[- ]?lesional|involved|uninvolved|inflamed|uninflamed|case|patient|donor|mixed|other|various|whole|total|bulk|pool(ed)?)$/i.test(t)) return false;
+  if (NOT_A_PLACE.test(t)) return false;
+  if (/^[a-z]{0,3}[-_ ]?\d+[a-z]?$/i.test(t)) return false;
+  return /[a-z]{3,}/i.test(t);
 }
 
 // ── disease ────────────────────────────────────────────────────────────────

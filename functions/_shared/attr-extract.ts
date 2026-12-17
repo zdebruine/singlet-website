@@ -14,7 +14,7 @@
  * Pure functions, no I/O: used by the enrichment scripts, the card builder and the study page.
  */
 
-export const EXTRACTOR_VERSION = "geo-rules-2026-10-28";
+export const EXTRACTOR_VERSION = "geo-rules-2026-12-17";
 
 export const ATTRS = [
   "tissue",
@@ -65,12 +65,48 @@ export interface Unplaced {
   evidence: string;
 }
 
+/**
+ * Why a rule read a value and wrote no row for it (docs/DEVELOPMENT-PROPOSAL.md section 6, rule 3: a declined value is a datum). A value
+ * that is simply absent ("n/a", "unknown") is not a decline; it is not recorded.
+ *   too_long          longer than the attribute's label limit (FREE_MAX) or 120 characters: a sentence, left for the model pass
+ *   duplicate         the attribute already has a different value from an earlier key; the first key wins
+ *   region_code       a bare "region" key whose value is no known tissue ("region: R1" is a sampling code)
+ *   not_a_tissue      a tissue key holding a health or treatment word ("healthy", "none")
+ *   not_a_cell_line   a cell line key holding a tissue, "primary" or "none"
+ *   noninformative    a cell type key that says no population ("all cells", "unsorted")
+ *   unparsed          an age, timepoint, sex or life stage in a form the parser does not read
+ *   source_too_long   the source field names a tissue but is longer than the 60 characters this rule reads
+ *   source_ambiguous  the source field names more than one tissue
+ */
+export const DECLINE_REASONS = [
+  "too_long",
+  "duplicate",
+  "region_code",
+  "not_a_tissue",
+  "not_a_cell_line",
+  "noninformative",
+  "unparsed",
+  "source_too_long",
+  "source_ambiguous",
+] as const;
+export type DeclineReason = (typeof DECLINE_REASONS)[number];
+
+export interface Declined {
+  attr: Attr;
+  key: string;
+  value: string;
+  evidence: string;
+  reason: DeclineReason;
+}
+
 export interface Extraction {
   rows: AttrRow[];
   /** Explicit values the rules kept verbatim but could not map to a controlled form. */
   unplaced: Unplaced[];
   /** Characteristics keys no rule reads, with their values (for the model pass and the key report). */
   unmapped: { key: string; value: string; evidence: string }[];
+  /** Values a rule read and chose not to write, with the reason. Added in geo-rules-2026-12-17; older readers ignore it. */
+  declined: Declined[];
 }
 
 // ── parsing ────────────────────────────────────────────────────────────────
@@ -214,16 +250,23 @@ export function normTissue(v: string): string | null {
   return null;
 }
 
-/** The single lexicon tissue named inside free text such as a source field ("Human blood cells"), else null. */
-export function tissueInText(text: string): string | null {
+/** Every lexicon tissue named inside free text, a term inside a longer match folded into it ("kidney cortex" also names kidney). */
+export function tissuesInText(text: string): string[] {
   const t = ` ${lower(text).replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ")} `;
   const found: string[] = [];
   for (const term of TISSUE_TERMS_BY_LEN) {
     if (term.length < 4 || term === "tumor" || term === "tumour") continue; // "pb", "bm", "fat" and "tumor" are too ambiguous in prose
-    if (t.includes(` ${term} `) || t.includes(` ${term}s `)) found.push(TISSUE_SYN[term] ?? term);
+    if (t.includes(` ${term} `) || t.includes(` ${term}s `)) found.push(term);
   }
-  // "kidney cortex" also names kidney: a term inside a longer match is the same tissue
-  const keep = [...new Set(found)].filter((a) => !found.some((b) => b !== a && b.includes(a)));
+  // Fold on the terms as written, then name them: folding after the synonym map let "peripheral blood mononuclear cells" (named "pbmc")
+  // stand beside "peripheral blood" and "blood", so the most common source text of all read as three tissues (until geo-rules-2026-12-17).
+  const kept = found.filter((a) => !found.some((b) => b !== a && b.includes(a)));
+  return [...new Set(kept.map((x) => TISSUE_SYN[x] ?? x))];
+}
+
+/** The single lexicon tissue named inside free text such as a source field ("Human blood cells"), else null. */
+export function tissueInText(text: string): string | null {
+  const keep = tissuesInText(text);
   return keep.length === 1 ? keep[0] : null;
 }
 
@@ -511,11 +554,17 @@ export function extractSampleAttrs(s: SampleText): Extraction {
   const rows: AttrRow[] = [];
   const unplaced: Unplaced[] = [];
   const unmapped: Extraction["unmapped"] = [];
+  const declined: Declined[] = [];
   const have = new Set<string>();
   const organism = s.organism_primary ?? null;
+  const decline = (attr: Attr, key: string, value: string, evidence: string, reason: DeclineReason) => declined.push({ attr, key, value, evidence, reason });
 
   const push = (attr: Attr, p: { raw: string; norm: string; num?: number | null; unit?: string | null; evidence: string; confidence: number }, key: string, placed = true) => {
-    if (have.has(attr)) return false;
+    if (have.has(attr)) {
+      const first = rows.find((r) => r.attr === attr);
+      if (first && first.value_norm.toLowerCase() !== p.norm.toLowerCase()) decline(attr, key, p.raw, p.evidence, "duplicate");
+      return false;
+    }
     have.add(attr);
     rows.push({
       gsm_id: s.gsm_id,
@@ -541,13 +590,21 @@ export function extractSampleAttrs(s: SampleText): Extraction {
       if (value && !NOISE_KEY_RE.test(pair.key)) unmapped.push({ key: pair.key, value, evidence: pair.evidence });
       continue;
     }
-    if (!value || value.length > 120) continue;
     const ev = pair.evidence;
     const attr = rule.attr;
+    const asAttr: Attr = attr === "life_stage_or_age" ? "life_stage" : attr;
+    if (!value) continue;
+    if (value.length > 120) {
+      decline(asAttr, pair.key, value, ev, "too_long");
+      continue;
+    }
     // A sentence in a label field is not a label: leave it for the model pass instead of repeating it in a card.
     const max = FREE_MAX[attr];
     if (max && value.length > max) {
-      if (!isMissing(value)) unplaced.push({ attr: attr as Attr, key: pair.key, value, evidence: ev });
+      if (!isMissing(value)) {
+        unplaced.push({ attr: asAttr, key: pair.key, value, evidence: ev });
+        decline(asAttr, pair.key, value, ev, "too_long");
+      }
       continue;
     }
 
@@ -555,21 +612,32 @@ export function extractSampleAttrs(s: SampleText): Extraction {
       const s1 = lower(value);
       if (/^(tumou?r|cancer|malignant)$/.test(s1)) { push("disease_state", { raw: value, norm: "case", evidence: ev, confidence: 0.95 }, pair.key); continue; }
       if (/^(normal|adjacent normal|normal adjacent|non-?tumou?r|benign)$/.test(s1) && pair.key === "tissue type") { push("disease_state", { raw: value, norm: "control", evidence: ev, confidence: 0.95 }, pair.key); continue; }
-      if (isMissing(value) || HEALTHY.has(s1) || UNTREATED.has(s1)) continue;
+      if (isMissing(value)) continue;
+      if (HEALTHY.has(s1) || UNTREATED.has(s1)) {
+        decline("tissue", pair.key, value, ev, "not_a_tissue");
+        continue;
+      }
       const t = normTissue(value);
       // A bare "region" key often holds a sampling code ("region: R1" for tumour region 1), which the ontology pass then read as
       // rhombomere 1. Under that key only a value the lexicon knows is a tissue.
       if (pair.key === "region" && !t && !tissueInText(value)) {
         unplaced.push({ attr: "tissue", key: pair.key, value, evidence: ev });
+        decline("tissue", pair.key, value, ev, "region_code");
         continue;
       }
-      push("tissue", { raw: value, norm: t ?? clean(value), evidence: ev, confidence: t ? 0.95 : 0.7 }, pair.key, !!t);
+      // A value naming exactly one lexicon tissue inside more words ("lung from humanized mice", "Pancreatic Islet cells") is that
+      // tissue at 0.8, as the source rule reads it; value_raw keeps the words. Before geo-rules-2026-12-17 it stayed verbatim at 0.7,
+      // and the ontology pass, matching whole values, found no term for it (gap G19).
+      const inner = t ? null : tissueInText(value);
+      push("tissue", { raw: value, norm: t ?? inner ?? clean(value), evidence: ev, confidence: t ? 0.95 : inner ? 0.8 : 0.7 }, pair.key, !!(t || inner));
     } else if (attr === "sample_type") {
       if (isMissing(value)) continue;
       if (/cell line/.test(pair.key)) {
         // Some submitters write the tissue or "primary" in the cell line field; that is not a cell line.
-        if (normTissue(value) || tissueInText(value) || /^(primary|none|no|not applicable|n\/a|-)/i.test(value)) {
+        // (the word boundary below was a literal backspace byte until geo-rules-2026-12-17, so this guard only ever fired on a tissue)
+        if (normTissue(value) || tissueInText(value) || /^(primary|none|no|not applicable|n\/a|-)(\b|$)/i.test(value)) {
           unplaced.push({ attr: "sample_type", key: pair.key, value, evidence: ev });
+          decline("sample_type", pair.key, value, ev, "not_a_cell_line");
           continue;
         }
         push("sample_type", { raw: value, norm: "cell line", evidence: ev, confidence: 0.95 }, pair.key);
@@ -581,7 +649,11 @@ export function extractSampleAttrs(s: SampleText): Extraction {
         push("disease_state", { raw: value, norm: /^(normal|benign)$/.test(t) ? "control" : "case", evidence: ev, confidence: 0.9 }, pair.key);
       } else push("sample_type", { raw: value, norm: st.norm, evidence: ev, confidence: st.placed ? 0.95 : 0.7 }, pair.key, st.placed);
     } else if (attr === "cell_type_sorted") {
-      if (isMissing(value) || NONINFORMATIVE_CELL.test(value)) continue;
+      if (isMissing(value)) continue;
+      if (NONINFORMATIVE_CELL.test(value)) {
+        decline("cell_type_sorted", pair.key, value, ev, "noninformative");
+        continue;
+      }
       const c = CELL_LEX.get(lower(value));
       push("cell_type_sorted", { raw: value, norm: c ?? clean(value), evidence: ev, confidence: c ? 0.95 : 0.7 }, pair.key, !!c);
     } else if (attr === "disease") {
@@ -599,14 +671,20 @@ export function extractSampleAttrs(s: SampleText): Extraction {
     } else if (attr === "timepoint") {
       const t = parseTimepoint(value, pair.key);
       if (t) push("timepoint", { raw: value, norm: t.norm, num: t.num, unit: t.unit, evidence: ev, confidence: t.confidence }, pair.key);
-      else if (!isMissing(value)) unplaced.push({ attr: "timepoint", key: pair.key, value, evidence: ev });
+      else if (!isMissing(value)) {
+        unplaced.push({ attr: "timepoint", key: pair.key, value, evidence: ev });
+        decline("timepoint", pair.key, value, ev, "unparsed");
+      }
     } else if (attr === "genotype") {
       if (isMissing(value)) continue;
       push("genotype", { raw: value, norm: WILD.test(value) ? "wild type" : value, evidence: ev, confidence: 0.95 }, pair.key);
     } else if (attr === "age") {
       const a = parseAge(value, pair.key, organism);
       if (!a) {
-        if (!isMissing(value)) unplaced.push({ attr: "age", key: pair.key, value, evidence: ev });
+        if (!isMissing(value)) {
+          unplaced.push({ attr: "age", key: pair.key, value, evidence: ev });
+          decline("age", pair.key, value, ev, "unparsed");
+        }
         continue;
       }
       if (push("age", { raw: value, norm: a.norm, num: a.num, unit: a.unit, evidence: ev, confidence: a.confidence }, pair.key)) {
@@ -627,12 +705,18 @@ export function extractSampleAttrs(s: SampleText): Extraction {
       } else if (e) {
         push("age", { raw: value, norm: `E${e[1]}`, num: Number(e[1]), unit: "E-days", evidence: ev, confidence: 0.95 }, pair.key);
         push("life_stage", { raw: value, norm: "embryonic", evidence: ev, confidence: 0.9 }, pair.key);
-      } else unplaced.push({ attr: "life_stage", key: pair.key, value, evidence: ev });
+      } else {
+        unplaced.push({ attr: "life_stage", key: pair.key, value, evidence: ev });
+        decline("life_stage", pair.key, value, ev, "unparsed");
+      }
     } else if (attr === "sex") {
       if (isMissing(value)) continue;
       const sx = normSex(value);
       if (sx) push("sex", { raw: value, norm: sx, evidence: ev, confidence: 0.95 }, pair.key);
-      else unplaced.push({ attr: "sex", key: pair.key, value, evidence: ev });
+      else {
+        unplaced.push({ attr: "sex", key: pair.key, value, evidence: ev });
+        decline("sex", pair.key, value, ev, "unparsed");
+      }
     } else if (attr === "ancestry") {
       if (isMissing(value)) continue;
       const a = normAncestry(value);
@@ -643,16 +727,22 @@ export function extractSampleAttrs(s: SampleText): Extraction {
     }
   }
 
+  // A cell type key holding exactly a lexicon tissue ("cell type: pancreatic islets", "cell type: PBMC") states the tissue too.
+  if (!have.has("tissue")) {
+    const ct = rows.find((r) => r.attr === "cell_type_sorted");
+    const t = ct ? normTissue(ct.value_raw) : null;
+    if (ct && t && t !== "tumor") push("tissue", { raw: ct.value_raw, norm: t, evidence: ct.evidence, confidence: 0.8 }, "cell type");
+  }
   // The source field names the tissue in many records that have no tissue key ("Human blood cells ...").
   if (!have.has("tissue") && s.source) {
     const src = clean(s.source);
-    if (src.length <= 60) {
-      const t = tissueInText(src);
-      if (t) push("tissue", { raw: src, norm: t, evidence: src, confidence: 0.8 }, "source");
-    }
+    const found = tissuesInText(src);
+    if (found.length > 1) decline("tissue", "source", src, src, "source_ambiguous");
+    else if (found.length === 1 && src.length > 60) decline("tissue", "source", src, src, "source_too_long");
+    else if (found.length === 1) push("tissue", { raw: src, norm: found[0], evidence: src, confidence: 0.8 }, "source");
   }
 
-  return { rows, unplaced, unmapped };
+  return { rows, unplaced, unmapped, declined };
 }
 
 /** True when the evidence is exactly the text a row claims to come from. */
