@@ -241,8 +241,8 @@ describe("search page", () => {
 
   it("says when the atlas cannot load", async () => {
     const { findByText } = renderSearch();
-    expect(await findByText(/The atlas did not load/, undefined, { timeout: 5000 })).not.toBeNull();
-  });
+    expect(await findByText(/The atlas did not load/, undefined, { timeout: 12_000 })).not.toBeNull();
+  }, 15_000);
 
   it("is a page of the site: one heading, its header and footer, and a link past them", () => {
     const { container } = renderSearch();

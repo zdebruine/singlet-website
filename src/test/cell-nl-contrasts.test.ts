@@ -22,6 +22,8 @@ describe("comparisons as people type them", { timeout: 60_000 }, () => {
     ["macrophages in lung cancer vs COPD vs healthy donors", ["lung cancer | healthy", "chronic obstructive pulmonary disease | healthy"]],
     ["CD4 vs CD8 vs NK cells", ["CD4-positive, alpha-beta T cell | natural killer cell", "CD8-positive, alpha-beta T cell | natural killer cell"]],
     ["compare lung, liver and kidney macrophages", ["lung | kidney", "liver | kidney"]],
+    ["COPD vs healthy and lung cancer vs healthy", ["chronic obstructive pulmonary disease | healthy", "lung cancer | healthy"]],
+    ["COPD vs healthy; male vs female", ["chronic obstructive pulmonary disease | healthy", "male | female"]],
     ["lung cancer or COPD vs healthy", ["lung cancer or chronic obstructive pulmonary disease | healthy"]],
   ])("%s", (q, want) => {
     expect(names(q)).toEqual(want);
@@ -35,6 +37,19 @@ describe("comparisons as people type them", { timeout: 60_000 }, () => {
     expect(counted).toHaveLength(2);
     expect(counted[0].b.counts).toEqual(counted[1].b.counts);
     expect(counted.every((c) => c.a.counts.cells > 0 && c.b.counts.cells > 0)).toBe(true);
+  });
+
+  it("reads separate comparisons one by one, with what the end of the question names on each", () => {
+    const p = read("COPD vs healthy and male vs female in lung");
+    expect(p.contrasts).toHaveLength(2);
+    for (const c of p.contrasts!) for (const g of [c.a, c.b]) expect(JSON.stringify(g.where)).toContain("UBERON:0002048");
+    expect(JSON.stringify(p.contrasts![1])).not.toContain("MONDO:0005002");
+  });
+
+  it("keeps the comparison it can read when the other has words it cannot place", () => {
+    const p = read("smokers vs nonsmokers and COPD vs healthy in lung");
+    expect(p.contrasts!.map((c) => `${c.a.name} | ${c.b.name}`)).toEqual(["chronic obstructive pulmonary disease | healthy"]);
+    expect(p.unparsed).toEqual(["smokers", "nonsmokers"]);
   });
 
   it("reads a disease from part of its name", () => {
