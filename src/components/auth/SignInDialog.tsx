@@ -92,8 +92,8 @@ export function SignInDialog({ open, reason, onOpenChange, providers, signInWith
           <Logo variant="mark" height={32} link={false} className="mb-2" />
           <DialogTitle className="font-display text-[19px] font-semibold tracking-tight">Sign in to singlet.bio</DialogTitle>
           <DialogDescription className="text-[13px] leading-relaxed text-muted-foreground">
-            {reason ?? "Free. Adds AI search, AI explanations and API keys."}{" "}
-            Browsing and downloading never need an account.
+            {reason ?? "Free. Adds more downloads, AI explanations, API keys and the MCP server."}{" "}
+            Browsing and searching never need an account.
           </DialogDescription>
         </DialogHeader>
 

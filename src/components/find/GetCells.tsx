@@ -10,11 +10,12 @@ import { readAmount } from "../../../functions/_shared/cells/amount";
 import type { Cube, Choices, Recount } from "@/lib/cube";
 import type { Contrast } from "@/lib/contrasts";
 import { busy, runDownload, type DlState } from "@/lib/download";
-import { downloads, FILE_LAYERS, FREE_DOWNLOADS, LAYERS } from "@/lib/find-api";
+import { downloads, FILE_LAYERS, FindError, FREE_DOWNLOADS, LAYERS } from "@/lib/find-api";
 import { MCP_URL } from "@/lib/mcp-snippets";
 import { codeFor, fileAsks, groupSlugs, planDownload, type Take } from "@/lib/plan";
 import { contrastPrompt, promptFor, type SaidContrast } from "@/lib/prompt";
-import { DAILY_CELLS } from "@/lib/uniform";
+import { LIMITS } from "../../../functions/_shared/product-limits";
+import { UsageMeter } from "@/components/UsageMeter";
 import { Badge } from "./Contrasts";
 import { Copy, fmt, Logo, Num, pctText, Q, SearchMark } from "./parts";
 
@@ -144,7 +145,10 @@ export function GetCells({ open, setOpen, cube, rc, shared, contrasts, takes, nt
       setDone({ names, cells });
     } catch (e) {
       if ((e as Error).name === "AbortError") setDl({ kind: "idle" });
-      else setDl({ kind: "error", message: (e as Error).message });
+      else {
+        const code = e instanceof FindError ? (e.body as { error?: string } | undefined)?.error : undefined;
+        setDl({ kind: "error", message: (e as Error).message, signIn: !signedIn && (code === "allowance_used" || code === "sign_in_required") });
+      }
     }
   };
 
@@ -194,7 +198,8 @@ export function GetCells({ open, setOpen, cube, rc, shared, contrasts, takes, nt
     </div>
   );
   const way_ = WAYS.find((w) => w.key === way)!;
-  const daily = signedIn ? DAILY_CELLS.signedIn : DAILY_CELLS.anon;
+  // a large download needs an account (the server refuses it too)
+  const locked = !signedIn && shown > LIMITS.downloadCells.signedOut;
 
   const amount = (
     <div className="step">
@@ -274,23 +279,9 @@ export function GetCells({ open, setOpen, cube, rc, shared, contrasts, takes, nt
           {way === "files" && (
             <>
               {amount}
-              {shown > daily && (
-                <p className="tip">
-                  {signedIn ? (
-                    <>More than the {fmt(daily)} cells a day an account downloads: the files stop there until midnight UTC.</>
-                  ) : (
-                    <>
-                      Without an account, {fmt(daily)} cells a day.{" "}
-                      <button type="button" className="lnk" onClick={onSignIn}>
-                        Sign in
-                      </button>{" "}
-                      for {fmt(DAILY_CELLS.signedIn)}.
-                    </>
-                  )}
-                </p>
-              )}
-              <button type="button" className={`go${dl.kind === "done" ? " done" : ""}`} disabled={busy(dl) || !shown || !sets.length} onClick={download}>
-                {dl.kind === "idle" && (sets.length ? <>Download {fmt(shown)} cells</> : pair ? <>Both groups need cells</> : <>No cells to download</>)}
+              {locked && <p className="tip">Downloads of more than {fmt(LIMITS.downloadCells.signedOut)} cells need an account. It is free.</p>}
+              <button type="button" className={`go${dl.kind === "done" ? " done" : ""}`} disabled={busy(dl) || !shown || !sets.length} onClick={locked ? onSignIn : download}>
+                {dl.kind === "idle" && (locked ? <>Sign in to download {fmt(shown)} cells</> : sets.length ? <>Download {fmt(shown)} cells</> : pair ? <>Both groups need cells</> : <>No cells to download</>)}
                 {dl.kind === "error" && <>Try again</>}
                 {dl.kind === "getting" && (
                   <>
@@ -314,7 +305,17 @@ export function GetCells({ open, setOpen, cube, rc, shared, contrasts, takes, nt
                 )}
                 {dl.kind === "done" && done && <>✓ Downloaded {fmt(done.cells)} cells</>}
               </button>
-              {dl.kind === "error" && <p className="err" role="alert">{dl.message}</p>}
+              {dl.kind === "error" && (
+                <p className="err" role="alert">
+                  {dl.message}{" "}
+                  {dl.signIn && (
+                    <button type="button" className="lnk" onClick={onSignIn}>
+                      Sign in
+                    </button>
+                  )}
+                </p>
+              )}
+              <UsageMeter refreshKey={dl.kind === "done" || dl.kind === "error" ? dl.kind : ""} className="mt-3" />
               {dl.kind === "getting" && waited >= 5 && <p className="tip">The cells are read from each sample's own file before the download starts, which can take a minute.</p>}
               {dl.kind === "done" && done && done.cells < 0.98 * shown && (
                 <p className="tip">

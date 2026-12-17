@@ -352,7 +352,7 @@ export async function getSampleStatus(db: D1Database, args: Record<string, unkno
 
 const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const TIER_NOTE =
-  "Every answer carries tier (candidate, unresolved or confirmed), a caveat and the prompt version. Candidate means model-curated and unverified. Not metered.";
+  "Every answer carries tier (candidate, unresolved or confirmed), a caveat and the prompt version. Candidate means model-curated and unverified.";
 
 export const DESIGN_TOOLS = [
   {

@@ -1,5 +1,9 @@
 # Billing: free to start, metered by what serving costs
 
+Status 2026-12-16: one monthly cap per person is enforced, at $1.00 of serving cost signed in and $0.10 signed out.
+[USAGE-CAP.md](USAGE-CAP.md) describes it and replaces every limit below. The rest of this file is the earlier plan for
+paid use, kept for when billing is taken up again.
+
 Status 2026-12-03: internal notes. The owner decided not to mention pricing for now: the site says only that
 singlet.bio is in research preview and currently free to use, and nothing a visitor reads names a price, a cost
 or an allowance (`src/test/site-pages.test.tsx` holds the main pages to that). The model below stays in
@@ -12,9 +16,7 @@ decisions that are still the owner's.
 
 The unit is the Cloudflare cost of serving a request. The data Worker already computes it for every gather, export
 and row scan (`workers/data/src/cidx.ts` `estimateCost` / `actualCost`, at list prices: requests, CPU, R2 reads;
-egress is free) and already keeps it per caller per day in the `CidxQuota` Durable Object, which is how the daily
-allowance works today (`workers/data/src/limits.ts`: 200,000 cells and $0.05 a day without an account, 2,000,000
-cells and $1.00 a day with an API key).
+egress is free) and keeps it per person and month in the `CidxQuota` Durable Object (`workers/data/src/ledger.ts`).
 
 The owner's rule (2026-12-02):
 
@@ -53,20 +55,14 @@ Worker's meter for the request, never from a cell count.
 
 ## What is not built
 
-1. **The monthly ledger.** `CidxQuota` resets daily and knows two tiers (`anon`, `key`). It needs a month-to-date
-   cost per subject, and three tiers resolved from D1 (`users`, plus a new `billing` table: plan, usage billing
+1. **Paid tiers in the ledger.** The month-to-date cost per person exists (USAGE-CAP.md). Billing needs three tiers resolved from D1 (`users`, plus a new `billing` table: plan, usage billing
    on or off, the payment provider's customer and subscription ids, current period end). A refusal should be a
    402 with `next: "sign_in" | "subscribe" | "enable_usage_billing"`, which the download panel already has a
    state for. Durable Object writes are billed per request and per row, far below the cost being metered; a D1
    row per request would cost more than the request (`CLAUDE.md`, "D1 writes cost money").
-2. **Who a visitor is.** Today: a salted hash of the address (`identity.ts` `anonSubjectFromIp`; IPv6 collapsed to
-   its /64). The owner asked for "IP and any identifying information we can about their browser". What the
-   server can add without script: `User-Agent` and `Accept-Language` in the hash, and a first-party cookie that
-   carries a random id (so a visitor who changes network keeps one allowance, and two people behind one address
-   are told apart once each has a cookie). Canvas or font fingerprinting is not proposed: it is unreliable
-   across browser updates, blocked by several browsers, and would have to be disclosed as tracking.
-   `/privacy` section 10 must be rewritten before any of this ships: it currently says the only cookie the
-   site sets is the one that keeps a signed-in visitor signed in.
+2. **Who a visitor is.** Built: a signed first-party cookie with a random id, plus a salted hash of the address
+   (USAGE-CAP.md; `/privacy` section 10). Canvas or font fingerprinting is not proposed: it is unreliable across
+   browser updates, blocked by several browsers, and would have to be disclosed as tracking.
 3. **Payment.** No provider is connected. The usual shape: a hosted checkout for the $4.99 subscription, a
    webhook that sets the plan in D1, and metered usage reported to the provider once a day from the ledger for
    accounts with usage billing on. This needs the owner's provider account and secret keys in Pages; it cannot

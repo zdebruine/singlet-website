@@ -2,6 +2,12 @@
 
 Changes to what singlet.bio publishes. Newest first.
 
+## 2026-12-16 — One free monthly amount for everything
+
+Downloads, searches from scripts, the MCP server and AI readings now share one free monthly amount, shown as a percent on the
+account page and at `/api/usage`. It replaces the daily limits on cells and AI searches. Signing in (free) raises it about ten
+times. A download of more than 100,000 cells and every MCP tool call need an account, including at `/mcp/public`.
+
 ## 2026-12-11 — A simpler home page, and Get started in one card
 
 The home page's first screen fills the window and holds Get started: Claude, ChatGPT, Claude Code, Codex, Cursor, GitHub

@@ -34,10 +34,14 @@ export interface ReadStats {
   reads: number;
   bytes: number;
   hits: number;
+  /** index rows decoded, summary rows included */
+  rows: number;
+  /** CPU beyond reading and index rows: the matrices an export decodes and writes */
+  cpuMs: number;
 }
 
 export function newStats(): ReadStats {
-  return { reads: 0, bytes: 0, hits: 0 };
+  return { reads: 0, bytes: 0, hits: 0, rows: 0, cpuMs: 0 };
 }
 
 /** Bytes [start, start+len) of `key` (or the whole object), through the public GET path. */
@@ -237,6 +241,7 @@ export async function shardHeader(deps: Deps, key: string, stats?: ReadStats): P
 /** Decode columns of one row group; one read covers all the wanted chunk bodies (they are close together). */
 export async function readGroup(deps: Deps, key: string, h: ScxHeader, g: number, cols: string[], stats?: ReadStats): Promise<Record<string, Uint32Array>> {
   const n = h.groupRowsN[g];
+  if (stats) stats.rows += n;
   const idx = cols.map((c) => {
     const i = h.names.indexOf(c);
     if (i < 0) throw new CidxError(502, "bad_index", `shard ${key} has no column ${c}`);
@@ -832,7 +837,7 @@ export async function decodeCursor(s: unknown, version: string, digest: string, 
 
 // ── costs ───────────────────────────────────────────────────────────────────
 
-/** Cloudflare list prices, 2026-10-23 (singlet-bio docs/format-s1-cell-index-costs.md). Same as singlet.s1.atlas.PRICE. */
+/** Cloudflare list prices, checked 2026-12-16 (singlet-bio docs/format-s1-cell-index-costs.md). Same as singlet.s1.atlas.PRICE. */
 export const PRICE = { request: 0.3e-6, cpuMs: 0.02e-6, classB: 0.36e-6, doRequest: 0.15e-6, doRowWrite: 1e-6 };
 export const CPU_MS_PER_1K_ROWS = 0.25;
 export const CPU_MS_PER_MB = 1.0;
@@ -863,6 +868,17 @@ export function actualCost(stats: ReadStats, rows: number, mb: number, doCalls: 
   const misses = Math.max(0, stats.reads - stats.hits);
   return estimateCost({ reads: misses, fills: misses, rows, mb, doCalls });
 }
+
+/**
+ * What a request cost, in micro-dollars, for the monthly ledger: the R2 operations it started (counted at the bucket, cache fills included),
+ * the CPU of what it read and decoded, and the request itself.
+ */
+export function spentMicros(stats: ReadStats, r2Ops: number): number {
+  const cpu = CPU_MS_FIXED + (stats.rows / 1000) * SCAN_MS_PER_1K_ROWS + (stats.bytes / 1e6) * CPU_MS_PER_MB + stats.cpuMs;
+  return (PRICE.request + cpu * PRICE.cpuMs + r2Ops * PRICE.classB) * 1e6;
+}
+/** Measured on Workers, 2026-12-16 (docs/USAGE-CAP.md); the planning estimate above allows almost twice this. */
+const SCAN_MS_PER_1K_ROWS = 0.14;
 
 // ── POST /s1/cidx/query ─────────────────────────────────────────────────────
 
@@ -904,10 +920,10 @@ function labelOf(d: Directory, by: string, code: number): { id: string | null; l
 }
 
 export interface ScanHooks {
-  /** called once before a row scan starts (not for summary counts); throws to refuse */
-  beforeScan?: () => Promise<void>;
-  /** called with the rows the scan decoded and the worst-case cost of what it read */
-  afterScan?: (rows: number, usd: number) => void;
+  /** called once before a row scan starts (not for summary counts) with its worst-case cost in USD; throws to refuse */
+  beforeScan?: (usd: number) => Promise<void>;
+  /** filled in as the request reads and decodes, so its cost is known even when it fails */
+  stats?: ReadStats;
 }
 
 /** A request the Worker will not run within its per-request budget, with what the caller can run instead (spec section 8.2). */
@@ -1002,7 +1018,7 @@ class BottomN {
 
 export async function runQuery(deps: Deps, body: QueryBody, limits: QueryLimits, hooks: ScanHooks = {}): Promise<Record<string, unknown>> {
   const t0 = Date.now();
-  const stats = newStats();
+  const stats = hooks.stats ?? newStats();
   const d = await openDirectory(deps, body.version, stats);
   const p = new QueryPlan(d, body.where ?? {});
   await p.resolveSamples(deps, stats);
@@ -1052,7 +1068,7 @@ export async function runQuery(deps: Deps, body: QueryBody, limits: QueryLimits,
     if (body.dry_run) return { version: d.version, dry_run: true, plan };
     throw new OverBudget("This count would exceed the per-request budget.", plan);
   }
-  if (hooks.beforeScan) await hooks.beforeScan();
+  if (hooks.beforeScan) await hooks.beforeScan(est.usd);
   const want = new Set(p.neededColumns());
   for (const b of by) if (BY[b] !== "study" && BY[b] !== "organism") want.add(BY[b]);
   const cols = [...want];
@@ -1079,7 +1095,6 @@ export async function runQuery(deps: Deps, body: QueryBody, limits: QueryLimits,
       }
     }
   }
-  hooks.afterScan?.(scanned, estimateCost({ reads: stats.reads, rows: scanned, doCalls: 2, doWrites: 1 }).usd);
   const nextCursor = next ? await encodeCursor(next, d.version, p.digest + "|count|" + by.join(",")) : null;
   return countAnswer(d, by, total, groups, next === null, nextCursor, stats, t0, "scan", samples, soIndex, scanned);
 }
@@ -1192,7 +1207,7 @@ async function runSample(
     if (body.dry_run) return { version: d.version, dry_run: true, plan, studies: studiesOut, n_studies: ranked.length, eligible_max: eMax };
     throw new OverBudget("This sample would exceed the per-request budget.", plan);
   }
-  if (hooks.beforeScan) await hooks.beforeScan();
+  if (hooks.beforeScan) await hooks.beforeScan(est.usd);
 
   const fieldsWanted = (body.fields ?? [...CELL_FIELDS, ...(d.features ?? []).map((f) => f.column)]).filter((f) => CELL_FIELDS.includes(f) || (d.features ?? []).some((x) => x.column === f));
   const want = new Set(p.neededColumns());
@@ -1245,7 +1260,6 @@ async function runSample(
       }
     }
   }
-  hooks.afterScan?.(scanned, estimateCost({ reads: stats.reads, rows: scanned, doCalls: 2, doWrites: 1 }).usd);
   const rows = heap.heap.slice().sort((a, b) => (keyLess(a, b) ? -1 : 1));
   const last = rows[rows.length - 1];
   const more = after > rows.length;

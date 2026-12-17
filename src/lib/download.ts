@@ -14,7 +14,7 @@ export type DlState =
   | { kind: "downloading"; part: number; parts: number; bytes: number }
   | { kind: "joining"; share: number }
   | { kind: "done"; files: string[]; cells: number; apart?: boolean; name: string }
-  | { kind: "error"; message: string };
+  | { kind: "error"; message: string; /** an account gets past it */ signIn?: boolean };
 
 const STEPS = [1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1e6, 2e6, 5e6, 1e7, 2e7, 5e7];
 

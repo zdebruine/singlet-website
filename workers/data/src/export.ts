@@ -19,7 +19,7 @@
  */
 import type { Deps } from "./handler";
 import { CidxError, estimateCost, newStats, openDirectory, OverBudget, planSamples, PRICE, readBytes, type PlanSample, type ReadStats } from "./cidx";
-import { planGather, resolveCells, type GatherBody, type GatherLimits, type GatherPlan, type Read } from "./gather";
+import { planGather, resolveCells, type GatherBody, type GatherCtx, type GatherLimits, type GatherPlan, type Read } from "./gather";
 import { isBlocked } from "./policy";
 import { Member, NK_PACK, type Chunk } from "./pz2";
 import { gzip, gzipBytes, ZipWriter } from "./zipstream";
@@ -35,7 +35,13 @@ export const EXPORT_LIMITS = {
   maxNnz: 30_000_000,
 };
 export const SUMMARY_MAX_GENES = 50;
-const DECODE_CPU_MS_PER_MB = 250;
+/**
+ * CPU of an export, measured on Workers (2026-12-16, docs/USAGE-CAP.md): reading matrices, per planned MB, and writing the zip, per million
+ * gene-level values. How many values a byte holds is known only after decoding, so the estimate takes the high end of both together.
+ */
+const DECODE_CPU_MS_PER_MB = 85;
+const WRITE_CPU_MS_PER_M_VALUES = 1300;
+const EXPORT_CPU_MS_PER_MB = 400;
 const MODALITY_MEMBERS: Record<string, string[]> = { counts: ["exon_counts.1pz", "intron_counts.1pz"], spliced: ["exon_counts.1pz"], unspliced: ["intron_counts.1pz"] };
 const CELL_COLUMNS = ["cell_type_label", "cell_type_cl", "sex_chrom", "ancestry_hancestro"] as const;
 const UMI_COLUMNS = ["n_umi_exon", "n_umi_intron"] as const;
@@ -56,7 +62,9 @@ export interface ExportBody extends Omit<GatherBody, "modalities" | "have_prefix
 export interface ExportCtx {
   deps: Deps;
   limits: GatherLimits;
-  charge?: (cells: number, bytes: number, usd: number) => Promise<void>;
+  charge?: GatherCtx["charge"];
+  /** filled in as the request works, for the ledger */
+  stats?: ReadStats;
   waitUntil?: (p: Promise<unknown>) => void;
   exportLimits?: Partial<typeof EXPORT_LIMITS>;
   /** gene of every row of a matrix (default: its feature pack, through s1/ref); tests pass their own */
@@ -236,6 +244,7 @@ class CellStore {
 // ── text ────────────────────────────────────────────────────────────────────
 
 const enc = new TextEncoder();
+const SEX_TERM: Record<string, string> = { female: "PATO:0000383", male: "PATO:0000384" };
 const tsvCell = (v: unknown) => (v === null || v === undefined ? "" : String(v).replace(/[\t\r\n]+/g, " "));
 
 /** Writes ASCII decimal lines into a reusable buffer, flushing it as chunks. */
@@ -322,9 +331,9 @@ export async function runExport(ctx: ExportCtx, body: ExportBody): Promise<Respo
   if (!NAME_RE.test(name)) throw new CidxError(400, "bad_request", "`name` is 1-64 letters, digits, '.', '_' or '-'.");
 
   // plan (the gather planner) and caps
-  const stats = newStats();
+  const stats = ctx.stats ?? newStats();
   const d = await openDirectory(ctx.deps, body.version, stats);
-  const want = await resolveCells({ deps: ctx.deps, limits: L }, d, body as GatherBody, stats);
+  const want = await resolveCells({ deps: ctx.deps, limits: L, charge: ctx.charge }, d, body as GatherBody, stats);
   const sos = [...want.keys()].sort((a, b) => a - b);
   const nCells = sos.reduce((n, s) => n + want.get(s)!.length, 0);
   if (!nCells) throw new CidxError(400, "bad_request", "No cells to export.");
@@ -354,9 +363,9 @@ export async function exportSamples(ctx: ExportCtx, body: ExportBody, version: s
   if (studies.size > L.maxStudies) throw new CidxError(413, "too_many_studies", `Cells from ${studies.size} studies; the limit per request is ${L.maxStudies}.`);
   for (const e of entries) for (const m of members) if (!e.members[m]) throw new CidxError(502, "bad_object", `${e.gsm} has no ${m}.`);
   const plan = planGather(entries, want, members, new Set(), ["cells"]);
-  // the gather estimate, plus the decode: about 250 CPU ms per planned MB (measured in Node on Research Alpha samples, 2026-10-29)
+  // the gather estimate, plus the decode and the zip
   const base = estimateCost({ reads: plan.reads.length + stats.reads + 4, rows: 0, mb: plan.bytes / 1e6, doCalls: 1, doWrites: 1 });
-  const decodeMs = (plan.bytes / 1e6) * DECODE_CPU_MS_PER_MB;
+  const decodeMs = (plan.bytes / 1e6) * EXPORT_CPU_MS_PER_MB;
   const est = { ...base, cpu_ms: Math.round((base.cpu_ms + decodeMs) * 10) / 10, usd: base.usd + decodeMs * PRICE.cpuMs };
   const maxBytes = Math.min(L.maxBytes, XL.maxBytes);
   const over = plan.bytes > maxBytes || plan.reads.length > L.maxReads || est.usd > L.maxCostUsd;
@@ -373,7 +382,7 @@ export async function exportSamples(ctx: ExportCtx, body: ExportBody, version: s
   if (body.dry_run) return Response.json({ dry_run: true, format, modality: body.modality ?? "counts", members, plan: summary }, { headers: { "Cache-Control": "no-store" } });
   if (over)
     throw new OverBudget(`This export would read ${plan.bytes} bytes in ${plan.reads.length} reads (limits ${maxBytes} bytes, ${L.maxReads} reads, $${L.maxCostUsd} worst case); export fewer cells or fewer samples at a time.`, summary);
-  if (ctx.charge) await ctx.charge(nCells, plan.bytes, est.usd);
+  if (ctx.charge) await ctx.charge(est.usd);
 
   // decode, sample by sample, into per-cell gene vectors
   const names = [...members, "cells"];
@@ -405,6 +414,7 @@ export async function exportSamples(ctx: ExportCtx, body: ExportBody, version: s
   for (let i = 0; i < plan.samples.length; i++) {
     const ps = plan.samples[i];
     const got = await (pending ?? fetchOf(i));
+    stats.cpuMs += ((readsBySample.get(i) ?? []).reduce((n, r) => n + r.end - r.start, 0) / 1e6) * DECODE_CPU_MS_PER_MB;
     pending = i + 1 < plan.samples.length ? fetchOf(i + 1) : null; // read the next sample while this one decodes
     const cols = want.get(ps.so)!;
     // matrices
@@ -532,6 +542,7 @@ export async function exportSamples(ctx: ExportCtx, body: ExportBody, version: s
   const work = (async () => {
     try {
       const nnz = store.nnz;
+      stats.cpuMs += (nnz / 1e6) * WRITE_CPU_MS_PER_M_VALUES;
       const manifest = {
         format: "singlet-cells-export",
         format_version: 1,
@@ -553,10 +564,10 @@ export async function exportSamples(ctx: ExportCtx, body: ExportBody, version: s
       await zip.file(dir + "features.tsv.gz", await gzipBytes(enc.encode(geneMeta.map((g) => `${g.id}\t${g.symbol || g.id}\tGene Expression\n`).join(""))));
       await zip.file(dir + "barcodes.tsv.gz", await gzipBytes(enc.encode(cells.map((c) => `${c.gsm}_${c.col}\n`).join(""))));
       const extra = [...extraCols];
-      const head = ["cell", "gsm", "gse", "column", "cell_type", "cell_type_ontology_term_id", "sex", "ancestry", "n_umi", "n_counts", ...extra];
+      const head = ["cell", "gsm", "gse", "column", "cell_type", "cell_type_ontology_term_id", "sex", "ancestry", "n_umi", "n_counts", "sex_ontology_term_id", ...extra];
       const rows = cells.map((c) => {
         const sx = body.samples?.[c.gsm] ?? {};
-        return [`${c.gsm}_${c.col}`, c.gsm, c.gse, c.col, ...c.labels, c.umi, c.total, ...extra.map((k) => sx[k])].map(tsvCell).join("\t");
+        return [`${c.gsm}_${c.col}`, c.gsm, c.gse, c.col, ...c.labels, c.umi, c.total, SEX_TERM[c.labels[2]] ?? "unknown", ...extra.map((k) => sx[k])].map(tsvCell).join("\t");
       });
       await zip.file(dir + "obs.tsv.gz", await gzipBytes(enc.encode(head.join("\t") + "\n" + rows.join("\n") + "\n")));
       // matrix.mtx.gz: a gzip member with the header, then one with the entries (a .gz may hold several members; gunzip, R and Python read them all)
@@ -614,7 +625,8 @@ Files (10x Genomics layout, genes x cells):
   matrix.mtx.gz     MatrixMarket coordinate integer counts
   features.tsv.gz   gene id, symbol, "Gene Expression"
   barcodes.tsv.gz   cell id <GSM>_<column> (column = the cell's row in the sample's cells table)
-  obs.tsv.gz        per cell: sample, study, cell type (Cell Ontology), chromosomal sex, genetic ancestry, UMIs, and sample facts
+  obs.tsv.gz        per cell: sample, study, cell type (Cell Ontology), chromosomal sex, genetic ancestry, UMIs, and sample facts;
+                    columns CELLxGENE also has carry its names (tissue_ontology_term_id, donor_id, ...)
 
 Python:   import scanpy as sc, pandas as pd
           adata = sc.read_10x_mtx("${name}")

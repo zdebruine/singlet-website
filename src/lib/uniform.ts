@@ -19,8 +19,6 @@ export const DOWNLOAD_STUDIES = 50;
 /** Studies a balanced download draws from, and how many of them one file holds (the server's BALANCED_STUDIES). */
 export const BALANCED_MAX = 30;
 export const BALANCED_BIN = 6;
-/** Cells a visitor may download a day: the data Worker's daily allowance (workers/data/src/limits.ts DEFAULT_LIMITS cellsPerDay). */
-export const DAILY_CELLS = { anon: 200_000, signedIn: 2_000_000 };
 /** Cells one file holds at most (the export's cap). */
 export const FILE_CELLS = 10_000;
 export const BIN_STUDIES = 10;

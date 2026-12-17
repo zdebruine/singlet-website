@@ -103,7 +103,7 @@ const Docs = () => {
             <Section id="start" title="Get started">
               <p>
                 singlet.bio is an open atlas of public single-cell RNA-seq studies from GEO, reprocessed from raw reads with one
-                pipeline. More studies are added every day. The data is CC0, and downloads never need an account. Developed by the
+                pipeline. More studies are added every day. The data is CC0, and everyday downloads need no account. Developed by the
                 DeBruine Lab at Grand Valley State University.
               </p>
               <h3 id="mcp" className="scroll-mt-24">1. Connect your AI assistant</h3>
@@ -284,7 +284,7 @@ sce <- singlet_fetch_cells(where, max_cells = 2000)`}
               <p>
                 <Mono>GET /api/cells/export</Mono> takes the same filters and returns the cells as a zip of 10x-style files (
                 <Mono>matrix.mtx.gz</Mono>, <Mono>features.tsv.gz</Mono>, <Mono>barcodes.tsv.gz</Mono>, and <Mono>obs.tsv.gz</Mono> with
-                each cell's labels), up to 10,000 cells a request, sampled across the matching studies, no account needed. It opens with <Mono>scanpy.read_10x_mtx</Mono> or{" "}
+                each cell's labels and its sample's facts, named as in CELLxGENE's schema where it has the column), up to 10,000 cells a request, sampled across the matching studies. A download of up to 100,000 cells needs no account. It opens with <Mono>scanpy.read_10x_mtx</Mono> or{" "}
                 <Mono>Seurat::Read10X</Mono>. <Mono>format=summary&amp;genes=…</Mono> returns each gene's mean and fraction expressing
                 per cell type instead.
               </p>
@@ -396,12 +396,20 @@ studies <- read.delim(url)`}
                 no cost. Model readings are cached per question text and are not tied to you.
               </p>
               <p>
-                A question the vocabulary can't place costs a model call, so those are limited: <strong>10 AI searches a day</strong>{" "}
-                without an account (per network address) and <strong>200 a day</strong> signed in (free, with Google or GitHub).
-                Repeated questions come from cache and don't count. When the limit is reached the endpoint still answers, reading the
-                question with the built-in vocabulary only, and sets <Mono>quota_exceeded: true</Mono>. Accessions, filters and the
-                catalog itself are never limited. From a script, use an <a href="#api-keys">API key</a> to search under your own
-                account.
+                A question the vocabulary can't place costs a model call, which counts toward your free monthly use. Repeated questions
+                come from cache and don't count. When the month is used up the endpoint still answers, reading the question with the
+                built-in vocabulary only, and sets <Mono>quota_exceeded: true</Mono>. From a script, use an{" "}
+                <a href="#api-keys">API key</a> to search under your own account.
+              </p>
+              <h3 id="limits">Free monthly use</h3>
+              <p>
+                Downloads, searches from scripts, the MCP server and AI readings share one free monthly allowance, shown as a percent.
+                Reading the site and searching it with the built-in vocabulary are not counted. Signed in (free), the month covers about
+                2,000 files of 10,000 cells. Without an account it covers about a tenth of that per browser or script, and everyone
+                signed out on one network shares ten times that. <Mono>GET {SITE_BASE}/api/usage</Mono> gives{" "}
+                <Mono>percent</Mono> and <Mono>resets_at</Mono>, and exports carry the percent in the <Mono>X-Usage-Percent</Mono>{" "}
+                header. A used-up month answers <Mono>429</Mono> with <Mono>allowance_used</Mono> and starts again on the first of the
+                next month (UTC).
               </p>
             </Section>
 
@@ -572,7 +580,7 @@ cells = mlc.Dataset("${SITE_BASE}/api/croissant/${GSE}/${GSM}").records("cells")
             {/* ── API keys ── */}
             <Section id="api-keys" title="API keys">
               <p>
-                Loading and downloading data never needs a key. A key is for scripts: natural-language searches under your own
+                Loading and downloading data works without a key. A key is for scripts: searches and downloads under your own
                 account, private cohorts, and MCP clients that take a header instead of signing in. Assistants that sign in (Claude,
                 ChatGPT, Claude Code, Codex, Cursor, VS Code) need no key; see <Link to="/docs/mcp">AI assistants</Link>.
               </p>
@@ -590,7 +598,7 @@ cells = mlc.Dataset("${SITE_BASE}/api/croissant/${GSE}/${GSM}").records("cells")
               </ol>
               <p>
                 Send the key as <Mono>Authorization: Bearer {KEY_PLACEHOLDER}</Mono> or as an <Mono>X-API-Key</Mono> header, to the API
-                or to <Mono>{MCP_URL}</Mono>. AI-read searches count against the key owner's limits, and an invalid, expired or revoked
+                or to <Mono>{MCP_URL}</Mono>. Use counts toward the key owner's month, whichever key it came with, and an invalid, expired or revoked
                 key is answered with <Mono>401</Mono>.
               </p>
               <CodeBlock
@@ -601,7 +609,7 @@ cells = mlc.Dataset("${SITE_BASE}/api/croissant/${GSE}/${GSM}").records("cells")
               <h3>In the packages</h3>
               <p className="text-sm text-muted-foreground">
                 <Mono>find()</Mono> works without a key, but then reads every question with the built-in vocabulary only. With a key,
-                a question that needs an AI reading uses your account's limit of 200 AI readings a day (reset at 00:00 UTC). The key is
+                a question that needs an AI reading counts toward your account's month. The key is
                 only sent with searches; loading and downloading never use it.
               </p>
               <PyR
@@ -690,7 +698,7 @@ accs <- singlet::find("microglia in the aging mouse brain")`}
                   </tr>
                   <tr>
                     <td>Cost</td>
-                    <td>Free; downloads need no account</td>
+                    <td>Free up to a monthly amount of use</td>
                     <td>Free (GEO/SRA are public); your own bandwidth and storage</td>
                     <td>Free software; your own compute cost</td>
                   </tr>

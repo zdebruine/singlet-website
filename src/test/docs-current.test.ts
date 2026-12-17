@@ -30,7 +30,7 @@ describe("the docs are current", () => {
     expect(ref).toBeGreaterThan(0);
     const beforeRef = body.slice(0, ref);
     expect(beforeRef).not.toMatch(/MCP_PUBLIC_URL|mcp\/public|without an account|Try it/);
-    expect(body.match(/MCP_PUBLIC_URL/g)?.length).toBe(1);
+    expect(body).not.toMatch(/MCP_PUBLIC_URL|mcp\/public/);
   });
 
   it("list every MCP tool the server offers", () => {

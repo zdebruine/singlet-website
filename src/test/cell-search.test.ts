@@ -471,7 +471,14 @@ describe("cell export: sample columns", () => {
       age_years: 60,
       cell_line: null,
     });
+    // CELLxGENE's names and its words for "not stated" and "does not apply"
+    expect(cols.GSM1).toMatchObject({ organism_ontology_term_id: "NCBITaxon:9606", assay_stated: "10x 3'", is_primary_data: "True", self_reported_ethnicity_ontology_term_id: "unknown", ancestry_stated: null });
+    expect(cols.GSM3).toMatchObject({ self_reported_ethnicity: "na" });
     expect(cols.GSM3).toMatchObject({ organism: "Mus musculus", tissue: "liver", disease: null, cell_line: "K-562" });
+    const f = makeFacts();
+    f.termSamples.set("ancestry", new Map([["HANCESTRO:0016", [0]]]));
+    f.sets = { ...f.sets, donor_id: { "GSE1/D1": [0] }, genotype: { "APOE 3/3": [0], "TP53 knockout": [0] } };
+    expect(sampleColumns(f, ["GSM1"]).GSM1).toMatchObject({ self_reported_ethnicity: "African American", self_reported_ethnicity_ontology_term_id: "HANCESTRO:0568", donor_id: "GSE1/D1", genotype: "APOE 3/3 || TP53 knockout" });
     // the K-562 sample's cells take its line as cell type in the export
     expect(cellLineTypes(makeFacts(), ["GSM1", "GSM3", "GSM3"])).toEqual({ GSM3: { id: "CVCL_0004", label: "K-562" } });
   });

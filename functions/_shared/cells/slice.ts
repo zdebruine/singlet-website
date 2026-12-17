@@ -17,6 +17,7 @@ import type { PlanSample } from "../../../workers/data/src/cidx";
 import { s1Url } from "../s1-urls";
 import type { CellIndex } from "./atlas-index";
 import { canonicalWhere, cellPushdown, filterCellRows, joinOf, QueryError, type CellQuery, type CellSearchResult } from "./query";
+import { refused } from "./spread";
 import type { SampleFacts } from "./sample-facts";
 
 export const PAGE_CELLS_MAX = 10_000;
@@ -164,7 +165,7 @@ export async function slicePage(q: CellQuery, result: CellSearchResult, idx: Cel
     message?: string;
     error?: string;
   };
-  if (!res.ok || !ans.cells) throw new QueryError(`The cell index refused the page: ${ans.message ?? ans.error ?? `HTTP ${res.status}`}`, { status: res.status });
+  if (!res.ok || !ans.cells) throw refused(res.status, ans);
   const cells = ans.cells;
   let keep: ArrayLike<number> = Array.from({ length: cells.gsm.length }, (_, i) => i);
   if (!push) keep = filterCellRows(q.where, idx, facts, { gsm: cells.gsm, cell_type: cells.cell_type ?? [], sex: cells.sex ?? [], ancestry: cells.ancestry ?? [] });
