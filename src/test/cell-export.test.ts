@@ -216,6 +216,9 @@ describe("export route", () => {
     expect(res.headers.get("content-type")).toBe("application/zip");
     const files = unzip(new Uint8Array(await res.arrayBuffer()));
     expect([...files.keys()].sort()).toEqual(["t/README.txt", "t/barcodes.tsv.gz", "t/features.tsv.gz", "t/manifest.json", "t/matrix.mtx.gz", "t/obs.tsv.gz"]);
+    const readme = new TextDecoder().decode(files.get("t/README.txt")!);
+    expect(readme.indexOf('singlet.read_cells("t.zip")')).toBeGreaterThan(0); // the package first, then scanpy and Seurat
+    expect(readme.indexOf("read_10x_mtx")).toBeGreaterThan(readme.indexOf("singlet.read_cells"));
     const mtx = new TextDecoder().decode(await gunzip(files.get("t/matrix.mtx.gz")!)).trim().split("\n");
     expect(mtx[0]).toBe("%%MatrixMarket matrix coordinate integer general");
     const [nr, nc, nnz] = mtx[2].split(" ").map(Number);
@@ -239,8 +242,9 @@ describe("export route", () => {
     const bcs = new TextDecoder().decode(await gunzip(files.get("t/barcodes.tsv.gz")!)).trim().split("\n");
     expect(bcs).toEqual(called.map((j) => `GSM1000001_${j}`));
     const obs = new TextDecoder().decode(await gunzip(files.get("t/obs.tsv.gz")!)).trim().split("\n").map((l) => l.split("\t"));
-    expect(obs[0]).toEqual(["cell", "gsm", "gse", "column", "cell_type", "cell_type_ontology_term_id", "sex", "ancestry", "n_umi", "n_counts", "tissue", "disease"]);
-    expect(obs[1].slice(-4)).toEqual([String(sums[0]), String(sums[0]), "lung", "lung adenocarcinoma"]);
+    expect(obs[0]).toEqual(["cell", "gsm", "gse", "column", "cell_type", "cell_type_ontology_term_id", "sex", "ancestry", "n_umi", "n_counts", "sex_ontology_term_id", "tissue", "disease"]);
+    expect(obs[1][10]).toMatch(/^(PATO:000038[34]|unknown)$/);
+    expect(obs[1].filter((_, k) => k !== 10).slice(-4)).toEqual([String(sums[0]), String(sums[0]), "lung", "lung adenocarcinoma"]);
     const manifest = JSON.parse(new TextDecoder().decode(files.get("t/manifest.json")!));
     expect(manifest).toMatchObject({ license: "CC0-1.0", cells: called.length, nnz, modality_members: ["exon_counts.1pz", "intron_counts.1pz"] });
   });
@@ -302,8 +306,8 @@ describe("export inputs", () => {
 
   it("trusts a forwarded subject only with the internal secret", async () => {
     const h = { "x-cidx-subject": "acct:e9d8c1c2-81f9-4017-8e14-cdd67be31459", "x-cidx-client-ip": "203.0.113.9", "cf-connecting-ip": "198.51.100.1" };
-    expect(await identify(new Request("https://x/", { headers: h }), null, Date.now(), true)).toEqual({ id: "acct:e9d8c1c2-81f9-4017-8e14-cdd67be31459", tier: "key" });
-    const anonFwd = await identify(new Request("https://x/", { headers: { "x-cidx-client-ip": "203.0.113.9" } }), null, Date.now(), true);
+    expect(await identify(new Request("https://x/", { headers: h }), null, { trusted: true })).toMatchObject({ id: "acct:e9d8c1c2-81f9-4017-8e14-cdd67be31459", tier: "key", signedIn: true });
+    const anonFwd = await identify(new Request("https://x/", { headers: { "x-cidx-client-ip": "203.0.113.9" } }), null, { trusted: true });
     const anonSame = await identify(new Request("https://x/", { headers: { "cf-connecting-ip": "203.0.113.9" } }), null);
     expect(anonFwd).toEqual(anonSame);
     const untrusted = await identify(new Request("https://x/", { headers: h }), null);
@@ -334,7 +338,7 @@ describe("export inputs", () => {
       samples: [{ gsm_id: "GSM6112146", gse_id: "GSE202371", cells: 293 }],
       summary: { cells: 1106, genes: [{ id: "ENSG00000153563", symbol: "CD8A" }], groups: [{ cell_type: "effector memory CD8-positive, alpha-beta T cell", cells: 808, genes: [{ mean: 1.234, mean_cp10k: 9.87, frac_expressing: 0.61 }] }], missing_genes: [] },
     });
-    expect(text.split("\n")[0]).toBe("Download (no account needed): https://singlet.bio/api/cells/export?where=x");
+    expect(text.split("\n")[0]).toBe("Download (opens in a browser, no account needed): https://singlet.bio/api/cells/export?where=x");
     expect(text).toMatch(/Next page: https:\/\/singlet\.bio\/api\/cells\/export\?where=x&cursor=y/);
     expect(text).toMatch(/effector memory CD8-positive, alpha-beta T cell\t808\t1\.23 \/ 9\.9 \/ 61%/);
   });

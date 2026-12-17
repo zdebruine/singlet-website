@@ -5,7 +5,8 @@
  *
  * Data path: /api/cells/slice gives the (sample, cell columns) of a filter; this file keeps at most N cells per sample and per group;
  * `POST data.singlet.bio/s1/cidx/export` with those cells returns a zip of 10x-style files (counts = spliced + unspliced, the AnnData X
- * of singlet's atlas.gather). No account is needed; a signed-in caller's key raises the daily allowance.
+ * of singlet's atlas.gather). No account is needed; these requests go to the data host itself, so they count against the network address
+ * (docs/USAGE-CAP.md).
  */
 import { readStoredZip } from "@/lib/zip";
 
@@ -61,7 +62,7 @@ export async function drawCells(base: string, where: unknown, o: { perSample: nu
     const j = (await r.json().catch(() => null)) as { cells?: [string, number[]][]; next_cursor?: string | null; index_version?: string; message?: string } | null;
     if (!r.ok || !j?.cells) {
       const m = j?.message ?? `The cell search answered ${r.status}.`;
-      throw new Error(/allowance/i.test(m) ? `${m} Signing in raises the daily allowance.` : m);
+      throw new Error(m);
     }
     version = j.index_version ?? version;
     for (const c of j.cells) {

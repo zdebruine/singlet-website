@@ -68,7 +68,7 @@ for (const { d } of docs.values()) commits.set(d.singlet.commit, d.singlet.versi
 const n_pass = capabilities.filter((c) => c.status === "pass").length;
 const latest = [...docs.values()].map(({ d }) => d.generated_at).sort().pop() ?? new Date().toISOString();
 
-// Curation: measured / not yet measured per axis, and gates as "n of m passed" instead of one word (gap G42). A consistency check has no
+// Curation: measured / not yet measured per axis, and gates as "n of m passed" instead of one word. A consistency check has no
 // agreed pass mark, so an axis with checks and no gates counts as measured with 0 gates.
 const curation = curationDocs
   .map(({ d, file, sha256 }) => {

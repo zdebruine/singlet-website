@@ -1,0 +1,637 @@
+{
+ "note": "Written on 2026-12-17 after the reader of this branch scored 181/181 on questions.json, and scored once before any change to the reader, so it measures questions the reader was not built against. The same conventions as questions.json.",
+ "questions": [
+  {
+   "id": "f-single-01",
+   "type": "single",
+   "q": "podocytes from the kidney",
+   "where": [
+    "cell_type=CL:0000653",
+    "tissue=UBERON:0002113"
+   ]
+  },
+  {
+   "id": "f-single-02",
+   "type": "single",
+   "q": "spleen",
+   "where": [
+    "tissue=UBERON:0002106"
+   ]
+  },
+  {
+   "id": "f-single-03",
+   "type": "single",
+   "q": "regulatory T cells in the colon",
+   "where": [
+    "cell_type=CL:0000815",
+    "tissue=UBERON:0001155"
+   ]
+  },
+  {
+   "id": "f-single-04",
+   "type": "single",
+   "q": "male donors' neutrophils",
+   "where": [
+    "sex=male",
+    "cell_type=CL:0000775"
+   ]
+  },
+  {
+   "id": "f-single-05",
+   "type": "single",
+   "q": "10x multiome",
+   "where": [
+    "assay=EFO:0030059"
+   ]
+  },
+  {
+   "id": "f-syn-01",
+   "type": "synonym",
+   "q": "NSCLC malignant cells",
+   "where": [
+    "disease=MONDO:0005233",
+    "cell_type=CL:0001064"
+   ]
+  },
+  {
+   "id": "f-syn-02",
+   "type": "synonym",
+   "q": "RA synovium",
+   "where": [
+    "disease=MONDO:0008383",
+    "tissue=UBERON:0002018"
+   ]
+  },
+  {
+   "id": "f-syn-03",
+   "type": "synonym",
+   "q": "T1D islets",
+   "where": [
+    "disease=MONDO:0005147",
+    "tissue=UBERON:0000006"
+   ]
+  },
+  {
+   "id": "f-syn-04",
+   "type": "synonym",
+   "q": "PDAC tumours",
+   "where": [
+    "disease=MONDO:0005184"
+   ]
+  },
+  {
+   "id": "f-syn-05",
+   "type": "synonym",
+   "q": "Tregs from blood",
+   "where": [
+    "cell_type=CL:0000815",
+    "tissue=UBERON:0000178"
+   ]
+  },
+  {
+   "id": "f-syn-06",
+   "type": "synonym",
+   "q": "IBD colon",
+   "where": [
+    "disease=MONDO:0005265",
+    "tissue=UBERON:0001155"
+   ]
+  },
+  {
+   "id": "f-syn-07",
+   "type": "synonym",
+   "q": "lymphocytes from CSF",
+   "where": [
+    "cell_type=CL:0000542",
+    "tissue=UBERON:0001359"
+   ]
+  },
+  {
+   "id": "f-drug-01",
+   "type": "drug",
+   "q": "cisplatin treated cells",
+   "where": [
+    "perturbation_agent=CHEBI:27899"
+   ]
+  },
+  {
+   "id": "f-drug-02",
+   "type": "drug",
+   "q": "ruxolitinib",
+   "where": [
+    "perturbation_agent=CHEBI:66919"
+   ]
+  },
+  {
+   "id": "f-drug-03",
+   "type": "drug",
+   "q": "TNF-alpha stimulated endothelial cells",
+   "where": [
+    "perturbation_agent=PR:000000134",
+    "cell_type=CL:0000115"
+   ]
+  },
+  {
+   "id": "f-drug-04",
+   "type": "drug",
+   "q": "mock-treated cells",
+   "where": [
+    "perturbation_role=mock control"
+   ]
+  },
+  {
+   "id": "f-gene-01",
+   "type": "gene",
+   "q": "EGFR mutant lung adenocarcinoma",
+   "where": [
+    "perturbation_agent=ENSG00000146648",
+    "disease=MONDO:0005061"
+   ]
+  },
+  {
+   "id": "f-gene-02",
+   "type": "gene",
+   "q": "FOXP3 positive cells",
+   "where": [],
+   "unused": [
+    "foxp3",
+    "positive"
+   ]
+  },
+  {
+   "id": "f-gene-03",
+   "type": "gene",
+   "q": "CRISPRi screens",
+   "where": [
+    "perturbation_type=CRISPRi"
+   ]
+  },
+  {
+   "id": "f-neg-01",
+   "type": "negation",
+   "q": "liver but not hepatocytes",
+   "where": [
+    "tissue=UBERON:0002107",
+    "!cell_type=CL:0000182"
+   ]
+  },
+  {
+   "id": "f-neg-02",
+   "type": "negation",
+   "q": "non-cancer pancreas",
+   "where": [
+    "!disease=MONDO:0004992",
+    "tissue=UBERON:0001264"
+   ]
+  },
+  {
+   "id": "f-neg-03",
+   "type": "negation",
+   "q": "blood without HIV",
+   "where": [
+    "tissue=UBERON:0000178",
+    "!disease=MONDO:0005109"
+   ]
+  },
+  {
+   "id": "f-neg-04",
+   "type": "negation",
+   "q": "brain cells excluding organoids",
+   "where": [
+    "tissue=UBERON:0000955",
+    "!sample_source=organoid"
+   ]
+  },
+  {
+   "id": "f-neg-05",
+   "type": "negation",
+   "q": "T cells not from the spleen or lymph nodes",
+   "where": [
+    "cell_type=CL:0000084",
+    "!tissue=UBERON:0002106|UBERON:0000029"
+   ]
+  },
+  {
+   "id": "f-age-01",
+   "type": "age",
+   "q": "B cells from people aged 40 to 60",
+   "where": [
+    "cell_type=CL:0000236",
+    "age_years=40..60"
+   ]
+  },
+  {
+   "id": "f-age-02",
+   "type": "age",
+   "q": "neutrophils from donors older than 65",
+   "where": [
+    "cell_type=CL:0000775",
+    "age_years=65.."
+   ]
+  },
+  {
+   "id": "f-age-03",
+   "type": "age",
+   "q": "colon from patients under 12",
+   "where": [
+    "tissue=UBERON:0001155",
+    "age_years=..12"
+   ]
+  },
+  {
+   "id": "f-age-04",
+   "type": "age",
+   "q": "fetal retina",
+   "where": [
+    "development_stage=HsapDv:0000037|MmusDv:0000031",
+    "tissue=UBERON:0000966"
+   ]
+  },
+  {
+   "id": "f-or-01",
+   "type": "or",
+   "q": "colon or rectum",
+   "where": [
+    "tissue=UBERON:0001155|UBERON:0001052"
+   ]
+  },
+  {
+   "id": "f-or-02",
+   "type": "or",
+   "q": "monocytes or macrophages from lung",
+   "where": [
+    "cell_type=CL:0000576|CL:0000235",
+    "tissue=UBERON:0002048"
+   ]
+  },
+  {
+   "id": "f-or-03",
+   "type": "or",
+   "q": "asthma or COPD lung",
+   "where": [
+    "disease=MONDO:0004979|MONDO:0005002",
+    "tissue=UBERON:0002048"
+   ]
+  },
+  {
+   "id": "f-or-04",
+   "type": "or",
+   "q": "cells from cord blood or from T1D donors",
+   "where": [],
+   "or": [
+    [
+     "tissue=UBERON:0012168"
+    ],
+    [
+     "disease=MONDO:0005147"
+    ]
+   ]
+  },
+  {
+   "id": "f-cmp-01",
+   "type": "compare",
+   "q": "IBD vs healthy colon",
+   "groups": {
+    "a": [
+     "disease=MONDO:0005265",
+     "tissue=UBERON:0001155"
+    ],
+    "b": [
+     "donor_status=healthy",
+     "tissue=UBERON:0001155"
+    ]
+   }
+  },
+  {
+   "id": "f-cmp-02",
+   "type": "compare",
+   "q": "female versus male microglia",
+   "groups": {
+    "a": [
+     "sex=female",
+     "cell_type=CL:0000129"
+    ],
+    "b": [
+     "sex=male",
+     "cell_type=CL:0000129"
+    ]
+   }
+  },
+  {
+   "id": "f-cmp-03",
+   "type": "compare",
+   "q": "COVID-19 vs influenza monocytes",
+   "groups": {
+    "a": [
+     "disease=MONDO:0100096",
+     "cell_type=CL:0000576"
+    ],
+    "b": [
+     "disease=MONDO:0005812",
+     "cell_type=CL:0000576"
+    ]
+   }
+  },
+  {
+   "id": "f-cmp-04",
+   "type": "compare",
+   "q": "T cells from donors under 40 versus over 60",
+   "groups": {
+    "a": [
+     "cell_type=CL:0000084",
+     "age_years=..40"
+    ],
+    "b": [
+     "cell_type=CL:0000084",
+     "age_years=60.."
+    ]
+   }
+  },
+  {
+   "id": "f-cmp-05",
+   "type": "compare",
+   "q": "compare kidney and lung endothelial cells",
+   "groups": {
+    "a": [
+     "tissue=UBERON:0002113",
+     "cell_type=CL:0000115"
+    ],
+    "b": [
+     "tissue=UBERON:0002048",
+     "cell_type=CL:0000115"
+    ]
+   }
+  },
+  {
+   "id": "f-cmp-06",
+   "type": "compare",
+   "q": "tamoxifen versus vehicle",
+   "groups": {
+    "a": [
+     "perturbation_agent=CHEBI:41774"
+    ],
+    "b": [
+     "perturbation_role=vehicle control"
+    ]
+   }
+  },
+  {
+   "id": "f-cmp-07",
+   "type": "compare",
+   "q": "sepsis vs healthy neutrophils",
+   "groups": {
+    "a": [
+     "disease=MONDO:1040015",
+     "cell_type=CL:0000775"
+    ],
+    "b": [
+     "donor_status=healthy",
+     "cell_type=CL:0000775"
+    ]
+   }
+  },
+  {
+   "id": "f-cmp-08",
+   "type": "compare",
+   "q": "single-nucleus vs single-cell kidney",
+   "groups": {
+    "a": [
+     "suspension_type=nucleus",
+     "tissue=UBERON:0002113"
+    ],
+    "b": [
+     "suspension_type=cell",
+     "tissue=UBERON:0002113"
+    ]
+   }
+  },
+  {
+   "id": "f-cmp-09",
+   "type": "compare",
+   "q": "asthmatic versus healthy airway epithelium",
+   "groups": {
+    "a": [
+     "disease=MONDO:0004979",
+     "cell_type=CL:0002368"
+    ],
+    "b": [
+     "donor_status=healthy",
+     "cell_type=CL:0002368"
+    ]
+   }
+  },
+  {
+   "id": "f-match-01",
+   "type": "matched",
+   "q": "rheumatoid arthritis synovium with matched healthy controls",
+   "groups": {
+    "a": [
+     "disease=MONDO:0008383",
+     "tissue=UBERON:0002018"
+    ],
+    "b": [
+     "donor_status=healthy",
+     "tissue=UBERON:0002018"
+    ]
+   },
+   "match": true
+  },
+  {
+   "id": "f-match-02",
+   "type": "matched",
+   "q": "Alzheimer's brain and age- and sex-matched controls",
+   "groups": {
+    "a": [
+     "disease=MONDO:0004975",
+     "tissue=UBERON:0000955"
+    ],
+    "b": [
+     "donor_status=healthy",
+     "tissue=UBERON:0000955"
+    ]
+   },
+   "balance": [
+    "age_band",
+    "sex"
+   ],
+   "match": true
+  },
+  {
+   "id": "f-match-03",
+   "type": "matched",
+   "q": "controls for type 1 diabetes islets",
+   "groups": {
+    "a": [
+     "disease=MONDO:0005147",
+     "tissue=UBERON:0000006"
+    ],
+    "b": [
+     "donor_status=healthy",
+     "tissue=UBERON:0000006"
+    ]
+   },
+   "match": true
+  },
+  {
+   "id": "f-match-04",
+   "type": "matched",
+   "q": "melanoma cases and controls, balanced by sex",
+   "groups": {
+    "a": [
+     "disease=MONDO:0005105"
+    ],
+    "b": [
+     "donor_status=healthy"
+    ]
+   },
+   "balance": [
+    "sex"
+   ],
+   "match": true
+  },
+  {
+   "id": "f-match-05",
+   "type": "matched",
+   "q": "atopic dermatitis skin vs controls from the same studies",
+   "groups": {
+    "a": [
+     "disease=MONDO:0004980",
+     "tissue=UBERON:0000014"
+    ],
+    "b": [
+     "donor_status=healthy",
+     "tissue=UBERON:0000014"
+    ]
+   },
+   "match": true
+  },
+  {
+   "id": "f-amt-01",
+   "type": "amount",
+   "q": "200k cells from the lung",
+   "where": [
+    "tissue=UBERON:0002048"
+   ],
+   "amount": 200000
+  },
+  {
+   "id": "f-amt-02",
+   "type": "amount",
+   "q": "give me 15,000 monocytes balanced across donors",
+   "where": [
+    "cell_type=CL:0000576"
+   ],
+   "amount": 15000,
+   "balance": [
+    "donor"
+   ]
+  },
+  {
+   "id": "f-amt-03",
+   "type": "amount",
+   "q": "25k IBD and 25k healthy colon cells",
+   "groups": {
+    "a": [
+     "disease=MONDO:0005265",
+     "tissue=UBERON:0001155"
+    ],
+    "b": [
+     "donor_status=healthy",
+     "tissue=UBERON:0001155"
+    ]
+   },
+   "amount": 50000,
+   "balance": true
+  },
+  {
+   "id": "f-amt-04",
+   "type": "amount",
+   "q": "a million PBMCs",
+   "where": [
+    "tissue=UBERON:0000178"
+   ],
+   "amount": 1000000
+  },
+  {
+   "id": "f-typo-01",
+   "type": "typo",
+   "q": "oligodendrocites",
+   "where": [
+    "cell_type=CL:0000128"
+   ]
+  },
+  {
+   "id": "f-typo-02",
+   "type": "typo",
+   "q": "pancreatic ductal adenocarcinomma",
+   "where": [
+    "disease=MONDO:0005184"
+   ]
+  },
+  {
+   "id": "f-typo-03",
+   "type": "typo",
+   "q": "Crohns disease",
+   "where": [
+    "disease=MONDO:0005011"
+   ]
+  },
+  {
+   "id": "f-typo-04",
+   "type": "typo",
+   "q": "lymphocites in the spleen",
+   "where": [
+    "cell_type=CL:0000542",
+    "tissue=UBERON:0002106"
+   ]
+  },
+  {
+   "id": "f-typo-05",
+   "type": "typo",
+   "q": "rheumatoid arthritus",
+   "where": [
+    "disease=MONDO:0008383"
+   ]
+  },
+  {
+   "id": "f-imp-01",
+   "type": "impossible",
+   "q": "pig heart",
+   "where": [
+    "tissue=UBERON:0000948"
+   ],
+   "unused": [
+    "pig"
+   ]
+  },
+  {
+   "id": "f-imp-02",
+   "type": "impossible",
+   "q": "cells from the moon",
+   "where": [],
+   "unused": [
+    "moon"
+   ]
+  },
+  {
+   "id": "f-imp-03",
+   "type": "impossible",
+   "q": "macrophages with more than 3 nuclei",
+   "where": [
+    "cell_type=CL:0000235"
+   ],
+   "unused": [
+    "3"
+   ]
+  },
+  {
+   "id": "f-imp-04",
+   "type": "impossible",
+   "q": "yeast",
+   "where": [],
+   "unused": [
+    "yeast"
+   ]
+  }
+ ]
+}

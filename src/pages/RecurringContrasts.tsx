@@ -9,9 +9,16 @@ import { API_BASE } from "@/integrations/api/client";
 import { fieldName } from "@/integrations/api/cells";
 import { fmtInt } from "@/lib/catalog-display";
 import { useGroups } from "@/lib/groups";
-import type { Covariate, RecurringGroup, RecurringResult } from "../../functions/_shared/cells/contrast";
+import type { ContrastKind, Covariate, RecurringGroup, RecurringResult } from "../../functions/_shared/cells/contrast";
 
 type Detail = RecurringResult["detail"];
+
+/** The kinds of contrast, in the order the list gives them (functions/_shared/cells/contrast.ts contrastKind). */
+const KINDS: { kind: ContrastKind; title: string; about: string }[] = [
+  { kind: "biology", title: "Biology", about: "A disease, treatment, tissue or genotype against its reference." },
+  { kind: "technical", title: "Technical", about: "Batch, run, library, chemistry or replicate: how the cells were measured, not what they are." },
+  { kind: "versus_rest", title: "One level against the rest", about: "One group against every other sample of its study, so the reference is a mixture." },
+];
 
 const COVARIATES: { id: Covariate; label: string }[] = [
   { id: "organism", label: "Species" },
@@ -68,15 +75,16 @@ function Components({ g }: { g: RecurringGroup }) {
 
 function GroupRow({ g, hold }: { g: RecurringGroup; hold: Covariate[] }) {
   const [open, setOpen] = useState(false);
-  const navigate = useNavigate();
-  const { clear, add } = useGroups();
   const detail = useQuery({ queryKey: ["recurring-detail", g.key, hold.join(",")], queryFn: ({ signal }) => fetchRecurring(hold, g.studies, g.key, signal), enabled: open, staleTime: 300_000, retry: false });
   const d: Detail = detail.data?.detail;
   const panel = useId();
   // members are contrasts: a study with two of them is one study, and the list is cut at 50 contrasts
   const studies = [...new Set(g.members.map((m) => m.gse_id))];
   const more = g.studies - Math.min(studies.length, 8);
-  const compare = () => {
+  const navigate = useNavigate();
+  const { clear, add } = useGroups();
+  // the two sides as kept groups, on /compare: the controls, donor pairing and other differences of the contrast builder
+  const design = () => {
     if (!g.where) return;
     clear();
     add([
@@ -111,10 +119,18 @@ function GroupRow({ g, hold }: { g: RecurringGroup; hold: Covariate[] }) {
         {more > 0 && <span className="text-muted-foreground"> and {fmtInt(more)} more</span>}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <button type="button" className="sc-action" disabled={!g.where} onClick={compare}>
-          Compare these cells
-        </button>
-        {!g.where && <span className="text-[13px] text-muted-foreground">Too many contrasts to compare at once; hold a covariate fixed.</span>}
+        {g.where ? (
+          <Link className="sc-action" aria-label={`Compare these cells: ${g.test} vs ${g.reference}`} to={`/search?${new URLSearchParams({ contrast: g.key, hold: hold.join(",") })}`}>
+            Compare these cells
+          </Link>
+        ) : null}
+        {g.where ? (
+          <button type="button" className="lp-tool !h-8 !text-[13.5px]" onClick={design} aria-label={`Check the design: ${g.test} vs ${g.reference}`}>
+            Check the design
+          </button>
+        ) : (
+          <span className="text-[13px] text-muted-foreground">Too many contrasts to compare at once; hold a covariate fixed.</span>
+        )}
         <button type="button" className="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)}>
           <ChevronRight size={14} className={open ? "rotate-90 transition-transform" : "transition-transform"} aria-hidden="true" />
           What matches and what differs
@@ -242,17 +258,27 @@ const RecurringContrasts = () => {
         ) : (
           <>
             {r.groups.length > 0 ? (
-              <ol className="mt-8 max-w-3xl space-y-3" aria-label="Recurring contrasts">
-                {r.groups.map((g) => (
-                  <GroupRow key={g.key} g={g} hold={hold} />
-                ))}
-              </ol>
+              KINDS.filter((k) => r.groups.some((g) => (g.kind ?? "biology") === k.kind)).map((k) => (
+                <section key={k.kind} className="mt-8 max-w-3xl" aria-labelledby={`kind-${k.kind}`}>
+                  <h2 id={`kind-${k.kind}`} className="text-[15px] font-semibold text-foreground">
+                    {k.title}
+                  </h2>
+                  <p className="mt-1 text-[13px] text-muted-foreground">{k.about}</p>
+                  <ol className="mt-3 space-y-3" aria-label={k.title}>
+                    {r.groups
+                      .filter((g) => (g.kind ?? "biology") === k.kind)
+                      .map((g) => (
+                        <GroupRow key={g.key} g={g} hold={hold} />
+                      ))}
+                  </ol>
+                </section>
+              ))
             ) : (
               <p className="mt-8 text-muted-foreground">No comparison recurs with these settings. {hold.length ? "Hold fewer covariates fixed" : "Lower the number of studies"}.</p>
             )}
             {r.totals.groups > r.groups.length && (
               <p className="mt-3 max-w-3xl text-[13px] text-muted-foreground">
-                The first {fmtInt(r.groups.length)} of {fmtInt(r.totals.groups)}, most studies first.
+                The first {fmtInt(r.groups.length)} of {fmtInt(r.totals.groups)}: biology first, then technical, then against the rest; most studies first within each.
               </p>
             )}
             <div className="mt-8 max-w-3xl space-y-1 text-[13px] text-muted-foreground">

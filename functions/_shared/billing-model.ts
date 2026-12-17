@@ -2,7 +2,7 @@
  * What serving cells costs, and what a visitor may take before the next step is asked of them. One place for the
  * numbers, shared by the site (what the download panel says) and the Functions (what is enforced). No I/O here.
  *
- * The unit is the Cloudflare cost of a request as the data Worker already meters it for its daily allowance
+ * The unit is the Cloudflare cost of a request as the data Worker already meters it
  * (workers/data/src/cidx.ts `estimateCost`: requests, CPU, R2 reads at list prices; egress is free). Three steps:
  *
  *   visitor without an account   up to FREE_VISITOR_COST_USD of serving cost a month, then asked to sign in
@@ -10,7 +10,7 @@
  *   subscriber                   SUBSCRIPTION_USD_PER_MONTH; beyond the account allowance only with usage billing on,
  *                                charged at MARGIN times the serving cost
  *
- * docs/BILLING.md has the reasoning, what is and is not built, and the decisions still open.
+ * Not in use: the cap that is enforced is usage-cap.ts (docs/USAGE-CAP.md). docs/BILLING.md has the reasoning, what is and is not built, and the decisions still open.
  */
 
 /** What a paying user is charged for each dollar it costs to serve them. */

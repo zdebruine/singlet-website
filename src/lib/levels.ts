@@ -3,7 +3,7 @@
  * (most cells first by default, or as the visitor sorts), so checking and unchecking never moves a row; values with no cells in the
  * current selection stay, dimmed, with 0. Pure: src/components/find/parts.tsx draws the rows.
  */
-import { HEALTHY, NONE, type Value } from "./cube";
+import { NONE, type Value } from "./cube";
 
 export type SortBy = "most" | "fewest" | "az" | "za";
 
@@ -143,50 +143,14 @@ export function levelRows(levels: Level[], values: Value[], sort: SortBy, o: { h
   return [...rows, ...none];
 }
 
-// ── headings for the lists that are not trees ──────────────────────────────────
-
-/**
- * Disease is a flat list, most cells first, under a few headings people look diseases up by. Not a MONDO tree: its upper levels are
- * not how anyone finds IPF or AML (type a name or a synonym instead). A disease goes under the first heading whose words appear in
- * its own name or in the names above it; "healthy donors" is PATO:0000461, pinned first.
- */
-export const DISEASE_HEADINGS = ["Healthy", "Cancer", "Autoimmune", "Infectious", "Neurodegenerative", "Cardiovascular", "Lung and airway", "Metabolic and endocrine", "Kidney and liver", "Gut and digestive", "Other"];
-const DISEASE_RULES: [string, RegExp][] = [
-  ["Cancer", /\b(cancer|neoplasm|carcinoma|tumou?r|leuk(a)?emia|lymphoma|melanoma|sarcoma|glioma|glioblastoma|blastoma|myeloma|adenoma)\b/],
-  ["Autoimmune", /autoimmune|lupus|rheumatoid|multiple sclerosis|type 1 diabetes|crohn|ulcerative colitis|psoriasis|sjogren|celiac|graves/],
-  ["Infectious", /infectious|infection|\bviral\b|bacterial|covid|sars|tuberculosis|sepsis|malaria|\bhiv\b|influenza/],
-  ["Neurodegenerative", /neurodegenerative|alzheimer|parkinson|huntington|amyotrophic|dementia/],
-  ["Cardiovascular", /cardiovascular|\bheart\b|cardiomyopathy|myocardial|atheroscler|coronary|aortic|vascular/],
-  ["Lung and airway", /respiratory|\blung\b|pulmonary|asthma|fibrosis|\bcopd\b|bronch/],
-  ["Metabolic and endocrine", /metabolic|diabetes|obesity|endocrine|thyroid/],
-  ["Kidney and liver", /kidney|renal|nephr|\bliver\b|hepat|cirrhosis|steatosis/],
-  ["Gut and digestive", /digestive|intestin|colitis|gastr|bowel|colon|esophag/],
-];
-
-/** The heading of a disease (see DISEASE_HEADINGS). */
-export function diseaseHeading(l: Level): string {
-  if (l.id === HEALTHY) return "Healthy";
-  const text = fold([l.label, ...(l.path ?? [])].join(" "));
-  return DISEASE_RULES.find(([, re]) => re.test(text))?.[0] ?? "Other";
-}
-
-/** Life stage in bands, youngest first. The age histogram above them is the finer view; this is the coarse one. */
-export const STAGE_BANDS = ["Prenatal", "Infant", "Child", "Adolescent", "Adult", "Aged", "Other"];
-
-/** The band of a development stage term, from its name and the names above it (HsapDv, MmusDv); years or weeks in the name decide. */
-export function stageBand(l: Level, weeksOf: (label: string) => number | null = () => null): string {
-  const text = fold([l.label, ...(l.path ?? [])].join(" "));
-  if (/fetal|fetus|embryo|fertili[sz]ation|carnegie|trimester|prenatal|gestation|\bin utero\b/.test(text) || weeksOf(l.label) !== null) return "Prenatal";
-  const yr = /(\d+)(?:\s|-)*year(?:\s|-)*old/.exec(l.label.toLowerCase());
-  const mo = /(\d+)(?:\s|-)*(?:month|week|day)(?:\s|-)*old/.exec(l.label.toLowerCase());
-  if (mo || /newborn|neonat|infant|toddler/.test(text)) return "Infant";
-  if (yr) {
-    const n = Number(yr[1]);
-    return n < 12 ? "Child" : n < 18 ? "Adolescent" : n < 65 ? "Adult" : "Aged";
+/** The groups whose every value is kept, highest first, and the kept values in none of them: how a tree's choice is said in few words. */
+export function wholeGroups<G extends { keys: number[] }>(groups: readonly G[] | undefined, kept: ReadonlySet<number>): { groups: G[]; rest: number[] } {
+  const left = new Set(kept);
+  const out: G[] = [];
+  for (const g of groups ?? []) {
+    if (g.keys.length < 2 || !g.keys.every((k) => kept.has(k)) || !g.keys.some((k) => left.has(k))) continue;
+    g.keys.forEach((k) => left.delete(k));
+    out.push(g);
   }
-  if (/adolescen|teen|pubert|pubescen/.test(text)) return "Adolescent";
-  if (/\bchild|juvenile|preschool|school age/.test(text)) return "Child";
-  if (/middle aged|young adult|\badult\b/.test(text)) return "Adult";
-  if (/\baged\b|elderly|senior|late adult|\bold\b/.test(text)) return "Aged";
-  return "Other";
+  return { groups: out, rest: [...left] };
 }

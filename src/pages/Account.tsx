@@ -5,40 +5,13 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { CodeBlock } from "@/components/CodeBlock";
 import { ConnectedApps } from "@/components/account/ConnectedApps";
+import { UsageMeter } from "@/components/UsageMeter";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { apiClient, isApiError, type AccountUsage } from "@/integrations/api/client";
+import { apiClient, isApiError } from "@/integrations/api/client";
 import type { ApiKeySummary } from "@/integrations/api/types";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { SITE_BASE } from "@/lib/channel";
 import { cn } from "@/lib/utils";
-
-
-interface UsageState {
-  usage: AccountUsage | null;
-  failed: boolean;
-}
-
-/** Today's counters from the server (the local copy can be stale on a new device). */
-function useUsageToday(enabled: boolean, onUnauthorized: () => Promise<void>): UsageState {
-  const [state, setState] = useState<UsageState>({ usage: null, failed: false });
-  useEffect(() => {
-    setState({ usage: null, failed: false });
-    if (!enabled) return;
-    const ctrl = new AbortController();
-    apiClient.auth
-      .usage(ctrl.signal)
-      .then((usage) => {
-        if (!ctrl.signal.aborted) setState({ usage, failed: false });
-      })
-      .catch((e: unknown) => {
-        if (ctrl.signal.aborted) return;
-        setState({ usage: null, failed: true });
-        if (isApiError(e) && e.status === 401) void onUnauthorized();
-      });
-    return () => ctrl.abort();
-  }, [enabled, onUnauthorized]);
-  return state;
-}
 
 const EXPIRY_OPTIONS: { label: string; days: number | null }[] = [
   { label: "Never", days: null },
@@ -100,8 +73,8 @@ function SignedOut({ openSignIn }: { openSignIn: () => void }) {
     <div className="surface p-6 max-w-[560px]">
       <h1 className="font-display text-[24px] font-semibold tracking-tight text-foreground">Your account</h1>
       <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
-        Sign in with GitHub or Google to see today's AI usage and to create API keys for scripts and the MCP server. Accounts are
-        free, and browsing and downloading never need one.
+        Sign in with GitHub or Google to see this month's use and to create API keys for scripts and the MCP server. Accounts are
+        free, and browsing never needs one.
       </p>
       <button type="button" className="btn-primary mt-4" onClick={openSignIn}>
         Sign in
@@ -111,7 +84,7 @@ function SignedOut({ openSignIn }: { openSignIn: () => void }) {
 }
 
 const Account = () => {
-  usePageMeta({ title: "Account", description: "Your singlet.bio account: today's AI usage and API keys for scripts and the MCP server.", noindex: true });
+  usePageMeta({ title: "Account", description: "Your singlet.bio account: this month's use and API keys for scripts and the MCP server.", noindex: true });
   const { user, loading, openSignIn, signOut, refresh } = useAuth();
   const signedIn = !!user;
 
@@ -128,10 +101,6 @@ const Account = () => {
     const t = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: "start" }), 40);
     return () => window.clearTimeout(t);
   }, [hash, signedIn]);
-
-  // A 401 means the session ended elsewhere (another tab, expiry): re-check it,
-  // so the page shows the signed-out view instead of errors under "Signed in as".
-  const { usage, failed: usageFailed } = useUsageToday(signedIn, refresh);
 
   // ── API keys ──
   const [keys, setKeys] = useState<ApiKeySummary[] | null>(null);
@@ -243,44 +212,16 @@ const Account = () => {
               </p>
             </header>
 
-            {/* ── Monthly AI allowance ── */}
-            <section className="surface p-5" aria-labelledby="allowance-h">
-              <h2 id="allowance-h" className="text-[15px] font-semibold text-foreground">
-                This month's AI allowance
+            {/* ── This month's use: one meter for downloads, searches, the MCP server and AI readings ── */}
+            <section className="surface p-5" aria-labelledby="usage-h">
+              <h2 id="usage-h" className="text-[15px] font-semibold text-foreground">
+                This month's use
               </h2>
-              {usage?.allowance ? (
-                <>
-                  {(() => {
-                    const { used, limit } = usage.allowance;
-                    const pct = limit ? Math.min(100, (100 * used) / limit) : 0;
-                    const shown = used > 0 && pct < 1 ? "<1" : String(Math.round(pct));
-                    return (
-                      <>
-                        <p className="mt-1 type-small text-muted-foreground">
-                          <span className="font-medium text-foreground tabular">{shown}%</span> used
-                          {usage.allowance.resetsAt ? <>, renews {fmtDate(usage.allowance.resetsAt)}</> : null}.
-                        </p>
-                        <div
-                          className="mt-3 h-2 rounded-full bg-secondary overflow-hidden"
-                          role="progressbar"
-                          aria-label="AI allowance used this month"
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          aria-valuenow={Math.round(pct)}
-                          aria-valuetext={`${shown}% used`}
-                        >
-                          <div className={pct >= 90 ? "h-full bg-warning" : "h-full bg-primary"} style={{ width: `${pct}%` }} />
-                        </div>
-                      </>
-                    );
-                  })()}
-                  {usage.allowance.billing ? <p className="mt-2 text-[12.5px] text-muted-foreground">{usage.allowance.billing}</p> : null}
-                </>
-              ) : (
-                <p className="mt-1 type-small text-muted-foreground">
-                  {usageFailed ? "The allowance could not be loaded. Reload to try again." : "Loading your allowance…"}
-                </p>
-              )}
+              <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+                Downloads, cell searches from your scripts, the MCP server and AI readings share one free monthly allowance. API keys count
+                toward the account they belong to.
+              </p>
+              <UsageMeter className="mt-3" />
             </section>
 
             {user.isAdmin && (
@@ -310,7 +251,7 @@ const Account = () => {
                   </h2>
                   <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
                     A key lets scripts, the <code className="code-inline">singlet</code> packages and MCP clients that take a header run
-                    natural-language searches under your account. Downloads never need one.{" "}
+                    searches and downloads under your account. The MCP server needs one, or a sign-in.{" "}
                     <Link to="/docs#api-keys" className="text-primary hover:underline">
                       How to use a key →
                     </Link>

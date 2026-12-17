@@ -1,6 +1,11 @@
 /**
  * Monthly AI token allowance per account, plus a global circuit breaker.
  *
+ * Since the one monthly cap (usage.ts, docs/USAGE-CAP.md) a reading counts toward
+ * the caller's single allowance there. This file keeps the service-wide ceilings
+ * and the token record, and its cap per account applies only while that ledger
+ * cannot be reached.
+ *
  * Every model call is charged in tokens as the provider reports them. Each
  * account has a monthly allowance (the cap below, converted to tokens at the
  * configured model's input price); callers see tokens, never prices. Usage
@@ -144,17 +149,21 @@ function newId(): string {
   return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-/** Reserve `micros` against the account's and the global cap in one atomic statement. */
+/**
+ * Reserve `micros` against the account's and the global cap in one atomic statement. `perCaller: false` leaves out the account's cap: the
+ * monthly ledger (usage.ts) has already checked the caller, and the service-wide ceilings here are the backstop.
+ */
 export async function reserveSpend(
   db: D1Database,
   env: SpendEnv,
   identity: Pick<Identity, "subject">,
   micros: number,
-  now: number = Date.now()
+  now: number = Date.now(),
+  opts: { perCaller?: boolean } = {}
 ): Promise<ReserveResult> {
   const month = monthOf(now);
   const subject = identity.subject;
-  const userCap = capMicros(env, subject);
+  const userCap = opts.perCaller === false ? Number.MAX_SAFE_INTEGER : capMicros(env, subject);
   const globalCap = capMicros(env, GLOBAL_SUBJECT);
   // Anonymous visitors also share one pool; everyone else is not limited by it.
   const poolCap = subject.startsWith("anon:") ? capMicros(env, ANON_POOL_SUBJECT) : Number.MAX_SAFE_INTEGER;

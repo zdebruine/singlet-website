@@ -12,15 +12,15 @@ const Privacy = () => {
         <h1 className="font-display text-3xl md:text-4xl font-bold text-foreground tracking-tightest mb-8">
           Privacy Policy
         </h1>
-        <p className="text-xs text-muted-foreground mb-8 font-mono">Last updated: December 11, 2026</p>
+        <p className="text-xs text-muted-foreground mb-8 font-mono">Last updated: December 16, 2026</p>
 
         <div className="prose prose-sm max-w-none space-y-8 text-muted-foreground">
           <section>
-            <h2 className="font-display text-lg font-bold text-foreground mb-3">1. No Account Required</h2>
+            <h2 className="font-display text-lg font-bold text-foreground mb-3">1. When an Account Is Needed</h2>
             <p className="text-sm leading-relaxed">
-              You do not need an account to browse this website, to search it, or to download the atlas. Data downloads
-              are public and free, served from our CDN. An account is optional: it raises the daily limit on AI-assisted
-              searches, issues API keys, and holds any private projects, cohorts and workspaces you create.
+              You do not need an account to browse this website, to search it, or to download from the atlas up to a free
+              monthly amount. A free account raises that amount, is needed for larger downloads and for the MCP server,
+              issues API keys, and holds any private projects, cohorts and workspaces you create.
             </p>
           </section>
 
@@ -54,16 +54,21 @@ const Privacy = () => {
               and whether a visitor comes back.
             </p>
             <p className="text-sm leading-relaxed mt-3 mb-2">
-              AI-assisted search is rate-limited per day. To enforce that limit we keep one counter per person per day
-              (how many AI searches or explanations were used, and the times of the first and last one):
+              Everyone has a free amount of use each month (downloads, searches from scripts, the MCP server and AI
+              readings together). To keep to it we hold one running total per person and month, with nothing about what
+              was searched or downloaded:
             </p>
             <ul className="list-disc list-inside text-sm space-y-1">
               <li>
-                Without an account: the counter is keyed to a salted, one-way hash of your network address. The address
-                itself is not stored.
+                Without an account: one total for your browser, keyed to the random id in a cookie (section 10), and one
+                for your network address, keyed to a salted, one-way hash of it. The address itself is not stored.
               </li>
-              <li>With an account or an API key: the counter is keyed to your account.</li>
+              <li>With an account or an API key: the total is keyed to your account.</li>
             </ul>
+            <p className="text-sm leading-relaxed mt-2">
+              These totals are erased after the month ends. When they cannot be reached, AI-assisted search falls back to a
+              count per day, keyed to your account or to the same kind of hash.
+            </p>
           </section>
 
           <section>
@@ -132,8 +137,7 @@ const Privacy = () => {
             <h2 className="font-display text-lg font-bold text-foreground mb-3">6. The MCP Server</h2>
             <p className="text-sm leading-relaxed">
               The MCP server at <span className="font-mono">https://singlet.bio/mcp</span> lets an AI assistant you
-              connect call singlet.bio tools; <span className="font-mono">https://singlet.bio/mcp/public</span> serves
-              the read-only tools without an account. The server only ever receives the arguments of each tool call your
+              connect call singlet.bio tools, under your account. The server only ever receives the arguments of each tool call your
               assistant makes (for example a search question or a GEO accession), never the rest of your conversation. It
               keeps no session and does not store the results it returns. What it does record:
             </p>
@@ -141,23 +145,18 @@ const Privacy = () => {
               <li>
                 A log entry for each tool call: the time, the tool, its arguments (cut to about 2 KB), whether it succeeded
                 (with a short error if not), how long it took and the size of the answer, which app made the call (the name
-                the app registered when you connected it, or the first word of its user agent), and your account (on{" "}
-                <span className="font-mono">/mcp/public</span>, the salted hash of your network address instead). Only site
+                the app registered when you connected it, or the first word of its user agent), and your account. Only site
                 administrators can see these entries; we use them to understand how the tools are used and to improve the
                 service, and never sell or share them. Each entry is deleted after one year.
               </li>
               <li>
-                A count of tool calls per account, tool and month (on <span className="font-mono">/mcp/public</span>, per
-                salted hash of your network address instead of an account). Account counts are kept for 24 months; counts
-                from the public endpoint for about 90 days. Then they are deleted.
+                A count of tool calls per account, tool and month, deleted after 24 months.
               </li>
               <li>
-                Short-lived rate-limit counters (calls per minute per account, or per hour per address on the public
-                endpoint), deleted after a few windows.
+                Short-lived rate-limit counters (calls per minute per account), deleted after a few windows.
               </li>
               <li>
-                The daily AI-search counter from section 3, only when a search needs a fresh AI reading: keyed to the
-                salted hash of your network address, or to your account when you send an API key.
+                A small addition to your account's monthly total from section 3.
               </li>
               <li>The interpretation cache from section 5, keyed by question text, with no identity.</li>
               <li>With an API key: the key's last-used time.</li>
@@ -181,7 +180,7 @@ const Privacy = () => {
             <ul className="list-disc list-inside text-sm space-y-1">
               <li>If you are signed in, the entry is linked to your account.</li>
               <li>
-                To limit abuse, each entry carries the same identity key as the AI-search counter in section 3: a salted, one-way
+                To limit abuse, each entry carries an identity key: a salted, one-way
                 hash of your network address, or your account.
               </li>
               <li>
@@ -198,8 +197,8 @@ const Privacy = () => {
               Standard technical logs are retained for a limited period for security and operational purposes, then
               discarded or aggregated. Expired sessions and unfinished sign-ins are deleted. Account data is kept while
               the account exists. Website analytics (section 10) are kept for 90 days, then deleted. The MCP tool-call log
-              (section 6) is kept for one year; MCP tool-call counts are kept for 24 months per account and about 90 days per
-              network address.
+              (section 6) is kept for one year; MCP tool-call counts are kept for 24 months per account. Monthly
+              use totals (section 3) are erased after the month ends.
             </p>
           </section>
 
@@ -218,6 +217,12 @@ const Privacy = () => {
             <p className="text-sm leading-relaxed">
               We do not use third-party advertising or cross-site tracking cookies. Signing in sets one first-party
               cookie that keeps you signed in (and a short-lived one while the sign-in completes).
+            </p>
+            <p className="text-sm leading-relaxed mt-2">
+              Without an account, the first download or other counted request sets one first-party cookie,{" "}
+              <span className="font-mono">__Host-singlet_browser</span>. It holds a random id and a signature, and is used only
+              to count this browser's free monthly use. It expires at the end of the month, is not readable by scripts, and is
+              not linked to the analytics below. Deleting it does no harm.
             </p>
             <p className="text-sm leading-relaxed mt-2">
               Website analytics are our own, stored in our Cloudflare account; no analytics company receives them. The

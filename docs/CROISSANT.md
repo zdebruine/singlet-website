@@ -38,7 +38,7 @@ low-QC samples are never named. Study pages link their document with `<link rel=
   `ontology_term.release`), dataAnnotationPlatform and machineAnnotationTools (the sidecars' `model_version`),
   annotationsPerItem, dataAnnotationAnalysis, dataBiases, dataLimitations, personalSensitiveInformation, dataUseCases,
   dataSocialImpact, dataReleaseMaintenancePlan. The accuracy numbers are the published ones (compartment 0.84, lineage 0.75, cell
-  type 0.43, subtype 0.32; sex 98.1%; ancestry about 1% of cells); a study document also quotes the per-level accuracy recorded in
+  type 0.43, subtype 0.32; sex 96.7% of 4,292 samples; ancestry about 1% of cells); a study document also quotes the per-level accuracy recorded in
   its own manifest. The atlas `dataBiases` are computed: organism shares of samples and cells, tissue groups and assay families by
   studies, coverage against the samples GEO lists, and samples per genetic-ancestry call.
 

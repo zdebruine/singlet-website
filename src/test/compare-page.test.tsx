@@ -53,6 +53,9 @@ describe("/compare", () => {
   it("is routed, served by the app shell, and is where /contrasts sends a comparison", () => {
     expect(fs.readFileSync("src/App.tsx", "utf8")).toContain('path="/compare"');
     expect(fs.readFileSync("public/_redirects", "utf8")).toMatch(/^\/compare\s+\/spa\s+200$/m);
-    expect(fs.readFileSync("src/pages/RecurringContrasts.tsx", "utf8")).toContain('navigate("/compare")');
+    // "Compare these cells" opens the contrast on /search; "Check the design" keeps the two sides as groups and opens /compare
+    const page = fs.readFileSync("src/pages/RecurringContrasts.tsx", "utf8");
+    expect(page).toContain('navigate("/compare")');
+    expect(page).toContain("Check the design");
   });
 });

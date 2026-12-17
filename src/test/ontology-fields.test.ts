@@ -28,7 +28,7 @@ CREATE TABLE sample_attr (gsm_id TEXT, gse_id TEXT, attr TEXT, value_norm TEXT, 
 CREATE TABLE ontology_term (term_id TEXT PRIMARY KEY, ontology TEXT, label TEXT);
 CREATE TABLE ontology_closure (term_id TEXT, ancestor_id TEXT, distance INTEGER);
 CREATE TABLE ontology_label (label_norm TEXT, term_id TEXT);
-CREATE TABLE sample_perturbation (gsm_id TEXT, gse_id TEXT, idx INTEGER, perturbation_type TEXT, agent TEXT, agent_id TEXT, role TEXT);
+CREATE TABLE sample_perturbation (gsm_id TEXT, gse_id TEXT, idx INTEGER, perturbation_type TEXT, agent TEXT, agent_id TEXT, role TEXT, dose_value REAL, dose_unit TEXT, duration_value REAL, duration_unit TEXT);
 CREATE TABLE study_design_class (gse_id TEXT PRIMARY KEY, design_class TEXT);
 CREATE TABLE design_factor (gse_id TEXT, factor_id TEXT, name TEXT, type TEXT);
 CREATE TABLE design_level (gse_id TEXT, factor_id TEXT, level_id TEXT, label TEXT, standard TEXT, role TEXT);
@@ -84,8 +84,8 @@ async function catalog() {
   prop("GSM1", "GSE1", "suspension_type", "cell");
   prop("GSM2", "GSE1", "suspension_type", "cell");
   run(`INSERT INTO sample_attr VALUES ('GSM1', 'GSE1', 'donor', 'D1', NULL, NULL, 'geo')`);
-  run(`INSERT INTO sample_perturbation VALUES ('GSM4', 'GSE3', 0, 'small molecule', 'dexamethasone', 'CHEBI:41879', 'perturbed')`);
-  run(`INSERT INTO sample_perturbation VALUES ('GSM5', 'GSE3', 0, 'small molecule', 'dimethyl sulfoxide', 'CHEBI:28262', 'vehicle control')`);
+  run(`INSERT INTO sample_perturbation (gsm_id, gse_id, idx, perturbation_type, agent, agent_id, role) VALUES ('GSM4', 'GSE3', 0, 'small molecule', 'dexamethasone', 'CHEBI:41879', 'perturbed')`);
+  run(`INSERT INTO sample_perturbation (gsm_id, gse_id, idx, perturbation_type, agent, agent_id, role) VALUES ('GSM5', 'GSE3', 0, 'small molecule', 'dimethyl sulfoxide', 'CHEBI:28262', 'vehicle control')`);
   run(`INSERT INTO design_factor VALUES ('GSE3', 'F1', 'treatment', 'treatment')`);
   run(`INSERT INTO design_level VALUES ('GSE3', 'F1', 'F1.a', 'Dex', 'dexamethasone, 100 nM', 'test')`);
   run(`INSERT INTO design_level VALUES ('GSE3', 'F1', 'F1.b', 'DMSO', 'vehicle (DMSO)', 'reference')`);
@@ -236,9 +236,9 @@ describe("perturbation status in the snapshot", async () => {
     run(`INSERT INTO sample_qc VALUES (?, ?, '10xv3', 0, 100, 3000, 1000, 0.05, 0.9, 1)`, gsm, gse);
   }
   run(`INSERT INTO study_design_class VALUES ('GSE1', 'observational')`);
-  run(`INSERT INTO sample_perturbation VALUES ('GSM2', 'GSE1', 0, 'natural genetic variant', 'APOE E3/E3', NULL, 'perturbed')`);
-  run(`INSERT INTO sample_perturbation VALUES ('GSM4', 'GSE3', 0, 'CRISPRko', 'TP53', 'ENSG00000141510', 'perturbed')`);
-  run(`INSERT INTO sample_perturbation VALUES ('GSM5', 'GSE3', 0, 'CRISPRko', 'Non-targeting control', NULL, 'non-targeting guide control')`);
+  run(`INSERT INTO sample_perturbation (gsm_id, gse_id, idx, perturbation_type, agent, agent_id, role) VALUES ('GSM2', 'GSE1', 0, 'natural genetic variant', 'APOE E3/E3', NULL, 'perturbed')`);
+  run(`INSERT INTO sample_perturbation (gsm_id, gse_id, idx, perturbation_type, agent, agent_id, role) VALUES ('GSM4', 'GSE3', 0, 'CRISPRko', 'TP53', 'ENSG00000141510', 'perturbed')`);
+  run(`INSERT INTO sample_perturbation (gsm_id, gse_id, idx, perturbation_type, agent, agent_id, role) VALUES ('GSM5', 'GSE3', 0, 'CRISPRko', 'Non-targeting control', NULL, 'non-targeting guide control')`);
   const facts = hydrateFacts(await buildFacts(db), 0, "d1");
   it("labels none only in the observational study, and leaves other rowless samples unknown", () => {
     expect(gsms({ perturbation_status: "none" }, facts)).toEqual(["GSM1", "GSM2"]);
@@ -431,7 +431,7 @@ describe("a sample's perturbation rows replace the legacy property", () => {
     }
     // GSM10 also carries a genotype row, which the three-value summary deliberately cannot place: the rows are the
     // record, so the stale legacy "control" must not survive them
-    run(`INSERT INTO sample_perturbation VALUES ('GSM10', 'GSE9', 0, 'natural genetic variant', 'APOE E3/E3', NULL, 'perturbed')`);
+    run(`INSERT INTO sample_perturbation (gsm_id, gse_id, idx, perturbation_type, agent, agent_id, role) VALUES ('GSM10', 'GSE9', 0, 'natural genetic variant', 'APOE E3/E3', NULL, 'perturbed')`);
     const facts = hydrateFacts(await buildFacts(db), 0, "d1");
     const bit = (g: string) => facts.perturbation[facts.gsm.indexOf(g)];
     expect(bit("GSM9")).toBe(1 << (PERTURBATIONS as readonly string[]).indexOf("control"));

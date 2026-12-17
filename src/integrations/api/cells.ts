@@ -138,7 +138,7 @@ const FIELD_NAMES: Record<string, string> = {
   sample_kind: "sample",
   sample_source: "sample source",
   tissue_general: "organ",
-  assay_stated: "assay as stated",
+  assay_stated: "assay family",
   suspension_type: "cells or nuclei",
   perturbation_type: "perturbation type",
   perturbation_agent: "agent",

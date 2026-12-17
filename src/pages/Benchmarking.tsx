@@ -3,6 +3,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { FeedbackButton } from "@/components/FeedbackDialog";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { SEX_CELL_LINE_TEXT } from "@/lib/site-facts";
 import { ANNOTATIONS_LIVE } from "@/lib/release";
 import { AnnotationsPanel } from "@/components/benchmarks/AnnotationsPanel";
 import { CurationPanel } from "@/components/benchmarks/CurationPanel";
@@ -11,7 +12,7 @@ import { CurationPanel } from "@/components/benchmarks/CurationPanel";
 const Benchmarking = () => {
   usePageMeta({
     title: "Benchmarking",
-    description: "Benchmarks for singlet.bio, measured on real public data against the authors' own results.",
+    description: "Benchmarks for singlet.bio, measured on public data against authors' labels, GEO records and other tools.",
     path: "/benchmarking",
   });
 
@@ -21,7 +22,7 @@ const Benchmarking = () => {
       <main className="flex-1 container-site py-12 md:py-16">
         <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tightest text-foreground">Benchmarking</h1>
         <p className="mt-3 max-w-2xl text-[15px] text-muted-foreground">
-          Every number is measured on real public data, with independent labels.
+          Measured on public data. Most checks compare two sources, such as our labels and the authors', so they show agreement; either source can be wrong.
         </p>
 
         {ANNOTATIONS_LIVE && <AnnotationsPanel />}
@@ -32,6 +33,7 @@ const Benchmarking = () => {
           <h2 id="limits-h" className="text-[17px] font-semibold text-foreground">Known limits</h2>
           <ul className="mt-2 list-disc pl-5 space-y-1 text-[14px] text-muted-foreground">
             <li>Cell-type labels below lineage level are previews. Cells of cell-line samples carry the line's name instead.</li>
+            <li>{SEX_CELL_LINE_TEXT}</li>
           </ul>
           <p className="mt-3 text-[14px]">
             <Link to="/known-issues" className="text-primary underline underline-offset-2">All known issues</Link>

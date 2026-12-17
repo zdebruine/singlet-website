@@ -16,8 +16,9 @@
 
 /** Studies one download may draw from, signed in or not (owner, 2026-12-15; no cap on cells). The server's DOWNLOAD_STUDIES. */
 export const DOWNLOAD_STUDIES = 50;
-/** Cells a visitor may download a day: the data Worker's daily allowance (workers/data/src/limits.ts DEFAULT_LIMITS cellsPerDay). */
-export const DAILY_CELLS = { anon: 200_000, signedIn: 2_000_000 };
+/** Studies a balanced download draws from, and how many of them one file holds (the server's BALANCED_STUDIES). */
+export const BALANCED_MAX = 30;
+export const BALANCED_BIN = 6;
 /** Cells one file holds at most (the export's cap). */
 export const FILE_CELLS = 10_000;
 export const BIN_STUDIES = 10;
@@ -182,10 +183,40 @@ function shuffled<T>(xs: T[], seed: number): T[] {
  * picked at random, each study with the same chance (seeded: the same selection picks the same studies). Cells are then drawn at
  * one rate across the picked studies, so every matching cell still has the same chance.
  */
-export function pickStudies(samples: UniSample[], seed: number): Set<number> {
+export function pickStudies(samples: UniSample[], seed: number, max = DOWNLOAD_STUDIES): Set<number> {
   const all = [...new Set(samples.filter((s) => s.cells > 0).map((s) => s.study))].sort((a, b) => a - b);
-  if (all.length <= DOWNLOAD_STUDIES) return new Set(all);
-  return new Set(shuffled(all, seed ^ 0x5bd1e995).slice(0, DOWNLOAD_STUDIES));
+  if (all.length <= max) return new Set(all);
+  return new Set(shuffled(all, seed ^ 0x5bd1e995).slice(0, max));
+}
+
+/**
+ * A balanced download: up to BALANCED_MAX studies (picked as pickStudies does, one species), BALANCED_BIN to a file, each study the same
+ * number of cells, or all it has when that is fewer, the others making up the difference within a file's cap.
+ */
+export function drawBalanced(samples: UniSample[], target: number, seed: number): { files: { samples: UniSample[]; take: number }[]; total: number; studies: number } {
+  const per = new Map<number, number>();
+  for (const s of samples) if (s.cells > 0) per.set(s.organism, (per.get(s.organism) ?? 0) + s.cells);
+  const org = [...per].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0];
+  const mine = samples.filter((s) => s.cells > 0 && s.organism === org);
+  const picked = pickStudies(mine, seed, BALANCED_MAX);
+  const cells = new Map<number, number>();
+  for (const s of mine) if (picked.has(s.study)) cells.set(s.study, (cells.get(s.study) ?? 0) + s.cells);
+  // most cells first, so a file's studies can fill about the same share
+  const ids = [...cells.keys()].sort((a, b) => cells.get(b)! - cells.get(a)! || a - b);
+  const each = Math.floor(FILE_CELLS / BALANCED_BIN);
+  const cap = ids.map((g) => Math.min(Math.floor(cells.get(g)!), each));
+  const take = share(
+    Math.max(0, Math.floor(target)),
+    ids.map(() => 1),
+    cap
+  );
+  const files: { samples: UniSample[]; take: number }[] = [];
+  for (let i = 0; i < ids.length; i += BALANCED_BIN) {
+    const at = new Set(ids.slice(i, i + BALANCED_BIN));
+    const n = take.slice(i, i + BALANCED_BIN).reduce((a, b) => a + b, 0);
+    if (n > 0) files.push({ samples: mine.filter((s) => at.has(s.study)), take: n });
+  }
+  return { files, total: files.reduce((a, f) => a + f.take, 0), studies: ids.filter((_, i) => take[i] > 0).length };
 }
 
 /** What a download of the selection can hold: the matching cells of the studies it draws from, those studies, and the selection's. */

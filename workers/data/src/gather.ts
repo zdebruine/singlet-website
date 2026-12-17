@@ -224,8 +224,10 @@ export interface GatherBody {
 export interface GatherCtx {
   deps: Deps;
   limits: GatherLimits;
-  /** charge the planned cells/bytes before anything is streamed; throws CidxError(429) when over quota */
-  charge?: (cells: number, bytes: number, usd: number) => Promise<void>;
+  /** reserve a worst-case cost before the work it covers (a query handle's scan, then the planned reads); throws CidxError(429) when the month's allowance is used */
+  charge?: (usd: number) => Promise<void>;
+  /** filled in as the request works, for the ledger */
+  stats?: ReadStats;
   /** split reads across sub-invocations: returns a frames-only stream for the given reads */
   fanout?: ((reads: Read[]) => Promise<Response>) | null;
   /** reads before the plan is split (default FANOUT_MIN_READS) */
@@ -235,14 +237,15 @@ export interface GatherCtx {
 
 const GSM_RE = /^GSM(\d{1,9})$/;
 
-export async function resolveCells(ctx: Pick<GatherCtx, "deps" | "limits">, d: Directory, body: GatherBody, stats: ReadStats): Promise<Map<number, number[]>> {
+export async function resolveCells(ctx: Pick<GatherCtx, "deps" | "limits" | "charge">, d: Directory, body: GatherBody, stats: ReadStats): Promise<Map<number, number[]>> {
   const want = new Map<number, number[]>();
   if (body.query) {
     const L = ctx.limits;
     const r = (await runQuery(
       ctx.deps,
       { ...body.query, version: d.version, return: "cells", fields: [] },
-      { maxRowsScanned: L.maxRowsScanned, maxCells: L.maxCells, maxStudies: L.maxStudies, maxCostUsd: L.maxCostUsd }
+      { maxRowsScanned: L.maxRowsScanned, maxCells: L.maxCells, maxStudies: L.maxStudies, maxCostUsd: L.maxCostUsd },
+      { beforeScan: ctx.charge, stats }
     )) as { cells: { so: number[]; col: number[] } };
     r.cells.so.forEach((so, k) => {
       const l = want.get(so);
@@ -283,7 +286,7 @@ export async function resolveCells(ctx: Pick<GatherCtx, "deps" | "limits">, d: D
 
 export async function runGather(ctx: GatherCtx, body: GatherBody): Promise<Response> {
   const t0 = Date.now();
-  const stats = newStats();
+  const stats = ctx.stats ?? newStats();
   const d = await openDirectory(ctx.deps, body.version, stats);
   const want = await resolveCells(ctx, d, body, stats);
   const sos = [...want.keys()].sort((a, b) => a - b);
@@ -313,7 +316,7 @@ export async function runGather(ctx: GatherCtx, body: GatherBody): Promise<Respo
     if (body.dry_run) return Response.json({ version: d.version, dry_run: true, plan: out }, { headers: { "Cache-Control": "no-store" } });
     throw new OverBudget("This gather would exceed the per-request budget.", out);
   }
-  if (ctx.charge) await ctx.charge(nCells, plan.bytes, est.usd);
+  if (ctx.charge) await ctx.charge(est.usd);
 
   const names = [...members, ...(body.cells_table ? ["cells"] : [])];
   const header = new TextEncoder().encode(
@@ -416,10 +419,11 @@ async function pipePart(ctx: GatherCtx, reads: Read[], emit: (f: Uint8Array) => 
       buf = buf.slice(FRAME_BYTES + len);
       const kind = f[6];
       if (kind === FR_END) {
-        const t = JSON.parse(new TextDecoder().decode(f.subarray(FRAME_BYTES))) as { reads: number; bytes_read: number; cache_hits: number; errors: unknown[] };
+        const t = JSON.parse(new TextDecoder().decode(f.subarray(FRAME_BYTES))) as { reads: number; bytes_read: number; cache_hits: number; r2_ops?: number; errors: unknown[] };
         stats.reads += t.reads;
         stats.bytes += t.bytes_read;
         stats.hits += t.cache_hits;
+        if (ctx.deps.ops) ctx.deps.ops.n += t.r2_ops ?? 0;
         errors.push(...(t.errors ?? []));
         continue;
       }
@@ -439,7 +443,7 @@ export async function runPart(deps: Deps, reads: Read[]): Promise<Response> {
   (async () => {
     try {
       await runReads(deps, reads, (f) => writer.write(f), stats, errors);
-      await writer.write(frame(0, 0, FR_END, 0, new TextEncoder().encode(JSON.stringify({ reads: stats.reads, bytes_read: stats.bytes, cache_hits: stats.hits, errors }))));
+      await writer.write(frame(0, 0, FR_END, 0, new TextEncoder().encode(JSON.stringify({ reads: stats.reads, bytes_read: stats.bytes, cache_hits: stats.hits, r2_ops: deps.ops?.n, errors }))));
       await writer.close();
     } catch (e) {
       await writer.abort(e).catch(() => undefined);

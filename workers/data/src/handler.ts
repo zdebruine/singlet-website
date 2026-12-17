@@ -85,6 +85,22 @@ export interface Deps {
    * sample object is only filled into the cache on its second ranged miss in the isolate.
    */
   rangeFillMax?: number;
+  /** R2 operations this request started, kept by `countOps` */
+  ops?: { n: number };
+}
+
+/** The same bindings with every R2 operation counted in `ops`, for the monthly ledger. */
+export function countOps<D extends Deps>(deps: D): D & { ops: { n: number } } {
+  const ops = { n: 0 };
+  const { bucket } = deps;
+  return {
+    ...deps,
+    ops,
+    bucket: {
+      get: (key, options) => (ops.n++, bucket.get(key, options)),
+      head: (key) => (ops.n++, bucket.head(key)),
+    },
+  };
 }
 
 const defaultInFlight = new Set<string>();

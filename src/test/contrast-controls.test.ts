@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { CellIndex } from "../../functions/_shared/cells/atlas-index";
 import { buildFacts, hydrateFacts } from "../../functions/_shared/cells/sample-facts";
 import { canonicalWhere, leavesOf, parseWhere, QueryError } from "../../functions/_shared/cells/query";
-import { buildContrast, canonLevel, donorControl, parseRecurringRequest, recurringContrasts, sendable, suggestControls, type RecurringRequest } from "../../functions/_shared/cells/contrast";
+import { buildContrast, canonLevel, controlStates, donorControl, parseRecurringRequest, recurringContrasts, sendable, suggestControls, type RecurringRequest } from "../../functions/_shared/cells/contrast";
 import { contrastText } from "../../functions/_shared/cells/mcp";
 import { createTestD1 } from "./helpers/d1-sqlite";
 
@@ -22,7 +22,7 @@ CREATE TABLE sample_attr (gsm_id TEXT, gse_id TEXT, attr TEXT, value_norm TEXT, 
 CREATE TABLE ontology_term (term_id TEXT PRIMARY KEY, ontology TEXT, label TEXT);
 CREATE TABLE ontology_closure (term_id TEXT, ancestor_id TEXT, distance INTEGER);
 CREATE TABLE ontology_label (label_norm TEXT, term_id TEXT);
-CREATE TABLE sample_perturbation (gsm_id TEXT, gse_id TEXT, idx INTEGER, perturbation_type TEXT, agent TEXT, agent_id TEXT, role TEXT);
+CREATE TABLE sample_perturbation (gsm_id TEXT, gse_id TEXT, idx INTEGER, perturbation_type TEXT, agent TEXT, agent_id TEXT, role TEXT, dose_value REAL, dose_unit TEXT, duration_value REAL, duration_unit TEXT);
 CREATE TABLE design_factor (gse_id TEXT, factor_id TEXT, name TEXT, type TEXT);
 CREATE TABLE design_level (gse_id TEXT, factor_id TEXT, level_id TEXT, label TEXT, standard TEXT, role TEXT);
 CREATE TABLE design_unit (gse_id TEXT, unit_id TEXT, gsm_id TEXT);
@@ -63,8 +63,8 @@ async function catalog() {
     run(`INSERT INTO sample_qc VALUES (?, ?, '10xv3', 0, 100, 3000, 1000, 0.05, 0.9, 1)`, gsm, gse);
     run(`INSERT INTO sample_term VALUES (?, ?, 'tissue', ?, 'geo', 0.9, 'tissue')`, gsm, gse, tissue);
     if (donor) run(`INSERT INTO sample_attr VALUES (?, ?, 'donor', ?, NULL, NULL, 'geo')`, gsm, gse, donor);
-    if (role === "dex") run(`INSERT INTO sample_perturbation VALUES (?, ?, 0, 'small molecule', 'dexamethasone', 'CHEBI:41879', 'perturbed')`, gsm, gse);
-    if (role === "dmso") run(`INSERT INTO sample_perturbation VALUES (?, ?, 0, 'small molecule', 'dimethyl sulfoxide', 'CHEBI:28262', 'vehicle control')`, gsm, gse);
+    if (role === "dex") run(`INSERT INTO sample_perturbation (gsm_id, gse_id, idx, perturbation_type, agent, agent_id, role) VALUES (?, ?, 0, 'small molecule', 'dexamethasone', 'CHEBI:41879', 'perturbed')`, gsm, gse);
+    if (role === "dmso") run(`INSERT INTO sample_perturbation (gsm_id, gse_id, idx, perturbation_type, agent, agent_id, role) VALUES (?, ?, 0, 'small molecule', 'dimethyl sulfoxide', 'CHEBI:28262', 'vehicle control')`, gsm, gse);
     if (role === "covid" || role === "healthy") {
       run(`INSERT INTO sample_term VALUES (?, ?, 'disease', ?, 'geo', 0.9, 'disease')`, gsm, gse, role === "covid" ? "MONDO:0100096" : "PATO:0000461");
       run(`INSERT INTO sample_property VALUES (?, ?, 'donor_status', ?, 'geo', 0.9, NULL, 'v')`, gsm, gse, role === "covid" ? "diseased" : "healthy");
@@ -162,6 +162,41 @@ describe("ranked controls", async () => {
     expect(none.donor_pairing.within_study.note).toMatch(/No donor/);
   });
 
+  it("says what each control states, and never suggests one that states neither healthy nor untreated", () => {
+    const r = contrast({ contrast_group: "GSE10.c1:test" });
+    expect(r.controls.map((c) => [c.tier, c.states])).toEqual([[1, "the study's declared reference arm"], [4, null]]);
+    expect(r.notes.join(" ")).toMatch(/1 control does not state healthy or untreated cells/);
+    // dexamethasone in GSE10: the vehicle control is suggested; the same donor's other samples are listed after it
+    const d = contrast({ and: [{ perturbation_agent: "CHEBI:41879" }, { study: "GSE10" }] });
+    expect(d.suggested_control?.tier).toBe(3);
+    expect(d.controls.at(-1)?.states).toBeNull();
+    expect(controlStates(parseWhere({ donor_status: "healthy" }))).toBe("healthy donors");
+    expect(controlStates(parseWhere({ not: { disease: "COVID-19" } }))).toBeNull();
+  });
+
+  it("ranks controls inside group a's studies first, and reports how each matches", () => {
+    const r = contrast({ perturbation_agent: "CHEBI:41879" });
+    const top = r.controls[0];
+    expect(top.match.same_study).toBe(1);
+    expect(r.controls.every((c, i, all) => i === 0 || (all[i - 1].match.same_study > 0 ? 1 : 0) >= (c.match.same_study > 0 ? 1 : 0) || !c.states || !c.cells)).toBe(true);
+  });
+
+  it("says plainly when the design cannot support the comparison, counting donors and samples", () => {
+    const r = contrast({ disease: "COVID-19" });
+    expect(r.groups.map((g) => [g.samples, g.donors])).toEqual([[1, 0], [1, 0]]);
+    expect(r.verdict).toMatchObject({ supported: false, level: "none" });
+    expect(r.verdict.reasons[0]).toMatch(/1 sample: 0 recorded donors and 1 sample with no donor recorded\. A comparison across donors needs at least 3/);
+    expect(contrastText(r as never)).toMatch(/Verdict: the design cannot support this comparison/);
+  });
+
+  it("balances by sex: each side's strata, and filters keeping the ones both hold", () => {
+    const r = buildContrast({ a: parseWhere({ perturbation_agent: "CHEBI:41879" }), b: parseWhere({ perturbation_role: "vehicle control" }), scope: "any", include_low_qc: false, limit: 50, balance: ["sex", "donor"] }, index(), facts);
+    const sex = r.balance!.find((p) => p.field === "sex")!;
+    expect(sex.strata.map((x) => [x.value, x.a.samples, x.b.samples])).toEqual([["female", 3, 4]]);
+    expect(sex.note).toMatch(/Both groups hold female/);
+    expect(r.balance!.find((p) => p.field === "donor")!.strata[0].a.donors).toBe(1);
+  });
+
   it("counts the donors the authors recorded in each control", () => {
     const r = contrast({ contrast_group: "GSE10.c1:test" });
     // the reference side of GSE10 holds GSM102 (donor D1) and GSM103 (D2); the same-donor control holds D1's other sample
@@ -251,6 +286,10 @@ describe("contrasts that recur across studies", async () => {
     const r = recurringContrasts(req({ key: g.key }), index(), facts);
     expect(r.detail).toMatchObject({ cells_test: 300, cells_reference: 400 });
     expect(Array.isArray(r.detail!.differences)).toBe(true);
+    // the search page opens the comparison from these
+    expect(r.detail!.gsms.test).toHaveLength(3);
+    expect(r.detail!.gsms.reference).toHaveLength(4);
+    expect(r.detail!.gsms.test.every((x) => /^GSM/.test(x))).toBe(true);
     expect(r.detail!.where!.a).toEqual({ field: "contrast_group", any: ["GSE10.c1:test", "GSE11.c1:test", "GSE12.c1:test"] });
     expect(() => recurringContrasts(req({ key: "nope" }), index(), facts)).toThrow(QueryError);
   });

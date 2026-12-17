@@ -128,3 +128,24 @@ export function promptFor(cube: Cube, c: Choices, rc: Recount, o: PromptOpts): s
     "Save them to an AnnData file (.h5ad). Then give me a summary in the chat: the number of cells, samples and studies; the composition by cell type, tissue, disease, sex and ancestry; and key QC metrics (median UMIs and genes per cell, and mitochondrial fraction).",
   ].join("\n");
 }
+
+/** One comparison in words, for the prompt: each group's name, its choices as sentences and its cells. */
+export interface SaidContrast {
+  a: { name: string; c: Choices; cells: number };
+  b: { name: string; c: Choices; cells: number };
+}
+
+/** The prompt for comparisons: what holds for every group, then each comparison's two groups, kept apart. */
+export function contrastPrompt(cube: Cube, shared: Choices, xs: SaidContrast[], o: { amount: number; equal: boolean }): string {
+  const common = choiceSentences(cube, shared);
+  const group = (letter: string, g: SaidContrast["a"]) => [`- Group ${letter}, "${g.name}" (${fmt(g.cells)} cells):`, ...choiceSentences(cube, g.c).map((s) => `  - ${s}`)];
+  return [
+    `Using the singlet connector, compare groups of cells from the singlet.bio atlas.`,
+    "",
+    ...(common.length ? ["These hold for every group:", ...common.map((s) => `- ${s}`), ""] : []),
+    ...xs.flatMap((x, i) => [xs.length > 1 ? `Comparison ${i + 1}:` : "The two groups:", ...group("A", x.a), ...group("B", x.b), ""]),
+    `How many: about ${fmt(o.amount)} cells for ${xs.length > 1 ? "each comparison" : "both groups together"}${o.equal ? ", the same number from each group" : ""}.`,
+    "",
+    "Keep the groups apart in an AnnData file (.h5ad) with a column that names each cell's group. Check which studies hold both groups, and compare inside those studies first, with samples as the replicates. Then give me a summary in the chat: the cells, samples, donors and studies in each group, how the groups differ in composition and quality, and the genes that change most.",
+  ].join("\n");
+}

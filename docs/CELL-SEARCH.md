@@ -14,7 +14,7 @@ contributed, and the byte ranges of exactly those cells in the per-sample `.s1` 
 | Query API | `GET|POST /api/cells` (`where=` JSON, flat field parameters, or `q=` plain English) |
 | Vocabulary | `GET /api/cells/fields`: every filter, its level, ontology, source table, coverage and top values |
 | Cells, paged | `GET|POST /api/cells/slice` (`page_cells` <= 10,000, `cursor`) |
-| Cells, decoded | `GET|POST /api/cells/export` (`genes`, `max_cells` <= 10,000, `modality`, `cursor`, `format=mtx|summary`): a zip of 10x-style files, no account |
+| Cells, decoded | `GET|POST /api/cells/export` (`genes`, `max_cells` <= 10,000, `modality`, `cursor`, `format=mtx|summary`): a zip of 10x-style files, no account up to 100,000 cells a download |
 | MCP | `search_cells`, `get_cells_page`, `export_cells` (next to `find_cells`, `slice_cells`) |
 | Website | `/cells` (linked from Browse) |
 
@@ -92,8 +92,8 @@ studies, 200 samples and one organism (the cell index's per-request caps); a lar
 the cells as `[GSM, [columns]]`, per sample object the coalesced byte ranges (matrix prefixes + chunk runs) and the body that
 streams them in one `POST data.singlet.bio/s1/cidx/gather`. When every cell filter is a plain AND-ed filter the cell index applies
 them (`filtered: index`); otherwise (OR / NOT across cell fields) the page asks for all cells of its samples with their labels and
-filters them itself (`filtered: here`). The data host needs no account; an API key in `Authorization` is forwarded so the key's
-allowance (2 M cells / day) applies instead of the anonymous one.
+filters them itself (`filtered: here`). The data host needs no account; an API key in `Authorization` is forwarded so the
+account's monthly allowance applies instead of the signed-out one (docs/USAGE-CAP.md).
 
 ```python
 import requests

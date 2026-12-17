@@ -1,0 +1,41 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "bio.singlet/atlas",
+  "title": "singlet.bio",
+  "description": "Public single-cell RNA-seq from GEO, reprocessed from raw reads: search, metadata, QC and downloads.",
+  "version": "1.2.0",
+  "websiteUrl": "https://singlet.bio/docs/mcp",
+  "repository": {
+    "url": "https://github.com/zdebruine/singlet-website",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://singlet.bio/icon-192.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "192x192"
+      ]
+    },
+    {
+      "src": "https://singlet.bio/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    },
+    {
+      "src": "https://singlet.bio/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://singlet.bio/mcp"
+    }
+  ]
+}

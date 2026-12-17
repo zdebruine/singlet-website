@@ -15,7 +15,7 @@ import { s1Url } from "../s1-urls";
 import type { CellIndex } from "./atlas-index";
 import { filterCellRows, QueryError, type Expr } from "./query";
 import type { SampleFacts } from "./sample-facts";
-import { FILE_STUDIES, keepOrder, REQUEST_CELLS, type SpreadSample } from "./spread";
+import { FILE_STUDIES, keepOrder, refused, REQUEST_CELLS, type SpreadSample } from "./spread";
 
 /** Studies one site download may draw from, signed in or not (owner, 2026-12-15). Cells have no cap: a sample or a study downloads whole. */
 export const DOWNLOAD_STUDIES = 50;
@@ -86,7 +86,7 @@ export async function uniformCells(samples: SpreadSample[], n: number, after: st
     message?: string;
     error?: string;
   };
-  if (!res.ok || !ans.cells) throw new QueryError(`The cell index refused the sample: ${ans.message ?? ans.error ?? `HTTP ${res.status}`}`, { status: res.status });
+  if (!res.ok || !ans.cells) throw refused(res.status, ans);
   const c = ans.cells;
   const keep: ArrayLike<number> = push ? Array.from({ length: c.gsm.length }, (_, i) => i) : filterCellRows(where, idx, facts, { gsm: c.gsm, cell_type: c.cell_type ?? [], sex: c.sex ?? [], ancestry: c.ancestry ?? [] });
   const by = new Map<string, number[]>();
