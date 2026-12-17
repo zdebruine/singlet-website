@@ -17,7 +17,7 @@ Tools are on `https://singlet.bio/mcp`, and every call needs a free account.
 | cell-fields | The cell metadata vocabulary | `/api/cells/fields` | list_cell_fields | |
 | cell-export | Matching cells as 10x-style files or per-cell-type summaries | `/api/cells/export` | export_cells | |
 | cell-slice | Byte ranges of selected cells inside a sample's file | `/api/cells/slice` | slice_cells, find_cells | |
-| contrast | A comparison between two groups of cells | `/api/cells/contrast` | build_contrast | |
+| contrast | A comparison between two groups of cells | `/compare`, `/api/cells/contrast` | build_contrast | |
 | study-page | One study: title, abstract, authors, publications, groups, conditions, completeness, labels called from the cells, file and loaders | `/study/:gse`, `/api/gse/:id` | get_study | `authors`, `labels`, `completeness`, `croissant_url` |
 | study-samples | Every sample of a study with its GEO characteristics, structured facts and cells | `/study/:gse`, `/sample/:gsm`, `/api/gsm/:id` | get_study, get_sample_status | `sample_offset` pages past 60; `gsm_ids` picks samples |
 | related | Related studies (same paper, or same organism, tissue and disease) | `/api/gse/:id/related` | get_study, find_matched_controls | `include_related: true` |

@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -8,6 +8,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { API_BASE } from "@/integrations/api/client";
 import { fieldName } from "@/integrations/api/cells";
 import { fmtInt } from "@/lib/catalog-display";
+import { useGroups } from "@/lib/groups";
 import type { ContrastKind, Covariate, RecurringGroup, RecurringResult } from "../../functions/_shared/cells/contrast";
 
 type Detail = RecurringResult["detail"];
@@ -80,6 +81,18 @@ function GroupRow({ g, hold }: { g: RecurringGroup; hold: Covariate[] }) {
   // members are contrasts: a study with two of them is one study, and the list is cut at 50 contrasts
   const studies = [...new Set(g.members.map((m) => m.gse_id))];
   const more = g.studies - Math.min(studies.length, 8);
+  const navigate = useNavigate();
+  const { clear, add } = useGroups();
+  // the two sides as kept groups, on /compare: the controls, donor pairing and other differences of the contrast builder
+  const design = () => {
+    if (!g.where) return;
+    clear();
+    add([
+      { name: g.test.slice(0, 48), where: g.where.a, cells: g.cells.test },
+      { name: g.reference.slice(0, 48), where: g.where.b, cells: g.cells.reference },
+    ]);
+    navigate("/compare");
+  };
   return (
     <li className="surface p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -110,6 +123,11 @@ function GroupRow({ g, hold }: { g: RecurringGroup; hold: Covariate[] }) {
           <Link className="sc-action" aria-label={`Compare these cells: ${g.test} vs ${g.reference}`} to={`/search?${new URLSearchParams({ contrast: g.key, hold: hold.join(",") })}`}>
             Compare these cells
           </Link>
+        ) : null}
+        {g.where ? (
+          <button type="button" className="lp-tool !h-8 !text-[13.5px]" onClick={design} aria-label={`Check the design: ${g.test} vs ${g.reference}`}>
+            Check the design
+          </button>
         ) : (
           <span className="text-[13px] text-muted-foreground">Too many contrasts to compare at once; hold a covariate fixed.</span>
         )}
@@ -156,6 +174,7 @@ const RecurringContrasts = () => {
     path: "/contrasts",
   });
   const [hold, setHold] = useState<Covariate[]>(["organism"]);
+  const { groups } = useGroups();
   const [minStudies, setMinStudies] = useState(2);
   // the field is text while it is typed ("1" on the way to "10"); the number is taken once it is a valid one, after a pause
   const [minText, setMinText] = useState("2");
@@ -178,6 +197,13 @@ const RecurringContrasts = () => {
             A comparison that several studies make is stronger evidence than any one study's arms. These are the comparisons that more than one study's own curated design contains, counted by study.
             Choose what to hold fixed: a contrast then counts only among studies whose cells share it.
           </p>
+          {groups.length > 0 && (
+            <p className="mt-3 text-[14px]">
+              <Link to="/compare" className="text-primary underline underline-offset-2">
+                Your comparison ({groups.length} {groups.length === 1 ? "group" : "groups"})
+              </Link>
+            </p>
+          )}
           <fieldset className="mt-5">
             <legend className="text-[13px] text-muted-foreground">Hold fixed</legend>
             <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[14px]">
