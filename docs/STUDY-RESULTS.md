@@ -240,6 +240,22 @@ here.
 on its long side. A pyramid would be about 1.3 times that image: roughly 10 MB per sample, or about 2 GB for 200 Visium samples. That
 is $0.03 a month in storage and about one class B read per tile viewed.
 
+## Known limits
+
+- **Visium spots outside the tissue are counted.** The job sums every spot the pipeline called. The in-tissue flag in the sample
+  objects (`spatial_positions.tsv`) cannot be used to filter yet:
+  - In GSE248205, GSM7908360 has no called spot marked in tissue.
+  - GSM7908361 and GSM7908363 mark every called spot as in tissue.
+  - For GSM7908359, the object marks 2,018 called spots in tissue, while the authors' own `tissue_positions` mark 1,302.
+
+  Filtering on the authors' flag, where it exists, is the better rule. It needs the job to read `s1/sp` and is left to the owner.
+  The page says that spots outside the tissue are included.
+- **Two counts of called cells.** A side's cells on the contrast card come from the catalog (`sample_qc.n_cells_called`, the
+  site's rule). The results come from the sample object (`n_called` in the manifest). For Visium they can differ: GSM7908359 has 1,653
+  in the catalog and 3,265 in its object. The page labels the result counts as spots on spatial studies.
+- **Lineage on Visium is the spot's main label.** A spot holds several cells. Immunoglobulin genes leading "thyroid follicular cell"
+  in GSE248205's Hashimoto's contrast come from plasma cells in the same spots.
+
 ## Known bug fixed here
 
 Study manifests (`manifest_version` 1) list a sample's `members` as an array of names, without offsets. The old spatial loader tested

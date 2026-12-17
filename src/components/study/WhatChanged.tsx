@@ -111,7 +111,7 @@ export function WhatChanged({ gse, results, contrastId, onContrast, spots = fals
           )}
         </p>
         <p className="mt-0.5 text-[12px] text-muted-foreground tabular">
-          {fmtCompact(r.cells.test)} vs {fmtCompact(r.cells.reference)} cells
+          {fmtCompact(r.cells.test)} vs {fmtCompact(r.cells.reference)} {spots ? "spots" : "cells"}
           {r.top && (r.top.up.length > 0 || r.top.down.length > 0) && (
             <>
               {r.top.up.length > 0 && <> · higher in {c.test}: {r.top.up.slice(0, 5).join(", ")}</>}
@@ -153,7 +153,7 @@ export function WhatChanged({ gse, results, contrastId, onContrast, spots = fals
         )}
         <p className="mt-3 text-[12px] text-muted-foreground">
           <span className="text-foreground">Method.</span> {tested ? c.method : c.effect_method} Lineages are the cell labeller's second level.
-          {spots && " Each spot on a slide holds several cells: its lineage is the spot's main label, and genes of neighboring cells count with it."}
+          {spots && " Each spot on a slide holds several cells: its lineage is the spot's main label, and genes of neighboring cells count with it. Every spot the pipeline called is counted, including spots outside the tissue."}
         </p>
       </div>
     </section>
