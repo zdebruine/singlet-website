@@ -59,6 +59,10 @@ async function s1OnlyLayerRow(db: D1Database): Promise<Record<string, number | n
   }
 }
 
+/** The meta_cache key and age of the layer statistics, shared by /api/stats/layers and get_atlas_stats so the two never disagree. */
+export const LAYER_STATS_KEY = "stats:layers:v4";
+export const LAYER_STATS_MAX_AGE_MS = 12 * 3600 * 1000;
+
 export async function computeLayerStats(db: D1Database): Promise<LayerStats> {
   const human = "m.organism_primary = 'Homo sapiens'";
   const sums = LAYER_FILES.map(
