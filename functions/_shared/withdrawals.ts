@@ -17,6 +17,14 @@ export const WITHDRAWAL_POLICY_VERSION = "alpha-2026-10-26b";
 export const sampleExcludedSql = (col: string) => `EXISTS (SELECT 1 FROM alpha_exclusions ax WHERE ax.gsm_id = ${col})`;
 /** SQL: true when the sample in `col` is part of the atlas. */
 export const sampleServedSql = (col: string) => `NOT ${sampleExcludedSql(col)}`;
+/**
+ * SQL: true when the sample in `col` repeats the library of another sample that is still part of the atlas (schema/050): its lanes or runs
+ * filed as separate GEO samples, or the same reads in two series. It stays listed on its study's page (./sample-identity) and is not counted.
+ */
+export const sampleDuplicateSql = (col: string) =>
+  `EXISTS (SELECT 1 FROM sample_identity si WHERE si.gsm_id = ${col} AND si.duplicate_of IS NOT NULL AND ${sampleServedSql("si.duplicate_of")})`;
+/** SQL: true when the sample in `col` is counted: part of the atlas, and the one sample that stands for its library. */
+export const sampleCountedSql = (col: string) => `${sampleServedSql(col)} AND NOT ${sampleDuplicateSql(col)}`;
 /** SQL: true when the study in `col` (a gse_id expression) is withheld. */
 export const studyWithheldSql = (col: string) => `EXISTS (SELECT 1 FROM alpha_withheld aw WHERE aw.gse_id = ${col})`;
 /** SQL: true when the study in `col` is served. */
@@ -124,6 +132,7 @@ const ROLLUP_CHANGED = `CASE WHEN gse_meta.updated_at IS NULL OR ${[
 export function metaRollupSql(id: string, where: string, hasFile: string, stamp: string): string {
   const served = sampleServedSql("gsm.gsm_id");
   const qcServed = sampleServedSql("q.gsm_id");
+  const qcCounted = sampleCountedSql("q.gsm_id"); // one library, one count
   const distinctJson = (col: string, limit = 60) =>
     `(SELECT json_group_array(v) FROM (SELECT DISTINCT ${col} AS v FROM gsm WHERE gse_id = ${id} AND ${col} IS NOT NULL AND ${col} != '' AND ${served} LIMIT ${limit}))`;
   return `INSERT INTO gse_meta (gse_id, organism_primary, organisms, tissue_groups, disease_groups, assay_families,
@@ -139,10 +148,10 @@ export function metaRollupSql(id: string, where: string, hasFile: string, stamp:
              (SELECT COUNT(*) FROM gsm WHERE gse_id = ${id} AND ${served}), 0),
          (SELECT COALESCE(SUM(n_cells), 0) FROM gsm WHERE gse_id = ${id} AND status IN ('DONE','DONE_QC_WARN') AND ${served}),
          ${hasFile},
-         CAST(substr(g.submitted_date, 1, 4) AS INTEGER),
+         NULLIF(CAST(substr(g.submitted_date, 1, 4) AS INTEGER), 0),
          '${stamp.replace(/'/g, "")}',
-         (SELECT COUNT(*) FROM sample_qc q WHERE q.gse_id = ${id} AND q.usable = 1 AND COALESCE(q.qc_tier, 0) = 0 AND ${qcServed}),
-         (SELECT COALESCE(SUM(q.n_cells_called), 0) FROM sample_qc q WHERE q.gse_id = ${id} AND q.usable = 1 AND COALESCE(q.qc_tier, 0) = 0 AND ${qcServed}),
+         (SELECT COUNT(*) FROM sample_qc q WHERE q.gse_id = ${id} AND q.usable = 1 AND COALESCE(q.qc_tier, 0) = 0 AND ${qcCounted}),
+         (SELECT COALESCE(SUM(q.n_cells_called), 0) FROM sample_qc q WHERE q.gse_id = ${id} AND q.usable = 1 AND COALESCE(q.qc_tier, 0) = 0 AND ${qcCounted}),
          (SELECT COUNT(*) FROM sample_qc q WHERE q.gse_id = ${id} AND q.usable = 1 AND q.qc_tier = 1 AND ${qcServed}),
          (SELECT COALESCE(SUM(q.n_cells_called), 0) FROM sample_qc q WHERE q.gse_id = ${id} AND q.usable = 1 AND q.qc_tier = 1 AND ${qcServed})
        FROM gse g WHERE ${where}
@@ -150,7 +159,7 @@ export function metaRollupSql(id: string, where: string, hasFile: string, stamp:
          organism_primary = excluded.organism_primary, organisms = excluded.organisms, tissue_groups = excluded.tissue_groups,
          disease_groups = excluded.disease_groups, assay_families = excluded.assay_families, tissues_raw = excluded.tissues_raw,
          cell_types_raw = excluded.cell_types_raw, n_done = excluded.n_done, n_total = excluded.n_total, n_cells = excluded.n_cells,
-         has_bundle = excluded.has_bundle, year = COALESCE(gse_meta.year, excluded.year), updated_at = ${ROLLUP_CHANGED} THEN excluded.updated_at ELSE gse_meta.updated_at END,
+         has_bundle = excluded.has_bundle, year = COALESCE(NULLIF(gse_meta.year, 0), excluded.year), updated_at = ${ROLLUP_CHANGED} THEN excluded.updated_at ELSE gse_meta.updated_at END,
          n_usable_samples = excluded.n_usable_samples, n_usable_cells = excluded.n_usable_cells,
          n_lowqc_samples = excluded.n_lowqc_samples, n_lowqc_cells = excluded.n_lowqc_cells`;
 }
@@ -167,8 +176,8 @@ export function hasFileSql(withS1: boolean): string {
  */
 export const META_DRIFT_SQL = `SELECT m.gse_id FROM gse_meta m
   WHERE m.has_bundle = 1 AND m.n_usable_samples IS NOT NULL
-    AND (m.n_usable_samples != (SELECT COUNT(*) FROM sample_qc q WHERE q.gse_id = m.gse_id AND q.usable = 1 AND COALESCE(q.qc_tier, 0) = 0 AND ${sampleServedSql("q.gsm_id")})
-      OR COALESCE(m.n_usable_cells, 0) != (SELECT COALESCE(SUM(q.n_cells_called), 0) FROM sample_qc q WHERE q.gse_id = m.gse_id AND q.usable = 1 AND COALESCE(q.qc_tier, 0) = 0 AND ${sampleServedSql("q.gsm_id")}))`;
+    AND (m.n_usable_samples != (SELECT COUNT(*) FROM sample_qc q WHERE q.gse_id = m.gse_id AND q.usable = 1 AND COALESCE(q.qc_tier, 0) = 0 AND ${sampleCountedSql("q.gsm_id")})
+      OR COALESCE(m.n_usable_cells, 0) != (SELECT COALESCE(SUM(q.n_cells_called), 0) FROM sample_qc q WHERE q.gse_id = m.gse_id AND q.usable = 1 AND COALESCE(q.qc_tier, 0) = 0 AND ${sampleCountedSql("q.gsm_id")}))`;
 
 const GSE_ARG_RE = /^GSE\d+$/;
 const GSM_ARG_RE = /^GSM\d+$/;

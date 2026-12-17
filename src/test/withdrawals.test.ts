@@ -15,6 +15,7 @@ import { onRequestGet as gseGet } from "../../functions/api/gse/[id]";
 import { onRequestGet as searchGet } from "../../functions/api/search";
 import { onRequestGet as sitemapGet } from "../../functions/sitemap.xml";
 import { computeStats } from "../../functions/_shared/stats-core";
+import { loadStudy } from "../../functions/_shared/study-core";
 import { recomputeMeta } from "../../functions/_shared/catalog-refresh";
 import { manifestRows } from "../../functions/_shared/manifest-core";
 import { bundleIndexResponse } from "../../functions/_shared/bundle-core";
@@ -325,5 +326,41 @@ describe("layers", () => {
     expect(LAYER_FILES.find((l) => l.key === "vdj")?.label).toBe("TR/IG gene expression (not clonotypes)");
     expect(resolveModalities(["sex_call.json"], { human: true })).toEqual([]);
     expect(LAYER_FILES.find((l) => l.key === "sex")).toBeUndefined();
+  });
+});
+
+describe("a library that several samples hold (schema/050)", () => {
+  const link = async (env: { DB: ReturnType<typeof createTestD1> }, rows: [string, string][]) => {
+    for (const [copy, primary] of rows)
+      env.DB.raw.prepare(`INSERT INTO sample_identity (gsm_id, duplicate_of, class, action, policy) VALUES (?, ?, 'same_library_two_studies', 'keep_primary', 't')`).run(copy, primary);
+    for (const s of STUDIES) await recomputeMeta(env.DB, s.gse, "2026-12-17T00:00:00Z", false);
+  };
+  const meta = (env: { DB: ReturnType<typeof createTestD1> }, gse: string) => env.DB.raw.prepare(`SELECT n_usable_samples AS n, n_usable_cells AS cells FROM gse_meta WHERE gse_id = ?`).get(gse);
+
+  it("is counted once, and both studies list the other sample", async () => {
+    const env = await world();
+    const before = (await computeStats(env.DB))!;
+    await link(env, [["GSM102", "GSM301"]]);
+    const after = (await computeStats(env.DB))!;
+    expect(after.total_cells).toBe(before.total_cells - 120);
+    expect(meta(env, "GSE10")).toEqual({ n: 1, cells: 120 });
+    const acct = after.accounting;
+    expect(acct.in_files_duplicate).toBe(1);
+    expect(acct.in_files_unusable + acct.in_files_removed + acct.in_files_low_qc + acct.in_files_duplicate + acct.in_files_usable_withheld + acct.in_files_usable_downloadable).toBe(acct.done_in_files);
+    const copy = (await loadStudy(env.DB, "GSE10"))!;
+    expect(copy.samples.map((s) => s.gsm_id)).toEqual(["GSM101", "GSM102"]); // still listed
+    expect(copy.samples[0].same_library).toEqual([]);
+    expect(copy.samples[1].same_library).toEqual([{ gsm_id: "GSM301", gse_id: "GSE30", counted: true }]);
+    expect(copy.series.n_cells).toBe(120);
+    const primary = (await loadStudy(env.DB, "GSE30"))!;
+    expect(primary.samples[0].same_library).toEqual([{ gsm_id: "GSM102", gse_id: "GSE10", counted: false }]);
+    expect(primary.series.n_cells).toBe(90);
+  });
+
+  it("counts the copy when the sample it repeats is withdrawn, and never names the withdrawn one", async () => {
+    const env = await world();
+    await link(env, [["GSM102", "GSM103"]]); // GSM103 is excluded
+    expect(meta(env, "GSE10")).toEqual({ n: 2, cells: 240 });
+    expect((await loadStudy(env.DB, "GSE10"))!.samples.every((s) => s.same_library.length === 0)).toBe(true);
   });
 });

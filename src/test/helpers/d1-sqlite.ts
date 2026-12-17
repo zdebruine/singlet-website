@@ -16,10 +16,13 @@ import { fileURLToPath } from "node:url";
  * created only where a test schema has both.
  */
 const ALPHA_SQL = readFileSync(fileURLToPath(new URL("../../../schema/035_alpha_exclusions.sql", import.meta.url)), "utf8");
+/** schema/050: every count leaves out samples that repeat another sample's library. Its last statement needs gse_meta and is left out. */
+const IDENTITY_SQL = readFileSync(fileURLToPath(new URL("../../../schema/050_sample_identity.sql", import.meta.url)), "utf8").split("-- year 0")[0];
 const [ALPHA_TABLES, ALPHA_TRIGGERS] = ALPHA_SQL.split("-- @triggers");
 
 function addAlphaSchema(raw: DatabaseSync): void {
   raw.exec(ALPHA_TABLES);
+  raw.exec(IDENTITY_SQL);
   const has = (t: string) => !!raw.prepare(`SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?`).get(t);
   if (has("sample_qc") && has("gse_meta")) raw.exec(ALPHA_TRIGGERS.replace(/^[^\n]*\n/, "")); // drop the rest of the marker line (CRLF-safe)
 }
