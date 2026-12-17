@@ -131,6 +131,25 @@ describe("search rail panels", () => {
     expect(toggled).toEqual([0]);
   });
 
+  it("finds the whole group a name stands for before the value stated only that broadly", () => {
+    const L = (key: number, label: string, id: string, atlas: number) => ({ key, label, id, atlas });
+    const levels = [L(0, "liver", "UBERON:0002107", 50), L(1, "right lobe of liver", "UBERON:0001114", 5), L(2, "lung", "UBERON:0002048", 40)];
+    const only: number[][] = [];
+    const { container } = render(
+      <MemoryRouter>
+        <Panel title="Tissue" field="tissue" source="from GEO" doc="/docs/labels#tissue" levels={levels} values={levels.map((l) => ({ key: l.key, label: l.label, id: l.id, cells: l.atlas, out: false }))} total={95} atlasTotal={95} groups={[{ id: "UBERON:0002107", label: "liver", keys: [0, 1] }]} groupCells={[55]} groupCellsIn={[55]} broad={(l) => `${l}, part not stated`} onToggle={() => {}} onSet={() => {}} onOnly={(k) => only.push(k)} onAll={() => {}} fold={{ open: true, onToggle: () => {} }} />
+      </MemoryRouter>
+    );
+    fireEvent.change(screen.getByLabelText("Find a tissue"), { target: { value: "liver" } });
+    expect(container.querySelectorAll(".r")).toHaveLength(3);
+    const boxes = screen.getAllByRole("checkbox", { name: /liver/ });
+    fireEvent.click(boxes[0]);
+    expect(only).toEqual([[0, 1]]);
+    fireEvent.click(boxes[1]);
+    expect(only[1]).toEqual([0]);
+    expect(boxes[1].textContent).toContain("part not stated");
+  });
+
   it("says how many cells have the field on the folded line", () => {
     expect(pctText(0.16)).toBe("16%");
     expect(pctText(0.001)).toBe("under 1%");

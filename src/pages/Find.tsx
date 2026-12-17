@@ -1263,7 +1263,8 @@ function Rail({
   useEffect(() => {
     setWaited(0);
     if (dl.kind !== "getting") return;
-    const t = setInterval(() => setWaited((s) => s + 1), 1000);
+    const from = Date.now();
+    const t = setInterval(() => setWaited(Math.round((Date.now() - from) / 1000)), 1000);
     return () => clearInterval(t);
   }, [dl.kind]);
   const abort = useRef<AbortController | null>(null);
@@ -1405,7 +1406,8 @@ function Rail({
                       </label>
                     </div>
                     <p className="tip" hidden={!rc.cells}>
-                      From {plural(spread.samples, "sample", "samples")} in {fmt(spread.studies)} of {plural(reach.of || rc.studies, "study", "studies")}.
+                      From {!balanced && <>{plural(spread.samples, "sample", "samples")} in </>}
+                      {fmt(spread.studies)} of {plural(reach.of || rc.studies, "study", "studies")}.
                       {balanced ? <> About {fmt(target / Math.max(1, spread.studies))} cells from each study, fewer where a study has fewer.</> : spread.studies > 1 && spread.top >= 0.25 && <> About {pctText(spread.top)} of them from the largest study.</>}
                       <Q to="/docs/search#sample" title="How the cells of a download are drawn" />
                     </p>

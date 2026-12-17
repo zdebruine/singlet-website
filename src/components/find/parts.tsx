@@ -7,7 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { Link } from "react-router-dom";
 import { ABSENCE, NONE, type Recount, type Value } from "@/lib/cube";
 import type { TreeSource } from "@/lib/atlas-snapshot";
-import { levelRows, PANEL_ROWS, sortLevels, SORTS, wholeGroups, type Level, type LevelRow, type SortBy } from "@/lib/levels";
+import { levelRows, matchLevel, PANEL_ROWS, sortLevels, SORTS, wholeGroups, type Level, type LevelRow, type SortBy } from "@/lib/levels";
 
 export const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
@@ -54,7 +54,16 @@ export function useTween(value: number, ms = 320): number {
       if (k < 1) raf.current = requestAnimationFrame(step);
     };
     raf.current = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf.current);
+    // a window behind another draws few frames or none: the number is right after its time either way
+    const end = setTimeout(() => {
+      cancelAnimationFrame(raf.current);
+      from.current = b;
+      setShown(b);
+    }, ms + 80);
+    return () => {
+      cancelAnimationFrame(raf.current);
+      clearTimeout(end);
+    };
   }, [value, ms]);
   return shown;
 }
@@ -515,8 +524,57 @@ export function Panel({ title, field, source, doc, levels, values, out, total, a
     />
   );
   const body: ReactNode[] = [];
-  if (finding) rows.forEach((v) => body.push(line(v, 0, true)));
-  else if (groups?.length) {
+  // a find: the groups it names before the values it names ("liver" is the whole organ, then samples that say no more than liver)
+  let first: (() => void) | undefined = finding && rows[0] && rows[0].key !== NONE ? () => locate(rows[0].key) : undefined;
+  if (finding) {
+    const byKey = new Map(every.map((v) => [v.key, v]));
+    const byId = new Map(every.flatMap((v) => (v.id ? [[v.id, v] as const] : [])));
+    const named = (groups ?? [])
+      .flatMap((g, gi) => {
+        const members = g.keys.flatMap((k) => byKey.get(k) ?? []);
+        const m = members.length > 1 && matchLevel({ key: -1, atlas: 0, label: g.label, id: g.id, syn: g.id ? byId.get(g.id)?.syn : undefined }, find);
+        return m ? [{ gi, g, members, m }] : [];
+      })
+      .sort((a, b) => Math.floor(a.m.rank) - Math.floor(b.m.rank));
+    const ids = new Set(named.flatMap((x) => (x.g.id ? [x.g.id] : [])));
+    const items = [
+      ...named.map(({ gi, g, members, m }) => {
+        const gst = allState(members);
+        const show = () => {
+          setFind("");
+          const open: number[] = [];
+          for (let p = g.parent; p !== undefined; p = groups?.[p].parent) open.push(p);
+          setOpenG((s) => new Set([...s, ...open, gi]));
+          locateAt(`g${gi}`);
+        };
+        const above: string[] = [];
+        for (let p = g.parent; p !== undefined; p = groups?.[p].parent) above.unshift(groups![p].label);
+        return {
+          rank: Math.floor(m.rank),
+          show,
+          row: (
+            <Row
+              key={`g${gi}`}
+              k={`g${gi}`}
+              label={g.label}
+              cells={gst === "off" ? (groupCells?.[gi] ?? 0) : (groupCellsIn?.[gi] ?? 0)}
+              total={denom}
+              state={gst}
+              id={g.id}
+              sub={hitLine({ via: m.via, path: above, label: g.label }) || `all ${members.length} values`}
+              onLocate={show}
+              onToggle={() => (st === "on" && onOnly ? onOnly(g.keys) : onSet?.(g.keys, gst !== "on"))}
+            />
+          ),
+        };
+      }),
+      ...rows.map((v) => ({ rank: Math.floor(matchLevel(v, find)?.rank ?? Infinity), show: () => locate(v.key), row: line(v, 0, true, v.id && ids.has(v.id) ? broad?.(v.label) : undefined) })),
+    ];
+    // stages keep their own order after the groups
+    if (!rank) items.sort((a, b) => (a.rank === b.rank ? 0 : a.rank - b.rank));
+    items.forEach((x) => body.push(x.row));
+    if (named.length) first = items[0].show;
+  } else if (groups?.length) {
     const byKey = new Map(listed.map((v) => [v.key, v]));
     const place = new Map(every.map((v, i) => [v.key, i]));
     type Item = { label: string; atlas: number; at: number; go: () => void };
@@ -564,13 +622,13 @@ export function Panel({ title, field, source, doc, levels, values, out, total, a
     <div className={`p${fold ? " unfolded" : ""}`}>
       {head}
       {children}
-      {(many || groups) && <Tools title={noun ?? title} find={find} setFind={setFind} sort={sort} setSort={rank ? undefined : setSort} onEnter={finding && rows[0] && rows[0].key !== NONE ? () => locate(rows[0].key) : undefined} />}
+      {(many || groups) && <Tools title={noun ?? title} find={find} setFind={setFind} sort={sort} setSort={rank ? undefined : setSort} onEnter={first} />}
       <div ref={box}>
         <Fixed rows={Math.min(PANEL_ROWS, Math.max(1, every.length))} label={title}>
           {body}
           {!finding && away.length > 0 && away.length < every.length && <Empties n={away.length} shown={zeros} onToggle={() => setZeros((z) => !z)} />}
           {!every.length && <p className="none">No values</p>}
-          {every.length > 0 && finding && !rows.length && <p className="none">None match “{find.trim()}”</p>}
+          {every.length > 0 && finding && !body.length && <p className="none">None match “{find.trim()}”</p>}
         </Fixed>
       </div>
     </div>

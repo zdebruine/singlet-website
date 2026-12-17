@@ -262,6 +262,8 @@ export async function downloadPart(part: Part, layer: string, onBytes: (n: numbe
     try {
       j = JSON.parse(t) as { message?: string; error?: string };
       msg = j.message ?? j.error ?? msg;
+      // the data Worker's own words count bytes and index rows
+      if (j.error === "quota_exceeded") msg = "Today's free allowance for your network is used up. It starts again at midnight UTC, and signing in gives a larger one.";
     } catch {
       /* not JSON */
     }

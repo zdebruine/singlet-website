@@ -794,3 +794,6 @@
 .fx .q::after{inset:-9px}
 .fx .chip{height:34px;border-radius:17px}
 }
+
+/* black logos on the dark ground */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fx img[src*="/logos/brand/"]{filter:invert(1)}}
