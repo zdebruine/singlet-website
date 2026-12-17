@@ -22,6 +22,7 @@ Tools are on `https://singlet.bio/mcp`, and every call needs a free account.
 | study-samples | Every sample of a study with its GEO characteristics, structured facts and cells | `/study/:gse`, `/sample/:gsm`, `/api/gsm/:id` | get_study, get_sample_status | `sample_offset` pages past 60; `gsm_ids` picks samples |
 | related | Related studies (same paper, or same organism, tissue and disease) | `/api/gse/:id/related` | get_study, find_matched_controls | `include_related: true` |
 | design | A study's curated design and its contrasts | `/api/gse/:id/design` | get_design, get_contrast | |
+| explore | The study explorer: expression by group and cell type, cell shares, slides and quality, drawn in the browser | `/explore` | get_contrast, build_contrast, export_cells, search_cells, get_sample_qc | The assistant gets the same comparison and the counts; figures are drawn on the page only |
 | recurring-contrasts | Contrasts that recur across studies | `/contrasts` | find_contrasts | |
 | sample-qc | Per-sample QC and the gates each sample crossed | `/api/bundle/:gse/samples` | get_sample_qc, assess_study | |
 | download | The download link, what is in the files, one file of one sample by byte range, the layers present | `/api/bundle/:gse/*`, `/api/manifest` | get_download_url, list_bundle_files, get_partial_download, get_modalities, resolve_features | |

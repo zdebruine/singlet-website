@@ -6,13 +6,13 @@ import { loadGene, loadSlide, loadStudySlides } from "@/lib/spatial-data";
 import { colorSpots, MEASURE, NO_VALUE, umiColor, type ColorBy } from "@/lib/spatial-color";
 import { SpatialSlide } from "./SpatialSlide";
 
-function Slide({ gse, sample, studySamples }: { gse: string; sample: string; studySamples: Awaited<ReturnType<typeof loadStudySlides>>["samples"] }) {
+export function Slide({ gse, sample, studySamples, startGene = null }: { gse: string; sample: string; studySamples: Awaited<ReturnType<typeof loadStudySlides>>["samples"]; startGene?: string | null }) {
   const entry = studySamples.find((s) => s.gsm === sample)!;
   const { data, error, isLoading } = useQuery({ queryKey: ["spatial-slide", gse, sample], queryFn: ({ signal }) => loadSlide(entry, fetch, signal), staleTime: 600_000, retry: 1 });
   const [colorBy, setColorBy] = useState<ColorBy>("cell_type");
   const [allSpots, setAllSpots] = useState(false);
   const [wantImage, setWantImage] = useState(false);
-  const [geneText, setGeneText] = useState("");
+  const [geneText, setGeneText] = useState(startGene ?? "");
   const [gene, setGene] = useState<{ name: string; counts: Float64Array } | null>(null);
   const [geneState, setGeneState] = useState<{ busy: boolean; error: string | null }>({ busy: false, error: null });
   const nCalled = useMemo(() => (data ? data.spots.filter((s) => s.col !== null).length : 0), [data]);
@@ -20,9 +20,7 @@ function Slide({ gse, sample, studySamples }: { gse: string; sample: string; stu
   const painted = useMemo(() => (data ? colorSpots(data, by, allSpots, gene) : null), [data, by, allSpots, gene]);
   const sp = entry.spatial;
 
-  const findGene = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = geneText.trim();
+  const showGene = async (q: string) => {
     if (!q || !data) return;
     setGeneState({ busy: true, error: null });
     try {
@@ -34,6 +32,18 @@ function Slide({ gse, sample, studySamples }: { gse: string; sample: string; stu
       setGeneState({ busy: false, error: err instanceof Error ? err.message : "The gene could not be read." });
     }
   };
+  const findGene = (e: React.FormEvent) => {
+    e.preventDefault();
+    void showGene(geneText.trim());
+  };
+  // a page that already colors by a gene opens the slide on it
+  const ready = !!data;
+  useEffect(() => {
+    if (!ready || !startGene) return;
+    setGeneText(startGene);
+    void showGene(startGene);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, startGene]);
 
   if (isLoading) return <p className="text-[13px] text-muted-foreground" aria-busy="true">Loading {sample}…</p>;
   if (error || !data || !painted) return <p className="text-[13px] text-muted-foreground">The spatial data for {sample} could not be read.</p>;

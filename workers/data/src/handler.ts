@@ -139,6 +139,10 @@ const KEY_PATTERNS: { re: RegExp; contentType: string; cacheControl: string }[] 
   { re: /^\/s1\/sp\/GSM\d{1,12}\/[0-9a-f]{32}\.jpg$/, contentType: "image/jpeg", cacheControl: CACHE_CONTROL_IMMUTABLE },
   { re: /^\/s1\/sp\/GSM\d{1,12}\/[0-9a-f]{32}\.tif$/, contentType: "image/tiff", cacheControl: CACHE_CONTROL_IMMUTABLE },
   { re: /^\/s1\/sp\/GSE\d{1,12}\.json$/, contentType: JSON_TYPE, cacheControl: CACHE_CONTROL_SHORT },
+  // a study's expression summary (src/lib/explore/pb1.ts): the index, the file it names, and the gene list of a reference
+  { re: /^\/s1\/x\/GSE\d{1,12}\.json$/, contentType: JSON_TYPE, cacheControl: CACHE_CONTROL_SHORT },
+  { re: /^\/s1\/x\/GSE\d{1,12}\/[0-9a-f]{32}\.pb1$/, contentType: OCTET, cacheControl: CACHE_CONTROL_IMMUTABLE },
+  { re: /^\/s1\/ref\/[0-9a-f]{32}\.genes$/, contentType: OCTET, cacheControl: CACHE_CONTROL_IMMUTABLE },
   // cohort bit index read by /api/cohort/* (functions/_shared/cohort-index.ts): the dictionary and its versioned binaries
   { re: /^\/search-index\/v1\/index\.json$/, contentType: JSON_TYPE, cacheControl: CACHE_CONTROL_SHORT },
   { re: /^\/search-index\/v1\/index\.\d{8}-[0-9a-f]{8}\.sbix$/, contentType: OCTET, cacheControl: CACHE_CONTROL_IMMUTABLE },

@@ -18,6 +18,7 @@ import { SpatialSection } from "@/components/study/SpatialSection";
 import { RelatedStudies } from "@/components/study/RelatedStudies";
 import { StudyContrasts } from "@/components/study/StudyContrasts";
 import { AssistantCard } from "@/components/study/AssistantCard";
+import { StudyExpression } from "@/components/study/StudyExpression";
 import { CellShares } from "@/components/study/CellShares";
 import { DesignGrid } from "@/components/study/DesignGrid";
 import { contrastRows } from "@/lib/study-contrasts";
@@ -353,6 +354,7 @@ const StudyDetail = () => {
             </a>
           ))}
           <span className="more">
+            <Link to={`/explore?study=${gseId}`} className="u">Open in the explorer</Link>
             <CiteDialog gseId={gseId} title={series.title} year={year} pubmedIds={series.pubmed_ids} doi={series.doi} />
             <AddToLibraryMenu gseIds={[gseId]} label="Library" />
             <FeedbackButton category="data" prefill={`About ${gseId}: `} className="inline-flex items-center gap-1 hover:text-foreground">
@@ -383,6 +385,9 @@ const StudyDetail = () => {
               {design && <StudyContrasts grid={grid} design={design} inFile={inFile} cellsByGsm={cellsByGsm} />}
             </section>
           )}
+
+          {/* what differs between the groups, and one gene at a time: only for studies with an expression summary */}
+          {processed.length > 1 && <StudyExpression gse={gseId} />}
 
           {/* Visium samples only; loads when scrolled into view */}
           {isSpatial && <SpatialSection gse={gseId} />}
