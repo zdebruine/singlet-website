@@ -499,9 +499,10 @@ const StudyDetail = () => {
             <p className="mb-6 text-[12.5px] text-muted-foreground">Per-sample QC metrics were not recorded for this study.</p>
           )}
 
-          {/* Load it: the two lines most visitors want, before anything else (the panel beside has the download and curl) */}
+          {/* Load it: the two lines most visitors want, before anything else. On wide screens the panel beside shows them at the same
+              height (with the download and curl), so this copy is for narrow screens, where that panel comes after the page. */}
           {(processed.length > 0 || series.s1) && (
-            <div className="mb-6 grid gap-2 sm:grid-cols-2" aria-label="Load this study">
+            <div className="mb-6 grid gap-2 sm:grid-cols-2 lg:hidden" aria-label="Load this study">
               <CodeBlock compact label="Python" code={`import singlet\nadata = singlet.load("${gseId}")`} />
               <CodeBlock compact label="R" code={`library(singlet)\nsce <- singlet::load("${gseId}")`} />
             </div>

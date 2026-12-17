@@ -36,6 +36,26 @@ export const STRENGTH: Record<string, { word: string; text: string }> = {
   D: { word: "Unresolved", text: "The group assignments are not settled." },
 };
 
+/**
+ * Why this contrast has its grade, in words that fit it: the grade's own definition says "two per group" for B, which misleads on a
+ * 4 vs 4 comparison graded B for another reason. Names what the row shows (the smaller side, curated confounds, not stated by the
+ * authors); falls back to the definition when none applies.
+ */
+export function strengthText(r: Pick<ContrastRowView, "grade" | "stated" | "confounds" | "test" | "reference">): string {
+  const def = (STRENGTH[r.grade] ?? STRENGTH.D).text;
+  if (r.grade === "A" || r.grade === "D" || !STRENGTH[r.grade]) return def;
+  const units = (s: SideView) => s.donors ?? s.nStudy;
+  const n = Math.min(units(r.test), units(r.reference));
+  const unit = r.test.donors != null && r.reference.donors != null ? "donor" : "sample";
+  const why: string[] = [];
+  if (n < 3) why.push(`${n} ${unit}${n === 1 ? "" : "s"} on the smaller side`);
+  if (r.confounds.length) why.push("something else changes with the groups (below)");
+  if (!r.stated) why.push("the authors did not name this comparison");
+  if (!why.length) return def;
+  const text = why.join("; ");
+  return `${text[0].toUpperCase()}${text.slice(1)}.`;
+}
+
 export interface SideView {
   name: string;
   /** samples of this side in the published file */

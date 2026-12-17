@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { fmtCompact, fmtInt } from "@/lib/catalog-display";
-import { contrastRows, KIND_TEXT, STRENGTH, type ContrastRowView, type SideView } from "@/lib/study-contrasts";
+import { contrastRows, KIND_TEXT, STRENGTH, strengthText, type ContrastRowView, type SideView } from "@/lib/study-contrasts";
 import { CONFOUND_TEXT, type StudyDesignView } from "../../../functions/_shared/design-view";
 
 // The letter carries the grade; color only reinforces it (theme tokens, as in DesignPanel).
@@ -113,7 +113,7 @@ function ContrastCard({ r, hasResults, onShowResults }: { r: ContrastRowView; ha
         </span>
       </div>
       <p className="mt-1 text-[12.5px] text-muted-foreground">
-        <span className="text-foreground">{strength.word}.</span> {strength.text}
+        <span className="text-foreground">{strength.word}.</span> {strengthText(r)}
         {r.kind !== "biological" ? ` ${KIND_TEXT[r.kind]}` : ""}
       </p>
       {r.confounds.length > 0 && (

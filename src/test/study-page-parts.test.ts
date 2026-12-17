@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { DesignContrastView, StudyDesignView } from "../../functions/_shared/design-view";
 import { parseEsummary } from "../../functions/_shared/publication";
-import { contrastKind, contrastRows, contrastSides, curatedComparison, CURATED_CONTRAST_RE } from "@/lib/study-contrasts";
+import { contrastKind, contrastRows, contrastSides, curatedComparison, CURATED_CONTRAST_RE, strengthText, STRENGTH } from "@/lib/study-contrasts";
 import { loadStudyResults, parseDe, readBlock, shownResults, embeddingTable, type StudyResults } from "@/lib/study-results";
 import { withPaper } from "@/pages/StudyDetail";
 
@@ -50,6 +50,16 @@ describe("study contrasts", () => {
     expect(contrastSides(d, region)).toEqual({ test: ["GSM2"], reference: ["GSM3", "GSM4"] });
     const [r] = contrastRows(d, new Set(["GSM2", "GSM3", "GSM4"]));
     expect(r.reference.name).toBe("the rest");
+  });
+
+  it("says why a contrast is not strong in terms of that contrast", () => {
+    const all = new Set(["GSM1", "GSM2", "GSM3", "GSM4", "GSM5", "GSM6"]);
+    const [derived] = contrastRows(design([contrast({ grade: "B", stated: false, donors_test: null, donors_reference: null })]), all);
+    expect(strengthText(derived)).toBe("The authors did not name this comparison.");
+    const [small] = contrastRows(design([contrast({ grade: "C", donors_test: 1, donors_reference: 3 })]), all);
+    expect(strengthText(small)).toBe("1 donor on the smaller side.");
+    const [b] = contrastRows(design([contrast({ grade: "B" })]), all);
+    expect(strengthText(b)).toBe(STRENGTH.B.text);
   });
 
   it("gives the search page the curated comparison by contrast id", () => {
