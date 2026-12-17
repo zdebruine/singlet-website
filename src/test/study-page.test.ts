@@ -26,7 +26,7 @@ function seed(db: ReturnType<typeof createTestD1>, gse: string, o: { title?: str
   db.raw
     .prepare(
       `INSERT INTO gse_meta (gse_id, has_bundle, organism_primary, organisms, tissue_groups, disease_groups, assay_families, n_usable_samples, n_usable_cells, year, reference_mismatch, updated_at)
-       VALUES (?, ?, 'Homo sapiens', '["Homo sapiens"]', '["Lung"]', '["Pulmonary fibrosis"]', '["10x 3'' v3"]', ?, 45210, 2019, 0, '2026-12-01T03:00:00Z')`
+       VALUES (?, ?, 'Homo sapiens', '["Homo sapiens"]', '["Lung"]', '["Pulmonary fibrosis", "Other / unspecified"]', '["10x 3'' v3"]', ?, 45210, 2019, 0, '2026-12-01T03:00:00Z')`
     )
     .run(gse, o.hasBundle ?? 1, o.samples ?? 12);
   db.raw.prepare(`INSERT INTO gse_authors (gse_id, authors, n_authors, pmid, source) VALUES (?, 'Ada Lovelace, Alan Turing, et al.', 9, '31234567', 'pubmed')`).run(gse);
@@ -91,6 +91,7 @@ describe("/study/<GSE> HTML", () => {
       distribution: [{ "@type": "DataDownload", contentUrl: "https://data.singlet.bio/data/GSE138867/GSE138867.singlet" }],
     });
     expect(ld.keywords).toEqual(expect.arrayContaining(["Human", "Lung", "Pulmonary fibrosis", "single-cell RNA-seq"]));
+    expect(html).not.toContain("Other / unspecified");
     // The summary sits in #root, where the app draws over it, and points to GEO, the loaders and the MCP connector.
     const root = html.slice(html.indexOf('<div id="root">'));
     expect(root).toContain('<main id="study-summary"');

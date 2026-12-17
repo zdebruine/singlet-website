@@ -53,6 +53,9 @@ export interface StudyFacts {
 export type StudyPage = { kind: "study"; facts: StudyFacts } | { kind: "missing"; gse: string };
 
 const list = (v: unknown) => safeList(v).map((s) => s.trim()).filter(Boolean);
+/** Groups written when nothing better is known (catalog-refresh.ts): they say nothing about the study. */
+const PLACEHOLDER = /^(other|other \/ unspecified|unspecified|unknown)$/i;
+const groups = (v: unknown) => list(v).filter((g) => !PLACEHOLDER.test(g));
 const num = (v: unknown) => (v == null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
 
 /**
@@ -93,9 +96,9 @@ export async function loadStudyPage(db: D1Database, gse: string): Promise<StudyP
       title: typeof row.title === "string" && row.title.trim() ? row.title.trim() : null,
       abstract: typeof row.abstract === "string" && row.abstract.trim() ? row.abstract.trim() : null,
       organisms,
-      tissues: list(row.tissue_groups),
-      diseases: list(row.disease_groups),
-      assays: list(row.assay_families),
+      tissues: groups(row.tissue_groups),
+      diseases: groups(row.disease_groups),
+      assays: groups(row.assay_families),
       samples: num(row.n_usable_samples),
       cells: num(row.n_usable_cells),
       year: num(row.year) ?? (Number.isFinite(submitted) && submitted > 1990 ? submitted : null),
