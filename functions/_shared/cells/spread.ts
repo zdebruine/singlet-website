@@ -375,6 +375,12 @@ export interface SpreadFetchOpts {
 /** Said when a caller's daily allowance at the data Worker is spent. */
 export const ALLOWANCE_USED = "Today's free allowance for this network is used up. It starts again at midnight UTC; signing in or sending an API key gives a larger one.";
 
+/** The cell index's refusal, as the caller reads it. */
+export function refused(status: number, ans: { message?: string; error?: string }): QueryError {
+  if (ans.error === "quota_exceeded") return new QueryError(ALLOWANCE_USED, { status: 429, error: "quota_exceeded" });
+  return new QueryError(`The cell index refused the sample: ${ans.message ?? ans.error ?? `HTTP ${status}`}`, { status });
+}
+
 /** One cell-index request: the matching columns of its samples (filtered here when the index cannot apply the filter). */
 async function fetchCells(req: SpreadRequest, where: Expr | null, push: Record<string, unknown> | null, idx: CellIndex, facts: SampleFacts, o: SpreadFetchOpts): Promise<Map<string, number[]>> {
   const body = {
@@ -395,8 +401,7 @@ async function fetchCells(req: SpreadRequest, where: Expr | null, push: Record<s
     message?: string;
     error?: string;
   };
-  if (res.status === 429 && ans.error === "quota_exceeded") throw new QueryError(ALLOWANCE_USED, { status: 429, error: "quota_exceeded" });
-  if (!res.ok || !ans.cells) throw new QueryError(`The cell index refused the sample: ${ans.message ?? ans.error ?? `HTTP ${res.status}`}`, { status: res.status });
+  if (!res.ok || !ans.cells) throw refused(res.status, ans);
   const c = ans.cells;
   const keep: ArrayLike<number> = push ? Array.from({ length: c.gsm.length }, (_, i) => i) : filterCellRows(where, idx, facts, { gsm: c.gsm, cell_type: c.cell_type ?? [], sex: c.sex ?? [], ancestry: c.ancestry ?? [] });
   const out = new Map<string, number[]>();

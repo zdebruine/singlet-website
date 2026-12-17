@@ -796,4 +796,4 @@
 }
 
 /* black logos on the dark ground */
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fx img:is([src$="openai.svg"],[src$="cursor.svg"],[src$="github.svg"]){filter:invert(1)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fx img[src*="/logos/brand/"]{filter:invert(1)}}

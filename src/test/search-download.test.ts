@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { binSamples, BIN_SAMPLES, BIN_SIZE, BIN_STUDIES, DAILY_CELLS, BALANCED_BIN, BALANCED_MAX, DOWNLOAD_STUDIES, drawBalanced, drawUniform, FILE_CELLS, pickStudies, reachOf, rng, type UniSample } from "../lib/uniform";
 import { amountSteps, balancedParts } from "../lib/download";
-import { BALANCED_STUDIES, planBalanced, planSpread, takeCells } from "../../functions/_shared/cells/spread";
+import { BALANCED_STUDIES, planBalanced, planSpread, refused, takeCells } from "../../functions/_shared/cells/spread";
 import { DOWNLOAD_STUDIES as SERVER_STUDIES, parseStudies, parseTotal } from "../../functions/_shared/cells/uniform";
 import { parseExportRequest } from "../../functions/_shared/cells/export";
 import { DEFAULT_LIMITS } from "../../workers/data/src/limits";
@@ -123,6 +123,13 @@ describe("the balanced draw", () => {
     const ask = (b: Record<string, unknown>) => parseExportRequest(new URL("https://x/api/cells/export"), { max_cells: 100, ...b });
     expect(ask({ sampling: "balanced" }).sampling).toBe("balanced");
     expect(() => ask({ sampling: "fair" })).toThrow(QueryError);
+  });
+
+  it("says in plain words that the day's allowance is spent", () => {
+    const e = refused(429, { error: "quota_exceeded", message: "Daily allowance used (2980 cells, 51550170 bytes, 274198172 rows scanned, $0.0058 worst case)" });
+    expect(e.detail.status).toBe(429);
+    expect(e.message).not.toMatch(/rows|bytes|\$/);
+    expect(refused(503, { message: "busy" }).message).toMatch(/busy/);
   });
 
   it("offers the amount a question named as a step", () => {
