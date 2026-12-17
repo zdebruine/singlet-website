@@ -9,11 +9,13 @@ import { parseCellQuestion, readAges, readAmount } from "../../functions/_shared
 import { assertQuestionUnderstood, cacheKey, fieldsBody, parseCellRequest, unmappedFor } from "../../functions/_shared/cells/http";
 import { cellLineTypes, sampleColumns } from "../../functions/_shared/cells/export";
 import { withCellLines } from "../../functions/_shared/cells/cell-lines";
-import { buildAtlasCube } from "../../functions/_shared/cells/atlas-cube";
+import { buildAtlasCube, unlistedAbove } from "../../functions/_shared/cells/atlas-cube";
 import { Cube, exactQc, NONE, noChoices, planParts, absenceLabel, ABSENCE, type Choices, type CubeWire } from "../lib/cube";
 import { anyOf, choicesWhere, scoped, whereToChoices, type FilterInfo } from "../lib/choices";
 import { decodeAtlas } from "../lib/atlas";
-import { atlasLevels, diseaseHeading, levelRows, matchLevel, NO_NOT_RECORDED, stageBand, sortLevels, type SortBy } from "../lib/levels";
+import { diseaseGroup } from "../../functions/_shared/disease-groups";
+import { atlasLevels, DISEASE_HEADINGS, diseaseHeading, levelRows, matchLevel, NO_NOT_RECORDED, sortLevels, type SortBy } from "../lib/levels";
+import { finestStages, LIFE_STAGES, stageGroups, stageRow, stageStart } from "../../functions/_shared/life-stages";
 import { cellTypeSentence, promptFor } from "../lib/prompt";
 
 const cellTypes = [
@@ -811,6 +813,8 @@ describe("search rail: type-ahead by synonym and id, with ancestors", () => {
     expect(c.w.term_syn?.["MONDO:0008903"]).toContain("nsclc");
     expect(c.w.term_anc?.["MONDO:0008903"]).toEqual(expect.arrayContaining(["MONDO:0004992", "MONDO:0005070"]));
     expect(c.w.anc_labels?.["MONDO:0004992"]).toBe("cancer");
+    expect(c.w.disease_group).toMatchObject({ "MONDO:0008903": "Cancer and tumors", "PATO:0000461": "Healthy" });
+    expect(c.w.tissue_organ?.["UBERON:0002048"]).toBe("UBERON:0002048");
     // only terms the atlas lists
     expect(c.w.term_syn?.["CL:0000084"] ?? []).not.toContain("k562");
   });
@@ -974,7 +978,7 @@ describe("search rail: organs, disease headings and life-stage bands", () => {
       ancestries: [{ id: null, label: "unknown" }],
       scan: null,
       index_version: "t",
-      term_anc: { "UBERON:2": ["UBERON:1"] },
+      tissue_organ: { "UBERON:1": "UBERON:1", "UBERON:2": "UBERON:1" },
     } as unknown as CubeWire;
     const cube = new Cube(wire);
     expect(cube.groupsOf("tissue")).toEqual([{ id: "UBERON:1", label: "lung", keys: [0, 1] }]);
@@ -988,24 +992,96 @@ describe("search rail: organs, disease headings and life-stage bands", () => {
     expect(cube.recount(c).groups!.tissue[0]).toBe(150);
   });
 
-  it("puts a disease under a heading by the names above it, and healthy donors first", () => {
-    const l = (label: string, path: string[] = [], id: string | null = null) => ({ key: 0, label, atlas: 1, id, path });
-    expect(diseaseHeading(l("healthy donors (normal)", [], "PATO:0000461"))).toBe("Healthy");
-    expect(diseaseHeading(l("lung adenocarcinoma", ["disease", "cancer"]))).toBe("Cancer");
-    expect(diseaseHeading(l("idiopathic pulmonary fibrosis", ["disease", "respiratory system disease"]))).toBe("Lung and airway");
-    expect(diseaseHeading(l("Alzheimer disease", ["neurodegenerative disease"]))).toBe("Neurodegenerative");
-    expect(diseaseHeading(l("acute myeloid leukemia"))).toBe("Cancer");
-    expect(diseaseHeading(l("a rare syndrome"))).toBe("Other");
+  it("groups a disease by its MONDO ids, not by words in the names above it", () => {
+    expect(diseaseGroup("PATO:0000461")).toBe("Healthy");
+    expect(diseaseGroup("MONDO:0005061", ["MONDO:0005070", "MONDO:0005087"])).toBe("Cancer and tumors"); // lung adenocarcinoma
+    // idiopathic pulmonary fibrosis: MONDO files pneumonia under infectious disease
+    expect(diseaseGroup("MONDO:0800029", ["MONDO:0002429", "MONDO:0005249", "MONDO:0005550", "MONDO:0005087"])).toBe("Lung and airway");
+    expect(diseaseGroup("MONDO:0100096", ["MONDO:0005550", "MONDO:0005087"])).toBe("Infectious"); // COVID-19
+    expect(diseaseGroup("MONDO:0005011", ["MONDO:0005265", "MONDO:0007179"])).toBe("Gut and digestive"); // Crohn disease, with its parent
+    expect(diseaseGroup("MONDO:0005265", ["MONDO:0004335"])).toBe("Gut and digestive");
+    expect(diseaseGroup("MONDO:0005147", ["MONDO:0005015", "MONDO:0007179"])).toBe("Metabolic and endocrine"); // type 1 diabetes
+    expect(diseaseGroup("MONDO:0005301", ["MONDO:0007179", "MONDO:0002602"])).toBe("Autoimmune"); // multiple sclerosis
+    expect(diseaseGroup("MONDO:0005081", ["MONDO:0004995", "MONDO:0024575"])).toBe("Pregnancy and reproductive"); // preeclampsia
+    expect(diseaseGroup("MONDO:0009735", ["MONDO:0005328", "MONDO:0005093"])).toBe("Skin"); // Netherton syndrome
+    expect(diseaseGroup("MONDO:0010797", ["MONDO:0002254"])).toBe("Other");
   });
 
-  it("places a development stage in one of six bands", () => {
-    const l = (label: string, path: string[] = []) => ({ key: 0, label, atlas: 1, path });
-    expect(stageBand(l("18th week post-fertilization stage"))).toBe("Prenatal");
-    expect(stageBand(l("newborn human stage"))).toBe("Infant");
-    expect(stageBand(l("5-year-old human stage"))).toBe("Child");
-    expect(stageBand(l("15-year-old human stage"))).toBe("Adolescent");
-    expect(stageBand(l("middle aged stage", ["adult stage"]))).toBe("Adult");
-    expect(stageBand(l("80 year-old and over human stage"))).toBe("Aged");
-    expect(stageBand(l("unspecified"))).toBe("Other");
+  it("puts a disease under the heading the atlas gives it, and healthy donors first", () => {
+    const l = (id: string, group?: string) => ({ key: 0, label: "x", atlas: 1, id, group });
+    expect(DISEASE_HEADINGS[0]).toBe("Healthy");
+    expect(diseaseHeading(l("PATO:0000461"))).toBe("Healthy");
+    expect(diseaseHeading(l("MONDO:0800029", "Lung and airway"))).toBe("Lung and airway");
+    expect(diseaseHeading(l("MONDO:1"))).toBe("Other");
   });
+
+  it("finds a cell type by the names of a term above it that the atlas does not list", () => {
+    const facts2 = { ...facts, labels: { ...facts.labels, "CL:0000815": "regulatory T cell" }, synonyms: { ...facts.synonyms, treg: ["CL:0000815"], "cl:0000815": ["CL:0000815"] } };
+    const above = unlistedAbove(["CL:0000084", "CL:0000792"], [[], ["CL:0000084", "CL:0000815"]], facts2);
+    expect(above).toEqual({ "CL:0000815": ["regulatory t cell", "treg"] });
+    const cube = new Cube({
+      v: 1,
+      rows: { s: [0], ct: [1], sex: [0], anc: [0], n: [5] },
+      samples: { gsm: ["GSM1"], study: [0] },
+      studies: [{ gse: "GSE1", title: null, year: 2021 }],
+      terms: {},
+      vocab: {},
+      cell_types: [{ id: "CL:0000084", label: "T cell", parent: -1, depth: 0 }, { id: "CL:0000792", label: "CD4-positive, CD25-positive, alpha-beta regulatory T cell", parent: 0, depth: 1 }],
+      sexes: ["unknown"],
+      ancestries: [{ id: null, label: "unknown" }],
+      scan: null,
+      index_version: "t",
+      cell_type_anc: [[], ["CL:0000084", "CL:0000815"]],
+      cell_type_above: above,
+    } as unknown as CubeWire);
+    expect(cube.termInfo("cell_type", 1)?.syn).toContain("treg");
+    expect(cube.termInfo("cell_type", 0)?.syn).not.toContain("treg");
+  });
+
+  it("lists development stages in the order of development, under the ontology's own stages", () => {
+    const at = (id: string, label: string) => stageRow(id, label);
+    const name = (id: string | null) => LIFE_STAGES.find((s) => s.id === id)?.label ?? null;
+    expect(name(at("HsapDv:0000055", "18th week post-fertilization stage"))).toBe("fetal stage");
+    expect(name(at("HsapDv:0000176", "3-month-old stage"))).toBe("infant stage");
+    expect(name(at("HsapDv:0000185", "12-month-old stage"))).toBe("child stage (1-4 yo)");
+    expect(name(at("HsapDv:0000109", "15-year-old stage"))).toBe("young adult stage"); // HsapDv's adult starts at 15
+    expect(name(at("HsapDv:0000153", "59-year-old stage"))).toBe("middle aged stage");
+    expect(name(at("HsapDv:0000154", "60-year-old stage"))).toBe("60-79 year-old stage");
+    expect(name(at("HsapDv:0000240", "sixth decade stage"))).toBe("middle aged stage");
+    expect(at("MmusDv:0000110", "adult stage")).toBeNull();
+    expect(stageStart("MmusDv:0000110", "adult stage")).toBe(Infinity);
+
+    const terms = [
+      ["HsapDv:0000258", "adult stage"],
+      ["HsapDv:0000154", "60-year-old stage"],
+      ["HsapDv:0000264", "pediatric stage"],
+      ["HsapDv:0000055", "18th week post-fertilization stage"],
+      ["HsapDv:0000115", "21-year-old stage"],
+      ["HsapDv:0000037", "fetal stage"],
+      ["HsapDv:0000176", "3-month-old stage"],
+      ["HsapDv:0000267", "middle aged stage"],
+    ].map(([id, label], key) => ({ key, id, label }));
+    const g = stageGroups(terms);
+    expect(g.map((x) => [x.label, x.parent === undefined ? null : g[x.parent].label])).toEqual([
+      ["prenatal stage", null],
+      ["fetal stage", "prenatal stage"],
+      ["pediatric stage", null],
+      ["infant stage", "pediatric stage"],
+      ["adult stage", null],
+      ["young adult stage", "adult stage"],
+      // "middle aged stage" holds only itself, so it is a value of the adult stage and not a row to open
+      ["late adult stage", "adult stage"],
+      ["60-79 year-old stage", "late adult stage"],
+    ]);
+    expect(g[4].keys).toEqual([0, 4, 7, 1]);
+  });
+
+  it("keeps a sample's exact age and drops the broad stage stored beside it", () => {
+    expect(finestStages(["HsapDv:0000258", "HsapDv:0000139"])).toEqual(["HsapDv:0000139"]); // adult + 45 years
+    expect(finestStages(["HsapDv:0000264", "HsapDv:0000111"])).toEqual(["HsapDv:0000111"]); // pediatric + 17 years
+    expect(finestStages(["HsapDv:0000240", "HsapDv:0000258"])).toEqual(["HsapDv:0000240"]); // sixth decade + adult
+    expect(finestStages(["HsapDv:0000258"])).toEqual(["HsapDv:0000258"]);
+    expect(finestStages(["HsapDv:0000264", "HsapDv:0000258"])).toEqual(["HsapDv:0000264", "HsapDv:0000258"]); // a pool: neither restates the other
+  });
+
 });

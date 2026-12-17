@@ -6,6 +6,7 @@ import { MemoryRouter } from "react-router-dom";
 import { Panel, TreePanel, coverText, pctText } from "@/components/find/parts";
 import { Cube, NONE, noChoices, type CubeWire } from "@/lib/cube";
 import { atlasLevels } from "@/lib/levels";
+import { stageGroups, stageStart } from "../../functions/_shared/life-stages";
 
 const wire = (): CubeWire =>
   ({
@@ -60,6 +61,40 @@ describe("search rail panels", () => {
     // K-562 is 6 of 100 cells but all of the 6 recorded: a full bar; the gap runs against all 100
     expect(rows[0].style.getPropertyValue("--w")).toBe("100%");
     expect(rows[1].style.getPropertyValue("--w")).toBe("94%");
+  });
+
+  it("draws development stages as a tree in the order of development, with no sort to change it", () => {
+    const levels = [
+      { key: 0, label: "adult stage", id: "HsapDv:0000258", atlas: 50 },
+      { key: 1, label: "60-year-old stage", id: "HsapDv:0000154", atlas: 40 },
+      { key: 2, label: "3-month-old stage", id: "HsapDv:0000176", atlas: 5 },
+      { key: 3, label: "18th week post-fertilization stage", id: "HsapDv:0000055", atlas: 1 },
+      { key: 4, label: "21-year-old stage", id: "HsapDv:0000115", atlas: 30 },
+      { key: NONE, label: "not stated by authors", atlas: 100 },
+    ];
+    const values = levels.map((l) => ({ key: l.key, label: l.label, id: l.id ?? null, cells: l.atlas, out: false }));
+    const groups = stageGroups(levels.filter((l) => l.key !== NONE));
+    const set: [number[], boolean][] = [];
+    const { container } = render(
+      <MemoryRouter>
+        <Panel title="Age and stage" field="development_stage" source="from GEO" doc="/docs/labels#stage" levels={levels} values={values} total={226} atlasTotal={226} onToggle={() => {}} onAll={() => {}} onSet={(k, on) => set.push([k, on])} groups={groups} groupCells={groups.map(() => 9)} groupCellsIn={groups.map(() => 9)} rank={(l) => stageStart(l.id, l.label)} noun="stage" fold={{ open: true, onToggle: () => {} }} />
+      </MemoryRouter>
+    );
+    const names = () => [...container.querySelectorAll(".r .l")].map((x) => x.textContent);
+    expect(names()).toEqual(["prenatal stage", "pediatric stage", "adult stage", "not stated by authors"]);
+    expect(screen.queryByLabelText("Sort stage")).toBeNull();
+    const row = (name: string) => [...container.querySelectorAll<HTMLElement>(".r")].find((r) => r.querySelector(".l")?.textContent === name)!;
+    const open = (name: string) => fireEvent.click(within(row(name)).getByRole("button", { name: "Show what is under it" }));
+    open("adult stage");
+    open("late adult stage");
+    expect(names()).toEqual(["prenatal stage", "pediatric stage", "adult stage", "adult stage · no exact age", "young adult stage", "late adult stage", "60-79 year-old stage", "not stated by authors"]);
+    fireEvent.click(row("late adult stage"));
+    expect(set).toEqual([[[1], false]]);
+    // a hit opens every row above it (jsdom has no scrollIntoView)
+    Element.prototype.scrollIntoView ??= () => {};
+    fireEvent.change(screen.getByLabelText("Find a stage"), { target: { value: "18th week" } });
+    fireEvent.click(screen.getByText("show"));
+    expect(names().slice(0, 3)).toEqual(["prenatal stage", "fetal stage", "18th week post-fertilization stage"]);
   });
 
   it("says how many cells have the field on the folded line", () => {

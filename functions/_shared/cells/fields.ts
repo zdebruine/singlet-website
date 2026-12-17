@@ -75,7 +75,7 @@ export const FIELDS: FieldDef[] = [
     level: "sample",
     kind: "ontology",
     ontology: ["HsapDv", "MmusDv"],
-    description: "Developmental stage of the donor (HsapDv human, MmusDv mouse), mapped from GEO age and life-stage fields.",
+    description: "Developmental stage of the donor (HsapDv human, MmusDv mouse), mapped from GEO age and life-stage fields. A sample with an exact age carries that term alone; a broad stage (\"adult stage\") matches every age in it.",
     source: "D1 sample_term (attr development_stage)",
     aliases: ["stage", "life_stage"],
   },
@@ -122,11 +122,11 @@ export const FIELDS: FieldDef[] = [
     kind: "ontology",
     ontology: ["EFO"],
     description:
-      "Assay as the reads prove it: the EFO term of the chemistry the pipeline detected (10x 3' v2 / v3 / v4, 10x 5' v2 / v3, 10x multiome, Visium), as CELLxGENE's assay. A term matches its children, so \"10x 3' transcription profiling\" (or the older label \"10x 3'\") finds every 3' version. What GEO claimed is assay_stated.",
+      "Assay as the reads prove it: the EFO term of the chemistry the pipeline detected (10x 3' v2 / v3 / v4, 10x 5' v2 / v3, 10x multiome, Visium), as CELLxGENE's assay. A term matches its children, so \"10x 3' transcription profiling\" (or the older label \"10x 3'\") finds every 3' version. The family on the catalog record is assay_stated.",
     source: "pipeline: sample_qc.protocol mapped to EFO (ids and parents checked on OLS 2026-12-16)",
     aliases: ["assay_ontology_term_id", "assay_family"],
   },
-  { name: "assay_stated", level: "sample", kind: "enum", description: "Assay family the sample's GEO record states (10x 3', 10x 5', ...). The reads-proven assay is `assay`.", source: "D1 gsm.assay_family (GEO text)" },
+  { name: "assay_stated", level: "sample", kind: "enum", description: "Assay family on the sample's catalog record (10x 3', 10x 5', ...). Mostly the chemistry detected from the reads, in family form, so it is not an independent record of what the authors stated. Use `assay`.", source: "D1 gsm.assay_family" },
   { name: "chemistry", level: "sample", kind: "enum", description: "Chemistry the pipeline detected from the reads (10xv2, 10xv3, ...).", source: "D1 sample_qc.protocol", aliases: ["protocol"] },
   {
     name: "tissue_general",

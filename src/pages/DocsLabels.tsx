@@ -151,16 +151,16 @@ const DocsLabels = () => {
         <TopicPart id="assay" title="Assay">
           <p>
             The EFO term of the chemistry the pipeline detects in the reads (below), such as 10x 3' v3 or 10x multiome. Searching 10x 3' also finds every version of it. A
-            chemistry with no exact EFO term takes its parent, so 10x 5' v3 is filed as 10x 5'. The assay the GEO record states is kept apart as <strong>assay as stated</strong>,
+            chemistry with no exact EFO term takes its parent, so 10x 5' v3 is filed as 10x 5'. The assay family on the sample's catalog record is kept apart as <strong>assay family</strong>,
             so a record and the reads can be compared.
           </p>
           <AxisBlocks
             axis="assay"
             field="assay"
-            source={"The pipeline's chemistry call from each sample's reads (barcode length and list, template-switch sequence, poly(A) or poly(T) runs), mapped to an EFO term. Assay as stated is the assay family on the catalog's sample record."}
+            source={"The pipeline's chemistry call from each sample's reads (barcode length and list, template-switch sequence, poly(A) or poly(T) runs), mapped to an EFO term. Assay family is the value on the catalog's sample record."}
             failures={[
               "A chemistry with no exact EFO term takes its parent: 10x 5' v3 is filed as 10x 5'.",
-              "Assay as stated is not an independent record of what the authors wrote: the catalog fills it from the sample's protocol, which the pipeline overwrites with the detected chemistry, so the two agree by construction.",
+              "Assay family is not an independent record of what the authors wrote: the catalog fills it from the sample's protocol, which the pipeline overwrites with the detected chemistry, so the two agree by construction.",
               "A stated family cannot show a version mistake (v2 for v3)."
             ]}
           />
@@ -238,7 +238,7 @@ const DocsLabels = () => {
         <TopicPart id="organ" title="Organ">
           <p>
             The organ-level UBERON term of the sample's tissue, from one fixed list of organs and systems, so a bronchus, an alveolus and a lung lobe are all filed under lung.
-            The most specific term that contains the tissue wins.
+            The most specific term that contains the tissue wins. On the search page organs are the top level of Tissue: open one to see the tissues in it.
           </p>
           <AxisBlocks
             axis="anatomy"
@@ -321,7 +321,8 @@ const DocsLabels = () => {
         <TopicPart id="stage" title="Development stage">
           <p>
             HsapDv for human and MmusDv for mouse, from the record's age and life-stage fields. Life-stage words map to fixed terms; a stated age is placed in the narrowest stage
-            that contains it. Human ages in days or weeks are placed only when the record says prenatal or postnatal. Other species are not placed.
+            that contains it. A sample with an exact age carries that stage alone, and a search for a broad stage ("adult stage") finds every age in it. The search page lists stages
+            in the order of development, under the age chart. Human ages in days or weeks are placed only when the record says prenatal or postnatal. Other species are not placed.
           </p>
           <AxisBlocks
             axis="life-stage"

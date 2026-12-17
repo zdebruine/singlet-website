@@ -286,10 +286,10 @@ const AXES = [
   },
   {
     id: "assay", label: "Assay", question: "How the library was measured.",
-    fields: [["assay", "Assay (from reads)"], ["chemistry", "Chemistry"], ["assay_stated", "Assay as stated"]],
+    fields: [["assay", "Assay (from reads)"], ["chemistry", "Chemistry"], ["assay_stated", "Assay family"]],
     provenance: [["measured", 1]],
     provenance_note: "Detected from the reads.",
-    absence: "Every served sample has a detected chemistry; assay as stated is Unknown where the record gives none.",
+    absence: "Every served sample has a detected chemistry; assay family is Unknown where the record gives none.",
     checks: () => [{
       id: "assay_stated_vs_detected", name: "Samples whose detected assay family differs from the family the catalog states", kind: "consistency", independent: false, date,
       n: asy.comparable_samples, n_unit: "sample-rows with a stated family (parent terms may count a sample once per family)",
@@ -372,7 +372,7 @@ for (const a of AXES) {
   const reason = measured
     ? null
     : a.status_override === "not-independent"
-      ? "The one check available, assay as stated against detected, was run and is not informative: the stated value is not independent of the reads. A hand-labelled set is needed."
+      ? "The one check available, assay family against detected, was run and is not informative: the stated value is not independent of the reads. A hand-labelled set is needed."
       : [NOT_MEASURED_GOLD, a.not_measured_extra].filter(Boolean).join(" ");
   const how = checks.map((c) => c.summary).filter(Boolean);
   const conclusion = measured

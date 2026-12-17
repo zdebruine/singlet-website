@@ -11,6 +11,8 @@
  * The header is the answer cube's wire (samples, terms, vocab, cell types, sexes, ancestries) without `rows`, plus each cell type's
  * ancestors (the ids a cell-type filter matches it by), the samples' QC tier, and each study's title, year, PubMed id and authors.
  */
+import { diseaseGroup } from "../disease-groups";
+import { tissueGeneral } from "../ontology-fields";
 import type { CellIndex } from "./atlas-index";
 import { buildCube, type CubeWire } from "./cube";
 import { joinOf, type CellSearchResult } from "./query";
@@ -35,8 +37,17 @@ export interface AtlasHeader extends Omit<CubeWire, "rows" | "studies"> {
   term_syn: Record<string, string[]>;
   term_anc: Record<string, string[]>;
   anc_labels: Record<string, string>;
+  /** per disease term id, the group the page lists it under (functions/_shared/disease-groups.ts), from its full ancestor list */
+  disease_group: Record<string, string>;
+  /** per tissue term id, the organ it rolls up to (tissue_general, from its full ancestor list; `term_anc` is shortened) */
+  tissue_organ: Record<string, string>;
+  /** names and synonyms of the Cell Ontology terms that sit above a listed cell type but are not listed themselves, so "Treg" finds its subtypes */
+  cell_type_above: Record<string, string[]>;
   built_at: string;
 }
+
+/** Raise when the header changes: the atlas is cached as immutable under an address that carries this (functions/api/cells/atlas.ts). */
+export const ATLAS_LAYOUT = 2;
 
 const MAX_SYN = 8;
 const MAX_SYN_LEN = 48;
@@ -63,6 +74,17 @@ export function termExtras(ids: Iterable<string>, facts: SampleFacts, labelOf: (
     }
   }
   return { term_syn, term_anc, anc_labels };
+}
+
+/** Names and synonyms of the cell types' unlisted Cell Ontology ancestors (see AtlasHeader.cell_type_above). */
+export function unlistedAbove(listed: (string | null)[], above: string[][], facts: SampleFacts): Record<string, string[]> {
+  const has = new Set(listed);
+  const want = new Set(above.flat().filter((a) => !has.has(a)));
+  const out: Record<string, string[]> = {};
+  for (const a of want) if (facts.labels[a]) out[a] = [normLabel(facts.labels[a])];
+  for (const [syn, ids] of Object.entries(facts.synonyms))
+    for (const t of ids) if (out[t] && syn.length <= MAX_SYN_LEN && out[t].length <= MAX_SYN && !out[t].includes(syn) && !/^cl:\d+$/i.test(syn)) out[t].push(syn);
+  return out;
 }
 
 /** The atlas cube's bytes (gzip) and its row count. */
@@ -107,6 +129,12 @@ export async function buildAtlasCube(idx: CellIndex, facts: SampleFacts, info: (
     samples: { ...cube.samples, qc_tier: cube.samples.gsm.map((g) => facts.qc_tier[facts.index.get(g) ?? -1] ?? 0) },
     studies: cube.studies.map((s) => ({ ...s, pmid: infoMemo.get(s.gse)?.pmid ?? null, authors: infoMemo.get(s.gse)?.authors ?? null })),
     cell_type_anc,
+    cell_type_above: unlistedAbove(ids, cell_type_anc, facts),
+    disease_group: Object.fromEntries((cube.terms.disease ?? []).map(([id]) => [id, diseaseGroup(id, facts.ancestors[id] ?? [])])),
+    tissue_organ: Object.fromEntries((cube.terms.tissue ?? []).flatMap(([id]) => {
+      const g = tissueGeneral(id, facts.ancestors[id] ?? []);
+      return g ? [[id, g]] : [];
+    })),
     ...termExtras(
       [...ids.filter((x): x is string => !!x), ...Object.values(cube.terms).flatMap((l) => l.map(([id]) => id))],
       facts,

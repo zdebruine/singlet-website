@@ -7,7 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { Link } from "react-router-dom";
 import { ABSENCE, NONE, type Recount, type Value } from "@/lib/cube";
 import type { TreeSource } from "@/lib/atlas-snapshot";
-import { levelRows, PANEL_ROWS, sortLevels, SORTS, type Level, type SortBy } from "@/lib/levels";
+import { levelRows, PANEL_ROWS, sortLevels, SORTS, type Level, type LevelRow, type SortBy } from "@/lib/levels";
 
 export const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
@@ -192,7 +192,7 @@ export function Row({ label, cells, total, state, onToggle, depth = 0, caret, op
         <span
           className={`car${caret ? "" : " leaf"}`}
           role={caret ? "button" : undefined}
-          aria-label={caret ? (open ? "Hide the types under it" : "Show the types under it") : undefined}
+          aria-label={caret ? (open ? "Hide what is under it" : "Show what is under it") : undefined}
           onClick={(e) => {
             if (!caret) return;
             e.stopPropagation();
@@ -352,7 +352,7 @@ function Fixed({ rows, tree, children }: { rows: number; tree?: boolean; childre
 }
 
 /** The find box and the sort, for a field with more values than its box shows. Enter shows the first hit. */
-function Tools({ title, find, setFind, sort, setSort, onEnter }: { title: string; find: string; setFind: (s: string) => void; sort: SortBy; setSort: (s: SortBy) => void; onEnter?: () => void }) {
+function Tools({ title, find, setFind, sort, setSort, onEnter }: { title: string; find: string; setFind: (s: string) => void; sort: SortBy; setSort?: (s: SortBy) => void; onEnter?: () => void }) {
   return (
     <div className="tools">
       <input
@@ -369,13 +369,15 @@ function Tools({ title, find, setFind, sort, setSort, onEnter }: { title: string
         }}
         aria-label={`Find a ${title.toLowerCase()}`}
       />
-      <select className="srt" value={sort} onChange={(e) => setSort(e.target.value as SortBy)} aria-label={`Sort ${title.toLowerCase()}`}>
-        {SORTS.map((x) => (
-          <option key={x.key} value={x.key}>
-            {x.label}
-          </option>
-        ))}
-      </select>
+      {setSort && (
+        <select className="srt" value={sort} onChange={(e) => setSort(e.target.value as SortBy)} aria-label={`Sort ${title.toLowerCase()}`}>
+          {SORTS.map((x) => (
+            <option key={x.key} value={x.key}>
+              {x.label}
+            </option>
+          ))}
+        </select>
+      )}
     </div>
   );
 }
@@ -411,6 +413,8 @@ export interface PanelGroup {
   id: string | null;
   label: string;
   keys: number[];
+  /** the group it sits in, as an index in the list; a group holds its own groups' keys too */
+  parent?: number;
 }
 
 /**
@@ -419,21 +423,23 @@ export interface PanelGroup {
  *
  * Bars run against the cells that have a value in the field (the selection less its "not recorded" row), so a field recorded for 16%
  * of cells fills its bars; the "not recorded" row is always listed, last, and its bar runs against every cell. The find box matches
- * labels, ids and synonyms. With `groups` the values sit under checkable groups (the organs of tissue); with `headings` under plain
- * headings (disease, life stage).
+ * labels, ids and synonyms. With `groups` the values sit under checkable groups (the organs of tissue, the stages of development); with
+ * `headings` under plain headings (disease). With `rank` the panel keeps that one order, groups as given, and offers no sort.
  */
-export function Panel({ title, field, source, doc, levels, values, total, atlasTotal, onToggle, onAll, onSet, hideNone, fold, groups, groupCells, groupCellsIn, headings, children }: { title: string; field?: string; source: string; doc: string; levels: Level[]; values: Value[]; total: number; atlasTotal?: number; onToggle: (k: number) => void; onAll: (on: boolean) => void; onSet?: (keys: number[], keep: boolean) => void; hideNone?: boolean; fold?: Fold; groups?: PanelGroup[]; groupCells?: ArrayLike<number>; groupCellsIn?: ArrayLike<number>; headings?: Headings; children?: ReactNode }) {
+export function Panel({ title, field, source, doc, levels, values, total, atlasTotal, onToggle, onAll, onSet, hideNone, fold, groups, groupCells, groupCellsIn, headings, rank, noun, set, children }: { title: string; field?: string; source: string; doc: string; levels: Level[]; values: Value[]; total: number; atlasTotal?: number; onToggle: (k: number) => void; onAll: (on: boolean) => void; onSet?: (keys: number[], keep: boolean) => void; hideNone?: boolean; fold?: Fold; groups?: PanelGroup[]; groupCells?: ArrayLike<number>; groupCellsIn?: ArrayLike<number>; headings?: Headings; rank?: (l: Level) => number; /** what one value is called, when the title does not say ("stage") */ noun?: string; /** what else is set in the panel (the age range above the stages), for the folded line */ set?: string; children?: ReactNode }) {
   const [find, setFind] = useState("");
   const [sort, setSort] = useState<SortBy>("most");
   const [openG, setOpenG] = useState<Set<number>>(new Set());
   const [at, locateAt, box] = useLocate();
-  const every = useMemo(() => levelRows(levels, values, sort, { hideNone }), [levels, values, sort, hideNone]);
+  const ranked = useMemo(() => (rows: LevelRow[]) => (rank ? [...rows].sort((a, b) => Number(a.key === NONE) - Number(b.key === NONE) || rank(a) - rank(b) || 0) : rows), [rank]);
+  const every = useMemo(() => ranked(levelRows(levels, values, sort, { hideNone })), [levels, values, sort, hideNone, ranked]);
   const finding = !!find.trim();
-  const rows = useMemo(() => (finding ? levelRows(levels, values, sort, { hideNone, find }) : every), [every, levels, values, sort, hideNone, find, finding]);
+  const rows = useMemo(() => (finding ? ranked(levelRows(levels, values, sort, { hideNone, find })) : every), [every, levels, values, sort, hideNone, find, finding, ranked]);
   const many = every.length > PANEL_ROWS;
   const st = allState(every);
   const on = every.filter((v) => !v.out);
-  const summary = setSummary([...on].sort((a, b) => b.cells - a.cells).map((v) => v.label), every.length);
+  const boxes = setSummary([...on].sort((a, b) => b.cells - a.cells).map((v) => v.label), every.length);
+  const summary = set ? (st === "on" ? set : `${set} · ${boxes}`) : boxes;
   const none = every.find((v) => v.key === NONE);
   const cover = coverText(field, levels.find((l) => l.key === NONE)?.atlas, atlasTotal);
   const head = <PanelHead title={title} source={source} doc={doc} all={st} onAll={every.length ? () => onAll(st !== "on") : undefined} fold={fold} summary={summary} cover={cover} />;
@@ -443,19 +449,24 @@ export function Panel({ title, field, source, doc, levels, values, total, atlasT
   const recorded = none && !none.out ? Math.max(0, total - none.cells) : total;
   const denom = Math.max(recorded, ...every.filter((v) => v.key !== NONE).map((v) => v.cells));
   const keyOf = (k: number) => String(k);
+  const nested = !!groups?.some((g) => g.parent !== undefined);
   const groupOf = new Map<number, number[]>();
   groups?.forEach((g, gi) => g.keys.forEach((k) => groupOf.set(k, [...(groupOf.get(k) ?? []), gi])));
   const locate = (k: number) => {
     setFind("");
     const gs = groupOf.get(k);
-    if (gs?.length) setOpenG((s) => new Set([...s, gs[0]]));
+    // open the group it is drawn in and every group above that
+    const open = new Set<number>();
+    for (let g = gs?.length ? gs[gs.length - 1] : undefined; g !== undefined; g = groups?.[g].parent) open.add(g);
+    if (!nested && gs?.length) open.add(gs[0]);
+    setOpenG((s) => new Set([...s, ...open]));
     locateAt(keyOf(k));
   };
-  const line = (v: (typeof every)[number], depth = 0, also?: string, hit = false) => (
+  const line = (v: (typeof every)[number], depth = 0, also?: string, hit = false, note?: string) => (
     <Row
       key={`${depth}:${v.key}`}
       k={keyOf(v.key)}
-      label={v.label}
+      label={note ? `${v.label} · ${note}` : v.label}
       cells={v.cells}
       total={v.key === NONE ? total : denom}
       state={v.out ? "off" : "on"}
@@ -463,7 +474,7 @@ export function Panel({ title, field, source, doc, levels, values, total, atlasT
       depth={depth}
       also={also}
       id={v.id}
-      sub={hit ? hitLine(v, groups && groupOf.get(v.key)?.length ? groups[groupOf.get(v.key)![0]].label : undefined) : undefined}
+      sub={hit ? hitLine(v, groups && groupOf.get(v.key)?.length && !nested ? groups[groupOf.get(v.key)![0]].label : undefined) : undefined}
       flash={at === keyOf(v.key)}
       onLocate={hit && v.key !== NONE && (many || groups || headings) ? () => locate(v.key) : undefined}
       onToggle={() => onToggle(v.key)}
@@ -474,8 +485,11 @@ export function Panel({ title, field, source, doc, levels, values, total, atlasT
   else if (groups?.length) {
     const byKey = new Map(every.map((v) => [v.key, v]));
     const sum = (g: PanelGroup) => g.keys.reduce((a, k) => a + (byKey.get(k)?.atlas ?? 0), 0);
-    const order = groups.map((g, gi) => gi).sort((a, b) => (sort === "az" ? groups[a].label.localeCompare(groups[b].label) : sort === "za" ? groups[b].label.localeCompare(groups[a].label) : sort === "fewest" ? sum(groups[a]) - sum(groups[b]) : sum(groups[b]) - sum(groups[a])));
-    for (const gi of order) {
+    const top = groups.map((g, gi) => gi).filter((gi) => groups[gi].parent === undefined);
+    const order = rank ? top : top.sort((a, b) => (sort === "az" ? groups[a].label.localeCompare(groups[b].label) : sort === "za" ? groups[b].label.localeCompare(groups[a].label) : sort === "fewest" ? sum(groups[a]) - sum(groups[b]) : sum(groups[b]) - sum(groups[a])));
+    const place = new Map(every.map((v, i) => [v.key, i]));
+    const first = (g: PanelGroup) => Math.min(...g.keys.map((k) => place.get(k) ?? Infinity));
+    const draw = (gi: number, depth: number) => {
       const g = groups[gi];
       const members = every.filter((v) => g.keys.includes(v.key));
       const gst = allState(members);
@@ -488,7 +502,7 @@ export function Panel({ title, field, source, doc, levels, values, total, atlasT
           cells={gst === "off" ? (groupCells?.[gi] ?? 0) : (groupCellsIn?.[gi] ?? 0)}
           total={denom}
           state={gst}
-          depth={0}
+          depth={depth}
           caret
           open={isOpen}
           id={g.id}
@@ -496,12 +510,18 @@ export function Panel({ title, field, source, doc, levels, values, total, atlasT
           onToggle={() => onSet?.(g.keys, gst !== "on")}
         />
       );
-      if (isOpen)
-        for (const v of members) {
-          const gs = groupOf.get(v.key) ?? [];
-          body.push(line(v, 1, gs.length > 1 && gs[0] !== gi ? groups[gs[0]].label : undefined));
-        }
-    }
+      if (!isOpen) return;
+      // its own groups and the values in none of them, in the panel's order; a value stated only as broadly as the group comes first
+      const kids = groups.map((x, i) => i).filter((i) => groups[i].parent === gi);
+      const inKid = new Set(kids.flatMap((i) => groups[i].keys));
+      const items = [...kids.map((i) => ({ at: first(groups[i]), go: () => draw(i, depth + 1) })), ...members.filter((v) => !inKid.has(v.key)).map((v) => ({ at: v.id && v.id === g.id ? -1 : place.get(v.key)!, go: () => leaf(v) }))];
+      const leaf = (v: LevelRow) => {
+        const gs = groupOf.get(v.key) ?? [];
+        body.push(line(v, depth + 1, !nested && gs.length > 1 && gs[0] !== gi ? groups[gs[0]].label : undefined, false, nested && v.id === g.id ? "no exact age" : undefined));
+      };
+      items.sort((a, b) => a.at - b.at).forEach((x) => x.go());
+    };
+    for (const gi of order) draw(gi, 0);
     // values under no group, then what is missing
     every.filter((v) => v.key !== NONE && !groupOf.has(v.key)).forEach((v) => body.push(line(v)));
     if (none) body.push(line(none));
@@ -523,7 +543,7 @@ export function Panel({ title, field, source, doc, levels, values, total, atlasT
     <div className={`p${fold ? " unfolded" : ""}`}>
       {head}
       {children}
-      {(many || groups || headings) && <Tools title={title} find={find} setFind={setFind} sort={sort} setSort={setSort} onEnter={finding && rows[0] && rows[0].key !== NONE ? () => locate(rows[0].key) : undefined} />}
+      {(many || groups || headings) && <Tools title={noun ?? title} find={find} setFind={setFind} sort={sort} setSort={rank ? undefined : setSort} onEnter={finding && rows[0] && rows[0].key !== NONE ? () => locate(rows[0].key) : undefined} />}
       <div ref={box}>
         <Fixed rows={Math.min(PANEL_ROWS, Math.max(1, every.length))}>
           {body}

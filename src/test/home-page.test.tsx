@@ -179,8 +179,10 @@ describe("search page", () => {
     const { container } = renderSearch();
     const heads = () => [...container.querySelectorAll(".side .p h3.fh button")] as HTMLButtonElement[];
     const head = (t: string) => heads().find((h) => h.querySelector(".ft")?.textContent === t);
-    for (const t of ["Cell type", "Tissue", "Disease", "Species", "Sex", "Age", "Ancestry", "Donor", "Assay", "Year"]) expect(head(t), t).toBeDefined();
-    expect(heads().length).toBe(23);
+    for (const t of ["Cell type", "Tissue", "Disease", "Species", "Sex", "Age and stage", "Ancestry", "Donor", "Assay", "Year"]) expect(head(t), t).toBeDefined();
+    // organs are the top level of Tissue, and age is the chart over the stages
+    for (const t of ["Organ", "Age", "Development stage"]) expect(head(t), t).toBeUndefined();
+    expect(heads().length).toBe(21);
     expect(heads()[0].querySelector(".ft")?.textContent).toBe("Cell type");
     expect(heads().filter((h) => h.getAttribute("aria-expanded") === "true")).toHaveLength(1);
     expect(container.querySelector("button.morefields")).toBeNull();

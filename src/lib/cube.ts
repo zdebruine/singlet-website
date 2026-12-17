@@ -7,6 +7,7 @@
  * shows what it would add back. Per-cell ranges are not in the rows: `qc` holds, per (sample, cell type, sex), the share
  * of cells inside the ranges, first estimated from a sample of cells and then replaced by the cell index's exact count.
  */
+import { stageGroups } from "../../functions/_shared/life-stages";
 import { chemistryLabel } from "../../functions/_shared/chemistry";
 import { acyclicParents } from "../../functions/_shared/cells/ct-tree";
 
@@ -28,6 +29,12 @@ export interface CubeWire {
   anc_labels?: Record<string, string>;
   /** per cell type (same order as cell_types): every ancestor id */
   cell_type_anc?: string[][];
+  /** names of the terms above a cell type that are not cell types of the atlas (see functions/_shared/cells/atlas-cube.ts) */
+  cell_type_above?: Record<string, string[]>;
+  /** the organ each tissue rolls up to, by term id: the same roll-up as the `tissue_general` field */
+  tissue_organ?: Record<string, string>;
+  /** the group each disease is listed under, by term id (functions/_shared/disease-groups.ts) */
+  disease_group?: Record<string, string>;
 }
 
 /** A field the page shows as a panel of values. `level` says whether a value belongs to a cell or to its sample. */
@@ -51,7 +58,7 @@ export const FIELDS: FieldSpec[] = [
   { key: "development_stage", title: "Development stage", level: "sample", source: "from GEO", doc: "/docs/labels#stage" },
   { key: "ancestry", title: "Ancestry", level: "cell", source: "from reads", doc: "/docs/labels#ancestry" },
   { key: "assay", title: "Assay", level: "sample", source: "from reads", doc: "/docs/labels#assay" },
-  { key: "assay_stated", title: "Assay as stated", level: "sample", source: "from GEO", doc: "/docs/labels#assay" },
+  { key: "assay_stated", title: "Assay family", level: "sample", source: "from the catalog", doc: "/docs/labels#assay" },
   { key: "chemistry", title: "Chemistry", level: "sample", source: "from reads", doc: "/docs/labels#chemistry" },
   { key: "suspension_type", title: "Cells or nuclei", level: "sample", source: "from reads", doc: "/docs/labels#suspension" },
   { key: "perturbation", title: "Perturbation", level: "sample", source: "from GEO", doc: "/docs/labels#treatment" },
@@ -151,7 +158,7 @@ export const ABSENCE: Record<string, { kind: AbsenceKind; label: string; cover: 
   donor_status: absent("unstated", "not stated by authors", "recorded for"),
   development_stage: absent("unstated", "not stated by authors", "recorded for"),
   sample_source: absent("unstated", "not stated by authors", "recorded for"),
-  assay_stated: absent("unstated", "not stated by authors", "recorded for"),
+  assay_stated: absent("uncalled", "not called", "called for"),
   organism: absent("unstated", "not stated by authors", "recorded for"),
   perturbation: absent("na", "not a perturbation study", "applies to"),
   perturbation_type: absent("na", "not a perturbation study", "applies to"),
@@ -438,36 +445,44 @@ export class Cube {
    * What a panel's find box matches for a value, besides its label: the id, the synonyms, and where the term sits. A cell type's path
    * is its parents in the tree; another term's is its ancestors (general first). Null where the atlas carries none of it.
    */
-  termInfo(field: string, key: number): { id: string | null; syn: string[]; path: string[] } | null {
+  termInfo(field: string, key: number): { id: string | null; syn: string[]; path: string[]; group?: string } | null {
     if (key === NONE) return null;
     const id = this.id(field, key);
     if (!id) return null;
     // "healthy" is what people ask for; the atlas calls it `normal` (PATO:0000461)
-    const syn = id === HEALTHY ? [...new Set([...(this.w.term_syn?.[id] ?? []), "healthy", "healthy donor", "healthy control"])] : (this.w.term_syn?.[id] ?? []);
+    const syn = id === HEALTHY ? [...new Set([...(this.w.term_syn?.[id] ?? []), "healthy", "healthy donor", "healthy control"])] : [...(this.w.term_syn?.[id] ?? [])];
     let path: string[] = [];
     if (field === "cell_type") {
+      // a term above this call that the atlas does not list ("regulatory T cell") has no row to be found by, so its names find the calls under it
+      const above = (this.w.cell_type_anc?.[key] ?? []).flatMap((a) => this.w.cell_type_above?.[a] ?? []);
+      if (above.length) syn.push(...above.filter((s) => !syn.includes(s)));
       for (let p = this.ctParent[key], n = 0; p >= 0 && n < 12; p = this.ctParent[p], n++) path.unshift(this.w.cell_types[p].label);
     } else path = (this.w.term_anc?.[id] ?? []).map((a) => this.w.anc_labels?.[a] ?? a);
-    return { id, syn, path };
+    const group = field === "disease" ? this.w.disease_group?.[id] : undefined;
+    return { id, syn, path, ...(group ? { group } : {}) };
   }
 
-  private groupMemo = new Map<string, { id: string | null; label: string; keys: number[] }[]>();
+  private groupMemo = new Map<string, { id: string | null; label: string; keys: number[]; parent?: number }[]>();
   /**
    * The groups of a field's values, for the panels that list values under headings. Tissue: its values under the organ each lies in
-   * (the organ is the curated roll-up, `tissue_general`, and a tissue is under it when the organ is it or one of its ancestors); a
-   * tissue under two organs is listed under both. The many UBERON nodes between an organ and a tissue that hold no cells are not
-   * listed: only values the atlas has. Empty when the atlas carries no ancestor lists.
+   * (the curated roll-up, `tissue_general`, which the atlas states per tissue), so an organ's count here is the Organ field's. The many
+   * UBERON nodes between an organ and a tissue that hold no cells are not listed: only values the atlas has. Empty when the atlas
+   * carries no roll-up.
+   *
+   * Development stage: the HsapDv stages in order of development (functions/_shared/life-stages.ts), each group naming the one it is in.
    */
-  groupsOf(field: string): { id: string | null; label: string; keys: number[] }[] {
+  groupsOf(field: string): { id: string | null; label: string; keys: number[]; parent?: number }[] {
     const hit = this.groupMemo.get(field);
     if (hit) return hit;
-    let out: { id: string | null; label: string; keys: number[] }[] = [];
-    if (field === "tissue" && this.w.term_anc) {
+    let out: { id: string | null; label: string; keys: number[]; parent?: number }[] = [];
+    const organ = this.w.tissue_organ;
+    if (field === "tissue" && organ) {
       const terms = this.w.terms.tissue ?? [];
       out = (this.w.terms.tissue_general ?? [])
-        .map(([id, label]) => ({ id, label, keys: terms.flatMap(([t], k) => (t === id || this.w.term_anc?.[t]?.includes(id) ? [k] : [])) }))
+        .map(([id, label]) => ({ id, label, keys: terms.flatMap(([t], k) => (organ[t] === id ? [k] : [])) }))
         .filter((g) => g.keys.length);
     }
+    if (field === "development_stage") out = stageGroups((this.w.terms.development_stage ?? []).map(([id, label], key) => ({ key, id, label })));
     this.groupMemo.set(field, out);
     return out;
   }

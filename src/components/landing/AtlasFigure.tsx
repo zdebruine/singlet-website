@@ -36,7 +36,7 @@ export const FIGURE_LABELS: { key: string; name: string; form: Form }[] = [
   { key: "perturbation_role", name: "Control kind", form: "split" },
   { key: "organism", name: "Species", form: "split" },
   { key: "assay", name: "Assay", form: "bars" },
-  { key: "assay_stated", name: "Assay as stated", form: "bars" },
+  { key: "assay_stated", name: "Assay family", form: "bars" },
   { key: "chemistry", name: "Chemistry", form: "bars" },
   { key: "year", name: "Year", form: "columns" },
 ];

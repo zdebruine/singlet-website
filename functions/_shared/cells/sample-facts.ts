@@ -26,6 +26,7 @@
  */
 import { sampleServedSql } from "../withdrawals";
 import { downloadableSql } from "../search-core";
+import { finestStages } from "../life-stages";
 import { TISSUE_TYPES, TUMOR_SAMPLE_TYPES } from "../sample-type";
 import {
   ASSAY_BY_CHEMISTRY,
@@ -237,11 +238,16 @@ export async function buildFacts(db: D1Database): Promise<FactsWire> {
   ]);
   wire.policy = policy?.p ?? null;
   const used = new Set<string>();
+  // a sample's development stages, without a broad stage stored beside an exact age (../life-stages.ts)
+  const stages = new Map<string, string[]>();
+  for (const r of terms) if (r.attr === "development_stage") stages.set(String(r.gsm_id), [...(stages.get(String(r.gsm_id)) ?? []), String(r.term_id)]);
+  for (const [g, ids] of stages) stages.set(g, finestStages(ids));
   for (const r of terms) {
     const i = index.get(String(r.gsm_id));
     if (i === undefined) continue;
     const attr = String(r.attr);
     const t = String(r.term_id);
+    if (attr === "development_stage" && !stages.get(String(r.gsm_id))!.includes(t)) continue;
     ((wire.terms[attr] ??= {})[t] ??= []).push(i);
     used.add(t);
   }
@@ -445,7 +451,7 @@ export function hydrateFacts(w: FactsWire, bytes: number, source: SampleFacts["s
 /** Six hours: the facts change with catalog loads and withdrawals, a few times a week. */
 const SNAPSHOT_TTL_S = 6 * 3600;
 /** Bump when buildFacts changes what the snapshot holds: the Cache API copy is keyed by it, so a deploy never reads an older layout. */
-export const FACTS_LAYOUT = 5;
+export const FACTS_LAYOUT = 6;
 const SNAPSHOT_URL = "https://singlet.bio/__internal/cell-search/sample-facts";
 /**
  * A metadata backfill bumps `meta_cache.facts_epoch` (any new value), and every isolate and colo moves to a fresh snapshot within

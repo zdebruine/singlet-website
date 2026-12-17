@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AccountMenu } from "@/components/auth/AccountMenu";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Logo as SiteLogo } from "@/components/Logo";
-import { Check, coverText, Copy, fmt, fmtK, FoldHead, Logo, Num, Panel, Prompt, Q, RangeHist, Row, SearchMark, TreePanel, type Fold } from "@/components/find/parts";
+import { Check, coverText, Copy, fmt, fmtK, FoldHead, Logo, Num, Panel, Prompt, Q, RangeHist, Row, SearchMark, TreePanel, type Fold, type Headings } from "@/components/find/parts";
 import { Download } from "lucide-react";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { apiClient } from "@/integrations/api/client";
@@ -12,12 +12,13 @@ import { useCorpusStats } from "@/components/site/kit";
 import { loadAtlas } from "@/lib/atlas";
 import { snapshotView, type Snapshot } from "@/lib/atlas-snapshot";
 import { choicesWhere, describeChoices, describeFields, scoped, whereToChoices } from "@/lib/choices";
-import { ABSENCE, absenceLabel, AGE_BINS, AGE_TOP, ageText, cellHist, Cube, estimateQc, exactQc, FIELDS, logBins, NONE, noChoices, relaxHints, stageAge, type CellSample, type Choices, type CubeWire, type Recount, type StudyRow } from "@/lib/cube";
+import { ABSENCE, absenceLabel, AGE_BINS, AGE_TOP, ageText, cellHist, Cube, estimateQc, exactQc, FIELDS, logBins, NONE, noChoices, relaxHints, type CellSample, type Choices, type CubeWire, type Recount, type StudyRow } from "@/lib/cube";
 import { amountSteps, busy, downloadReach, runDownload, uniformParts, type DlState } from "@/lib/download";
 import { offeredExamples, pickExample, type Example } from "@/lib/examples";
 import { aiSearches, ask, cellSample, downloads, FILE_LAYERS, FindError, fitParts, FREE_AI_SEARCHES, FREE_DOWNLOADS, LAYERS, rangeCount, type Part } from "@/lib/find-api";
 import { GITHUB_REPO } from "@/lib/install-snippets";
-import { atlasLevels, DISEASE_HEADINGS, diseaseHeading, STAGE_BANDS, stageBand, type Headings, type Level } from "@/lib/levels";
+import { stageStart } from "../../functions/_shared/life-stages";
+import { atlasLevels, DISEASE_HEADINGS, diseaseHeading, type Level } from "@/lib/levels";
 import { MCP_URL } from "@/lib/mcp-snippets";
 import { promptFor } from "@/lib/prompt";
 import { DAILY_CELLS, DOWNLOAD_STUDIES, FILE_CELLS, type UniSample } from "@/lib/uniform";
@@ -120,9 +121,19 @@ function setLine(cube: Cube, c: Choices, unplaced: string[]): string {
 /** Every field of the column, in its usual order (all always listed; only cell type opens by default). */
 const FIELD_ORDER = ["cell_type", "tissue", "tissue_general", "disease", "organism", "sex", "age", "development_stage", "donor_status", "sample_source", "perturbation", "perturbation_type", "perturbation_agent", "perturbation_role", "tumor_sample_type", "cell_line", "sorted", "ancestry", "assay", "assay_stated", "chemistry", "suspension_type", "year"];
 
-/** Disease and life stage list their values under headings (src/lib/levels.ts), not as trees. */
+/** Disease lists its values under headings (src/lib/levels.ts), not as a tree. */
 const DISEASE_LIST: Headings = { order: DISEASE_HEADINGS, of: diseaseHeading };
-const STAGE_LIST: Headings = { order: STAGE_BANDS, of: (l) => stageBand(l, (lab) => { const a = stageAge(lab); return a !== null && a < 0 ? a : null; }) };
+/** Development stages keep the order of development, whatever their counts. */
+const byStage = (l: Level) => stageStart(l.id, l.label);
+/** The panel that holds a field: age and development stage are one panel, the age chart over the stages. */
+const panelOf = (key: string) => (key === "age" ? "development_stage" : key);
+const STAGE_PANEL = "Age and stage";
+
+/**
+ * The panels of the column. Age is drawn in the development stage panel. Tissue lists its values under their organs, so Organ has a
+ * panel of its own only while something is set in it (a question or a link that names an organ), to show and clear it.
+ */
+const inRail = (key: string, c: Choices) => key !== "age" && (key !== "tissue_general" || !!c.out.tissue_general?.size);
 
 /** The fields with something set in them. */
 export function activeFields(c: Choices): string[] {
@@ -207,8 +218,9 @@ export default function Find() {
     setOpened(partialCalls(cube, r.choices));
     // the fields the search set lead the column, open
     const act = activeFields(r.choices);
-    setLead(act);
-    setUnfolded(new Set(["cell_type", ...act]));
+    const panels = [...new Set(act.map(panelOf))];
+    setLead(panels);
+    setUnfolded(new Set(["cell_type", ...panels]));
     setSaid({ q, line: example?.where ? `Set ${example.groups?.map((g) => g.name).join(" vs ") ?? "the samples"}.` : setLine(cube, r.choices, r.unplaced), unplaced: example?.where ? [] : r.unplaced });
   }, [cube, q, readQ.data, example, again]);
   useEffect(() => {
@@ -358,7 +370,9 @@ export default function Find() {
   const sideRef = useRef<HTMLElement | null>(null);
   const mainRef = useRef<HTMLDivElement | null>(null);
   const getRef = useRef<HTMLDivElement | null>(null);
-  const showField = (key: string, title: string) => {
+  const showField = (field: string, name: string) => {
+    const key = panelOf(field);
+    const title = key === "development_stage" ? STAGE_PANEL : name;
     if (key === "studies" || key === "keep") return mainRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     setUnfolded((u) => new Set(u).add(key));
     requestAnimationFrame(() => {
@@ -402,7 +416,7 @@ export default function Find() {
     return (
       <Panel
         key={key}
-        title={f.title}
+        title={key === "development_stage" ? STAGE_PANEL : f.title}
         field={key}
         source={f.source}
         doc={f.doc}
@@ -416,7 +430,10 @@ export default function Find() {
         groups={groups.length ? groups : undefined}
         groupCells={view.groups?.[key]}
         groupCellsIn={view.groupsIn?.[key]}
-        headings={key === "disease" ? DISEASE_LIST : key === "development_stage" ? STAGE_LIST : undefined}
+        headings={key === "disease" ? DISEASE_LIST : undefined}
+        rank={key === "development_stage" ? byStage : undefined}
+        noun={key === "development_stage" ? "stage" : undefined}
+        set={key === "development_stage" && (choices.age || choices.noAge) ? `age ${ageSummary(choices)}` : undefined}
         fold={foldOf(key)}
       >
         {children}
@@ -544,11 +561,11 @@ export default function Find() {
             </nav>
             {/* fields in one column, each folded to a line that says what is set in it */}
             <aside ref={sideRef} className={`side${rc && cube ? "" : " wait"}`} aria-busy={!rc} aria-label="Fields">
-              {[...lead, ...FIELD_ORDER.filter((k) => !lead.includes(k))].map((k) =>
+              {[...lead, ...FIELD_ORDER.filter((k) => !lead.includes(k))].filter((k) => inRail(k, choices)).map((k) =>
                 k === "cell_type" ? (
                   <TreePanel key={k} cube={cube ?? snap.tree} rc={view} atlasTree={atlasRc.ctTree} atlasOwn={atlasRc.ctOwn} cover={ctCover} total={total} onSet={setCalls} opened={opened} setOpened={setOpened} fold={foldOf("cell_type")} />
-                ) : k === "age" ? (
-                  <AgePanel key={k} rc={view} atlas={atlasRc} choices={choices} setChoices={setChoices} total={total} fold={foldOf("age")} />
+                ) : k === "development_stage" ? (
+                  panel(k, <AgeChart rc={view} atlas={atlasRc} choices={choices} setChoices={setChoices} total={total} />)
                 ) : k === "year" ? (
                   <YearPanel key={k} rc={view} atlas={atlasRc} choices={choices} setChoices={setChoices} fold={foldOf("year")} />
                 ) : (
@@ -658,40 +675,18 @@ function RailWaiting() {
   );
 }
 
-function AgePanel({ rc, atlas, choices, setChoices, total, fold }: { rc: Recount; atlas: Recount; choices: Choices; setChoices: (f: (c: Choices) => Choices) => void; total: number; fold?: Fold }) {
+/** An age choice in a few words. */
+const ageSummary = (c: Choices) => (c.age ? ageText(c.age) + (c.noAge ? "" : " or not recorded") : c.noAge ? "recorded only" : "any");
+
+/** Donor age as a chart to drag a range over, conception to old age: the top of the age and stage panel. */
+function AgeChart({ rc, atlas, choices, setChoices, total }: { rc: Recount; atlas: Recount; choices: Choices; setChoices: (f: (c: Choices) => Choices) => void; total: number }) {
   const [draft, setDraft] = useState<[number, number] | null>(null);
   const shown = draft ?? choices.age;
   const inRange = choices.age ? rc.age.lo.reduce((a, y, i) => a + (y >= choices.age![0] - 1e-6 && y <= choices.age![1] ? rc.age.cells[i] : 0), 0) : 0;
   // the scale of the whole atlas, so the bars do not grow or shrink with the selection
   const max = Math.max(1, ...atlas.age.cells);
-  const summary = choices.age ? ageText(choices.age) + (choices.noAge ? "" : " or not recorded") : choices.noAge ? "recorded only" : "any";
-  if (fold && !fold.open)
-    return (
-      <div className="p folded">
-        <FoldHead title="Age" summary={summary} fold={fold} cover={coverText("age", atlas.age.unknown, atlas.age.known + atlas.age.unknown)} />
-      </div>
-    );
   return (
-    <div className={`p${fold ? " unfolded" : ""}`}>
-      {fold ? (
-        <>
-          <FoldHead title="Age" summary={summary} fold={fold} cover={coverText("age", atlas.age.unknown, atlas.age.known + atlas.age.unknown)} />
-          <div className="fsub">
-            <i>
-              from GEO
-              <Q to="/docs/labels#age" title="How age is recorded" />
-            </i>
-          </div>
-        </>
-      ) : (
-        <h3>
-          <span>
-            Age
-            <Q to="/docs/labels#age" title="How age is recorded" />
-          </span>
-          <i>from GEO</i>
-        </h3>
-      )}
+    <div className="agechart" role="group" aria-label="Age">
       <p className="sub">
         {shown ? (
           <>
@@ -712,7 +707,7 @@ function AgePanel({ rc, atlas, choices, setChoices, total, fold }: { rc: Recount
         onRange={(r) => setChoices((c) => ({ ...c, age: r }))}
       />
       <div className="bars" style={{ marginTop: 6 }}>
-        <Row label={absenceLabel("age")} absent cells={rc.age.unknown} total={total} state={choices.noAge ? "off" : "on"} onToggle={() => setChoices((c) => ({ ...c, noAge: !c.noAge }))} />
+        <Row label="no age in years or weeks" absent cells={rc.age.unknown} total={total} state={choices.noAge ? "off" : "on"} onToggle={() => setChoices((c) => ({ ...c, noAge: !c.noAge }))} />
       </div>
     </div>
   );
