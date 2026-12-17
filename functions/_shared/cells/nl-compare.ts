@@ -1,0 +1,359 @@
+/**
+ * A cell question that sets two groups against each other, read into two named groups, each a filter (./nl.ts parseCellQuestion).
+ *
+ * What a question asks for besides its filters comes out first: an amount ("50k ... and 50k ..." is two amounts, so a balanced total),
+ * balance ("balanced by sex", "age- and sex-matched", "matched on age and sex"), and matched controls ("matched", "case-control",
+ * "from the same studies", "controls"). Those words are used, not filters.
+ *
+ * Then the question is split into two sides:
+ *  - at "versus", "vs", "compared with", "against", "relative to";
+ *  - "compare X and Y";
+ *  - "X with (healthy | their | wild-type) controls", "X cases and controls", "controls for X", "case-control: X" (the second side is the controls);
+ *  - with no such word, a disease read beside healthy donors ("50k COVID-19 and 50k healthy PBMCs"), or "each of" / "balanced" with a
+ *    field that names two values ("10000 cells from each of lung and liver").
+ * Each side is read with the vocabulary. A kind of filter (disease, sex, tissue, ...) read on both sides tells the groups apart; a kind
+ * read on one side only holds for both ("male vs female T cells": T cells on both sides). A side that says only "controls" or "normal" is
+ * the natural control of the other side (./contrast.ts suggestControls: healthy donors for a disease, vehicle, untreated and mock cells for
+ * a treatment, wild-type and non-targeting cells for a genetic change, adjacent normal for a tumour). "Uninfected", "unaffected" are not
+ * the other side's disease; "cells" against "nuclei" are whole cells; a tumour against adjacent normal is a tumour sample.
+ */
+import { fieldDef } from "./fields";
+import type { CellIndex } from "./atlas-index";
+import type { Expr, Leaf } from "./query";
+import type { SampleFacts } from "./sample-facts";
+import { suggestControls } from "./contrast";
+import { readAmount, readSpan, toWhere, COMPARE, HEALTHY, type Group, type NlParse, type Reading, type SpanReading } from "./nl";
+import { UNAFFECTED } from "../cell-reading-rules";
+
+// ── what the question asks for besides filters ──────────────────────────────
+
+const BALANCE_FIELD: [RegExp, string][] = [
+  [/^(?:sex(?:es)?|gender)$/, "sex"],
+  [/^age(?:\s+bands?|\s+groups?)?$/, "age_band"],
+  [/^donors?$/, "donor"],
+  [/^(?:stud(?:y|ies)|batch(?:es)?)$/, "study"],
+];
+const FIELD_WORD = "(?:sex(?:es)?|gender|age(?:\\s+bands?|\\s+groups?)?|donors?|stud(?:y|ies)|batch(?:es)?)";
+const FIELD_LIST = `((?:the\\s+)?${FIELD_WORD}(?:\\s*(?:,|and|&|or)\\s*(?:the\\s+)?${FIELD_WORD})*)`;
+const balanceFields = (list: string): string[] =>
+  list
+    .toLowerCase()
+    .replace(/\bthe\s+/g, "")
+    .split(/\s*(?:,|\band\b|&|\bor\b)\s*/)
+    .map((w) => BALANCE_FIELD.find(([re]) => re.test(w.trim()))?.[1])
+    .filter((f): f is string => !!f);
+
+interface Meta {
+  rest: string;
+  used: string[];
+  amount?: number;
+  balance?: string[] | true;
+  match: boolean;
+  each: boolean;
+}
+
+/** Take amounts, balance and matching out of a question (pure). */
+export function readMeta(q: string): Meta {
+  let rest = ` ${q} `;
+  const used: string[] = [];
+  const fields: string[] = [];
+  let even = false;
+  let match = false;
+  const take = (re: RegExp, on: (m: RegExpExecArray) => void) => {
+    rest = rest.replace(re, (...args) => {
+      const m = args.slice(0, -2) as unknown as RegExpExecArray;
+      on(m);
+      used.push(String(args[0]).trim());
+      return " ";
+    });
+  };
+  // "age- and sex-matched", "sex-matched", "age matched"
+  take(new RegExp(`\\b(${FIELD_WORD})(?:-?\\s*(?:and|&|,)\\s*(${FIELD_WORD}))?[-\\s]matched\\b`, "gi"), (m) => {
+    fields.push(...balanceFields([m[1], m[2]].filter(Boolean).join(" and ")));
+    match = true;
+  });
+  // "matched on age and sex", "matched for sex"
+  take(new RegExp(`\\bmatched\\s+(?:on|for|by)\\s+${FIELD_LIST}`, "gi"), (m) => {
+    fields.push(...balanceFields(m[1]));
+    match = true;
+  });
+  // "balanced by sex", "balanced across studies", "evenly across donors"
+  take(new RegExp(`\\b(?:balanced?|evenly|equally|even)\\s+(?:by|across|for|on|over|between|among)\\s+${FIELD_LIST}`, "gi"), (m) => fields.push(...balanceFields(m[1])));
+  take(/\b(?:balanced?|evenly|equally)\b/gi, () => (even = true));
+  take(/\b(?:from|in)\s+the\s+same\s+(?:stud(?:y|ies)|batch(?:es)?)\b/gi, () => (match = true));
+  take(/\bcase[-\s]controls?\b:?/gi, () => (match = true));
+  take(/\bmatched\b/gi, () => (match = true));
+  take(/\bcases\b/gi, () => {});
+  let each = false;
+  take(/\beach(?:\s+of)?\b/gi, () => (each = true));
+  // amounts: two ("50k COVID-19 and 50k healthy PBMCs") are a total, split evenly when they agree
+  const amounts: number[] = [];
+  for (let k = 0; k < 2; k++) {
+    const a = readAmount(rest.trim());
+    if (a.amount === null) break;
+    const before = rest.trim().split(/\s+/);
+    const after = a.rest.trim().split(/\s+/);
+    const left = new Map<string, number>();
+    after.forEach((w) => left.set(w, (left.get(w) ?? 0) + 1));
+    for (const w of before) {
+      if (left.get(w)) left.set(w, left.get(w)! - 1);
+      else used.push(w);
+    }
+    amounts.push(a.amount);
+    rest = ` ${a.rest} `;
+  }
+  if (amounts.length === 2 && amounts[0] === amounts[1]) even = true;
+  const balance = fields.length ? [...new Set(fields)] : even ? true : undefined;
+  return { rest: rest.replace(/\s+/g, " ").trim(), used, amount: amounts.length ? amounts.reduce((s, x) => s + x, 0) : undefined, balance, match, each };
+}
+
+// ── splitting into two sides ────────────────────────────────────────────────
+
+const MARKER = /\s+(?:versus|vs\.?|compared\s+(?:with|to)|as\s+opposed\s+to|against|relative\s+to)\s+/i;
+const COMPARE_X_AND_Y = /^\s*(?:compare|comparing|contrast)\s+(.+?)\s+(?:and|with|to|against)\s+(.+)$/i;
+const CONTROL_HEAD = "(?:(?:their|the|its|matched|appropriate|healthy|normal|non-?diseased|wild[- ]type|wt|untreated|vehicle|mock|non-targeting|unaffected|uninfected)\\s+)*";
+const CONTROL_NOUN = "(?:controls?|donors?|volunteers?|subjects?|individuals?|people|counterparts?)";
+/** "X with healthy controls", "X and their controls", "X and wild-type controls": the second side is the controls */
+const WITH_CONTROLS = new RegExp(`\\b(?:with|and|plus|to)\\s+(${CONTROL_HEAD}${CONTROL_NOUN})\\b`, "i");
+/** "healthy controls for X" */
+const CONTROLS_FOR = new RegExp(`^\\s*(${CONTROL_HEAD}controls?)\\s+(?:for|of)\\s+(.+)$`, "i");
+/** words on a side that say it is the control of the other side */
+const CONTROL_WORDS = /\b(?:(?:their|its|appropriate)\s+)?(?<!adjacent\s+)(?:controls?|normal)\b/gi;
+const CONTROLISH = /\b(?:controls?|normal|donors?|volunteers?|subjects?|individuals?|counterparts?)\b/i;
+
+interface Split {
+  a: string;
+  b: string;
+  used: string[];
+  /** the b side is the controls of a */
+  controls: boolean;
+}
+
+function splitSides(text: string): Split | null {
+  const m = MARKER.exec(text);
+  if (m) {
+    const a = text.slice(0, m.index).replace(/^\s*(?:compare|comparing)\s+/i, "");
+    const b = text.slice(m.index + m[0].length);
+    return { a, b, used: [m[0].trim(), ...(/^\s*(?:compare|comparing)\b/i.test(text) ? [text.trim().split(/\s+/)[0]] : [])], controls: CONTROLISH.test(b) && !/\S/.test(b.replace(CONTROLISH, "").replace(new RegExp(CONTROL_HEAD, "i"), "")) };
+  }
+  const c = COMPARE_X_AND_Y.exec(text);
+  if (c) return { a: c[1], b: c[2], used: [text.trim().split(/\s+/)[0]], controls: false };
+  const f = CONTROLS_FOR.exec(text);
+  if (f) return { a: f[2], b: f[1], used: [], controls: true };
+  const w = WITH_CONTROLS.exec(text);
+  if (w) {
+    const connector = w[0].trim().split(/\s+/)[0];
+    return { a: `${text.slice(0, w.index)} ${text.slice(w.index + w[0].length)}`, b: w[1], used: [connector], controls: true };
+  }
+  return null;
+}
+
+// ── kinds of filter ─────────────────────────────────────────────────────────
+
+/** Fields that say the same kind of thing: a disease and "healthy" tell groups apart the same way. */
+const family = (field: string): string =>
+  /^(disease|disease_group|donor_status|tumor_sample_type)$/.test(field) ? "disease" : /^perturbation/.test(field) ? "perturbation" : /^(tissue|tissue_general|tissue_group)$/.test(field) ? "tissue" : field;
+
+const TUMOUR_VALUES = () => (fieldDef("tumor_sample_type")?.values ?? []).filter((v) => v !== "adjacent normal");
+const GENERIC_TUMOUR = /^(?:tumou?rs?|cancers?|neoplasms?|malignanc(?:y|ies)|carcinomas?)$/i;
+
+function reading(field: string, values: string[], labels: string[], text: string, negated = false): Reading {
+  const def = fieldDef(field)!;
+  return { text, field: def.name, level: def.level, values, labels, negated };
+}
+
+/** The readings of the control of a side: what makes it a case, turned into its control (contrast.ts). */
+function controlReadings(of: Reading[], facts: SampleFacts, text: string): Reading[] {
+  const where = toWhere(of);
+  const best = suggestControls(where, facts).find((c) => c.tier >= 3);
+  if (!best) return [];
+  const top = (e: Expr): Leaf[] => ("and" in e ? e.and.flatMap(top) : "field" in e ? [e] : []);
+  const before = new Set(top(where ?? { and: [] }).map((l) => JSON.stringify(l)));
+  return top(best.where)
+    .filter((l) => !before.has(JSON.stringify(l)) && l.any?.length)
+    .map((l) => reading(l.field, l.any!, l.any!.map((v) => (v === "healthy" ? "healthy" : v)), text));
+}
+
+function sideName(rs: Reading[]): string {
+  const said = rs.map((r) => {
+    const l = r.field === "donor_status" || r.values.join() === HEALTHY ? "healthy" : r.min !== undefined || r.max !== undefined ? `age ${r.labels.join(", ")}` : r.labels.join(" or ");
+    return r.negated ? `not ${l}` : l;
+  });
+  return said.join(", ") || "all cells";
+}
+
+/** The cells of either group: one leaf with both values when the groups differ in one value of one field, else an or. */
+function unionOf(a: Expr | null, b: Expr | null): Expr | null {
+  if (!a || !b) return null;
+  // healthy donors are the disease "normal" (fields.ts), so a disease and healthy donors make one disease leaf
+  const asDisease = (e: Expr): Expr => ("field" in e && e.field === "donor_status" && e.any?.join() === "healthy" ? { field: "disease", any: [HEALTHY] } : e);
+  const leaves = (e: Expr): Expr[] => ("and" in e ? e.and : [e]).map(asDisease);
+  const ka = leaves(a).map((x) => JSON.stringify(x));
+  const kb = leaves(b).map((x) => JSON.stringify(x));
+  const onlyA = leaves(a).filter((_, i) => !kb.includes(ka[i]));
+  const onlyB = leaves(b).filter((_, i) => !ka.includes(kb[i]));
+  if (onlyA.length === 1 && onlyB.length === 1) {
+    const [x, y] = [onlyA[0], onlyB[0]];
+    if ("field" in x && "field" in y && x.field === y.field && x.any && y.any) {
+      const merged: Leaf = { field: x.field, any: [...new Set([...x.any, ...y.any])].sort() };
+      const common = leaves(a).filter((_, i) => kb.includes(ka[i]));
+      const all = [...common, merged];
+      return all.length === 1 ? all[0] : { and: all };
+    }
+  }
+  return { or: [a, b] };
+}
+
+// ── the reading ─────────────────────────────────────────────────────────────
+
+const words = (s: string) => s.toLowerCase().split(/\s+/).filter(Boolean);
+
+export function readComparison(q: string, idx: CellIndex, facts: SampleFacts): NlParse {
+  const meta = readMeta(q);
+  const used = [...meta.used];
+  const base: Partial<NlParse> = {
+    ...(meta.amount !== undefined ? { amount: meta.amount } : {}),
+    ...(meta.balance !== undefined ? { balance: meta.balance } : {}),
+    ...(meta.match ? { match: true } : {}),
+  };
+  const split = splitSides(meta.rest);
+  if (!split) {
+    const whole = readSpan(meta.rest, idx, facts);
+    const implicit = implicitSides(whole, meta);
+    if (implicit) return finish(implicit.a, implicit.b, [], whole, used, base, idx, facts, false);
+    if (meta.match) {
+      // "case-control: ulcerative colitis colon": the controls of what was read
+      return finish(whole.readings, null, [], whole, used, base, idx, facts, true);
+    }
+    return { where: toWhere(whole.readings), readings: whole.readings, unparsed: unparsedOf(whole.unparsed), used: [...used, ...whole.used], notes: whole.notes, ...base };
+  }
+  used.push(...split.used);
+  // words that make a side the controls of the other
+  const strip = (s: string): { text: string; control: boolean; unaffected: boolean } => {
+    let control = false;
+    let unaffected = false;
+    let text = s.replace(CONTROL_WORDS, (m) => {
+      control = true;
+      used.push(m.trim());
+      return " ";
+    });
+    text = text.replace(/\S+/g, (w) => {
+      if (!UNAFFECTED.has(w.toLowerCase())) return w;
+      unaffected = true;
+      used.push(w);
+      return " ";
+    });
+    return { text, control, unaffected };
+  };
+  const sa = strip(split.a);
+  const sb = strip(split.b);
+  // read once, then again preferring what the other side reads ("compare lung and liver macrophages": liver beside lung)
+  const fieldsOf = (r: SpanReading) => new Set(r.readings.map((x) => x.field));
+  let ra = readSpan(sa.text, idx, facts);
+  let rb = readSpan(sb.text, idx, facts);
+  ra = readSpan(sa.text, idx, facts, { prefer: fieldsOf(rb) });
+  rb = readSpan(sb.text, idx, facts, { prefer: fieldsOf(ra) });
+  const A = [...ra.readings];
+  const B = [...rb.readings];
+  // "HIV-infected vs uninfected": not the other side's disease
+  const disease = (rs: Reading[]) => rs.find((r) => r.field === "disease" && !r.negated && !r.values.includes(HEALTHY));
+  if (sb.unaffected && disease(A)) B.push({ ...disease(A)!, side: undefined, negated: true, text: "uninfected" });
+  if (sa.unaffected && disease(B)) A.push({ ...disease(B)!, side: undefined, negated: true, text: "uninfected" });
+  // "nuclei vs cells"
+  const susp = (rs: Reading[]) => rs.some((r) => r.field === "suspension_type");
+  if (susp(A) && !susp(B) && rb.bareCells) B.push(reading("suspension_type", ["cell"], ["cell"], "cells"));
+  if (susp(B) && !susp(A) && ra.bareCells) A.push(reading("suspension_type", ["cell"], ["cell"], "cells"));
+  // a side of controls asks for controls that match
+  if (split.controls || sa.control || sb.control) base.match = true;
+  const whole: SpanReading = { readings: [], unparsed: [...ra.unparsed, ...rb.unparsed], used: [...ra.used, ...rb.used], notes: [...new Set([...ra.notes, ...rb.notes])], bareCells: false };
+  return finish(A, B, [], whole, used, base, idx, facts, split.controls || sb.control || (!B.length && meta.match), sa.control && !sb.control);
+}
+
+/** Without a word that splits the question: a disease beside healthy donors, or "each of" / "balanced" with two values of one field. */
+function implicitSides(whole: SpanReading, meta: Meta): { a: Reading[]; b: Reading[] } | null {
+  const rs = whole.readings;
+  const sick = rs.find((r) => r.field === "disease" && !r.negated && r.or === undefined && !r.values.includes(HEALTHY));
+  const well = rs.find((r) => !r.negated && r.or === undefined && ((r.field === "donor_status" && r.values.join() === "healthy") || (r.field === "disease" && r.values.join() === HEALTHY)));
+  if (sick && well) {
+    const rest = rs.filter((r) => r !== sick && r !== well);
+    return { a: [...rest, sick], b: [...rest, well] };
+  }
+  if (meta.each || meta.balance === true) {
+    const two = rs.find((r) => !r.negated && r.or === undefined && r.values.length === 2 && r.min === undefined && r.max === undefined);
+    if (two) {
+      const rest = rs.filter((r) => r !== two);
+      const one = (k: number): Reading => ({ ...two, values: [two.values[k]], labels: [two.labels[k]], text: two.text.split(" / ")[k] ?? two.text });
+      return { a: [...rest, one(0)], b: [...rest, one(1)] };
+    }
+  }
+  return null;
+}
+
+const unparsedOf = (u: string[]) => u.filter((w) => !COMPARE.has(w));
+
+/**
+ * Two sides to two named groups. A kind of filter on both sides tells them apart; a kind on one side only holds for both. A side marked
+ * as controls gets the control of what the other side has and it lacks. With no b, b is the controls of a.
+ */
+function finish(A: Reading[], Bin: Reading[] | null, _x: unknown[], whole: SpanReading, used: string[], base: Partial<NlParse>, idx: CellIndex, facts: SampleFacts, bControl: boolean, aControl = false): NlParse {
+  void idx;
+  let B = Bin ? [...Bin] : [];
+  let Aa = [...A];
+  const notes = [...whole.notes];
+  // tumour against adjacent normal: the tumour side is a tumour sample (the generic "tumour" word names no disease of its own)
+  const adjacent = (rs: Reading[]) => rs.some((r) => r.field === "tumor_sample_type" && r.values.includes("adjacent normal"));
+  const toTumour = (rs: Reading[]): Reading[] => {
+    if (rs.some((r) => r.field === "tumor_sample_type")) return rs;
+    const generic = (r: Reading) => r.field === "disease" && !r.negated && r.text.split(" / ").every((t) => GENERIC_TUMOUR.test(t.trim()));
+    const said = rs.filter(generic).map((r) => r.text);
+    return [...rs.filter((r) => !generic(r)), reading("tumor_sample_type", TUMOUR_VALUES(), TUMOUR_VALUES(), said.join(" / ") || "tumour")];
+  };
+  if (adjacent(B)) Aa = toTumour(Aa);
+  if (adjacent(Aa)) B = toTumour(B);
+  // the controls: what the case side has and the control side lacks, turned into its control
+  const fill = (ctrl: Reading[], cases: Reading[]): Reading[] => {
+    const have = new Set(ctrl.map((r) => family(r.field)));
+    const caseOnly = cases.filter((r) => !have.has(family(r.field)) && (family(r.field) === "disease" || family(r.field) === "perturbation"));
+    if (!caseOnly.length) return ctrl;
+    const made = controlReadings(caseOnly, facts, "controls");
+    if (!made.length) notes.push("Nothing in the question has a natural control (a disease, a treatment, a genetic change or a tumour); say what the controls are.");
+    return [...ctrl, ...made];
+  };
+  if (bControl) B = fill(B, Aa);
+  if (aControl) Aa = fill(Aa, B);
+  if (!B.length) {
+    // nothing for the second group: one filter
+    const readings = Aa;
+    return { where: toWhere(readings), readings, unparsed: unparsedOf(whole.unparsed), used: [...used, ...whole.used], notes: [...new Set(notes)], ...base };
+  }
+  // shared kinds: on one side only
+  const famA = new Set(Aa.map((r) => family(r.field)));
+  const famB = new Set(B.map((r) => family(r.field)));
+  const both = [...famA].some((f) => famB.has(f));
+  const shared: Reading[] = [];
+  const onlyA: Reading[] = [];
+  const onlyB: Reading[] = [];
+  if (both) {
+    for (const r of Aa) (famB.has(family(r.field)) ? onlyA : shared).push(r);
+    for (const r of B) (famA.has(family(r.field)) ? onlyB : shared).push(r);
+  } else {
+    // nothing of one kind on both sides ("lung cancer vs liver"): each side is what it says
+    onlyA.push(...Aa);
+    onlyB.push(...B);
+  }
+  const aR = [...shared, ...onlyA];
+  const bR = [...shared, ...onlyB];
+  const a: Group = { name: sideName(onlyA), where: toWhere(aR), source: "question" };
+  const b: Group = { name: sideName(onlyB), where: toWhere(bR), source: bControl && !Bin?.some((r) => famA.has(family(r.field))) ? "control" : "question" };
+  if (a.name === b.name) b.name = `${b.name} (2)`;
+  const readings: Reading[] = [...shared, ...onlyA.map((r) => ({ ...r, side: "a" as const })), ...onlyB.map((r) => ({ ...r, side: "b" as const }))];
+  return {
+    where: unionOf(a.where, b.where),
+    readings,
+    unparsed: unparsedOf(whole.unparsed),
+    used: [...used, ...whole.used, ...words("")],
+    notes: [...new Set(notes)],
+    groups: { a, b },
+    ...base,
+  };
+}

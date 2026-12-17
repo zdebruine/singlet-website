@@ -16,6 +16,9 @@ const AMOUNT_RULES: RegExp[] = [
 
 /** Take a wanted number of cells out of a question, when it says one: a hundred or more, and not a year. */
 export function readAmount(q: string): { rest: string; amount: number | null } {
+  // "a million PBMCs", "one thousand T cells" ("a few thousand" is not a number)
+  const word = /(?<![\w'’-])(?:a|one)\s+(thousand|million)\b(?!['’%+-])/i.exec(q);
+  if (word) return { rest: `${q.slice(0, word.index)} ${q.slice(word.index + word[0].length)}`, amount: word[1].toLowerCase() === "million" ? 1e6 : 1e3 };
   for (const re of AMOUNT_RULES) {
     const m = re.exec(q);
     if (!m) continue;

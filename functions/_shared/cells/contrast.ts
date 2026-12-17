@@ -231,7 +231,8 @@ export function suggestControls(a: Expr | null, facts: SampleFacts): ControlCand
   }
   const pert = leaves.filter((l) => ["perturbation_agent", "perturbation_type", "perturbation", "perturbation_role"].includes(l.field) && l.any?.length);
   if (pert.length && !pert.some((l) => l.field === "perturbation_role" && l.any!.every((v) => v !== "perturbed")) && !pert.some((l) => l.field === "perturbation" && l.any!.includes("control"))) {
-    const genetic = pert.some((l) => l.field === "perturbation" && l.any!.includes("genetic")) || pert.some((l) => l.field === "perturbation_type" && l.any!.some((v) => /crispr|rna|overexpression|knock|base editing|genetic/i.test(v)));
+    const genetic = pert.some((l) => l.field === "perturbation" && l.any!.includes("genetic")) || pert.some((l) => l.field === "perturbation_type" && l.any!.some((v) => /crispr|rna|overexpression|knock|base editing|genetic/i.test(v))) ||
+      pert.some((l) => l.field === "perturbation_agent" && l.any!.every((v) => /^ENS[A-Z]*G\d/.test(v)));
     const roles = genetic ? CONTROL_ROLES_GENETIC : CONTROL_ROLES_TREATMENT;
     const keepType = pert.filter((l) => l.field === "perturbation_type");
     out.push(candidate(3, andOf([...rest((x) => pert.includes(x)), ...keepType, { field: "perturbation_role", any: roles }]), genetic ? "non-targeting guide and wild-type controls" : "vehicle, untreated and mock controls"));

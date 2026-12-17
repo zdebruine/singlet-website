@@ -405,7 +405,9 @@ describe("cell search: ages and sources in words", () => {
     // one side alone stays what it was, and "normal" is a donor only in a comparison
     expect(parseCellQuestion("T cells from healthy donors", idx, facts).where).toEqual({ and: [{ field: "cell_type", any: ["CL:0000084"] }, { field: "donor_status", any: ["healthy"] }] });
     expect(parseCellQuestion("lung cancer normal", idx, facts).unparsed).toEqual(["normal"]);
-    expect(parseCellQuestion("lung cancer vs liver", idx, facts).unparsed).toEqual(["vs"]);
+    // two sides that share no kind of filter are each what they say
+    const vs = parseCellQuestion("lung cancer vs liver", idx, facts);
+    expect([vs.unparsed, vs.groups?.a.where, vs.groups?.b.where]).toEqual([[], { field: "disease", any: ["MONDO:0008903"] }, { field: "tissue", any: ["UBERON:0002107"] }]);
     expect(parseCellQuestion("healthy donors not lung cancer", idx, facts).where).toEqual({ and: [{ field: "donor_status", any: ["healthy"] }, { not: { field: "disease", any: ["MONDO:0008903"] } }] });
   });
   it("reads a possessive name as the ontology writes it", () => {

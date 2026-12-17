@@ -56,3 +56,4 @@ scripts/.atlas-snapshot.mjs
 
 # ontology fields build: SQL batches and review files (regenerate with scripts/ontology-fields/build.py)
 scripts/ontology-fields/out/
+scripts/search-eval/cells/.run-*.mjs
