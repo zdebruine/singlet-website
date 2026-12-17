@@ -55,7 +55,8 @@ export function StudySamples({ gse, study, cube, sets, layers, gated }: { gse: s
   const [dl, setDl] = useState<{ gsm: string; s: DlState } | null>(null);
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
-  const cellsOf = (i: number) => sets.reduce((a, s) => a + s.per[i], 0);
+  // a cell in both groups is one cell
+  const cellsOf = (i: number) => Math.min(size[i], sets.reduce((a, s) => a + s.per[i], 0));
   // a sample (its index) or the whole study (-1): every selected cell, with no cap
   const get = async (i: number) => {
     if (gated()) return;
