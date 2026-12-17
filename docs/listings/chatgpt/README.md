@@ -12,11 +12,10 @@ Submission package for the OpenAI app directory (platform.openai.com → Apps / 
 ## Endpoint and auth
 
 The package points at `/mcp/public` with `auth.type: "none"`: ChatGPT reviewers sign in to nothing, every listed tool
-reads, and no tool writes (`save_cohort` is not on that endpoint). Public listings may not use API keys. Pointing it at
-`/mcp` instead (`auth.type: "oauth"`) means every call needs an account; `"mixed"` needs the change described in
-[`../../MCP-PUBLIC-ACCESS.md`](../../MCP-PUBLIC-ACCESS.md) option B. That is the owner's decision.
+reads, and no tool writes (`save_cohort` is not on that endpoint). Public listings may not use API keys. This follows option A
+in [`../../MCP-PUBLIC-ACCESS.md`](../../MCP-PUBLIC-ACCESS.md) (decided 2026-12-17).
 
-If the owner chooses `/mcp` with OAuth: the server accepts any `https` redirect URI through dynamic client registration, so
+If the listing later moves to `/mcp` with OAuth (`auth.type: "oauth"`): the server accepts any `https` redirect URI through dynamic client registration, so
 `https://chatgpt.com/connector_platform_oauth_redirect` needs no change; it already returns `iss` on the redirect (RFC 9207).
 
 ## Tool annotations
@@ -53,8 +52,8 @@ rm -rf /tmp/singlet-app && mkdir -p /tmp/singlet-app/assets && cp -r docs/listin
 1. Verify the domain: the form gives a token; set it as the Pages variable `OPENAI_APPS_CHALLENGE` (Production) and redeploy.
    `https://singlet.bio/.well-known/openai-apps-challenge` then returns it as plain text (`functions/_shared/listing-verify.ts`).
    The variable is not a secret; it can be removed after verification.
-2. Decide the endpoint and auth (above). If `/mcp` with OAuth: create a reviewer account without MFA or email codes. GitHub or
-   Google sign-in are the only methods, so this is a dedicated GitHub account; give its password in the form.
+2. No reviewer account is needed: `/mcp/public` has no sign-in. (Only if the listing moves to `/mcp`: a reviewer account without MFA or email codes. GitHub or
+   Google sign-in are the only methods, so this is a dedicated GitHub account, with its password in the form.)
 3. Record a short demo video (search, open a study, get the loader) and give its URL.
 4. Build the ZIP, upload it, paste the test cases above, add release notes ("First release.").
 5. Confirm the listing fields: developer name, category, support URL (proposed: GitHub issues; a support email if one is created).

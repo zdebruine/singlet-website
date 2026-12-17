@@ -2,6 +2,9 @@
 
 Nothing here changes the server. It sets out what could work without signing in, at what limits and cost, so the owner can decide.
 
+**Decided 2026-12-17: option A.** Both endpoints stay as they are; the listings use `/mcp` (OAuth) for Claude and `/mcp/public` (no auth)
+where a directory wants one URL without sign-in.
+
 ## Today
 
 | Endpoint | Account | Tools | Limits |

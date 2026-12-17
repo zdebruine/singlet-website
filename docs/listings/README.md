@@ -7,7 +7,7 @@ Ready submissions for the directories that list remote MCP servers, checked agai
 |---|---|---|---|
 | Official MCP Registry | [server.json](server.json), [MCP-REGISTRY.md](MCP-REGISTRY.md) | OAuth (`/mcp`) and none (`/mcp/public`) | create a signing key, set `MCP_REGISTRY_AUTH`, run `mcp-publisher` |
 | Claude Connectors Directory | [CLAUDE-DIRECTORY.md](CLAUDE-DIRECTORY.md) | OAuth with dynamic client registration | pick a support contact, set up a reviewer account, submit in the portal |
-| ChatGPT plugins (OpenAI) | [chatgpt/](chatgpt/) | none (`/mcp/public`), or OAuth after the decision in [../MCP-PUBLIC-ACCESS.md](../MCP-PUBLIC-ACCESS.md) | verify the developer identity, set `OPENAI_APPS_CHALLENGE`, record the demo video, upload the ZIP |
+| ChatGPT plugins (OpenAI) | [chatgpt/](chatgpt/) | none (`/mcp/public`; option A in [../MCP-PUBLIC-ACCESS.md](../MCP-PUBLIC-ACCESS.md)) | verify the developer identity, set `OPENAI_APPS_CHALLENGE`, record the demo video, upload the ZIP |
 | BioContextAI registry | [biocontext/meta.yaml](biocontext/meta.yaml) | — | open the pull request on `biocontext-ai/registry` |
 | Glama, mcp.so, PulseMCP, Smithery | [OTHER.md](OTHER.md) | — | mostly nothing: they read the official registry |
 
