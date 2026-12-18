@@ -189,10 +189,12 @@ describe("home page", () => {
     for (const img of cite.querySelectorAll(".hm-logo img")) expect(img.getAttribute("src")).toMatch(/^\/logos\/support\/[a-z-]+\.svg$/);
     const text = cite.textContent ?? "";
     expect(text).toContain("Supported in part by Anthropic's AI for Science program.");
-    // ACCESS's own wording, with the allocation and the grants it asks to be named
-    expect(text).toContain("This work used Anvil at Purdue University through allocation BIO260157 from the Advanced Cyberinfrastructure Coordination Ecosystem: Services & Support (ACCESS) program");
-    expect(text).toContain("#2138259, #2138286, #2138307, #2137603, and #2138296");
-    expect(text).toMatch(/Clipper/);
+    // the owner's wording (2026-12-18)
+    expect([...cite.querySelectorAll(".hm-orgs li p")].map((p) => p.textContent)).toEqual([
+      "Supported in part by Anthropic's AI for Science program.",
+      "Supported in part by NSF ACCESS Allocation BIO260157, Purdue University Cluster",
+      "Supported in part by the IT Scientific Computing Team",
+    ]);
     expect(text).toMatch(/CC0/);
     expect(text).toMatch(/DeBruine/);
     expect(cite.querySelector('a[href="/data-license"]')).not.toBeNull();

@@ -86,12 +86,7 @@ const THANKS: { name: string; logo: ReactNode; href: string; text: ReactNode }[]
     name: "ACCESS",
     href: "https://access-ci.org/",
     logo: <img src="/logos/support/access.svg" alt="ACCESS" />,
-    text: (
-      <>
-        Computing on Purdue Anvil, 400,000 service units. This work used Anvil at Purdue University through allocation BIO260157 from the Advanced Cyberinfrastructure Coordination Ecosystem: Services &amp; Support (ACCESS) program, which is supported by
-        U.S. National Science Foundation grants #2138259, #2138286, #2138307, #2137603, and #2138296.
-      </>
-    ),
+    text: "Supported in part by NSF ACCESS Allocation BIO260157, Purdue University Cluster",
   },
   {
     name: "Grand Valley State University",
@@ -102,7 +97,7 @@ const THANKS: { name: string; logo: ReactNode; href: string; text: ReactNode }[]
         <img src="/logos/support/gvsu-white.svg" alt="Grand Valley State University" className="night" />
       </>
     ),
-    text: "High-performance computing on the Clipper cluster at Grand Valley State University.",
+    text: "Supported in part by the IT Scientific Computing Team",
   },
 ];
 
