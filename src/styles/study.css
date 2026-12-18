@@ -351,8 +351,12 @@
   .sp.st .tw tr.srow.open{background:var(--sel)}
   .sp.st .tw tr.srow>td.q,.sp.st .tw tr.srow>td.chr{display:none}
   .sp.st .tw tr.srow>td.cells::after{content:" cells";color:var(--ink3);font-size:12px}
-  .sp.st .tw tr.srow>td.asy{grid-column:2;color:var(--ink2);font-size:12.5px}
-  .sp.st .tw tr.srow>td.tis{grid-column:2 / -1;max-width:none;color:var(--ink2);font-size:12.5px}
+  .sp.st .tw tr.srow .acc .org{display:none}
+  .sp.st .tw tr.srow>td.asy{grid-column:3;grid-row:2;text-align:right;color:var(--ink3);font-size:12.5px}
+  .sp.st .tw tr.srow>td.tis{grid-column:2;grid-row:2;max-width:none;color:var(--ink2);font-size:12.5px}
+  .sp.st .tw tr.srow>td.tis .cut{display:inline}
+  .sp.st .tw tr.srow>td.tis .cut+.cut::before{content:" · "}
+  .sp.st .fold>summary small{display:none}
   .sp.st .tw tr.xrow{display:block}
   .sp.st .tw tr.xrow>td{display:block;padding:4px 12px 18px}
   .sp.st .tw tr.none{display:block}

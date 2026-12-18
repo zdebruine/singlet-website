@@ -473,7 +473,7 @@ export function StudySamplesTable({ gseId, studyTitle, samples, highlightGsm, co
                     </td>
                     <td className="acc">
                       {s.gsm_id}
-                      {s.organism_label && <div className="sub">{s.organism_label}</div>}
+                      {s.organism_label && <div className="sub org">{s.organism_label}</div>}
                       {!!s.same_library?.length && <SameLibraryNote s={s} gseId={gseId} />}
                     </td>
                     <td className={cn("num cells", s.suspect_cells && "warn")}>
