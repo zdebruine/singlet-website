@@ -174,6 +174,20 @@ D is confounded with that study.
 | **p2 column** | no mode; the rail's right edge carries A B C D columns with a dot where a group holds a value, and you click under the letter you mean | nothing at rest — the columns took the space; sparse filters are paler, words on hover | union of studies with a "Groups" membership column |
 | **p3 derivation list** | each group is an editable serif line, "C is A, but in Parkinson disease"; the rail writes a clause into whichever line is open | faint right-aligned figure, "every cell" in words | union with "Show: all four · A · B · C · D" scope links |
 
+**p1 — one group in focus.** The rail heads "Filters for A" and says plainly that a choice there changes
+A only. The log axis under the group list is how D at 559 stays visible beside A at 348,738.
+
+![p1, four groups, light](frames/p1_f2.png)
+
+**p2 — groups as columns.** Only the constraints that differ are listed; the shared ones are stated once.
+The rail's right edge carries A B C D with a dot where a group holds a value.
+
+![p2, the rail editing group C](frames/p2_f4.png)
+
+**p3 — groups as editable prose lines.**
+
+![p3, four groups, light](frames/p3_f2.png)
+
 Shared across all three: group headings set in the query's serif with more space above, so the five
 groups can be found at a glance; a set filter gets a semibold name with its value indented beneath while
 unset filters stay regular grey; and **a log axis places A to D across 100 to 1 million**, which is how
@@ -260,6 +274,15 @@ Each mockup is one self-contained HTML file with no scripts and no network reque
 - `round2/` — the blend; `2-clearing-CHOSEN.html` is the one taken forward
 - `round3/` — the three multi-group permutations
 - `frames/` — rendered frames, `p1_f1.png` to `p3_f5.png`
+
+The empty state, which is the same idea in all three — the field alone in a band of space nothing else
+enters, shown mid-typing to make the point that nothing is applied until Return:
+
+![the empty state](frames/p1_f1.png)
+
+And the dark palette, which follows the operating system with no control on the page:
+
+![four groups, dark](frames/p1_f5.png)
 
 Round-two files hold four frames each (empty and result, light and dark). Round-three files hold five:
 empty light, result with four groups light, the moment a group is being varied, the rail editing group C,
