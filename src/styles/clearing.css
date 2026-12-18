@@ -1,0 +1,154 @@
+/* The search page's layout (src/pages/Find.tsx): the question alone in a band of space, the filter rail at the left, the studies beside
+   it. Scoped under .fx.cl, on top of finder.css. Black and white for the page's own chrome; the brand teal stays with the logo, the focus
+   line and the mark. Each group of a comparison has a color of its own, the same wherever its letter or its cells are drawn. */
+.fx.cl{--ga:#2f6596;--gb:#a6492a;--gc:#5f7a1f;--gd:#7c4a95;--shade:color-mix(in srgb,var(--ink) 6%,transparent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fx.cl{--ga:#86b2de;--gb:#e59a7b;--gc:#b2c873;--gd:#c9a0dc;--shade:color-mix(in srgb,var(--ink) 7%,transparent)}}
+.fx.cl main{padding:0 0 56px}
+.fx.cl .frame{width:min(1312px,calc(100% - 64px))}
+.fx.cl .faint{color:var(--ink3)}
+
+/* ── the clearing ── */
+.cl .band{border-bottom:1px solid var(--hair)}
+.cl .band .frame{padding:40px 0 30px 272px;transition:padding .2s ease}
+.cl .band.empty .frame{padding:13vh 0 12vh 272px}
+.cl .blab{display:flex;justify-content:space-between;gap:16px;margin-bottom:8px;font-size:13px;line-height:18px;color:var(--ink3)}
+.cl .blab span:first-child{color:var(--ink2)}
+.cl .clf{position:relative;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.cl .clf:focus-within{border-bottom-color:var(--act);box-shadow:0 1px 0 var(--act)}
+.cl .clw{position:relative}
+.cl .clw textarea,.cl .clg{display:block;width:100%;padding:0 28px 0 0;border:0;font:400 30px/40px "IBM Plex Sans",sans-serif;letter-spacing:-.2px;white-space:pre-wrap;overflow-wrap:break-word}
+.cl .clf.big .clw textarea,.cl .clf.big .clg{font-size:38px;line-height:50px;letter-spacing:-.4px}
+.cl .clw textarea{position:relative;height:40px;resize:none;overflow:hidden;background:transparent;color:var(--ink);outline:0!important}
+.cl .clw textarea::placeholder{color:var(--ink4);opacity:1}
+.cl .clg{position:absolute;inset:0;pointer-events:none;color:transparent}
+.cl .clg .clr{color:var(--ink4)}
+.cl .clbusy{position:absolute;right:0;bottom:16px}
+.cl .under{min-height:20px;margin-top:12px;font-size:13px;line-height:20px;color:var(--ink2)}
+.cl .under p + p{margin-top:3px}
+.cl .under .wait{display:inline-flex;align-items:center;gap:7px}
+.cl .readas{display:flex;align-items:baseline;gap:14px;font-size:15px;line-height:24px;color:var(--ink)}
+.cl .readas .rl{flex:none;font-size:13px;color:var(--ink3)}
+.cl .term .sep{padding:0 9px;color:var(--ink4)}
+.cl .term .tk{color:var(--ink3)}
+.cl .term .tv{text-align:left;text-decoration:underline;text-decoration-color:var(--ink3);text-underline-offset:4px}
+.cl .term .tv:hover{text-decoration-color:var(--ink)}
+.cl .term .tx{padding:0 3px;margin-left:2px;color:var(--ink4)}
+.cl .term .tx:hover{color:var(--ink)}
+
+/* ── the rail and the results ── */
+.cl .body{display:grid;grid-template-columns:232px minmax(0,1fr);gap:0 40px;padding-top:26px}
+.cl .railtoggle{display:none}
+.cl .results{min-width:0}
+.cl .rail{position:sticky;top:12px;max-height:calc(100vh - 24px);padding:0 6px 24px 0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--hair2) transparent}
+.cl .rh{display:flex;align-items:baseline;gap:6px;font:600 15px/20px "IBM Plex Sans",sans-serif}
+.cl .rn{margin-top:3px;font-size:12px;line-height:17px;color:var(--ink3)}
+.cl .rg h3{margin:18px 0 4px;font:600 13px/18px "IBM Plex Sans",sans-serif}
+.cl .rfh{display:flex;align-items:center}
+.cl .rfn{flex:1;min-width:0;margin-left:-6px;padding:1px 6px;border-radius:3px;text-align:left;font-size:13px;line-height:20px;color:var(--ink2);background:linear-gradient(90deg,var(--shade) var(--share,0%),transparent var(--share,0%))}
+.cl .rfn:hover{color:var(--ink)}
+.cl .rf.on .rfn,.cl .rf.open .rfn{color:var(--ink);font-weight:600}
+.cl .rfx{margin-left:6px;padding:0 2px;font-size:12px;color:var(--ink3);visibility:hidden}
+.cl .rf:hover .rfx,.cl .rfx:focus-visible{visibility:visible}
+.cl .rfx:hover{color:var(--ink)}
+.cl .rfv{display:block;width:100%;padding-left:14px;overflow:hidden;text-align:left;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:19px;color:var(--ink)}
+.cl .rf + .rf{margin-top:1px}
+.cl .rf.on + .rf{margin-top:4px}
+.cl .rb{padding:4px 0 10px 8px}
+.cl .rnote{margin:4px 0;font-size:12px;line-height:17px;color:var(--ink3)}
+.cl .rnote .lnk{display:inline}
+.cl .rfind{width:100%;height:28px;margin:2px 0 4px;padding:0 4px;border:0;border-bottom:1px solid var(--hair2);background:transparent;font-size:13px}
+.cl .rfind:focus{outline:0;border-bottom-color:var(--ink)}
+.cl .rfind::placeholder{color:var(--ink3)}
+.cl .rback{display:flex;align-items:center;gap:4px;margin:4px 0 2px;font-size:12px;color:var(--ink2)}
+.cl .rvals{list-style:none}
+.cl .rval{display:flex;align-items:center}
+.cl .rvall{display:flex;align-items:baseline;gap:8px;flex:1;min-width:0;padding:1px 6px;border-radius:3px;text-align:left;font-size:12.5px;line-height:19px;color:var(--ink2);background:linear-gradient(90deg,var(--shade) var(--share,0%),transparent var(--share,0%))}
+.cl .rvall:hover{color:var(--ink)}
+.cl .rvalt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl .rvalt small{display:block;overflow:hidden;text-overflow:ellipsis;font-size:11px;line-height:14px;font-weight:400;color:var(--ink3)}
+.cl .rvalc{flex:none;font-size:11.5px;font-weight:400;color:var(--ink3);font-variant-numeric:tabular-nums}
+.cl .rval.on .rvall{color:var(--ink);font-weight:600}
+.cl .rval.drop.on .rvalt{text-decoration:line-through;text-decoration-color:var(--ink3)}
+.cl .rval.nr .rvall{color:var(--ink3)}
+.cl .rvala,.cl .rvalo{display:grid;place-items:center;flex:none;width:20px;height:20px;font-size:14px;color:var(--ink3)}
+.cl .rvala:hover,.cl .rvalo:hover{color:var(--ink)}
+.cl .rvala{visibility:hidden}
+.cl .rval:hover .rvala,.cl .rvala:focus-visible{visibility:visible}
+.cl .rmore{margin:4px 0 0 6px;font-size:12px}
+.cl .rrange .hist{margin-top:6px}
+
+/* ── the groups of a comparison ── */
+.cl .gl{display:inline-block;min-width:16px;font:600 16px/20px "IBM Plex Sans",sans-serif}
+.cl .gl.ga{color:var(--ga)}
+.cl .gl.gb{color:var(--gb)}
+.cl .rh .gl{font-size:15px}
+.cl .grs{margin-bottom:12px}
+.cl .grh,.cl .gr{display:grid;grid-template-columns:24px minmax(0,1fr) 92px 76px 66px 64px;align-items:center;column-gap:8px}
+.cl .grh{height:24px;font-size:12px;color:var(--ink3)}
+.cl .grh span:first-child{grid-column:1 / 3}
+.cl .r{text-align:right;font-variant-numeric:tabular-nums}
+.cl .gr{position:relative;width:100%;min-height:30px;border-radius:3px;text-align:left;font-size:14px;color:var(--ink2)}
+.cl .gr:hover{background:var(--shade)}
+.cl .gr.on{color:var(--ink);font-weight:600}
+.cl .gr.on::before{content:"";position:absolute;left:-10px;top:7px;width:3px;height:16px;background:var(--ink)}
+.cl .gr.dim{color:var(--ink3)}
+.cl .gr .act{text-align:right;font-size:12px;font-weight:400;color:var(--ink3)}
+.cl .gd{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl .gw{font-weight:400;color:var(--ink3)}
+.cl .gr.shared{font-size:13px}
+.cl .gpn{margin-top:8px;font-size:12px;color:var(--ink3)}
+.cl .gp + .gp{margin-top:6px;border-top:1px solid var(--hair)}
+.cl .gpf{display:flex;flex-wrap:wrap;gap:4px 18px;padding:4px 0 4px 32px;font-size:12.5px;color:var(--ink3)}
+
+/* ── the count and the ways to take the cells ── */
+.cl .strip{margin-top:0;padding:12px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.cl .tot .n{font-size:22px;line-height:28px}
+.cl .tot .of{font-size:14px}
+.cl .tot .side .gl{font-size:18px}
+.cl .get{flex-wrap:wrap;gap:4px 18px}
+.cl .way{min-height:0;padding:0;border:0;border-radius:0;background:none;font-size:13.5px;line-height:20px;font-weight:400;color:var(--ink);text-decoration:underline;text-decoration-color:var(--ink4);text-underline-offset:4px}
+.cl .way:hover:not(:disabled){text-decoration-color:var(--ink)}
+.cl .way:disabled{color:var(--ink4)}
+
+/* the page's checks and letters in black and white; a group's letter in its color */
+.cl .cb.on{background:var(--ink);border-color:var(--ink)}
+.cl .cb.some{border-color:var(--ink)}
+.cl .cb.some i{background:var(--ink)}
+.cl .ab{width:auto;height:auto;border-radius:0;background:none;color:var(--ga);font-weight:700}
+.cl .ab.b{color:var(--gb)}
+.cl .tw td.sa{color:var(--ga)}
+.cl .tw td.sb{color:var(--gb)}
+.cl .mix{display:inline-flex;width:72px;height:6px;overflow:hidden;border-radius:1px;background:var(--hair);vertical-align:middle}
+.cl .mix i{display:block;height:100%}
+.cl .mix .ma{background:var(--ga)}
+.cl .mix .mb{background:var(--gb)}
+
+@media (max-width:1080px){
+.cl .band .frame,.cl .band.empty .frame{padding-left:0}
+.cl .body{grid-template-columns:200px minmax(0,1fr);gap:0 28px}
+}
+/* a narrow screen: the rail folds into one line above the studies */
+@media (max-width:900px){
+.cl .body{display:block;padding-top:14px}
+.cl .railtoggle{display:flex;justify-content:space-between;width:100%;min-height:44px;align-items:center;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);font-weight:600}
+.cl .railw{display:none;padding:4px 0 18px}
+.cl .railw.shown{display:block}
+.cl .rail{position:static;max-height:none;overflow:visible;padding-right:0}
+.cl .rfn{min-height:34px}
+.cl .rvall{min-height:32px;align-items:center}
+.cl .rfx,.cl .rvala{visibility:visible}
+.cl .rvala,.cl .rvalo{width:32px;height:32px}
+.cl .grh,.cl .gr{grid-template-columns:22px minmax(0,1fr) 76px 52px}
+.cl .grh > :nth-child(3),.cl .grh > :nth-child(4),.cl .gr > :nth-child(4),.cl .gr > :nth-child(5){display:none}
+.cl .gd{white-space:normal}
+}
+@media (max-width:760px){
+.fx.cl .frame{width:calc(100% - 40px)}
+.cl .band .frame{padding:22px 0 18px}
+.cl .band.empty .frame{padding:7vh 0 6vh}
+.cl .blab{flex-direction:column;gap:2px}
+.cl .clw textarea,.cl .clg{font-size:22px;line-height:30px}
+.cl .clf.big .clw textarea,.cl .clf.big .clg{font-size:26px;line-height:34px}
+.cl .readas{flex-direction:column;gap:0}
+}
+@media (prefers-reduced-motion:reduce){.cl .band .frame{transition:none}}
