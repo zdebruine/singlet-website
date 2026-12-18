@@ -13,6 +13,13 @@ retrieved was responsive to the user's query", "a big long list of studies does 
 section should span the full viewer height", "not mention pricing for now", "you should not mention .s1
 anywhere". How pages are scored against comparable sites is in `docs/DESIGN-LAB.md`.
 
+**2026-12-18 (owner): the home page follows the search page's redesign ("the clearing").** It is the search page before
+anything is asked: the same field alone in its band (`src/components/find/Clearing.tsx`), which changes nothing while you type
+and hands the description to `/search` on Return. Under it are three live numbers, the ways in (Search, Explore, the Claude
+connector, Python and R, Docs, Blog) as plain links, the license and the citation (`src/pages/Home.tsx`). The example questions,
+the atlas figure with its tags, the assistants' marks and the count-up are gone from the page. Black and white, the palette
+follows the operating system, and the teal stays with the logo and the focus line. The entries below are the history.
+
 **2026-12-11 (owner): connector first.** The hero is the promise in large type ("Every public single-cell study,
 reprocessed one way and ready for your AI.") beside the logo's tile field, with one button down to `#connect`. The page then
 runs: connect your AI (three steps: add the connector, sign in with Google or GitHub, ask; the first sign-in creates the free
