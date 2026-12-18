@@ -22,6 +22,10 @@ import "@/styles/home.css";
 const VOCAB_FIELDS = ["cell_type", "tissue", "disease", "organism", "sex", "assay", "sample_source", "development_stage", "cell_line"];
 const EXTRA_WORDS = ["human", "mouse", "healthy", "donors", "patients", "without", "excluding", "versus", "compared"];
 
+/** A touch keyboard has no Tab or arrow key to take a finished word with, so the field offers none there. */
+const touchOnly = () => typeof window !== "undefined" && !!window.matchMedia?.("(pointer: coarse)").matches;
+const NO_WORDS: readonly string[] = [];
+
 type SnapFields = Record<string, { label: string; cells: number }[]>;
 
 /** The words the field finishes, from the atlas snapshot made at build time; fetched the first time the field is used. */
@@ -29,7 +33,7 @@ function useVocab(): [readonly string[], () => void] {
   const [vocab, setVocab] = useState<readonly string[]>(EXTRA_WORDS);
   const [asked, setAsked] = useState(false);
   const load = useCallback(() => {
-    if (asked) return;
+    if (asked || touchOnly()) return;
     setAsked(true);
     void import("@/generated/atlas-snapshot.json").then((m) => {
       const fields = ((m.default ?? m) as unknown as { fields: SnapFields }).fields;
@@ -71,7 +75,7 @@ const Home = () => {
           <section className="band empty" aria-label="Describe the cells" onFocus={loadVocab}>
             <div className="frame">
               <h1>Public human single-cell studies from GEO, reprocessed and labeled with one pipeline.</h1>
-              <Clearing value={text} asked="" onChange={setText} onSubmit={submit} vocab={vocab} label="Describe the cells you need" big />
+              <Clearing value={text} asked="" onChange={setText} onSubmit={submit} vocab={touchOnly() ? NO_WORDS : vocab} label="Describe the cells you need" big />
               <div className="under">
                 <p className="hm-key">Press Return to search.</p>
                 <button type="button" className="hm-go lnk" onClick={submit} disabled={!text.trim()}>

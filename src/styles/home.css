@@ -1,6 +1,8 @@
 /* The home page (src/pages/Home.tsx): the search page's empty band, then three quiet rows. Scoped under .cl.hm. The tokens and
-   the field come from clearing-shared.css; the band and the frame come from clearing.css, so the field sits where the search page
-   puts it. A row's title sits in the column the search page gives its filters, so the words under the field start where the field does. */
+   the field come from clearing-shared.css, the band from clearing.css. The frame is as wide as the navbar and the footer, so a row's
+   title starts under the logo; it sits in the column the search page gives its filters, and the words beside it start where the
+   field does. */
+.fx.cl.hm .frame{width:min(1176px,calc(100% - 64px))}
 .cl.hm .band.empty .frame{padding-top:15vh;padding-bottom:13vh}
 .cl.hm .band h1{max-width:44em;margin-bottom:18px;font:400 17px/26px "IBM Plex Sans",sans-serif;color:var(--ink)}
 .cl.hm .under{display:flex;justify-content:space-between;gap:16px;color:var(--ink3)}
@@ -20,16 +22,17 @@
 .cl.hm .hm-ways{list-style:none;max-width:760px}
 .cl.hm .hm-ways li{display:grid;grid-template-columns:168px minmax(0,1fr);gap:0 24px;padding:9px 0;border-top:1px solid var(--hair);font-size:15px;line-height:24px}
 .cl.hm .hm-ways li:last-child{border-bottom:1px solid var(--hair)}
-.cl.hm .hm-ways a{justify-self:start;color:var(--ink);text-decoration-color:var(--ink4);text-underline-offset:4px}
+.cl.hm .hm-ways li > a{justify-self:start;color:var(--ink);text-decoration-color:var(--ink4);text-underline-offset:4px}
 .cl.hm .hm-ways span{color:var(--ink2)}
-.cl.hm .hm-ways code{font:400 13px/24px "IBM Plex Mono",monospace;color:var(--ink);overflow-wrap:anywhere}
-.cl.hm .hm-ways .cp{margin:0 2px;padding:0 3px;vertical-align:middle;color:var(--ink3)}
+.cl.hm .hm-ways code{font:400 13px/20px "IBM Plex Mono",monospace;color:var(--ink);overflow-wrap:anywhere}
+.cl.hm .hm-ways .cp{padding:0 4px;line-height:13px;vertical-align:-2px;color:var(--ink3)}
 .cl.hm .hm-row .hm-citation{color:var(--ink3);font-size:13px;line-height:20px}
 
 @media (max-width:1080px){
 .cl.hm .hm-row{grid-template-columns:200px minmax(0,1fr);gap:0 28px}
 }
 @media (max-width:760px){
+.fx.cl.hm .frame{width:calc(100% - 40px)}
 .cl.hm .band.empty .frame{padding-top:9vh;padding-bottom:7vh}
 .cl.hm .band h1{margin-bottom:22px;font-size:16px;line-height:24px}
 .cl.hm .under{align-items:center;min-height:44px;margin-top:4px}
@@ -41,5 +44,5 @@
 .cl.hm .hm-stats{gap:0;justify-content:space-between}
 .cl.hm .hm-stats dd{font-size:26px;line-height:32px}
 .cl.hm .hm-ways li{grid-template-columns:1fr;padding:11px 0}
-.cl.hm .hm-ways a{min-height:28px}
+.cl.hm .hm-ways li > a{min-height:28px}
 }
