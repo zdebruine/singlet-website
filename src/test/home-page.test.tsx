@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { fireEvent, render, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { seedLandingQueries } from "@/lib/snapshot";
@@ -17,7 +17,6 @@ import { ASK, completion } from "../components/find/Clearing";
 import { FILTER_GROUPS } from "../components/find/Filters";
 import { FIELDS, noChoices, type Cube } from "@/lib/cube";
 import { describeFields } from "@/lib/choices";
-import { FIGURE_LABELS } from "@/components/landing/AtlasFigure";
 import DocsSearch from "../pages/DocsSearch";
 import DocsProcessing from "../pages/DocsProcessing";
 import DocsLabels from "../pages/DocsLabels";
@@ -67,96 +66,79 @@ function renderHome() {
   );
 }
 
-// The home page (UX review, 2026-12-15, round 6): two screens. One line of promise, one box, three questions to try, beside the atlas
-// by cell type (a wheel) or by any other label it standardizes (all tagged), each in its own form; then three numbers, where the cells
-// go, with the assistants' and languages' marks, and the citation. A question, or a click on a value, lands on /search.
+// The home page is the search page before anything is asked (owner, 2026-12-18): the same field alone in its band, which changes
+// nothing while you type and hands the description to /search on Return. Under it: three live numbers, the ways in, the license
+// and the citation. No example questions, figure, tags, pills or marks.
 describe("home page", () => {
-  it("opens on one heading and one box, and a question lands on the search page", () => {
+  it("opens on the search page's field, and Return hands the description to the search page", () => {
     const { container, getByTestId } = renderHome();
-    expect([...container.querySelectorAll("h1")].map((h) => h.textContent)).toEqual(["Ask for cells."]);
-    const box = container.querySelector("textarea#ask") as HTMLTextAreaElement;
-    expect(box).not.toBeNull();
-    expect(container.querySelector("button[type=submit]")?.hasAttribute("disabled")).toBe(true);
+    expect([...container.querySelectorAll("h1")].map((h) => h.textContent)).toEqual(["Public human single-cell studies from GEO, reprocessed and labeled with one pipeline."]);
+    expect(container.querySelector(".fx.cl .band.empty .clf.big")).not.toBeNull();
+    const boxes = container.querySelectorAll("textarea");
+    expect(boxes).toHaveLength(1);
+    const box = boxes[0];
+    expect(box.getAttribute("aria-label")).toBe("Describe the cells you need");
+    expect(box.getAttribute("rows")).toBe("1");
+    // nothing to hand over yet
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(container.querySelector("[data-testid=landed]")).toBeNull();
+    // typing stays on the page
     fireEvent.change(box, { target: { value: "microglia in mouse brain" } });
-    fireEvent.submit(box.closest("form")!);
+    expect(container.querySelector("[data-testid=landed]")).toBeNull();
+    fireEvent.keyDown(box, { key: "Enter" });
     expect(getByTestId("landed").textContent).toBe("?q=microglia%20in%20mouse%20brain");
   });
 
-  it("offers three questions to try, each a search", () => {
-    const { container } = renderHome();
-    const tries = [...container.querySelectorAll("a.hp-try-q")] as HTMLAnchorElement[];
-    expect(tries).toHaveLength(3);
-    for (const a of tries) expect(a.getAttribute("href")).toMatch(/^\/search\?q=/);
-  });
-
-  it("tags every standardized label and draws each in its own form; hovering reads a value out, a click asks for it", async () => {
-    // reduced motion draws the figure in place at once; the sweep would race waitFor on a slow runner
-    const mm = window.matchMedia;
-    window.matchMedia = ((q: string) => ({ ...mm(q), matches: q.includes("prefers-reduced-motion") })) as typeof window.matchMedia;
-    onTestFinished(() => { window.matchMedia = mm; });
+  it("has a Search control for screens without a Return key", () => {
     const { container, getByTestId } = renderHome();
-    expect(container.querySelector(".hp-eyebrow")).toBeNull();
-    // cell type: the wheel of its tree
-    await waitFor(() => expect(container.querySelectorAll(".cw-arc").length).toBeGreaterThan(100));
-    expect(container.querySelector(".cw-mid")?.textContent).toMatch(/^\d+(\.\d)?Mhuman cellsby cell type$/);
-    // a tag for every field the search page filters on but the three about the study and file, with age and year; none hidden behind a menu
-    const tags = [...container.querySelectorAll('[role="tablist"][aria-label="Show the atlas by"] [role="tab"]')] as HTMLButtonElement[];
-    expect(tags.map((t) => t.textContent)).toEqual(FIGURE_LABELS.map((l) => l.name));
-    expect(new Set(tags.map((t) => t.textContent))).toEqual(new Set([...FIELDS.filter((f) => !["sample_size", "publication", "also_in"].includes(f.key)).map((f) => f.title), "Age", "Year"]));
-    const tag = (name: string) => tags.find((t) => t.textContent === name)!;
-    // many values: ranked bars, the rest on one line
-    fireEvent.click(tag("Tissue"));
-    expect(tag("Tissue").getAttribute("aria-selected")).toBe("true");
-    const read = () => container.querySelector(".af-read")?.textContent;
-    expect(read()).toMatch(/^[\d.]+Mcells by tissue · [\d.]+M not recorded$/);
-    const bars = [...container.querySelectorAll(".af-bars a")] as HTMLAnchorElement[];
-    expect(bars.length).toBe(10);
-    expect(bars[0].querySelector(".af-n")?.textContent).toBe("blood");
-    expect(container.querySelector(".af-bars .af-rest")?.textContent).toMatch(/^\d+ more/);
-    fireEvent.pointerEnter(bars[0]);
-    expect(read()).toMatch(/^blood[\d.]+M cells · [\d.]+% of [\d.]+M$/);
-    // values in order: columns
-    fireEvent.click(tag("Age"));
-    expect(container.querySelectorAll(".af-cols li").length).toBeGreaterThanOrEqual(10);
-    expect(container.querySelector(".af-cols .af-n")?.textContent).toBe("before birth");
-    // a few values: one bar split into them
-    fireEvent.click(tag("Sex"));
-    expect([...container.querySelectorAll(".af-legend span")].map((x) => x.textContent)).toEqual(["male", "female", "ambiguous"]);
-    expect(container.querySelectorAll(".af-seg a")).toHaveLength(3);
-    // a click asks the search page
-    fireEvent.click(tag("Tissue"));
-    fireEvent.click(container.querySelector(".af-bars a")!);
-    expect(getByTestId("landed").textContent).toBe("?q=cells%20from%20blood");
+    const go = container.querySelector(".band button.hm-go") as HTMLButtonElement;
+    expect(go.disabled).toBe(true);
+    fireEvent.change(container.querySelector("textarea")!, { target: { value: "T cells in blood" } });
+    expect(go.disabled).toBe(false);
+    fireEvent.click(go);
+    expect(getByTestId("landed").textContent).toBe("?q=T%20cells%20in%20blood");
   });
 
   it("shows the atlas's numbers, live, and few words", () => {
     const { container } = renderHome();
-    const stats = [...container.querySelectorAll(".hp-stats-row > div")].map((d) => [d.querySelector("dt")?.textContent, d.querySelector("dd")?.textContent]);
+    const stats = [...container.querySelectorAll(".hm-stats > div")].map((d) => [d.querySelector("dt")?.textContent, d.querySelector("dd")?.textContent]);
     expect(stats.map(([t]) => t)).toEqual(["cells", "studies", "samples"]);
     for (const [, n] of stats) expect(n).toMatch(/^\d[\d,.]*M?$/);
-    // the words a visitor reads (the figure's list for screen readers aside)
-    const main = container.querySelector("main")!.cloneNode(true) as HTMLElement;
-    main.querySelectorAll(".sr-only").forEach((e) => e.remove());
-    const words = (main.textContent ?? "").split(/\s+/).filter(Boolean).length;
-    expect(words).toBeLessThan(300);
+    const words = (container.querySelector("main")!.textContent ?? "").split(/\s+/).filter(Boolean).length;
+    expect(words).toBeLessThan(140);
   });
 
-  it("names where the cells go, with the assistants and languages", () => {
+  it("lists the ways in as plain links, with the connector address and the install line", () => {
     const { container } = renderHome();
-    const names = [...container.querySelectorAll('ul[aria-label="Works with"] li')].map((s) => s.textContent);
-    expect(container.querySelectorAll(".hp-way-marks svg").length).toBeGreaterThanOrEqual(7);
-    for (const n of ["Claude", "ChatGPT", "Gemini", "Cursor", "Python", "R"]) expect(names).toContain(n);
+    const ways = [...container.querySelectorAll("#get-started .hm-ways li > a")] as HTMLAnchorElement[];
+    expect(ways.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+      ["Search", "/search"],
+      ["Explore", "/explore"],
+      ["Claude connector", "/docs/mcp"],
+      ["Python and R", "/docs#install"],
+      ["Docs", "/docs"],
+      ["Blog", "/blog/"],
+    ]);
     expect(container.querySelector("#get-started")?.textContent).toMatch(/https:\/\/singlet\.bio\/mcp/);
     expect(container.querySelector("#get-started")?.textContent).toMatch(/pip install singlet/);
   });
 
-  it("keeps the anchors the navbar and footer link to, and says how to cite it", () => {
+  it("keeps the anchors the navbar and footer link to, and says the license and how to cite it", () => {
     const { container } = renderHome();
     expect(container.querySelector("#get-started")).not.toBeNull();
     const cite = container.querySelector("#cite")?.textContent ?? "";
+    expect(cite).toMatch(/CC0/);
     expect(cite).toMatch(/DeBruine/);
     expect(cite).toMatch(/singlet\.bio/);
-    expect(container.textContent).not.toMatch(/research preview|keyword|\$\d/i);
+    expect(container.querySelector('#cite a[href="/data-license"]')).not.toBeNull();
+  });
+
+  it("has no example questions, figure, tags, pills, marks or preview labels", () => {
+    const { container } = renderHome();
+    const main = container.querySelector("main")!;
+    expect(main.querySelector('[role="tablist"], [role="tab"], .pill, figure, img, .site-live')).toBeNull();
+    expect(main.querySelector('a[href^="/search?q="]')).toBeNull();
+    expect(container.textContent).not.toMatch(/research preview|keyword|beta|alpha|\$\d/i);
   });
 });
 
