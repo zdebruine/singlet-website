@@ -1,45 +1,45 @@
-/* The home page (src/pages/Home.tsx): the search page's empty band, then three quiet rows. Scoped under .fx.cl.hm, on top of
-   finder.css and clearing.css, whose field, colors and type it uses unchanged. A row's title sits in the column the search page
-   gives its filters, so the words under the field start where the field does. */
-.hm .band.empty .frame{padding-top:15vh;padding-bottom:13vh}
-.hm .band h1{max-width:44em;margin-bottom:18px;font:400 17px/26px "IBM Plex Sans",sans-serif;color:var(--ink)}
-.hm .under{display:flex;justify-content:space-between;gap:16px;color:var(--ink3)}
-.hm .hm-go{display:none;color:var(--ink)}
+/* The home page (src/pages/Home.tsx): the search page's empty band, then three quiet rows. Scoped under .cl.hm. The tokens and
+   the field come from clearing-shared.css; the band and the frame come from clearing.css, so the field sits where the search page
+   puts it. A row's title sits in the column the search page gives its filters, so the words under the field start where the field does. */
+.cl.hm .band.empty .frame{padding-top:15vh;padding-bottom:13vh}
+.cl.hm .band h1{max-width:44em;margin-bottom:18px;font:400 17px/26px "IBM Plex Sans",sans-serif;color:var(--ink)}
+.cl.hm .under{display:flex;justify-content:space-between;gap:16px;color:var(--ink3)}
+.cl.hm .hm-go{display:none;color:var(--ink)}
 
-.hm .hm-body{padding:8px 0 40px}
-.hm .hm-row{display:grid;grid-template-columns:232px minmax(0,1fr);gap:0 40px;padding-top:44px}
-.hm .hm-row h2{font:400 13px/24px "IBM Plex Sans",sans-serif;color:var(--ink3)}
-.hm .hm-row p{max-width:44em;font-size:15px;line-height:24px;color:var(--ink2)}
-.hm .hm-row p + p{margin-top:6px}
+.cl.hm .hm-body{padding:8px 0 40px}
+.cl.hm .hm-row{display:grid;grid-template-columns:232px minmax(0,1fr);gap:0 40px;padding-top:44px}
+.cl.hm .hm-row h2{font:400 13px/24px "IBM Plex Sans",sans-serif;color:var(--ink3)}
+.cl.hm .hm-row p{max-width:44em;font-size:15px;line-height:24px;color:var(--ink2)}
+.cl.hm .hm-row p + p{margin-top:6px}
 
-.hm .hm-stats{display:flex;gap:64px}
-.hm .hm-stats dd{font:400 34px/40px "IBM Plex Sans",sans-serif;letter-spacing:-.4px;color:var(--ink);font-variant-numeric:tabular-nums}
-.hm .hm-stats dt{margin-top:2px;font-size:13px;line-height:18px;color:var(--ink3)}
-.hm .hm-row .hm-note{margin-top:14px;font-size:13px;line-height:20px;color:var(--ink3)}
+.cl.hm .hm-stats{display:flex;gap:64px}
+.cl.hm .hm-stats dd{font:400 34px/40px "IBM Plex Sans",sans-serif;letter-spacing:-.4px;color:var(--ink);font-variant-numeric:tabular-nums}
+.cl.hm .hm-stats dt{margin-top:2px;font-size:13px;line-height:18px;color:var(--ink3)}
+.cl.hm .hm-row .hm-note{margin-top:14px;font-size:13px;line-height:20px;color:var(--ink3)}
 
-.hm .hm-ways{list-style:none;max-width:760px}
-.hm .hm-ways li{display:grid;grid-template-columns:168px minmax(0,1fr);gap:0 24px;padding:9px 0;border-top:1px solid var(--hair);font-size:15px;line-height:24px}
-.hm .hm-ways li:last-child{border-bottom:1px solid var(--hair)}
-.hm .hm-ways a{justify-self:start;color:var(--ink);text-decoration-color:var(--ink4);text-underline-offset:4px}
-.hm .hm-ways span{color:var(--ink2)}
-.hm .hm-ways code{font:400 13px/24px "IBM Plex Mono",monospace;color:var(--ink);overflow-wrap:anywhere}
-.hm .hm-ways .cp{margin:0 2px;padding:0 3px;vertical-align:middle;color:var(--ink3)}
-.hm .hm-row .hm-citation{color:var(--ink3);font-size:13px;line-height:20px}
+.cl.hm .hm-ways{list-style:none;max-width:760px}
+.cl.hm .hm-ways li{display:grid;grid-template-columns:168px minmax(0,1fr);gap:0 24px;padding:9px 0;border-top:1px solid var(--hair);font-size:15px;line-height:24px}
+.cl.hm .hm-ways li:last-child{border-bottom:1px solid var(--hair)}
+.cl.hm .hm-ways a{justify-self:start;color:var(--ink);text-decoration-color:var(--ink4);text-underline-offset:4px}
+.cl.hm .hm-ways span{color:var(--ink2)}
+.cl.hm .hm-ways code{font:400 13px/24px "IBM Plex Mono",monospace;color:var(--ink);overflow-wrap:anywhere}
+.cl.hm .hm-ways .cp{margin:0 2px;padding:0 3px;vertical-align:middle;color:var(--ink3)}
+.cl.hm .hm-row .hm-citation{color:var(--ink3);font-size:13px;line-height:20px}
 
 @media (max-width:1080px){
-.hm .hm-row{grid-template-columns:200px minmax(0,1fr);gap:0 28px}
+.cl.hm .hm-row{grid-template-columns:200px minmax(0,1fr);gap:0 28px}
 }
 @media (max-width:760px){
-.hm .band.empty .frame{padding-top:9vh;padding-bottom:7vh}
-.hm .band h1{margin-bottom:22px;font-size:16px;line-height:24px}
-.hm .under{align-items:center;min-height:44px;margin-top:4px}
-.hm .hm-key{display:none}
-.hm .hm-go{display:inline-flex;align-items:center;min-height:44px;margin-left:auto;font-size:15px}
-.hm .hm-body{padding-top:0}
-.hm .hm-row{display:block;padding-top:36px}
-.hm .hm-row h2{margin-bottom:8px}
-.hm .hm-stats{gap:0;justify-content:space-between}
-.hm .hm-stats dd{font-size:26px;line-height:32px}
-.hm .hm-ways li{grid-template-columns:1fr;padding:11px 0}
-.hm .hm-ways a{min-height:28px}
+.cl.hm .band.empty .frame{padding-top:9vh;padding-bottom:7vh}
+.cl.hm .band h1{margin-bottom:22px;font-size:16px;line-height:24px}
+.cl.hm .under{align-items:center;min-height:44px;margin-top:4px}
+.cl.hm .hm-key{display:none}
+.cl.hm .hm-go{display:inline-flex;align-items:center;min-height:44px;margin-left:auto;font-size:15px}
+.cl.hm .hm-body{padding-top:0}
+.cl.hm .hm-row{display:block;padding-top:36px}
+.cl.hm .hm-row h2{margin-bottom:8px}
+.cl.hm .hm-stats{gap:0;justify-content:space-between}
+.cl.hm .hm-stats dd{font-size:26px;line-height:32px}
+.cl.hm .hm-ways li{grid-template-columns:1fr;padding:11px 0}
+.cl.hm .hm-ways a{min-height:28px}
 }

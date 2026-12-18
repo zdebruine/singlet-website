@@ -10,6 +10,7 @@ import { CITATION } from "@/lib/site-facts";
 import { millions } from "../../functions/_shared/home-totals";
 import "@/styles/palette.css";
 import "@/styles/finder.css";
+import "@/styles/clearing-shared.css";
 import "@/styles/clearing.css";
 import "@/styles/home.css";
 
