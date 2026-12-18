@@ -1,0 +1,240 @@
+<!--
+  MOCK A: THE QUIET INSTRUMENT
+
+  Bet:      Users want every dimension visible and in a fixed place. The page is a list of
+            named groups (one group is the ordinary case, two is a comparison) over a table.
+            Available filters live only in the left rail, as text with coverage. Set filters
+            live only in the main column, written out as the definition of a group. The two
+            never share a shape, so they cannot be confused.
+  Gives up: Horizontal room for the table (296px goes to the rail), and any sense of a
+            guided first step. Nothing here tells a newcomer where to begin.
+  Riskiest: 26 rows of rail is a lot on a first visit, and on narrow screens the rail has
+            to collapse into something, which brings back the overlay it replaced.
+  Light:    This is a reading and comparing surface used next to papers and notebooks.
+            Dark hairline tables lose the fine greys that carry the coverage layer.
+  Mock notes: unfiltered study rows and per-study group B figures were not supplied, so the
+            empty-state table uses placeholder bars and the per-group columns are not drawn.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mock A: the quiet instrument</title>
+<style>
+:root{--ink:#15171c;--ink2:#474d5b;--ink3:#8a909d;--line:#e4e6eb;--line2:#eff0f3;--bg:#fff;--side:#fafafb;--a:#1f4fd8;--b:#b4530f;
+--sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#cfd2d8;font:13px/1.45 var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+.divider{width:1440px;margin:0 auto;padding:11px 24px;font:11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#4b4f58}
+.frame{width:1440px;height:900px;margin:0 auto;background:var(--bg);overflow:hidden;display:grid;grid-template-rows:44px 1fr}
+.top{display:flex;align-items:center;gap:28px;padding:0 20px;border-bottom:1px solid var(--line)}
+.top .wm{font-weight:650;font-size:15px;letter-spacing:-.01em}
+.top a{color:var(--ink2)}.top a.on{color:var(--ink)}
+.top .sp{flex:1}.top .rp{color:var(--ink3);font-size:12px}
+.body{display:grid;grid-template-columns:296px 1fr;min-height:0}
+
+/* rail: dimensions you could explore */
+.rail{background:var(--side);border-right:1px solid var(--line);overflow:hidden}
+.rail .find{height:40px;display:flex;align-items:center;padding:0 20px;border-bottom:1px solid var(--line);color:var(--ink3)}
+.rail h4{margin:0;height:26px;padding:8px 20px 0;font:500 11px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);display:flex;justify-content:space-between}
+.rail h4 span{letter-spacing:0;text-transform:none}
+.f{display:grid;grid-template-columns:1fr 44px 32px;align-items:center;gap:10px;height:23px;padding:0 20px}
+.f:hover{background:#f0f1f4}
+.f i,.v i{height:2px;background:var(--line);position:relative}
+.f i::after,.v i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--c);background:var(--ink3)}
+.f b,.v b{font-weight:400;color:var(--ink3);text-align:right;font-size:12px}
+.f.set{box-shadow:inset 2px 0 0 var(--ink)}.f.set span{font-weight:600}
+.setv{padding:0 20px 3px;height:18px;line-height:15px;font-size:12px;color:var(--ink2);box-shadow:inset 2px 0 0 var(--ink);display:flex;justify-content:space-between}
+.setv a{color:var(--ink3)}
+.open{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-bottom:8px;margin:2px 0}
+.open .f span{font-weight:600}
+.open .note{padding:0 20px 4px;font-size:12px;color:var(--ink2)}
+.open .vf{margin:2px 20px 4px;height:26px;line-height:26px;border-bottom:1px solid var(--ink3);color:var(--ink3);font-size:12px}
+.v{display:grid;grid-template-columns:1fr 60px 40px;align-items:center;gap:10px;height:22px;padding:0 20px;font-size:12.5px}
+.v.nc span{color:var(--ink3)}
+
+/* main: the groups, then their studies */
+.main{padding:18px 28px 0;min-width:0}
+.q{display:flex;align-items:baseline;gap:16px;height:42px;border-bottom:1px solid var(--ink);font-size:17px;letter-spacing:-.005em}
+.q .ph{color:var(--ink3)}.q .sp{flex:1}.q small{font-size:12px;color:var(--ink3);letter-spacing:0}
+.groups{margin-top:18px}
+.g{display:grid;grid-template-columns:22px 1fr 150px 110px 100px;align-items:baseline;column-gap:12px}
+.g.h{font-size:12px;color:var(--ink3);height:24px;border-bottom:1px solid var(--line)}
+.g.row{padding:9px 0 3px}
+.g .L{font:600 13px var(--mono)}.g .L.a{color:var(--a)}.g .L.b{color:var(--b)}
+.g .nm{font-weight:600;font-size:14px}
+.g .r{text-align:right}.g .big{font-size:20px;font-weight:600;letter-spacing:-.015em}
+.g .md{font-size:14px}
+.g.add{color:var(--ink3);padding:8px 0 10px;border-bottom:1px solid var(--line)}
+.def{display:grid;grid-template-columns:22px 96px 170px 1fr 60px;column-gap:12px;height:23px;align-items:baseline;font-size:13px}
+.def .k{color:var(--ink3)}.def .p{color:var(--ink2);font-size:12px}.def .x{color:var(--ink3);font-size:12px;text-align:right}
+.sep{border-bottom:1px solid var(--line2);margin-top:8px}
+.views{display:flex;gap:26px;align-items:baseline;height:38px;margin-top:6px;border-bottom:1px solid var(--line);font-size:13px}
+.views .lab{color:var(--ink3)}
+.views a{color:var(--ink2);height:38px;line-height:38px}.views a b{font-weight:400;color:var(--ink3);margin-left:5px}
+.views a.on{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--ink)}
+.bar{display:flex;align-items:baseline;gap:22px;height:40px;margin-top:10px}
+.bar .n{font-weight:600}.bar .sp{flex:1}.bar a{color:var(--ink2)}.bar a.c{color:var(--ink3)}
+.bar a:hover,.views a:hover,.def .x:hover{color:var(--ink);text-decoration:underline}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-weight:500;font-size:12px;color:var(--ink3);text-align:left;height:28px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:0 12px 0 0}
+td{height:31px;border-bottom:1px solid var(--line2);padding:0 12px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r{text-align:right}th.r,td.r{padding:0 0 0 12px}
+td.id{font:12px var(--mono);color:var(--ink2)}td.m{color:var(--ink2)}td .more{color:var(--ink3)}
+tr.pl td::before{content:"";display:block;height:6px;width:var(--w,60%);background:#eceef1}
+tr.pl td.r::before{margin-left:auto}
+.pg{display:flex;gap:22px;height:40px;align-items:center;color:var(--ink2);font-size:12px}.pg .sp{flex:1}.pg .d{color:var(--ink3)}
+.mock{font:11px var(--mono);color:var(--ink3);margin-top:4px}
+</style>
+</head>
+<body>
+
+<div class="divider">A &middot; Empty state &middot; Cell type opened in place</div>
+<div class="frame">
+  <div class="top"><span class="wm">singlet</span><a class="on" href="#">Search</a><a href="#">Docs</a><a href="#">About</a><span class="sp"></span><span class="rp">Research preview</span></div>
+  <div class="body">
+    <div class="rail">
+      <div class="find">Find a filter or a value</div>
+      <h4>Donor <span>cells with a value</span></h4>
+      <div class="f"><span>Species</span><i style="--c:100%"></i><b>all</b></div>
+      <div class="f"><span>Disease</span><i style="--c:16%"></i><b>16%</b></div>
+      <div class="f"><span>Donor status</span><i style="--c:16%"></i><b>16%</b></div>
+      <div class="f"><span>Sex</span><i style="--c:100%"></i><b>all</b></div>
+      <div class="f"><span>Age and stage</span><i style="--c:16%"></i><b>16%</b></div>
+      <div class="f"><span>Ancestry</span><i style="--c:84%"></i><b>84%</b></div>
+      <div class="f"><span>Ancestry as stated</span><i style="--c:3%"></i><b>3%</b></div>
+      <h4>Cells and sample</h4>
+      <div class="open">
+        <div class="f"><span>Cell type</span><i style="--c:98%"></i><b>98%</b></div>
+        <div class="note">Called for 98% of cells, from expression. Choosing a value leaves out cells with none.</div>
+        <div class="vf">Find a cell type, e.g. treg</div>
+        <div class="v"><span>hematopoietic cell</span><i style="--c:100%"></i><b>70M</b></div>
+        <div class="v"><span>epithelial cell</span><i style="--c:39%"></i><b>27M</b></div>
+        <div class="v"><span>neural cell</span><i style="--c:34%"></i><b>24M</b></div>
+        <div class="v"><span>cultured cell</span><i style="--c:30%"></i><b>21M</b></div>
+        <div class="v"><span>stromal cell</span><i style="--c:26%"></i><b>18M</b></div>
+        <div class="v"><span>endothelial cell</span><i style="--c:6.4%"></i><b>4.5M</b></div>
+        <div class="v"><span>muscle cell</span><i style="--c:6%"></i><b>4.2M</b></div>
+        <div class="v"><span>melanocyte</span><i style="--c:1.2%"></i><b>852k</b></div>
+        <div class="v"><span>germ cell</span><i style="--c:.4%"></i><b>244k</b></div>
+        <div class="v nc"><span>not called</span><i style="--c:4%"></i><b>2.8M</b></div>
+      </div>
+      <div class="f"><span>Tissue</span><i style="--c:56%"></i><b>56%</b></div>
+      <div class="f"><span>Sample source</span><i style="--c:73%"></i><b>73%</b></div>
+      <div class="f"><span>Sorted population</span><i style="--c:23%"></i><b>23%</b></div>
+      <div class="f"><span>Cell line</span><i style="--c:6%"></i><b>6%</b></div>
+      <div class="f"><span>Tumor sample</span><i style="--c:2%"></i><b>2%</b></div>
+      <div class="f"><span>Sampled site</span><i style="--c:7%"></i><b>7%</b></div>
+      <h4>Perturbation</h4>
+      <div class="f"><span>Perturbed or control</span><i style="--c:33%"></i><b>33%</b></div>
+      <div class="f"><span>Perturbation type</span><i style="--c:34%"></i><b>34%</b></div>
+      <div class="f"><span>Perturbation agent</span><i style="--c:21%"></i><b>21%</b></div>
+      <div class="f"><span>Kind of control</span><i style="--c:34%"></i><b>34%</b></div>
+    </div>
+    <div class="main">
+      <div class="q"><span class="ph">Describe the cells you want, for example microglia from the human brain</span><span class="sp"></span><small>Enter</small></div>
+      <div class="groups">
+        <div class="g h"><span></span><span>Group</span><span class="r">Cells</span><span class="r">Samples</span><span class="r">Studies</span></div>
+        <div class="g row"><span class="L a">A</span><span class="nm">All cells <span style="font-weight:400;color:var(--ink3);font-size:13px;margin-left:8px">no constraints set</span></span><span class="r big">167,068,212</span><span class="r md">23,930</span><span class="r md">3,221</span></div>
+        <div class="sep"></div>
+        <div class="g add"><span class="L">B</span><span>Add a second group to compare with A</span></div>
+      </div>
+      <div class="bar"><span class="n">3,221 studies</span><span class="sp"></span><a href="#">Download</a><a href="#">Load in Python or R</a><a href="#">Analyze with AI</a><a class="c" href="#">Columns</a></div>
+      <table>
+        <colgroup><col style="width:104px"><col><col style="width:150px"><col style="width:180px"><col style="width:110px"><col style="width:80px"><col style="width:80px"></colgroup>
+        <tr><th>Study</th><th>Title</th><th>Tissue</th><th>Disease</th><th>Assay</th><th class="r">Samples</th><th class="r">Cells &darr;</th></tr>
+        <tr class="pl"><td style="--w:74%"></td><td style="--w:71%"></td><td style="--w:40%"></td><td style="--w:55%"></td><td style="--w:66%"></td><td class="r" style="--w:30%"></td><td class="r" style="--w:52%"></td></tr>
+        <tr class="pl"><td style="--w:74%"></td><td style="--w:48%"></td><td style="--w:62%"></td><td style="--w:30%"></td><td style="--w:66%"></td><td class="r" style="--w:22%"></td><td class="r" style="--w:52%"></td></tr>
+        <tr class="pl"><td style="--w:74%"></td><td style="--w:83%"></td><td style="--w:34%"></td><td style="--w:0"></td><td style="--w:66%"></td><td class="r" style="--w:30%"></td><td class="r" style="--w:44%"></td></tr>
+        <tr class="pl"><td style="--w:74%"></td><td style="--w:56%"></td><td style="--w:50%"></td><td style="--w:68%"></td><td style="--w:60%"></td><td class="r" style="--w:22%"></td><td class="r" style="--w:44%"></td></tr>
+        <tr class="pl"><td style="--w:74%"></td><td style="--w:66%"></td><td style="--w:40%"></td><td style="--w:42%"></td><td style="--w:66%"></td><td class="r" style="--w:30%"></td><td class="r" style="--w:44%"></td></tr>
+        <tr class="pl"><td style="--w:74%"></td><td style="--w:39%"></td><td style="--w:70%"></td><td style="--w:0"></td><td style="--w:60%"></td><td class="r" style="--w:14%"></td><td class="r" style="--w:44%"></td></tr>
+        <tr class="pl"><td style="--w:74%"></td><td style="--w:77%"></td><td style="--w:34%"></td><td style="--w:50%"></td><td style="--w:66%"></td><td class="r" style="--w:22%"></td><td class="r" style="--w:36%"></td></tr>
+        <tr class="pl"><td style="--w:74%"></td><td style="--w:60%"></td><td style="--w:46%"></td><td style="--w:36%"></td><td style="--w:66%"></td><td class="r" style="--w:22%"></td><td class="r" style="--w:36%"></td></tr>
+        <tr class="pl"><td style="--w:74%"></td><td style="--w:52%"></td><td style="--w:40%"></td><td style="--w:0"></td><td style="--w:60%"></td><td class="r" style="--w:30%"></td><td class="r" style="--w:36%"></td></tr>
+        <tr class="pl"><td style="--w:74%"></td><td style="--w:69%"></td><td style="--w:58%"></td><td style="--w:62%"></td><td style="--w:66%"></td><td class="r" style="--w:14%"></td><td class="r" style="--w:36%"></td></tr>
+        <tr class="pl"><td style="--w:74%"></td><td style="--w:44%"></td><td style="--w:40%"></td><td style="--w:28%"></td><td style="--w:66%"></td><td class="r" style="--w:22%"></td><td class="r" style="--w:36%"></td></tr>
+      </table>
+      <div class="pg"><span>1 to 25 of 3,221</span><span class="sp"></span><span>Rows 25</span><span class="d">Previous</span><span>Next</span></div>
+      <div class="mock">Mock note: unfiltered study rows were not supplied, so rows are drawn as placeholders.</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider">A &middot; Result state &middot; microglia from the human brain, with a second group</div>
+<div class="frame">
+  <div class="top"><span class="wm">singlet</span><a class="on" href="#">Search</a><a href="#">Docs</a><a href="#">About</a><span class="sp"></span><span class="rp">Research preview</span></div>
+  <div class="body">
+    <div class="rail">
+      <div class="find">Find a filter or a value</div>
+      <h4>Donor <span>cells with a value</span></h4>
+      <div class="f set"><span>Species</span><i style="--c:100%"></i><b>all</b></div>
+      <div class="setv"><span>Homo sapiens</span><a href="#">clear</a></div>
+      <div class="f"><span>Disease</span><i style="--c:16%"></i><b>16%</b></div>
+      <div class="f"><span>Donor status</span><i style="--c:16%"></i><b>16%</b></div>
+      <div class="f"><span>Sex</span><i style="--c:100%"></i><b>all</b></div>
+      <div class="f"><span>Age and stage</span><i style="--c:16%"></i><b>16%</b></div>
+      <div class="f"><span>Ancestry</span><i style="--c:84%"></i><b>84%</b></div>
+      <div class="f"><span>Ancestry as stated</span><i style="--c:3%"></i><b>3%</b></div>
+      <h4>Cells and sample</h4>
+      <div class="f set"><span>Cell type</span><i style="--c:98%"></i><b>98%</b></div>
+      <div class="setv"><span>microglial cell</span><a href="#">clear</a></div>
+      <div class="f set"><span>Tissue</span><i style="--c:56%"></i><b>56%</b></div>
+      <div class="setv"><span>brain</span><a href="#">clear</a></div>
+      <div class="f"><span>Sample source</span><i style="--c:73%"></i><b>73%</b></div>
+      <div class="f"><span>Sorted population</span><i style="--c:23%"></i><b>23%</b></div>
+      <div class="f"><span>Cell line</span><i style="--c:6%"></i><b>6%</b></div>
+      <div class="f"><span>Tumor sample</span><i style="--c:2%"></i><b>2%</b></div>
+      <div class="f"><span>Sampled site</span><i style="--c:7%"></i><b>7%</b></div>
+      <h4>Perturbation</h4>
+      <div class="f"><span>Perturbed or control</span><i style="--c:33%"></i><b>33%</b></div>
+      <div class="f"><span>Perturbation type</span><i style="--c:34%"></i><b>34%</b></div>
+      <div class="f"><span>Perturbation agent</span><i style="--c:21%"></i><b>21%</b></div>
+      <div class="f"><span>Kind of control</span><i style="--c:34%"></i><b>34%</b></div>
+      <div class="f"><span>Dose</span><i style="--c:2%"></i><b>2%</b></div>
+      <div class="f"><span>Treatment time</span><i style="--c:2%"></i><b>2%</b></div>
+      <div class="f"><span>Time point</span><i style="--c:6%"></i><b>6%</b></div>
+      <div class="f"><span>Genotype</span><i style="--c:7%"></i><b>7%</b></div>
+      <h4>Assay and quality</h4>
+      <div class="f"><span>Assay</span><i style="--c:100%"></i><b>all</b></div>
+      <div class="f"><span>Cells or nuclei</span><i style="--c:78%"></i><b>78%</b></div>
+      <div class="f"><span>Genes per cell</span><i style="--c:100%"></i><b>all</b></div>
+      <div class="f"><span>UMIs per cell</span><i style="--c:100%"></i><b>all</b></div>
+      <div class="f"><span>Cells in the sample</span><i style="--c:100%"></i><b>all</b></div>
+      <h4>Study</h4>
+      <div class="f"><span>Year</span><i style="--c:100%"></i><b>all</b></div>
+      <div class="f"><span>Paper</span><i style="--c:83%"></i><b>83%</b></div>
+    </div>
+    <div class="main">
+      <div class="q"><span>microglia from the human brain</span><span class="sp"></span><small>read as 3 constraints on group A</small></div>
+      <div class="groups">
+        <div class="g h"><span></span><span>Group</span><span class="r">Cells</span><span class="r">Samples</span><span class="r">Studies</span></div>
+        <div class="g row"><span class="L a">A</span><span class="nm">Microglia, human brain</span><span class="r big">348,738</span><span class="r md">770</span><span class="r md">98</span></div>
+        <div class="def"><span></span><span class="k">Cell type</span><span>microglial cell</span><span class="p">Called for 98% of cells, from expression</span><a class="x" href="#">remove</a></div>
+        <div class="def"><span></span><span class="k">Tissue</span><span>brain</span><span class="p">Recorded for 56% of cells, from GEO. 88k cells have no tissue stated and are left out.</span><a class="x" href="#">remove</a></div>
+        <div class="def"><span></span><span class="k">Species</span><span>Homo sapiens</span><span class="p"></span><a class="x" href="#">remove</a></div>
+        <div class="sep"></div>
+        <div class="g row"><span class="L b">B</span><span class="nm">Group B <span style="font-weight:400;color:var(--ink3);font-size:13px;margin-left:8px">show definition</span></span><span class="r big">511,553</span><span class="r md"></span><span class="r md">242</span></div>
+        <div class="views"><span class="lab">Studies</span><a class="on" href="#">In both groups<b>98</b></a><a href="#">In A alone<b>0</b></a><a href="#">In B alone<b>144</b></a><a href="#">All<b>242</b></a></div>
+      </div>
+      <div class="bar"><span class="n">98 studies in both groups</span><span class="sp"></span><a href="#">Download</a><a href="#">Load in Python or R</a><a href="#">Analyze with AI</a><a class="c" href="#">Columns</a></div>
+      <table>
+        <colgroup><col style="width:104px"><col><col style="width:150px"><col style="width:180px"><col style="width:110px"><col style="width:80px"><col style="width:80px"></colgroup>
+        <tr><th>Study</th><th>Title</th><th>Tissue</th><th>Disease</th><th>Assay</th><th class="r">Samples</th><th class="r">Cells &darr;</th></tr>
+        <tr><td class="id">GSE249263</td><td>Cancer-Associated Fibroblast Secreted Collagen is associated&hellip;</td><td class="m">brain</td><td class="m">low grade glioma <span class="more">+2</span></td><td class="m">10x 5' v2</td><td class="r">19</td><td class="r">73k</td></tr>
+        <tr><td class="id">GSE259276</td><td>Prolonged exposure to lung-derived cytokines&hellip;</td><td class="m">frontal lobe</td><td class="m">COVID-19</td><td class="m">10x 5' v2</td><td class="r">7</td><td class="r">47k</td></tr>
+        <tr><td class="id">GSE162631</td><td>Single cell RNA-seq of brain glioblastoma samples</td><td class="m">brain</td><td class="m"></td><td class="m">10x 3' v3</td><td class="r">8</td><td class="r">42k</td></tr>
+        <tr><td class="id">GSE288856</td><td>Clonal CD8+ T Cells Populate the Leptomeninges&hellip;</td><td class="m">brain <span class="more">+2</span></td><td class="m"></td><td class="m">10x 5' v2</td><td class="r">27</td><td class="r">36k</td></tr>
+        <tr><td class="id">GSE179427</td><td>Brain macrophages adopt distinct profiles prior to demyelination</td><td class="m">brain</td><td class="m"></td><td class="m">10x 3' v2</td><td class="r">14</td><td class="r">35k</td></tr>
+        <tr><td class="id">GSE256491</td><td>Single-cell atlas of the human brain vasculature&hellip;</td><td class="m">brain</td><td class="m"></td><td class="m">10x 3' v3</td><td class="r">5</td><td class="r">18k</td></tr>
+        <tr><td class="id">GSE260461</td><td>Sex-dependent APOE4 Neutrophil-microglia interactions&hellip;</td><td class="m">brain</td><td class="m">healthy <span class="more">+1</span></td><td class="m">10x 3' v3</td><td class="r">29</td><td class="r">17k</td></tr>
+      </table>
+      <div class="pg"><span>1 to 25 of 98</span><span class="sp"></span><span>Rows 25</span><span class="d">Previous</span><span>Next</span></div>
+      <div class="mock">Mock note: rows 8 to 25 omitted. With two groups the table gains samples and cells columns per group; not drawn because per-study figures for B were not supplied.</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
