@@ -1,23 +1,23 @@
 {
- "at": "2026-12-18T23:43:23.022Z",
+ "at": "2026-12-17T04:04:26.052Z",
  "stats": {
-  "total_samples": 48266,
-  "success_samples": 24912,
-  "total_cells": 168952909,
-  "species_count": 1,
-  "series_count": 3305,
+  "total_samples": 46818,
+  "success_samples": 23975,
+  "total_cells": 163313363,
+  "species_count": 37,
+  "series_count": 3242,
   "avg_mapping_rate": null,
-  "avg_median_genes": 2629,
-  "success_rate": 0.5161397256868189,
-  "geo_samples_known": 48555,
-  "ingestion_rate": 0.9940479868190711,
-  "coverage_rate": 0.5130676552363299,
+  "avg_median_genes": 2627,
+  "success_rate": 0.5120893673373489,
+  "geo_samples_known": 47111,
+  "ingestion_rate": 0.9937806457090701,
+  "coverage_rate": 0.5089045021332598,
   "failure_categories": [],
-  "studies_with_files": 3240,
-  "files_published": 3305,
-  "studies_withheld": 65,
-  "samples_in_files": 24146,
-  "cells_in_files": 168952909,
+  "studies_with_files": 3179,
+  "files_published": 3150,
+  "studies_withheld": 63,
+  "samples_in_files": 23628,
+  "cells_in_files": 163313363,
   "qc": {
    "removed_samples": 0,
    "low_qc_samples": 0,
@@ -39,26 +39,25 @@
   "samples_unusable": 1,
   "studies_unusable": 0,
   "accounting": {
-   "studies_tracked": 3305,
+   "studies_tracked": 3242,
    "studies_without_samples": 0,
-   "studies_with_samples": 3305,
-   "studies_published": 3305,
-   "studies_downloadable": 3240,
-   "studies_withheld": 65,
+   "studies_with_samples": 3242,
+   "studies_published": 3150,
+   "studies_downloadable": 3179,
+   "studies_withheld": 63,
    "studies_awaiting_index": 1,
-   "samples_advertised": 48555,
-   "samples_not_ingested": 289,
+   "samples_advertised": 47111,
+   "samples_not_ingested": 293,
    "samples_failed": 0,
-   "samples_other": 23354,
-   "samples_done": 24912,
-   "done_in_files": 24845,
-   "done_not_in_files": 67,
+   "samples_other": 22843,
+   "samples_done": 23975,
+   "done_in_files": 23927,
+   "done_not_in_files": 48,
    "in_files_unusable": 1,
    "in_files_removed": 0,
    "in_files_low_qc": 0,
-   "in_files_duplicate": 375,
-   "in_files_usable_withheld": 323,
-   "in_files_usable_downloadable": 24146
+   "in_files_usable_withheld": 298,
+   "in_files_usable_downloadable": 23628
   }
  },
  "facets": {
@@ -66,12 +65,12 @@
   "organism": [
    {
     "value": "Homo sapiens",
-    "count": 3198,
+    "count": 3161,
     "label": "Human"
    },
    {
     "value": "Mus musculus",
-    "count": 43,
+    "count": 42,
     "label": "Mouse"
    },
    {
@@ -143,75 +142,75 @@
   "tissue_group": [
    {
     "value": "Other",
-    "count": 1996
+    "count": 1986
    },
    {
     "value": "Blood / PBMC",
-    "count": 502
+    "count": 461
    },
    {
     "value": "Brain / CNS",
-    "count": 239
+    "count": 233
    },
    {
     "value": "Lung / airway",
-    "count": 186
-   },
-   {
-    "value": "Organoid",
     "count": 182
    },
    {
-    "value": "Cell line / in vitro",
-    "count": 145
+    "value": "Organoid",
+    "count": 179
    },
    {
-    "value": "Gut / intestine",
-    "count": 137
+    "value": "Cell line / in vitro",
+    "count": 144
    },
    {
     "value": "Reproductive",
-    "count": 135
+    "count": 131
+   },
+   {
+    "value": "Gut / intestine",
+    "count": 129
    },
    {
     "value": "Skin",
-    "count": 116
+    "count": 111
    },
    {
     "value": "Bone marrow",
-    "count": 115
+    "count": 108
    },
    {
     "value": "Tumor (site unspecified)",
-    "count": 103
+    "count": 96
    },
    {
     "value": "Lymphoid organs",
-    "count": 88
+    "count": 87
    },
    {
     "value": "Liver",
-    "count": 84
+    "count": 83
    },
    {
     "value": "Heart / vascular",
-    "count": 78
+    "count": 76
    },
    {
     "value": "Muscle / bone / joint",
-    "count": 75
+    "count": 74
    },
    {
     "value": "Kidney / urinary",
-    "count": 70
+    "count": 69
    },
    {
     "value": "Breast",
-    "count": 68
+    "count": 67
    },
    {
     "value": "Pancreas",
-    "count": 62
+    "count": 61
    },
    {
     "value": "Oral / head & neck",
@@ -219,19 +218,19 @@
    },
    {
     "value": "Eye",
-    "count": 38
-   },
-   {
-    "value": "Endocrine",
-    "count": 27
+    "count": 37
    },
    {
     "value": "Adipose",
     "count": 25
    },
    {
+    "value": "Endocrine",
+    "count": 25
+   },
+   {
     "value": "Immune cells (sorted)",
-    "count": 23
+    "count": 22
    },
    {
     "value": "Embryo / development",
@@ -243,7 +242,7 @@
    },
    {
     "value": "Multiple / mixed",
-    "count": 5
+    "count": 3
    },
    {
     "value": "Ear / inner ear",
@@ -257,42 +256,42 @@
   "disease_group": [
    {
     "value": "Other / unspecified",
-    "count": 3009
+    "count": 2976
    },
    {
     "value": "Healthy / control",
-    "count": 282
+    "count": 273
    },
    {
     "value": "Cancer",
-    "count": 139
+    "count": 135
    },
    {
     "value": "Autoimmune / inflammatory",
-    "count": 131
+    "count": 128
    },
    {
     "value": "Metabolic / cardiovascular",
-    "count": 40
+    "count": 39
    },
    {
     "value": "COVID-19",
-    "count": 31
+    "count": 29
    },
    {
     "value": "Other infection",
-    "count": 30
+    "count": 29
    },
    {
     "value": "Alzheimer's disease",
     "count": 18
    },
    {
-    "value": "Other neurological / psychiatric",
-    "count": 17
+    "value": "Genetic / developmental",
+    "count": 16
    },
    {
-    "value": "Genetic / developmental",
+    "value": "Other neurological / psychiatric",
     "count": 16
    },
    {
@@ -301,36 +300,36 @@
    },
    {
     "value": "Injury / transplant / aging",
-    "count": 5
+    "count": 4
    }
   ],
   "assay_family": [
    {
     "value": "10x 3'",
-    "count": 2752
+    "count": 2693
    },
    {
     "value": "Unknown",
-    "count": 1344
+    "count": 1342
    },
    {
     "value": "10x 5'",
-    "count": 418
+    "count": 397
    },
    {
     "value": "10x (version unconfirmed)",
-    "count": 60
+    "count": 58
    },
    {
     "value": "Spatial",
-    "count": 41
+    "count": 40
    }
   ],
   "cell_type": [],
   "sex_genetic": [
    {
     "value": "male",
-    "count": 2504
+    "count": 2505
    },
    {
     "value": "female",
@@ -340,11 +339,11 @@
   "ancestry_genetic": [
    {
     "value": "European",
-    "count": 1935
+    "count": 1936
    },
    {
     "value": "East Asian",
-    "count": 802
+    "count": 803
    },
    {
     "value": "admixed ancestry",
@@ -366,11 +365,11 @@
   "cell_type_label": [
    {
     "value": "hematopoietic cell",
-    "count": 1790
+    "count": 1791
    },
    {
     "value": "lymphocyte",
-    "count": 1402
+    "count": 1403
    },
    {
     "value": "myeloid leukocyte",
@@ -426,7 +425,7 @@
    },
    {
     "value": "B cell",
-    "count": 707
+    "count": 708
    },
    {
     "value": "group 1 innate lymphoid cell",
@@ -528,15 +527,15 @@
   "tissue_type": [
    {
     "value": "tissue",
-    "count": 1607
+    "count": 1504
    },
    {
     "value": "cell line",
-    "count": 499
+    "count": 495
    },
    {
     "value": "organoid",
-    "count": 301
+    "count": 298
    },
    {
     "value": "primary cell culture",
@@ -546,7 +545,7 @@
   "tumor_sample_type": [
    {
     "value": "tumor",
-    "count": 50
+    "count": 49
    },
    {
     "value": "metastatic",
@@ -594,7 +593,7 @@
   "suspension_type": [
    {
     "value": "cell",
-    "count": 2613
+    "count": 2614
    },
    {
     "value": "nucleus",
@@ -730,31 +729,31 @@
   "year": [
    {
     "value": "2026",
-    "count": 257
+    "count": 256
    },
    {
     "value": "2025",
-    "count": 544
+    "count": 540
    },
    {
     "value": "2024",
-    "count": 572
+    "count": 564
    },
    {
     "value": "2023",
-    "count": 479
+    "count": 469
    },
    {
     "value": "2022",
-    "count": 408
+    "count": 403
    },
    {
     "value": "2021",
-    "count": 250
+    "count": 243
    },
    {
     "value": "2020",
-    "count": 195
+    "count": 193
    },
    {
     "value": "2019",
@@ -771,66 +770,70 @@
    {
     "value": "2012",
     "count": 1
+   },
+   {
+    "value": "0",
+    "count": 9
    }
   ],
   "reference_build": [
    {
     "value": "GRCh38-2024-A",
-    "count": 3195
+    "count": 3088
    }
   ],
   "protocol": [
    {
     "value": "10xv3",
-    "count": 2257
+    "count": 2230
    },
    {
     "value": "10xv2",
-    "count": 615
+    "count": 611
    },
    {
     "value": "10x 5'",
-    "count": 419
+    "count": 412
    },
    {
     "value": "other",
-    "count": 141
+    "count": 138
    }
   ],
   "file_samples": [
    {
     "value": "1",
-    "count": 2474
+    "count": 2416
    },
    {
     "value": "10",
-    "count": 559
+    "count": 529
    },
    {
     "value": "25",
-    "count": 130
+    "count": 115
    },
    {
     "value": "50",
-    "count": 27
+    "count": 24
    },
    {
     "value": "100",
-    "count": 5
+    "count": 4
    }
   ],
   "file_cells": [
    {
     "value": "10000",
-    "count": 2160
+    "count": 2141
    },
    {
     "value": "1",
-    "count": 614
+    "count": 612
    },
    {
     "value": "100000",
-    "count": 422
+    "count": 406
    },
    {
     "value": "1000000",
@@ -840,15 +843,15 @@
   "file_size": [
    {
     "value": "1073741824",
-    "count": 2811
+    "count": 2745
    },
    {
     "value": "5368709120",
-    "count": 377
+    "count": 337
    },
    {
     "value": "10737418240",
-    "count": 4
+    "count": 3
    },
    {
     "value": "other",
@@ -916,7 +919,7 @@
     "Unknown"
    ]
   },
-  "total": 3198,
+  "total": 3161,
   "applied": {
    "q": "",
    "organism": [],
@@ -951,9 +954,9 @@
  "search": {
   "lead": {
    "q": "T cells in human blood",
-   "cells": 14413672,
-   "samples": 3746,
-   "studies": 455,
+   "cells": 11766955,
+   "samples": 3273,
+   "studies": 411,
    "readings": [
     {
      "text": "t cells",
@@ -978,26 +981,26 @@
      "parts": [
       {
        "label": "naive thymus-derived CD4-positive, alpha-beta T cell",
-       "cells": 3567241
+       "cells": 2970122
       },
       {
        "label": "central memory CD4-positive, alpha-beta T cell",
-       "cells": 3325758
+       "cells": 2710390
       },
       {
        "label": "effector CD8-positive, alpha-beta T cell",
-       "cells": 1581474
-      },
-      {
-       "label": "central memory CD8-positive, alpha-beta T cell",
-       "cells": 1122382
+       "cells": 1272238
       },
       {
        "label": "naive thymus-derived CD8-positive, alpha-beta T cell",
-       "cells": 1117962
+       "cells": 967502
+      },
+      {
+       "label": "effector memory CD8-positive, alpha-beta T cell",
+       "cells": 906514
       }
      ],
-     "rest": 3698855
+     "rest": 2940189
     },
     {
      "field": "sex",
@@ -1005,14 +1008,14 @@
      "parts": [
       {
        "label": "male",
-       "cells": 7967589
+       "cells": 6596599
       },
       {
        "label": "female",
-       "cells": 5861229
+       "cells": 5012869
       }
      ],
-     "rest": 584854
+     "rest": 157487
     },
     {
      "field": "donor_status",
@@ -1020,14 +1023,14 @@
      "parts": [
       {
        "label": "diseased",
-       "cells": 2301080
+       "cells": 2160237
       },
       {
        "label": "healthy",
-       "cells": 1020243
+       "cells": 868545
       }
      ],
-     "rest": 11092349
+     "rest": 8738173
     },
     {
      "field": "perturbation",
@@ -1035,18 +1038,18 @@
      "parts": [
       {
        "label": "treated",
-       "cells": 3261920
+       "cells": 2914213
       },
       {
        "label": "control",
-       "cells": 1778983
+       "cells": 1337712
       },
       {
        "label": "genetic",
        "cells": 260939
       }
      ],
-     "rest": 9111830
+     "rest": 7254091
     }
    ]
   },
@@ -1064,60 +1067,45 @@
     "name": "healthy and diseased",
     "a": {
      "q": "healthy T cells in human blood",
-     "cells": 1020243,
-     "samples": 230,
-     "studies": 64
+     "cells": 868545,
+     "samples": 207,
+     "studies": 61
     },
     "b": {
      "q": "diseased T cells in human blood",
-     "cells": 2301080,
-     "samples": 563,
-     "studies": 85
+     "cells": 2160237,
+     "samples": 533,
+     "studies": 79
     }
    },
    {
     "name": "treated and untreated",
     "a": {
      "q": "treated T cells in human blood",
-     "cells": 3261920,
-     "samples": 844,
-     "studies": 139
+     "cells": 2914213,
+     "samples": 770,
+     "studies": 129
     },
     "b": {
      "q": "untreated T cells in human blood",
-     "cells": 1603791,
-     "samples": 440,
-     "studies": 94
+     "cells": 1337712,
+     "samples": 410,
+     "studies": 108
     }
    },
    {
     "name": "female and male",
     "a": {
      "q": "female T cells in human blood",
-     "cells": 5861229,
-     "samples": 1856,
-     "studies": 327
+     "cells": 5012869,
+     "samples": 1542,
+     "studies": 290
     },
     "b": {
      "q": "male T cells in human blood",
-     "cells": 7967589,
-     "samples": 2276,
-     "studies": 366
-    }
-   },
-   {
-    "name": "adult and child",
-    "a": {
-     "q": "adult T cells in human blood",
-     "cells": 2061150,
-     "samples": 524,
-     "studies": 55
-    },
-    "b": {
-     "q": "pediatric T cells in human blood",
-     "cells": 280752,
-     "samples": 80,
-     "studies": 10
+     "cells": 6596599,
+     "samples": 1928,
+     "studies": 329
     }
    }
   ]
