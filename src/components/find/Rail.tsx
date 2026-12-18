@@ -4,8 +4,8 @@
  * A filter opens in place, in the rail, so nothing covers the studies. A click on one value applies at once; adding more values, or
  * dragging a range, waits until the filter is closed.
  */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { ChevronRight } from "lucide-react";
 import { ABSENCE, AGE_BINS, AGE_TOP, cellHist, logBins, type CellSample, type Choices, type Cube, type Recount } from "@/lib/cube";
 import { findNodes, leftOut, modeOf, nodeCells, nodeState, noneKey, pick, picked, sortNodes, type FilterNode, type Mode } from "@/lib/filter-tree";
 import { clearFilter, filterText, FILTER_GROUPS, setFilters, titleOf, type Edit } from "./Filters";
@@ -100,7 +100,8 @@ export function Rail({ cube, atlas, rc, choices, edit, tree, open, setOpen, head
                       style={cube && atlas ? ({ "--share": `${Math.round(100 * (share ?? 1))}%` } as React.CSSProperties) : undefined}
                       onClick={() => setOpen(isOpen ? null : k)}
                     >
-                      {titleOf(k)}
+                      <ChevronRight className="chev" size={12} aria-hidden="true" />
+                      <span className="rfnt">{titleOf(k)}</span>
                     </button>
                     {on && !isOpen && (
                       <button type="button" className="rfx" aria-label={`Clear ${titleOf(k).toLowerCase()}`} onClick={() => edit((c) => clearFilter(c, k))}>
@@ -181,9 +182,16 @@ function Values({ field, cube, atlas, rc, choices, pending, apply, stage, tree: 
   const [mode, setMode] = useState<Mode>(() => modeOf(cube, field, out) ?? "keep");
   const sel = useMemo(() => picked(cube, field, out, mode), [cube, field, out, mode]);
   const count = useMemo(() => nodeCells(field, rc), [field, rc]);
-  const [path, setPath] = useState<FilterNode[]>([]);
+  // the values opened to show what is under them, and the levels listed in full
+  const [exp, setExp] = useState<ReadonlySet<string>>(new Set());
+  const [more, setMore] = useState<ReadonlySet<string>>(new Set());
+  const toggle = (set: ReadonlySet<string>, id: string) => {
+    const n = new Set(set);
+    if (n.has(id)) n.delete(id);
+    else n.add(id);
+    return n;
+  };
   const [find, setFind] = useState("");
-  const [all, setAll] = useState(false);
   const to = (next: ReadonlySet<number>, m: Mode = mode) => (c: Choices) => ({ ...c, out: { ...c.out, [field]: leftOut(cube, field, next, m) } });
   // one value, at once; a second click on the only value clears it
   const one = (n: FilterNode) => {
@@ -198,33 +206,49 @@ function Values({ field, cube, atlas, rc, choices, pending, apply, stage, tree: 
     setMode(m);
     apply(to(sel, m));
   };
-  const level = path.length ? path[path.length - 1].kids : tree;
-  const shown = sortNodes(level, "most").filter((n) => count(n) > 0 || nodeState(sel, n) !== "off");
+  const visibleOf = (xs: FilterNode[]) => sortNodes(xs, "most").filter((n) => count(n) > 0 || nodeState(sel, n) !== "off");
+  const shown = visibleOf(tree);
   const hits = find.trim() ? findNodes(tree, find, 30) : [];
   const total = Math.max(1, rc.cells);
-  const row = (n: FilterNode, sub?: string, deep = true) => {
+  /** One value at its depth in the tree, then, when it is open, the values under it, one step further in. */
+  const row = (n: FilterNode, depth: number, sub?: string, deep = true): ReactNode => {
     const st = nodeState(sel, n);
     const cells = count(n);
+    const opens = deep && n.kids.length > 0;
+    const isOpen = opens && exp.has(n.id);
+    const kids = isOpen ? visibleOf(n.kids) : [];
+    const listed = more.has(n.id) ? kids : kids.slice(0, FEW);
     return (
-      <li key={n.id} className={`rval${st !== "off" ? " on" : ""}${mode === "drop" && st !== "off" ? " drop" : ""}${n.none ? " nr" : ""}`}>
-        <button type="button" className="rvall" aria-pressed={st === "on"} title={`${n.label} · ${fmt(cells)} cells`} style={{ "--share": `${Math.min(100, (100 * cells) / total)}%` } as React.CSSProperties} onClick={() => one(n)}>
-          <span className="rvalt">
-            {n.label}
-            {sub && <small>{sub}</small>}
-          </span>
-          <span className="rvalc">{fmtK(cells)}</span>
-        </button>
-        <button type="button" className="rvala" title={`Add ${n.label} to the values picked`} aria-label={`Also ${n.label}`} onClick={() => also(n)}>
-          +
-        </button>
-        {deep && n.kids.length > 0 ? (
-          <button type="button" className="rvalo" aria-label={`Show what is under ${n.label}`} onClick={() => (setPath([...path, n]), setAll(false))}>
-            <ChevronRight size={13} aria-hidden="true" />
+      <Fragment key={n.id}>
+        <li className={`rval${st !== "off" ? " on" : ""}${mode === "drop" && st !== "off" ? " drop" : ""}${n.none ? " nr" : ""}`} style={{ "--d": depth } as React.CSSProperties}>
+          {opens ? (
+            <button type="button" className="rvalo" aria-expanded={isOpen} aria-label={`${isOpen ? "Hide" : "Show"} what is under ${n.label}`} onClick={() => setExp(toggle(exp, n.id))}>
+              <ChevronRight className="chev" size={12} aria-hidden="true" />
+            </button>
+          ) : (
+            <span className="rvalo" aria-hidden="true" />
+          )}
+          <button type="button" className="rvall" aria-pressed={st === "on"} title={`${n.label} · ${fmt(cells)} cells`} style={{ "--share": `${Math.min(100, (100 * cells) / total)}%` } as React.CSSProperties} onClick={() => one(n)}>
+            <span className="rvalt">
+              {n.label}
+              {sub && <small>{sub}</small>}
+            </span>
+            <span className="rvalc">{fmtK(cells)}</span>
           </button>
-        ) : (
-          <span className="rvalo" aria-hidden="true" />
+          <button type="button" className="rvala" title={`Add ${n.label} to the values picked`} aria-label={`Also ${n.label}`} onClick={() => also(n)}>
+            +
+          </button>
+        </li>
+        {listed.map((k) => row(k, depth + 1))}
+        {kids.length > FEW && (
+          <li className="rval" style={{ "--d": depth + 1 } as React.CSSProperties}>
+            <span className="rvalo" aria-hidden="true" />
+            <button type="button" className="lnk rmore" onClick={() => setMore(toggle(more, n.id))}>
+              {more.has(n.id) ? "Show fewer" : `Show all ${fmt(kids.length)}`}
+            </button>
+          </li>
         )}
-      </li>
+      </Fragment>
     );
   };
   const age = field === "development_stage";
@@ -251,20 +275,15 @@ function Values({ field, cube, atlas, rc, choices, pending, apply, stage, tree: 
           }}
         />
       )}
-      {path.length > 0 && !find.trim() && (
-        <button type="button" className="rback" onClick={() => setPath(path.slice(0, -1))}>
-          <ChevronLeft size={13} aria-hidden="true" /> {path.length > 1 ? path[path.length - 2].label : titleOf(field)}
-        </button>
-      )}
       <ul className="rvals">
         {find.trim()
-          ? hits.map((h) => row(h.node, h.above.map((a) => a.label).slice(-1)[0], false))
-          : (all ? shown : shown.slice(0, FEW)).map((n) => row(n))}
+          ? hits.map((h) => row(h.node, 0, h.above.map((a) => a.label).slice(-1)[0], false))
+          : (more.has("") ? shown : shown.slice(0, FEW)).map((n) => row(n, 0))}
       </ul>
       {find.trim() && !hits.length && <p className="rnote">None match “{find.trim()}”.</p>}
       {!find.trim() && shown.length > FEW && (
-        <button type="button" className="lnk rmore" onClick={() => setAll(!all)}>
-          {all ? "Show fewer" : `Show all ${fmt(shown.length)}`}
+        <button type="button" className="lnk rmore" onClick={() => setMore(toggle(more, ""))}>
+          {more.has("") ? "Show fewer" : `Show all ${fmt(shown.length)}`}
         </button>
       )}
       {!tree.length && <p className="rnote">The atlas holds no values for this yet.</p>}

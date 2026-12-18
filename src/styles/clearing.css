@@ -22,24 +22,28 @@
 .cl .rn{margin-top:3px;font-size:12px;line-height:17px;color:var(--ink3)}
 .cl .rg h3{margin:18px 0 4px;font:600 13px/18px "IBM Plex Sans",sans-serif}
 .cl .rfh{display:flex;align-items:center}
-.cl .rfn{flex:1;min-width:0;margin-left:-6px;padding:1px 6px;border-radius:3px;text-align:left;font-size:13px;line-height:20px;color:var(--ink2);background:linear-gradient(90deg,var(--shade) var(--share,0%),transparent var(--share,0%))}
+.cl .rfn{display:flex;align-items:center;gap:4px;flex:1;min-width:0;margin-left:-6px;padding:1px 6px;border-radius:3px;text-align:left;font-size:13px;line-height:20px;color:var(--ink2);background:linear-gradient(90deg,var(--shade) var(--share,0%),transparent var(--share,0%))}
 .cl .rfn:hover{color:var(--ink)}
+.cl .rfnt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the tree: a chevron turns when its level opens; each level sits one step (--step) further in than the one above */
+.fx.cl{--step:16px}
+.cl .chev{flex:none;color:var(--ink3);transition:transform .15s}
+.cl [aria-expanded="true"] > .chev{transform:rotate(90deg);color:var(--ink)}
 .cl .rf.on .rfn,.cl .rf.open .rfn{color:var(--ink);font-weight:600}
 .cl .rfx{margin-left:6px;padding:0 2px;font-size:12px;color:var(--ink3);visibility:hidden}
 .cl .rf:hover .rfx,.cl .rfx:focus-visible{visibility:visible}
 .cl .rfx:hover{color:var(--ink)}
-.cl .rfv{display:block;width:100%;padding-left:14px;overflow:hidden;text-align:left;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:19px;color:var(--ink)}
+.cl .rfv{display:block;width:100%;padding-left:calc(var(--step) - 2px);overflow:hidden;text-align:left;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:19px;color:var(--ink)}
 .cl .rf + .rf{margin-top:1px}
 .cl .rf.on + .rf{margin-top:4px}
-.cl .rb{padding:4px 0 10px 8px}
+.cl .rb{padding:4px 0 10px var(--step)}
 .cl .rnote{margin:4px 0;font-size:12px;line-height:17px;color:var(--ink3)}
 .cl .rnote .lnk{display:inline}
 .cl .rfind{width:100%;height:28px;margin:2px 0 4px;padding:0 4px;border:0;border-bottom:1px solid var(--hair2);background:transparent;font-size:13px}
 .cl .rfind:focus{outline:0;border-bottom-color:var(--ink)}
 .cl .rfind::placeholder{color:var(--ink3)}
-.cl .rback{display:flex;align-items:center;gap:4px;margin:4px 0 2px;font-size:12px;color:var(--ink2)}
 .cl .rvals{list-style:none}
-.cl .rval{display:flex;align-items:center}
+.cl .rval{display:flex;align-items:center;padding-left:calc(var(--d,0) * var(--step))}
 .cl .rvall{display:flex;align-items:baseline;gap:8px;flex:1;min-width:0;padding:1px 6px;border-radius:3px;text-align:left;font-size:12.5px;line-height:19px;color:var(--ink2);background:linear-gradient(90deg,var(--shade) var(--share,0%),transparent var(--share,0%))}
 .cl .rvall:hover{color:var(--ink)}
 .cl .rvalt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -49,10 +53,13 @@
 .cl .rval.drop.on .rvalt{text-decoration:line-through;text-decoration-color:var(--ink3)}
 .cl .rval.nr .rvall{color:var(--ink3)}
 .cl .rvala,.cl .rvalo{display:grid;place-items:center;flex:none;width:20px;height:20px;font-size:14px;color:var(--ink3)}
+.cl .rvalo{width:var(--step);place-items:center start}
 .cl .rvala:hover,.cl .rvalo:hover{color:var(--ink)}
 .cl .rvala{visibility:hidden}
 .cl .rval:hover .rvala,.cl .rvala:focus-visible{visibility:visible}
 .cl .rmore{margin:4px 0 0 6px;font-size:12px}
+.cl .rval > .rmore{margin:2px 0 4px 6px}
+@media (prefers-reduced-motion:reduce){.cl .chev{transition:none}}
 .cl .rrange .hist{margin-top:6px}
 
 /* ── the groups of a comparison ── */
@@ -119,7 +126,8 @@
 .cl .rvall{min-height:32px;align-items:center}
 .cl .rfx,.cl .rvala{visibility:visible}
 .fx.cl{--shade:color-mix(in srgb,var(--ink) 4%,transparent)}
-.cl .rvala,.cl .rvalo{width:32px;height:32px}
+.cl .rvala{width:32px;height:32px}
+.cl .rvalo{height:32px}
 .cl .grh,.cl .gr{grid-template-columns:22px minmax(0,1fr) 76px 52px}
 .cl .grh > :nth-child(3),.cl .grh > :nth-child(4),.cl .gr > :nth-child(4),.cl .gr > :nth-child(5){display:none}
 .cl .gd{white-space:normal}
@@ -133,3 +141,8 @@
 .fx.cl .get .way:not(.keep){display:none}
 }
 @media (prefers-reduced-motion:reduce){.cl .band .frame{transition:none}}
+
+/* ── study rows open the study's page ── */
+.fx.cl .tw tr.go:hover .c-study a{text-decoration:underline;text-underline-offset:3px}
+.fx.cl .tw tr.go:focus-visible{outline:2px solid var(--act);outline-offset:-2px}
+.fx.cl .tw tr.go:focus-visible > td{background:var(--sel)}
