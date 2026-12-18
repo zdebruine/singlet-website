@@ -13,7 +13,7 @@ vi.mock("@/components/auth/AccountMenu", () => ({ AccountMenu: () => null }));
 import Index from "../pages/Index";
 import Find, { activeFields } from "../pages/Find";
 import { WAYS } from "../components/find/GetCells";
-import { completion } from "../components/find/Clearing";
+import { ASK, completion } from "../components/find/Clearing";
 import { FILTER_GROUPS } from "../components/find/Filters";
 import { FIELDS, noChoices, type Cube } from "@/lib/cube";
 import { describeFields } from "@/lib/choices";
@@ -175,6 +175,18 @@ describe("search page", () => {
     expect(container.querySelector(".band a")).toBeNull();
     expect(container.querySelector(".clf")?.textContent).not.toMatch(/\bAI\b/);
     expect(container.textContent).not.toMatch(/research preview|keyword/i);
+  });
+
+  it("asks for one or more groups, and lists studies as rows that open the study", () => {
+    const { container } = renderSearch();
+    expect(container.querySelector("textarea")?.getAttribute("placeholder")).toBe(ASK);
+    expect(container.textContent).not.toMatch(/Your description/);
+    // no caret that opens a study's samples in place
+    expect(container.querySelector(".tw .car, .kidrow")).toBeNull();
+    const row = container.querySelector<HTMLTableRowElement>(".tw tbody tr.go");
+    if (row) expect(row.tabIndex).toBe(0);
+    // every column head sorts
+    for (const th of container.querySelectorAll(".tw thead th:not(.sck)")) expect(th.querySelector("button")).not.toBeNull();
   });
 
   it("changes nothing while typing: the field only finishes words", () => {

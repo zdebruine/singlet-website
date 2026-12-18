@@ -501,12 +501,12 @@ export default function Find() {
           <section className={`band${q || touched ? "" : " empty"}`} aria-label="Describe the cells">
             <div className="frame">
               <p className="blab">
-                <span>{q ? "Your description" : "Describe the cells you are looking for"}</span>
+                <span>{q ? "" : "Describe the cells you are looking for"}</span>
                 <span className="tabular">
                   {fmtK(atlasHead.cells).replace(/M$/, " million").replace(/B$/, " billion")} cells from {fmt(atlasHead.studies)} public studies
                 </span>
               </p>
-              <Clearing value={text} asked={q} onChange={setText} onSubmit={() => submit()} busy={reading} vocab={vocab} label="Describe the cells you need, or two groups to compare" big={!q && !touched} />
+              <Clearing value={text} asked={q} onChange={setText} onSubmit={() => submit()} busy={reading} vocab={vocab} big={!q && !touched} />
               <div className="under" aria-live="polite">
                 {editing || (!q && !touched) ? (
                   <>
@@ -629,19 +629,12 @@ export default function Find() {
               )}
 
               <div className={`strip${shown ? " two" : ""}`} id="found" aria-busy={counting}>
+                {/* with a comparison, each group's numbers stand once, on its own line above */}
                 <div className="tot">
-                  {counting ? (
+                  {shown && pairCounts ? null : counting ? (
                     <span className="n" aria-label="Counting">
                       …
                     </span>
-                  ) : shown && pairCounts ? (
-                    (["a", "b"] as const).map((k, i) => (
-                      <span key={k} className="side" title={names(shown)[i]}>
-                        <Letter side={k} />
-                        <Num className="n" value={pairCounts[k].cells} />
-                        <span className="of">cells · {plural(pairCounts[k].studies, "study", "studies")}</span>
-                      </span>
-                    ))
                   ) : (
                     <span className="side">
                       <Num className="n" value={head.cells} />

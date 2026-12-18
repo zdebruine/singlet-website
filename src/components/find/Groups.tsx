@@ -52,10 +52,10 @@ export function Groups({ cube, shared, xs, counts, active, focus, max, signedIn,
         <span className="r">Studies</span>
         <span />
       </div>
-      <button type="button" className={`gr shared${focus.id === null ? " on" : ""}`} aria-pressed={focus.id === null} onClick={() => onFocus({ id: null, side: "a" })}>
+      <button type="button" className={`gr shared${focus.id === null ? " on" : ""}`} aria-pressed={focus.id === null} title={both || undefined} onClick={() => onFocus({ id: null, side: "a" })}>
         <span className="gl" aria-hidden="true" />
         <span className="gd">
-          <span className="gw">Both groups:</span> {both || "every cell"}
+          <span className="gw">Both groups:</span> {both ? "as read above" : "every cell"}
         </span>
         <span className="r" />
         <span className="r" />

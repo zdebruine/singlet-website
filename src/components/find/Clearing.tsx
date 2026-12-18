@@ -20,7 +20,10 @@ export function completion(text: string, vocab: readonly string[]): string {
   return "";
 }
 
-export function Clearing({ value, asked, onChange, onSubmit, busy, vocab, label, big }: { value: string; /** the description the page shows */ asked: string; onChange: (v: string) => void; onSubmit: () => void; busy?: boolean; vocab: readonly string[]; label: string; big?: boolean }) {
+/** What the empty field says: shared by every page that asks for cells in this style. */
+export const ASK = "Describe the cells you need, in one or more groups";
+
+export function Clearing({ value, asked, onChange, onSubmit, busy, vocab, label = ASK, big }: { value: string; /** the description the page shows */ asked: string; onChange: (v: string) => void; onSubmit: () => void; busy?: boolean; vocab: readonly string[]; label?: string; big?: boolean }) {
   const ta = useRef<HTMLTextAreaElement>(null);
   const [atEnd, setAtEnd] = useState(true);
   const [focused, setFocused] = useState(false);
