@@ -27,6 +27,23 @@ export interface CidxDeps extends Deps {
   fanoutMin?: number;
   /** tests: the draw that decides whether a GET is sampled */
   random?: () => number;
+  /** D-218: SHA-256 (hex) of the pipeline token kept on Clipper; object GETs carrying the token skip the usage ledger */
+  pipelineTokenSha256?: string | null;
+}
+
+/** The header our own pipeline (cell-index builder, packers) sends with the token whose digest is PIPELINE_TOKEN_SHA256 (D-218). */
+export const PIPELINE_HEADER = "x-singlet-pipeline";
+
+/** True when the request carries the pipeline token: its SHA-256 equals the configured digest (compared in constant time). */
+export async function isPipeline(request: Request, deps: Pick<CidxDeps, "pipelineTokenSha256">): Promise<boolean> {
+  const want = (deps.pipelineTokenSha256 ?? "").trim().toLowerCase();
+  const got = request.headers.get(PIPELINE_HEADER);
+  if (!/^[0-9a-f]{64}$/.test(want) || !got || got.length < 32 || got.length > 256) return false;
+  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(got)));
+  const w = new Uint8Array(want.match(/../g)!.map((h) => parseInt(h, 16)));
+  let diff = 0;
+  for (let i = 0; i < 32; i++) diff |= d[i] ^ w[i];
+  return diff === 0;
 }
 
 /** Held before anything is read: covers a count or a small scan whole, so most requests ask the ledger once before and once after. */
@@ -151,6 +168,7 @@ const WORKERS_EGRESS = /^2a06:98c0:3600:/i;
 /** GET or HEAD of an object with its sampled charge. A caller this isolate knows to be over the cap is refused. */
 export async function meteredGet(request: Request, deps: CidxDeps): Promise<Response> {
   if (!deps.quota || request.method === "OPTIONS" || WORKERS_EGRESS.test(request.headers.get("cf-connecting-ip") ?? "")) return handle(request, deps);
+  if (await isPipeline(request, deps)) return handle(request, deps); // D-218: our own pipeline is nobody's usage
   const who = () => identify(request, deps.db ?? null, { monthly: monthlyLimits(deps.limitsOverride), salt: deps.internalSecret }).catch(() => null);
   if (anyExhausted()) {
     const subject = await who();

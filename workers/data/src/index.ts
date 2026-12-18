@@ -22,6 +22,8 @@ export interface Env {
   /** Service binding to this Worker: splits big gathers across invocations (optional, needs CIDX_INTERNAL_SECRET). */
   SELF?: Fetcher;
   CIDX_INTERNAL_SECRET?: string;
+  /** D-218: SHA-256 (hex) of the pipeline token on Clipper (secret); object GETs with X-Singlet-Pipeline: <token> skip the ledger. */
+  PIPELINE_TOKEN_SHA256?: string;
   /** Origin used for edge-cache keys; set on every channel but Alpha (wrangler.beta.toml). */
   CACHE_ORIGIN?: string;
   /** JSON overriding DEFAULT_LIMITS in limits.ts and MONTHLY_USD. */
@@ -58,6 +60,7 @@ export default {
       quota: (env.CIDX_QUOTA as unknown as QuotaNamespaceLike) ?? null,
       self: env.SELF ?? null,
       internalSecret: env.CIDX_INTERNAL_SECRET ?? null,
+      pipelineTokenSha256: env.PIPELINE_TOKEN_SHA256 ?? null,
       limitsOverride: env.CIDX_LIMITS ?? null,
       fanoutMin: env.CIDX_FANOUT_MIN_READS ? Number(env.CIDX_FANOUT_MIN_READS) : undefined,
     };
