@@ -28,6 +28,7 @@ import type { Take } from "@/lib/plan";
 import SNAPSHOT from "@/generated/atlas-snapshot.json";
 import "@/styles/palette.css";
 import "@/styles/finder.css";
+import "@/styles/clearing-shared.css";
 import "@/styles/clearing.css";
 
 // The search page is the product. It opens on every cell of the atlas with a bar of filters, nothing set: first from the counts made
@@ -666,12 +667,12 @@ export default function Find() {
                     </button>
                   ))}
                   {!held.pairs.length && (
-                    <button type="button" className="way" disabled={!cube} onClick={compare} title="Set these cells against a second group, A against B">
+                    <button type="button" className="way keep" disabled={!cube} onClick={compare} title="Set these cells against a second group, A against B">
                       Compare with another group
                     </button>
                   )}
                   {(touched || q || recurring) && (
-                    <button type="button" className="way" onClick={startOver}>
+                    <button type="button" className="way keep" onClick={startOver}>
                       Clear all
                     </button>
                   )}
