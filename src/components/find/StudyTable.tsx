@@ -334,7 +334,7 @@ export function StudyTable({ cube, snap, sets, out, onToggle }: Props) {
             {shown.map((r) => (
               <tr
                 key={r.gse}
-                className={`go${r.out ? " off" : ""}`}
+                className={`srow${r.out ? " off" : ""}`}
                 tabIndex={0}
                 aria-label={`${r.gse}: open the study`}
                 onClick={() => go(r.gse)}

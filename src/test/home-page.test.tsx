@@ -183,7 +183,7 @@ describe("search page", () => {
     expect(container.textContent).not.toMatch(/Your description/);
     // no caret that opens a study's samples in place
     expect(container.querySelector(".tw .car, .kidrow")).toBeNull();
-    const row = container.querySelector<HTMLTableRowElement>(".tw tbody tr.go");
+    const row = container.querySelector<HTMLTableRowElement>(".tw tbody tr.srow");
     if (row) expect(row.tabIndex).toBe(0);
     // every column head sorts
     for (const th of container.querySelectorAll(".tw thead th:not(.sck)")) expect(th.querySelector("button")).not.toBeNull();

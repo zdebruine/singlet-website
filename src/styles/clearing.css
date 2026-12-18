@@ -143,6 +143,6 @@
 @media (prefers-reduced-motion:reduce){.cl .band .frame{transition:none}}
 
 /* ── study rows open the study's page ── */
-.fx.cl .tw tr.go:hover .c-study a{text-decoration:underline;text-underline-offset:3px}
-.fx.cl .tw tr.go:focus-visible{outline:2px solid var(--act);outline-offset:-2px}
-.fx.cl .tw tr.go:focus-visible > td{background:var(--sel)}
+.fx.cl .tw tr.srow:hover .c-study a{text-decoration:underline;text-underline-offset:3px}
+.fx.cl .tw tr.srow:focus-visible{outline:2px solid var(--act);outline-offset:-2px}
+.fx.cl .tw tr.srow:focus-visible > td{background:var(--sel)}
