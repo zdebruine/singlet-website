@@ -49,14 +49,20 @@ interface DownloadPanelProps {
   s1?: StudyS1 | null;
   /** what the files were made with, for the last line */
   made?: string[];
+  /** Which tabs to offer (all three by default); with one, no tab row is drawn. */
+  ways?: Lang[];
+  /** Drawn inside the study page's action row: no box and no heading. */
+  bare?: boolean;
 }
 
-export function DownloadPanel({ accession, bundleUrl, bundleBytes, s1 = null, made = [] }: DownloadPanelProps) {
+export function DownloadPanel({ accession, bundleUrl, bundleBytes, s1 = null, made = [], ways, bare = false }: DownloadPanelProps) {
   const downloadUrl = bundleUrl || null;
   // The old single file is gone once the study is retired from it: then the manifest is what there is to download.
   const manifestUrl = !downloadUrl && s1 ? s1.manifest_url : null;
   const ready = !!(downloadUrl || manifestUrl);
-  const [lang, setLang] = useLanguage();
+  const [chosen, setLang] = useLanguage();
+  const langs = ways ? LANGS.filter((l) => ways.includes(l.id)) : LANGS;
+  const lang = langs.some((l) => l.id === chosen) ? chosen : langs[0].id;
   const [copied, setCopied] = useState(false);
   // singlet::load, not bare load(): the package's load() masks base::load.
   const code =
@@ -75,21 +81,21 @@ export function DownloadPanel({ accession, bundleUrl, bundleBytes, s1 = null, ma
   const cells = `/search?${new URLSearchParams({ f: "1", studies: accession })}`;
 
   return (
-    <section className="sc" aria-labelledby="get-h">
-      <h2 id="get-h">Get this study</h2>
+    <section className={bare ? "getp" : "sc"} aria-labelledby={bare ? undefined : "get-h"} aria-label={bare ? "Get this study" : undefined}>
+      {!bare && <h2 id="get-h">Get this study</h2>}
       {!ready ? (
         <p className="tiny" style={{ marginTop: 0 }}>
           <b>File pending.</b> The samples are processed and the study file is being assembled, so <code>singlet.load("{accession}")</code> will not work until it is done.
         </p>
       ) : (
         <>
-          <div className="tabs2" role="tablist" aria-label="How to get it">
-            {LANGS.map((l) => (
+          {langs.length > 1 && <div className="tabs2" role="tablist" aria-label="How to get it">
+            {langs.map((l) => (
               <button key={l.id} type="button" role="tab" aria-selected={lang === l.id} onClick={() => setLang(l.id)}>
                 {l.label}
               </button>
             ))}
-          </div>
+          </div>}
           {lang === "files" && (
             <p className="tiny" style={{ margin: "0 0 10px" }}>
               {manifestUrl

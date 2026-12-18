@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown, ChevronRight, Copy, ExternalLink, ListFilter, X } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowUp, Check, ChevronRight, Copy } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import {
@@ -17,7 +17,7 @@ import { conditionPairs } from "@/components/browse/SampleTable";
 import type { GsmRow, SampleQc } from "@/integrations/api/types";
 import type { ConditionFilter } from "./ConditionsPanel";
 
-type SortCol = "gsm_id" | "status" | "n_cells" | "n_cells_called" | "mapping_rate" | "median_genes" | "assay" | "n_input_reads" | "seq_saturation";
+type SortCol = "gsm_id" | "status" | "n_cells" | "n_cells_called" | "mapping_rate" | "median_genes" | "assay" | "tissue" | "n_input_reads" | "seq_saturation";
 
 const INITIAL_ROWS = 150;
 
@@ -37,6 +37,8 @@ function gsmNumber(id: string): number {
   return isNaN(n) ? 0 : n;
 }
 
+const tissueOf = (s: GsmRow) => [s.tissue ?? s.characteristics?.tissue ?? s.tissue_group, s.cell_type].filter(Boolean).join(" · ").toLowerCase();
+
 function statusRank(s: GsmRow): number {
   if (s.status === "DONE") return 0;
   if (s.status === "DONE_QC_WARN") return 1;
@@ -48,14 +50,14 @@ function statusRank(s: GsmRow): number {
 /** Reads, with the pipeline's 30M subsampling cap marked. */
 function Reads({ n }: { n: number }) {
   if (n === 30_000_000)
-    return <span className="font-mono tabular" title="Input hit the pipeline's 30,000,000-read cap; the sample was subsampled to 30M reads for processing">30.0M (capped)</span>;
-  return <span className="font-mono tabular">{fmtInt(n)}</span>;
+    return <span className="tabular" title="Input hit the pipeline's 30,000,000-read cap; the sample was subsampled to 30M reads for processing">30.0M (capped)</span>;
+  return <span className="tabular">{fmtInt(n)}</span>;
 }
 
 /** Fields the pipeline never computed are 0/null — show a dash, never "0.0%". */
 function NotComputed({ v }: { v: number | null | undefined }) {
-  if (!v) return <span className="text-muted-foreground" title="not computed by this pipeline version">—</span>;
-  return <span className="font-mono tabular">{fmtPct(v)}</span>;
+  if (!v) return <span className="faint" title="not computed by this pipeline version">—</span>;
+  return <span className="tabular">{fmtPct(v)}</span>;
 }
 
 function CopyButton({ text, label }: { text: string; label: string }) {
@@ -69,7 +71,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
           setTimeout(() => setCopied(false), 1400);
         })
       }
-      className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
+      className="cpy"
       aria-label={label}
       title={label}
     >
@@ -81,8 +83,8 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</dt>
-      <dd className="text-[13px] text-foreground mt-0.5 break-words">{children}</dd>
+      <dt>{label}</dt>
+      <dd>{children}</dd>
     </div>
   );
 }
@@ -93,9 +95,9 @@ function SameLibraryNote({ s, gseId }: { s: GsmRow; gseId: string }) {
   const first = others[0];
   const here = first.gse_id === gseId;
   return (
-    <div className="text-[11px] text-muted-foreground" title="The same library, found by its shared cell barcodes. It is counted once across the atlas.">
+    <div className="sub" title="The same library, found by its shared cell barcodes. It is counted once across the atlas.">
       same library as{" "}
-      <Link to={`/study/${first.gse_id}#${first.gsm_id}`} onClick={(e) => e.stopPropagation()} className="text-primary hover:underline">
+      <Link to={`/study/${first.gse_id}#${first.gsm_id}`} onClick={(e) => e.stopPropagation()} className="u">
         {first.gsm_id}
         {here ? "" : ` in ${first.gse_id}`}
       </Link>
@@ -119,12 +121,12 @@ function ExpandedRow({ s, gseId, studyTitle, colSpan, qc }: { s: GsmRow; gseId: 
   // singlet_version) is shown once for the whole study, next to the download.
 
   return (
-    <tr className="bg-background/70" id={`${s.gsm_id}-details`}>
-      <td colSpan={colSpan} className="!py-4 !px-4">
+    <tr className="xrow" id={`${s.gsm_id}-details`}>
+      <td colSpan={colSpan}>
         <div className="grid gap-x-8 gap-y-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div className="min-w-0 space-y-4">
             <div>
-              <h4 className="text-[12px] font-medium text-muted-foreground uppercase tracking-wider mb-1.5">GEO characteristics</h4>
+              <h4>GEO characteristics</h4>
               {chEntries.length ? (
                 <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1 text-[13px]">
                   {chEntries.map(([k, v]) => (
@@ -151,7 +153,7 @@ function ExpandedRow({ s, gseId, studyTitle, colSpan, qc }: { s: GsmRow; gseId: 
                   {s.same_library.map((o, i) => (
                     <Fragment key={o.gsm_id}>
                       {i > 0 && ", "}
-                      <Link to={`/study/${o.gse_id}#${o.gsm_id}`} className="text-primary hover:underline">{o.gsm_id}</Link>
+                      <Link to={`/study/${o.gse_id}#${o.gsm_id}`} className="u">{o.gsm_id}</Link>
                       {o.gse_id !== gseId && ` (${o.gse_id})`}
                       {o.counted && " counted"}
                     </Fragment>
@@ -163,7 +165,7 @@ function ExpandedRow({ s, gseId, studyTitle, colSpan, qc }: { s: GsmRow; gseId: 
 
           <div className="min-w-0 space-y-4">
             <div>
-              <h4 className="text-[12px] font-medium text-muted-foreground uppercase tracking-wider mb-1.5">Processing</h4>
+              <h4>Processing</h4>
               {isFailed(s.status) ? (
                 <div className="warning-surface px-3 py-2 text-[13px]">
                   <p className="font-medium">{failureLabel(s.failure_category)}</p>
@@ -172,12 +174,12 @@ function ExpandedRow({ s, gseId, studyTitle, colSpan, qc }: { s: GsmRow; gseId: 
               ) : hasQc ? (
                 <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
                   <Detail label="Cells">
-                    {s.suspect_cells ? <span className="flag font-sans">{FLAGGED_CELLS_LABEL}</span> : <span className="font-mono tabular">{fmtInt(s.n_cells)}</span>}
+                    {s.suspect_cells ? <span className="flag font-sans">{FLAGGED_CELLS_LABEL}</span> : <span className="tabular">{fmtInt(s.n_cells)}</span>}
                   </Detail>
-                  <Detail label="Mapped"><span className="font-mono tabular">{fmtPct(s.mapping_rate)}</span></Detail>
-                  <Detail label="Median genes"><span className="font-mono tabular">{fmtInt(s.median_genes)}</span></Detail>
-                  <Detail label="Median UMIs"><span className="font-mono tabular">{fmtInt(s.median_umis)}</span></Detail>
-                  {s.mt_pct != null && <Detail label="Mito %"><span className="font-mono tabular">{fmtPct(s.mt_pct > 1 ? s.mt_pct / 100 : s.mt_pct)}</span></Detail>}
+                  <Detail label="Mapped"><span className="tabular">{fmtPct(s.mapping_rate)}</span></Detail>
+                  <Detail label="Median genes"><span className="tabular">{fmtInt(s.median_genes)}</span></Detail>
+                  <Detail label="Median UMIs"><span className="tabular">{fmtInt(s.median_umis)}</span></Detail>
+                  {s.mt_pct != null && <Detail label="Mito %"><span className="tabular">{fmtPct(s.mt_pct > 1 ? s.mt_pct / 100 : s.mt_pct)}</span></Detail>}
                 </dl>
               ) : (
                 <p className="text-[13px] text-muted-foreground">No QC metrics recorded for this sample.</p>
@@ -196,18 +198,18 @@ function ExpandedRow({ s, gseId, studyTitle, colSpan, qc }: { s: GsmRow; gseId: 
 
             {qc && (
               <div>
-                <h4 className="text-[12px] font-medium text-muted-foreground uppercase tracking-wider mb-1.5">QC from the published file</h4>
+                <h4>QC from the published file</h4>
                 <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
                   {qc.n_input_reads != null && <Detail label="Input reads"><Reads n={qc.n_input_reads} /></Detail>}
-                  {qc.uniquely_mapped_pct != null && <Detail label="Uniquely mapped"><span className="font-mono tabular">{fmtPct(qc.uniquely_mapped_pct)}</span></Detail>}
-                  {qc.n_cells_called != null && <Detail label="Cells called"><span className="font-mono tabular">{fmtInt(qc.n_cells_called)}</span></Detail>}
-                  {qc.median_umi != null && <Detail label="Median UMI"><span className="font-mono tabular">{fmtInt(qc.median_umi)}</span></Detail>}
-                  {qc.median_genes != null && <Detail label="Median genes"><span className="font-mono tabular">{fmtInt(qc.median_genes)}</span></Detail>}
-                  {qc.exonic_fraction != null && <Detail label="Exonic"><span className="font-mono tabular">{fmtPct(qc.exonic_fraction)}</span></Detail>}
-                  {qc.intronic_fraction != null && <Detail label="Intronic"><span className="font-mono tabular">{fmtPct(qc.intronic_fraction)}</span></Detail>}
+                  {qc.uniquely_mapped_pct != null && <Detail label="Uniquely mapped"><span className="tabular">{fmtPct(qc.uniquely_mapped_pct)}</span></Detail>}
+                  {qc.n_cells_called != null && <Detail label="Cells called"><span className="tabular">{fmtInt(qc.n_cells_called)}</span></Detail>}
+                  {qc.median_umi != null && <Detail label="Median UMI"><span className="tabular">{fmtInt(qc.median_umi)}</span></Detail>}
+                  {qc.median_genes != null && <Detail label="Median genes"><span className="tabular">{fmtInt(qc.median_genes)}</span></Detail>}
+                  {qc.exonic_fraction != null && <Detail label="Exonic"><span className="tabular">{fmtPct(qc.exonic_fraction)}</span></Detail>}
+                  {qc.intronic_fraction != null && <Detail label="Intronic"><span className="tabular">{fmtPct(qc.intronic_fraction)}</span></Detail>}
                   <Detail label="Seq. saturation"><NotComputed v={qc.sequencing_saturation} /></Detail>
-                  {qc.fraction_reads_in_cells != null && <Detail label="Reads in cells"><span className="font-mono tabular">{fmtPct(qc.fraction_reads_in_cells)}</span></Detail>}
-                  {qc.total_genes_detected != null && <Detail label="Genes detected"><span className="font-mono tabular">{fmtInt(qc.total_genes_detected)}</span></Detail>}
+                  {qc.fraction_reads_in_cells != null && <Detail label="Reads in cells"><span className="tabular">{fmtPct(qc.fraction_reads_in_cells)}</span></Detail>}
+                  {qc.total_genes_detected != null && <Detail label="Genes detected"><span className="tabular">{fmtInt(qc.total_genes_detected)}</span></Detail>}
                   {qc.reference_build && <Detail label="Reference">{qc.reference_build}</Detail>}
                 </dl>
               </div>
@@ -215,14 +217,14 @@ function ExpandedRow({ s, gseId, studyTitle, colSpan, qc }: { s: GsmRow; gseId: 
 
             {processed && (
               <div>
-                <h4 className="text-[12px] font-medium text-muted-foreground uppercase tracking-wider mb-1.5">Select this sample after loading {gseId}</h4>
+                <h4>Select this sample after loading {gseId}</h4>
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2 min-w-0">
-                    <code className="code-inline text-[12px] break-all">{py}</code>
+                    <code className="sel">{py}</code>
                     <CopyButton text={py} label="Copy Python selection" />
                   </div>
                   <div className="flex items-center gap-2 min-w-0">
-                    <code className="code-inline text-[12px] break-all">{r}</code>
+                    <code className="sel">{r}</code>
                     <CopyButton text={r} label="Copy R selection" />
                   </div>
                 </div>
@@ -230,17 +232,17 @@ function ExpandedRow({ s, gseId, studyTitle, colSpan, qc }: { s: GsmRow; gseId: 
             )}
 
             <div>
-              <h4 className="text-[12px] font-medium text-muted-foreground uppercase tracking-wider mb-1.5">Source records</h4>
+              <h4>Source records</h4>
               <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
                 <li>
-                  <a href={`https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${s.gsm_id}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
-                    GEO {s.gsm_id} <ExternalLink size={10} />
+                  <a href={`https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${s.gsm_id}`} target="_blank" rel="noopener noreferrer" className="u">
+                    GEO {s.gsm_id}
                   </a>
                 </li>
                 {s.srr_ids.slice(0, 12).map((srr) => (
                   <li key={srr}>
-                    <a href={`https://trace.ncbi.nlm.nih.gov/Traces/?view=run_browser&acc=${srr}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-mono text-[12px] text-primary hover:underline">
-                      {srr} <ExternalLink size={10} />
+                    <a href={`https://trace.ncbi.nlm.nih.gov/Traces/?view=run_browser&acc=${srr}`} target="_blank" rel="noopener noreferrer" className="u">
+                      {srr}
                     </a>
                   </li>
                 ))}
@@ -283,7 +285,8 @@ export function StudySamplesTable({ gseId, studyTitle, samples, highlightGsm, co
     if (sortCol === col) setSortAsc(!sortAsc);
     else {
       setSortCol(col);
-      setSortAsc(col === "gsm_id" || col === "status" || col === "assay");
+      // text sorts A to Z first, numbers largest first
+      setSortAsc(col === "gsm_id" || col === "status" || col === "assay" || col === "tissue");
     }
   };
 
@@ -356,6 +359,9 @@ export function StudySamplesTable({ gseId, studyTitle, samples, highlightGsm, co
         case "assay":
           cmp = (a.assay_family ?? a.protocol ?? "").localeCompare(b.assay_family ?? b.protocol ?? "");
           break;
+        case "tissue":
+          cmp = tissueOf(a).localeCompare(tissueOf(b)) || gsmNumber(a.gsm_id) - gsmNumber(b.gsm_id);
+          break;
       }
       return sortAsc ? cmp : -cmp;
     });
@@ -365,10 +371,8 @@ export function StudySamplesTable({ gseId, studyTitle, samples, highlightGsm, co
   const visible = showAll ? rows : rows.slice(0, INITIAL_ROWS);
   const hidden = rows.length - visible.length;
 
-  const SortIcon = ({ col }: { col: SortCol }) => {
-    if (sortCol !== col) return <ArrowUpDown size={11} className="opacity-30" />;
-    return sortAsc ? <ArrowUp size={11} /> : <ArrowDown size={11} />;
-  };
+  // only the column the rows are sorted by carries an arrow
+  const SortIcon = ({ col }: { col: SortCol }) => (sortCol !== col ? null : sortAsc ? <ArrowUp size={12} aria-hidden="true" /> : <ArrowDown size={12} aria-hidden="true" />);
 
   const columns: { col: SortCol | null; label: string; cls?: string; hidden?: boolean }[] = [
     { col: "gsm_id", label: "Sample" },
@@ -380,7 +384,7 @@ export function StudySamplesTable({ gseId, studyTitle, samples, highlightGsm, co
     { col: "n_input_reads", label: "Input reads", cls: "num", hidden: !hasReads },
     { col: "seq_saturation", label: "Seq. saturation", cls: "num", hidden: !hasSaturation },
     { col: "assay", label: "Assay" },
-    { col: null, label: "Tissue · cell type" },
+    { col: "tissue", label: "Tissue · cell type" },
     { col: null, label: "Characteristics" },
   ];
   const shownColumns = columns.filter((c) => !c.hidden);
@@ -389,59 +393,51 @@ export function StudySamplesTable({ gseId, studyTitle, samples, highlightGsm, co
   const anyFilter = !!condition || text.trim() !== "";
 
   return (
-    <div>
-      {/* Controls */}
-      <div className="flex flex-wrap items-center gap-2 mb-3">
-
-        <label className="relative flex-1 min-w-[200px] max-w-[360px]">
-          <ListFilter size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-          <input
-            type="text"
-            autoComplete="off"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Filter samples (accession, source, characteristics…)"
-            aria-label="Filter samples"
-            className="input h-8 pl-8 text-[13px]"
-          />
-        </label>
-
+    <div className="samples">
+      <div className="tctl">
+        <input
+          type="search"
+          autoComplete="off"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Filter by accession, source or characteristic"
+          aria-label="Filter samples"
+          className="tfind"
+        />
         {condition && (
-          <button type="button" onClick={onClearCondition} className="chip-active h-8 px-2.5 text-[13px] font-normal" title="Clear this condition filter">
-            {condition.key}: {condition.value} <X size={12} />
-          </button>
+          <span className="tcond">
+            Showing {condition.key}: <b>{condition.value}</b>
+            <button type="button" onClick={onClearCondition} className="u">
+              Show every sample
+            </button>
+          </span>
         )}
-
-        <span className="ml-auto text-[12px] text-muted-foreground tabular">
-          {anyFilter ? `${fmtInt(rows.length)} of ${fmtInt(samples.length)} samples` : `${fmtInt(samples.length)} samples`}
-        </span>
+        <span className="tcount">{anyFilter ? `${fmtInt(rows.length)} of ${fmtInt(samples.length)} samples` : `${fmtInt(samples.length)} samples`}</span>
       </div>
 
-      <div className="surface !rounded-none overflow-x-auto">
-        <table className="data-table w-full min-w-[900px]">
+      <div className="tw">
+        <table>
           <thead>
             <tr>
-              <th className="w-8" aria-label="Expand" />
+              <th className="car" aria-label="Open" />
               {shownColumns.map((c) => (
-                <th
-                  key={c.label}
-                  onClick={c.col ? () => toggleSort(c.col as SortCol) : undefined}
-                  aria-sort={c.col && sortCol === c.col ? (sortAsc ? "ascending" : "descending") : undefined}
-                  className={cn(c.col && "cursor-pointer select-none hover:text-foreground", c.cls)}
-                >
-                  <span className={cn("inline-flex items-center gap-1", c.cls === "num" && "flex-row-reverse")}>
-                    {c.label} {c.col && <SortIcon col={c.col} />}
-                  </span>
+                <th key={c.label} className={cn(c.cls)} aria-sort={c.col && sortCol === c.col ? (sortAsc ? "ascending" : "descending") : undefined}>
+                  {c.col ? (
+                    <button type="button" onClick={() => toggleSort(c.col as SortCol)}>
+                      {c.label}
+                      <SortIcon col={c.col} />
+                    </button>
+                  ) : (
+                    c.label
+                  )}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
             {visible.length === 0 && (
-              <tr>
-                <td colSpan={colSpan} className="text-center text-muted-foreground py-8">
-                  No samples match these filters.
-                </td>
+              <tr className="none">
+                <td colSpan={colSpan}>No samples match these filters.</td>
               </tr>
             )}
             {visible.map((s) => {
@@ -460,68 +456,62 @@ export function StudySamplesTable({ gseId, studyTitle, samples, highlightGsm, co
               const qc = qcByGsm?.[s.gsm_id.toUpperCase()];
               return (
                 <Fragment key={s.gsm_id}>
-                  <tr
-                    id={s.gsm_id}
-                    className={cn("cursor-pointer scroll-mt-24", hl && "bg-primary/[0.06]")}
-                    onClick={() => toggleExpanded(s.gsm_id)}
-                  >
-                    <td className="!pr-0">
+                  <tr id={s.gsm_id} className={cn("srow", open && "open", hl && "hl")} onClick={() => toggleExpanded(s.gsm_id)}>
+                    <td className="car">
                       <button
                         type="button"
                         aria-expanded={open}
                         aria-controls={`${s.gsm_id}-details`}
                         aria-label={`${open ? "Hide" : "Show"} details for ${s.gsm_id}`}
-                        className="text-muted-foreground hover:text-foreground"
                         onClick={(e) => {
                           e.stopPropagation();
                           toggleExpanded(s.gsm_id);
                         }}
                       >
-                        {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                        <ChevronRight size={14} aria-hidden="true" />
                       </button>
                     </td>
-                    <td className="whitespace-nowrap">
-                      <span className="font-mono text-[12.5px] text-foreground">{s.gsm_id}</span>
-                      {s.organism_label && <div className="text-[11px] text-muted-foreground">{s.organism_label}</div>}
+                    <td className="acc">
+                      {s.gsm_id}
+                      {s.organism_label && <div className="sub">{s.organism_label}</div>}
                       {!!s.same_library?.length && <SameLibraryNote s={s} gseId={gseId} />}
                     </td>
-                    <td className={cn("num text-[12.5px]", s.suspect_cells && "text-warning")}>
+                    <td className={cn("num cells", s.suspect_cells && "warn")}>
                       {s.n_cells == null ? (
                         "—"
                       ) : s.suspect_cells ? (
-                        <span className="inline-flex items-center gap-1" title="Known plate-protocol counting bug — value under review">
-                          <AlertTriangle size={11} /> {fmtInt(s.n_cells)}
+                        <span title="Known plate-protocol counting bug — value under review">
+                          <AlertTriangle size={11} className="inline" aria-hidden="true" /> {fmtInt(s.n_cells)}
                         </span>
                       ) : (
                         fmtInt(s.n_cells)
                       )}
                     </td>
-
-                    {hasMapped && <td className="num text-[12.5px]">{fmtPct(mapped(s))}</td>}
-                    {hasQc && <td className="num text-[12.5px]">{fmtInt(s.median_genes)}</td>}
-                    {hasReads && <td className="num text-[12.5px]">{qc?.n_input_reads != null ? <Reads n={qc.n_input_reads} /> : "—"}</td>}
-                    {hasSaturation && <td className="num text-[12.5px]"><NotComputed v={qc?.sequencing_saturation} /></td>}
-                    <td className="whitespace-nowrap text-[12.5px]" title={s.protocol ?? undefined}>
+                    {hasMapped && <td className="num q">{fmtPct(mapped(s))}</td>}
+                    {hasQc && <td className="num q">{fmtInt(s.median_genes)}</td>}
+                    {hasReads && <td className="num q">{qc?.n_input_reads != null ? <Reads n={qc.n_input_reads} /> : "—"}</td>}
+                    {hasSaturation && <td className="num q"><NotComputed v={qc?.sequencing_saturation} /></td>}
+                    <td className="nowrap asy" title={s.protocol ?? undefined}>
                       {s.assay_family ?? protocolLabel(s.protocol)}
                     </td>
-                    <td className="text-[12.5px] max-w-[220px]">
-                      <div className="truncate" title={tissueCell || undefined}>{tissueCell || <span className="text-muted-foreground">—</span>}</div>
-                      {factLine && <div className="truncate text-[11.5px] text-muted-foreground" title="From the sample's own GEO fields: tissue type (CELLxGENE), cell line (Cellosaurus), tumour sample type (GDC), disease (MONDO)">{factLine}</div>}
+                    <td className="txt tis">
+                      <div className="cut" title={tissueCell || undefined}>{tissueCell || <span className="faint">—</span>}</div>
+                      {factLine && <div className="cut sub" title="From the sample's own GEO fields: tissue type (CELLxGENE), cell line (Cellosaurus), tumour sample type (GDC), disease (MONDO)">{factLine}</div>}
                     </td>
-                    <td className="text-[12px] max-w-[320px]">
+                    <td className="txt wide chr">
                       {pairs.length ? (
-                        <ul className="space-y-0.5">
+                        <ul>
                           {pairs.map((p) => (
-                            <li key={p} className="truncate text-foreground/80" title={p}>
+                            <li key={p} className="cut" title={p}>
                               {p}
                             </li>
                           ))}
-                          {nPairs > pairs.length && <li className="text-muted-foreground">+{nPairs - pairs.length} more</li>}
+                          {nPairs > pairs.length && <li className="faint">+{nPairs - pairs.length} more</li>}
                         </ul>
                       ) : s.source ? (
-                        <span className="text-muted-foreground truncate block" title={s.source}>{s.source}</span>
+                        <span className="cut faint" title={s.source}>{s.source}</span>
                       ) : (
-                        <span className="text-muted-foreground">—</span>
+                        <span className="faint">—</span>
                       )}
                     </td>
                   </tr>
@@ -534,11 +524,9 @@ export function StudySamplesTable({ gseId, studyTitle, samples, highlightGsm, co
       </div>
 
       {hidden > 0 && (
-        <div className="flex justify-center py-3">
-          <button type="button" onClick={() => setShowAll(true)} className="btn-secondary btn-sm">
-            Show all {fmtInt(rows.length)} samples
-          </button>
-        </div>
+        <button type="button" onClick={() => setShowAll(true)} className="u tmore">
+          Show all {fmtInt(rows.length)} samples
+        </button>
       )}
     </div>
   );
