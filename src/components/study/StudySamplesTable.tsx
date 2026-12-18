@@ -472,7 +472,7 @@ export function StudySamplesTable({ gseId, studyTitle, samples, highlightGsm, co
                       </button>
                     </td>
                     <td className="acc">
-                      {s.gsm_id}
+                      <span className="gid">{s.gsm_id}</span>
                       {s.organism_label && <div className="sub org">{s.organism_label}</div>}
                       {!!s.same_library?.length && <SameLibraryNote s={s} gseId={gseId} />}
                     </td>

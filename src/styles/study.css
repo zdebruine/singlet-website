@@ -272,7 +272,7 @@
 .sp.st .tw tr.open td.car svg{transform:rotate(90deg);color:var(--ink)}
 .sp.st .tw tr.srow{cursor:pointer;scroll-margin-top:96px}
 .sp.st .tw tr.srow:hover>td,.sp.st .tw tr.srow.open>td{background:var(--sel)}
-.sp.st .tw tr.srow:hover .acc{text-decoration:underline;text-decoration-color:var(--ink4);text-underline-offset:4px}
+.sp.st .tw tr.srow:hover .gid{text-decoration:underline;text-decoration-color:var(--ink4);text-underline-offset:4px}
 .sp.st .tw tr.hl>td{box-shadow:inset 0 1px 0 var(--ink),inset 0 -1px 0 var(--ink)}
 .sp.st .tw tr.none td{padding:28px 10px;text-align:center;color:var(--ink3)}
 .sp.st .tw tr.xrow>td{padding:6px 10px 22px 38px;border-top:0;background:var(--sel)}
