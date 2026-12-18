@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<!--
+p1 - THE SELECTED GROUP
+Bet: one group is in focus and everything on the page describes that group: the hanging letter beside the sentence,
+  the bold row in the group list with a short accent mark, the rail heading "Filters for C", and the table. Four
+  echoes of one letter instead of one loud highlight.
+Gives up: seeing two groups' filter values side by side in the rail. The table follows the focus, so the studies of
+  the other groups are one click away rather than on screen.
+Riskiest thing: it is a mode. A user can still change the wrong group. The mitigations drawn are the rail heading that
+  names the group, the "as A" / "differs from A" notes on every set value, and "Last change ... Undo".
+Invented or placeholder (marked in the frames where they are figures or rows):
+  - empty-state table rows are placeholder bars (unfiltered rows not supplied)
+  - the seven study rows for C are placeholder bars (not supplied)
+  - other Disease values in the opened filter are placeholder lines; "Any, as in A 348,738" is A's own total
+  - the value label "tumour" for Tumor sample, the example query in the empty state, "Last change ... Undo",
+    the nav words Search / Methods / About
+  - the log-axis positions are computed from the four measured cell counts
+  - no per-study, per-group figures are drawn anywhere
+
+Theme: production CSS is the :root block plus @media (prefers-color-scheme: dark). The classes force-light and
+force-dark exist only so this file can show both palettes at once. There is no theme control in the header.
+-->
+<html lang="en"><head><meta charset="utf-8"><title>singlet search, round 3, p1</title><style>
+/* ---- production palette mechanism: the page follows the operating system ---- */
+:root{
+  color-scheme: light dark;
+  --serif: "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans: "Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --bg:#fdfdfb; --ink:#151514; --ink2:#52524e; --ink3:#8d8d87; --ghost:#b7b7b0;
+  --rule:#e4e4de; --field:#151514; --bar:#deded8; --accent:#8a3b26;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#141413; --ink:#eae8e2; --ink2:#b0aea6; --ink3:#7b7972; --ghost:#5a5852;
+    --rule:#2a2a27; --field:#96948c; --bar:#2f2f2c; --accent:#d9987c;
+  }
+}
+/* ---- mockup only: force a palette per frame so both can be seen in one file.
+        Production ships neither class; there is no theme control. ---- */
+.force-light{
+  --bg:#fdfdfb; --ink:#151514; --ink2:#52524e; --ink3:#8d8d87; --ghost:#b7b7b0;
+  --rule:#e4e4de; --field:#151514; --bar:#deded8; --accent:#8a3b26;
+}
+.force-dark{
+  --bg:#141413; --ink:#eae8e2; --ink2:#b0aea6; --ink3:#7b7972; --ghost:#5a5852;
+  --rule:#2a2a27; --field:#96948c; --bar:#2f2f2c; --accent:#d9987c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#6f6f6c;font-family:var(--sans)}
+.divider{width:1440px;height:30px;line-height:30px;background:#4c4c4a;color:#e8e8e4;font-size:12px;padding-left:64px}
+.frame{position:relative;width:1440px;height:900px;overflow:hidden;background:var(--bg);color:var(--ink);font:13px/20px var(--sans);-webkit-font-smoothing:antialiased}
+.frame i{font-style:normal}
+a,.a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--ink3);text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
+.sep{color:var(--ink3);padding:0 7px}
+.q3{color:var(--ink3)} .q2{color:var(--ink2)} .L{color:var(--accent);font-family:var(--serif)}
+.nums{font-variant-numeric:tabular-nums}
+
+/* header: no theme control */
+.hd{position:absolute;top:0;left:64px;right:64px;height:60px;display:flex;align-items:center;justify-content:space-between}
+.wm{font:20px/1 var(--serif);letter-spacing:.01em}
+.hd-r{font-size:12.5px;color:var(--ink3)} .hd-r span{margin-left:28px}
+
+/* the clearing */
+.band{position:absolute;top:60px;left:368px;width:1008px}
+.lab{display:flex;justify-content:space-between;font-size:12.5px;line-height:18px;color:var(--ink3);margin-bottom:4px}
+.lab b{font-weight:400;color:var(--ink2)}
+.field{position:relative;font:30px/42px var(--serif);border-bottom:1px solid var(--field);padding-bottom:8px;white-space:nowrap}
+.field.big{font-size:40px;line-height:56px;padding-bottom:10px}
+.hang{position:absolute;left:-46px;top:0;color:var(--accent)}
+.pre{color:var(--ink3)}
+.ghost{color:var(--ghost)}
+.caret{display:inline-block;width:1.5px;height:.95em;background:var(--ink);vertical-align:-.13em;margin:0 1px}
+.caret.sm{height:1em}
+.under{margin-top:12px;font-size:12.5px;line-height:20px;color:var(--ink2);display:flex;justify-content:space-between}
+.cons{margin-top:12px;display:grid;grid-template-columns:76px 300px 1fr;font-size:12.5px;line-height:20px}
+.cons .k{color:var(--ink3)} .cons .p{color:var(--ink2)} .cons .id{color:var(--ink3);font-size:11.5px;margin-left:6px}
+.cons .inh .v{color:var(--ink2)}
+.hz{position:absolute;left:64px;right:64px;height:1px;background:var(--rule)}
+
+/* rail */
+.rail{position:absolute;left:64px;width:236px}
+.rh{font:15px/20px var(--serif);margin-bottom:3px}
+.rn{font-size:11.5px;line-height:16px;color:var(--ink3)}
+.rn b{font-weight:400;color:var(--ink2)}
+.rail h4{font:400 15px/20px var(--serif);margin:19px 0 4px}
+.f{display:flex;justify-content:space-between;align-items:center;height:20px;font-size:12.5px;color:var(--ink2)}
+.f.set{color:var(--ink);font-weight:600}
+.f.sparse{color:var(--ink3)}
+.fv{display:flex;justify-content:space-between;align-items:center;padding-left:14px;font-size:12.5px;line-height:19px;color:var(--ink)}
+.fv .src{color:var(--ink3);font-size:11.5px}
+.fv.own > span:first-child{font-weight:600}
+.fv + .f, .op + .f{margin-top:5px}
+.meter{display:block;width:36px;height:2px;background:var(--rule);position:relative}
+.meter i{position:absolute;left:0;top:0;height:2px;min-width:1px;background:var(--ink3)}
+.num{font-size:11px;font-weight:400;color:var(--ink3);font-variant-numeric:tabular-nums}
+.cols{display:flex;flex:none}
+.s{width:18px;height:19px;display:flex;align-items:center;justify-content:center;font-weight:400}
+.s.on::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--ink2)}
+.s.acc::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.s.ring::before{content:"";width:9px;height:9px;border-radius:50%;border:1px solid var(--accent)}
+.ch{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:3px}
+.ch .s{font:15px/20px var(--serif);color:var(--ink3);height:20px}
+.ch .s.cur{color:var(--accent)}
+.op{padding-left:14px;margin:2px 0 4px}
+.opn{font-size:11.5px;line-height:16px;color:var(--ink3);margin:3px 0}
+.ov{display:grid;grid-template-columns:1fr 46px 34px;align-items:center;column-gap:8px;font-size:12px;line-height:18px;color:var(--ink2)}
+.ov.sel{color:var(--ink);font-weight:600}
+.ov .ob{height:2px;position:relative} .ov .ob i{position:absolute;left:0;top:0;height:2px;min-width:1px;background:var(--ink3)}
+.ov .oc{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink3);font-size:11.5px;font-weight:400}
+.ovc{display:flex;justify-content:space-between;align-items:center;font-size:12px;line-height:19px;color:var(--ink2)}
+.ovc.sel > span:first-child{color:var(--ink);font-weight:600}
+.ovc .oc{color:var(--ink3);font-size:11.5px;font-variant-numeric:tabular-nums;margin-left:6px;font-weight:400}
+.ph{display:inline-block;height:6px;background:var(--bar);vertical-align:middle}
+
+/* main */
+.main{position:absolute;left:368px;width:1008px}
+.note{font-size:12px;line-height:18px;color:var(--ink3)}
+.note b{font-weight:400;color:var(--ink2)}
+.sh{font:15px/20px var(--serif)}
+
+/* p1 group list */
+.glh,.g{display:grid;grid-template-columns:26px 1fr 96px 84px 76px 170px;align-items:center}
+.glh{font-size:12px;color:var(--ink3);height:24px}
+.glh .r,.g .r{text-align:right;font-variant-numeric:tabular-nums}
+.g{height:28px;color:var(--ink2);position:relative}
+.g .L{font-size:17px}
+.g.child .d{padding-left:18px}
+.g .act{text-align:right;font-size:12px;color:var(--ink3)}
+.g.on{color:var(--ink);font-weight:600}
+.g.on .act{font-weight:400}
+.g.on::before{content:"";position:absolute;left:-16px;top:6px;width:3px;height:16px;background:var(--accent)}
+.g.on .L{font-weight:700}
+.g .sub{font-weight:400}
+
+/* log axis */
+.ax{position:relative;height:46px;margin-top:10px}
+.ax .cap{position:absolute;left:0;top:11px;width:230px;font-size:12px;line-height:16px;color:var(--ink3)}
+.ax .ln{position:absolute;left:250px;width:520px;top:22px;height:1px;background:var(--rule)}
+.ax .pt{position:absolute;top:0;font:15px/18px var(--serif);color:var(--accent);transform:translateX(-50%)}
+.ax .tk{position:absolute;top:19px;width:1px;height:7px;background:var(--ink3)}
+.ax .tl{position:absolute;top:29px;font-size:11px;line-height:14px;color:var(--ink3);transform:translateX(-50%);font-variant-numeric:tabular-nums}
+
+/* p2 matrix */
+.mr{display:grid;grid-template-columns:110px repeat(4,196px) 1fr;align-items:baseline;line-height:22px;color:var(--ink2)}
+.mr .k{color:var(--ink3);font-size:12px}
+.mr.top{line-height:28px} .mr.top .L{font-size:20px} .mr.top a{font-size:12px;margin-left:10px;color:var(--ink3)}
+.mr .any{color:var(--ghost)}
+.mr .dif{color:var(--ink)}
+.mr .cn{display:inline-block;width:62px;text-align:right;font-variant-numeric:tabular-nums}
+.mr .em{color:var(--ink);font-weight:600}
+.mr .wide{grid-column:2 / span 5}
+.mr.gap{margin-top:6px}
+
+/* p3 derivation list */
+.dlh,.ln3{display:grid;grid-template-columns:28px 1fr 96px 84px 76px 200px;align-items:baseline}
+.dlh{font-size:12px;color:var(--ink3);line-height:22px}
+.dlh .r,.ln3 .r{text-align:right;font:12.5px/20px var(--sans);font-variant-numeric:tabular-nums;color:var(--ink2)}
+.ln3{font:18px/36px var(--serif)}
+.ln3 .w{color:var(--ink3)}
+.ln3 .ed{border-bottom:1px dotted var(--ink3);padding-bottom:1px}
+.ln3 .act{text-align:right;font:12px/20px var(--sans);color:var(--ink3)}
+.ln3.cur .ed{border-bottom:1px solid var(--field)}
+
+/* table */
+.tt{display:flex;justify-content:space-between;align-items:baseline;height:30px}
+.tt .m{font-size:12.5px;color:var(--ink3);margin-left:14px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px}
+th{font-weight:400;color:var(--ink3);text-align:left;height:28px;border-bottom:1px solid var(--rule)}
+td{height:30px;border-bottom:1px solid var(--rule);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2);padding-right:14px}
+td.t,td.id{color:var(--ink)}
+th.r,td.r{text-align:right;font-variant-numeric:tabular-nums;padding-right:0}
+td .more{color:var(--ink3)}
+</style></head><body>
+<div class="divider">p1 · frame 1 · Empty state, light</div>
+<div class="frame force-light"><div class="hd"><span class="wm">singlet</span><span class="hd-r"><span>Search</span><span>Methods</span><span>About</span><span>Research preview</span></span></div><div class="band" style="padding-top:92px"><div class="lab"><b>Describe the cells you are looking for</b><span>167 million cells from 3,221 public studies</span></div><div class="field big">microglia from the hum<i class="caret"></i><span class="ghost">an brain</span></div><div class="under"><span>Spelling help only. Counts and filters do not change until you press Return.</span></div><div class="note" style="margin-top:2px">Write exclusions and conditions in full, for example: T cells from lung tumours, not cell lines.</div></div><div class="rail" style="top:408px">
+<div class="rh">Filters</div><div class="rn">A choice here applies at once. The line beside each filter shows how many cells have a value; a full line is every cell.</div>
+<h4>Donor</h4>
+<div class="f"><span>Species</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>Disease</span><span class="meter"><i style="width:16%"></i></span></div>
+<div class="f"><span>Donor status</span><span class="meter"><i style="width:16%"></i></span></div>
+<div class="f"><span>Sex</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>Age and stage</span><span class="meter"><i style="width:16%"></i></span></div>
+<div class="f"><span>Ancestry</span><span class="meter"><i style="width:84%"></i></span></div>
+<div class="f"><span>Ancestry as stated</span><span class="num">3% of cells</span></div>
+<h4>Cells and sample</h4>
+<div class="f"><span>Cell type</span><span class="meter"><i style="width:98%"></i></span></div>
+<div class="f"><span>Tissue</span><span class="meter"><i style="width:56%"></i></span></div>
+<div class="f"><span>Sample source</span><span class="meter"><i style="width:73%"></i></span></div>
+<div class="f"><span>Sorted population</span><span class="meter"><i style="width:23%"></i></span></div>
+<div class="f"><span>Cell line</span><span class="meter"><i style="width:6%"></i></span></div>
+<div class="f"><span>Tumor sample</span><span class="meter"><i style="width:2%"></i></span></div>
+<div class="f"><span>Sampled site</span><span class="meter"><i style="width:7%"></i></span></div>
+<h4>Perturbation</h4>
+<div class="f"><span>Perturbed or control</span><span class="meter"><i style="width:33%"></i></span></div>
+<div class="f"><span>Perturbation type</span><span class="meter"><i style="width:34%"></i></span></div>
+<div class="f"><span>Perturbation agent</span><span class="meter"><i style="width:21%"></i></span></div>
+<div class="f"><span>Kind of control</span><span class="meter"><i style="width:34%"></i></span></div>
+<div class="f"><span>Dose</span><span class="meter"><i style="width:2%"></i></span></div>
+<div class="f"><span>Treatment time</span><span class="meter"><i style="width:2%"></i></span></div>
+<div class="f"><span>Time point</span><span class="meter"><i style="width:6%"></i></span></div>
+<div class="f"><span>Genotype</span><span class="meter"><i style="width:7%"></i></span></div>
+<h4>Assay and quality</h4>
+<div class="f"><span>Assay</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>Cells or nuclei</span><span class="meter"><i style="width:78%"></i></span></div>
+<div class="f"><span>Genes per cell</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>UMIs per cell</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>Cells in the sample</span><span class="meter"><i style="width:100%"></i></span></div>
+<h4>Study</h4>
+<div class="f"><span>Year</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>Paper</span><span class="meter"><i style="width:83%"></i></span></div>
+</div><div class="main" style="top:408px"><div class="tt"><span><span class="sh">All studies</span><span class="m">1 to 25 of 3,221<span class=sep>·</span>Rows 25 ▾<span class=sep>·</span>Next</span></span><span><a>Download</a><span class="sep">·</span><a>Load in Python or R</a><span class="sep">·</span><a>Columns</a></span></div><div class="note" style="margin:0 0 4px">Placeholder rows. Unfiltered study rows were not supplied for this mockup.</div><table><colgroup><col style="width:104px"><col><col style="width:124px"><col style="width:156px"><col style="width:92px"><col style="width:70px"><col style="width:70px"></colgroup><tr><th>Study</th><th>Title</th><th>Tissue</th><th>Disease</th><th>Assay</th><th class="r">Samples</th><th class="r">Cells ↓</th></tr><tr><td><i class="ph" style="width:58px"></i></td><td><i class="ph" style="width:250px"></i></td><td><i class="ph" style="width:44px"></i></td><td><i class="ph" style="width:70px"></i></td><td><i class="ph" style="width:52px"></i></td><td class="r"><i class="ph" style="width:16px"></i></td><td class="r"><i class="ph" style="width:22px"></i></td></tr><tr><td><i class="ph" style="width:58px"></i></td><td><i class="ph" style="width:310px"></i></td><td><i class="ph" style="width:56px"></i></td><td></td><td><i class="ph" style="width:52px"></i></td><td class="r"><i class="ph" style="width:12px"></i></td><td class="r"><i class="ph" style="width:22px"></i></td></tr><tr><td><i class="ph" style="width:58px"></i></td><td><i class="ph" style="width:200px"></i></td><td><i class="ph" style="width:40px"></i></td><td><i class="ph" style="width:90px"></i></td><td><i class="ph" style="width:52px"></i></td><td class="r"><i class="ph" style="width:16px"></i></td><td class="r"><i class="ph" style="width:18px"></i></td></tr><tr><td><i class="ph" style="width:58px"></i></td><td><i class="ph" style="width:280px"></i></td><td><i class="ph" style="width:70px"></i></td><td><i class="ph" style="width:60px"></i></td><td><i class="ph" style="width:52px"></i></td><td class="r"><i class="ph" style="width:12px"></i></td><td class="r"><i class="ph" style="width:22px"></i></td></tr><tr><td><i class="ph" style="width:58px"></i></td><td><i class="ph" style="width:230px"></i></td><td><i class="ph" style="width:44px"></i></td><td></td><td><i class="ph" style="width:52px"></i></td><td class="r"><i class="ph" style="width:16px"></i></td><td class="r"><i class="ph" style="width:18px"></i></td></tr><tr><td><i class="ph" style="width:58px"></i></td><td><i class="ph" style="width:330px"></i></td><td><i class="ph" style="width:52px"></i></td><td><i class="ph" style="width:80px"></i></td><td><i class="ph" style="width:52px"></i></td><td class="r"><i class="ph" style="width:12px"></i></td><td class="r"><i class="ph" style="width:22px"></i></td></tr><tr><td><i class="ph" style="width:58px"></i></td><td><i class="ph" style="width:260px"></i></td><td><i class="ph" style="width:44px"></i></td><td><i class="ph" style="width:50px"></i></td><td><i class="ph" style="width:52px"></i></td><td class="r"><i class="ph" style="width:16px"></i></td><td class="r"><i class="ph" style="width:18px"></i></td></tr><tr><td><i class="ph" style="width:58px"></i></td><td><i class="ph" style="width:250px"></i></td><td><i class="ph" style="width:44px"></i></td><td><i class="ph" style="width:70px"></i></td><td><i class="ph" style="width:52px"></i></td><td class="r"><i class="ph" style="width:16px"></i></td><td class="r"><i class="ph" style="width:22px"></i></td></tr><tr><td><i class="ph" style="width:58px"></i></td><td><i class="ph" style="width:310px"></i></td><td><i class="ph" style="width:56px"></i></td><td></td><td><i class="ph" style="width:52px"></i></td><td class="r"><i class="ph" style="width:12px"></i></td><td class="r"><i class="ph" style="width:22px"></i></td></tr><tr><td><i class="ph" style="width:58px"></i></td><td><i class="ph" style="width:200px"></i></td><td><i class="ph" style="width:40px"></i></td><td><i class="ph" style="width:90px"></i></td><td><i class="ph" style="width:52px"></i></td><td class="r"><i class="ph" style="width:16px"></i></td><td class="r"><i class="ph" style="width:18px"></i></td></tr><tr><td><i class="ph" style="width:58px"></i></td><td><i class="ph" style="width:280px"></i></td><td><i class="ph" style="width:70px"></i></td><td><i class="ph" style="width:60px"></i></td><td><i class="ph" style="width:52px"></i></td><td class="r"><i class="ph" style="width:12px"></i></td><td class="r"><i class="ph" style="width:22px"></i></td></tr><tr><td><i class="ph" style="width:58px"></i></td><td><i class="ph" style="width:230px"></i></td><td><i class="ph" style="width:44px"></i></td><td></td><td><i class="ph" style="width:52px"></i></td><td class="r"><i class="ph" style="width:16px"></i></td><td class="r"><i class="ph" style="width:18px"></i></td></tr><tr><td><i class="ph" style="width:58px"></i></td><td><i class="ph" style="width:330px"></i></td><td><i class="ph" style="width:52px"></i></td><td><i class="ph" style="width:80px"></i></td><td><i class="ph" style="width:52px"></i></td><td class="r"><i class="ph" style="width:12px"></i></td><td class="r"><i class="ph" style="width:22px"></i></td></tr><tr><td><i class="ph" style="width:58px"></i></td><td><i class="ph" style="width:260px"></i></td><td><i class="ph" style="width:44px"></i></td><td><i class="ph" style="width:50px"></i></td><td><i class="ph" style="width:52px"></i></td><td class="r"><i class="ph" style="width:16px"></i></td><td class="r"><i class="ph" style="width:18px"></i></td></tr></table></div><div class="hz" style="top:380px"></div></div>
+<div class="divider">p1 · frame 2 · Result state with four groups, light</div>
+<div class="frame force-light"><div class="hd"><span class="wm">singlet</span><span class="hd-r"><span>Search</span><span>Methods</span><span>About</span><span>Research preview</span></span></div><div class="band" style="padding-top:30px"><div class="lab"><b>Group A, as it was read</b><span>Correct the sentence and press Return to read it again. Nothing changes while you type.</span></div><div class="field"><span class="hang">A</span>microglia from the human brain</div><div class="cons"><span class="k">cell type</span><span><span class="v">microglial cell</span><span class="id">CL:0000129</span></span><span class="p">called for 98% of cells, from expression</span><span class="k">organism</span><span><span class="v">Homo sapiens</span><span class="id"></span></span><span class="p">every cell has a value</span><span class="k">tissue</span><span><span class="v">brain</span><span class="id">UBERON:0000955</span></span><span class="p">recorded for 56% of cells, from GEO. 88k cells have no tissue stated and are left out.</span></div></div><div class="rail" style="top:320px">
+<div class="rh">Filters for <span class="L">A</span></div><div class="rn">A choice here changes <b>A only</b>, at once. </div>
+<h4>Donor</h4>
+<div class="f set"><span>Species</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="fv"><span>Homo sapiens</span><span class="src"></span></div>
+<div class="f"><span>Disease</span><span class="meter"><i style="width:16%"></i></span></div>
+<div class="f"><span>Donor status</span><span class="meter"><i style="width:16%"></i></span></div>
+<div class="f"><span>Sex</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>Age and stage</span><span class="meter"><i style="width:16%"></i></span></div>
+<div class="f"><span>Ancestry</span><span class="meter"><i style="width:84%"></i></span></div>
+<div class="f"><span>Ancestry as stated</span><span class="meter"><i style="width:3%"></i></span></div>
+<h4>Cells and sample</h4>
+<div class="f set"><span>Cell type</span><span class="meter"><i style="width:98%"></i></span></div>
+<div class="fv"><span>microglial cell</span><span class="src"></span></div>
+<div class="f set"><span>Tissue</span><span class="meter"><i style="width:56%"></i></span></div>
+<div class="fv"><span>brain</span><span class="src"></span></div>
+<div class="f"><span>Sample source</span><span class="meter"><i style="width:73%"></i></span></div>
+<div class="f"><span>Sorted population</span><span class="meter"><i style="width:23%"></i></span></div>
+<div class="f"><span>Cell line</span><span class="meter"><i style="width:6%"></i></span></div>
+<div class="f"><span>Tumor sample</span><span class="meter"><i style="width:2%"></i></span></div>
+<div class="f"><span>Sampled site</span><span class="meter"><i style="width:7%"></i></span></div>
+<h4>Perturbation</h4>
+<div class="f"><span>Perturbed or control</span><span class="meter"><i style="width:33%"></i></span></div>
+<div class="f"><span>Perturbation type</span><span class="meter"><i style="width:34%"></i></span></div>
+<div class="f"><span>Perturbation agent</span><span class="meter"><i style="width:21%"></i></span></div>
+<div class="f"><span>Kind of control</span><span class="meter"><i style="width:34%"></i></span></div>
+<div class="f"><span>Dose</span><span class="meter"><i style="width:2%"></i></span></div>
+<div class="f"><span>Treatment time</span><span class="meter"><i style="width:2%"></i></span></div>
+<div class="f"><span>Time point</span><span class="meter"><i style="width:6%"></i></span></div>
+<div class="f"><span>Genotype</span><span class="meter"><i style="width:7%"></i></span></div>
+<h4>Assay and quality</h4>
+<div class="f"><span>Assay</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>Cells or nuclei</span><span class="meter"><i style="width:78%"></i></span></div>
+<div class="f"><span>Genes per cell</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>UMIs per cell</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>Cells in the sample</span><span class="meter"><i style="width:100%"></i></span></div>
+<h4>Study</h4>
+<div class="f"><span>Year</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>Paper</span><span class="meter"><i style="width:83%"></i></span></div>
+</div><div class="main" style="top:320px"><div class="glh"><span></span><span>Groups<span class="sep">·</span>click a group to edit it; the sentence above and the filters follow</span><span class="r">Cells</span><span class="r">Samples</span><span class="r">Studies</span><span></span></div><div class="g on"><span class="L">A</span><span class="d">microglia from the human brain</span><span class="r">348,738</span><span class="r">770</span><span class="r">98</span><span class="act">editing<span class="sep">·</span><a>vary</a></span></div><div class="g child"><span class="L">B</span><span class="d">A, but in Alzheimer disease</span><span class="r">12,420</span><span class="r">43</span><span class="r">9</span><span class="act"><a>vary</a></span></div><div class="g child"><span class="L">C</span><span class="d">A, but in Parkinson disease</span><span class="r">1,489</span><span class="r">30</span><span class="r">7</span><span class="act"><a>vary</a></span></div><div class="g child"><span class="L">D</span><span class="d">A, but from brain tumours</span><span class="r">559</span><span class="r">6</span><span class="r">1</span><span class="act"><a>vary</a></span></div><div class="ax"><div class="cap">Cells in each group. Each step along the line is ten times the last.</div><div class="ln"></div><span class="pt" style="left:711px">A</span><span class="pt" style="left:522px">B</span><span class="pt" style="left:402px">C</span><span class="pt" style="left:347px">D</span><i class="tk" style="left:250px"></i><span class="tl" style="left:250px">100</span><i class="tk" style="left:380px"></i><span class="tl" style="left:380px">1,000</span><i class="tk" style="left:510px"></i><span class="tl" style="left:510px">10,000</span><i class="tk" style="left:640px"></i><span class="tl" style="left:640px">100,000</span><i class="tk" style="left:770px"></i><span class="tl" style="left:770px">1 million</span></div><div class="note" style="margin-top:8px"><b>B, C and D each differ from A in one constraint, and all three lie inside A.</b> D comes from one study, so D against A cannot be separated from that study.<span class="sep">·</span><a>What else differs</a></div><div style="height:22px"></div><div class="tt"><span><span class="sh">Studies in A</span><span class="m">1 to 25 of 98<span class="sep">·</span>Rows 25 ▾<span class="sep">·</span>Next</span></span><span><a>Download</a><span class="sep">·</span><a>Load in Python or R</a><span class="sep">·</span><a>Columns</a></span></div><table><colgroup><col style="width:104px"><col><col style="width:124px"><col style="width:156px"><col style="width:92px"><col style="width:70px"><col style="width:70px"></colgroup><tr><th>Study</th><th>Title</th><th>Tissue</th><th>Disease</th><th>Assay</th><th class="r">Samples</th><th class="r">Cells ↓</th></tr><tr><td class="id">GSE249263</td><td class="t">Cancer-Associated Fibroblast Secreted Collagen is associated…</td><td>brain</td><td>low grade glioma <span class='more'>+2</span></td><td>10x 5' v2</td><td class="r">19</td><td class="r">73k</td></tr><tr><td class="id">GSE259276</td><td class="t">Prolonged exposure to lung-derived cytokines…</td><td>frontal lobe</td><td>COVID-19</td><td>10x 5' v2</td><td class="r">7</td><td class="r">47k</td></tr><tr><td class="id">GSE162631</td><td class="t">Single cell RNA-seq of brain glioblastoma samples</td><td>brain</td><td><span class='more'>—</span></td><td>10x 3' v3</td><td class="r">8</td><td class="r">42k</td></tr><tr><td class="id">GSE288856</td><td class="t">Clonal CD8+ T Cells Populate the Leptomeninges…</td><td>brain <span class='more'>+2</span></td><td><span class='more'>—</span></td><td>10x 5' v2</td><td class="r">27</td><td class="r">36k</td></tr><tr><td class="id">GSE179427</td><td class="t">Brain macrophages adopt distinct profiles prior to demyelination</td><td>brain</td><td><span class='more'>—</span></td><td>10x 3' v2</td><td class="r">14</td><td class="r">35k</td></tr><tr><td class="id">GSE256491</td><td class="t">Single-cell atlas of the human brain vasculature…</td><td>brain</td><td><span class='more'>—</span></td><td>10x 3' v3</td><td class="r">5</td><td class="r">18k</td></tr><tr><td class="id">GSE260461</td><td class="t">Sex-dependent APOE4 Neutrophil-microglia interactions…</td><td>brain</td><td>healthy <span class='more'>+1</span></td><td>10x 3' v3</td><td class="r">29</td><td class="r">17k</td></tr></table></div><div class="hz" style="top:292px"></div></div>
+<div class="divider">p1 · frame 3 · A new group being made by varying A, light</div>
+<div class="frame force-light"><div class="hd"><span class="wm">singlet</span><span class="hd-r"><span>Search</span><span>Methods</span><span>About</span><span>Research preview</span></span></div><div class="band" style="padding-top:30px"><div class="lab"><b>New group D, varying A</b><span>Spelling help only. D is not counted until you press Return.</span></div><div class="field"><span class="hang">D</span><span class="pre">A, but </span>from brain tum<i class="caret"></i><span class="ghost">ours</span></div><div class="cons"><span class="k">cell type</span><span class="inh"><span class="v">microglial cell</span><span class="id">CL:0000129</span></span><span class="p">as A</span><span class="k">organism</span><span class="inh"><span class="v">Homo sapiens</span><span class="id"></span></span><span class="p">as A</span><span class="k">tissue</span><span class="inh"><span class="v">brain</span><span class="id">UBERON:0000955</span></span><span class="p">as A</span><span class="k">change</span><span><span class="v"><span class="q3">not read yet</span></span><span class="id"></span></span><span class="p">Typed words wait for Return. A value chosen in the filters applies to D at once.</span></div></div><div class="rail" style="top:320px">
+<div class="rh">Filters for <span class="L">D</span></div><div class="rn">A choice here changes <b>D only</b>, at once. D is new and starts as A.</div>
+<h4>Donor</h4>
+<div class="f set"><span>Species</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="fv"><span>Homo sapiens</span><span class="src">as A</span></div>
+<div class="f"><span>Disease</span><span class="meter"><i style="width:16%"></i></span></div>
+<div class="f"><span>Donor status</span><span class="meter"><i style="width:16%"></i></span></div>
+<div class="f"><span>Sex</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>Age and stage</span><span class="meter"><i style="width:16%"></i></span></div>
+<div class="f"><span>Ancestry</span><span class="meter"><i style="width:84%"></i></span></div>
+<div class="f"><span>Ancestry as stated</span><span class="meter"><i style="width:3%"></i></span></div>
+<h4>Cells and sample</h4>
+<div class="f set"><span>Cell type</span><span class="meter"><i style="width:98%"></i></span></div>
+<div class="fv"><span>microglial cell</span><span class="src">as A</span></div>
+<div class="f set"><span>Tissue</span><span class="meter"><i style="width:56%"></i></span></div>
+<div class="fv"><span>brain</span><span class="src">as A</span></div>
+<div class="f"><span>Sample source</span><span class="meter"><i style="width:73%"></i></span></div>
+<div class="f"><span>Sorted population</span><span class="meter"><i style="width:23%"></i></span></div>
+<div class="f"><span>Cell line</span><span class="meter"><i style="width:6%"></i></span></div>
+<div class="f"><span>Tumor sample</span><span class="meter"><i style="width:2%"></i></span></div>
+<div class="f"><span>Sampled site</span><span class="meter"><i style="width:7%"></i></span></div>
+<h4>Perturbation</h4>
+<div class="f"><span>Perturbed or control</span><span class="meter"><i style="width:33%"></i></span></div>
+<div class="f"><span>Perturbation type</span><span class="meter"><i style="width:34%"></i></span></div>
+<div class="f"><span>Perturbation agent</span><span class="meter"><i style="width:21%"></i></span></div>
+<div class="f"><span>Kind of control</span><span class="meter"><i style="width:34%"></i></span></div>
+<div class="f"><span>Dose</span><span class="meter"><i style="width:2%"></i></span></div>
+<div class="f"><span>Treatment time</span><span class="meter"><i style="width:2%"></i></span></div>
+<div class="f"><span>Time point</span><span class="meter"><i style="width:6%"></i></span></div>
+<div class="f"><span>Genotype</span><span class="meter"><i style="width:7%"></i></span></div>
+<h4>Assay and quality</h4>
+<div class="f"><span>Assay</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>Cells or nuclei</span><span class="meter"><i style="width:78%"></i></span></div>
+<div class="f"><span>Genes per cell</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>UMIs per cell</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>Cells in the sample</span><span class="meter"><i style="width:100%"></i></span></div>
+<h4>Study</h4>
+<div class="f"><span>Year</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>Paper</span><span class="meter"><i style="width:83%"></i></span></div>
+</div><div class="main" style="top:320px"><div class="glh"><span></span><span>Groups<span class="sep">·</span>click a group to edit it; the sentence above and the filters follow</span><span class="r">Cells</span><span class="r">Samples</span><span class="r">Studies</span><span></span></div><div class="g"><span class="L">A</span><span class="d">microglia from the human brain</span><span class="r">348,738</span><span class="r">770</span><span class="r">98</span><span class="act"><a>vary</a></span></div><div class="g child"><span class="L">B</span><span class="d">A, but in Alzheimer disease</span><span class="r">12,420</span><span class="r">43</span><span class="r">9</span><span class="act"><a>vary</a></span></div><div class="g child"><span class="L">C</span><span class="d">A, but in Parkinson disease</span><span class="r">1,489</span><span class="r">30</span><span class="r">7</span><span class="act"><a>vary</a></span></div><div class="g on child"><span class="L">D</span><span class="d">A, but … <span class="sub q3">not read yet</span></span><span class="r">—</span><span class="r">—</span><span class="r">—</span><span class="act">parent A<span class="sep">·</span><a>change</a><span class="sep">·</span><a>discard</a></span></div><div class="ax"><div class="cap">Cells in each group. Each step along the line is ten times the last.</div><div class="ln"></div><span class="pt" style="left:711px">A</span><span class="pt" style="left:522px">B</span><span class="pt" style="left:402px">C</span><i class="tk" style="left:250px"></i><span class="tl" style="left:250px">100</span><i class="tk" style="left:380px"></i><span class="tl" style="left:380px">1,000</span><i class="tk" style="left:510px"></i><span class="tl" style="left:510px">10,000</span><i class="tk" style="left:640px"></i><span class="tl" style="left:640px">100,000</span><i class="tk" style="left:770px"></i><span class="tl" style="left:770px">1 million</span></div><div class="note" style="margin-top:8px"><b>D starts as a copy of A.</b> Say what differs in the sentence above, or choose it in the filters. The engine will state what D and A differ in once D is read.</div><div style="height:22px"></div><div class="tt"><span><span class="sh">Studies in A, the parent</span><span class="m">1 to 25 of 98<span class="sep">·</span>Rows 25 ▾<span class="sep">·</span>Next</span><span class="m">D has no studies until it is read.</span></span><span><a>Download</a><span class="sep">·</span><a>Load in Python or R</a><span class="sep">·</span><a>Columns</a></span></div><table><colgroup><col style="width:104px"><col><col style="width:124px"><col style="width:156px"><col style="width:92px"><col style="width:70px"><col style="width:70px"></colgroup><tr><th>Study</th><th>Title</th><th>Tissue</th><th>Disease</th><th>Assay</th><th class="r">Samples</th><th class="r">Cells ↓</th></tr><tr><td class="id">GSE249263</td><td class="t">Cancer-Associated Fibroblast Secreted Collagen is associated…</td><td>brain</td><td>low grade glioma <span class='more'>+2</span></td><td>10x 5' v2</td><td class="r">19</td><td class="r">73k</td></tr><tr><td class="id">GSE259276</td><td class="t">Prolonged exposure to lung-derived cytokines…</td><td>frontal lobe</td><td>COVID-19</td><td>10x 5' v2</td><td class="r">7</td><td class="r">47k</td></tr><tr><td class="id">GSE162631</td><td class="t">Single cell RNA-seq of brain glioblastoma samples</td><td>brain</td><td><span class='more'>—</span></td><td>10x 3' v3</td><td class="r">8</td><td class="r">42k</td></tr><tr><td class="id">GSE288856</td><td class="t">Clonal CD8+ T Cells Populate the Leptomeninges…</td><td>brain <span class='more'>+2</span></td><td><span class='more'>—</span></td><td>10x 5' v2</td><td class="r">27</td><td class="r">36k</td></tr><tr><td class="id">GSE179427</td><td class="t">Brain macrophages adopt distinct profiles prior to demyelination</td><td>brain</td><td><span class='more'>—</span></td><td>10x 3' v2</td><td class="r">14</td><td class="r">35k</td></tr><tr><td class="id">GSE256491</td><td class="t">Single-cell atlas of the human brain vasculature…</td><td>brain</td><td><span class='more'>—</span></td><td>10x 3' v3</td><td class="r">5</td><td class="r">18k</td></tr><tr><td class="id">GSE260461</td><td class="t">Sex-dependent APOE4 Neutrophil-microglia interactions…</td><td>brain</td><td>healthy <span class='more'>+1</span></td><td>10x 3' v3</td><td class="r">29</td><td class="r">17k</td></tr></table></div><div class="hz" style="top:292px"></div></div>
+<div class="divider">p1 · frame 4 · The rail while it is editing group C, light</div>
+<div class="frame force-light"><div class="hd"><span class="wm">singlet</span><span class="hd-r"><span>Search</span><span>Methods</span><span>About</span><span>Research preview</span></span></div><div class="band" style="padding-top:30px"><div class="lab"><b>Group C, as it was read</b><span>Correct the sentence and press Return to read it again. Nothing changes while you type.</span></div><div class="field"><span class="hang">C</span><span class="pre">A, but </span>in Parkinson disease</div><div class="cons"><span class="k">cell type</span><span class="inh"><span class="v">microglial cell</span><span class="id">CL:0000129</span></span><span class="p">as A</span><span class="k">organism</span><span class="inh"><span class="v">Homo sapiens</span><span class="id"></span></span><span class="p">as A</span><span class="k">tissue</span><span class="inh"><span class="v">brain</span><span class="id">UBERON:0000955</span></span><span class="p">as A</span><span class="k">disease</span><span><span class="v">Parkinson disease</span><span class="id">MONDO:0005180</span></span><span class="p">recorded for 16% of cells, from GEO. The one difference from A.</span></div></div><div class="rail" style="top:320px">
+<div class="rh">Filters for <span class="L">C</span></div><div class="rn">A choice here changes <b>C only</b>, at once. Last change: Disease set to Parkinson disease. <a>Undo</a></div>
+<h4>Donor</h4>
+<div class="f set"><span>Species</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="fv"><span>Homo sapiens</span><span class="src">as A</span></div>
+<div class="f set"><span>Disease</span><span class="meter"><i style="width:16%"></i></span></div>
+<div class="op"><div class="ovc sel"><span>Parkinson disease</span><span class="oc">differs from A&nbsp;&nbsp;1,489</span></div><div class="ovc"><span>Alzheimer disease</span><span class="oc">12,420</span></div><div class="ovc"><span>Any, as in A</span><span class="oc">348,738</span></div><div class="ovc"><span><i class="ph" style="width:92px"></i></span></div><div class="ovc"><span><i class="ph" style="width:70px"></i></span></div><div class="opn">Other values were not supplied. Placeholder lines.</div><div class="opn">Figures are cells that C would hold with each value.</div></div>
+<div class="f"><span>Donor status</span><span class="meter"><i style="width:16%"></i></span></div>
+<div class="f"><span>Sex</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>Age and stage</span><span class="meter"><i style="width:16%"></i></span></div>
+<div class="f"><span>Ancestry</span><span class="meter"><i style="width:84%"></i></span></div>
+<div class="f"><span>Ancestry as stated</span><span class="meter"><i style="width:3%"></i></span></div>
+<h4>Cells and sample</h4>
+<div class="f set"><span>Cell type</span><span class="meter"><i style="width:98%"></i></span></div>
+<div class="fv"><span>microglial cell</span><span class="src">as A</span></div>
+<div class="f set"><span>Tissue</span><span class="meter"><i style="width:56%"></i></span></div>
+<div class="fv"><span>brain</span><span class="src">as A</span></div>
+<div class="f"><span>Sample source</span><span class="meter"><i style="width:73%"></i></span></div>
+<div class="f"><span>Sorted population</span><span class="meter"><i style="width:23%"></i></span></div>
+<div class="f"><span>Cell line</span><span class="meter"><i style="width:6%"></i></span></div>
+<div class="f"><span>Tumor sample</span><span class="meter"><i style="width:2%"></i></span></div>
+<div class="f"><span>Sampled site</span><span class="meter"><i style="width:7%"></i></span></div>
+<h4>Perturbation</h4>
+<div class="f"><span>Perturbed or control</span><span class="meter"><i style="width:33%"></i></span></div>
+<div class="f"><span>Perturbation type</span><span class="meter"><i style="width:34%"></i></span></div>
+<div class="f"><span>Perturbation agent</span><span class="meter"><i style="width:21%"></i></span></div>
+<div class="f"><span>Kind of control</span><span class="meter"><i style="width:34%"></i></span></div>
+<div class="f"><span>Dose</span><span class="meter"><i style="width:2%"></i></span></div>
+<div class="f"><span>Treatment time</span><span class="meter"><i style="width:2%"></i></span></div>
+<div class="f"><span>Time point</span><span class="meter"><i style="width:6%"></i></span></div>
+<div class="f"><span>Genotype</span><span class="meter"><i style="width:7%"></i></span></div>
+<h4>Assay and quality</h4>
+<div class="f"><span>Assay</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>Cells or nuclei</span><span class="meter"><i style="width:78%"></i></span></div>
+<div class="f"><span>Genes per cell</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>UMIs per cell</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>Cells in the sample</span><span class="meter"><i style="width:100%"></i></span></div>
+<h4>Study</h4>
+<div class="f"><span>Year</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>Paper</span><span class="meter"><i style="width:83%"></i></span></div>
+</div><div class="main" style="top:320px"><div class="glh"><span></span><span>Groups<span class="sep">·</span>click a group to edit it; the sentence above and the filters follow</span><span class="r">Cells</span><span class="r">Samples</span><span class="r">Studies</span><span></span></div><div class="g"><span class="L">A</span><span class="d">microglia from the human brain</span><span class="r">348,738</span><span class="r">770</span><span class="r">98</span><span class="act"><a>vary</a></span></div><div class="g child"><span class="L">B</span><span class="d">A, but in Alzheimer disease</span><span class="r">12,420</span><span class="r">43</span><span class="r">9</span><span class="act"><a>vary</a></span></div><div class="g on child"><span class="L">C</span><span class="d">A, but in Parkinson disease</span><span class="r">1,489</span><span class="r">30</span><span class="r">7</span><span class="act">editing<span class="sep">·</span><a>vary</a></span></div><div class="g child"><span class="L">D</span><span class="d">A, but from brain tumours</span><span class="r">559</span><span class="r">6</span><span class="r">1</span><span class="act"><a>vary</a></span></div><div class="ax"><div class="cap">Cells in each group. Each step along the line is ten times the last.</div><div class="ln"></div><span class="pt" style="left:711px">A</span><span class="pt" style="left:522px">B</span><span class="pt" style="left:402px">C</span><span class="pt" style="left:347px">D</span><i class="tk" style="left:250px"></i><span class="tl" style="left:250px">100</span><i class="tk" style="left:380px"></i><span class="tl" style="left:380px">1,000</span><i class="tk" style="left:510px"></i><span class="tl" style="left:510px">10,000</span><i class="tk" style="left:640px"></i><span class="tl" style="left:640px">100,000</span><i class="tk" style="left:770px"></i><span class="tl" style="left:770px">1 million</span></div><div class="note" style="margin-top:8px"><b>B, C and D each differ from A in one constraint, and all three lie inside A.</b> D comes from one study, so D against A cannot be separated from that study.<span class="sep">·</span><a>What else differs</a></div><div style="height:22px"></div><div class="tt"><span><span class="sh">Studies in C</span><span class="m">1 to 7 of 7<span class=sep>·</span>Rows 25 ▾</span></span><span><a>Download</a><span class="sep">·</span><a>Load in Python or R</a><span class="sep">·</span><a>Columns</a></span></div><div class="note" style="margin:0 0 4px">Placeholder rows. The seven studies in C were not supplied for this mockup.</div><table><colgroup><col style="width:104px"><col><col style="width:124px"><col style="width:156px"><col style="width:92px"><col style="width:70px"><col style="width:70px"></colgroup><tr><th>Study</th><th>Title</th><th>Tissue</th><th>Disease</th><th>Assay</th><th class="r">Samples</th><th class="r">Cells ↓</th></tr><tr><td><i class="ph" style="width:58px"></i></td><td><i class="ph" style="width:250px"></i></td><td><i class="ph" style="width:44px"></i></td><td><i class="ph" style="width:70px"></i></td><td><i class="ph" style="width:52px"></i></td><td class="r"><i class="ph" style="width:16px"></i></td><td class="r"><i class="ph" style="width:22px"></i></td></tr><tr><td><i class="ph" style="width:58px"></i></td><td><i class="ph" style="width:310px"></i></td><td><i class="ph" style="width:56px"></i></td><td></td><td><i class="ph" style="width:52px"></i></td><td class="r"><i class="ph" style="width:12px"></i></td><td class="r"><i class="ph" style="width:22px"></i></td></tr><tr><td><i class="ph" style="width:58px"></i></td><td><i class="ph" style="width:200px"></i></td><td><i class="ph" style="width:40px"></i></td><td><i class="ph" style="width:90px"></i></td><td><i class="ph" style="width:52px"></i></td><td class="r"><i class="ph" style="width:16px"></i></td><td class="r"><i class="ph" style="width:18px"></i></td></tr><tr><td><i class="ph" style="width:58px"></i></td><td><i class="ph" style="width:280px"></i></td><td><i class="ph" style="width:70px"></i></td><td><i class="ph" style="width:60px"></i></td><td><i class="ph" style="width:52px"></i></td><td class="r"><i class="ph" style="width:12px"></i></td><td class="r"><i class="ph" style="width:22px"></i></td></tr><tr><td><i class="ph" style="width:58px"></i></td><td><i class="ph" style="width:230px"></i></td><td><i class="ph" style="width:44px"></i></td><td></td><td><i class="ph" style="width:52px"></i></td><td class="r"><i class="ph" style="width:16px"></i></td><td class="r"><i class="ph" style="width:18px"></i></td></tr><tr><td><i class="ph" style="width:58px"></i></td><td><i class="ph" style="width:330px"></i></td><td><i class="ph" style="width:52px"></i></td><td><i class="ph" style="width:80px"></i></td><td><i class="ph" style="width:52px"></i></td><td class="r"><i class="ph" style="width:12px"></i></td><td class="r"><i class="ph" style="width:22px"></i></td></tr><tr><td><i class="ph" style="width:58px"></i></td><td><i class="ph" style="width:260px"></i></td><td><i class="ph" style="width:44px"></i></td><td><i class="ph" style="width:50px"></i></td><td><i class="ph" style="width:52px"></i></td><td class="r"><i class="ph" style="width:16px"></i></td><td class="r"><i class="ph" style="width:18px"></i></td></tr></table></div><div class="hz" style="top:292px"></div></div>
+<div class="divider">p1 · frame 5 · Result state with four groups, dark (Cell type opened)</div>
+<div class="frame force-dark"><div class="hd"><span class="wm">singlet</span><span class="hd-r"><span>Search</span><span>Methods</span><span>About</span><span>Research preview</span></span></div><div class="band" style="padding-top:30px"><div class="lab"><b>Group A, as it was read</b><span>Correct the sentence and press Return to read it again. Nothing changes while you type.</span></div><div class="field"><span class="hang">A</span>microglia from the human brain</div><div class="cons"><span class="k">cell type</span><span><span class="v">microglial cell</span><span class="id">CL:0000129</span></span><span class="p">called for 98% of cells, from expression</span><span class="k">organism</span><span><span class="v">Homo sapiens</span><span class="id"></span></span><span class="p">every cell has a value</span><span class="k">tissue</span><span><span class="v">brain</span><span class="id">UBERON:0000955</span></span><span class="p">recorded for 56% of cells, from GEO. 88k cells have no tissue stated and are left out.</span></div></div><div class="rail" style="top:320px">
+<div class="rh">Filters for <span class="L">A</span></div><div class="rn">A choice here changes <b>A only</b>, at once. </div>
+<h4>Donor</h4>
+<div class="f set"><span>Species</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="fv"><span>Homo sapiens</span><span class="src"></span></div>
+<div class="f"><span>Disease</span><span class="meter"><i style="width:16%"></i></span></div>
+<div class="f"><span>Donor status</span><span class="meter"><i style="width:16%"></i></span></div>
+<div class="f"><span>Sex</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>Age and stage</span><span class="meter"><i style="width:16%"></i></span></div>
+<div class="f"><span>Ancestry</span><span class="meter"><i style="width:84%"></i></span></div>
+<div class="f"><span>Ancestry as stated</span><span class="meter"><i style="width:3%"></i></span></div>
+<h4>Cells and sample</h4>
+<div class="f set"><span>Cell type</span><span class="meter"><i style="width:98%"></i></span></div>
+<div class="op"><div class="opn">Broad classes, all cells in the catalog</div><div class="ov"><span>hematopoietic cell</span><span class="ob"><i style="width:100.0%"></i></span><span class="oc">70M</span></div><div class="ov"><span>epithelial cell</span><span class="ob"><i style="width:38.6%"></i></span><span class="oc">27M</span></div><div class="ov"><span>neural cell</span><span class="ob"><i style="width:34.3%"></i></span><span class="oc">24M</span></div><div class="ov"><span>cultured cell</span><span class="ob"><i style="width:30.0%"></i></span><span class="oc">21M</span></div><div class="ov"><span>stromal cell</span><span class="ob"><i style="width:25.7%"></i></span><span class="oc">18M</span></div><div class="ov"><span>endothelial cell</span><span class="ob"><i style="width:6.4%"></i></span><span class="oc">4.5M</span></div><div class="ov"><span>muscle cell</span><span class="ob"><i style="width:6.0%"></i></span><span class="oc">4.2M</span></div><div class="ov"><span>melanocyte</span><span class="ob"><i style="width:1.2%"></i></span><span class="oc">852k</span></div><div class="ov"><span>germ cell</span><span class="ob"><i style="width:0.3%"></i></span><span class="oc">244k</span></div><div class="ov"><span>not called</span><span class="ob"><i style="width:4.0%"></i></span><span class="oc">2.8M</span></div><div class="opn">Terms nest, so these add up to more than the catalog. Lines are relative to the largest.</div></div>
+<div class="f set"><span>Tissue</span><span class="meter"><i style="width:56%"></i></span></div>
+<div class="fv"><span>brain</span><span class="src"></span></div>
+<div class="f"><span>Sample source</span><span class="meter"><i style="width:73%"></i></span></div>
+<div class="f"><span>Sorted population</span><span class="meter"><i style="width:23%"></i></span></div>
+<div class="f"><span>Cell line</span><span class="meter"><i style="width:6%"></i></span></div>
+<div class="f"><span>Tumor sample</span><span class="meter"><i style="width:2%"></i></span></div>
+<div class="f"><span>Sampled site</span><span class="meter"><i style="width:7%"></i></span></div>
+<h4>Perturbation</h4>
+<div class="f"><span>Perturbed or control</span><span class="meter"><i style="width:33%"></i></span></div>
+<div class="f"><span>Perturbation type</span><span class="meter"><i style="width:34%"></i></span></div>
+<div class="f"><span>Perturbation agent</span><span class="meter"><i style="width:21%"></i></span></div>
+<div class="f"><span>Kind of control</span><span class="meter"><i style="width:34%"></i></span></div>
+<div class="f"><span>Dose</span><span class="meter"><i style="width:2%"></i></span></div>
+<div class="f"><span>Treatment time</span><span class="meter"><i style="width:2%"></i></span></div>
+<div class="f"><span>Time point</span><span class="meter"><i style="width:6%"></i></span></div>
+<div class="f"><span>Genotype</span><span class="meter"><i style="width:7%"></i></span></div>
+<h4>Assay and quality</h4>
+<div class="f"><span>Assay</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>Cells or nuclei</span><span class="meter"><i style="width:78%"></i></span></div>
+<div class="f"><span>Genes per cell</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>UMIs per cell</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>Cells in the sample</span><span class="meter"><i style="width:100%"></i></span></div>
+<h4>Study</h4>
+<div class="f"><span>Year</span><span class="meter"><i style="width:100%"></i></span></div>
+<div class="f"><span>Paper</span><span class="meter"><i style="width:83%"></i></span></div>
+</div><div class="main" style="top:320px"><div class="glh"><span></span><span>Groups<span class="sep">·</span>click a group to edit it; the sentence above and the filters follow</span><span class="r">Cells</span><span class="r">Samples</span><span class="r">Studies</span><span></span></div><div class="g on"><span class="L">A</span><span class="d">microglia from the human brain</span><span class="r">348,738</span><span class="r">770</span><span class="r">98</span><span class="act">editing<span class="sep">·</span><a>vary</a></span></div><div class="g child"><span class="L">B</span><span class="d">A, but in Alzheimer disease</span><span class="r">12,420</span><span class="r">43</span><span class="r">9</span><span class="act"><a>vary</a></span></div><div class="g child"><span class="L">C</span><span class="d">A, but in Parkinson disease</span><span class="r">1,489</span><span class="r">30</span><span class="r">7</span><span class="act"><a>vary</a></span></div><div class="g child"><span class="L">D</span><span class="d">A, but from brain tumours</span><span class="r">559</span><span class="r">6</span><span class="r">1</span><span class="act"><a>vary</a></span></div><div class="ax"><div class="cap">Cells in each group. Each step along the line is ten times the last.</div><div class="ln"></div><span class="pt" style="left:711px">A</span><span class="pt" style="left:522px">B</span><span class="pt" style="left:402px">C</span><span class="pt" style="left:347px">D</span><i class="tk" style="left:250px"></i><span class="tl" style="left:250px">100</span><i class="tk" style="left:380px"></i><span class="tl" style="left:380px">1,000</span><i class="tk" style="left:510px"></i><span class="tl" style="left:510px">10,000</span><i class="tk" style="left:640px"></i><span class="tl" style="left:640px">100,000</span><i class="tk" style="left:770px"></i><span class="tl" style="left:770px">1 million</span></div><div class="note" style="margin-top:8px"><b>B, C and D each differ from A in one constraint, and all three lie inside A.</b> D comes from one study, so D against A cannot be separated from that study.<span class="sep">·</span><a>What else differs</a></div><div style="height:22px"></div><div class="tt"><span><span class="sh">Studies in A</span><span class="m">1 to 25 of 98<span class="sep">·</span>Rows 25 ▾<span class="sep">·</span>Next</span></span><span><a>Download</a><span class="sep">·</span><a>Load in Python or R</a><span class="sep">·</span><a>Columns</a></span></div><table><colgroup><col style="width:104px"><col><col style="width:124px"><col style="width:156px"><col style="width:92px"><col style="width:70px"><col style="width:70px"></colgroup><tr><th>Study</th><th>Title</th><th>Tissue</th><th>Disease</th><th>Assay</th><th class="r">Samples</th><th class="r">Cells ↓</th></tr><tr><td class="id">GSE249263</td><td class="t">Cancer-Associated Fibroblast Secreted Collagen is associated…</td><td>brain</td><td>low grade glioma <span class='more'>+2</span></td><td>10x 5' v2</td><td class="r">19</td><td class="r">73k</td></tr><tr><td class="id">GSE259276</td><td class="t">Prolonged exposure to lung-derived cytokines…</td><td>frontal lobe</td><td>COVID-19</td><td>10x 5' v2</td><td class="r">7</td><td class="r">47k</td></tr><tr><td class="id">GSE162631</td><td class="t">Single cell RNA-seq of brain glioblastoma samples</td><td>brain</td><td><span class='more'>—</span></td><td>10x 3' v3</td><td class="r">8</td><td class="r">42k</td></tr><tr><td class="id">GSE288856</td><td class="t">Clonal CD8+ T Cells Populate the Leptomeninges…</td><td>brain <span class='more'>+2</span></td><td><span class='more'>—</span></td><td>10x 5' v2</td><td class="r">27</td><td class="r">36k</td></tr><tr><td class="id">GSE179427</td><td class="t">Brain macrophages adopt distinct profiles prior to demyelination</td><td>brain</td><td><span class='more'>—</span></td><td>10x 3' v2</td><td class="r">14</td><td class="r">35k</td></tr><tr><td class="id">GSE256491</td><td class="t">Single-cell atlas of the human brain vasculature…</td><td>brain</td><td><span class='more'>—</span></td><td>10x 3' v3</td><td class="r">5</td><td class="r">18k</td></tr><tr><td class="id">GSE260461</td><td class="t">Sex-dependent APOE4 Neutrophil-microglia interactions…</td><td>brain</td><td>healthy <span class='more'>+1</span></td><td>10x 3' v3</td><td class="r">29</td><td class="r">17k</td></tr></table></div><div class="hz" style="top:292px"></div></div>
+</body></html>
