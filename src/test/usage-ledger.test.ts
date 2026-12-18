@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { AllowanceUsed, clearExhausted, HOLD_TTL_MS, Meter } from "../../workers/data/src/ledger";
 import { identify, monthlyLimits, rateLimit, type Subject } from "../../workers/data/src/limits";
-import { GET_SAMPLE, handleCidx, meteredGet, type CidxDeps } from "../../workers/data/src/routes";
+import { GET_SAMPLE, handleCidx, isPipeline, meteredGet, PIPELINE_HEADER, type CidxDeps } from "../../workers/data/src/routes";
 import type { R2BucketLike, R2ObjectBodyLike } from "../../workers/data/src/handler";
 import { allowanceUsedMessage, MONTHLY_USD, normalizeIp, USAGE_HEADER, usageMonth, usagePercent, usageResetsAt } from "../../functions/_shared/usage-cap";
 import { LedgerNamespace } from "./helpers/ledger";
@@ -364,5 +364,31 @@ describe("the routes", () => {
       await drain();
     }
     expect(status).toBe(429);
+  }, 60_000);
+
+  it("D-218: the pipeline token skips the ledger; a wrong or missing token is charged and refused as before", async () => {
+    const token = "p".repeat(48);
+    const sha = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const key = "s1/cidx/current.json";
+    const d = routes({ random: () => 0 });
+    d.pipelineTokenSha256 = sha;
+    d.limitsOverride = '{"monthly":{"direct":0.0001,"network":0.0001}}';
+    const get = (headers: Record<string, string> = {}) =>
+      meteredGet(new Request(`https://data.singlet.bio/${key}`, { headers: { "cf-connecting-ip": "203.0.113.9", ...headers } }), d);
+    for (let i = 0; i < 50; i++) {
+      expect((await get({ [PIPELINE_HEADER]: token })).status).toBe(200);
+      await drain();
+    }
+    expect(ns.calls).toEqual([]);
+    let status = 200;
+    for (let i = 0; i < 1000 && status === 200; i++) {
+      status = (await get({ [PIPELINE_HEADER]: "q".repeat(48) })).status;
+      await drain();
+    }
+    expect(status).toBe(429);
+    expect((await get()).status).toBe(429);
+    expect((await get({ [PIPELINE_HEADER]: token })).status).toBe(200);
+    expect(await isPipeline(new Request("https://x/", { headers: { [PIPELINE_HEADER]: token } }), { pipelineTokenSha256: null })).toBe(false);
+    expect(await isPipeline(new Request("https://x/", { headers: { [PIPELINE_HEADER]: token } }), { pipelineTokenSha256: "abc" })).toBe(false);
   }, 60_000);
 });
