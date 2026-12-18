@@ -13,6 +13,8 @@ vi.mock("@/components/auth/AccountMenu", () => ({ AccountMenu: () => null }));
 import Index from "../pages/Index";
 import Find, { activeFields } from "../pages/Find";
 import { WAYS } from "../components/find/GetCells";
+import { completion } from "../components/find/Clearing";
+import { FILTER_GROUPS } from "../components/find/Filters";
 import { FIELDS, noChoices, type Cube } from "@/lib/cube";
 import { describeFields } from "@/lib/choices";
 import { FIGURE_LABELS } from "@/components/landing/AtlasFigure";
@@ -162,37 +164,50 @@ describe("home page", () => {
 // 2026-12-14), a bar of filters with nothing set, the count with three ways to take the cells, and the studies in a table whose columns
 // the visitor picks (owner 2026-12-16).
 describe("search page", () => {
-  it("opens on the prompt and one example, with no AI toggle or keyword mode", () => {
+  it("opens on the field alone, with no AI toggle, keyword mode or example link", () => {
     localStorage.clear();
     const { container } = renderSearch();
     // one line tall to start; it grows as you type
-    expect(container.querySelector('textarea[aria-label^="Describe the cells you need"]')?.getAttribute("rows")).toBe("1");
-    const tries = [...container.querySelectorAll(".said .try a")].map((a) => a.textContent);
-    expect(tries).toHaveLength(1);
-    // the next visit offers another example
-    const again = renderSearch().container.querySelector(".said .try a")?.textContent;
-    expect(again).not.toBe(tries[0]);
-    expect(container.querySelector(".field")?.textContent).not.toMatch(/\bAI\b/);
+    const box = container.querySelector('textarea[aria-label^="Describe the cells you need"]');
+    expect(box?.getAttribute("rows")).toBe("1");
+    expect(container.querySelector(".band.empty .clf.big")).not.toBeNull();
+    expect(container.querySelector(".band")?.textContent).toMatch(/do not change until you press Return/);
+    expect(container.querySelector(".band a")).toBeNull();
+    expect(container.querySelector(".clf")?.textContent).not.toMatch(/\bAI\b/);
     expect(container.textContent).not.toMatch(/research preview|keyword/i);
   });
 
-  it("has a pill for the filters asked for most, with nothing set, and the rest one click away", () => {
+  it("changes nothing while typing: the field only finishes words", () => {
+    expect(completion("microglia from the hum", ["human", "Homo sapiens"])).toBe("an");
+    expect(completion("T cells from lu", ["lung", "lymph node"])).toBe("ng");
+    expect(completion("brain ", ["brain"])).toBe("");
     const { container } = renderSearch();
-    const pills = [...container.querySelectorAll(".bar .pill")].map((p) => p.textContent?.trim());
-    expect(pills).toEqual(["Cell type", "Tissue", "Disease", "Species", "Assay", "Sex", "Age", "Sample source", "Perturbation", "More filters"]);
-    expect(container.querySelector(".bar .pill.on")).toBeNull();
-    expect(container.querySelector(".strip .n")?.textContent).toMatch(/^\d{1,3}(,\d{3}){2,}$/);
-    expect(container.textContent).not.toMatch(/\bonly\b/);
-    // the values come with the atlas: a panel opened before it says so
-    fireEvent.click(container.querySelector('[data-pill="bar.tissue"] .pt')!);
-    expect(container.querySelector('.fpop[role="dialog"]')?.getAttribute("aria-label")).toBe("Tissue");
+    const before = container.querySelector(".strip .n")?.textContent;
+    fireEvent.change(container.querySelector("textarea")!, { target: { value: "microglia from the brain" } });
+    expect(container.querySelector(".strip .n")?.textContent).toBe(before);
+    expect(container.querySelector(".readas")).toBeNull();
   });
 
-  it("says what each way to take the cells is, in plain words", () => {
+  it("lists every filter in the rail, grouped, with nothing set and no pills", () => {
     const { container } = renderSearch();
-    const ways = [...container.querySelectorAll(".get .way")];
-    expect(ways.map((w) => w.querySelector("b")?.textContent)).toEqual(["Download a file", "Analyze with AI", "Load in Python or R"]);
-    for (const w of ways) expect(w.querySelector("small")?.textContent?.length).toBeGreaterThan(10);
+    expect([...container.querySelectorAll(".rail .rg h3")].map((h) => h.textContent)).toEqual(FILTER_GROUPS.map((g) => g.title));
+    const names = [...container.querySelectorAll(".rail .rfn")].map((b) => b.textContent);
+    expect(names.slice(0, 3)).toEqual(["Species", "Disease", "Donor status"]);
+    expect(names).toContain("Cell type");
+    expect(container.querySelector(".rail .rf.on")).toBeNull();
+    expect(container.querySelector(".pill")).toBeNull();
+    expect(container.querySelector(".strip .n")?.textContent).toMatch(/^\d{1,3}(,\d{3}){2,}$/);
+    // the values come with the atlas: a filter opened before it says so, in the rail and not over the studies
+    fireEvent.click([...container.querySelectorAll(".rail .rfn")].find((b) => b.textContent === "Tissue")!);
+    expect(container.querySelector(".rail .rf.open")?.textContent).toMatch(/Loading the values/);
+    expect(container.querySelector(".fpop")).toBeNull();
+  });
+
+  it("names each way to take the cells as a plain link, and says what it is", () => {
+    const { container } = renderSearch();
+    const ways = [...container.querySelectorAll(".get .way")].slice(0, 3);
+    expect(ways.map((w) => w.textContent)).toEqual(["Download a file", "Analyze with AI", "Load in Python or R"]);
+    for (const w of ways) expect(w.getAttribute("title")?.length).toBeGreaterThan(10);
     for (const w of WAYS) {
       expect(w.body.length).toBeGreaterThan(60);
       expect(w.need).toMatch(/^Free/);
