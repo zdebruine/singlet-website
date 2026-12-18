@@ -15,6 +15,7 @@ const NAV: { to: string; label: string; title?: string; wide?: boolean; reload?:
   { to: "/search", label: "Search" },
   { to: "/explore", label: "Explore" },
   { to: "/docs", label: "Docs" },
+  { to: "/blog/", label: "Blog", reload: true },
 ];
 
 /**
