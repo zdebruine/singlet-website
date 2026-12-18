@@ -128,6 +128,18 @@ interface Props {
   gated: () => boolean;
 }
 
+/** A study's cells split by group: a short bar, A's share then B's, in the groups' colors. */
+function Mix({ a, b }: { a: number; b: number }) {
+  const t = a + b;
+  if (!t) return <span className="mix" title="No cells in either group" />;
+  return (
+    <span className="mix" title={`A ${fmt(a)} cells · B ${fmt(b)} cells`} role="img" aria-label={`A ${fmt(a)} cells, B ${fmt(b)} cells`}>
+      <i className="ma" style={{ width: `${(100 * a) / t}%` }} />
+      <i className="mb" style={{ width: `${(100 * b) / t}%` }} />
+    </span>
+  );
+}
+
 export function StudyTable({ cube, snap, sets, out, onToggle, layers, gated }: Props) {
   const pair = sets.length === 2;
   const [cols, setColsState] = useState<string[]>(USUAL);
@@ -318,6 +330,11 @@ export function StudyTable({ cube, snap, sets, out, onToggle, layers, gated }: P
                   {th(`${k}.cells`, "cells", { num: true, cls: "c-cells" })}
                 </Fragment>
               ))}
+              {pair && (
+                <th className="c-mix" title="Each study's cells, split by group">
+                  A and B
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -370,10 +387,15 @@ export function StudyTable({ cube, snap, sets, out, onToggle, layers, gated }: P
                         <td className={`num c-cells s${k}`}>{counts[i].cells[r.i] ? fmtK(counts[i].cells[r.i]) : "–"}</td>
                       </Fragment>
                     ))}
+                    {pair && (
+                      <td className="c-mix">
+                        <Mix a={counts[0].cells[r.i] ?? 0} b={counts[1].cells[r.i] ?? 0} />
+                      </td>
+                    )}
                   </tr>
                   {isOpen && cube && (
                     <tr className="kidrow">
-                      <td colSpan={2 + visible.length + ab.length * 2}>
+                      <td colSpan={2 + visible.length + ab.length * 2 + (pair ? 1 : 0)}>
                         <StudySamples gse={r.gse} study={r.i} cube={cube} sets={sets} layers={layers} gated={gated} />
                       </td>
                     </tr>
