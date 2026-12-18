@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent, render, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { seedLandingQueries } from "@/lib/snapshot";
@@ -11,6 +11,7 @@ vi.mock("@/components/auth/AuthProvider", () => ({ useAuth: () => ({ user: null,
 vi.mock("@/components/auth/AccountMenu", () => ({ AccountMenu: () => null }));
 
 import Index from "../pages/Index";
+import { ASSISTANTS as HOME_ASSISTANTS } from "../pages/Home";
 import Find, { activeFields } from "../pages/Find";
 import { WAYS } from "../components/find/GetCells";
 import { ASK, completion } from "../components/find/Clearing";
@@ -66,19 +67,32 @@ function renderHome() {
   );
 }
 
-// The home page is the search page before anything is asked (owner, 2026-12-18): the same field alone in its band, which changes
-// nothing while you type and hands the description to /search on Return. Under it: three live numbers, the ways in, the license
-// and the citation. No example questions, figure, tags, pills or marks.
+// The home page is four screens (owner, 2026-12-18). The first holds the ways in, in the order they matter: an AI assistant, the
+// search page's own field (which changes nothing while you type and hands the description to /search on Return), then Python and
+// R. Three figures follow, each drawn from the atlas's own counts when the visitor reaches it. Then the acknowledgements, the
+// license and the citation.
 describe("home page", () => {
-  it("opens on the search page's field, and Return hands the description to the search page", () => {
+  it("leads with the AI assistant: one heading, the assistants the docs cover, and the connector address", () => {
+    const { container } = renderHome();
+    expect([...container.querySelectorAll("h1")].map((h) => h.textContent)).toEqual(["Ask your AI assistant for cells."]);
+    const apps = [...container.querySelectorAll("#get-started .hm-apps a")] as HTMLAnchorElement[];
+    expect(apps.map((a) => a.textContent)).toEqual(HOME_ASSISTANTS.map((a) => a.name));
+    for (const a of apps) {
+      expect(a.getAttribute("href")).toBe("/docs/mcp#setup");
+      expect(a.querySelector("svg")).not.toBeNull();
+    }
+    expect(container.querySelector(".hm-addr")?.textContent).toMatch(/https:\/\/singlet\.bio\/mcp/);
+    // the three ways in, in order
+    expect([...container.querySelectorAll("#get-started .hm-way-t")].map((t) => t.textContent)).toEqual(["In your AI assistant", "In your browser", "In Python or R", "The atlas today"]);
+  });
+
+  it("holds the search page's field, and Return hands the description to the search page", () => {
     const { container, getByTestId } = renderHome();
-    expect([...container.querySelectorAll("h1")].map((h) => h.textContent)).toEqual(["Public human single-cell studies from GEO, reprocessed and labeled with one pipeline."]);
-    expect(container.querySelector(".fx.cl .band.empty .clf.big")).not.toBeNull();
+    expect(container.querySelector(".fx.cl .hm-field .clf")).not.toBeNull();
     const boxes = container.querySelectorAll("textarea");
     expect(boxes).toHaveLength(1);
     const box = boxes[0];
-    expect(box.getAttribute("aria-label")).toBe("Describe the cells you need");
-    expect(box.getAttribute("rows")).toBe("1");
+    expect(box.getAttribute("placeholder") ?? box.getAttribute("aria-label")).toContain("Describe the cells you need");
     // nothing to hand over yet
     fireEvent.keyDown(box, { key: "Enter" });
     expect(container.querySelector("[data-testid=landed]")).toBeNull();
@@ -91,7 +105,7 @@ describe("home page", () => {
 
   it("has a Search control for screens without a Return key", () => {
     const { container, getByTestId } = renderHome();
-    const go = container.querySelector(".band button.hm-go") as HTMLButtonElement;
+    const go = container.querySelector(".hm-field button.hm-go") as HTMLButtonElement;
     expect(go.disabled).toBe(true);
     fireEvent.change(container.querySelector("textarea")!, { target: { value: "T cells in blood" } });
     expect(go.disabled).toBe(false);
@@ -99,46 +113,96 @@ describe("home page", () => {
     expect(getByTestId("landed").textContent).toBe("?q=T%20cells%20in%20blood");
   });
 
-  it("shows the atlas's numbers, live, and few words", () => {
+  it("gives the Python and R install lines, linked to the docs, and the atlas's numbers", () => {
     const { container } = renderHome();
+    const code = container.querySelector(".hm-code")!;
+    expect(code.textContent).toContain("pip install singlet");
+    expect(code.textContent).toContain('remotes::install_github("Singlet-Bio/singlet", subdir = "r")');
+    expect([...code.querySelectorAll("a.u")].map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+      ["Python", "/docs#install"],
+      ["R", "/docs#install"],
+    ]);
     const stats = [...container.querySelectorAll(".hm-stats > div")].map((d) => [d.querySelector("dt")?.textContent, d.querySelector("dd")?.textContent]);
     expect(stats.map(([t]) => t)).toEqual(["cells", "studies", "samples"]);
     for (const [, n] of stats) expect(n).toMatch(/^\d[\d,.]*M?$/);
-    const words = (container.querySelector("main")!.textContent ?? "").split(/\s+/).filter(Boolean).length;
-    expect(words).toBeLessThan(140);
+    expect(container.textContent).not.toMatch(/counted live/i);
   });
 
-  it("lists the ways in as plain links, with the connector address and the install line", () => {
+  it("shows three figures, each under one line that says what it shows", async () => {
     const { container } = renderHome();
-    const ways = [...container.querySelectorAll("#get-started .hm-ways li > a")] as HTMLAnchorElement[];
-    expect(ways.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
-      ["Search", "/search"],
-      ["Explore", "/explore"],
-      ["Claude connector", "/docs/mcp"],
-      ["Python and R", "/docs#install"],
-      ["Docs", "/docs"],
-      ["Blog", "/blog/"],
-    ]);
-    expect(container.querySelector("#get-started")?.textContent).toMatch(/https:\/\/singlet\.bio\/mcp/);
-    expect(container.querySelector("#get-started")?.textContent).toMatch(/pip install singlet/);
+    const shows = [...container.querySelectorAll("section.hm-show")];
+    expect(shows.map((s) => s.id)).toEqual(["cell-types", "conditions", "ages"]);
+    for (const s of shows) {
+      expect(s.querySelectorAll("h2")).toHaveLength(1);
+      expect(s.querySelector("header p")?.textContent?.length).toBeGreaterThan(40);
+    }
+    await waitFor(() => expect(container.querySelector("#conditions .cn-svg")).not.toBeNull());
+    await waitFor(() => expect(container.querySelector("#ages .lp-rows")).not.toBeNull());
+    await waitFor(() => expect(container.querySelector("#cell-types .cw")).not.toBeNull());
   });
 
-  it("keeps the anchors the navbar and footer link to, and says the license and how to cite it", () => {
+  it("draws the conditions that share studies, finds them by name, and searches for the one chosen", async () => {
+    const { container, getByTestId } = renderHome();
+    await waitFor(() => expect(container.querySelector("#conditions .cn-svg")).not.toBeNull());
+    const net = container.querySelector("#conditions")!;
+    const nodes = [...net.querySelectorAll("a.cn-node")];
+    expect(nodes.length).toBeGreaterThan(20);
+    expect(net.querySelectorAll(".cn-edges line").length).toBeGreaterThan(20);
+    expect(net.querySelectorAll("a.cn-node.healthy")).toHaveLength(1);
+    // every circle is a link to a search for that condition
+    for (const n of nodes) expect(n.getAttribute("href")).toMatch(/^\/search\?f=1&(disease=[A-Za-z]+_\d+|perturbation_type=)/);
+    // the find box lights what matches and dims the rest
+    const find = net.querySelector("input.cn-find") as HTMLInputElement;
+    fireEvent.change(find, { target: { value: "alzheimer" } });
+    const lit = [...net.querySelectorAll("a.cn-node.on")];
+    expect(lit.length).toBeGreaterThan(0);
+    for (const n of lit) expect(n.getAttribute("aria-label")).toMatch(/alzheimer/i);
+    expect(net.querySelectorAll("a.cn-node.off").length).toBe(nodes.length - lit.length);
+    expect(net.querySelector(".cn-read")?.textContent).toMatch(/match/);
+    // pointing at one reads it out
+    fireEvent.focus(lit[0]);
+    expect(net.querySelector(".cn-read")?.textContent).toMatch(/cells · [\d,]+ samples · [\d,]+ studies/);
+    fireEvent.click(lit[0]);
+    expect(getByTestId("landed").textContent).toMatch(/^\?f=1&disease=MONDO_\d+&q=/);
+  });
+
+  it("draws the donors' ages by sex, every bar a search for those cells", async () => {
     const { container } = renderHome();
+    await waitFor(() => expect(container.querySelector("#ages .lp-rows")).not.toBeNull());
+    const rows = [...container.querySelectorAll("#ages .lp-rows li")];
+    expect(rows.length).toBeGreaterThan(5);
+    // the oldest first
+    expect(rows[0].querySelector(".lp-age")?.textContent).toBe("90+");
+    for (const r of rows) {
+      const bars = [...r.querySelectorAll("a.lp-bar")];
+      expect(bars.map((b) => b.className.split(" ")[1])).toEqual(["female", "male"]);
+      expect(bars[0].getAttribute("href")).toMatch(/^\/search\?f=1&sex=female&age=\d+_[\d.]+&no_age=0&q=/);
+    }
+    fireEvent.focus(rows[1].querySelector("a.lp-bar.male")!);
+    expect(container.querySelector("#ages .lp-read")?.textContent).toMatch(/^male, 80–89 years/);
+  });
+
+  it("thanks who supported the work, in their own marks, and keeps the license and the citation", () => {
+    const { container } = renderHome();
+    const cite = container.querySelector("#cite")!;
+    expect([...cite.querySelectorAll(".hm-orgs a.hm-logo")].map((a) => a.getAttribute("aria-label"))).toEqual(["Anthropic", "ACCESS", "Grand Valley State University"]);
+    for (const img of cite.querySelectorAll(".hm-logo img")) expect(img.getAttribute("src")).toMatch(/^\/logos\/support\/[a-z-]+\.svg$/);
+    const text = cite.textContent ?? "";
+    expect(text).toContain("Supported in part by Anthropic's AI for Science program.");
+    // ACCESS's own wording, with the allocation and the grants it asks to be named
+    expect(text).toContain("This work used Anvil at Purdue University through allocation BIO260157 from the Advanced Cyberinfrastructure Coordination Ecosystem: Services & Support (ACCESS) program");
+    expect(text).toContain("#2138259, #2138286, #2138307, #2137603, and #2138296");
+    expect(text).toMatch(/Clipper/);
+    expect(text).toMatch(/CC0/);
+    expect(text).toMatch(/DeBruine/);
+    expect(cite.querySelector('a[href="/data-license"]')).not.toBeNull();
     expect(container.querySelector("#get-started")).not.toBeNull();
-    const cite = container.querySelector("#cite")?.textContent ?? "";
-    expect(cite).toMatch(/CC0/);
-    expect(cite).toMatch(/DeBruine/);
-    expect(cite).toMatch(/singlet\.bio/);
-    expect(container.querySelector('#cite a[href="/data-license"]')).not.toBeNull();
   });
 
-  it("has no example questions, figure, tags, pills, marks or preview labels", () => {
+  it("has no tabs, pills or preview labels", () => {
     const { container } = renderHome();
-    const main = container.querySelector("main")!;
-    expect(main.querySelector('[role="tablist"], [role="tab"], .pill, figure, img, .site-live')).toBeNull();
-    expect(main.querySelector('a[href^="/search?q="]')).toBeNull();
-    expect(container.textContent).not.toMatch(/research preview|keyword|beta|alpha|\$\d/i);
+    expect(container.querySelector('main [role="tablist"], main [role="tab"], main .pill, main .site-live')).toBeNull();
+    expect(container.textContent).not.toMatch(/research preview|\bbeta\b|\balpha\b|\$\d/i);
   });
 });
 
