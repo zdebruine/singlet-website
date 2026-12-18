@@ -114,8 +114,11 @@
 .cl .cb.on{background:var(--ink);border-color:var(--ink)}
 .cl .cb.some{border-color:var(--ink)}
 .cl .cb.some i{background:var(--ink)}
-.cl .ab{width:auto;height:auto;border-radius:0;background:none;color:var(--ga);font-weight:700}
-.cl .ab.b{color:var(--gb)}
+.fx.cl .ab,.fx.cl .tw th .ab,.fx.cl .kids .kg .ab{width:auto;height:auto;border-radius:0;background:none;color:var(--ga);font-size:inherit;font-weight:700}
+.fx.cl .ab.b,.fx.cl .tw th .ab.b,.fx.cl .kids .kg .ab.b{color:var(--gb)}
+.fx.cl .tw td.txt{max-width:120px}
+.fx.cl .tw td.c-title{min-width:180px}
+.fx.cl .tw .c-mix{width:84px;text-align:right}
 .cl .tw td.sa{color:var(--ga)}
 .cl .tw td.sb{color:var(--gb)}
 .cl .mix{display:inline-flex;width:72px;height:6px;overflow:hidden;border-radius:1px;background:var(--hair);vertical-align:middle}
