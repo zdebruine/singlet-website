@@ -141,7 +141,56 @@ This also connects to existing capability: the contrast engine already computes 
 groups and flags what is confounded, so "C differs from A only in disease" is a statement the product can
 actually make rather than a design fiction.
 
-### 4.2 On whether a rail click applies immediately
+### 4.2 The groups are not disjoint, and that is a product problem
+
+**A sets no disease, so B, C and D all lie inside A.** Comparing A with B compares a set with part of
+itself: the 12,420 Alzheimer cells are counted on both sides. As a contrast that is meaningless, and the
+"vary from a parent" model walks straight into it — the obvious parent is the broad group, and every
+variation of it is a subset.
+
+The fix is a sibling rather than a child. Measured for this purpose:
+
+| group | definition | cells | samples | studies |
+|---|---|---:|---:|---:|
+| **A′** | microglia, **healthy** human brain | **36,313** | **83** | **19** |
+| B | A, but in Alzheimer disease | 12,420 | 43 | 9 |
+| C | A, but in Parkinson disease | 1,489 | 30 | 7 |
+| D | A, but from brain tumours | 559 | 6 | 1 |
+
+A′ against B, C and D is a real contrast. So the product needs "A, but healthy" or "A excluding the
+others" to be as easy to reach as "A, but in Alzheimer disease" — and arguably it should be offered
+automatically, since the contrast engine can already tell that the proposed groups overlap.
+
+The mockups state the overlap in the interface rather than hiding it: *"B, C and D each differ from A in
+one constraint, and all three lie inside A. D comes from one study, so D against A cannot be separated
+from that study."* That second clause matters too — D is one study, so any difference found between A and
+D is confounded with that study.
+
+### 4.3 What the three permutations do
+
+| | which group a filter edits | coverage in the rail | table with four groups |
+|---|---|---|---|
+| **p1 selected group** | one group is in focus; rail heads "Filters for A" with "A choice here changes A only, at once"; the focused row is marked and the sentence carries a hanging letter | fixed-width hairline meter, no numerals, words on hover — cleanest right edge | follows the focus ("Studies in A") |
+| **p2 column** | no mode; the rail's right edge carries A B C D columns with a dot where a group holds a value, and you click under the letter you mean | nothing at rest — the columns took the space; sparse filters are paler, words on hover | union of studies with a "Groups" membership column |
+| **p3 derivation list** | each group is an editable serif line, "C is A, but in Parkinson disease"; the rail writes a clause into whichever line is open | faint right-aligned figure, "every cell" in words | union with "Show: all four · A · B · C · D" scope links |
+
+Shared across all three: group headings set in the query's serif with more space above, so the five
+groups can be found at a glance; a set filter gets a semibold name with its value indented beneath while
+unset filters stay regular grey; and **a log axis places A to D across 100 to 1 million**, which is how
+four groups three orders of magnitude apart stay legible and D at 559 stays visible.
+
+The variation flow is common too: "vary" on any group starts a copy, the parent can be changed, and the
+user states only the delta — typed after a grey "A, but" prefix, read on Return, or clicked in the rail
+and applied at once.
+
+p2 deserves a specific note: by listing only the constraints that differ and stating the shared ones once
+("Same in all: cell type microglial cell · species Homo sapiens · tissue brain"), it expresses the
+contrast directly. That is the most honest about what a comparison is. It is also the busiest, has 18px
+click targets, and runs out of rail width at about six groups.
+
+**Advisor's recommendation:** p1, borrowing p3's "is A, but" wording.
+
+### 4.4 On whether a rail click applies immediately
 
 Working assumption, which should be confirmed: **a rail change applies at once while a typed description
 waits for Return.** The no-live-filtering rule exists because typed language carries negation, exclusion
@@ -174,7 +223,11 @@ sentence with no species in it.
 
 1. **Exclusion semantics on sparse fields** (§3.3) — the most consequential, because it changes results
    rather than appearance.
-2. **Does a rail click apply immediately** (§4.2), and if not, what commits it.
+2. **Disjoint groups** (§4.2) — whether the product should detect overlapping groups and offer the
+   sibling, and how "A, but healthy" is reached.
+3. **Does a rail click apply immediately** (§4.4), and if not, what commits it. A single value is
+   unambiguous, but a multi-value or range filter such as Genes per cell should commit on close rather
+   than per click.
 3. **The 26-filter rail does not fit 900px** once a search band sits above it. "Every filter visible" and
    "search dominates" trade off directly.
 4. **Per-group table columns** — per-study, per-group figures were never measured, so no mockup draws
@@ -182,7 +235,9 @@ sentence with no species in it.
 5. **"(any)"** is still unconfirmed. It most likely means every cell has some value in the field including
    an explicit "unknown", so the filter excludes nobody. The mockups render it as words rather than a
    percentage to avoid asserting a number nobody has checked.
-6. **Mobile** is not addressed in any mockup. The rail needs a collapsed form that does not reintroduce
+6. **Rail coverage is catalog-wide.** Within a group it would be more useful — "tissue is recorded for
+   56% of all cells" matters less than what is recorded inside the cells you are looking at. Not measured.
+7. **Mobile** is not addressed in any mockup. The rail needs a collapsed form that does not reintroduce
    the overlay it replaced.
 
 ---
@@ -193,3 +248,27 @@ sentence with no species in it.
 and search-backend work — the synonym wire this design depends on for type-ahead, the facet-count fixes,
 and the `/api/cells` reliability fix. This design branch is cut from `main` and does not depend on it,
 but a built version of these mockups would.
+
+
+---
+
+## 8. The files
+
+Each mockup is one self-contained HTML file with no scripts and no network requests. Open at 1440 wide.
+
+- `round1/` — the three first directions
+- `round2/` — the blend; `2-clearing-CHOSEN.html` is the one taken forward
+- `round3/` — the three multi-group permutations
+- `frames/` — rendered frames, `p1_f1.png` to `p3_f5.png`
+
+Round-two files hold four frames each (empty and result, light and dark). Round-three files hold five:
+empty light, result with four groups light, the moment a group is being varied, the rail editing group C,
+and result with four groups dark.
+
+Round three removes the light/dark control: the palette follows `prefers-color-scheme`. The files force
+each palette per frame so both can be seen in one document, but the production media query is written
+alongside it rather than faked.
+
+**Invented in round three**, listed in each file's comment block: the value label "tumour", the nav words,
+and "Undo". Per-study per-group figures were never measured, so no file draws per-group table columns;
+the membership marks in p2 are placeholders and are labelled as such.
