@@ -35,12 +35,15 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
     setOpen(false);
   }, [location.pathname]);
 
+  // the home page and the search page share a wider frame (src/styles/clearing.css), so nothing moves between them
+  const box = isHome || location.pathname === "/search" ? "container-wide" : "container-site";
+
   const isActive = (to: string) => location.pathname === to || location.pathname.startsWith(to + "/");
 
   return (
     <header className={cn("site-navbar sticky top-0 z-40 bg-[color-mix(in_srgb,var(--background)_88%,transparent)] backdrop-blur-md", !isHome && "border-b border-[var(--hair,var(--border))]")}>
       {!isHome && !["/search", "/browse", "/docs/search", "/docs/processing", "/docs/labels"].includes(location.pathname) && <SiteNotice />}
-      <nav className="container-site h-14 flex items-center gap-7" aria-label="Main">
+      <nav className={cn(box, "h-14 flex items-center gap-7")} aria-label="Main">
         <Logo variant="lockup" theme="auto" height={26} />
 
         <div className="hidden md:flex items-center gap-5">
@@ -86,7 +89,7 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
 
       {open && (
         <div className="md:hidden border-t border-border bg-background">
-          <div className="container-site py-4 flex flex-col gap-3">
+          <div className={cn(box, "py-4 flex flex-col gap-3")}>
             {showSearch && <SearchBox id="site-search-mobile" variant="compact" className="w-full" onSubmitted={() => setOpen(false)} />}
             {NAV.map((l) => (
               <Link
