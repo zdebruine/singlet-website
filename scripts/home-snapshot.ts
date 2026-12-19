@@ -19,9 +19,9 @@ try {
     raw = await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   }
   const snap = makeHomeSnapshot(decodeAtlas(raw));
-  if (snap.net.nodes.length < 10 || !snap.life.known) throw new Error("too little to draw");
+  if (snap.net.nodes.length < 10 || snap.tab.n < 100) throw new Error("too little to draw");
   await writeFile(FILE, JSON.stringify(snap) + "\n");
-  console.log(`home snapshot: ${snap.net.nodes.length} conditions joined by ${snap.net.edges.length} pairs; ages for ${snap.life.known.toLocaleString("en-US")} of ${snap.life.cells.toLocaleString("en-US")} cells (${snap.index_version})`);
+  console.log(`home snapshot: ${snap.net.nodes.length} conditions joined by ${snap.net.edges.length} pairs; ${snap.tab.n.toLocaleString("en-US")} samples in ${snap.tab.runs.length.toLocaleString("en-US")} studies (${snap.index_version})`);
 } catch (e) {
   console.warn(`home snapshot: kept the committed file (${(e as Error).message})`);
 }

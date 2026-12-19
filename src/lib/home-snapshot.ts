@@ -20,12 +20,42 @@ export interface HomeSnapshot {
   built_at: string;
   index_version: string;
   net: { nodes: NetNode[]; /** [node, node, studies that hold both] */ edges: [number, number, number][]; studies: number };
-  life: { bins: { label: string; lo: number; hi: number; female: number; male: number }[]; known: number; cells: number };
+  tab: SampleTable;
 }
 
+/** One choice of a control: what it is called, and the names the search page's address knows it by ("-" is "not recorded"). */
+export interface TabOption {
+  label: string;
+  tokens: string[];
+}
+/**
+ * Every sample with cells, one character per sample in each column (its code less TAB_BASE is the option's place in the list beside
+ * it), in the order of their studies. A sample's sex and ancestry are the ones called for most of its cells.
+ */
+export interface SampleTable {
+  n: number;
+  /** samples in each study, in order: the first `runs[0]` samples are study 0's, and so on */
+  runs: number[];
+  /** age: place 0 is "not stated", then one place per bin */
+  age: string;
+  sex: string;
+  anc: string;
+  src: string;
+  susp: string;
+  /** each sample's conditions (places in net.nodes), samples parted by a space */
+  cond: string;
+  ages: { label: string; lo: number; hi: number }[];
+  sexes: TabOption[];
+  ancs: TabOption[];
+  srcs: TabOption[];
+  susps: TabOption[];
+}
+export const TAB_BASE = 35;
+
 type Wire = {
-  rows: { s: ArrayLike<number>; sex: ArrayLike<number>; n: ArrayLike<number> };
-  samples: { study: number[]; disease: number[][]; perturbation_type: number[][]; age: (number | null)[] };
+  rows: { s: ArrayLike<number>; sex: ArrayLike<number>; anc: ArrayLike<number>; n: ArrayLike<number> };
+  samples: { study: number[]; disease: number[][]; perturbation_type: number[][]; age: (number | null)[]; sample_source: number[][]; suspension_type: number[][] };
+  ancestries: { id: string | null; label: string }[];
   terms: Record<string, [string, string][]>;
   sexes: string[];
   built_at: string;
@@ -36,7 +66,8 @@ const HEALTHY = "PATO:0000461";
 /** Conditions in fewer studies than this are left out of the figure, and pairs in fewer than MIN_SHARED studies are not joined. */
 const MIN_STUDIES = 2;
 const MIN_SHARED = 1;
-const MAX_NODES = 90;
+/** One character names a node in the sample table, so there are at most this many. */
+const MAX_NODES = 88;
 const DECADES = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90];
 
 /** A small seeded generator, so the same atlas always draws the same figure. */
@@ -151,14 +182,14 @@ export function makeHomeSnapshot(atlas: AtlasWire): HomeSnapshot {
   const w = atlas as unknown as Wire;
   const nSamples = w.samples.study.length;
   const cellsOf = new Float64Array(nSamples);
-  const bySex = [new Float64Array(nSamples), new Float64Array(nSamples)];
-  const female = w.sexes.indexOf("female");
-  const male = w.sexes.indexOf("male");
+  const nAnc = w.ancestries.length;
+  const sexCells = new Float64Array(nSamples * 4);
+  const ancCells = new Float64Array(nSamples * nAnc);
   for (let i = 0; i < w.rows.s.length; i++) {
     const s = w.rows.s[i];
     cellsOf[s] += w.rows.n[i];
-    if (w.rows.sex[i] === female) bySex[0][s] += w.rows.n[i];
-    else if (w.rows.sex[i] === male) bySex[1][s] += w.rows.n[i];
+    sexCells[s * 4 + w.rows.sex[i]] += w.rows.n[i];
+    ancCells[s * nAnc + w.rows.anc[i]] += w.rows.n[i];
   }
 
   // ── conditions that share studies ──
@@ -205,18 +236,57 @@ export function makeHomeSnapshot(atlas: AtlasWire): HomeSnapshot {
   const hub = nodes.findIndex((a) => a.kind === "healthy");
   const pos = layout(nodes.length, es, radius, hub);
 
-  // ── ages, by the sex called from each cell ──
-  const bins = [{ label: "before birth", lo: -1, hi: 0 }, ...DECADES.map((lo, k) => ({ label: k === DECADES.length - 1 ? `${lo}+` : `${lo}–${lo + 9}`, lo, hi: k === DECADES.length - 1 ? 200 : lo + 10 }))].map((b) => ({ ...b, female: 0, male: 0 }));
-  let known = 0;
-  let cells = 0;
-  for (let s = 0; s < nSamples; s++) {
-    cells += cellsOf[s];
+  // ── every sample, for the controls ──
+  const keyOf = new Map(nodes.map((a, i) => [`${a.kind === "perturbation" ? "p" : "d"}:${a.id}`, i]));
+  const ages = [{ label: "before birth", lo: -1, hi: 0 }, ...DECADES.map((lo, k) => ({ label: k === DECADES.length - 1 ? `${lo}+` : `${lo}–${lo + 9}`, lo, hi: k === DECADES.length - 1 ? 200 : lo + 10 }))];
+  const female = w.sexes.indexOf("female");
+  const male = w.sexes.indexOf("male");
+  const sexes: TabOption[] = [
+    { label: "female", tokens: ["female"] },
+    { label: "male", tokens: ["male"] },
+    { label: "not called", tokens: w.sexes.filter((x) => x !== "female" && x !== "male") },
+  ];
+  const ancs: TabOption[] = [...w.ancestries.slice(1).map((a) => ({ label: a.label.replace(/ ancestry$/, ""), tokens: [(a.id ?? "-").replace(":", "_")] })), { label: "not called", tokens: ["-"] }];
+  const named = (terms: [string, string][], rest: string): TabOption[] => [...terms.map(([id, label]) => ({ label, tokens: [id] })), { label: rest, tokens: ["-"] }];
+  const srcs = named(w.terms.sample_source ?? [], "not stated");
+  const susps = named(w.terms.suspension_type ?? [], "not stated");
+  const order2 = Array.from({ length: nSamples }, (_, i) => i)
+    .filter((i) => cellsOf[i] > 0)
+    .sort((a, b) => w.samples.study[a] - w.samples.study[b] || a - b);
+  const ch = (v: number) => String.fromCharCode(TAB_BASE + v);
+  const top = (cells: Float64Array, s: number, width: number) => {
+    let best = 0;
+    for (let k = 1; k < width; k++) if (cells[s * width + k] > cells[s * width + best]) best = k;
+    return best;
+  };
+  const col = { age: "", sex: "", anc: "", src: "", susp: "" };
+  const cond: string[] = [];
+  const runs: number[] = [];
+  let last = -1;
+  for (const s of order2) {
+    if (w.samples.study[s] !== last) runs.push(0);
+    last = w.samples.study[s];
+    runs[runs.length - 1]++;
     const a = w.samples.age[s];
-    if (a === null || a === undefined || Number.isNaN(a)) continue;
-    const b = a < 0 ? bins[0] : bins[1 + Math.min(DECADES.length - 1, Math.floor(a / 10))];
-    b.female += bySex[0][s];
-    b.male += bySex[1][s];
-    known += bySex[0][s] + bySex[1][s];
+    col.age += ch(a === null || a === undefined || Number.isNaN(a) ? 0 : a < 0 ? 1 : 2 + Math.min(DECADES.length - 1, Math.floor(a / 10)));
+    const sx = top(sexCells, s, 4);
+    col.sex += ch(sx === female ? 0 : sx === male ? 1 : 2);
+    const an = top(ancCells, s, nAnc);
+    col.anc += ch(an === 0 ? ancs.length - 1 : an - 1);
+    const so = w.samples.sample_source[s]?.[0];
+    col.src += ch(so === undefined ? srcs.length - 1 : so);
+    const su = w.samples.suspension_type[s]?.[0];
+    col.susp += ch(su === undefined ? susps.length - 1 : su);
+    const ks: number[] = [];
+    for (const t of w.samples.disease[s] ?? []) {
+      const k = keyOf.get(`d:${w.terms.disease[t][0]}`);
+      if (k !== undefined) ks.push(k);
+    }
+    for (const t of w.samples.perturbation_type[s] ?? []) {
+      const k = keyOf.get(`p:${w.terms.perturbation_type[t][0]}`);
+      if (k !== undefined) ks.push(k);
+    }
+    cond.push(ks.map(ch).join(""));
   }
 
   return {
@@ -225,8 +295,8 @@ export function makeHomeSnapshot(atlas: AtlasWire): HomeSnapshot {
     net: {
       nodes: nodes.map((a, i) => ({ id: a.id, label: a.label, kind: a.kind, cells: Math.round(a.cells), samples: a.samples, studies: a.studies.size, x: +pos[i][0].toFixed(4), y: +pos[i][1].toFixed(4) })),
       edges: es,
-      studies: inStudy.size,
+      studies: runs.length,
     },
-    life: { bins: bins.map((b) => ({ ...b, female: Math.round(b.female), male: Math.round(b.male) })), known: Math.round(known), cells: Math.round(cells) },
+    tab: { n: order2.length, runs, ...col, cond: cond.join(" "), ages, sexes, ancs, srcs, susps },
   };
 }
