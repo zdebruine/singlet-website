@@ -109,7 +109,7 @@ export const CAPABILITIES: Capability[] = [
 
 export const EXEMPT: Exempt[] = [
   {
-    site: ["/data", "/about", "/docs", "/docs/mcp", "/docs/search", "/docs/processing", "/docs/labels", "/known-issues", "/benchmarking", "/benchmarking/:capability", "/specs/splice-patterns", "/data-license", "/terms", "/privacy", "/brand", "/gpu-engine", "/plot-gallery"],
+    site: ["/data", "/about", "/docs", "/docs/mcp", "/docs/search", "/docs/processing", "/docs/labels", "/known-issues", "/benchmarking", "/benchmarking/:capability", "/specs/splice-patterns", "/data-license", "/terms", "/privacy", "/brand", "/gpu-engine", "/plot-gallery", "/api/blog/latest"],
     reason: "docs",
     note: "Reading matter, not data. The server's instructions and tool descriptions carry what an assistant needs; the pages are public HTML.",
   },
