@@ -248,6 +248,10 @@
 .sp.st .tfind::placeholder{color:var(--ink3)}
 .sp.st .tcond{display:flex;gap:10px;align-items:baseline;font-size:13.5px;color:var(--ink2)}
 .sp.st .tcond b{font-weight:600;color:var(--ink)}
+.sp.st .tsort{display:none;align-items:baseline;gap:14px;font-size:13.5px;color:var(--ink3)}
+.sp.st .tsort select{max-width:150px;padding:0 2px;border:0;border-bottom:1px solid var(--hair2);border-radius:0;background:transparent;color:var(--ink);font:inherit}
+.sp.st .tsort select:focus{outline:0;border-bottom-color:var(--ink)}
+.sp.st .tsort .u{font-size:13.5px}
 .sp.st .tcount{margin-left:auto;font-size:13px;color:var(--ink3);font-variant-numeric:tabular-nums}
 .sp.st .tw{overflow-x:auto;border-top:1px solid var(--hair);scrollbar-width:thin;scrollbar-color:var(--hair2) transparent}
 .sp.st .tw>table{width:100%;min-width:860px;border-collapse:collapse;font-size:13.5px;line-height:20px}
@@ -345,6 +349,7 @@
   .sp.st .tw>table{min-width:0}
   .sp.st .tw>table,.sp.st .tw>table>tbody{display:block}
   .sp.st .tw>table>thead{display:none}
+  .sp.st .tsort{display:flex}
   .sp.st .tw tr.srow{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:0 10px;padding:10px 0;border-top:1px solid var(--hair)}
   .sp.st .tw tr.srow>td{padding:0;border:0;background:none}
   .sp.st .tw tr.srow:hover>td,.sp.st .tw tr.srow.open>td{background:none}

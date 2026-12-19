@@ -106,9 +106,12 @@ export function DownloadPanel({ accession, bundleUrl, bundleBytes, s1 = null, ma
           )}
           <pre className="codebox">{code}</pre>
           <div className="row2">
-            <Link to={cells} className="bt k">
-              Choose cells <ArrowRight size={14} aria-hidden="true" />
-            </Link>
+            {/* the study page's action row carries its own Choose cells link and the size line */}
+            {!bare && (
+              <Link to={cells} className="bt k">
+                Choose cells <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            )}
             {lang === "files" ? (
               <a href={(downloadUrl ?? manifestUrl)!} download className="bt">
                 <Download size={14} aria-hidden="true" /> {downloadUrl ? "Download" : "File list"}
@@ -119,10 +122,12 @@ export function DownloadPanel({ accession, bundleUrl, bundleBytes, s1 = null, ma
               </button>
             )}
           </div>
-          <p className="tiny">
-            {[size != null ? fmtBytes(size) : null, files, ...made].filter(Boolean).join(" · ")} ·{" "}
-            <Link to="/data-license" className="u">CC0</Link>
-          </p>
+          {!bare && (
+            <p className="tiny">
+              {[size != null ? fmtBytes(size) : null, files, ...made].filter(Boolean).join(" · ")} ·{" "}
+              <Link to="/data-license" className="u">CC0</Link>
+            </p>
+          )}
           <p className="tiny" style={{ marginTop: 4 }}>
             {lang === "r" ? "Gives a SingleCellExperiment or Seurat object." : lang === "python" ? "Gives an AnnData object." : ""}{" "}
             <Link to="/docs#install" className="u">Install the package</Link> · <Link to="/docs#singlet-file" className="u">What each sample holds</Link>

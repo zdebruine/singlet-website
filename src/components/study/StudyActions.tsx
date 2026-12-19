@@ -24,8 +24,10 @@ interface Props {
 }
 
 export function StudyActions({ gse, bundleUrl, bundleBytes, s1, made, asks, any }: Props) {
-  const [open, setOpen] = useState<Open | null>(null);
+  // the loaders are the page's first answer: open on arrival
+  const [open, setOpen] = useState<Open | null>("code");
   const size = bundleBytes ?? s1?.bytes ?? null;
+  const files = !bundleUrl && s1 ? `${s1.n_samples} sample file${s1.n_samples === 1 ? "" : "s"}` : bundleUrl ? "one file" : null;
   const ways: { key: Open; label: string; show: boolean }[] = [
     { key: "files", label: "Download", show: true },
     { key: "ai", label: "Analyze with AI", show: asks.length > 0 },
@@ -53,8 +55,8 @@ export function StudyActions({ gse, bundleUrl, bundleBytes, s1, made, asks, any 
           </Link>
         </div>
         <p className="actmeta">
-          {[size != null ? fmtBytes(size) : null, ...made].filter(Boolean).join(" · ")}
-          {(size != null || made.length > 0) && " · "}
+          {[size != null ? fmtBytes(size) : null, files, ...made].filter(Boolean).join(" · ")}
+          {(size != null || files || made.length > 0) && " · "}
           <Link to="/data-license" className="u">CC0</Link>
         </p>
       </div>
