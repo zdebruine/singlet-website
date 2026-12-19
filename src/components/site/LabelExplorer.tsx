@@ -158,16 +158,16 @@ const GROUPS: [LabelInfo["group"], string][] = [
 
 function Bars({ bars }: { bars: Bar[] }) {
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 lx-bars">
       {bars.map((b) => (
         <div key={b.label}>
           <div className="flex items-baseline justify-between gap-3 text-[13.5px]">
             <span className={cn(!b.ours && "text-muted-foreground")}>{b.label}</span>
             <span className="font-semibold tabular">{pct(b.value)}</span>
           </div>
-          <div className="mt-1.5 h-2 rounded-full bg-[var(--bar-track)]">
+          <div className="mt-1.5 h-2 rounded-full bg-[var(--bar-track)] lx-bar">
             <div
-              className={cn("h-2 rounded-full transition-[width] duration-300", b.ours ? "bg-[var(--tile-lit)]" : "bg-[var(--tile-3)]")}
+              className={cn("h-2 rounded-full transition-[width] duration-300", b.ours ? "bg-[var(--tile-lit)] ours" : "bg-[var(--tile-3)]")}
               style={{ width: b.value == null ? 0 : `${Math.max(1, b.value * 100)}%` }}
             />
           </div>
@@ -195,14 +195,14 @@ export function LabelExplorer({ compact, className }: { compact?: boolean; class
   };
 
   return (
-    <div className={cn("site-card scroll-mt-20", compact ? "p-5" : "p-5 md:p-7", className)}>
+    <div className={cn("site-card scroll-mt-20 lx", compact ? "p-5" : "p-5 md:p-7", className)}>
       <div role="tablist" aria-label="Labels" aria-orientation="horizontal" className="space-y-3">
         {GROUPS.map(([g, title]) => (
-          <div key={g} role="presentation">
-            <div aria-hidden="true" className="mb-1.5 text-[12px] text-muted-foreground">
+          <div key={g} role="presentation" className="lx-g">
+            <div aria-hidden="true" className="mb-1.5 text-[12px] text-muted-foreground lx-gt">
               {title}
             </div>
-            <div role="presentation" className="flex flex-wrap gap-1.5">
+            <div role="presentation" className="flex flex-wrap gap-1.5 lx-tabs">
               {LABELS.map((l, i) =>
                 l.group !== g ? null : (
                   <button
@@ -217,7 +217,7 @@ export function LabelExplorer({ compact, className }: { compact?: boolean; class
                     onClick={() => setId(l.id)}
                     onKeyDown={(e) => onKey(e, i)}
                     className={cn(
-                      "inline-flex h-8 items-center rounded-full px-3 text-[13.5px] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tile-lit)]",
+                      "lx-tab inline-flex h-8 items-center rounded-full px-3 text-[13.5px] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tile-lit)]",
                       l.id === id ? "bg-[var(--bar-strong)] text-primary-foreground" : "bg-[var(--bar-track)] text-foreground hover:bg-[var(--tile-3)]",
                     )}
                   >
@@ -230,20 +230,20 @@ export function LabelExplorer({ compact, className }: { compact?: boolean; class
         ))}
       </div>
 
-      <div id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${label.id}`} className="mt-5 border-t pt-5 site-hair">
+      <div id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${label.id}`} className="mt-5 border-t pt-5 site-hair lx-panel">
         <div className={cn("grid gap-5", !compact && "sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] sm:gap-8")}>
           <div className="min-w-0">
             <div className="flex items-baseline gap-2">
-              <span className={cn("font-semibold leading-none tracking-[-0.02em] tabular", compact ? "text-[34px]" : "text-[44px]")} data-testid="label-figure">
+              <span className={cn("lx-fig font-semibold leading-none tracking-[-0.02em] tabular", compact ? "text-[34px]" : "text-[44px]")} data-testid="label-figure">
                 {fig.value}
               </span>
-              {label.preview && <span className="rounded-full bg-[var(--bar-track)] px-2 py-0.5 text-[12px] text-muted-foreground">preview</span>}
+              {label.preview && <span className="lx-pre rounded-full bg-[var(--bar-track)] px-2 py-0.5 text-[12px] text-muted-foreground">preview</span>}
             </div>
-            <div className="mt-2 text-[14px] text-muted-foreground">{fig.caption}</div>
+            <div className="mt-2 text-[14px] text-muted-foreground lx-cap">{fig.caption}</div>
             {fig.bars && <div className="mt-4">{<Bars bars={fig.bars} />}</div>}
           </div>
           <div className="min-w-0">
-            <dl className="m-0 space-y-2.5 text-[14.5px] leading-snug">
+            <dl className="m-0 space-y-2.5 text-[14.5px] leading-snug lx-dl">
               {(
                 [
                   ["What", label.what],
@@ -259,7 +259,7 @@ export function LabelExplorer({ compact, className }: { compact?: boolean; class
             </dl>
             {/* outside the list: a definition list holds only terms and their definitions */}
             {label.more && !compact && (
-              <p className="m-0 mt-2.5">
+              <p className="m-0 mt-2.5 lx-more">
                 <Link to={label.more.to} className="lp-link text-[14px]">
                   {label.more.label} <ArrowRight size={14} aria-hidden="true" />
                 </Link>

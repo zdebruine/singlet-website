@@ -6,6 +6,7 @@ import { SearchBox } from "@/components/SearchBox";
 import { AccountMenu } from "@/components/auth/AccountMenu";
 import { useSignedIn } from "@/components/auth/AuthProvider";
 import { GITHUB_REPO } from "@/lib/install-snippets";
+import { isWideFrame } from "@/lib/wide-frame";
 import { cn } from "@/lib/utils";
 
 /** Public navigation. */
@@ -34,11 +35,14 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
     setOpen(false);
   }, [location.pathname]);
 
+  // the home page, the search page and the docs share a wider frame (src/styles/clearing.css), so nothing moves between them
+  const box = isWideFrame(location.pathname) ? "container-wide" : "container-site";
+
   const isActive = (to: string) => location.pathname === to || location.pathname.startsWith(to + "/");
 
   return (
     <header className={cn("site-navbar sticky top-0 z-40 bg-[color-mix(in_srgb,var(--background)_88%,transparent)] backdrop-blur-md", !isHome && "border-b border-[var(--hair,var(--border))]")}>
-      <nav className="container-site h-14 flex items-center gap-7" aria-label="Main">
+      <nav className={cn(box, "h-14 flex items-center gap-7")} aria-label="Main">
         <Logo variant="lockup" theme="auto" height={26} />
 
         <div className="hidden md:flex items-center gap-5">
@@ -84,7 +88,7 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
 
       {open && (
         <div className="md:hidden border-t border-border bg-background">
-          <div className="container-site py-4 flex flex-col gap-3">
+          <div className={cn(box, "py-4 flex flex-col gap-3")}>
             {showSearch && <SearchBox id="site-search-mobile" variant="compact" className="w-full" onSubmitted={() => setOpen(false)} />}
             {NAV.map((l) => (
               <Link

@@ -14,7 +14,7 @@
     "eval:cells:fixture": "esbuild scripts/search-eval/cells/build-fixture.ts --bundle --platform=node --format=esm --outfile=scripts/search-eval/cells/.run-fixture.mjs --log-level=error && node scripts/search-eval/cells/.run-fixture.mjs",
     "eval:search": "esbuild scripts/search-eval/run.ts --bundle --platform=node --format=esm --outfile=scripts/search-eval/.run.mjs --log-level=error && node scripts/search-eval/.run.mjs",
     "check": "vitest run && tsc -p tsconfig.functions.json --noEmit && wrangler pages functions build --outdir /tmp/fnbuild && tsc -p workers/data/tsconfig.json --noEmit",
-    "build": "node scripts/landing-snapshot.mjs && npm run snapshot:atlas && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "build": "node scripts/landing-snapshot.mjs && npm run snapshot:atlas && npm run snapshot:home && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "snapshot": "node scripts/landing-snapshot.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
@@ -26,6 +26,7 @@
     "cells:bench": "esbuild scripts/cells/bench.ts --bundle --platform=node --format=esm --outfile=scripts/cells/.run-bench.mjs --log-level=error && node scripts/cells/.run-bench.mjs",
     "croissant:render": "esbuild scripts/croissant/render.ts --bundle --platform=node --format=esm --outfile=scripts/croissant/.run-render.mjs --log-level=error && node scripts/croissant/.run-render.mjs",
     "s1:labels-sql": "esbuild scripts/s1/load-labels.ts --bundle --platform=node --format=esm --outfile=scripts/s1/.run-load.mjs --log-level=error && node scripts/s1/.run-load.mjs",
+    "snapshot:home": "esbuild scripts/home-snapshot.ts --bundle --platform=node --format=esm --outfile=scripts/.home-snapshot.mjs --log-level=error && node scripts/.home-snapshot.mjs",
     "snapshot:atlas": "esbuild scripts/atlas-snapshot.ts --bundle --platform=node --format=esm --outfile=scripts/.atlas-snapshot.mjs --log-level=error && node scripts/.atlas-snapshot.mjs"
   },
   "dependencies": {

@@ -53,6 +53,7 @@ scripts/cells/.run-*.mjs
 # Design lab captures (scripts/design-lab)
 design-lab-out/
 scripts/.atlas-snapshot.mjs
+scripts/.home-snapshot.mjs
 
 # ontology fields build: SQL batches and review files (regenerate with scripts/ontology-fields/build.py)
 scripts/ontology-fields/out/
