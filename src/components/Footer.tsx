@@ -9,6 +9,7 @@ import { isWideFrame } from "@/lib/wide-frame";
 /** `guest`: shown only to a visitor who is not signed in. */
 const LINKS: { label: string; to?: string; href?: string; reload?: boolean; guest?: boolean }[] = [
   { label: "Search", to: "/search" },
+  { label: "Explore", to: "/explore" },
   { label: "Get started", to: "/#get-started", guest: true },
   { label: "How search works", to: "/docs/search" },
   { label: "Processing", to: "/docs/processing" },
