@@ -173,7 +173,6 @@ const Home = () => {
             number={stats ? millions(stats.cells_in_files) : "–"}
             unit="cells"
             title="Every cell is labeled the same way, whatever study it came from."
-            caption="Each arc is a cell type, as wide as the cells called as it. General types sit in the inner ring and specific ones outside them. Select an arc to search for those cells."
           >
             <CellWheel />
           </Showcase>
@@ -183,7 +182,6 @@ const Home = () => {
             number={stats ? fmt(stats.studies_with_files) : "–"}
             unit="studies"
             title="Every study is filed under the organ it sampled, whatever its authors called it."
-            caption="Each dot is a study, as wide as its cells and colored by the kind of sample. It sits with the organ most of its cells came from, and a study that states no organ sits with its lab-grown source. Select a group to search its studies."
           >
             <StudyField />
           </Showcase>
@@ -193,7 +191,6 @@ const Home = () => {
             number={stats ? fmt(stats.samples_in_files) : "–"}
             unit="samples"
             title="Every sample's sex and ancestry are called from its own reads."
-            caption="Tiles are sized by samples. Each block is an ancestry, shaded by sex and split by the organ the study states. A sample counts under the labels most of its cells carry. Select a tile to search those cells."
           >
             <SampleMap />
           </Showcase>

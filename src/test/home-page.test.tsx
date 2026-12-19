@@ -138,7 +138,7 @@ describe("home page", () => {
     for (const s of shows) {
       expect(s.querySelector(".hm-num b")?.textContent).toMatch(/^\d[\d,.]*M?$/);
       expect(s.querySelectorAll("h2")).toHaveLength(1);
-      expect(s.querySelector("header div p")?.textContent?.length).toBeGreaterThan(40);
+      expect(s.querySelector("header div p")).toBeNull();
     }
     // the first screen no longer holds them
     expect(container.querySelector("#get-started .hm-stats")).toBeNull();
