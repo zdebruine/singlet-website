@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import { Mark, type MarkName } from "@/components/Marks";
 import { Clearing } from "@/components/find/Clearing";
 import { Copy, fmt } from "@/components/find/parts";
+import { BlogList } from "@/components/home/BlogList";
 import { Showcase } from "@/components/home/Showcase";
 import { useCorpusStats } from "@/components/site/kit";
 import { PY_INSTALL, R_INSTALL } from "@/lib/install-snippets";
@@ -216,6 +217,8 @@ const Home = () => {
           >
             <LifePyramid />
           </Showcase>
+
+          <BlogList />
 
           <section id="cite" className="hm-thanks" aria-labelledby="thanks-h">
             <div className="frame">

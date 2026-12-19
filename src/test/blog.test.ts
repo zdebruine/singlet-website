@@ -4,7 +4,7 @@
  * loses its draft box, and the admin bar carries the publish form.
  */
 import { describe, expect, it } from "vitest";
-import { BLOG_SCRIPT_HASHES, isBlogAdmin, pageHeaders, preparePost, renderFeed, renderIndex, setStatus, stripDraftBox, visiblePosts, type BlogIndex, type BlogPost } from "../../functions/_shared/blog";
+import { BLOG_SCRIPT_HASHES, latestPublished, isBlogAdmin, pageHeaders, preparePost, renderFeed, renderIndex, setStatus, stripDraftBox, visiblePosts, type BlogIndex, type BlogPost } from "../../functions/_shared/blog";
 
 const post = (slug: string, status: BlogPost["status"], date: string, extra: Partial<BlogPost> = {}): BlogPost => ({
   slug,
@@ -77,5 +77,22 @@ describe("blog", () => {
     const feed = renderFeed(visiblePosts(index, true), "https://singlet.bio");
     expect(feed).toContain("https://singlet.bio/blog/old-post/");
     expect(feed).not.toContain("new-draft");
+  });
+
+  it("lists only published posts for the home page, newest first, with four fields", () => {
+    const many: BlogIndex = {
+      posts: [
+        post("a", "published", "2026-10-01", { published_at: "2026-10-02T10:00:00Z" }),
+        post("secret", "draft", "2026-12-01"),
+        post("b", "published", "2026-11-01", { published_at: "2026-11-02T10:00:00Z" }),
+        post("c", "published", "2026-11-10", { published_at: "2026-11-11T10:00:00Z" }),
+        post("d", "published", "2026-11-20", { published_at: "2026-11-21T10:00:00Z" }),
+      ],
+    };
+    const out = latestPublished(many, 3);
+    expect(out.map((p) => p.slug)).toEqual(["d", "c", "b"]);
+    expect(JSON.stringify(latestPublished(many, 10))).not.toContain("secret");
+    expect(Object.keys(out[0]).sort()).toEqual(["date", "dek", "slug", "title"]);
+    expect(latestPublished({ posts: [post("x", "draft", "2026-12-01")] })).toEqual([]);
   });
 });
