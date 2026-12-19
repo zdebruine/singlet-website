@@ -22,6 +22,10 @@ try {
   }
   const flow = makeStudyFlow(decodeAtlas(raw));
   if (flow.studies < 100 || flow.levels[0].options.length < 3) throw new Error("too little to draw");
+  // a build can be served an atlas older than the one the committed table was made from (a cache that has not caught up): the
+  // newer table stays, so the figure never falls behind the search page it hands to (versions begin with their time)
+  const held = await readFile(out("home-flow.json"), "utf8").then((t) => String((JSON.parse(t) as { index_version?: string }).index_version ?? ""), () => "");
+  if (flow.index_version < held) throw new Error(`the atlas served, ${flow.index_version}, is older than ${held}`);
   await writeFile(out("home-flow.json"), JSON.stringify(flow) + "\n");
   console.log(`home flow: ${flow.studies.toLocaleString("en-US")} studies in ${flow.groups.reduce((n, g) => n + g.length / 2, 0).toLocaleString("en-US")} rows of ${flow.tuples.length.toLocaleString("en-US")} kinds (${flow.index_version})`);
 } catch (e) {
