@@ -36,7 +36,8 @@ export function SaveTable({ name, text }: { name: string; text: () => string }) 
 }
 
 /** Fill and outline of a level of the factor the study is about: open gray for the reference, then green, violet and the rest. */
-const LEVELS = ["var(--act)", "var(--vio)", "var(--c3)", "var(--c5)", "var(--c4)", "var(--c6)", "var(--c1)", "var(--c0)"];
+// --lv1 to --lv4 are set on the study page (study.css) to the search page's group colors; elsewhere the older colors stand.
+const LEVELS = ["var(--lv1, var(--act))", "var(--lv2, var(--vio))", "var(--lv3, var(--c3))", "var(--lv4, var(--c5))", "var(--c4)", "var(--c6)", "var(--c1)", "var(--c0)"];
 export function levelPaint(level: number, hasReference: boolean): { fill: string; stroke: string; dark: boolean } {
   if (level < 0) return { fill: "none", stroke: "var(--hair2)", dark: false };
   if (hasReference && level === 0) return { fill: "var(--card)", stroke: "var(--ctl)", dark: false };

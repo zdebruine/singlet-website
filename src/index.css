@@ -154,12 +154,6 @@ html[data-shell] #root {
     color: var(--primary);
   }
 
-  /* The slim notice above the header */
-  .site-notice {
-    background: color-mix(in srgb, var(--primary) 6%, var(--background, transparent));
-    border-bottom: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
-  }
-
   /* AI-derived UI only */
   .ai-chip {
     @apply inline-flex items-center gap-1 rounded px-2 h-6 text-xs font-medium whitespace-nowrap;

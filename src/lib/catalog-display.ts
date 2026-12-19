@@ -189,9 +189,16 @@ export function fmtInt(n: number | null | undefined): string {
   return Math.round(n).toLocaleString();
 }
 
+/** A fraction (0 to 1) as a percent: 0.904 → "90.4%". For a value already in percent, use fmtPctPoints. */
 export function fmtPct(fraction: number | null | undefined, digits = 1): string {
   if (fraction == null || Number.isNaN(fraction)) return "—";
   return (fraction * 100).toFixed(digits) + "%";
+}
+
+/** A value already in percent (0 to 100), such as the files' `uniquely_mapped_pct`: 90.4 → "90.4%". */
+export function fmtPctPoints(points: number | null | undefined, digits = 1): string {
+  if (points == null || Number.isNaN(points)) return "—";
+  return points.toFixed(digits) + "%";
 }
 
 export function fmtBytes(bytes: number | null | undefined): string {

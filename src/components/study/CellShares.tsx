@@ -29,6 +29,17 @@ export function useStudyCells(gse: string, enabled: boolean) {
   });
 }
 
+/** The study's cells by sample and lineage: from the expression summary where there is one, else from the cells tables. `gone` once
+ * neither holds any. Shared by the composition at the top of the page and the share bars below, which read the same queries. */
+export function useCellComposition(gse: string, columns: string[], enabled: boolean): { c: Composition | null; gone: boolean } {
+  // the expression summary, where there is one, holds the same counts and the cell types the comparison uses
+  const x = useExpression(gse, enabled);
+  const none = x.data === null || x.isError;
+  const { data, isError } = useStudyCells(gse, enabled && none);
+  const c = useMemo(() => (x.data ? compositionFrom(new Groups(x.data.pb.h), columns) : data ? composition(data, columns) : null), [x.data, data, columns]);
+  return { c, gone: (none && (isError || data === null)) || (!!c && c.cells === 0) };
+}
+
 /** The bars themselves, grouped by level, with their legend. */
 export function ShareBars({ c, levelOf, by, unit, width, limit }: { c: Composition; levelOf: (gsm: string) => string | null; by: "share" | "cells"; unit: string; width: number; limit: number }) {
   const narrow = width < 520;
@@ -115,18 +126,14 @@ export function CellShares({ gse, grid, spots, counted }: { gse: string; grid: S
   const [box, width] = useWidth<HTMLDivElement>();
   const [all, setAll] = useState(false);
   const [by, setBy] = useState<"share" | "cells">("share");
-  // the expression summary, where there is one, holds the same counts and the cell types the comparison uses
-  const x = useExpression(gse, seen);
-  const none = x.data === null || x.isError;
-  const { data, isError } = useStudyCells(gse, seen && none);
-  const c = useMemo(() => (x.data ? compositionFrom(new Groups(x.data.pb.h), grid.columns) : data ? composition(data, grid.columns) : null), [x.data, data, grid.columns]);
+  const { c, gone } = useCellComposition(gse, grid.columns, seen);
   const levelOf = useMemo(() => {
     const m = new Map<string, string>();
     for (const l of grid.main?.levels ?? []) for (const g of l.gsms) m.set(g, m.has(g) ? `${m.get(g)} + ${l.name}` : l.name);
     return (g: string) => (grid.main ? (m.get(g) ?? "not stated") : null);
   }, [grid]);
 
-  if ((none && (isError || data === null)) || (c && c.cells === 0)) return null;
+  if (gone) return null;
   const unit = spots ? "spot" : "cell";
   return (
     <section ref={host} className="sec" aria-labelledby="cells-h">

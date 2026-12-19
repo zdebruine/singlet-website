@@ -4,7 +4,7 @@ import { ArrowUpRight, Check, Copy, Sparkles } from "lucide-react";
 import type { StudyAsk } from "@/lib/study-prompts";
 
 /** Ready requests for an assistant with the singlet connector. The page itself has no chat: each is copied, or opened in Claude. */
-export function AssistantCard({ asks }: { asks: StudyAsk[] }) {
+export function AssistantCard({ asks, bare = false }: { asks: StudyAsk[]; /** inside the study page's action row: no box, no heading */ bare?: boolean }) {
   const [open, setOpen] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const copy = (a: StudyAsk) =>
@@ -13,10 +13,12 @@ export function AssistantCard({ asks }: { asks: StudyAsk[] }) {
       setTimeout(() => setCopied(null), 1600);
     });
   return (
-    <section className="sc" aria-labelledby="assistant-h">
-      <h2 id="assistant-h">
-        <Sparkles size={15} aria-hidden="true" /> Continue with your assistant
-      </h2>
+    <section className={bare ? "getp" : "sc"} aria-labelledby={bare ? undefined : "assistant-h"} aria-label={bare ? "Analyze with AI" : undefined}>
+      {!bare && (
+        <h2 id="assistant-h">
+          <Sparkles size={15} aria-hidden="true" /> Continue with your assistant
+        </h2>
+      )}
       <ul className="asks">
         {asks.map((a) => (
           <li key={a.key}>
