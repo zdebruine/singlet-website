@@ -116,12 +116,12 @@
 /* ── thanks, the license and the citation ── */
 .cl.hm .hm-thanks{padding:72px 0 80px;border-top:1px solid var(--hair)}
 .cl.hm .hm-thanks .frame{display:grid;grid-template-columns:232px minmax(0,1fr);gap:0 40px}
-.cl.hm .hm-thanks h2{font-size:13px;line-height:46px;color:var(--ink3)}
+.cl.hm .hm-thanks h2{font-size:13px;line-height:52px;color:var(--ink3)}
 .cl.hm .hm-orgs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 44px;list-style:none}
-.cl.hm .hm-logo{display:flex;align-items:center;height:46px}
+.cl.hm .hm-logo{display:flex;align-items:center;height:52px}
 .cl.hm .hm-logo img{display:block;width:auto;height:30px}
 /* drawn on white: multiplied, its ground takes the page's color */
-.cl.hm .hm-logo img.tall{height:46px;mix-blend-mode:multiply}
+.cl.hm .hm-logo img.tall{height:52px;mix-blend-mode:multiply}
 .cl.hm .hm-logo img.night{display:none}
 .cl.hm .hm-orgs p{margin-top:16px;font-size:13px;line-height:20px;color:var(--ink2)}
 .cl.hm .hm-terms{display:grid;grid-column:2;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 44px;margin-top:48px;padding-top:28px;border-top:1px solid var(--hair)}
@@ -134,7 +134,7 @@
 :root:not([data-theme="light"]) .cl.hm .hm-logo img.day{display:none}
 :root:not([data-theme="light"]) .cl.hm .hm-logo img.night{display:block}
 :root:not([data-theme="light"]) .cl.hm .hm-logo img:not(.mono):not(.day):not(.night){box-sizing:content-box;height:22px;padding:4px 8px;border-radius:3px;background:#fff}
-:root:not([data-theme="light"]) .cl.hm .hm-logo img.tall{height:42px;padding:2px 6px;mix-blend-mode:normal}
+:root:not([data-theme="light"]) .cl.hm .hm-logo img.tall:not(.mono):not(.day):not(.night){height:46px;padding:3px 8px;mix-blend-mode:normal}
 }
 
 @media (max-width:1080px){
