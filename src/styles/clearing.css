@@ -18,7 +18,8 @@
 .cl .railtoggle{display:none}
 .cl .results{min-width:0}
 /* the left column stays in view: the page's one primary action on top, the filters scrolling under it */
-.cl .lcol{position:sticky;top:12px;display:flex;flex-direction:column;align-self:start;min-width:0;max-height:calc(100vh - 24px)}
+/* 57px is the site header, which stays at the top of the window */
+.cl .lcol{position:sticky;top:73px;display:flex;flex-direction:column;align-self:start;min-width:0;max-height:calc(100vh - 85px)}
 .cl .railw{display:flex;flex:1;flex-direction:column;min-height:0}
 .cl .rail{flex:1;min-height:0;padding:0 6px 24px 0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--hair2) transparent}
 .cl .dlw{flex:none;margin-bottom:20px;padding:0 6px 18px 0;border-bottom:1px solid var(--hair)}
@@ -102,6 +103,8 @@
 .cl .tot .of{font-size:14px}
 .cl .tot .side .gl{font-size:18px}
 .cl .strip .clr{margin-left:auto;font-size:13px}
+/* with a comparison each group's numbers stand above, so this line holds only "Clear all" */
+.cl .strip.two:not(:has(.load)){padding:8px 0;border-top:0}
 /* the other things to do with the cells, as one quiet bar: an icon, a name, what you get, and a mark for what a click does */
 .cl .acts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-bottom:1px solid var(--hair)}
 .cl .ac{display:flex;align-items:center;gap:12px;min-width:0;padding:12px 14px;text-align:left;color:var(--ink);transition:background-color .12s}

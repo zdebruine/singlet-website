@@ -507,7 +507,7 @@ export default function Find() {
             : planned.locked
               ? `More than ${fmt(LIMITS.downloadCells.signedOut)} cells needs a free account.`
               : planned.cells < matching
-                ? `A sample of the ${fmt(matching)} that match. Choose the amount in the next step.`
+                ? `A sample of ${wholeAtlas ? "the whole atlas" : `the ${fmt(matching)} that match`}. Choose the amount in the next step.`
                 : "Every matching cell, with counts and labels in a zip."}
       </p>
       )}
