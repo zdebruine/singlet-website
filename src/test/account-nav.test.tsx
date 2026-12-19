@@ -11,7 +11,6 @@ vi.mock("@/components/auth/AuthProvider", () => ({
 }));
 vi.mock("@/components/auth/AccountMenu", () => ({ AccountMenu: () => null }));
 vi.mock("@/components/SearchBox", () => ({ SearchBox: () => null }));
-vi.mock("@/components/SiteNotice", () => ({ SiteNotice: () => null }));
 vi.mock("@/components/FeedbackDialog", () => ({ FeedbackButton: ({ children }: { children: React.ReactNode }) => <button type="button">{children}</button> }));
 
 import Navbar from "../components/Navbar";
