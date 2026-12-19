@@ -85,7 +85,18 @@ export const DOCS_NAV: readonly DocPage[] = [
     to: "/docs/mcp",
     label: "AI assistants (MCP)",
     sections: [
-      { id: "setup", label: "Set it up" },
+      {
+        id: "setup",
+        label: "Set it up",
+        // one anchor per assistant: the home page's assistant logos link to these
+        sub: [
+          { id: "claude", label: "Claude" },
+          { id: "chatgpt-codex", label: "ChatGPT and Codex" },
+          { id: "cursor", label: "Cursor" },
+          { id: "copilot", label: "Copilot in VS Code" },
+          { id: "api-key", label: "With an API key" },
+        ],
+      },
       { id: "ask", label: "What you can ask" },
       { id: "tools", label: "Tool reference" },
       { id: "limits", label: "Limits" },
@@ -98,8 +109,12 @@ export const DOCS_NAV: readonly DocPage[] = [
     label: "How search works",
     sections: [
       { id: "try", label: "Try it" },
+      { id: "describe", label: "Describe the cells" },
+      { id: "filters", label: "The filters" },
+      { id: "compare", label: "Compare groups" },
+      { id: "studies", label: "The studies" },
       { id: "why-fast", label: "Why it is fast" },
-      { id: "ask", label: "Ask in plain English" },
+      { id: "ask", label: "How a description is read" },
       { id: "fields", label: "What you can search by" },
       { id: "sample", label: "How a download draws cells" },
       { id: "ways", label: "Three ways in" },

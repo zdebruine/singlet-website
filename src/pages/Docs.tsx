@@ -1,11 +1,9 @@
 import { createContext, useContext, useEffect } from "react";
-import { Logo } from "@/components/Logo";
 import { Link, useLocation } from "react-router-dom";
-import { CodeBlock } from "@/components/CodeBlock";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { DocsFrame } from "@/components/site/docs-shell";
+import { DocHead, DocsFrame } from "@/components/site/docs-shell";
+import { DocCode, Mono, PyR } from "@/components/site/DocCode";
 import { START_SECTIONS } from "@/lib/docs-nav";
-import { cn } from "@/lib/utils";
 import { SITE_BASE } from "@/lib/channel";
 import { MCP_URL } from "@/lib/mcp-snippets";
 import { BUILD_DEPS, EXAMPLE_GSE, GITHUB_ISSUES, GITHUB_REPO, DATA_BASE, PY_INSTALL, R_INSTALL_STANDALONE, pyInstallExtra } from "@/lib/install-snippets";
@@ -63,19 +61,6 @@ const MODALITIES: [string, string, string][] = [
   ["Per-sample read QC", "open_study() / singlet_study()", "Saturation curves, rRNA report and non-host (microbial) read summaries"],
 ];
 
-const Mono = ({ children }: { children: React.ReactNode }) => <code className="code-inline">{children}</code>;
-
-/** The same task in Python and R: side by side, or one above the other when a line would not fit half the column. */
-function PyR({ py, r, className }: { py: string; r: string; className?: string }) {
-  const wide = Math.max(...`${py}\n${r}`.split("\n").map((l) => l.length)) > 46;
-  return (
-    <div className={cn("grid gap-3 mb-4", !wide && "md:grid-cols-2", className)}>
-      <CodeBlock label="python" code={py} />
-      <CodeBlock label="r" code={r} />
-    </div>
-  );
-}
-
 const Docs = () => {
   usePageMeta({
     title: "Docs",
@@ -89,14 +74,8 @@ const Docs = () => {
 
   return (
     <DocsFrame current={active}>
-          <article className="prose-doc max-w-[760px] min-w-0">
-            <header className="mb-10">
-              <Logo variant="mark" height={28} link={false} className="docs-brand-mark mb-4" />
-              <h1 className="text-[36px] md:text-[42px] mb-3">Docs</h1>
-              <p className="text-[17px] text-muted-foreground">
-                Use singlet.bio from your AI assistant, from Python or R, or on the website. One topic at a time.
-              </p>
-            </header>
+          <article className="dx-doc">
+            <DocHead title="Docs" lede="Use singlet.bio from your AI assistant, from Python or R, or on the website. Pick a topic from the contents." />
             <SelectedSection.Provider value={active}>
 
             {/* ── Get started ── */}
@@ -106,16 +85,16 @@ const Docs = () => {
                 pipeline. More studies are added every day. The data is CC0, and everyday downloads need no account. Developed by the
                 DeBruine Lab at Grand Valley State University.
               </p>
-              <h3 id="mcp" className="scroll-mt-24">1. Connect your AI assistant</h3>
+              <h3 id="mcp">1. Connect your AI assistant</h3>
               <p>
-                Add the singlet.bio connector to Claude, Claude Code, Codex, ChatGPT, Cursor or VS Code, then sign in with Google or
-                GitHub. The first sign-in creates your free account; there is no key to copy. Your assistant can then search the
-                atlas, check a study's QC, and hand you cells as a download link or as loading code.
+                Add the singlet.bio connector to Claude, ChatGPT, Codex, Cursor or Copilot in VS Code, then sign in with Google or
+                GitHub. The first sign-in creates your free account, so there is no key to copy. Your assistant can then search the
+                atlas, check a study's QC, compare groups, and hand you cells as a download link or as loading code.
               </p>
-              <CodeBlock label="connector address" code={MCP_URL} />
+              <DocCode label="Connector address" code={MCP_URL} />
               <p>
-                Steps for each app, the tool list and limits: <Link to="/docs/mcp">AI assistants (MCP)</Link>. A short walkthrough
-                is in <Link to="/#get-started">Get started</Link> on the home page.
+                The steps for each assistant are on <Link to="/docs/mcp#setup">AI assistants</Link>, with the tool list and the
+                limits.
               </p>
               <h3>2. Use the Python or R package</h3>
               <p>
@@ -132,40 +111,38 @@ sce <- singlet::load("${GSE}")`}
               />
               <h3>3. Search on the website</h3>
               <p>
-                Describe the cells you want in plain English on <Link to="/search">Search</Link>. You get the matching cells, studies
-                and samples, a breakdown by cell type, tissue, disease and more, and a download or the code to load them.
+                Describe the cells you want on <Link to="/search">Search</Link> and press Return. Nothing changes while you type.
+                The page then reads your description back as terms you can correct, and shows the matching cells, samples and
+                studies. The filters at the left refine the search, a second group sets up a comparison, and each study row opens
+                that study's page. <Link to="/docs/search">How search works</Link> has the details.
               </p>
             </Section>
 
             {/* ── Install ── */}
             <Section id="install" title="Install">
-              <div className="grid md:grid-cols-2 gap-6">
-                <div className="min-w-0">
-                  <h3 className="!mt-0">Python</h3>
-                  <p>
-                    Python 3.9 or newer, from PyPI. The wheels for Linux, macOS and Windows include the compiled codec, so no
-                    compiler is needed.
-                  </p>
-                  <CodeBlock label="bash" code={PY_INSTALL} />
-                </div>
-                <div className="min-w-0">
-                  <h3 className="!mt-0">R</h3>
-                  <p>
-                    R 4.2 or newer, from GitHub. It compiles a small C++17 extension (Zstandard is bundled), so you need a C++
-                    compiler. The Bioconductor packages are needed for the default return type.
-                  </p>
-                  <CodeBlock label="bash" code={BUILD_DEPS} />
-                  <CodeBlock label="r" code={R_INSTALL_STANDALONE} />
-                </div>
-              </div>
-              <p className="mt-4">
+              <h3>Python</h3>
+              <p>
+                Python 3.9 or newer, from PyPI. The wheels for Linux, macOS and Windows include the compiled codec, so no compiler is
+                needed. Cells from across the atlas (<Mono>from singlet import atlas</Mono>) need singlet 1.4.11 or later, and{" "}
+                <Mono>singlet.read_cells</Mono> needs 1.4.12 or later.
+              </p>
+              <DocCode label="Shell" code={PY_INSTALL} />
+              <h3>R</h3>
+              <p>
+                R 4.2 or newer, from GitHub. The package compiles a small C++17 extension with Zstandard bundled, so you need a C++
+                compiler. The Bioconductor packages below are needed for the default SingleCellExperiment return type.
+              </p>
+              <DocCode label="Shell" code={BUILD_DEPS} />
+              <DocCode label="R" code={R_INSTALL_STANDALONE} />
+              <p>
                 No account, API key or configuration is needed to load data. Files are fetched from{" "}
                 <a href={DATA_BASE} rel="noopener noreferrer">{DATA_BASE.replace("https://", "")}</a> on first use and cached
-                locally. Upgrade with <Mono>pip install -U singlet</Mono>; <Mono>singlet.__version__</Mono> tells you what you have.
+                locally. Upgrade with <Mono>pip install -U singlet</Mono>, and <Mono>singlet.__version__</Mono> tells you which
+                version you have.
               </p>
               <h3>Optional extras (Python)</h3>
               <p>Extras add optional dependencies on top of the base install:</p>
-              <CodeBlock label="bash" code={pyInstallExtra("torch")} />
+              <DocCode label="Shell" code={pyInstallExtra("torch")} />
               <table>
                 <thead>
                   <tr>
@@ -220,7 +197,7 @@ adata.obs[["gsm_id", "cell_type", "sex_chrom"]].head()`}
 sce <- singlet::load("${GSE}")                  # SingleCellExperiment
 seu <- singlet::load("${GSE}", as = "seurat")   # Seurat`}
               />
-              <p className="text-sm text-muted-foreground">
+              <p className="note">
                 In R, call <Mono>singlet::load()</Mono> and <Mono>singlet::find()</Mono> with the prefix: the package's{" "}
                 <Mono>load()</Mono> and <Mono>find()</Mono> mask <Mono>base::load</Mono> and <Mono>utils::find</Mono>.
               </p>
@@ -249,7 +226,7 @@ genes = singlet.load("${GSE}", genes=["CD3E", "MS4A1"])`}
                 r={`st  <- singlet_study("${GSE}")           # metadata only
 sub <- singlet_cells("${GSE}", n_umi_exon > 5000)`}
               />
-              <p className="text-sm text-muted-foreground">
+              <p className="note">
                 To work offline, point the loaders at a local copy of the data with <Mono>SINGLET_DATA_BASE</Mono>.
               </p>
             </Section>
@@ -275,7 +252,7 @@ hits <- singlet_search_cells(where)          # how many, per study
 hits$totals
 sce <- singlet_fetch_cells(where, max_cells = 2000)`}
               />
-              <p className="text-sm text-muted-foreground">
+              <p className="note">
                 <Mono>from singlet import atlas</Mono> needs singlet 1.4.11 or later. Each request returns at most 10,000 cells from 10
                 studies; larger requests are fetched in pages. The fields you can filter on, with their coverage, are listed by{" "}
                 <Mono>singlet_cell_fields()</Mono> in R and by <Mono>GET {SITE_BASE}/api/cells/fields</Mono>.
@@ -290,8 +267,8 @@ sce <- singlet_fetch_cells(where, max_cells = 2000)`}
                 <Mono>Seurat::Read10X</Mono>. <Mono>format=summary&amp;genes=…</Mono> returns each gene's mean and fraction expressing
                 per cell type instead.
               </p>
-              <CodeBlock label="bash" code={`curl -L "${SITE_BASE}/api/cells/export?cell_type=T%20cell&tissue=lung&max_cells=2000" -o cells.zip`} />
-              <p className="text-sm text-muted-foreground">
+              <DocCode label="Shell" code={`curl -L "${SITE_BASE}/api/cells/export?cell_type=T%20cell&tissue=lung&max_cells=2000" -o cells.zip`} />
+              <p className="note">
                 The same search runs on the website at <Link to="/search">Search</Link>, and from an assistant with the{" "}
                 <Mono>search_cells</Mono> and <Mono>export_cells</Mono> tools.
               </p>
@@ -326,7 +303,7 @@ res <- httr2::request("${SITE_BASE}/api/product") |>
 gses <- unlist(lapply(res$items, \`[[\`, "public_gse_id"))
 sce <- singlet::load(gses)`}
               />
-              <p className="text-sm text-muted-foreground">
+              <p className="note">
                 From the exported TSV: <Mono>singlet.load(list(pd.read_csv("cohort.tsv", sep="\t")["gse_id"]))</Mono> in Python, or{" "}
                 <Mono>singlet::load(read.delim("cohort.tsv")$gse_id)</Mono> in R. Private studies in a cohort are listed but not loaded
                 this way.
@@ -355,7 +332,7 @@ saveRDS(seu, "${GSE}_seurat.rds")            # Seurat
 zellkonverter::writeH5AD(sce, "${GSE}.h5ad")      # h5ad
 DropletUtils::write10xCounts("${GSE}_10x", counts(sce))  # 10x`}
               />
-              <p className="text-sm text-muted-foreground">
+              <p className="note">
                 <Mono>zellkonverter</Mono> and <Mono>DropletUtils</Mono> are Bioconductor packages, installed separately. For a Seurat
                 object from Python, write h5ad or 10x files and read them in R.
               </p>
@@ -387,7 +364,7 @@ studies = pd.read_csv(url, sep="\\t", storage_options={"User-Agent": "singlet-do
                 r={`url <- "${SITE_BASE}/api/manifest?organism=Homo+sapiens&tissue_group=Brain+%2F+CNS&format=tsv"
 studies <- read.delim(url)`}
               />
-              <p className="text-xs text-muted-foreground">
+              <p className="note">
                 Send a User-Agent as above from Python: requests with Python's default <Mono>Python-urllib</Mono> agent are refused
                 (HTTP 403). The <Mono>singlet</Mono> package and <Mono>requests</Mono> set their own.
               </p>
@@ -427,7 +404,7 @@ adata.obsm["psi"]`}
                 r={`sce <- singlet::load("${GSM}", modalities = c("counts", "splice_junctions", "psi"))
 singlet_study_modalities(singlet_study("${GSE}"))   # what each sample has`}
               />
-              <h3 id="modalities" className="scroll-mt-24">Modalities</h3>
+              <h3 id="modalities">Modalities</h3>
               <table>
                 <thead>
                   <tr>
@@ -455,7 +432,7 @@ singlet_study_modalities(singlet_study("${GSE}"))   # what each sample has`}
                 <Mono>ancestry_genetic</Mono> filter <Mono>/api/search</Mono>, the manifests and the MCP tools, and the atlas cell index
                 filters single cells by them (see <a href="#cells">Find cells</a>).
               </p>
-              <p className="text-sm text-muted-foreground">
+              <p className="note">
                 Genotypes and mitochondrial alleles are kept but not published. Ambient-RNA and doublet scores are not part of a default
                 load because no benchmark supports them yet. Known limits are on <Link to="/known-issues">Known issues</Link>.
               </p>
@@ -472,7 +449,7 @@ singlet_study_modalities(singlet_study("${GSE}"))   # what each sample has`}
                 <Mono>GET /api/bundle/:gse/index</Mono> lists every sample and its parts, and <Mono>GET /api/bundle/:gse/samples</Mono>{" "}
                 the per-sample QC, without downloading anything:
               </p>
-              <CodeBlock label="bash" code={`curl "${SITE_BASE}/api/bundle/${GSE}/index"`} />
+              <DocCode label="Shell" code={`curl "${SITE_BASE}/api/bundle/${GSE}/index"`} />
               <p>
                 To fetch one part of one sample, ask your assistant: <Mono>get_partial_download</Mono> returns its URL, byte range and a
                 curl command, <Mono>list_bundle_files</Mono> lists the parts, <Mono>find_cells</Mono> picks cells by their statistics or
@@ -482,7 +459,7 @@ singlet_study_modalities(singlet_study("${GSE}"))   # what each sample has`}
                 py={`adata = singlet.load("${GSM}", modalities="spliced")   # one sample, one layer`}
                 r={`sce <- singlet::load("${GSM}", modalities = "spliced")`}
               />
-              <p className="text-sm text-muted-foreground">
+              <p className="note">
                 Without either package, <a href="#cells">GET /api/cells/export</a> returns cells as plain matrix files.
               </p>
             </Section>
@@ -490,9 +467,9 @@ singlet_study_modalities(singlet_study("${GSE}"))   # what each sample has`}
             {/* ── Bulk downloads and manifests ── */}
             <Section id="bulk-manifests" title="Bulk downloads and manifests">
               <p>
-                <Mono>GET /api/manifest</Mono> takes the same filters as <Mono>/api/search</Mono> (organism, tissue_group,
-                disease_group, assay_family, cell_type, cell_type_label, sex_genetic, ancestry_genetic, q, min_cells, year_min,
-                year_max) and returns every matching study, up to 2,000, as a manifest or a ready-to-run script, chosen with{" "}
+                <Mono>GET /api/manifest</Mono> takes the same filters as <Mono>/api/search</Mono> (q, organism, tissue_group,
+                disease_group, assay_family, cell_type, cell_type_label, sex_genetic, ancestry_genetic, tissue_type,
+                tumor_sample_type, sample_source, suspension_type, cell_line, min_cells, year_min, year_max) and returns every matching study, up to 2,000, as a manifest or a ready-to-run script, chosen with{" "}
                 <Mono>format=</Mono>. Each row reports <Mono>n_samples_passing_qc</Mono> (<Link to="/docs/processing#qc">how QC works</Link>):
               </p>
               <table>
@@ -521,26 +498,26 @@ singlet_study_modalities(singlet_study("${GSE}"))   # what each sample has`}
                   </tr>
                 </tbody>
               </table>
-              <div className="grid md:grid-cols-2 gap-3">
-                <CodeBlock
-                  label="bash: python script for a search"
+              <div className="dxc-pair">
+                <DocCode
+                  label="Shell: a Python script for a search"
                   code={`curl -L "${SITE_BASE}/api/manifest?disease_group=COVID-19&format=python" -o load_studies.py
 python load_studies.py`}
                 />
-                <CodeBlock
-                  label="bash: r script for a search"
+                <DocCode
+                  label="Shell: an R script for a search"
                   code={`curl -L "${SITE_BASE}/api/manifest?disease_group=COVID-19&format=r" -o load_studies.R
 Rscript load_studies.R`}
                 />
               </div>
-              <p className="text-sm text-muted-foreground">
+              <p className="note">
                 Manifests are capped at 2,000 studies per request; the JSON response's <Mono>total</Mono> field tells you if a search
                 matched more, so you can narrow the filters. All rows are CC0.
               </p>
-              <h3 id="croissant" className="scroll-mt-24">Croissant metadata</h3>
+              <h3 id="croissant">Croissant metadata</h3>
               <p>
                 The atlas, every study and every sample are described in{" "}
-                <a href="https://docs.mlcommons.org/croissant/" className="text-primary underline underline-offset-2">MLCommons Croissant 1.1</a>{" "}
+                <a href="https://docs.mlcommons.org/croissant/">MLCommons Croissant 1.1</a>{" "}
                 JSON-LD, with the Responsible AI fields (collection, preprocessing, annotation, biases, limitations, sensitive
                 information, maintenance).
               </p>
@@ -566,14 +543,14 @@ Rscript load_studies.R`}
                   </tr>
                 </tbody>
               </table>
-              <CodeBlock
-                label="python: a study's samples and one sample's cells with mlcroissant"
+              <DocCode
+                label="Python: a study's samples and one sample's cells, with mlcroissant"
                 code={`# pip install "mlcroissant[parquet]"
 import mlcroissant as mlc
 samples = mlc.Dataset("${SITE_BASE}/api/croissant/${GSE}").records("samples")
 cells = mlc.Dataset("${SITE_BASE}/api/croissant/${GSE}/${GSM}").records("cells")`}
               />
-              <p className="text-sm text-muted-foreground">
+              <p className="note">
                 mlcroissant reads <Mono>samples</Mono>, <Mono>features</Mono> and a sample's <Mono>cells</Mono>; the count matrices and{" "}
                 <Mono>cell_qc</Mono> are read with <Mono>singlet.load()</Mono>.
               </p>
@@ -603,19 +580,18 @@ cells = mlc.Dataset("${SITE_BASE}/api/croissant/${GSE}/${GSM}").records("cells")
                 or to <Mono>{MCP_URL}</Mono>. Use counts toward the key owner's month, whichever key it came with, and an invalid, expired or revoked
                 key is answered with <Mono>401</Mono>.
               </p>
-              <CodeBlock
-                label="bash"
+              <DocCode
+                label="Shell"
                 code={`curl -H "Authorization: Bearer ${KEY_PLACEHOLDER}" \\
   "${SITE_BASE}/api/nl-search?q=microglia+in+the+aging+brain"`}
               />
               <h3>In the packages</h3>
-              <p className="text-sm text-muted-foreground">
+              <p className="note">
                 <Mono>find()</Mono> works without a key, but then reads every question with the built-in vocabulary only. With a key,
                 a question that needs an AI reading counts toward your account's month. The key is
                 only sent with searches; loading and downloading never use it.
               </p>
               <PyR
-                className="mt-3"
                 py={`import singlet
 singlet.set_api_key("${KEY_PLACEHOLDER}")
 # or set the SINGLET_API_KEY environment variable
@@ -627,7 +603,7 @@ singlet::set_api_key("${KEY_PLACEHOLDER}")
 
 accs <- singlet::find("microglia in the aging brain")`}
               />
-              <p className="text-xs text-muted-foreground mt-4">
+              <p className="note">
                 The Python package also ships a local stdio MCP server (<Mono>{pyInstallExtra("mcp")}</Mono>, then{" "}
                 <Mono>python -m singlet.mcp</Mono>) that loads data on your machine. Questions or problems:{" "}
                 <a href={GITHUB_ISSUES} target="_blank" rel="noopener noreferrer">GitHub Issues</a>.
@@ -651,10 +627,10 @@ accs <- singlet::find("microglia in the aging brain")`}
                 domain, no conditions on use), and we ask you to cite the original GEO study; the pipeline, packages and site code are <Mono>MIT</Mono> licensed. Details on the{" "}
                 <Link to="/data-license">license page</Link>.
               </p>
-              <h3 id="citation" className="scroll-mt-24">How to cite</h3>
+              <h3 id="citation">How to cite</h3>
               <p>Please cite the original GEO study, whose authors made the data, and singlet.bio:</p>
-              <CodeBlock
-                label="citation"
+              <DocCode
+                label="Citation"
                 code={`DeBruine, Z. J. singlet.bio: public single-cell RNA-seq studies, reprocessed from raw reads. https://singlet.bio (${new Date().getFullYear()}).`}
               />
             </Section>
@@ -712,7 +688,7 @@ accs <- singlet::find("microglia in the aging brain")`}
                   </tr>
                 </tbody>
               </table>
-              <p className="text-sm text-muted-foreground">
+              <p className="note">
                 A matrix the original authors uploaded to GEO may load faster, but it was very likely made with different parameters or
                 a different reference, so it is not directly comparable to another study's.
               </p>
@@ -768,6 +744,10 @@ accs <- singlet::find("microglia in the aging brain")`}
                     <td>Write an <Mono>AnnData</Mono> to that format; <Mono>from_h5ad</Mono>, <Mono>from_mtx</Mono>, <Mono>from_zarr</Mono> and <Mono>from_tiledb</Mono> read it back.</td>
                   </tr>
                   <tr>
+                    <td><Mono>singlet.read_cells(path)</Mono></td>
+                    <td>The zip a download from the website or <Mono>export_cells</Mono> hands out (or the folder it unzips to) as one <Mono>AnnData</Mono>. Needs 1.4.12 or later.</td>
+                  </tr>
+                  <tr>
                     <td><Mono>singlet.set_api_key(key)</Mono></td>
                     <td>The key <Mono>find</Mono> sends; <Mono>SINGLET_API_KEY</Mono> works too.</td>
                   </tr>
@@ -780,8 +760,8 @@ accs <- singlet::find("microglia in the aging brain")`}
                 <li><Mono>adata.var</Mono>: indexed by <Mono>gene_id</Mono>, with <Mono>gene_name</Mono> from the reference annotation.</li>
                 <li><Mono>adata.uns</Mono>: the study's GEO metadata and its file record (pipeline release, checksums).</li>
               </ul>
-              <CodeBlock
-                label="python"
+              <DocCode
+                label="Python"
                 code={`import singlet, scanpy as sc
 
 adata = singlet.load("${GSE}")
@@ -809,7 +789,7 @@ sc.pp.highly_variable_genes(adata, batch_key="gsm_id")`}
                 <tbody>
                   <tr>
                     <td><Mono>singlet::load(x, as = "sce", modalities = NULL)</Mono></td>
-                    <td>A <Mono>SingleCellExperiment</Mono> (or Seurat with <Mono>as = "seurat"</Mono>) for one or more GSE or GSM accessions. Several studies keep the genes they share.</td>
+                    <td>A <Mono>SingleCellExperiment</Mono> for one or more GSE or GSM accessions, a Seurat object with <Mono>as = "seurat"</Mono>, or a <Mono>SpatialExperiment</Mono> of a Visium sample with <Mono>as = "spe"</Mono>. Several studies keep the genes they share.</td>
                   </tr>
                   <tr>
                     <td><Mono>singlet_study(accession)</Mono>, <Mono>singlet_study_modalities(x)</Mono></td>
@@ -830,6 +810,10 @@ sc.pp.highly_variable_genes(adata, batch_key="gsm_id")`}
                   <tr>
                     <td><Mono>singlet_fetch_cells(where, max_cells, as = "sce")</Mono>, <Mono>singlet_gather(cells)</Mono></td>
                     <td>The cells a search matches, or a given list of cells, as one object.</td>
+                  </tr>
+                  <tr>
+                    <td><Mono>singlet::read_cells(path, as = "sce")</Mono></td>
+                    <td>The zip a download from the website or <Mono>export_cells</Mono> hands out, as one object.</td>
                   </tr>
                   <tr>
                     <td><Mono>set_api_key(key)</Mono></td>
@@ -867,9 +851,19 @@ sc.pp.highly_variable_genes(adata, batch_key="gsm_id")`}
               </ul>
             </Section>
             </SelectedSection.Provider>
-            <nav className="mt-12 pt-6 border-t border-border flex justify-between gap-4 text-[14px]" aria-label="Previous and next topic">
-              {prev ? <a href={`#${prev.id}`} className="text-primary hover:underline">← {prev.label}</a> : <span />}
-              {next ? <a href={`#${next.id}`} className="text-primary hover:underline">{next.label} →</a> : <span />}
+            <nav className="dx-pn" aria-label="Previous and next topic">
+              {prev ? (
+                <p>
+                  <small>Previous</small>
+                  <a href={`#${prev.id}`}>{prev.label}</a>
+                </p>
+              ) : <span />}
+              {next ? (
+                <p className="nx">
+                  <small>Next</small>
+                  <a href={`#${next.id}`}>{next.label}</a>
+                </p>
+              ) : <span />}
             </nav>
           </article>
     </DocsFrame>
@@ -879,7 +873,7 @@ sc.pp.highly_variable_genes(adata, batch_key="gsm_id")`}
 function Section({ id, title, children }: { id: SectionId; title: string; children: React.ReactNode }) {
   if (useContext(SelectedSection) !== id) return null;
   return (
-    <section id={id} className="scroll-mt-20">
+    <section id={id} className="dx-sec">
       <h2>{title}</h2>
       {children}
     </section>

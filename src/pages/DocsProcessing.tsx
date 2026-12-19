@@ -15,11 +15,15 @@ const STEPS: [string, string][] = [
   ["Ready to load", "Counts, cells, labels, QC and provenance, in Python, R or 10x files."],
 ];
 
+/** What every sample carries, and the further layers some carry (src/lib/find-api.ts FILE_LAYERS; get_modalities lists them per sample). */
 const LAYERS: [string, string][] = [
-  ["Counts", "Gene counts, spliced and unspliced, from every read of every run"],
-  ["Cells", "Cell calls and per-cell QC: molecules, genes and mitochondrial reads"],
-  ["Cell labels", "Cell Ontology cell type, chromosomal sex and genetic ancestry (HANCESTRO)"],
-  ["Sample facts", "Tissue, disease, stage, tissue type, cell line and tumor sample type, from each sample's own GEO record"],
+  ["Counts", "Gene counts from every read of every run, split into spliced and unspliced molecules, which load() adds together and keeps as two layers"],
+  ["Splice junctions", "Reads per splice junction and cell, with exon inclusion (percent spliced in) computed from them"],
+  ["Cells", "Two cell calls, a knee call (the default) and an EmptyDrops-style call with its false discovery rate, and per-cell QC: molecules, genes, mitochondrial reads and saturation"],
+  ["Cell type", "A Cell Ontology term for every called cell, at four depths from compartment to subtype; the depths below lineage are previews"],
+  ["Sex", "Chromosomal sex called from each cell's own reads: XIST against Y-chromosome genes"],
+  ["Ancestry", "Continental genetic ancestry of each human donor (HANCESTRO), where enough sites are covered; genotypes are never published"],
+  ["Sample facts", "Tissue (UBERON), disease (MONDO, or PATO normal for a healthy donor), donor status, development stage (HsapDv), sample source, cell line (Cellosaurus) and tumor sample type (GDC), each from the sample's own GEO record"],
   ["Provenance", "GEO and SRA accessions, reference build, annotation and pipeline version"],
 ];
 
@@ -51,10 +55,11 @@ const DocsProcessing = () => {
       }
     >
       <TopicSection id="made" title="From GEO to ready to load">
-        <ol>
+        <ol className="dx-steps">
           {STEPS.map(([t, d]) => (
             <li key={t}>
-              <strong>{t}.</strong> {d}
+              <b>{t}</b>
+              <span>{d}</span>
             </li>
           ))}
         </ol>
@@ -62,7 +67,7 @@ const DocsProcessing = () => {
           The barcode and molecule layout is read from the reads. The atlas holds {ATLAS_ASSAYS} libraries; for Multiome and Visium, that is the gene expression
           part. Every study so far is human and uses one reference:
         </p>
-        <table>
+        <table className="keep">
           <thead>
             <tr>
               <th scope="col">Species</th>
@@ -73,7 +78,7 @@ const DocsProcessing = () => {
           <tbody>
             {REFERENCES.map(([s, g, a]) => (
               <tr key={s}>
-                <th scope="row" className="!text-foreground !text-[13px] !font-medium">{s}</th>
+                <th scope="row">{s}</th>
                 <td>{g}</td>
                 <td>{a}</td>
               </tr>
@@ -88,15 +93,16 @@ const DocsProcessing = () => {
           <tbody>
             {LAYERS.map(([k, v]) => (
               <tr key={k}>
-                <th scope="row" className="w-[28%] !text-foreground !text-[13px] !font-medium">{k}</th>
+                <th scope="row" className="nw">{k}</th>
                 <td>{v}</td>
               </tr>
             ))}
           </tbody>
         </table>
         <p>
-          Some samples carry more, such as splice junctions; each study's page lists them. How each label is measured:{" "}
-          <Link to="/docs/labels">Labels</Link>.
+          Some samples carry more: ambiguous and multimapped counts, poly(A) sites for 3′ chemistries, transposable elements, V(D)J
+          segment usage, and per-sample reports of QC and non-host reads. Each study's page lists what its samples hold, and so does
+          the connector's <code>get_modalities</code>. How each label is made and measured is on <Link to="/docs/labels">Labels</Link>.
         </p>
       </TopicSection>
 

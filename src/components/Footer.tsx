@@ -3,6 +3,7 @@ import { FeedbackButton } from "@/components/FeedbackDialog";
 import { Logo } from "@/components/Logo";
 import { useSignedIn } from "@/components/auth/AuthProvider";
 import { GITHUB_ISSUES, GITHUB_REPO } from "@/lib/install-snippets";
+import { isWideFrame } from "@/lib/wide-frame";
 
 /** `reload`: a page served by Functions (the blog), so the link loads it in full instead of routing in the app. */
 /** `guest`: shown only to a visitor who is not signed in. */
@@ -27,8 +28,8 @@ const link = "inline-flex items-center min-h-7 text-[14px] text-muted-foreground
 const Footer = () => {
   const signedIn = useSignedIn();
   const { pathname } = useLocation();
-  // as wide as the page above it: the home page and the search page share a wider frame
-  const box = pathname === "/" || pathname === "/search" ? "container-wide" : "container-site";
+  // as wide as the page above it: the home page, the search page and the docs share a wider frame
+  const box = isWideFrame(pathname) ? "container-wide" : "container-site";
   return (
   <footer className="mt-auto bg-background">
     <div className={`${box} py-12 border-t border-[var(--hair,var(--border))]`}>

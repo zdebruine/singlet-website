@@ -7,10 +7,10 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { count, pct, useCuration, type CurationAxis } from "@/lib/curation";
 
-const Block = ({ n, title, children }: { n: number; title: string; children: ReactNode }) => (
-  <div className="mt-3">
+const Block = ({ title, children }: { n: number; title: string; children: ReactNode }) => (
+  <div className="mt-3 ax-b">
     <h4 className="text-[13px] font-semibold uppercase tracking-wider text-muted-foreground">
-      {n} {title}
+      {title}
     </h4>
     <div className="mt-1 text-[14.5px] leading-relaxed">{children}</div>
   </div>
@@ -101,7 +101,7 @@ export function AxisBlocks({ axis, field, source, failures }: { axis: string; fi
   const c = all?.[axis];
   const pending = <p className="text-muted-foreground">{all ? "Not available." : "Loading."}</p>;
   return (
-    <div className="mt-4 rounded-lg border border-border px-4 pb-4 pt-1">
+    <div className="mt-4 rounded-lg border border-border px-4 pb-4 pt-1 ax">
       <Block n={1} title="Source">{source}</Block>
       <Block n={2} title="Method">{c ? <MethodBlock c={c} /> : pending}</Block>
       <Block n={3} title="Coverage">{c ? <CoverageBlock c={c} field={field ?? c.coverage.fields[0].name} /> : pending}</Block>
