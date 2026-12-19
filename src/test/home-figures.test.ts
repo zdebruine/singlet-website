@@ -1,16 +1,15 @@
-// The home page's two figures after the wheel (src/components/home/StudyField.tsx, SampleMap.tsx) and the snapshot they draw
+// The home page's two figures after the wheel (src/components/home/StudyFlow.tsx, SampleMap.tsx) and the snapshot they draw
 // (src/lib/home-snapshot.ts). Every mark is a way to the search page, so each one's address is read back by the search page's own
 // code (src/lib/choice-link.ts) and counted by its own cube: the search finds what the figure said, and never nothing.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { atlasInputs } from "../../scripts/search-eval/cells/atlas-inputs";
 import SNAP from "@/generated/home-snapshot.json";
-import NAMES from "@/generated/home-studies.json";
 import { choicesFrom } from "@/lib/choice-link";
 import { Cube, type CubeWire } from "@/lib/cube";
-import { donorHref, FIELD_BASE, fieldHref, makeHomeSnapshot, packGroups, type HomeSnapshot, type StudyNames } from "@/lib/home-snapshot";
+import { donorHref, FLOW_OTHER, flowHref, flowLabel, makeHomeSnapshot, type FlowNode, type HomeSnapshot, type StudyFlow } from "@/lib/home-snapshot";
 import type { AtlasWire } from "@/lib/atlas-decode";
-import { hitTest, isLit } from "@/components/home/StudyField";
+import { flowColumns, parts, stack } from "@/components/home/StudyFlow";
 import { sampleCount, sampleMap, squarify } from "@/components/home/SampleMap";
 
 const atlas = atlasInputs(readFileSync("src/test/fixtures/cell-atlas.bin.gz")).atlas as unknown as AtlasWire;
@@ -25,72 +24,82 @@ const ask = (href: string) => {
   return cube.tally(choicesFrom(cube, new URLSearchParams(href.split("?")[1])));
 };
 
-describe("home snapshot: the studies", () => {
-  const f = built.snap.field;
-
-  it("draws every study with cells once, in its group's run of dots", () => {
-    expect(f.groups.reduce((n, g) => n + g.n, 0)).toBe(f.n);
-    for (const col of [f.x, f.y, f.r, f.src, f.srcs]) expect(col).toHaveLength(f.n);
-    expect(f.also.split(" ")).toHaveLength(f.n);
-    expect(built.names.gse).toHaveLength(f.n);
-    expect(new Set(built.names.gse).size).toBe(f.n);
-    expect(f.n).toBe(cube.tally(choicesFrom(cube, new URLSearchParams("f=1"))).studies);
-  });
-
-  it("keeps every dot inside the frame and inside its group", () => {
-    let at = 0;
-    for (const g of f.groups) {
-      for (let i = at; i < at + g.n; i++) {
-        expect(Math.hypot(f.x[i] - g.x, f.y[i] - g.y)).toBeLessThanOrEqual(g.r + 1);
-        expect(f.x[i]).toBeGreaterThanOrEqual(0);
-        expect(f.x[i]).toBeLessThanOrEqual(f.w);
-        expect(f.y[i]).toBeGreaterThanOrEqual(0);
-        expect(f.y[i]).toBeLessThanOrEqual(f.h);
-      }
-      at += g.n;
-    }
-    // no two groups overlap
-    f.groups.forEach((a, i) => f.groups.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(a.r + b.r - 2)));
-  });
-
-  it("hands each group and each color of the key to a search that finds exactly what it says", () => {
-    expect(f.groups.length).toBeGreaterThan(3);
-    for (const g of f.groups) {
-      const t = ask(fieldHref(g));
-      expect(t.studies).toBeGreaterThan(0);
-      expect([g.label, t.studies, Math.round(t.cells)]).toEqual([g.label, g.studies, g.cells]);
-    }
-    for (const s of f.sources.filter((x) => x.studies > 0)) {
-      const t = ask(fieldHref({ field: "sample_source", token: s.token }));
-      expect([s.label, t.studies, Math.round(t.cells)]).toEqual([s.label, s.studies, s.cells]);
-    }
-  }, SLOW);
-
-  it("lights the studies a search for the group finds: its own dots and the others with such a sample", () => {
-    f.groups.forEach((g, k) => {
-      const mark = String.fromCharCode(FIELD_BASE + k);
-      let own = 0;
-      for (let i = 0, at = 0, j = 0; i < f.n; i++, at++) {
-        while (at >= f.groups[j].n) {
-          at = 0;
-          j++;
-        }
-        if (j === k) own++;
-      }
-      expect(own + f.also.split(" ").filter((s) => s.includes(mark)).length).toBe(g.studies);
+/** Every path of a flow, from each first band down to each leaf. */
+function paths(flow: StudyFlow): number[][] {
+  const out: number[][] = [];
+  const walk = (kids: FlowNode[], at: number[]) =>
+    kids.forEach((k, i) => {
+      out.push([...at, i]);
+      if (k[3]) walk(k[3], [...at, i]);
     });
+  walk(flow.kids, []);
+  return out;
+}
+const nodeAt = (flow: StudyFlow, path: number[]) => path.reduce<FlowNode[]>((kids, i, d) => (d === path.length - 1 ? [kids[i]] : (kids[i][3] ?? [])), flow.kids)[0];
+/** A flow as it should be, whatever atlas it was counted from. */
+function soundFlow(flow: StudyFlow) {
+  expect(flow.levels.map((l) => l.field)).toEqual(["sample_source", "tissue_general", "sex", "ancestry", "disease"]);
+  for (const l of flow.levels) expect(l.options[0].label).toMatch(/not (stated|called)$/);
+  const all = paths(flow);
+  expect(all.length).toBeGreaterThan(flow.kids.length);
+  const pattern = /^\/search\?f=1(&(not\.)?(sample_source|tissue_general|sex|ancestry|disease)=[^&]+){1,5}$/;
+  for (const p of all) {
+    const [o, studies, cells, kids] = nodeAt(flow, p);
+    // never an empty band, and never a search for nothing
+    expect(studies).toBeGreaterThan(0);
+    expect(cells).toBeGreaterThan(0);
+    expect(o === FLOW_OTHER || o < flow.levels[p.length - 1].options.length).toBe(true);
+    expect(flowLabel(flow, p.length - 1, [o, studies, cells])).toBeTruthy();
+    const href = flowHref(flow, p);
+    expect(href).toMatch(pattern);
+    expect([...new URLSearchParams(href.split("?")[1]).keys()]).toHaveLength(p.length + 1);
+    if (kids) {
+      // a split never loses a study, and a band never holds more than the one it splits
+      expect(kids.length).toBeGreaterThan(0);
+      expect(kids.reduce((n, k) => n + k[1], 0)).toBeGreaterThanOrEqual(studies);
+      for (const k of kids) expect(k[1]).toBeLessThanOrEqual(studies);
+      expect(Math.abs(kids.reduce((n, k) => n + k[2], 0) - cells)).toBeLessThanOrEqual(kids.length);
+      // the values with a name come first, then the small ones together, then "not stated"
+      const order = kids.map((k) => (k[0] === 0 ? 2 : k[0] === FLOW_OTHER ? 1 : 0));
+      expect(order).toEqual([...order].sort());
+      expect(new Set(kids.map((k) => k[0])).size).toBe(kids.length);
+    }
+  }
+  return all;
+}
+
+describe("home snapshot: the studies", () => {
+  const f = built.flow;
+
+  it("splits every study with cells by origin, then organ, sex, ancestry and disease", () => {
+    const whole = cube.tally(choicesFrom(cube, new URLSearchParams("f=1")));
+    expect(f.studies).toBe(whole.studies);
+    expect(f.cells).toBe(Math.round(whole.cells));
+    expect(f.kids.reduce((n, k) => n + k[1], 0)).toBeGreaterThanOrEqual(f.studies);
+    soundFlow(f);
   });
 
-  it("packs groups without overlap, the one set aside to the right of the rest", () => {
-    const radii = [9, 3, 5, 2, 7, 1, 4];
-    const pos = packGroups(radii, 1.5, 0);
-    radii.forEach((r, i) => radii.slice(i + 1).forEach((q, j) => expect(Math.hypot(pos[i][0] - pos[i + 1 + j][0], pos[i][1] - pos[i + 1 + j][1])).toBeGreaterThanOrEqual(r + q - 1e-6)));
-    expect(pos[0][0]).toBeGreaterThan(Math.max(...pos.slice(1).map((p) => p[0])));
-  });
+  it(
+    "hands each path to a search that finds exactly the studies and cells the band says",
+    () => {
+      const all = paths(f);
+      // every band of the first two levels, every band of small values together, and one path in nine of the rest
+      const some = all.filter((p, i) => p.length <= 2 || nodeAt(f, p)[0] === FLOW_OTHER || i % 9 === 0).slice(0, 260);
+      expect(some.length).toBeGreaterThan(20);
+      expect(some.some((p) => nodeAt(f, p)[0] === FLOW_OTHER)).toBe(true);
+      expect(some.some((p) => p.length === f.levels.length)).toBe(true);
+      for (const p of some) {
+        const node = nodeAt(f, p);
+        const t = ask(flowHref(f, p));
+        expect([flowHref(f, p), t.studies, Math.round(t.cells)]).toEqual([flowHref(f, p), node[1], node[2]]);
+      }
+    },
+    SLOW,
+  );
 });
 
 describe("home snapshot: the samples", () => {
-  const d = built.snap.donors;
+  const d = built.donors;
 
   it("counts every sample with cells in exactly one tile", () => {
     expect(d.tiles.reduce((n, t) => n + t[3], 0)).toBe(d.samples);
@@ -119,18 +128,11 @@ describe("home snapshot: the samples", () => {
 
 describe("the committed snapshot", () => {
   it("is the current shape, with something to search behind every mark", () => {
-    const f = live.field;
-    expect(f.groups.length).toBeGreaterThanOrEqual(10);
-    expect(f.groups.reduce((n, g) => n + g.n, 0)).toBe(f.n);
-    for (const g of f.groups) {
-      expect(g.studies).toBeGreaterThanOrEqual(g.n);
-      expect(g.cells).toBeGreaterThan(0);
-      expect(fieldHref(g)).toMatch(/^\/search\?f=1&(tissue_general|sample_source)=[\w+-]+$/);
-    }
-    const names = NAMES as unknown as StudyNames;
-    expect(names.gse).toHaveLength(f.n);
-    expect(names.title).toHaveLength(f.n);
-    for (const g of names.gse) expect(g).toMatch(/^GSE\d+$/);
+    const all = soundFlow(live.flow);
+    expect(live.flow.kids.length).toBeGreaterThanOrEqual(3);
+    expect(all.some((p) => p.length === live.flow.levels.length)).toBe(true);
+    // lean: a few thousand bands at most
+    expect(all.length).toBeLessThan(4000);
     const d = live.donors;
     expect(d.tiles.reduce((n, t) => n + t[3], 0)).toBe(d.samples);
     for (const [a, s, o, n, cells] of d.tiles) {
@@ -141,16 +143,6 @@ describe("the committed snapshot", () => {
     }
   });
 
-  it("finds the group under a point, and the dot nearest it", () => {
-    const f = live.field;
-    f.groups.forEach((g, k) => {
-      const hit = hitTest(g.x, g.y);
-      expect(hit.group).toBe(k);
-      expect(isLit(hit.dot, { group: k })).toBe(true);
-    });
-    expect(hitTest(-500, -500)).toEqual({ group: -1, dot: -1 });
-  });
-
   it("adds a choice up from its tiles", () => {
     const d = live.donors;
     expect(sampleCount({}).samples).toBe(d.samples);
@@ -158,6 +150,50 @@ describe("the committed snapshot", () => {
     expect(d.sexes.reduce((n, _, s) => n + sampleCount({ s }).samples, 0)).toBe(d.samples);
     const [a, s, o, n, cells] = d.tiles.find((t) => t[2] > 0)!;
     expect(sampleCount({ a, s, o })).toEqual({ samples: n, cells });
+  });
+});
+
+describe("the flow's layout", () => {
+  it("fills the extent in proportion, with no band shorter than the floor", () => {
+    const spans = stack([500, 300, 150, 40, 9, 1], 400, 5, 14);
+    expect(spans[0][0]).toBe(0);
+    expect(spans[5][1]).toBeCloseTo(400, 6);
+    spans.forEach(([a, b], i) => {
+      expect(b - a).toBeGreaterThanOrEqual(14 - 1e-9);
+      if (i) expect(a - spans[i - 1][1]).toBeCloseTo(5, 6);
+    });
+    // the bands above the floor keep their proportions
+    expect((spans[0][1] - spans[0][0]) / (spans[1][1] - spans[1][0])).toBeCloseTo(500 / 300, 6);
+    expect(spans[4][1] - spans[4][0]).toBeCloseTo(14, 6);
+    // too many for the floor: they share what there is
+    expect(stack([1, 1, 1, 1], 30, 2, 14).map(([a, b]) => +(b - a).toFixed(6))).toEqual([6, 6, 6, 6]);
+    expect(stack([], 100, 5, 14)).toEqual([]);
+  });
+
+  it("cuts a band into touching parts in proportion", () => {
+    expect(parts([10, 110], [1, 3, 6])).toEqual([
+      [10, 20],
+      [20, 50],
+      [50, 110],
+    ]);
+  });
+
+  it("draws the first split, and one more column for each band on the path that splits", () => {
+    const f = live.flow;
+    expect(flowColumns(f, [], 400, 5, 14).map((c) => c.kids)).toEqual([f.kids]);
+    const deep: number[] = [];
+    for (let kids: FlowNode[] | undefined = f.kids; kids; kids = kids[deep[deep.length - 1]][3]) deep.push(Math.max(0, kids.findIndex((k) => k[3])));
+    const cols = flowColumns(f, deep, 400, 5, 14);
+    expect(cols.length).toBeGreaterThan(2);
+    cols.forEach((c, d) => {
+      expect(c.d).toBe(d);
+      expect(c.spans).toHaveLength(c.kids.length);
+      expect(c.spans[c.spans.length - 1][1]).toBeCloseTo(400, 6);
+      // each band's ribbon leaves the band it splits: the whole figure first, then the band on the path
+      const out = d === 0 ? [0, 400] : cols[d - 1].spans[deep[d - 1]];
+      expect(c.from[0][0]).toBeCloseTo(out[0], 6);
+      expect(c.from[c.from.length - 1][1]).toBeCloseTo(out[1], 6);
+    });
   });
 });
 

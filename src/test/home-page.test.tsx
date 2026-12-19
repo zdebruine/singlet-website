@@ -142,40 +142,56 @@ describe("home page", () => {
     }
     // the first screen no longer holds them
     expect(container.querySelector("#get-started .hm-stats")).toBeNull();
-    await waitFor(() => expect(container.querySelector("#studies .sd-svg")).not.toBeNull(), FIGURE_WAIT);
+    await waitFor(() => expect(container.querySelector("#studies .sf-svg")).not.toBeNull(), FIGURE_WAIT);
     await waitFor(() => expect(container.querySelector("#samples .sm-fig")).not.toBeNull(), FIGURE_WAIT);
     await waitFor(() => expect(container.querySelector("#cell-types .cw")).not.toBeNull(), FIGURE_WAIT);
     // the two figures after the wheel have no controls: nothing to check, type or submit
-    expect(container.querySelector("#studies input, #samples input, #studies button, #samples button")).toBeNull();
+    expect(container.querySelector("#studies input, #samples input, #samples button")).toBeNull();
+    expect(container.querySelector("#studies button")).toBeNull();
   });
 
-  it("draws every study as a dot, reads out the group in focus, and hands its organ to the search page", async () => {
+  it("splits the studies a step at a time, keeps the bands selected, and hands the whole path to the search page", async () => {
     const { container, getByTestId } = renderHome();
-    await waitFor(() => expect(container.querySelector("#studies .sd-svg")).not.toBeNull(), FIGURE_WAIT);
+    await waitFor(() => expect(container.querySelector("#studies .sf-svg")).not.toBeNull(), FIGURE_WAIT);
     const sec = container.querySelector("#studies")!;
     // the headline stays the atlas's own number whatever is pointed at
     expect(sec.querySelector(".hm-num span")?.textContent).toBe("studies");
-    expect(sec.querySelectorAll(".sd-all circle").length).toBeGreaterThan(1000);
-    const names = [...sec.querySelectorAll(".sd-names a")] as HTMLAnchorElement[];
-    expect(names.length).toBeGreaterThan(20);
-    for (const a of names) expect(a.getAttribute("href")).toMatch(/^\/search\?f=1&(tissue_general|sample_source)=[\w+-]+$/);
-    const brain = names.find((a) => a.textContent === "brain")!;
-    expect(sec.querySelector(".sd-on")).toBeNull();
-    fireEvent.focus(brain);
-    expect(sec.querySelector(".sd-read")?.textContent).toMatch(/^brain[\d,]+ studies · [\d.]+M cells/);
-    // its studies are drawn again over the rest, which fade
-    expect(sec.querySelector(".sd-svg")?.getAttribute("class")).toContain("lit");
-    expect(sec.querySelectorAll(".sd-on circle").length).toBeGreaterThan(50);
-    fireEvent.blur(brain);
-    expect(sec.querySelector(".sd-on")).toBeNull();
-    // the color key reads out a sample source, and is a search too
-    const key = [...sec.querySelectorAll(".sd-key a")] as HTMLAnchorElement[];
-    expect(key.map((a) => a.textContent)).toContain("organoid");
-    fireEvent.focus(key.find((a) => a.textContent === "organoid")!);
-    expect(sec.querySelector(".sd-read")?.textContent).toMatch(/^organoid samples[\d,]+ studies/);
-    fireEvent.click(brain);
-    expect(getByTestId("landed").textContent).toBe("?f=1&tissue_general=UBERON_0000955");
-  });
+    const bands = () => [...sec.querySelectorAll("a.sf-band")] as unknown as HTMLAnchorElement[];
+    const band = (label: RegExp) => bands().find((a) => label.test(a.getAttribute("aria-label") ?? ""))!;
+    const read = () => sec.querySelector(".sd-read")?.textContent ?? "";
+    // at rest: the origins, and the largest one's organs flowing out of it; nothing is kept, and no path is read out
+    expect(band(/^tissue: [\d,]+ studies$/)).toBeTruthy();
+    expect(band(/^tissue, brain: \d+ studies$/)).toBeTruthy();
+    expect(band(/^origin not stated: /).getAttribute("class")).toContain("none");
+    expect(sec.querySelector("a.sf-band.kept, a.sf-band.dim, .sf-go")).toBeNull();
+    expect(read()).toMatch(/^Studies by originthen by organ, sex, ancestry and disease/);
+    // every band is a search of its own
+    for (const a of bands()) expect(a.getAttribute("href")).toMatch(/^\/search\?f=1&(not\.)?sample_source=[^&]+(&(not\.)?tissue_general=[^&]+)?$/);
+    // pointing at a band draws its split and reads the path out, with the search for it
+    fireEvent.focus(band(/^organoid: /));
+    expect(read()).toMatch(/^organoid[\d,]+ studies · [\d.]+M cellsSearch these cells$/);
+    expect(band(/^organoid, brain: /)).toBeTruthy();
+    expect(band(/^tissue, brain: /)).toBeUndefined();
+    expect(sec.querySelector(".sf-go")?.getAttribute("href")).toBe("/search?f=1&sample_source=organoid");
+    // selecting keeps the band, and the next split can be selected in turn
+    fireEvent.click(band(/^tissue: /));
+    expect(band(/^tissue: /).getAttribute("class")).toContain("kept");
+    fireEvent.click(band(/^tissue, brain: /));
+    fireEvent.click(band(/^tissue, brain, female: /));
+    expect(read()).toMatch(/^tissue›brain›female\d+ studies · [\d.]+M cellsSearch these cellsStart over$/);
+    expect(sec.querySelectorAll("a.sf-band.kept")).toHaveLength(3);
+    expect(sec.querySelector(".sf-go")?.getAttribute("href")).toBe("/search?f=1&sample_source=tissue&tissue_general=UBERON_0000955&sex=female");
+    // the path's names lead back
+    fireEvent.click([...sec.querySelectorAll(".sf-crumbs button")].find((b) => b.textContent === "brain")!);
+    expect(read()).toMatch(/^tissue›brain\d+ studies/);
+    expect(band(/^tissue, brain, female, /)).toBeUndefined();
+    fireEvent.click([...sec.querySelectorAll(".sd-read button")].find((b) => b.textContent === "Start over")!);
+    expect(sec.querySelector("a.sf-band.kept")).toBeNull();
+    // down to a band that splits no further: selecting it is the search
+    for (const label of [/^tissue: /, /^tissue, brain: /, /^tissue, brain, female: /, /^tissue, brain, female, European: /]) fireEvent.click(band(label));
+    fireEvent.click(band(/^tissue, brain, female, European, healthy: /));
+    expect(getByTestId("landed").textContent).toBe("?f=1&sample_source=tissue&tissue_general=UBERON_0000955&sex=female&ancestry=HANCESTRO_0005&disease=PATO_0000461");
+  }, 30000);
 
   it("draws the samples as tiles by called ancestry, called sex and organ, and hands a tile to the search page", async () => {
     const { container, getByTestId } = renderHome();
