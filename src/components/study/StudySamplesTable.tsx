@@ -9,6 +9,7 @@ import {
   fmtBytes,
   fmtInt,
   fmtPct,
+  fmtPctPoints,
   isFailed,
   isProcessed,
   protocolLabel,
@@ -36,6 +37,9 @@ function gsmNumber(id: string): number {
   const n = parseInt(id.replace(/^GSM/i, ""), 10);
   return isNaN(n) ? 0 : n;
 }
+
+/** Columns of words, which sort A to Z first; the rest are numbers, which sort largest first. */
+const isText = (c: SortCol) => c === "gsm_id" || c === "status" || c === "assay" || c === "tissue";
 
 const tissueOf = (s: GsmRow) => [s.tissue ?? s.characteristics?.tissue ?? s.tissue_group, s.cell_type].filter(Boolean).join(" · ").toLowerCase();
 
@@ -179,7 +183,7 @@ function ExpandedRow({ s, gseId, studyTitle, colSpan, qc }: { s: GsmRow; gseId: 
                   <Detail label="Mapped"><span className="tabular">{fmtPct(s.mapping_rate)}</span></Detail>
                   <Detail label="Median genes"><span className="tabular">{fmtInt(s.median_genes)}</span></Detail>
                   <Detail label="Median UMIs"><span className="tabular">{fmtInt(s.median_umis)}</span></Detail>
-                  {s.mt_pct != null && <Detail label="Mito %"><span className="tabular">{fmtPct(s.mt_pct > 1 ? s.mt_pct / 100 : s.mt_pct)}</span></Detail>}
+                  {s.mt_pct != null && <Detail label="Mito %"><span className="tabular">{s.mt_pct > 1 ? fmtPctPoints(s.mt_pct) : fmtPct(s.mt_pct)}</span></Detail>}
                 </dl>
               ) : (
                 <p className="text-[13px] text-muted-foreground">No QC metrics recorded for this sample.</p>
@@ -201,7 +205,7 @@ function ExpandedRow({ s, gseId, studyTitle, colSpan, qc }: { s: GsmRow; gseId: 
                 <h4>QC from the published file</h4>
                 <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
                   {qc.n_input_reads != null && <Detail label="Input reads"><Reads n={qc.n_input_reads} /></Detail>}
-                  {qc.uniquely_mapped_pct != null && <Detail label="Uniquely mapped"><span className="tabular">{fmtPct(qc.uniquely_mapped_pct)}</span></Detail>}
+                  {qc.uniquely_mapped_pct != null && <Detail label="Uniquely mapped"><span className="tabular">{fmtPctPoints(qc.uniquely_mapped_pct)}</span></Detail>}
                   {qc.n_cells_called != null && <Detail label="Cells called"><span className="tabular">{fmtInt(qc.n_cells_called)}</span></Detail>}
                   {qc.median_umi != null && <Detail label="Median UMI"><span className="tabular">{fmtInt(qc.median_umi)}</span></Detail>}
                   {qc.median_genes != null && <Detail label="Median genes"><span className="tabular">{fmtInt(qc.median_genes)}</span></Detail>}
@@ -286,7 +290,7 @@ export function StudySamplesTable({ gseId, studyTitle, samples, highlightGsm, co
     else {
       setSortCol(col);
       // text sorts A to Z first, numbers largest first
-      setSortAsc(col === "gsm_id" || col === "status" || col === "assay" || col === "tissue");
+      setSortAsc(isText(col));
     }
   };
 
@@ -388,6 +392,9 @@ export function StudySamplesTable({ gseId, studyTitle, samples, highlightGsm, co
     { col: null, label: "Characteristics" },
   ];
   const shownColumns = columns.filter((c) => !c.hidden);
+  const sortable = shownColumns.filter((c): c is { col: SortCol; label: string; cls?: string } => c.col !== null);
+  // a phone has no column headers: the same fields and the same direction rules, as one line above the samples
+  const direction = isText(sortCol) ? (sortAsc ? "A to Z" : "Z to A") : sortAsc ? "smallest first" : "largest first";
   const colSpan = shownColumns.length + 1;
 
   const anyFilter = !!condition || text.trim() !== "";
@@ -412,6 +419,21 @@ export function StudySamplesTable({ gseId, studyTitle, samples, highlightGsm, co
             </button>
           </span>
         )}
+        <span className="tsort">
+          <label>
+            Sort by{" "}
+            <select value={sortCol} onChange={(e) => e.target.value !== sortCol && toggleSort(e.target.value as SortCol)} aria-label="Sort samples by">
+              {sortable.map((c) => (
+                <option key={c.col} value={c.col}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="button" className="u" onClick={() => toggleSort(sortCol)} aria-label={`Sorted ${direction}; reverse the order`}>
+            {direction}
+          </button>
+        </span>
         <span className="tcount">{anyFilter ? `${fmtInt(rows.length)} of ${fmtInt(samples.length)} samples` : `${fmtInt(samples.length)} samples`}</span>
       </div>
 

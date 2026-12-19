@@ -5,7 +5,8 @@ import { StudySamplesTable } from "@/components/study/StudySamplesTable";
 import { StudyActions } from "@/components/study/StudyActions";
 import { Composition, studyFacets } from "@/components/study/Composition";
 import { RelatedStudies } from "@/components/study/RelatedStudies";
-import type { GsmRow, RelatedStudy } from "@/integrations/api/types";
+import type { GsmRow, RelatedStudy, SampleQc } from "@/integrations/api/types";
+import { fmtPct, fmtPctPoints } from "@/lib/catalog-display";
 
 const gsm = (id: string, over: Partial<GsmRow> = {}): GsmRow =>
   ({ gsm_id: id, gse_id: "GSE1", status: "DONE", organism: "Homo sapiens", protocol: "10x 3' v3", assay_family: "10x 3'", modality: null, tissue: "brain", cell_type: null, donor_id: null, disease: null, sex: null, n_cells: 100, characteristics: {}, srr_ids: [], title: null, source: null, ...over }) as unknown as GsmRow;
@@ -56,6 +57,33 @@ describe("the samples table", () => {
     expect(order()).toEqual(["GSM3", "GSM2", "GSM1"]);
   });
 
+  it("offers a phone the same fields and direction rules in one Sort by line", () => {
+    const order = table();
+    const select = screen.getByRole("combobox", { name: "Sort samples by" });
+    expect([...select.querySelectorAll("option")].map((o) => o.textContent)).toEqual(["Sample", "Cells", "Assay", "Tissue · cell type"]);
+    fireEvent.change(select, { target: { value: "n_cells" } });
+    expect(order()).toEqual(["GSM3", "GSM2", "GSM1"]);
+    expect(screen.getByRole("button", { name: /reverse the order/ })).toHaveTextContent("largest first");
+    fireEvent.click(screen.getByRole("button", { name: /reverse the order/ }));
+    expect(order()).toEqual(["GSM1", "GSM2", "GSM3"]);
+    expect(screen.getByRole("button", { name: /reverse the order/ })).toHaveTextContent("smallest first");
+    fireEvent.change(select, { target: { value: "tissue" } });
+    expect(screen.getByRole("button", { name: /reverse the order/ })).toHaveTextContent("A to Z");
+    expect(screen.getByRole("columnheader", { name: /Tissue/ })).toHaveAttribute("aria-sort", "ascending");
+  });
+
+  it("shows the file's uniquely mapped share, already a percent, once", () => {
+    render(
+      <MemoryRouter>
+        <StudySamplesTable gseId="GSE1" studyTitle="A study" samples={[gsm("GSM1")]} highlightGsm={null} condition={null} onClearCondition={() => {}} qcByGsm={{ GSM1: { gsm_id: "GSM1", uniquely_mapped_pct: 89.387, exonic_fraction: 0.682 } as unknown as SampleQc }} />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByText("GSM1"));
+    expect(screen.getByText("Uniquely mapped").nextElementSibling).toHaveTextContent("89.4%");
+    expect(screen.getByText("Exonic").nextElementSibling).toHaveTextContent("68.2%");
+    expect(screen.queryByText(/8938/)).toBeNull();
+  });
+
   it("opens a sample's record when its row is clicked", () => {
     table();
     fireEvent.click(screen.getByText("GSM2"));
@@ -72,16 +100,18 @@ describe("the action row", () => {
       </MemoryRouter>
     );
 
-  it("offers the three ways as words, with no panel open", () => {
+  it("offers the three ways as words, with the loaders open on arrival", () => {
     actions();
-    for (const name of ["Download", "Analyze with AI", "Load in Python or R"]) expect(screen.getByRole("button", { name })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: "Load in Python or R" })).toHaveAttribute("aria-expanded", "true");
+    for (const name of ["Download", "Analyze with AI"]) expect(screen.getByRole("button", { name })).toHaveAttribute("aria-expanded", "false");
     expect(screen.getByRole("link", { name: "Choose cells" })).toHaveAttribute("href", "/search?f=1&studies=GSE1");
+    expect(screen.getByText(/adata = singlet\.load\("GSE1"\)/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Load in Python or R" }));
     expect(screen.queryByText(/singlet\.load/)).toBeNull();
   });
 
   it("opens the loaders in Python and R only, and the file on its own", () => {
     actions();
-    fireEvent.click(screen.getByRole("button", { name: "Load in Python or R" }));
     expect(screen.getByText(/adata = singlet\.load\("GSE1"\)/)).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "R" })).toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: "Files" })).toBeNull();
@@ -131,5 +161,14 @@ describe("related studies", () => {
       </MemoryRouter>
     );
     expect(screen.getByRole("link", { name: /Another study/ })).toHaveAttribute("href", "/study/GSE9");
+  });
+});
+
+describe("percent formatters", () => {
+  it("reads a fraction and a value already in percent the same way", () => {
+    expect(fmtPct(0.89387)).toBe("89.4%");
+    expect(fmtPctPoints(89.387)).toBe("89.4%");
+    expect(fmtPctPoints(null)).toBe("—");
+    expect(fmtPctPoints(Number.NaN)).toBe("—");
   });
 });
