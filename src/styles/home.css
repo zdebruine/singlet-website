@@ -215,12 +215,13 @@
 .cl.hm .hm-terms > div:last-child{grid-column:span 3}
 .cl.hm .hm-terms h3{font-size:13px;line-height:20px;color:var(--ink3)}
 .cl.hm .hm-terms p{margin-top:6px;font-size:13px;line-height:20px;color:var(--ink2)}
-/* on the dark ground: stronger tints, the one-color marks in white, and the logos drawn for a light ground on a white plate */
+/* on the dark ground: stronger tints, the one-color marks in white, dark-mode copies where we have them, and any other logo drawn for a light ground on a white plate */
 @media (prefers-color-scheme:dark){
 :root:not([data-theme="light"]) .cl.hm{--mix:7%}
 :root:not([data-theme="light"]) .cl.hm .hm-logo img.mono{filter:invert(1)}
 :root:not([data-theme="light"]) .cl.hm .hm-logo img.day{display:none}
 :root:not([data-theme="light"]) .cl.hm .hm-logo img.night{display:block}
+:root:not([data-theme="light"]) .cl.hm .hm-logo img.tall.night{mix-blend-mode:normal}
 :root:not([data-theme="light"]) .cl.hm .hm-logo img:not(.mono):not(.day):not(.night){box-sizing:content-box;height:22px;padding:4px 8px;border-radius:3px;background:#fff}
 :root:not([data-theme="light"]) .cl.hm .hm-logo img.tall:not(.mono):not(.day):not(.night){height:46px;padding:3px 8px;mix-blend-mode:normal}
 }

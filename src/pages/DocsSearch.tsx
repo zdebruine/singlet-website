@@ -125,8 +125,8 @@ const DocsSearch = () => {
           only one.
         </p>
         <p>
-          Above the table, <strong>Download a file</strong>, <strong>Analyze with AI</strong> and <strong>Load in Python or R</strong>{" "}
-          hand you the cells. Downloads need no account up to {fmtInt(LIMITS.downloadCells.signedOut)} cells.
+          The <strong>Download</strong> button above the filters, and <strong>Analyze with AI</strong> and{" "}
+          <strong>Load in Python or R</strong> above the table, hand you the cells. Downloads need no account up to {fmtInt(LIMITS.downloadCells.signedOut)} cells.
         </p>
       </TopicSection>
 

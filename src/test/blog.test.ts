@@ -71,7 +71,8 @@ describe("blog", () => {
     expect(pub).toContain('class="sb-head"');
     expect(pub).toContain('<a href="/blog/" aria-current="page">Blog</a>');
     expect(pub).toContain('<a href="/search">Search</a><a href="/docs">Docs</a><a href="/blog/" aria-current="page">Blog</a>');
-    expect(pub).not.toContain("/explore");
+    expect(pub.slice(0, pub.indexOf("</header>"))).not.toContain("/explore");
+    expect(pub).toContain('<a href="/search">Search</a><a href="/explore">Explore</a>');
     expect(pub).toContain('class="sb-foot"');
     expect(pub).toContain('id="sb-logo"');
     expect(pub).not.toContain("card");
