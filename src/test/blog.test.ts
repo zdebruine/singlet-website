@@ -4,7 +4,7 @@
  * loses its draft box, and the admin bar carries the publish form.
  */
 import { describe, expect, it } from "vitest";
-import { BLOG_SCRIPT_HASHES, isBlogAdmin, pageHeaders, preparePost, renderFeed, renderIndex, setStatus, stripDraftBox, visiblePosts, type BlogIndex, type BlogPost } from "../../functions/_shared/blog";
+import { BLOG_SCRIPT_HASHES, isBlogAdmin, pageHeaders, preparePost, renderFeed, renderIndex, renderNotFound, setStatus, stripDraftBox, visiblePosts, type BlogIndex, type BlogPost } from "../../functions/_shared/blog";
 
 const post = (slug: string, status: BlogPost["status"], date: string, extra: Partial<BlogPost> = {}): BlogPost => ({
   slug,
@@ -64,6 +64,34 @@ describe("blog", () => {
     const adm = renderIndex(visiblePosts(index, true), true);
     expect(adm).toContain("Draft");
     expect(adm).toContain('value="publish"');
+  });
+
+  it("lists posts as plain rows inside the site's header and footer, with the Draft mark for admins only", () => {
+    const pub = renderIndex(visiblePosts(index, false), false);
+    expect(pub).toContain('class="sb-head"');
+    expect(pub).toContain('<a href="/blog/" aria-current="page">Blog</a>');
+    expect(pub).toContain('<a href="/search">Search</a><a href="/docs">Docs</a><a href="/blog/" aria-current="page">Blog</a>');
+    expect(pub).not.toContain("/explore");
+    expect(pub).toContain('class="sb-foot"');
+    expect(pub).toContain('id="sb-logo"');
+    expect(pub).not.toContain("card");
+    expect(pub).not.toContain('class="bx-draft"');
+    expect(pub).toContain('<time datetime="2026-10-02">October 2, 2026</time><span>Research</span>');
+    expect(pub).toContain('<a href="/blog/old-post/">Title old-post</a>');
+    expect(pub).not.toContain("<script");
+    const adm = renderIndex(visiblePosts(index, true), true);
+    expect(adm).toContain('<span class="bx-draft">Draft</span>');
+    expect(adm).toContain("Admin view");
+    expect(renderIndex([], false)).toContain("No posts yet.");
+  });
+
+  it("renders the 404 page with the site's header and footer and no script", () => {
+    const html = renderNotFound();
+    expect(html).toContain("<h1>Not found</h1>");
+    expect(html).toContain('class="sb-head"');
+    expect(html).toContain('class="sb-foot"');
+    expect(html).toContain('content="noindex"');
+    expect(html).not.toContain("<script");
   });
 
   it("lets a page run only the hashed outline script", () => {
