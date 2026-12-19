@@ -4,12 +4,12 @@
  * Everyone sees published posts. A signed-in blog admin also sees drafts, with a bar to publish or unpublish them.
  * A draft answers 404 to everyone else, exactly like a slug that doesn't exist.
  */
-import { preparePost, isBlogAdmin, pageHeaders, readIndex, renderFeed, renderIndex, SLUG_RE, visiblePosts, type BlogEnv } from "../_shared/blog";
+import { preparePost, isBlogAdmin, pageHeaders, readIndex, renderFeed, renderIndex, renderNotFound, SLUG_RE, visiblePosts, type BlogEnv } from "../_shared/blog";
 import type { AppEnv } from "../_shared/env";
 import { resolveIdentity } from "../_shared/identity";
 
 const notFound = () =>
-  new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+  new Response(renderNotFound(), { status: 404, headers: { ...pageHeaders("text/html; charset=utf-8", false), "Cache-Control": "no-store" } });
 
 export const onRequest: PagesFunction<AppEnv & BlogEnv> = async ({ request, env, waitUntil }) => {
   if (request.method !== "GET" && request.method !== "HEAD") return new Response("GET only", { status: 405, headers: { Allow: "GET, HEAD" } });
