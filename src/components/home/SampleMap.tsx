@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import SNAP from "@/generated/home-snapshot.json";
 import { donorHref, type DonorPick, type DonorTree, type HomeSnapshot } from "@/lib/home-snapshot";
@@ -127,6 +127,7 @@ export default function SampleMap() {
   const [size, setSize] = useState<[number, number]>([1200, 500]);
   const box = useRef<HTMLDivElement | null>(null);
   const finger = useRef(false);
+  const before = useRef<Lit | null>(null);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -141,10 +142,15 @@ export default function SampleMap() {
 
   // a mouse reads a tile on hover and asks on click; a finger reads on the first tap and asks on the second
   const same = (x: Lit | null, y: Lit) => !!x && x.a === y.a && x.s === y.s && x.o === y.o;
+  // (a tap also focuses the tile, which lights it before the click arrives, so the tap is judged by what was lit when it began)
   const choose = (next: Lit) => (e: MouseEvent) => {
     e.preventDefault();
-    if (finger.current && !same(lit, next)) setLit(next);
+    if (finger.current && !same(before.current, next)) setLit(next);
     else nav(sampleHref(next));
+  };
+  const down = (e: PointerEvent) => {
+    finger.current = e.pointerType === "touch";
+    before.current = lit;
   };
   const point = (next: Lit) => ({
     onPointerEnter: (e: { pointerType: string }) => e.pointerType !== "touch" && setLit(next),
@@ -156,7 +162,7 @@ export default function SampleMap() {
   const px = (b: Box): CSSProperties => ({ left: b.x, top: b.y, width: b.w, height: b.h });
 
   return (
-    <div className="sm" onPointerDownCapture={(e) => (finger.current = e.pointerType === "touch")} onPointerLeave={(e) => e.pointerType !== "touch" && setLit(null)}>
+    <div className="sm" onPointerDownCapture={down} onPointerLeave={(e) => e.pointerType !== "touch" && setLit(null)}>
       <div className="sd-top">
         <p className="sd-read" aria-live="polite">
           {lit && count ? (

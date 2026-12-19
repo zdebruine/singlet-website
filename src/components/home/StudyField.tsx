@@ -77,6 +77,7 @@ export default function StudyField() {
   const [names, setNames] = useState<StudyNames | null>(null);
   const asked = useRef(false);
   const finger = useRef(false);
+  const before = useRef<Lit | null>(null);
   const svg = useRef<SVGSVGElement | null>(null);
   // the titles are their own file, fetched the first time the figure is pointed at
   const wake = useCallback(() => {
@@ -153,11 +154,21 @@ export default function StudyField() {
   };
   const choose = (next: Lit, href: string) => (e: MouseEvent) => {
     e.preventDefault();
-    const same = JSON.stringify(lit) === JSON.stringify(next);
+    // a tap also focuses the link, which lights it before the click arrives: judge the tap by what was lit when it began
+    const same = JSON.stringify(before.current) === JSON.stringify(next);
     if (finger.current && !same) {
       setLit(next);
       setDot(-1);
     } else nav(href);
+  };
+  const down = (e: PointerEvent) => {
+    finger.current = e.pointerType === "touch";
+    before.current = lit;
+  };
+  /** Light a group or a source from its name: no one dot is under the pointer then. */
+  const point = (next: Lit) => {
+    setLit(next);
+    setDot(-1);
   };
   const clear = () => {
     setLit(null);
@@ -174,7 +185,7 @@ export default function StudyField() {
   };
 
   return (
-    <div className="sd" onPointerDownCapture={(e) => (finger.current = e.pointerType === "touch")} onPointerLeave={(e) => e.pointerType !== "touch" && clear()}>
+    <div className="sd" onPointerDownCapture={down} onPointerLeave={(e) => e.pointerType !== "touch" && clear()}>
       <div className="sd-top">
         <p className="sd-read" aria-live="polite">
           {read ? (
@@ -185,8 +196,8 @@ export default function StudyField() {
               </span>
               {dot >= 0 && names ? (
                 <em>
-                  {names.gse[dot]} · {names.title[dot]}
-                  {names.year[dot] ? ` · ${names.year[dot]}` : ""}
+                  {names.gse[dot]}
+                  {names.year[dot] ? ` · ${names.year[dot]}` : ""} · {names.title[dot]}
                 </em>
               ) : (
                 <em>Select to search these studies.</em>
@@ -205,7 +216,7 @@ export default function StudyField() {
         <ul className="sd-key" aria-label="Where the samples came from">
           {KEY.map((s) => (
             <li key={s.token} className={lit && !("source" in lit && lit.source === s.i) ? "off" : ""}>
-              <a href={sourceHref(s)} onClick={choose({ source: s.i }, sourceHref(s))} onPointerEnter={(e) => e.pointerType !== "touch" && setLit({ source: s.i })} onFocus={() => setLit({ source: s.i })} onBlur={clear}>
+              <a href={sourceHref(s)} onClick={choose({ source: s.i }, sourceHref(s))} onPointerEnter={(e) => e.pointerType !== "touch" && point({ source: s.i })} onFocus={() => point({ source: s.i })} onBlur={clear}>
                 <i className={TONE[s.i]} />
                 <span>{s.token === "-" ? "source not stated" : s.label}</span>
               </a>
@@ -214,7 +225,7 @@ export default function StudyField() {
         </ul>
       </div>
       <div className="sd-fig" ref={frame} style={{ aspectRatio: `${w} / ${h}` }}>
-        <svg ref={svg} className={`sd-svg${lit ? " lit" : ""}`} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${fmt(field.n)} studies as dots, grouped by the organ they sampled`} onPointerMove={move} onClick={click}>
+        <svg ref={svg} className={`sd-svg${lit ? " lit" : ""}`} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${fmt(field.n)} studies as dots, grouped by the organ they sampled`} onPointerMove={move} onPointerLeave={(e) => e.pointerType !== "touch" && clear()} onClick={click}>
           <Dots flip={narrow} />
           {on && (
             <g className="sd-on">
@@ -232,7 +243,7 @@ export default function StudyField() {
             const show = named.has(k) || mine;
             return (
               <li key={k} className={`${show ? "" : "quiet"}${mine ? " hot" : lit ? " off" : ""}`} style={pct(...(narrow ? ([g.x + g.r, g.y] as const) : ([g.x, g.y + g.r] as const)))}>
-                <a href={groupHref(g)} onClick={choose({ group: k }, groupHref(g))} onPointerEnter={(e) => e.pointerType !== "touch" && setLit({ group: k })} onFocus={() => setLit({ group: k })} onBlur={clear} aria-label={`${g.label}: ${fmt(g.studies)} studies`}>
+                <a href={groupHref(g)} onClick={choose({ group: k }, groupHref(g))} onPointerEnter={(e) => e.pointerType !== "touch" && point({ group: k })} onFocus={() => point({ group: k })} onBlur={clear} aria-label={`${g.label}: ${fmt(g.studies)} studies`}>
                   <span>{g.label}</span>
                 </a>
               </li>
