@@ -140,7 +140,8 @@
 .cl.hm .hm-blog,.cl.hm .hm-thanks{background:var(--tone,var(--bg))}
 .cl.hm .hm-blog{padding:64px 0 60px}
 .cl.hm .hm-blog h2,.cl.hm .hm-thanks h2{font-size:13px;line-height:20px;color:var(--ink3)}
-.cl.hm .hm-blog ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 36px;margin-top:18px;list-style:none}
+.cl.hm .hm-blog .frame{text-align:center}
+.cl.hm .hm-blog ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,413px));justify-content:center;gap:32px 36px;margin-top:18px;list-style:none;text-align:left}
 .cl.hm .hm-blog li a{display:flex;flex-direction:column;color:var(--ink)}
 .cl.hm .hm-blog img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;border:1px solid var(--hair);border-radius:2px;background:var(--card)}
 .cl.hm .hm-blog time{margin-top:14px;font-size:12px;line-height:18px;color:var(--ink3)}
@@ -221,6 +222,6 @@
 .cl.hm .sf-bars span{font-size:10px}
 .cl.hm .sf-t span{display:block;margin-left:0}
 .cl.hm .hm-blog,.cl.hm .hm-thanks{padding:44px 0 48px}
-.cl.hm .hm-blog ul,.cl.hm .hm-orgs,.cl.hm .hm-terms{grid-template-columns:1fr}
+.cl.hm .hm-blog ul,.cl.hm .hm-orgs,.cl.hm .hm-terms{grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){.cl.hm .cw-arc,.cl.hm .cw-lead,.cl.hm .cw-names li,.cl.hm .cn-edges line,.cl.hm .cn-node,.cl.hm .sf-bars i{transition:none}}

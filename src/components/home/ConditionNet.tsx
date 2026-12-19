@@ -226,9 +226,11 @@ export default function ConditionNet({ onCount }: { onCount: (n: number | null) 
               </button>
             )}
           </p>
-          <p className="cn-n">
-            {fmt(tally.samples)} samples in {fmt(tally.n)} {tally.n === 1 ? "study" : "studies"}
-          </p>
+          {!whole && (
+            <p className="cn-n">
+              {fmt(tally.samples)} samples in {fmt(tally.n)} {tally.n === 1 ? "study" : "studies"}
+            </p>
+          )}
         </div>
         <div className="cn-lists">
           {KEYS.map((k) => (
