@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Bot, Code2, Download, X } from "lucide-react";
+import { Download, Sparkles, X } from "lucide-react";
 import { readAmount } from "../../../functions/_shared/cells/amount";
 import type { Cube, Choices, Recount } from "@/lib/cube";
 import type { Contrast } from "@/lib/contrasts";
@@ -35,7 +35,7 @@ export const WAYS: { key: Way; title: string; sub: string; icon: ReactNode; body
     key: "ai",
     title: "Analyze with AI",
     sub: "In Claude, ChatGPT or others",
-    icon: <Bot size={17} aria-hidden="true" />,
+    icon: <Sparkles size={17} aria-hidden="true" />,
     body: "Assistants such as Claude and ChatGPT can read this atlas through a connector. You add it once, then ask in plain words: the assistant loads these cells, runs the analysis and shows you the result. You do not need to write code.",
     need: "Free with an account. Sign in with Google or GitHub when the assistant asks.",
   },
@@ -43,7 +43,12 @@ export const WAYS: { key: Way; title: string; sub: string; icon: ReactNode; body
     key: "code",
     title: "Load in Python or R",
     sub: "A script for your notebook",
-    icon: <Code2 size={17} aria-hidden="true" />,
+    icon: (
+      <span className="lg2">
+        <img src="/logos/python.png" alt="" width={18} height={18} />
+        <img src="/logos/r.png" alt="" width={18} height={18} />
+      </span>
+    ),
     body: "A short script for your own notebook or cluster. It asks for exactly these cells, so every run gets the same ones.",
     need: "Free with an account. The script needs an API key, which you make on your account page.",
   },
@@ -85,9 +90,18 @@ interface Props {
   gated: () => boolean;
   layers: Set<string>;
   setLayers: (f: (s: Set<string>) => Set<string>) => void;
+  /** told what a download would take as the panel stands, so the page's own button can say it */
+  onPlan?: (p: Planned) => void;
 }
 
-export function GetCells({ open, setOpen, cube, rc, shared, contrasts, takes, nth, question, equalAsked, signedIn, onSignIn, gated, layers, setLayers }: Props) {
+/** What the download button would take: how many cells, whether there is anything to take, and whether it needs an account. */
+export interface Planned {
+  cells: number;
+  ok: boolean;
+  locked: boolean;
+}
+
+export function GetCells({ open, setOpen, cube, rc, shared, contrasts, takes, nth, question, equalAsked, signedIn, onSignIn, gated, layers, setLayers, onPlan }: Props) {
   const pair = takes.length === 2;
   const way = open ?? "files";
   const [tab, setTab] = useState("claude");
@@ -200,6 +214,9 @@ export function GetCells({ open, setOpen, cube, rc, shared, contrasts, takes, nt
   const way_ = WAYS.find((w) => w.key === way)!;
   // a large download needs an account (the server refuses it too)
   const locked = !signedIn && shown > LIMITS.downloadCells.signedOut;
+
+  const ok = sets.length > 0;
+  useEffect(() => onPlan?.({ cells: shown, ok, locked }), [onPlan, shown, ok, locked]);
 
   const amount = (
     <div className="step">

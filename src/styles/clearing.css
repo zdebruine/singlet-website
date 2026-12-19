@@ -3,13 +3,13 @@
 .fx.cl main{padding:0 0 56px}
 .fx.cl .frame{width:min(1312px,calc(100% - 64px))}
 .fx.cl .faint{color:var(--ink3)}
+/* the brand teal, for the one primary action; the same in light and dark so white text keeps its contrast */
+.fx.cl{--brand:#0E8C7E;--brand-h:#0b7a6e;--brand-a:#09695f}
 
 /* ── the clearing ── */
 .cl .band{border-bottom:1px solid var(--hair)}
 .cl .band .frame{padding:40px 0 30px 272px;transition:padding .2s ease}
 .cl .band.empty .frame{padding:13vh 0 12vh 272px}
-.cl .blab{display:flex;justify-content:space-between;gap:16px;margin-bottom:8px;font-size:13px;line-height:18px;color:var(--ink3)}
-.cl .blab span:first-child{color:var(--ink2)}
 .cl .under{min-height:20px;margin-top:12px;font-size:13px;line-height:20px;color:var(--ink2)}
 .cl .under p + p{margin-top:3px}
 .cl .under .wait{display:inline-flex;align-items:center;gap:7px}
@@ -17,7 +17,19 @@
 .cl .body{display:grid;grid-template-columns:232px minmax(0,1fr);gap:0 40px;padding-top:26px}
 .cl .railtoggle{display:none}
 .cl .results{min-width:0}
-.cl .rail{position:sticky;top:12px;max-height:calc(100vh - 24px);padding:0 6px 24px 0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--hair2) transparent}
+/* the left column stays in view: the page's one primary action on top, the filters scrolling under it */
+/* 57px is the site header, which stays at the top of the window */
+.cl .lcol{position:sticky;top:73px;display:flex;flex-direction:column;align-self:start;min-width:0;max-height:calc(100vh - 85px)}
+.cl .railw{display:flex;flex:1;flex-direction:column;min-height:0}
+.cl .rail{flex:1;min-height:0;padding:0 6px 24px 0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--hair2) transparent}
+.cl .dlw{flex:none;margin-bottom:20px;padding:0 6px 18px 0;border-bottom:1px solid var(--hair)}
+.cl .dl{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:8px 14px;border-radius:8px;background:var(--brand);color:#fff;font:600 15px/20px "IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums;text-align:center;transition:background-color .12s}
+.cl .dl svg{flex:none}
+.cl .dl:hover:not(:disabled){background:var(--brand-h)}
+.cl .dl:active:not(:disabled){background:var(--brand-a)}
+.cl .dl:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.cl .dl:disabled{background:var(--hair);color:var(--ink3)}
+.cl .dln{margin-top:8px;font-size:12px;line-height:17px;color:var(--ink3)}
 .cl .rh{display:flex;align-items:baseline;gap:6px;font:600 15px/20px "IBM Plex Sans",sans-serif}
 .cl .rn{margin-top:3px;font-size:12px;line-height:17px;color:var(--ink3)}
 .cl .rg h3{margin:18px 0 4px;font:600 13px/18px "IBM Plex Sans",sans-serif}
@@ -90,10 +102,38 @@
 .cl .tot .n{font-size:22px;line-height:28px}
 .cl .tot .of{font-size:14px}
 .cl .tot .side .gl{font-size:18px}
-.cl .get{flex-wrap:wrap;gap:4px 18px}
-.cl .way{min-height:0;padding:0;border:0;border-radius:0;background:none;font-size:13.5px;line-height:20px;font-weight:400;color:var(--ink);text-decoration:underline;text-decoration-color:var(--ink4);text-underline-offset:4px}
-.cl .way:hover:not(:disabled){text-decoration-color:var(--ink)}
-.cl .way:disabled{color:var(--ink4)}
+.cl .strip .clr{margin-left:auto;font-size:13px}
+/* with a comparison each group's numbers stand above, so this line holds only "Clear all" */
+.cl .strip.two:not(:has(.load)){padding:8px 0;border-top:0}
+/* the other things to do with the cells, as one quiet bar: an icon, a name, what you get, and a mark for what a click does */
+.cl .acts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-bottom:1px solid var(--hair)}
+.cl .ac{display:flex;align-items:center;gap:12px;min-width:0;padding:12px 14px;text-align:left;color:var(--ink);transition:background-color .12s}
+.cl .ac + .ac{border-left:1px solid var(--hair)}
+.cl .ac:first-child{padding-left:0}
+.cl .ac:first-child:hover:not(:disabled),.cl .ac:first-child:focus-visible{margin-left:-10px;padding-left:10px}
+.cl .aci{display:grid;place-items:center;flex:none;min-width:22px;color:var(--ink2)}
+.cl .lg2{display:inline-flex;align-items:center;gap:5px}
+.cl .lg2 img{display:block;flex:none}
+.cl .acx{flex:1;min-width:0}
+.cl .acx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:14px;line-height:20px}
+.cl .acx small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;line-height:18px;color:var(--ink3)}
+.cl .acg{flex:none;color:var(--ink3);transition:transform .15s,color .12s}
+.cl .ac:hover:not(:disabled){background:var(--shade)}
+.cl .ac:hover:not(:disabled) .aci{color:var(--ink)}
+.cl .ac:hover:not(:disabled) .acg{color:var(--ink);transform:translateX(3px)}
+.cl .ac:hover:not(:disabled) .acx b{text-decoration:underline;text-decoration-color:var(--ink3);text-underline-offset:4px}
+.cl .ac:active:not(:disabled){background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.cl .ac:focus-visible{outline:2px solid var(--act);outline-offset:-2px}
+.cl .ac:disabled{color:var(--ink4)}
+.cl .ac:disabled :is(.aci,.acx small){color:var(--ink4)}
+.cl .ac:disabled img{opacity:.45}
+.cl .ways .lg2{height:17px}
+/* the panel's own button finishes the same action, in the same color */
+.cl .dpanel .go:not(.done){background:var(--brand)}
+.cl .dpanel .go:not(.done):hover:not(:disabled){background:var(--brand-h)}
+.cl .dpanel .go:disabled:not(:has(.smark,.bar)){background:var(--hair);color:var(--ink3)}
+.cl .dpanel .go:not(.done):not(:disabled),.cl .dpanel .go:has(.smark,.bar){color:#fff}
+.cl .dpanel .go .bar{background:rgb(255 255 255 / .8)}
 
 /* the page's checks and letters in black and white; a group's letter in its color */
 .cl .cb.on{background:var(--ink);border-color:var(--ink)}
@@ -121,7 +161,13 @@
 .cl .railtoggle{display:flex;justify-content:space-between;width:100%;min-height:44px;align-items:center;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);font-weight:600}
 .cl .railw{display:none;padding:4px 0 18px}
 .cl .railw.shown{display:block}
-.cl .rail{position:static;max-height:none;overflow:visible;padding-right:0}
+.cl .lcol{position:static;display:block;max-height:none}
+.cl .railw{flex:none}
+.cl .rail{overflow:visible;padding-right:0}
+.cl .dlw{display:none}
+.fx.cl .phoneget{display:block;position:fixed;z-index:35;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--hair2);background:var(--bg)}
+.cl .phoneget .dl{min-height:46px}
+.fx.cl main{padding-bottom:96px}
 .cl .rfn{min-height:34px}
 .cl .rvall{min-height:32px;align-items:center}
 .cl .rfx,.cl .rvala{visibility:visible}
@@ -136,11 +182,13 @@
 .fx.cl .frame{width:calc(100% - 40px)}
 .cl .band .frame{padding:22px 0 18px}
 .cl .band.empty .frame{padding:7vh 0 6vh}
-.cl .blab{flex-direction:column;gap:2px}
-.fx.cl .get{display:flex}
-.fx.cl .get .way:not(.keep){display:none}
+.cl .acts{grid-auto-flow:row;grid-auto-columns:auto}
+.cl .ac,.cl .ac:first-child{min-height:56px;padding:10px 0}
+.cl .ac:first-child:hover:not(:disabled),.cl .ac:first-child:focus-visible{margin-left:0;padding-left:0}
+.cl .ac + .ac{border-left:0;border-top:1px solid var(--hair)}
+.cl .aci{width:42px;justify-items:start}
 }
-@media (prefers-reduced-motion:reduce){.cl .band .frame{transition:none}}
+@media (prefers-reduced-motion:reduce){.cl .band .frame,.cl .dl,.cl .ac,.cl .acg{transition:none}.cl .ac:hover:not(:disabled) .acg{transform:none}}
 
 /* ── study rows open the study's page ── */
 .fx.cl .tw tr.srow:hover .c-study a{text-decoration:underline;text-underline-offset:3px}

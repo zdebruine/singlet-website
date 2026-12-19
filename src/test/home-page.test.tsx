@@ -291,7 +291,9 @@ describe("search page", () => {
     const box = container.querySelector('textarea[aria-label^="Describe the cells you need"]');
     expect(box?.getAttribute("rows")).toBe("1");
     expect(container.querySelector(".band.empty .clf.big")).not.toBeNull();
-    expect(container.querySelector(".band")?.textContent).toMatch(/do not change until you press Return/);
+    // the placeholder is the only cue: no heading, atlas total or typing advice around the field
+    expect(container.querySelector(".band")?.textContent?.trim()).toBe("");
+    expect(container.textContent).not.toMatch(/Spelling help only|Write exclusions and conditions|Describe the cells you are looking for|public studies/);
     expect(container.querySelector(".band a")).toBeNull();
     expect(container.querySelector(".clf")?.textContent).not.toMatch(/\bAI\b/);
     expect(container.textContent).not.toMatch(/research preview|keyword/i);
@@ -335,11 +337,24 @@ describe("search page", () => {
     expect(container.querySelector(".fpop")).toBeNull();
   });
 
-  it("names each way to take the cells as a plain link, and says what it is", () => {
+  it("makes the download the one primary button, and names the other ways with what each gives", () => {
     const { container } = renderSearch();
-    const ways = [...container.querySelectorAll(".get .way")].slice(0, 3);
-    expect(ways.map((w) => w.textContent)).toEqual(["Download a file", "Analyze with AI", "Load in Python or R"]);
-    for (const w of ways) expect(w.getAttribute("title")?.length).toBeGreaterThan(10);
+    // the download leads the left column, above the filters, and again in the bar a phone shows
+    const dl = container.querySelector<HTMLButtonElement>(".lcol .dlw .dl");
+    expect(dl?.textContent).toMatch(/^Download/);
+    expect(dl?.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(container.querySelector(".lcol .dlw + .railtoggle")).not.toBeNull();
+    expect(container.querySelector(".phoneget .dl")?.textContent).toMatch(/^Download/);
+    // the other ways: a name, a line saying what you get, and a mark for what a click does
+    const acts = [...container.querySelectorAll(".acts .ac")];
+    expect(acts.map((a) => a.querySelector("b")?.textContent)).toEqual(["Analyze with AI", "Load in Python or R", "Compare with another group"]);
+    for (const a of acts) {
+      expect(a.querySelector("small")?.textContent?.length).toBeGreaterThan(10);
+      expect(a.querySelector(".aci svg, .aci img")).not.toBeNull();
+      expect(a.querySelector("svg.acg")).not.toBeNull();
+    }
+    expect(acts.slice(0, 2).every((a) => a.getAttribute("aria-haspopup") === "dialog")).toBe(true);
+    expect(container.querySelector(".acts")?.textContent).not.toMatch(/Download/);
     for (const w of WAYS) {
       expect(w.body.length).toBeGreaterThan(60);
       expect(w.need).toMatch(/^Free/);
