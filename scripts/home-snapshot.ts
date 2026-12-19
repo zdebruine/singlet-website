@@ -1,7 +1,9 @@
 // Refreshes what the home page's two figures after the wheel draw (src/lib/home-snapshot.ts):
 //   src/generated/home-flow.json        the studies' table, from the atlas the search page loads
 //   src/generated/home-contrasts.json   the comparisons more than one study makes, from /api/cells/contrast?recurring=1
-// Runs in `npm run build`; a failed fetch keeps the committed file, so a build never fails here.
+// Not part of `npm run build`: the build uses the committed files. A build machine can be served an atlas that differs from the one
+// browsers get under the same version, and the figure's counts would then differ from the search page's. Run it by hand from a
+// machine that sees the site as a browser does, and commit the result. A failed fetch keeps the committed file.
 //   npm run snapshot:home     (SNAPSHOT_ATLAS_FILE=<decompressed atlas> and SNAPSHOT_CONTRASTS_FILE=<the answer, as JSON> read files instead)
 import { readFile, writeFile } from "node:fs/promises";
 import { decodeAtlas } from "../src/lib/atlas-decode";

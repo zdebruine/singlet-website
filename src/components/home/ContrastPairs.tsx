@@ -4,7 +4,7 @@ import SNAP from "@/generated/home-contrasts.json";
 import { contrastHref, type ContrastRow, type HomeContrasts } from "@/lib/home-snapshot";
 import { compactCells, useNarrow } from "./Showcase";
 
-// The comparisons that more than one study makes, a condition against its control (src/lib/home-snapshot.ts takes them at build
+// The comparisons that more than one study makes, a condition against its control (src/lib/home-snapshot.ts takes them ahead of time
 // from the curated contrasts the search page serves). Each row is one comparison: the condition's cells to the left of the
 // middle, the control's to the right, and between them the studies that make it. Pointing at a row reads it out; selecting it
 // opens /search with both groups side by side.

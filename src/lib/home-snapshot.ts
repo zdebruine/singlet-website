@@ -1,5 +1,5 @@
 /**
- * What the home page's two figures after the cell-type wheel draw, made ahead of time (scripts/home-snapshot.ts, at build).
+ * What the home page's two figures after the cell-type wheel draw, made ahead of time and committed (scripts/home-snapshot.ts, run by hand).
  *
  * The studies (src/components/home/StudyFlow.tsx): a small table of the atlas the search page loads, one row for each study and
  * each combination of sample source, organ, called sex, called ancestry and disease its cells have. The figure counts its
