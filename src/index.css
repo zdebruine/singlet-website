@@ -79,6 +79,10 @@ html[data-shell] #root {
   .container-site {
     @apply mx-auto w-full max-w-[1240px] px-5 md:px-8;
   }
+  /* the frame of the home page and the search page (src/styles/clearing.css: 1312px of content) */
+  .container-wide {
+    @apply mx-auto w-full max-w-[1376px] px-5 md:px-8;
+  }
 
   /* Buttons */
   .btn-primary {
@@ -148,12 +152,6 @@ html[data-shell] #root {
     background: color-mix(in srgb, var(--primary) 8%, transparent);
     border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
     color: var(--primary);
-  }
-
-  /* The slim notice above the header */
-  .site-notice {
-    background: color-mix(in srgb, var(--primary) 6%, var(--background, transparent));
-    border-bottom: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
   }
 
   /* AI-derived UI only */

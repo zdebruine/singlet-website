@@ -4,10 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/components/auth/AuthProvider";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
-import { Badge, Contrasts, type CountedContrast } from "@/components/find/Contrasts";
-import { AllFilters, BAR, barTitle, clearFilter, FilterPanel, filterText, panelWidth, Pill, Popover, setFilters, titleOf, type Edit } from "@/components/find/Filters";
+import type { CountedContrast } from "@/components/find/Contrasts";
+import { Clearing } from "@/components/find/Clearing";
+import { clearFilter, filterOf, setFilters, titleOf, type Edit } from "@/components/find/Filters";
+import { Groups, Letter, type Focus } from "@/components/find/Groups";
+import { Rail } from "@/components/find/Rail";
 import { BALANCED, GetCells, WAYS, type Way } from "@/components/find/GetCells";
-import { fmt, fmtK, Num, Prompt, SearchMark } from "@/components/find/parts";
+import { fmt, fmtK, Num, SearchMark } from "@/components/find/parts";
 import type { Counted } from "@/components/find/StudySamples";
 import { StudyTable } from "@/components/find/StudyTable";
 import { useCorpusStats } from "@/components/site/kit";
@@ -15,16 +18,18 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { loadAtlas } from "@/lib/atlas";
 import { snapshotView, type Snapshot } from "@/lib/atlas-snapshot";
 import { choiceParams, choicesFrom, hasLink, withChoices } from "@/lib/choice-link";
-import { describeChoices, whereToChoices, type FilterInfo } from "@/lib/choices";
+import { describeFields, whereToChoices, type FilterInfo } from "@/lib/choices";
 import { contrastField, contrastLimit, contrastParams, contrastsFrom, emptySide, endContrasts, fromAnswer, fromSamples, hasChoices, merge, nextContrast, readPairs, sideName, startContrast, type Contrast, type SideKey } from "@/lib/contrasts";
 import { ABSENCE, absenceLabel, Cube, estimateQc, exactQc, FIELDS, NONE, noChoices, relaxHints, type Choices, type CubeWire, type Recount, type Tally } from "@/lib/cube";
-import { offeredExamples, pickExample, type Example } from "@/lib/examples";
+import { offeredExamples } from "@/lib/examples";
 import { filterTree, type FilterNode } from "@/lib/filter-tree";
 import { aiSearches, ask, cellSample, downloads, FindError, FREE_AI_SEARCHES, FREE_DOWNLOADS, rangeCount, recurringSides } from "@/lib/find-api";
 import type { Take } from "@/lib/plan";
 import SNAPSHOT from "@/generated/atlas-snapshot.json";
 import "@/styles/palette.css";
 import "@/styles/finder.css";
+import "@/styles/clearing-shared.css";
+import "@/styles/clearing.css";
 
 // The search page is the product. It opens on every cell of the atlas with a bar of filters, nothing set: first from the counts made
 // at build time (src/lib/atlas-snapshot.ts), so the page is whole at once, then from the atlas itself (src/lib/atlas.ts), which
@@ -39,7 +44,10 @@ const MAX_Q = 500;
 
 const snapshot = SNAPSHOT as unknown as Snapshot;
 const EXAMPLES = offeredExamples(snapshot.examples);
-const LAST_TRY = "singlet:try:last";
+/** The fields whose value names the type-ahead finishes. */
+const VOCAB_FIELDS = ["cell_type", "tissue", "disease", "organism", "sex", "assay", "sample_source", "development_stage", "perturbation_agent", "cell_line", "donor_status"];
+/** Words a description is written with that are not value names. */
+const EXTRA_WORDS = ["human", "mouse", "healthy", "donors", "patients", "without", "excluding", "versus", "compared"];
 
 /** What the page holds: the filters in the bar, and the comparisons under it. */
 interface Held {
@@ -48,14 +56,6 @@ interface Held {
   active: number;
 }
 const bare = (): Held => ({ shared: noChoices(), pairs: [], active: 0 });
-
-/** The panel that is open: whose filters it sets, the pill it hangs from, and its filter ("more": all of them). */
-interface Open {
-  id: number | null;
-  side: SideKey;
-  anchor: string;
-  field: string;
-}
 
 function useDebounced<T>(value: T, ms: number): T {
   const [v, setV] = useState(value);
@@ -103,25 +103,6 @@ export default function Find() {
   useEffect(() => setText(q), [q]);
   usePageMeta({ path: q ? `/search?${new URLSearchParams({ q })}` : "/", title: q || (recurring ? "Compare cells" : "Search every cell") });
 
-  // a suggestion picked at random on each visit (never the last one shown), drawn once the page is in the browser so the
-  // prerendered page and the first paint agree (the line is hidden until then)
-  const [tryEx, setTryEx] = useState<Example | null>(null);
-  useEffect(() => {
-    let last: string | null = null;
-    try {
-      last = localStorage.getItem(LAST_TRY);
-    } catch {
-      /* no storage */
-    }
-    const e = pickExample(EXAMPLES, last, Math.random());
-    try {
-      localStorage.setItem(LAST_TRY, e.q);
-    } catch {
-      /* no storage */
-    }
-    setTryEx(e);
-  }, []);
-
   const [loaded, setLoaded] = useState(0);
   const atlasQ = useQuery({ queryKey: ["atlas"], queryFn: ({ signal }) => loadAtlas(signal, setLoaded), staleTime: Infinity, gcTime: Infinity, retry: 3, retryDelay: (n) => 800 * 2 ** n });
   const cube = useMemo(() => (atlasQ.data ? new Cube(atlasQ.data.atlas as unknown as CubeWire) : null), [atlasQ.data]);
@@ -138,7 +119,10 @@ export default function Find() {
   const named = useMemo(() => (cube && samples ? fromSamples(cube, samples, 1) : null), [cube, samples]);
 
   const [held, setHeld] = useState<Held>(bare);
-  const [open, setOpen] = useState<Open | null>(null);
+  // whose filters the rail sets (the shared ones, or one group's), and the filter open in it
+  const [focus, setFocus] = useState<Focus>({ id: null, side: "a" });
+  const [railOpen, setRailOpen] = useState<string | null>(null);
+  const [railShown, setRailShown] = useState(false);
   const [said, setSaid] = useState<{ q: string; nothing: boolean; unplaced: string[]; notes?: string[] } | null>(null);
   /** comparisons the question or the link held past the limit */
   const [more, setMore] = useState(0);
@@ -165,7 +149,8 @@ export default function Find() {
       arrived.current = h;
       setHeld(h);
       setMore(beyond);
-      setOpen(null);
+      setRailOpen(null);
+      setFocus({ id: null, side: "a" });
     };
     const limited = (shared: Choices, all: Contrast[]): [Held, number] => {
       const pairs = all.slice(0, max);
@@ -234,9 +219,9 @@ export default function Find() {
   const [qcTick, setQcTick] = useState(0);
   // a click checks its box at once; the recount, which takes longer, follows
   const counted = useDeferredValue(held);
-  const openId = open?.id ?? null;
-  const openSide = open?.side ?? "a";
-  // the panel that is open counts its own cells: the bar's, or one group's
+  const openId = focus.id;
+  const openSide = focus.side;
+  // the rail counts the cells of what it sets: the shared filters, or one group's
   const target = useMemo(() => {
     const x = openId === null ? undefined : counted.pairs.find((p) => p.id === openId);
     return x ? merge(counted.shared, x[openSide].c) : counted.shared;
@@ -318,7 +303,7 @@ export default function Find() {
   const scanSettled = useDebounced(scanKey, 500);
   const scan = useMemo(() => (scanSettled ? { samples: scanSettled.split(",") } : null), [scanSettled]);
   const { umi, genes } = held.shared;
-  const ranges = !!(umi || genes) || open?.field === "umi" || open?.field === "genes";
+  const ranges = !!(umi || genes) || railOpen === "umi" || railOpen === "genes";
   const sampleQ = useQuery({
     queryKey: ["find-sample", cube?.w.index_version, scanSettled],
     queryFn: ({ signal }) => cellSample(cube!.w, scan, signal),
@@ -385,7 +370,8 @@ export default function Find() {
     setHeld(bare());
     setSaid(null);
     setMore(0);
-    setOpen(null);
+    setRailOpen(null);
+    setFocus({ id: null, side: "a" });
     setText("");
     if (q || recurring) navigate(q ? "/" : "/search");
   };
@@ -394,24 +380,26 @@ export default function Find() {
     (id: number, side: SideKey): Edit =>
     (f) =>
       setHeld((h) => ({ ...h, pairs: h.pairs.map((x) => (x.id === id ? { ...x, [side]: { ...x[side], c: f(x[side].c) } } : x)) }));
-  const show = (o: Open) => setOpen((was) => (was?.anchor === o.anchor ? null : o));
-  const sideOpen = (id: number, side: SideKey, field: string): Open => ({ id, side, anchor: `c${id}.${side}.${field}`, field });
   const compare = () => {
     if (!cube) return;
     const id = Math.max(0, ...held.pairs.map((x) => x.id)) + 1;
     if (!held.pairs.length) {
       const r = startContrast(cube, held.shared, id);
       setHeld({ shared: r.shared, pairs: [r.contrast], active: id });
-      const side = !hasChoices(r.contrast.a.c) ? "a" : !hasChoices(r.contrast.b.c) ? "b" : null;
-      setOpen(side ? { ...sideOpen(id, side, "more"), field: contrastField(r.contrast) ?? "more" } : null);
+      const side = !hasChoices(r.contrast.a.c) ? "a" : !hasChoices(r.contrast.b.c) ? "b" : "b";
+      setFocus({ id, side });
+      setRailOpen(contrastField(r.contrast));
+      setRailShown(true);
       return;
     }
     const x = nextContrast(held.pairs[held.pairs.length - 1], id);
     setHeld((h) => ({ ...h, pairs: [...h.pairs, x], active: id }));
-    setOpen({ ...sideOpen(id, "a", "more"), field: contrastField(held.pairs[held.pairs.length - 1]) ?? "more" });
+    setFocus({ id, side: "a" });
+    setRailOpen(contrastField(held.pairs[held.pairs.length - 1]));
   };
   const remove = (id: number) => {
-    setOpen(null);
+    setRailOpen(null);
+    setFocus({ id: null, side: "a" });
     setHeld((h) => {
       const x = h.pairs.find((p) => p.id === id);
       const pairs = h.pairs.filter((p) => p.id !== id);
@@ -468,45 +456,37 @@ export default function Find() {
   const hints = useMemo(() => (cube && sharedRc && !counted.pairs.length && sharedRc.cells === 0 ? relaxHints(cube, counted.shared) : []), [cube, sharedRc, counted]);
   const closed = (umi || genes) && cube && !scanKey && !counting;
 
-  const set = setFilters(held.shared);
-  const pills = [...BAR, ...set.filter((k) => !BAR.includes(k))];
-  const frame = useRef<HTMLDivElement | null>(null);
-  const openPair = open && open.id !== null ? held.pairs.find((x) => x.id === open.id) : undefined;
-  const openPanel = () => {
-    if (!open) return null;
-    const label = `${open.field === "more" ? "All filters" : titleOf(open.field)}${openPair ? `, group ${open.side.toUpperCase()}` : ""}`;
-    const close = () => setOpen(null);
-    const width = panelWidth(open.field, open.field === "more" ? [] : tree(open.field));
-    const panel = {
-      tree,
-      choices: openPair ? openPair[open.side].c : held.shared,
-      edit: openPair ? editSide(openPair.id, open.side) : editShared,
-      onClose: close,
-      hide: openPair ? ["umi", "genes"] : undefined,
-      quality: { sample, loading: sampleQ.isLoading || scanKey !== scanSettled, ok: !!scanKey, max: MAX_SCAN_SAMPLES, samples: inPlay.length },
+  // the words the type-ahead finishes: every value name of the fields people describe cells by, most cells first
+  const vocab = useMemo(() => {
+    if (!cube || !atlasRc) return EXTRA_WORDS;
+    const seen = new Map<string, number>();
+    const walk = (ns: FilterNode[], depth: number) => {
+      for (const n of ns) {
+        if (n.none) continue;
+        const k = n.label.trim();
+        if (k && (seen.get(k) ?? -1) < n.atlas) seen.set(k, n.atlas);
+        if (depth < 4) walk(n.kids, depth + 1);
+      }
     };
-    return (
-      <Popover key={`${open.anchor}/${open.field}`} anchor={open.anchor} frame={frame} width={width} label={label} onClose={close}>
-        {cube && rc && atlasRc ? (
-          open.field === "more" ? (
-            <AllFilters cube={cube} rc={rc} atlas={atlasRc} {...panel} onField={(field) => setOpen({ ...open, field })} />
-          ) : (
-            <FilterPanel field={open.field} cube={cube} rc={rc} atlas={atlasRc} {...panel} onBack={open.anchor.endsWith("more") ? () => setOpen({ ...open, field: "more" }) : undefined} />
-          )
-        ) : (
-          <p className="fload">
-            {atlasQ.error ? (
-              "The filters need the atlas, which did not load."
-            ) : (
-              <>
-                <SearchMark size={13} busy /> Loading the values · {Math.round(loaded * 100)}%
-              </>
-            )}
-          </p>
-        )}
-      </Popover>
-    );
+    for (const f of VOCAB_FIELDS) walk(tree(f), 0);
+    return [...EXTRA_WORDS, ...[...seen.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k)];
+  }, [cube, atlasRc, tree]);
+
+  // what the rail sets: the shared filters, or one group's
+  const focusPair = focus.id !== null ? held.pairs.find((x) => x.id === focus.id) : undefined;
+  const railChoices = focusPair ? focusPair[focus.side].c : held.shared;
+  const railEdit = focusPair ? editSide(focusPair.id, focus.side) : editShared;
+  const openFilter = (field: string) => {
+    setFocus({ id: null, side: "a" });
+    setRailOpen(filterOf(field));
+    setRailShown(true);
+    if (window.matchMedia?.("(max-width:900px)").matches) setTimeout(() => document.getElementById("rail")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   };
+  const terms = cube ? describeFields(cube, held.shared, 2, sharedRc ?? undefined) : [];
+  const dropTerm = (key: string) => editShared((c) => (key === "age" ? { ...c, age: null, noAge: false } : clearFilter(c, key)));
+  const nSet = setFilters(railChoices).length;
+  const atlasHead = { cells: Math.max(snap.rc.cells, live?.cells_in_files ?? 0, atlasRc?.cells ?? 0), studies: Math.max(snap.rc.studies, live?.studies_with_files ?? 0, atlasRc?.studies ?? 0) };
+  const editing = !!text.trim() && text.trim() !== q;
   const toStudies = () => document.getElementById("studies")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
@@ -515,181 +495,209 @@ export default function Find() {
         Skip to the cells found
       </a>
       <Navbar />
-      <div className="fx flex-1">
+      <div className="fx cl flex-1">
         <main>
-          <div className="frame" ref={frame}>
-            <h1 className="sr-only">Search cells</h1>
-            <Prompt value={text} onChange={setText} onSubmit={() => submit()} busy={reading} placeholder="Describe the cells you need, or two groups to compare" />
-
-            <div className="bar" role="group" aria-label="Filters">
-              {pills.map((k) => (
-                <Pill
-                  key={k}
-                  id={`bar.${k}`}
-                  title={barTitle(k)}
-                  text={cube && set.includes(k) ? filterText(cube, held.shared, k, sharedRc ?? undefined) : undefined}
-                  open={open?.anchor === `bar.${k}`}
-                  onOpen={() => (k === "studies" || k === "keep" ? toStudies() : show({ id: null, side: "a", anchor: `bar.${k}`, field: k }))}
-                  onClear={() => editShared((c) => clearFilter(c, k))}
-                />
-              ))}
-              <Pill id="bar.more" title="All filters" label="More filters" open={open?.anchor === "bar.more"} onOpen={() => show({ id: null, side: "a", anchor: "bar.more", field: "more" })} />
-              <span className="barr">
-                {(touched || q || recurring) && (
-                  <button type="button" className="lnk" onClick={startOver}>
-                    Clear all
-                  </button>
-                )}
-                {!held.pairs.length && (
-                  <button type="button" className="bt sm" disabled={!cube} onClick={compare} title="Compare these cells with another group, A against B">
-                    <span className="abs" aria-hidden="true">
-                      <Badge side="a" />
-                      <Badge side="b" />
-                    </span>
-                    Compare
-                  </button>
-                )}
-              </span>
-            </div>
-
-            {cube && (
-              <Contrasts
-                cube={cube}
-                xs={held.pairs}
-                counts={counts}
-                active={held.active}
-                max={max}
-                signedIn={!!user}
-                open={open?.anchor ?? null}
-                onActive={(id) => setHeld((h) => ({ ...h, active: id }))}
-                onOpen={(id, side, field) => {
-                  setHeld((h) => (h.active === id ? h : { ...h, active: id }));
-                  show(sideOpen(id, side, field));
-                }}
-                onClear={(id, side, field) => (field === "keep" ? setHeld((h) => ({ ...h, pairs: h.pairs.map((x) => (x.id === id ? { ...x, [side]: emptySide() } : x)) })) : editSide(id, side)((c) => clearFilter(c, field)))}
-                onSwap={(id) => setHeld((h) => ({ ...h, pairs: h.pairs.map((x) => (x.id === id ? { ...x, a: x.b, b: x.a } : x)) }))}
-                onRemove={remove}
-                onAdd={compare}
-                onSignIn={signIn}
-              />
-            )}
-
-            <div className="said" aria-live="polite">
-              {err && q ? (
-                <span className="err">That did not read: {err.message}</span>
-              ) : q && waiting ? (
-                <span className="wait">
-                  <SearchMark size={12} busy />
-                  {reading ? "Reading your question…" : "Setting the filters…"}
+          <h1 className="sr-only">Search cells</h1>
+          <section className={`band${q || touched ? "" : " empty"}`} aria-label="Describe the cells">
+            <div className="frame">
+              <p className="blab">
+                <span>{q ? "" : "Describe the cells you are looking for"}</span>
+                <span className="tabular">
+                  {fmtK(atlasHead.cells).replace(/M$/, " million").replace(/B$/, " billion")} cells from {fmt(atlasHead.studies)} public studies
                 </span>
-              ) : recurring && !q && recurringQ.error ? (
-                <span className="err">
-                  That comparison is not listed any more. <Link to="/contrasts">See the current ones</Link>
-                </span>
-              ) : recurring && !q && !named ? (
-                <span className="wait">
-                  <SearchMark size={12} busy />
-                  Opening the comparison…
-                </span>
-              ) : (
-                <>
-                  {said?.nothing && <span>Nothing in that matched a filter. </span>}
-                  {!!said?.unplaced.length && (
-                    <span>
-                      Not matched: <b>{said.unplaced.join("; ")}</b>
-                    </span>
-                  )}
-                  {said?.notes?.map((n) => (
-                    <span key={n}>{n}</span>
-                  ))}
-                  {more > 0 && (
-                    <span>
-                      {plural(more, "more comparison does", "more comparisons do")} not fit.
-                    </span>
-                  )}
-                  {!q && !recurring && !touched && (
-                    <span className="try" style={{ visibility: tryEx ? undefined : "hidden" }}>
-                      Try{" "}
-                      <a className="u" href={`/search?${new URLSearchParams({ q: (tryEx ?? EXAMPLES[0]).q })}`} onClick={(ev) => (ev.preventDefault(), submit((tryEx ?? EXAMPLES[0]).q))}>
-                        {(tryEx ?? EXAMPLES[0]).q}
-                      </a>
-                    </span>
-                  )}
-                </>
-              )}
-            </div>
-
-            <div className={`strip${shown ? " two" : ""}`} id="found" aria-busy={counting}>
-              <div className="tot">
-                {counting ? (
-                  <span className="n" aria-label="Counting">
-                    …
-                  </span>
-                ) : shown && pairCounts ? (
-                  (["a", "b"] as const).map((k, i) => (
-                    <span key={k} className="side" title={names(shown)[i]}>
-                      <Badge side={k} />
-                      <Num className="n" value={pairCounts[k].cells} />
-                      <span className="of">cells · {plural(pairCounts[k].studies, "study", "studies")}</span>
-                    </span>
-                  ))
-                ) : (
-                  <span className="side">
-                    <Num className="n" value={head.cells} />
-                    <span className="of">
-                      cells · {plural(head.samples, "sample", "samples")} · {plural(head.studies, "study", "studies")}
-                    </span>
-                  </span>
-                )}
-                {!cube &&
-                  (atlasQ.error ? (
-                    <span className="load err">The atlas did not load: {(atlasQ.error as Error).message}</span>
-                  ) : (
-                    <span className="load" title="The page counts every choice in your browser once the atlas is here">
-                      <SearchMark size={12} busy />
-                      Loading the atlas · {Math.round(loaded * 100)}%
-                    </span>
-                  ))}
-              </div>
-              <div className="get" role="group" aria-label="Ways to get these cells">
-                {WAYS.map((w) => (
-                  <button key={w.key} type="button" className={`way${w.key === "files" ? " k" : ""}`} disabled={!cube} aria-haspopup="dialog" onClick={() => setWay(w.key)}>
-                    {w.icon}
-                    <span>
-                      <b>{w.title}</b>
-                      <small>{w.sub}</small>
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-            {(excluded.length > 0 || hints.length > 0 || closed || cube?.qcBasis === "estimate" || (shown && pairCounts && (!pairCounts.a.cells || !pairCounts.b.cells))) && (
-              <p className="hint" aria-live="polite">
-                {cube?.qcBasis === "estimate" && "The count is an estimate until every cell has been read. "}
-                {closed && `The range of UMIs or genes is not used yet: it needs ${fmt(MAX_SCAN_SAMPLES)} samples or fewer, and there are ${fmt(inPlay.length)}. `}
-                {excluded.slice(0, 2).map((x) => `${absenceSentence(x.f.key, x.f.title, x.cells)} `)}
-                {excluded.length > 2 && `${excluded.length - 2} more filters leave out cells with no value. `}
-                {hints.length > 0 && (
+              </p>
+              <Clearing value={text} asked={q} onChange={setText} onSubmit={() => submit()} busy={reading} vocab={vocab} big={!q && !touched} />
+              <div className="under" aria-live="polite">
+                {editing || (!q && !touched) ? (
                   <>
-                    No cells match every filter. You could allow{" "}
-                    {hints.map((h, i) => (
-                      <span key={h.what}>
-                        {i > 0 && (i === hints.length - 1 ? " or " : ", ")}
-                        <button type="button" className="lnk" onClick={() => editShared((c) => h.apply(c))}>
-                          {h.what}
-                        </button>{" "}
-                        ({fmtK(h.cells)} cells)
+                    <p>Spelling help only. Counts and filters do not change until you press Return.</p>
+                    {!q && <p className="faint">Write exclusions and conditions in full, for example: {EXAMPLES[0]?.q ?? "T cells from lung tumors, not cell lines"}.</p>}
+                  </>
+                ) : err && q ? (
+                  <p className="err">That did not read: {err.message}</p>
+                ) : q && waiting ? (
+                  <p className="wait">
+                    <SearchMark size={12} busy />
+                    {reading ? "Reading your description…" : "Setting the filters…"}
+                  </p>
+                ) : recurring && !q && recurringQ.error ? (
+                  <p className="err">
+                    That comparison is not listed any more. <Link to="/contrasts">See the current ones</Link>
+                  </p>
+                ) : recurring && !q && !named ? (
+                  <p className="wait">
+                    <SearchMark size={12} busy />
+                    Opening the comparison…
+                  </p>
+                ) : (
+                  <>
+                    <p className="readas">
+                      <span className="rl">{q ? "Read as" : "Showing"}</span>
+                      <span className="rs">
+                        {terms.length ? (
+                          terms.map((w, i) => (
+                            <span key={w.key} className="term">
+                              {i > 0 && <span className="sep">·</span>}
+                              <span className="tk">{w.key === "age" ? "age" : w.title.toLowerCase()}</span>{" "}
+                              <button type="button" className="tv" title={`Change ${w.title.toLowerCase()}`} onClick={() => (w.key === "studies" ? toStudies() : w.key !== "keep" && openFilter(w.key))}>
+                                {w.text}
+                              </button>
+                              <button type="button" className="tx" aria-label={`Remove ${w.title.toLowerCase()} ${w.text}`} title="Remove" onClick={() => dropTerm(w.key)}>
+                                ×
+                              </button>
+                            </span>
+                          ))
+                        ) : (
+                          <span className="faint">every cell{held.pairs.length ? "" : said?.nothing ? ": nothing in that matched a filter" : ""}</span>
+                        )}
+                        {held.pairs.length > 0 && <span className="faint">, in {held.pairs.length > 1 ? `${held.pairs.length} comparisons` : "two groups"} below</span>}
                       </span>
-                    ))}
-                    .
+                    </p>
+                    {(!!said?.unplaced.length || !!said?.notes?.length || more > 0) && (
+                      <p className="faint">
+                        {!!said?.unplaced.length && <>Not used: {said.unplaced.map((w) => `“${w}”`).join(", ")}. </>}
+                        {said?.notes?.join(" ")} {more > 0 && `${plural(more, "more comparison does", "more comparisons do")} not fit.`}
+                      </p>
+                    )}
+                    {q && <p className="faint">Select a term to change it in the filters, or × to remove it. Edit the description and press Return to read it again.</p>}
                   </>
                 )}
-                {shown && pairCounts && (!pairCounts.a.cells || !pairCounts.b.cells) && `${!pairCounts.a.cells ? (!pairCounts.b.cells ? "Neither group has" : "Group A has no") : "Group B has no"} cells with these filters. Clear one to bring some back.`}
-              </p>
-            )}
+              </div>
+            </div>
+          </section>
 
-            <StudyTable cube={cube} snap={{ rows: snap.rc.studyRows, total: snapshot.nStudyRows }} sets={sets} out={counted.shared.studies} onToggle={toggleStudy} layers={layers} gated={gateDownload} />
-            {openPanel()}
+          <div className="frame body">
+            <button type="button" className="railtoggle" aria-expanded={railShown} aria-controls="rail" onClick={() => setRailShown((s) => !s)}>
+              Filters{nSet ? ` · ${nSet} set` : ""}
+              <span aria-hidden="true">{railShown ? "−" : "+"}</span>
+            </button>
+            <div id="rail" className={`railw${railShown ? " shown" : ""}`}>
+              <Rail
+                key={`${focusPair ? focusPair.id : "s"}-${focus.side}`}
+                cube={cube}
+                atlas={atlasRc}
+                rc={rc}
+                choices={railChoices}
+                edit={railEdit}
+                tree={tree}
+                open={railOpen}
+                setOpen={setRailOpen}
+                hide={focusPair ? ["umi", "genes"] : undefined}
+                loaded={loaded}
+                failed={!!atlasQ.error}
+                quality={{ sample, loading: sampleQ.isLoading || scanKey !== scanSettled, ok: !!scanKey, max: MAX_SCAN_SAMPLES, samples: inPlay.length }}
+                heading={
+                  focusPair ? (
+                    <>
+                      Filters for <Letter side={focus.side} />
+                    </>
+                  ) : held.pairs.length ? (
+                    "Filters for both groups"
+                  ) : (
+                    "Filters"
+                  )
+                }
+                note={
+                  focusPair
+                    ? `A choice here changes ${focus.side.toUpperCase()} only, at once.`
+                    : "A choice here applies at once. The shading behind each filter is the share of cells that have a value."
+                }
+              />
+            </div>
+
+            <div className="results">
+              {cube && (
+                <Groups
+                  cube={cube}
+                  shared={held.shared}
+                  xs={held.pairs}
+                  counts={counts}
+                  active={held.active}
+                  focus={focusPair ? focus : { id: null, side: "a" }}
+                  max={max}
+                  signedIn={!!user}
+                  onFocus={(f) => {
+                    setFocus(f);
+                    if (f.id !== null) setHeld((h) => (h.active === f.id ? h : { ...h, active: f.id! }));
+                    setRailShown(true);
+                  }}
+                  onSwap={(id) => setHeld((h) => ({ ...h, pairs: h.pairs.map((x) => (x.id === id ? { ...x, a: x.b, b: x.a } : x)) }))}
+                  onRemove={remove}
+                  onAdd={compare}
+                  onSignIn={signIn}
+                />
+              )}
+
+              <div className={`strip${shown ? " two" : ""}`} id="found" aria-busy={counting}>
+                {/* with a comparison, each group's numbers stand once, on its own line above */}
+                <div className="tot">
+                  {shown && pairCounts ? null : counting ? (
+                    <span className="n" aria-label="Counting">
+                      …
+                    </span>
+                  ) : (
+                    <span className="side">
+                      <Num className="n" value={head.cells} />
+                      <span className="of">
+                        cells · {plural(head.samples, "sample", "samples")} · {plural(head.studies, "study", "studies")}
+                      </span>
+                    </span>
+                  )}
+                  {!cube &&
+                    (atlasQ.error ? (
+                      <span className="load err">The atlas did not load: {(atlasQ.error as Error).message}</span>
+                    ) : (
+                      <span className="load" title="The page counts every choice in your browser once the atlas is here">
+                        <SearchMark size={12} busy />
+                        Loading the atlas · {Math.round(loaded * 100)}%
+                      </span>
+                    ))}
+                </div>
+                <div className="get" role="group" aria-label="Ways to get these cells">
+                  {WAYS.map((w) => (
+                    <button key={w.key} type="button" className="way" title={w.sub} disabled={!cube} aria-haspopup="dialog" onClick={() => setWay(w.key)}>
+                      {w.title}
+                    </button>
+                  ))}
+                  {!held.pairs.length && (
+                    <button type="button" className="way keep" disabled={!cube} onClick={compare} title="Set these cells against a second group, A against B">
+                      Compare with another group
+                    </button>
+                  )}
+                  {(touched || q || recurring) && (
+                    <button type="button" className="way keep" onClick={startOver}>
+                      Clear all
+                    </button>
+                  )}
+                </div>
+              </div>
+              {(excluded.length > 0 || hints.length > 0 || closed || cube?.qcBasis === "estimate" || (shown && pairCounts && (!pairCounts.a.cells || !pairCounts.b.cells))) && (
+                <p className="hint" aria-live="polite">
+                  {cube?.qcBasis === "estimate" && "The count is an estimate until every cell has been read. "}
+                  {closed && `The range of UMIs or genes is not used yet: it needs ${fmt(MAX_SCAN_SAMPLES)} samples or fewer, and there are ${fmt(inPlay.length)}. `}
+                  {excluded.slice(0, 2).map((x) => `${absenceSentence(x.f.key, x.f.title, x.cells)} `)}
+                  {excluded.length > 2 && `${excluded.length - 2} more filters leave out cells with no value. `}
+                  {hints.length > 0 && (
+                    <>
+                      No cells match every filter. You could allow{" "}
+                      {hints.map((h, i) => (
+                        <span key={h.what}>
+                          {i > 0 && (i === hints.length - 1 ? " or " : ", ")}
+                          <button type="button" className="lnk" onClick={() => editShared((c) => h.apply(c))}>
+                            {h.what}
+                          </button>{" "}
+                          ({fmtK(h.cells)} cells)
+                        </span>
+                      ))}
+                      .
+                    </>
+                  )}
+                  {shown && pairCounts && (!pairCounts.a.cells || !pairCounts.b.cells) && `${!pairCounts.a.cells ? (!pairCounts.b.cells ? "Neither group has" : "Group A has no") : "Group B has no"} cells with these filters. Clear one to bring some back.`}
+                </p>
+              )}
+
+              <StudyTable cube={cube} snap={{ rows: snap.rc.studyRows, total: snapshot.nStudyRows }} sets={sets} out={counted.shared.studies} onToggle={toggleStudy} layers={layers} gated={gateDownload} />
+            </div>
           </div>
         </main>
         <div className="phoneget">

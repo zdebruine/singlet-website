@@ -111,3 +111,22 @@ describe("docs links", { timeout: 60_000 }, () => {
     expect(nav.querySelector('[aria-current="location"]')?.getAttribute("href")).toBe("#api-keys");
   });
 });
+
+describe("the assistant anchors", () => {
+  it("/docs/mcp has a section for each assistant the home page shows, and the sidebar lists them", async () => {
+    const { ASSISTANTS } = await import("../pages/Home");
+    const { ASSISTANT_ANCHORS } = await import("../pages/DocsMcp");
+    expect(ASSISTANT_ANCHORS.map((a) => a.name)).toEqual(ASSISTANTS.map((a) => a.name));
+    const { container } = show("/docs/mcp");
+    for (const a of ASSISTANT_ANCHORS) {
+      const el = container.querySelector(`#${a.id}`);
+      expect(el, a.id).not.toBeNull();
+      expect(el!.querySelector("h3")?.textContent).toBe(a.name);
+    }
+    cleanup();
+    // arriving at one assistant's anchor opens "Set it up" in the sidebar, with every assistant under it
+    const nav = show("/docs/mcp#claude").container.querySelector('nav[aria-label="Docs"]')!;
+    for (const a of ASSISTANT_ANCHORS) expect(nav.querySelector(`a[href="#${a.id}"]`), a.id).not.toBeNull();
+    expect(nav.querySelector('[aria-current="location"]')?.getAttribute("href")).toBe("#claude");
+  });
+});

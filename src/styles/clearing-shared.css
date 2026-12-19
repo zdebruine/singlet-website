@@ -1,0 +1,33 @@
+/* Shared by every page in the "clearing" style (the search page now; the home page next). Wrap the page in class="fx cl" and import
+   palette.css, then this file. It holds the tokens (each group's color, the pale shade behind a coverage bar), the question field
+   (src/components/find/Clearing.tsx: .clf) and the "Read as" line (.readas, .term). Black and white for chrome; brand teal stays with
+   the logo, the focus rule and the mark. Colors follow prefers-color-scheme, or data-theme where the site sets it. */
+.fx.cl{--ga:#2f6596;--gb:#a6492a;--gc:#5f7a1f;--gd:#7c4a95;--shade:color-mix(in srgb,var(--ink) 6%,transparent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fx.cl{--ga:#86b2de;--gb:#e59a7b;--gc:#b2c873;--gd:#c9a0dc;--shade:color-mix(in srgb,var(--ink) 7%,transparent)}}
+
+/* ── the question field ── */
+.cl .clf{position:relative;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.cl .clf:focus-within{border-bottom-color:var(--act);box-shadow:0 1px 0 var(--act)}
+.cl .clw{position:relative}
+.cl .clw textarea,.cl .clg{display:block;width:100%;padding:0 28px 0 0;border:0;font:400 30px/40px "IBM Plex Sans",sans-serif;letter-spacing:-.2px;white-space:pre-wrap;overflow-wrap:break-word}
+.cl .clf.big .clw textarea,.cl .clf.big .clg{font-size:38px;line-height:50px;letter-spacing:-.4px}
+.cl .clw textarea{position:relative;height:40px;resize:none;overflow:hidden;background:transparent;color:var(--ink);outline:0!important}
+.cl .clw textarea::placeholder{color:var(--ink4);opacity:1}
+.cl .clg{position:absolute;inset:0;pointer-events:none;color:transparent}
+.cl .clg .clr{color:var(--ink4)}
+.cl .clbusy{position:absolute;right:0;bottom:16px}
+@media (max-width:760px){
+.cl .clw textarea,.cl .clg{font-size:22px;line-height:30px}
+.cl .clf.big .clw textarea,.cl .clf.big .clg{font-size:26px;line-height:34px}
+}
+
+/* ── the read-back: what the description was read as, one term at a time ── */
+.cl .readas{display:flex;align-items:baseline;gap:14px;font-size:15px;line-height:24px;color:var(--ink)}
+.cl .readas .rl{flex:none;font-size:13px;color:var(--ink3)}
+.cl .term .sep{padding:0 9px;color:var(--ink4)}
+.cl .term .tk{color:var(--ink3)}
+.cl .term .tv{text-align:left;text-decoration:underline;text-decoration-color:var(--ink3);text-underline-offset:4px}
+.cl .term .tv:hover{text-decoration-color:var(--ink)}
+.cl .term .tx{padding:0 3px;margin-left:2px;color:var(--ink4)}
+.cl .term .tx:hover{color:var(--ink)}
+@media (max-width:760px){.cl .readas{flex-direction:column;gap:0}}

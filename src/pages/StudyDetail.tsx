@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { DownloadPanel } from "@/components/DownloadPanel";
 import { ConditionsPanel, type ConditionFilter } from "@/components/study/ConditionsPanel";
 import { DesignPanel } from "@/components/study/DesignPanel";
 import { StudySamplesTable } from "@/components/study/StudySamplesTable";
@@ -17,9 +16,10 @@ import { ProvenancePanel } from "@/components/study/ProvenancePanel";
 import { SpatialSection } from "@/components/study/SpatialSection";
 import { RelatedStudies } from "@/components/study/RelatedStudies";
 import { StudyContrasts } from "@/components/study/StudyContrasts";
-import { AssistantCard } from "@/components/study/AssistantCard";
+import { StudyActions } from "@/components/study/StudyActions";
+import { Composition, studyFacets } from "@/components/study/Composition";
 import { StudyExpression } from "@/components/study/StudyExpression";
-import { CellShares } from "@/components/study/CellShares";
+import { CellShares, useCellComposition } from "@/components/study/CellShares";
 import { DesignGrid } from "@/components/study/DesignGrid";
 import { contrastRows } from "@/lib/study-contrasts";
 import { studyGrid } from "@/lib/study-grid";
@@ -67,7 +67,7 @@ function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-      <main className="sp">
+      <main className="sp st">
         <div className="frame">{children}</div>
       </main>
       <Footer />
@@ -191,6 +191,9 @@ const StudyDetail = () => {
   }, [highlightGsm, data]);
 
   const grid = useMemo(() => (data ? studyGrid(data.samples, design, data.conditions ?? []) : null), [data, design]);
+  const noColumns = useMemo<string[]>(() => [], []);
+  // the cell types called in each sample, for the composition at the top; the share bars below read the same queries
+  const cellMix = useCellComposition(gseId, grid?.columns ?? noColumns, !!grid && grid.columns.length > 0);
   const rows = useMemo(() => (design && design.tier !== "unresolved" ? contrastRows(design, inFile, cellsByGsm) : []), [design, inFile, cellsByGsm]);
 
   const derived = useMemo(() => {
@@ -339,80 +342,88 @@ const StudyDetail = () => {
       : `From the GEO record as deposited${nWithCharacteristics < samples.length ? `, ${fmtInt(nWithCharacteristics)} of ${fmtInt(samples.length)} samples described` : ""}`;
   const made = [series.reference_build, series.singlet_version && series.singlet_version !== "unknown" ? `pipeline ${series.singlet_version}` : null].filter((x): x is string => !!x);
 
+  const unit = isSpatial ? "spot" : "cell";
+  const cellsOf = (g: string) => (cellsByGsm ? (cellsByGsm[g.toUpperCase()] ?? null) : null);
+  const { facets, same } = studyFacets(samples, grid, cellMix.c, cellsOf, isSpatial);
+
   return (
     <Shell>
-      {series.reference_mismatch_note && <p role="note" className="note" style={{ margin: "0 0 16px" }}>{series.reference_mismatch_note}</p>}
-      {data.annotation?.note && <p role="note" className="note" style={{ margin: "0 0 16px" }}>{data.annotation.note}</p>}
-      <header>
-        <div className="crumb">
-          <Link to="/search" className="u">Search</Link>
-          <span className="id">{gseId}</span>
-          <a href={GEO(gseId)} target="_blank" rel="noopener noreferrer" className="u">GEO record</a>
-          {series.pubmed_ids.map((pmid) => (
-            <a key={pmid} href={`https://pubmed.ncbi.nlm.nih.gov/${pmid}/`} target="_blank" rel="noopener noreferrer" className="u">
-              PubMed {pmid}
-            </a>
-          ))}
+      {series.reference_mismatch_note && <p role="note" className="note">{series.reference_mismatch_note}</p>}
+      {data.annotation?.note && <p role="note" className="note">{data.annotation.note}</p>}
+      <header className="sh">
+        <nav className="crumb" aria-label="Study">
+          <span className="trail">
+            <Link to="/search" className="u">Search</Link>
+            <span aria-hidden="true">/</span>
+            <span className="id">{gseId}</span>
+          </span>
           <span className="more">
+            <a href={GEO(gseId)} target="_blank" rel="noopener noreferrer" className="u">GEO record</a>
+            {series.pubmed_ids.map((pmid) => (
+              <a key={pmid} href={`https://pubmed.ncbi.nlm.nih.gov/${pmid}/`} target="_blank" rel="noopener noreferrer" className="u">
+                PubMed {pmid}
+              </a>
+            ))}
             <Link to={`/explore?study=${gseId}`} className="u">Open in the explorer</Link>
             <CiteDialog gseId={gseId} title={series.title} year={year} pubmedIds={series.pubmed_ids} doi={series.doi} />
-            <AddToLibraryMenu gseIds={[gseId]} label="Library" />
-            <FeedbackButton category="data" prefill={`About ${gseId}: `} className="inline-flex items-center gap-1 hover:text-foreground">
+            <AddToLibraryMenu gseIds={[gseId]} label="Add to library" />
+            <FeedbackButton category="data" prefill={`About ${gseId}: `} className="u">
               Report a problem
             </FeedbackButton>
           </span>
-        </div>
+        </nav>
         <h1>{series.title ?? "Untitled study"}</h1>
         <p className="facts">
-          {organisms.length > 0 && <span><b>{organismLabelList(organisms)}</b></span>}
+          {organisms.length > 0 && <span>{organismLabelList(organisms)}</span>}
           {tissues.length > 0 && <span title={tissuesRaw.length ? `As written on GEO: ${tissuesRaw.join(", ")}` : undefined}>{few(tissues)}</span>}
           {diseases.length > 0 && <span>{few(diseases)}</span>}
           {platforms.length > 0 && <span>{few(platforms)}</span>}
-          <span title="Samples that passed quality control"><b>{fmtInt(processed.length)}</b> {processed.length === 1 ? "sample" : "samples"}</span>
-          {cells > 0 && <span title="Cells called in the study's published files"><b>{fmtInt(cells)}</b> {isSpatial ? "spots" : "cells"}</span>}
           {year && <span>{year}</span>}
         </p>
+        <dl className="stats">
+          <div title="Samples that passed quality control">
+            <dt>{processed.length === 1 ? "sample" : "samples"}</dt>
+            <dd>{fmtInt(processed.length)}</dd>
+          </div>
+          {cells > 0 && (
+            <div title="Cells called in the study's published files">
+              <dt>{unit}s</dt>
+              <dd>{fmtInt(cells)}</dd>
+            </div>
+          )}
+        </dl>
         <Papers pubs={data.publications.filter((p) => p.title)} />
       </header>
 
-      <div className="two">
-        <div className="min-w-0">
-          {grid && (
-            <section className="sec" aria-labelledby="compared-h">
-              <h2 id="compared-h">{grid.main ? "What was compared" : "The samples"}</h2>
-              {design?.summary && <p>{design.summary}</p>}
-              <DesignGrid grid={grid} cells={cellsByGsm ?? Object.fromEntries(samples.map((s) => [s.gsm_id, s.n_cells]))} source={source} active={condition} onToggle={toggleCondition} />
-              {design && <StudyContrasts grid={grid} design={design} inFile={inFile} cellsByGsm={cellsByGsm} />}
-            </section>
-          )}
+      {/* the .s1 files decide: a sample GEO files under two series is catalogued under one of them only */}
+      <StudyActions gse={gseId} bundleUrl={series.bundle_url} bundleBytes={series.bundle_bytes} s1={series.s1} made={made} asks={processed.length > 0 ? asks : []} any={processed.length > 0 || !!series.s1} />
 
-          {/* what differs between the groups, and one gene at a time: only for studies with an expression summary */}
-          {processed.length > 1 && <StudyExpression gse={gseId} />}
+      <Composition facets={facets} same={same} unit={unit} />
 
-          {/* Visium samples only; loads when scrolled into view */}
-          {isSpatial && <SpatialSection gse={gseId} />}
+      {grid && (
+        <section className="sec" aria-labelledby="compared-h">
+          <h2 id="compared-h">{grid.main ? "What was compared" : "The samples"}</h2>
+          {design?.summary && <p>{design.summary}</p>}
+          <DesignGrid grid={grid} cells={cellsByGsm ?? Object.fromEntries(samples.map((s) => [s.gsm_id, s.n_cells]))} source={source} active={condition} onToggle={toggleCondition} />
+          {design && <StudyContrasts grid={grid} design={design} inFile={inFile} cellsByGsm={cellsByGsm} />}
+        </section>
+      )}
 
-          {grid && processed.length > 0 && <CellShares gse={gseId} grid={grid} spots={isSpatial} counted={cells} />}
-        </div>
+      {grid && processed.length > 0 && <CellShares gse={gseId} grid={grid} spots={isSpatial} counted={cells} />}
 
-        <aside className="side" aria-label="Get this study">
-          {/* the .s1 files decide: a sample GEO files under two series is catalogued under one of them only */}
-          {processed.length > 0 || series.s1 ? (
-            <DownloadPanel accession={gseId} bundleUrl={series.bundle_url} bundleBytes={series.bundle_bytes} s1={series.s1} made={made} />
-          ) : (
-            <section className="sc">No samples in this study completed processing, so it has no published files.</section>
-          )}
-          {processed.length > 0 && <AssistantCard asks={asks} />}
-        </aside>
-      </div>
+      {/* what differs between the groups, and one gene at a time: only for studies with an expression summary */}
+      {processed.length > 1 && <StudyExpression gse={gseId} />}
+
+      {/* Visium samples only; loads when scrolled into view */}
+      {isSpatial && <SpatialSection gse={gseId} />}
 
       <section id="samples" className="sec" aria-labelledby="samples-h">
-        <h2 id="samples-h">Quality and samples</h2>
+        <h2 id="samples-h">Samples</h2>
         <p>
-          Every sample here passed quality control. Open a row for what GEO says about it, its quality measures and its raw reads.
+          Every sample listed passed quality control. Select a row for what GEO says about it, its quality measures and its raw reads.
           {cappedCount > 0 && (
             <span title="The pipeline processes at most 30,000,000 reads per sample; deeper samples were subsampled to that cap.">
-              {` ${fmtInt(cappedCount)} of ${fmtInt(readsKnown)} samples hit the cap of 30 million input reads (marked "capped").`}
+              {` ${fmtInt(cappedCount)} of ${fmtInt(readsKnown)} samples reached the cap of 30 million input reads (marked "capped").`}
             </span>
           )}
         </p>
@@ -428,12 +439,12 @@ const StudyDetail = () => {
       </section>
 
       <section className="sec" aria-labelledby="record-h">
-        <h2 id="record-h" style={{ marginBottom: 12 }}>The record</h2>
+        <h2 id="record-h">The record</h2>
         {series.abstract && (
           <Fold title="Abstract" hint="from GEO">
-            <p className="text-[14px] leading-relaxed max-w-[85ch] whitespace-pre-line">{series.abstract}</p>
+            <p className="prose">{series.abstract}</p>
             {data.publications.filter((p) => p.abstract && p.abstract !== series.abstract).map((p) => (
-              <p key={p.pmid} className="mt-3 text-[14px] leading-relaxed max-w-[85ch]"><b>{p.title ?? `PubMed ${p.pmid}`}.</b> {p.abstract}</p>
+              <p key={p.pmid} className="prose"><b>{p.title ?? `PubMed ${p.pmid}`}.</b> {p.abstract}</p>
             ))}
           </Fold>
         )}
@@ -450,9 +461,9 @@ const StudyDetail = () => {
             <ConditionsPanel conditions={conditions} nWithCharacteristics={nWithCharacteristics} nSamples={samples.length} active={condition} onToggle={toggleCondition} onClear={() => setCondition(null)} />
           )}
           {(cellTypesRaw.length > 0 || tissuesRaw.length > 1) && (
-            <dl className="mt-3 grid grid-cols-[92px_minmax(0,1fr)] gap-x-3 gap-y-2 text-[13px]">
-              {tissuesRaw.length > 1 && <><dt className="text-muted-foreground">Tissues</dt><dd>{few(tissuesRaw, 12)}</dd></>}
-              {cellTypesRaw.length > 0 && <><dt className="text-muted-foreground">Cell types</dt><dd>{few(cellTypesRaw, 12)}</dd></>}
+            <dl className="kv">
+              {tissuesRaw.length > 1 && <><dt>Tissues</dt><dd>{few(tissuesRaw, 12)}</dd></>}
+              {cellTypesRaw.length > 0 && <><dt>Cell types</dt><dd>{few(cellTypesRaw, 12)}</dd></>}
             </dl>
           )}
           <div className="mt-5"><DataSummary data={data} index={bundleIndex} /></div>
@@ -462,7 +473,7 @@ const StudyDetail = () => {
         </Fold>
         <Fold title="How it was processed" hint={made.join(", ")}>
           <ProvenancePanel index={bundleIndex} nCatalogProcessed={processed.length} />
-          <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[13px]">
+          <dl className="kv">
             {[
               dateMin ? { label: "Processed", value: dateMin === dateMax || !dateMax ? dateMin : `${dateMin} \u2013 ${dateMax}` } : null,
               nRuns > 0 ? { label: "Raw reads", value: `${fmtInt(nRuns)} SRA run${nRuns === 1 ? "" : "s"}` } : null,
@@ -471,12 +482,12 @@ const StudyDetail = () => {
               .filter((r) => r !== null)
               .map((r) => (
                 <Fragment key={r.label}>
-                  <dt className="text-muted-foreground">{r.label}</dt>
+                  <dt>{r.label}</dt>
                   <dd className="tabular">{r.value}</dd>
                 </Fragment>
               ))}
           </dl>
-          <p className="mt-3 text-[13px] text-muted-foreground max-w-[80ch]">
+          <p className="fine">
             Reprocessed from raw reads. Studies in the atlas were made by more than one build of the pipeline, so compare the reference build and
             pipeline version before merging studies. <Link to="/docs/processing#made" className="u">How processing works</Link> ·{" "}
             <Link to="/known-issues" className="u">Known issues</Link>

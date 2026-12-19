@@ -1,8 +1,8 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Logo } from "@/components/Logo";
-import { DocsFrame } from "@/components/site/docs-shell";
-import { CodeBlock } from "@/components/CodeBlock";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DocHead, DocsFrame, TopicSection } from "@/components/site/docs-shell";
+import { DocCode, Mono } from "@/components/site/DocCode";
+import { Mark, type MarkName } from "@/components/Marks";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { DATA_BASE, EXAMPLE_GSE, GITHUB_ISSUES } from "@/lib/install-snippets";
 import { SITE_BASE } from "@/lib/channel";
@@ -123,133 +123,134 @@ const TOOLS: { name: string; input: string; returns: string }[] = [
   { name: "get_atlas_stats", input: "none", returns: "The live atlas size: studies, usable samples and cells in published files." },
 ];
 
-function Section({ id, title, children, collapsible }: { id: string; title: string; children: React.ReactNode; collapsible?: boolean }) {
-  if (collapsible) {
-    return (
-      <details id={id} className="pb-6 mb-6 border-b border-border scroll-mt-20">
-        <summary className="cursor-pointer text-[20px] font-semibold">{title}</summary>
-        <div className="mt-4">{children}</div>
-      </details>
-    );
-  }
+/** The assistants the home page shows, each with its own anchor here (the home page's logos link to them). */
+export const ASSISTANT_ANCHORS: { id: string; mark: MarkName; name: string }[] = [
+  { id: "claude", mark: "claude", name: "Claude" },
+  { id: "chatgpt-codex", mark: "openai", name: "ChatGPT and Codex" },
+  { id: "cursor", mark: "cursor", name: "Cursor" },
+  { id: "copilot", mark: "copilot", name: "Copilot in VS Code" },
+];
+
+function Assistant({ id, children }: { id: string; children: ReactNode }) {
+  const a = ASSISTANT_ANCHORS.find((x) => x.id === id)!;
   return (
-    <section id={id} className="pb-12 mb-12 border-b border-border scroll-mt-20">
-      <h2 className="mb-4">{title}</h2>
+    <div id={id} className="dx-part">
+      <h3 className="dx-app">
+        <Mark name={a.mark} size={20} />
+        <span>{a.name}</span>
+      </h3>
       {children}
-    </section>
+    </div>
   );
 }
+
+const Section = TopicSection;
 
 export default function DocsMcp() {
   usePageMeta({
     title: "Use singlet.bio from your AI assistant",
-    description: "Connect Claude, Claude Code, Codex, ChatGPT, Cursor or VS Code to singlet.bio: find cells and studies, check QC, and get the data as a download link or loading code. Sign in with Google or GitHub.",
+    description: "Connect Claude, ChatGPT, Codex, Cursor or Copilot in VS Code to singlet.bio: find cells and studies, check QC, compare groups, and get the data as a download link or loading code. Sign in with Google or GitHub.",
     path: "/docs/mcp",
   });
   const signIn = <>Sign in to {SITE_HOST} with Google or GitHub when the browser opens. The first sign-in creates your free account.</>;
 
   return (
     <DocsFrame>
-        <article className="prose-doc max-w-[760px]">
-          <Logo variant="mark" height={28} link={false} className="docs-brand-mark mb-4" />
-          <h1 className="text-[36px] md:text-[42px] mb-3">Ask your AI assistant for single-cell data</h1>
-          <p className="text-lg text-muted-foreground">
-            Connect singlet.bio to the assistant you already use. It finds cells and studies across the atlas, checks QC, and hands
-            you the data as a download link or as Python and R code.
-          </p>
-          <p className="text-sm text-muted-foreground">
-            <strong className="text-foreground">Contact:</strong>{" "}
-            <a href={GITHUB_ISSUES} target="_blank" rel="noopener noreferrer">
-              GitHub Issues
-            </a>{" "}
-            for support, bugs and questions about the connector · <Link to="/privacy">Privacy policy</Link>
-          </p>
+      <article className="dx-doc">
+        <DocHead
+          title="Ask your AI assistant for single-cell data"
+          lede={
+            <p>
+              Connect singlet.bio to the assistant you already use. It finds cells and studies across the atlas, checks QC, compares
+              groups, and hands you the data as a download link or as Python and R code.
+            </p>
+          }
+        />
 
-          <Section id="setup" title="Set it up">
+        <Section id="setup" title="Set it up">
+          <ol>
+            <li>Add the connector address to your assistant, or run one command. The steps for each assistant follow.</li>
+            <li>Sign in with Google or GitHub. The first sign-in creates your free singlet.bio account, so there is no key to copy.</li>
+            <li>Ask for cells, studies or QC in your conversation.</li>
+          </ol>
+          <DocCode label="Connector address" code={MCP_URL} />
+
+          <Assistant id="claude">
+            <p>In Claude on the web, the desktop app or your phone:</p>
             <ol>
-              <li>Add the connector address to your app, or run one command (steps below).</li>
-              <li>Sign in with Google or GitHub. The first sign-in creates your free singlet.bio account; there is no key to copy.</li>
-              <li>Ask for cells, studies or QC in your conversation.</li>
+              <li>Open Settings, then Connectors. Claude for Science uses the same connectors.</li>
+              <li>Choose <strong>Add custom connector</strong> and paste the connector address.</li>
+              <li>Press <strong>Connect</strong>. {signIn}</li>
             </ol>
-            <CodeBlock label="connector address" code={MCP_URL} />
-            <Tabs defaultValue="claude" className="mt-6">
-              <TabsList className="flex-wrap h-auto">
-                <TabsTrigger value="claude">Claude</TabsTrigger>
-                <TabsTrigger value="claude-code">Claude Code</TabsTrigger>
-                <TabsTrigger value="codex">Codex</TabsTrigger>
-                <TabsTrigger value="chatgpt">ChatGPT</TabsTrigger>
-                <TabsTrigger value="cursor">Cursor</TabsTrigger>
-                <TabsTrigger value="vscode">VS Code</TabsTrigger>
-              </TabsList>
-              <TabsContent value="claude" className="mt-4">
-                <ol className="text-sm">
-                  <li>In Claude on the web, the desktop app or your phone, open Settings, then Connectors. Claude for Science uses the same connectors.</li>
-                  <li>Choose <strong>Add custom connector</strong> and paste the connector address.</li>
-                  <li>Press <strong>Connect</strong>. {signIn}</li>
-                </ol>
-                <p className="text-sm text-muted-foreground">Disconnect any time from <Link to="/account#connectors">your account</Link>.</p>
-              </TabsContent>
-              <TabsContent value="claude-code" className="mt-4">
-                <p className="text-sm text-muted-foreground">Run this in your terminal, then type <code className="code-inline">/mcp</code> in Claude Code and choose singlet. {signIn}</p>
-                <CodeBlock label="terminal" code={claudeCodeConfigNoKey} />
-              </TabsContent>
-              <TabsContent value="codex" className="mt-4">
-                <p className="text-sm text-muted-foreground">Run these two lines in your terminal. The second opens the sign-in. {signIn}</p>
-                <CodeBlock label="terminal" code={codexConfigNoKey} />
-              </TabsContent>
-              <TabsContent value="chatgpt" className="mt-4">
-                <ol className="text-sm">
-                  <li>Turn on Developer mode, then open Settings, then Connectors, and choose <strong>Create</strong>.</li>
-                  <li>Paste the connector address and choose OAuth for authentication.</li>
-                  <li>{signIn}</li>
-                </ol>
-              </TabsContent>
-              <TabsContent value="cursor" className="mt-4">
-                <p className="text-sm text-muted-foreground">
-                  Put this in <code className="code-inline">~/.cursor/mcp.json</code> (or <code className="code-inline">.cursor/mcp.json</code> in
-                  a project), then turn the singlet server on in Cursor's settings. {signIn}
-                </p>
-                <CodeBlock label="~/.cursor/mcp.json" code={cursorConfigNoKey} />
-              </TabsContent>
-              <TabsContent value="vscode" className="mt-4">
-                <p className="text-sm text-muted-foreground">
-                  Put this in <code className="code-inline">.vscode/mcp.json</code>, then start the server from the file or the MCP view. {signIn}
-                </p>
-                <CodeBlock label=".vscode/mcp.json" code={vscodeConfigNoKey} />
-              </TabsContent>
-            </Tabs>
-
-            <h3 className="mt-8" id="api-key">With an API key instead</h3>
-            <p className="text-sm text-muted-foreground">
-              For scripts, CI and clients that cannot sign in, create a personal key at <Link to="/account#api-keys">Account → API keys</Link>{" "}
-              and send it as <code className="code-inline">Authorization: Bearer {KEY}</code> (or <code className="code-inline">X-API-Key</code>).
-              Calls with a key count against its owner's account.
+            <p>
+              In <strong>Claude Code</strong>, run this in your terminal, then type <Mono>/mcp</Mono> in Claude Code and choose
+              singlet. {signIn}
             </p>
-            <div className="grid gap-3">
-              <CodeBlock label="claude code" code={claudeCodeConfig(KEY)} />
-              <CodeBlock label="cursor (~/.cursor/mcp.json)" code={cursorConfig(KEY)} />
-              <CodeBlock label="vs code (.vscode/mcp.json)" code={vscodeConfig(KEY)} />
-            </div>
-
-            <h3 className="mt-8">Check it is reachable</h3>
-            <p className="text-sm text-muted-foreground">
-              Listing the tools needs no sign-in. Without a sign-in or a key, <code className="code-inline">initialize</code> and every{" "}
-              <code className="code-inline">tools/call</code> answer HTTP 401 with a <code className="code-inline">WWW-Authenticate</code>{" "}
-              header and <code className="code-inline">sign_in_required</code>, which is what makes a client start sign-in.
+            <DocCode label="Terminal" code={claudeCodeConfigNoKey} />
+            <p className="note">
+              Disconnect at any time from <Link to="/account#connectors">your account</Link>.
             </p>
-            <CodeBlock
-              label="bash"
-              code={`curl -sX POST ${MCP_URL} -H "Content-Type: application/json" \\
+          </Assistant>
+
+          <Assistant id="chatgpt-codex">
+            <p>In ChatGPT:</p>
+            <ol>
+              <li>Turn on Developer mode, then open Settings, then Connectors, and choose <strong>Create</strong>.</li>
+              <li>Paste the connector address and choose OAuth for authentication.</li>
+              <li>{signIn}</li>
+            </ol>
+            <p>
+              In <strong>Codex</strong>, run these two lines in your terminal. The second opens the sign-in. {signIn}
+            </p>
+            <DocCode label="Terminal" code={codexConfigNoKey} />
+          </Assistant>
+
+          <Assistant id="cursor">
+            <p>
+              Put this in <Mono>~/.cursor/mcp.json</Mono>, or in <Mono>.cursor/mcp.json</Mono> inside a project, then turn the
+              singlet server on in Cursor's settings. {signIn}
+            </p>
+            <DocCode label="~/.cursor/mcp.json" code={cursorConfigNoKey} />
+          </Assistant>
+
+          <Assistant id="copilot">
+            <p>
+              Put this in <Mono>.vscode/mcp.json</Mono>, then start the server from the file or from the MCP view. Copilot Chat
+              can then use the singlet tools. {signIn}
+            </p>
+            <DocCode label=".vscode/mcp.json" code={vscodeConfigNoKey} />
+          </Assistant>
+
+          <h3 id="api-key">With an API key instead</h3>
+          <p>
+            For scripts, CI and clients that cannot sign in, create a personal key at{" "}
+            <Link to="/account#api-keys">Account, API keys</Link> and send it as <Mono>Authorization: Bearer {KEY}</Mono> or as{" "}
+            <Mono>X-API-Key</Mono>. Calls with a key count toward its owner's account.
+          </p>
+          <DocCode label="Claude Code" code={claudeCodeConfig(KEY)} />
+          <DocCode label="Cursor, ~/.cursor/mcp.json" code={cursorConfig(KEY)} />
+          <DocCode label="VS Code, .vscode/mcp.json" code={vscodeConfig(KEY)} />
+
+          <h3 id="reachable">Check that it is reachable</h3>
+          <p>
+            Listing the tools needs no sign-in. Without a sign-in or a key, <Mono>initialize</Mono> and every{" "}
+            <Mono>tools/call</Mono> answer HTTP 401 with a <Mono>WWW-Authenticate</Mono> header and <Mono>sign_in_required</Mono>,
+            which is what makes a client start its sign-in.
+          </p>
+          <DocCode
+            label="Shell"
+            code={`curl -sX POST ${MCP_URL} -H "Content-Type: application/json" \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | head -c 400`}
-            />
-          </Section>
+          />
+        </Section>
 
-          <Section id="ask" title="What you can ask">
-            <table tabIndex={0}>
+        <Section id="ask" title="What you can ask">
+          <div className="dx-scroll" tabIndex={0}>
+            <table>
               <thead>
                 <tr>
                   <th>Ask</th>
-                  <th>Tool</th>
+                  <th>Tools</th>
                   <th>You get back</th>
                 </tr>
               </thead>
@@ -257,26 +258,32 @@ export default function DocsMcp() {
                 {EXAMPLES.map((e) => (
                   <tr key={e.ask}>
                     <td>{e.ask}</td>
-                    <td className="whitespace-nowrap">
+                    <td className="tools nw">
                       {e.tools.split(", ").map((t) => (
-                        <code key={t} className="code-inline block w-fit mb-1">{t}</code>
+                        <code key={t}>{t}</code>
                       ))}
                     </td>
-                    <td>{e.gets}</td>
+                    <td className="small">{e.gets}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="text-sm text-muted-foreground">
-              The server also offers three guided workflows your assistant can pick up as prompts:{" "}
-              <code className="code-inline">assemble_cohort</code>, <code className="code-inline">qc_review</code> and{" "}
-              <code className="code-inline">load_and_summarise</code>. To work with the data in code, see the{" "}
-              <Link to="/docs#install">Python and R packages</Link>.
-            </p>
-          </Section>
+          </div>
+          <p className="note">
+            The server also offers three guided workflows your assistant can pick up as prompts: <Mono>assemble_cohort</Mono>,{" "}
+            <Mono>qc_review</Mono> and <Mono>load_and_summarise</Mono>. To work with the data in code, see the{" "}
+            <Link to="/docs#install">Python and R packages</Link>.
+          </p>
+        </Section>
 
-          <Section id="tools" title="Tool reference">
-            <table tabIndex={0}>
+        <Section id="tools" title="Tool reference">
+          <p>
+            The connector offers {TOOLS.length} tools. Every tool also returns the machine-readable version of its answer, so an
+            assistant can act on the numbers instead of retyping them. Answers about a study carry a <Mono>rev</Mono>; sent back as{" "}
+            <Mono>known_rev</Mono>, it returns <Mono>{"{unchanged: true}"}</Mono> instead of the same answer again.
+          </p>
+          <div className="dx-scroll" tabIndex={0}>
+            <table>
               <thead>
                 <tr>
                   <th>Tool</th>
@@ -287,120 +294,105 @@ export default function DocsMcp() {
               <tbody>
                 {TOOLS.map((t) => (
                   <tr key={t.name}>
-                    <td className="whitespace-nowrap">
-                      <code className="code-inline">{t.name}</code>
+                    <td className="nw">
+                      <code>{t.name}</code>
                     </td>
-                    <td className="text-xs text-muted-foreground">{t.input}</td>
-                    <td className="text-sm">{t.returns}</td>
+                    <td className="small">{t.input}</td>
+                    <td>{t.returns}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="text-sm text-muted-foreground">
-              Every tool also returns the machine-readable version of its answer, so an assistant can act on the numbers rather than
-              re-typing them. Answers about a study carry a <code className="code-inline">rev</code>; sent back as{" "}
-              <code className="code-inline">known_rev</code>, it returns <code className="code-inline">{"{unchanged: true}"}</code> instead of
-              the same answer again.
-            </p>
-            <h3 className="mt-8" id="endpoints">Endpoints</h3>
-            <table tabIndex={0}>
-              <thead>
-                <tr>
-                  <th>Endpoint</th>
-                  <th>Access</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><code className="code-inline">{MCP_URL}</code></td>
-                  <td className="text-sm">Every tool. Sign-in (OAuth) or a personal API key.</td>
-                </tr>
-              </tbody>
-            </table>
-          </Section>
+          </div>
+          <h3 id="endpoints">Endpoints</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Endpoint</th>
+                <th>Access</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td className="nw">
+                  <code>{MCP_URL}</code>
+                </td>
+                <td>Every tool. Sign-in (OAuth) or a personal API key.</td>
+              </tr>
+            </tbody>
+          </table>
+        </Section>
 
-          <Section id="limits" title="Limits" collapsible>
-            <ul>
-              <li>
-                Tool calls are counted per account and tool, and limited to 60 a minute per account.
-              </li>
-              <li>
-                Everything an account does counts toward one free monthly allowance: tool calls, downloads, searches from scripts
-                and AI readings, from the website, an assistant or any of its API keys. <code className="code-inline">_meta.quota</code>{" "}
-                on each answer says what percent is used (<code className="code-inline">used</code>,{" "}
-                <code className="code-inline">remaining</code>) and when it starts again{" "}
-                (<code className="code-inline">resets_at</code>, the first of the month, UTC). It covers tens of thousands of tool
-                calls or about 2,000 files of 10,000 cells. Once it is used up, calls answer with the error{" "}
-                <code className="code-inline">allowance_used</code>.
-              </li>
-              <li>
-                One request returns at most 10,000 cells from 10 studies.
-              </li>
-              <li>
-                <code className="code-inline">search_datasets</code> reads questions with the built-in vocabulary by default and runs no
-                model: your assistant puts what it understood into the structured filters. With{" "}
-                <code className="code-inline">interpret: "ai"</code> the server's model reads what the vocabulary cannot, which uses
-                about ten times as much of the allowance as a plain call. When no reading is left the question is still answered with the
-                vocabulary, and the answer says so (<code className="code-inline">quota_exceeded: true</code>).
-              </li>
-              <li>
-                Every number, match reason and caveat is computed from the catalog or read from the study's own files. Quote them;
-                don't paraphrase them.
-              </li>
-              <li>
-                Cell counts in the catalog and in a file's QC can differ. Where they do, the file is the truth, and the tools say so.
-              </li>
-              <li>
-                Disease and tissue labels for studies come from GEO text. Matched controls are candidates to check, not drop-in
-                replacements. Curated designs and contrasts are model-curated candidates until confirmed.
-              </li>
-              <li>Data is CC0, and downloads from <code className="code-inline">{DATA_HOST}</code> need no key or account up to a free monthly amount.</li>
-            </ul>
-          </Section>
+        <Section id="limits" title="Limits">
+          <ul>
+            <li>Tool calls are counted per account and tool, and limited to 60 a minute per account.</li>
+            <li>
+              Everything an account does counts toward one free monthly allowance: tool calls, downloads, searches from scripts and
+              AI readings, from the website, an assistant or any of its API keys. <Mono>_meta.quota</Mono> on each answer says what
+              percent is used (<Mono>used</Mono>, <Mono>remaining</Mono>) and when it starts again (<Mono>resets_at</Mono>, the first
+              of the month, UTC). It covers tens of thousands of tool calls or about 2,000 files of 10,000 cells. Once it is used up,
+              calls answer with the error <Mono>allowance_used</Mono>.
+            </li>
+            <li>One request returns at most 10,000 cells from 10 studies.</li>
+            <li>
+              <Mono>search_datasets</Mono> reads questions with the built-in vocabulary by default and runs no model: your assistant
+              puts what it understood into the structured filters. With <Mono>interpret: "ai"</Mono> the server's model reads what
+              the vocabulary cannot, which uses about ten times as much of the allowance as a plain call. When no reading is left
+              the question is still answered with the vocabulary, and the answer says so (<Mono>quota_exceeded: true</Mono>).
+            </li>
+            <li>
+              Every number, match reason and caveat is computed from the catalog or read from the study's own files. Quote them
+              as they are.
+            </li>
+            <li>Cell counts in the catalog and in a file's QC can differ. Where they do, the file is the truth, and the tools say so.</li>
+            <li>
+              Disease and tissue labels for studies come from GEO text. Matched controls are candidates to check before you use
+              them. Curated designs and contrasts are model-curated candidates until confirmed.
+            </li>
+            <li>
+              Data is CC0, and downloads from <Mono>{DATA_HOST}</Mono> need no key or account up to a free monthly amount.
+            </li>
+          </ul>
+        </Section>
 
-          <Section id="troubleshooting" title="If something goes wrong" collapsible>
-            <ul>
-              <li>
-                <strong>"Unknown API key", or a key that "was revoked" or "has expired"</strong>: the whole request is refused (HTTP
-                401) while a bad key is sent. Create a new key in <Link to="/account">your account</Link>.
-              </li>
-              <li>
-                <strong>Your app shows Connect, or asks you to sign in again</strong>: the server answers HTTP 401 to a client with no
-                valid sign-in. Connect and sign in; a connection disconnected from <Link to="/account#connectors">your account</Link>{" "}
-                needs a new sign-in.
-              </li>
-              <li>
-                <strong>A call answers that this month's allowance is used</strong>: it starts again on the first of the next month
-                (UTC). The percent used is on <Link to="/account">your account</Link> and in{" "}
-                <code className="code-inline">_meta.quota</code> on every answer.
-              </li>
-              <li>
-                <strong>A first call on a very large study is slow</strong>: the study's file list is read over the network and then
-                remembered. Ask again and it is fast.
-              </li>
-              <li>
-                <strong>No tools show up</strong>: check that the configuration file parses, then restart the app completely.
-              </li>
-            </ul>
-            <p>
-              Still stuck? Open an issue on GitHub (see <a href="#support">Support</a> below), or read the rest of the{" "}
-              <Link to="/docs">documentation</Link>.
-            </p>
-          </Section>
+        <Section id="troubleshooting" title="If something goes wrong">
+          <ul>
+            <li>
+              <strong>"Unknown API key", or a key that "was revoked" or "has expired".</strong> The whole request is refused (HTTP
+              401) while a bad key is sent. Create a new key in <Link to="/account">your account</Link>.
+            </li>
+            <li>
+              <strong>Your app shows Connect, or asks you to sign in again.</strong> The server answers HTTP 401 to a client with no
+              valid sign-in. Connect and sign in; a connection disconnected from <Link to="/account#connectors">your account</Link>{" "}
+              needs a new sign-in.
+            </li>
+            <li>
+              <strong>A call answers that this month's allowance is used.</strong> It starts again on the first of the next month
+              (UTC). The percent used is on <Link to="/account">your account</Link> and in <Mono>_meta.quota</Mono> on every answer.
+            </li>
+            <li>
+              <strong>A first call on a very large study is slow.</strong> The study's file list is read over the network and then
+              remembered. Ask again and it is fast.
+            </li>
+            <li>
+              <strong>No tools show up.</strong> Check that the configuration file parses, then restart the app completely.
+            </li>
+          </ul>
+        </Section>
 
-          <Section id="support" title="Support">
-            <p>
-              <strong>Contact:</strong>{" "}
-              <a href={GITHUB_ISSUES} target="_blank" rel="noopener noreferrer">
-                GitHub Issues
-              </a>{" "}
-              (<code className="code-inline">{GITHUB_ISSUES.replace(/^https:\/\//, "")}</code>). Use it for connector problems, wrong
-              answers from a tool, a study that looks wrong, or feature requests; include the tool name and its arguments if you can.
-              The connector is developed by the DeBruine Lab at Grand Valley State University, and what it stores is described in
-              the <Link to="/privacy">privacy policy</Link>.
-            </p>
-          </Section>
-        </article>
+        <Section id="support" title="Support">
+          <p>
+            Open an issue on{" "}
+            <a href={GITHUB_ISSUES} target="_blank" rel="noopener noreferrer">
+              GitHub Issues
+            </a>{" "}
+            (<Mono>{GITHUB_ISSUES.replace(/^https:\/\//, "")}</Mono>) for connector problems, wrong answers from a tool, a study
+            that looks wrong, or a feature you would like. Include the tool name and its arguments if you can. The connector is
+            developed by the DeBruine Lab at Grand Valley State University, and what it stores is described in the{" "}
+            <Link to="/privacy">privacy policy</Link>.
+          </p>
+        </Section>
+      </article>
     </DocsFrame>
   );
 }

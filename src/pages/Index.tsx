@@ -1,9 +1,8 @@
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { SITE_BASE } from "@/lib/channel";
-import LandingProposal from "./LandingProposal";
+import Home from "./Home";
 
-// The home page is a box to describe cells in, and the reasons to use it. Who arrives and what each part must do is in
-// docs/LANDING.md; how the data is made is on /data. The page is prerendered at build time
+// The home page is the search page before anything is asked (src/pages/Home.tsx). The page is prerendered at build time
 // (scripts/prerender.mjs) from the snapshot in src/lib/snapshot.ts, then refreshed with live numbers in the browser.
 
 /** What the page is, for search engines and AI assistants (schema.org). */
@@ -34,7 +33,7 @@ const JSON_LD = {
 
 const Index = () => {
   usePageMeta({ path: "/", jsonLd: JSON_LD });
-  return <LandingProposal />; // MOCKUP: the calm home page; the explorer stays at /search
+  return <Home />;
 };
 
 export default Index;

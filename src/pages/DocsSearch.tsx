@@ -1,11 +1,13 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { DocsTopicPage, TopicSection } from "@/components/site/docs-shell";
-import { LiveDot, useCorpusStats } from "@/components/site/kit";
+import { useCorpusStats } from "@/components/site/kit";
+import { Mono } from "@/components/site/DocCode";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { askCells } from "@/integrations/api/cells";
 import { useCellFields } from "@/lib/cell-fields";
 import { fmtCompact, fmtInt } from "@/lib/catalog-display";
+import { LIMITS } from "../../functions/_shared/product-limits";
 import { BIN_SAMPLES, BALANCED_BIN, BALANCED_MAX, BIN_STUDIES, DOWNLOAD_STUDIES, FILE_CELLS } from "@/lib/uniform";
 
 // How search works: where the home page's "Search every cell in under a second" leads. The searches below run in the
@@ -35,9 +37,9 @@ function Try({ q }: { q: string }) {
       <td>
         <Link to={`/search?q=${encodeURIComponent(q)}`}>{q}</Link>
       </td>
-      <td className="text-right tabular">{show(data ? fmtInt(data.answer.totals.cells) : "")}</td>
-      <td className="text-right tabular">{show(data ? fmtInt(data.answer.totals.studies) : "")}</td>
-      <td className="text-right font-semibold tabular whitespace-nowrap">{show(data ? `${(data.ms / 1000).toFixed(2)} s` : "")}</td>
+      <td className="num">{show(data ? fmtInt(data.answer.totals.cells) : "")}</td>
+      <td className="num">{show(data ? fmtInt(data.answer.totals.studies) : "")}</td>
+      <td className="num nw">{show(data ? `${(data.ms / 1000).toFixed(2)} s` : "")}</td>
     </tr>
   );
 }
@@ -56,16 +58,14 @@ const DocsSearch = () => {
       lede={<>One question searches all {stats ? fmtCompact(stats.cells_in_files) : "the"} cells in the atlas at once. Answers come back in under half a second.</>}
     >
       <TopicSection id="try" title="Try it">
-        <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
-          <LiveDot /> These searches just ran in your browser. Times include the network.
-        </p>
-        <table>
+        <p className="note">These searches just ran in your browser, and the times include the network.</p>
+        <table className="keep">
           <thead>
             <tr>
-              <th scope="col">Question</th>
-              <th scope="col" className="!text-right">Cells</th>
-              <th scope="col" className="!text-right">Studies</th>
-              <th scope="col" className="!text-right">Time</th>
+              <th scope="col">Description</th>
+              <th scope="col" className="num">Cells</th>
+              <th scope="col" className="num">Studies</th>
+              <th scope="col" className="num">Time</th>
             </tr>
           </thead>
           <tbody>
@@ -76,33 +76,86 @@ const DocsSearch = () => {
         </table>
       </TopicSection>
 
-      <TopicSection id="why-fast" title="Why it is fast">
+      <TopicSection id="describe" title="Describe the cells">
         <p>
-          Every cell's labels sit in one compact index, served close to you. A filter over the whole atlas is matched in under a millisecond, so most of the wait is the network.
-          The counts, the studies and the download all come from that one answer.
+          The search page opens on a single field. Describe the cells you want in your own words, such as "microglia from the human
+          brain", and press Return. Nothing on the page changes while you type, because a description can hold a negation, an
+          exclusion or a comparison that only makes sense once it is complete. The grey text after the cursor only finishes the
+          word you are typing, and Tab or the right arrow takes it.
+        </p>
+        <p>
+          On Return the whole description is read at once, and the line under the field shows how it was read, one term at a time:
+          "Read as cell type microglial cell, tissue brain, species Homo sapiens". Select a term to change it in the filters, or its
+          × to remove it. To read the description again, edit it and press Return.
         </p>
       </TopicSection>
 
-      <TopicSection id="ask" title="Ask in plain English">
+      <TopicSection id="filters" title="The filters">
         <p>
-          Words become ontology terms: Cell Ontology for cell types, MONDO for diseases, UBERON for tissues. Asking for T cells also finds the types under them, such as
-          CD8-positive T cells. Two kinds of donor in one question, such as healthy versus fibrotic lung, become groups side by side.
+          Every filter is listed at the left, in five groups: Donor, Cells and sample, Perturbation, Assay and quality, and Study. A pale bar behind each filter's
+          name shows the share of the atlas's cells that have a value for it, so you can see how much of the atlas a filter can
+          speak for before you use it. A set filter shows its name in bold with the value beneath.
+        </p>
+        <p>
+          A filter opens in place, so nothing covers the studies. Choosing one value applies at once. When you add several values
+          or drag a range, the change waits until you close the filter.
+        </p>
+      </TopicSection>
+
+      <TopicSection id="compare" title="Compare groups">
+        <p>
+          A description with two kinds of donor, such as healthy versus fibrotic lung, is read as a comparison of group A against
+          group B. You can also start one with <strong>Compare with another group</strong>. Each group keeps its letter and its
+          color everywhere on the page, and the second group is written as a change to the first: "B is A,
+          but sex: male".
+        </p>
+        <p>
+          Select a group's line to edit it in the filters, which then read "Filters for A" or "Filters for B". The line under each
+          comparison counts the studies that hold both groups, and lets you swap A and B or remove the comparison. You can keep{" "}
+          {LIMITS.contrasts.signedOut} comparisons without an account and {LIMITS.contrasts.signedIn} once signed in.
+        </p>
+      </TopicSection>
+
+      <TopicSection id="studies" title="The studies">
+        <p>
+          Under the count of cells, samples and studies, the table lists every study in the selection. Choose its columns with{" "}
+          <strong>Columns</strong> and sort by any of them. Select a row to open that study's own page, with its samples, QC and
+          downloads; the box at the left of a row leaves that study out of the selection or brings it back. With a comparison, the table shows each
+          study's samples and cells in A and in B, and tabs split the studies into those that hold both groups and those that hold
+          only one.
+        </p>
+        <p>
+          Above the table, <strong>Download a file</strong>, <strong>Analyze with AI</strong> and <strong>Load in Python or R</strong>{" "}
+          hand you the cells. Downloads need no account up to {fmtInt(LIMITS.downloadCells.signedOut)} cells.
+        </p>
+      </TopicSection>
+
+      <TopicSection id="why-fast" title="Why it is fast">
+        <p>
+          Every cell's labels sit in one compact index, served close to you. A filter over the whole atlas is matched in under a
+          millisecond, so most of the wait is the network. The counts, the studies and the download all come from that one answer.
+        </p>
+      </TopicSection>
+
+      <TopicSection id="ask" title="How a description is read">
+        <p>
+          Words become ontology terms: Cell Ontology for cell types, MONDO for diseases and UBERON for tissues. Asking for T cells
+          also finds the types under them, such as CD8-positive T cells. Two kinds of donor in one description become the two groups
+          of a comparison.
         </p>
       </TopicSection>
 
       <TopicSection id="fields" title="What you can search by">
-        <p>{fields ? `${fields.length} fields:` : "Every field on every cell:"}</p>
+        <p>{fields ? `${fields.length} fields:` : "The fields:"}</p>
         {fields && (
-          <ul aria-label="Searchable fields" className="!list-none !pl-0 flex flex-wrap gap-2 !space-y-0">
+          <ul aria-label="Searchable fields" className="dx-words">
             {fields.map((f) => (
-              <li key={f.name} className="rounded-full bg-secondary px-3 py-1 font-mono text-[12.5px]">
-                {f.name}
-              </li>
+              <li key={f.name}>{f.name}</li>
             ))}
           </ul>
         )}
         <p>
-          How each label is made and measured: <Link to="/docs/labels">Labels</Link>.
+          How each label is made and measured is on <Link to="/docs/labels">Labels</Link>.
         </p>
       </TopicSection>
 
@@ -134,12 +187,12 @@ const DocsSearch = () => {
           <li>A study's samples (open its row in the Studies table) download the same way, one sample at a time.</li>
         </ul>
         <p>
-          From the API, <code className="code-inline">/api/cells/export</code> with <code className="code-inline">sampling=uniform</code> and{" "}
-          <code className="code-inline">total_cells</code> draws the same way, one file per request; each answer's{" "}
-          <code className="code-inline">X-Export-Draw-Next</code> header is the <code className="code-inline">after</code> of the next file. <code className="code-inline">sampling=balanced</code> gives one file of equal shares from at most {BALANCED_BIN}{" "}
-          studies. Without either, the export and the
-          connector's export_cells spread up to 10,000 cells over at most 10 studies, giving each study a share first. Every call counts toward a daily limit on cells (
-          <Link to="/docs/mcp#limits">Limits</Link>).
+          From the API, <Mono>/api/cells/export</Mono> with <Mono>sampling=uniform</Mono> and <Mono>total_cells</Mono> draws the same
+          way, one file per request; each answer's <Mono>X-Export-Draw-Next</Mono> header is the <Mono>after</Mono> of the next file.{" "}
+          <Mono>sampling=balanced</Mono> gives one file of equal shares from at most {BALANCED_BIN} studies. Without either, the
+          export and the connector's <Mono>export_cells</Mono> spread up to 10,000 cells over at most 10 studies, giving each study a
+          share first. Every call counts toward the free monthly use (<Link to="/docs/mcp#limits">Limits</Link>), and a
+          download of more than {fmtInt(LIMITS.downloadCells.signedOut)} cells needs a free account.
         </p>
       </TopicSection>
 
@@ -149,10 +202,10 @@ const DocsSearch = () => {
             <strong>On the site.</strong> Describe the cells on <Link to="/search">Search</Link>, compare groups and download them as one file.
           </li>
           <li>
-            <strong>In your assistant.</strong> The connector's search_cells, get_cells_page and export_cells run the same search (<Link to="/docs/mcp">set it up</Link>).
+            <strong>In your assistant.</strong> The connector's <Mono>search_cells</Mono>, <Mono>get_cells_page</Mono> and <Mono>export_cells</Mono> run the same search (<Link to="/docs/mcp#setup">set it up</Link>).
           </li>
           <li>
-            <strong>In Python.</strong> singlet.atlas.gather turns a page of results into an AnnData of counts (<Link to="/docs#cells">docs</Link>).
+            <strong>In Python or R.</strong> <Mono>atlas.find_cells</Mono> and <Mono>atlas.gather</Mono> in Python, or <Mono>singlet_fetch_cells</Mono> in R, turn the same filters into an AnnData or a SingleCellExperiment of counts (<Link to="/docs#cells">docs</Link>).
           </li>
         </ul>
       </TopicSection>

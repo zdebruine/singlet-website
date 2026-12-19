@@ -1,13 +1,14 @@
 /**
- * The studies of the selection: a table whose columns the visitor picks and sorts by, each study opening to its samples
- * (./StudySamples.tsx). With a comparison, each study's samples and cells in group A and in group B, and which studies hold both.
+ * The studies of the selection: a table whose columns the visitor picks and sorts by, each row opening the study's own page
+ * (/study/:gse). With a comparison, each study's samples and cells in group A and in group B, and which studies hold both.
  */
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Columns3 } from "lucide-react";
 import type { Cube, StudyRow } from "@/lib/cube";
 import { perStudy, studyAges, studyGenes, studyValues } from "@/lib/study-facts";
 import { Badge } from "./Contrasts";
-import { StudySamples, type Counted } from "./StudySamples";
+import type { Counted } from "./StudySamples";
 import { Check, fmt, fmtK, Num, Q } from "./parts";
 
 // ── columns ─────────────────────────────────────────────────────────────────
@@ -124,11 +125,25 @@ interface Props {
   sets: Counted[];
   out: ReadonlySet<number>;
   onToggle: (i: number) => void;
-  layers: Set<string>;
-  gated: () => boolean;
+  /** kept for the callers; the samples now live on the study's page */
+  layers?: Set<string>;
+  gated?: () => boolean;
 }
 
-export function StudyTable({ cube, snap, sets, out, onToggle, layers, gated }: Props) {
+/** A study's cells split by group: a short bar, A's share then B's, in the groups' colors. */
+function Mix({ a, b }: { a: number; b: number }) {
+  const t = a + b;
+  if (!t) return <span className="mix" title="No cells in either group" />;
+  return (
+    <span className="mix" title={`A ${fmt(a)} cells · B ${fmt(b)} cells`} role="img" aria-label={`A ${fmt(a)} cells, B ${fmt(b)} cells`}>
+      <i className="ma" style={{ width: `${(100 * a) / t}%` }} />
+      <i className="mb" style={{ width: `${(100 * b) / t}%` }} />
+    </span>
+  );
+}
+
+export function StudyTable({ cube, snap, sets, out, onToggle }: Props) {
+  const navigate = useNavigate();
   const pair = sets.length === 2;
   const [cols, setColsState] = useState<string[]>(USUAL);
   // the visitor's columns, after the first paint so the prerendered page and the browser's agree
@@ -145,7 +160,6 @@ export function StudyTable({ cube, snap, sets, out, onToggle, layers, gated }: P
   const [tab, setTab] = useState<Tab>("both");
   const [size, setSize] = useState(25);
   const [page, setPage] = useState(0);
-  const [open, setOpen] = useState<Set<string>>(new Set());
 
   const counts = useMemo(() => (cube ? sets.map((s) => perStudy(cube, s.per)) : []), [cube, sets]);
   // every sample in either group: what the descriptive columns read
@@ -186,6 +200,7 @@ export function StudyTable({ cube, snap, sets, out, onToggle, layers, gated }: P
     const val = (r: StudyRow): string | number | null => {
       const k = sort.key;
       if (k === "cells" || k === "samples") return r[k];
+      if (k === "mix") return pair && cube ? counts[0].cells[r.i] / Math.max(1, counts[0].cells[r.i] + counts[1].cells[r.i]) : null;
       if (/^[ab]\./.test(k)) return pair && cube ? counts[k[0] === "a" ? 0 : 1][k.slice(2) as "cells" | "samples"][r.i] : r.cells;
       if (k === "study") return Number(r.gse.slice(3));
       if (k === "title" || k === "authors") return r[k] || null;
@@ -210,13 +225,7 @@ export function StudyTable({ cube, snap, sets, out, onToggle, layers, gated }: P
   const pg = Math.min(page, pages - 1);
   const shown = rows.slice(pg * size, (pg + 1) * size);
   useEffect(() => setPage(0), [size, rows.length, sort, at]);
-  const flip = (gse: string) =>
-    setOpen((s) => {
-      const n = new Set(s);
-      if (n.has(gse)) n.delete(gse);
-      else n.add(gse);
-      return n;
-    });
+  const go = (gse: string) => navigate(`/study/${gse}`);
 
   const visible = COLUMNS.filter((c) => cols.includes(c.key) && !(pair && (c.key === "samples" || c.key === "cells")));
   const ab = pair && cube ? (["a", "b"] as const) : [];
@@ -318,69 +327,60 @@ export function StudyTable({ cube, snap, sets, out, onToggle, layers, gated }: P
                   {th(`${k}.cells`, "cells", { num: true, cls: "c-cells" })}
                 </Fragment>
               ))}
+              {pair && th("mix", "A and B", { num: true, cls: "c-mix", title: "Each study's cells, split by group; sorts by A's share" })}
             </tr>
           </thead>
           <tbody>
-            {shown.map((r) => {
-              const isOpen = open.has(r.gse) && !!cube;
-              return (
-                <Fragment key={r.gse}>
-                  <tr className={`${r.out ? "off" : ""}${isOpen ? " exp" : ""}`} onClick={cube ? () => flip(r.gse) : undefined}>
-                    <td className="sck">
-                      <button
-                        type="button"
-                        role="checkbox"
-                        aria-checked={!r.out}
-                        aria-label={`${r.out ? "Include" : "Leave out"} ${r.gse}`}
-                        disabled={!cube}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onToggle(r.i);
-                        }}
-                      >
-                        <Check state={r.out ? "off" : "on"} />
-                      </button>
-                    </td>
-                    <td className="c-study">
-                      <button
-                        type="button"
-                        className="car"
-                        disabled={!cube}
-                        aria-expanded={isOpen}
-                        aria-label={`${isOpen ? "Hide" : "Show"} the samples of ${r.gse}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          flip(r.gse);
-                        }}
-                      >
-                        <ChevronRight size={13} aria-hidden="true" />
-                      </button>
-                      <a href={`/study/${r.gse}`} onClick={(e) => e.stopPropagation()}>
-                        {r.gse}
-                      </a>
-                    </td>
-                    {visible.map((c) => (
-                      <td key={c.key} className={`${c.num ? "num " : ""}${c.field || c.key === "authors" || c.key === "age" ? "txt " : ""}c-${c.key}`}>
-                        {cell(c, r)}
-                      </td>
-                    ))}
-                    {ab.map((k, i) => (
-                      <Fragment key={k}>
-                        <td className="num c-samples">{counts[i].samples[r.i] ? fmtK(counts[i].samples[r.i]) : "–"}</td>
-                        <td className={`num c-cells s${k}`}>{counts[i].cells[r.i] ? fmtK(counts[i].cells[r.i]) : "–"}</td>
-                      </Fragment>
-                    ))}
-                  </tr>
-                  {isOpen && cube && (
-                    <tr className="kidrow">
-                      <td colSpan={2 + visible.length + ab.length * 2}>
-                        <StudySamples gse={r.gse} study={r.i} cube={cube} sets={sets} layers={layers} gated={gated} />
-                      </td>
-                    </tr>
-                  )}
-                </Fragment>
-              );
-            })}
+            {shown.map((r) => (
+              <tr
+                key={r.gse}
+                className={`srow${r.out ? " off" : ""}`}
+                tabIndex={0}
+                aria-label={`${r.gse}: open the study`}
+                onClick={() => go(r.gse)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && e.target === e.currentTarget) go(r.gse);
+                }}
+              >
+                <td className="sck">
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={!r.out}
+                    aria-label={`${r.out ? "Include" : "Leave out"} ${r.gse}`}
+                    disabled={!cube}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggle(r.i);
+                    }}
+                    onKeyDown={(e) => e.stopPropagation()}
+                  >
+                    <Check state={r.out ? "off" : "on"} />
+                  </button>
+                </td>
+                <td className="c-study">
+                  <a href={`/study/${r.gse}`} tabIndex={-1} onClick={(e) => e.stopPropagation()}>
+                    {r.gse}
+                  </a>
+                </td>
+                {visible.map((c) => (
+                  <td key={c.key} className={`${c.num ? "num " : ""}${c.field || c.key === "authors" || c.key === "age" ? "txt " : ""}c-${c.key}`}>
+                    {cell(c, r)}
+                  </td>
+                ))}
+                {ab.map((k, i) => (
+                  <Fragment key={k}>
+                    <td className="num c-samples">{counts[i].samples[r.i] ? fmtK(counts[i].samples[r.i]) : "–"}</td>
+                    <td className={`num c-cells s${k}`}>{counts[i].cells[r.i] ? fmtK(counts[i].cells[r.i]) : "–"}</td>
+                  </Fragment>
+                ))}
+                {pair && (
+                  <td className="c-mix">
+                    <Mix a={counts[0].cells[r.i] ?? 0} b={counts[1].cells[r.i] ?? 0} />
+                  </td>
+                )}
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>

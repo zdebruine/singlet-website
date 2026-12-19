@@ -13,35 +13,36 @@ export function RelatedStudies({ related }: RelatedStudiesProps) {
 
   return (
     <section className="sec" aria-labelledby="related-h">
-      <h2 id="related-h" className="mb-3">Related studies</h2>
-      <div className="grid gap-2 sm:grid-cols-2">
+      <h2 id="related-h">Related studies</h2>
+      <div className="relh" aria-hidden="true"><span>Study</span><span /><span className="rn">Samples</span><span className="rn">Cells</span></div>
+      <ul className="rel">
         {items.map((r) => (
-          <Link
-            key={r.gse_id}
-            to={`/study/${r.gse_id}`}
-            className="surface px-3.5 py-3 min-w-0 hover:border-primary/50 transition-colors block"
-          >
-            <div className="flex items-center justify-between gap-2 mb-1">
-              <span className="font-mono text-[12.5px] text-primary font-medium">{r.gse_id}</span>
-              {r.reason && (
-                <span className="text-[11px] text-muted-foreground bg-secondary/70 rounded-sm px-1.5 py-0.5 min-w-0 truncate">{r.reason}</span>
-              )}
-            </div>
-            <p className="text-[13.5px] text-foreground leading-snug line-clamp-2">{r.title ?? "Untitled study"}</p>
-            <p className="mt-1 text-[12px] text-muted-foreground tabular">
-              {[
-                organismLabel(r.organism_label) || null,
-                r.tissue_groups.length ? r.tissue_groups.slice(0, 2).join(", ") : null,
-                r.n_cells > 0 ? `${fmtCompact(r.n_cells)} cells` : null,
-                r.n_done > 0 ? `${fmtInt(r.n_done)} samples` : null,
-                r.year ? String(r.year) : null,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-          </Link>
+          <li key={r.gse_id}>
+            <Link to={`/study/${r.gse_id}`}>
+              <span className="ra">{r.gse_id}</span>
+              <span className="rt">
+                <span className="rtt">{r.title ?? "Untitled study"}</span>
+                <span className="rm">
+                  {[
+                    organismLabel(r.organism_label) || null,
+                    r.tissue_groups.length ? r.tissue_groups.slice(0, 2).join(", ") : null,
+                    r.year ? String(r.year) : null,
+                    r.reason,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  <span className="rmn">
+                    {r.n_done > 0 ? ` · ${fmtInt(r.n_done)} samples` : ""}
+                    {r.n_cells > 0 ? ` · ${fmtCompact(r.n_cells)} cells` : ""}
+                  </span>
+                </span>
+              </span>
+              <span className="rn">{r.n_done > 0 ? fmtInt(r.n_done) : "—"}</span>
+              <span className="rn">{r.n_cells > 0 ? fmtCompact(r.n_cells) : "—"}</span>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }

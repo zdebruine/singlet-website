@@ -1,0 +1,176 @@
+/* The docs and the legal pages (src/components/site/docs-shell.tsx), in the clearing style of the search and home pages. Scoped under
+   .fx.cl.dx, on top of palette.css (the colors, which follow the system's light or dark setting), finder.css, clearing-shared.css and
+   clearing.css (the frame). Black and white for chrome; the brand teal stays with the logo and the focus rule. The left column sits
+   where the search page keeps its filters; the page's title and text sit where the search page puts its question. */
+.fx.cl.dx{--muted-foreground:var(--ink3);--foreground:var(--ink);--border:var(--hair)}
+.fx.cl.dx main{padding:0 0 88px}
+.dx .dx-body{display:grid;grid-template-columns:232px minmax(0,1fr);gap:0 40px;padding-top:56px}
+.dx .dx-main{min-width:0}
+.dx :is(h1,h2,h3,h4){scroll-margin-top:80px}
+.dx [id]{scroll-margin-top:80px}
+
+/* ── the left column: every page, the current page's sections ── */
+.dx .dx-side{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 92px);padding:0 6px 24px 0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--hair2) transparent}
+.dx .dx-side-h{margin-bottom:10px;font:600 15px/20px "IBM Plex Sans",sans-serif;color:var(--ink)}
+.dx .docs-nav,.dx .docs-nav ul{list-style:none;margin:0;padding:0;border:0}
+.dx .docs-nav a{display:block;margin:0;padding:3px 0;border:0;font-size:13px;line-height:19px;color:var(--ink2);text-decoration:none}
+.dx .docs-nav a:hover{color:var(--ink)}
+.dx .docs-nav > li + li{margin-top:2px}
+.dx .docs-nav .docs-nav-page{font-weight:400;color:var(--ink2)}
+.dx .docs-nav .docs-nav-page.on{font-weight:600;color:var(--ink)}
+.dx .docs-nav ul{margin:2px 0 12px;padding-left:var(--step)}
+.dx .docs-nav ul ul{margin:0 0 4px}
+.dx .docs-nav ul a{font-size:12.5px;line-height:18px;color:var(--ink3)}
+.dx .docs-nav ul a.on{color:var(--ink)}
+.dx .docs-nav a[aria-current="location"]{color:var(--ink);font-weight:600;box-shadow:inset 2px 0 0 var(--ink);margin-left:calc(var(--step) * -1);padding-left:var(--step)}
+.dx .docs-nav ul ul a[aria-current="location"]{margin-left:calc(var(--step) * -2);padding-left:calc(var(--step) * 2)}
+.dx .dx-menu{display:none}
+
+/* ── the page ── */
+.dx .dx-doc{max-width:880px;font-size:15px;line-height:25px;color:var(--ink)}
+.dx .dx-head{padding-bottom:8px}
+.dx .dx-head h1{font-size:clamp(32px,3vw,44px);line-height:1.1;font-weight:400;letter-spacing:-.022em;color:var(--ink)}
+.dx .dx-lede{max-width:40em;margin-top:16px;font-size:17px;line-height:27px;color:var(--ink2)}
+.dx .dx-lede p + p{margin-top:8px}
+.dx .dx-sec{margin-top:56px;padding-top:28px;border-top:1px solid var(--hair)}
+.dx .dx-sec > h2,.dx .dx-doc h2{margin-bottom:14px;font-size:24px;line-height:32px;font-weight:400;letter-spacing:-.01em;color:var(--ink)}
+.dx .dx-doc h3{margin:36px 0 8px;font-size:16px;line-height:24px;font-weight:600;color:var(--ink)}
+.dx .dx-doc h3 + *{margin-top:0}
+.dx .dx-sec > h2 + h3{margin-top:8px}
+.dx .dx-doc h4{margin:20px 0 4px;font-size:14px;line-height:20px;font-weight:600;color:var(--ink)}
+.dx .dx-part{margin-top:40px}
+.dx .dx-part > h3{margin-top:0}
+.dx .dx-doc :is(p,ul,ol){max-width:46em}
+.dx .dx-doc p{margin-top:12px}
+.dx .dx-doc :is(h2,h3,h4) + p{margin-top:0}
+.dx .dx-doc ul,.dx .dx-doc ol{margin-top:12px;padding-left:22px}
+.dx .dx-doc ul{list-style:disc outside}
+.dx .dx-doc ol{list-style:decimal outside}
+.dx .dx-doc li{padding-left:4px}
+.dx .dx-doc li + li{margin-top:6px}
+.dx .dx-doc li > ul,.dx .dx-doc li > ol{margin-top:6px}
+.dx .dx-doc li::marker{color:var(--ink3)}
+.dx .dx-doc strong,.dx .dx-doc b{font-weight:600;color:var(--ink)}
+.dx .dx-doc .note{font-size:13.5px;line-height:22px;color:var(--ink2)}
+.dx .dx-doc .quiet{color:var(--ink3)}
+
+/* quiet underlined links, as on the search page */
+.dx .dx-doc a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--ink4);text-decoration-thickness:1px;text-underline-offset:3px}
+.dx .dx-doc a:hover{text-decoration-color:var(--ink)}
+
+/* code inside a sentence */
+.dx .dx-doc code{padding:0;border-radius:0;background:none;font:400 13px/1 "IBM Plex Mono",monospace;color:var(--ink);overflow-wrap:anywhere}
+.dx .dx-doc .note code{font-size:12.5px}
+
+/* ── code blocks (src/components/site/DocCode.tsx) ── */
+.dx .dxc{min-width:0;margin-top:16px}
+.dx .dxc-h{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:26px;font-size:12px;line-height:18px;color:var(--ink3)}
+.dx .dxc-cp{display:inline-grid;place-items:center;min-width:26px;height:26px;margin-right:-6px;padding:0 6px;font-size:12px;color:var(--ink3)}
+.dx .dxc-cp:hover{color:var(--ink)}
+.dx .dxc pre{padding:13px 16px;overflow-x:auto;border-radius:3px;background:var(--codebg);font:400 13px/21px "IBM Plex Mono",monospace;color:var(--ink);white-space:pre;scrollbar-width:thin;scrollbar-color:var(--hair2) transparent}
+.dx .dxc pre.wrap{white-space:pre-wrap;overflow-wrap:anywhere}
+.dx .dxc pre .cm{color:var(--ink3)}
+.dx .dxc-pair{display:grid;gap:0 24px}
+.dx .dxc-pair.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+
+/* ── tables, as on the search page ── */
+.dx .dx-doc table{width:100%;margin-top:16px;border-collapse:collapse;border-top:1px solid var(--hair);font-size:14px;line-height:21px}
+.dx .dx-doc th{padding:8px 16px 8px 0;font-weight:400;font-size:13px;line-height:19px;color:var(--ink3);text-align:left;vertical-align:bottom}
+.dx .dx-doc td,.dx .dx-doc tbody th{padding:10px 16px 10px 0;border-top:1px solid var(--hair);vertical-align:top;color:var(--ink)}
+.dx .dx-doc tbody th{font-size:14px;line-height:21px;font-weight:600;vertical-align:top}
+.dx .dx-doc td:last-child,.dx .dx-doc th:last-child{padding-right:0}
+.dx .dx-doc .num{text-align:right;font-variant-numeric:tabular-nums}
+.dx .dx-doc .nw{white-space:nowrap}
+.dx .dx-doc td.small{font-size:13px;line-height:20px;color:var(--ink2)}
+.dx .dx-doc td code{display:inline-block;line-height:19px}
+.dx .dx-doc .tools code{display:block;width:fit-content}
+.dx .dx-doc .tools code + code{margin-top:3px}
+.dx .dx-scroll{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--hair2) transparent}
+.dx .dx-scroll > table{min-width:640px}
+
+/* the fields one can search by, as plain words in columns */
+.dx .dx-doc .dx-words{display:block;columns:4 160px;column-gap:24px;max-width:none;margin-top:12px;padding:0;list-style:none}
+.dx .dx-doc .dx-words li{margin:0;padding:1px 0;font:400 13px/20px "IBM Plex Mono",monospace;color:var(--ink2);break-inside:avoid}
+.dx .dx-doc .dx-words li + li{margin-top:0}
+
+/* an assistant's name beside its mark */
+.dx .dx-app{display:flex;align-items:center;gap:10px}
+.dx .dx-app svg{flex:none}
+
+/* the steps from GEO to a loaded study */
+.dx .dx-doc .dx-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;max-width:none;margin:16px 0 24px;padding:0;list-style:none;counter-reset:step}
+.dx .dx-doc .dx-steps li{margin:0;padding:12px 0 0;border-top:1px solid var(--ink);counter-increment:step}
+.dx .dx-doc .dx-steps li + li{margin-top:0}
+.dx .dx-doc .dx-steps li::before{content:counter(step);display:block;font-size:12px;line-height:18px;color:var(--ink3)}
+.dx .dx-doc .dx-steps b{display:block;font-weight:600}
+.dx .dx-doc .dx-steps span{display:block;margin-top:2px;font-size:13.5px;line-height:21px;color:var(--ink2)}
+
+/* previous and next topic on /docs */
+.dx .dx-pn{display:flex;justify-content:space-between;gap:16px;margin-top:64px;padding-top:20px;border-top:1px solid var(--hair);font-size:14px}
+.dx .dx-pn a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--ink4);text-underline-offset:4px}
+.dx .dx-pn a:hover{text-decoration-color:var(--ink)}
+.dx .dx-pn small{display:block;font-size:12px;color:var(--ink3)}
+.dx .dx-pn .nx{text-align:right}
+
+/* ── the label explorer and the five blocks of each field (/docs/labels) ── */
+.dx .lx{margin-top:16px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.dx .lx-g + .lx-g{margin-top:12px}
+.dx .lx-gt{margin-bottom:4px;font-size:12px;line-height:18px;color:var(--ink3)}
+.dx .lx-tabs{display:flex;flex-wrap:wrap;gap:2px 18px}
+.dx .lx-tab{height:auto;min-height:28px;padding:0;border-radius:0;background:none;font-size:14px;line-height:22px;color:var(--ink2);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px}
+.dx .lx-tab:hover{color:var(--ink);background:none}
+.dx .lx-tab[aria-selected="true"]{color:var(--ink);font-weight:600;background:none;text-decoration-color:var(--ink)}
+.dx .lx-panel{margin-top:20px;padding-top:20px;border-top:1px solid var(--hair)}
+.dx .lx-panel > div{gap:20px 40px}
+.dx .lx-fig{font-weight:400!important;letter-spacing:-.02em;color:var(--ink)}
+.dx .lx-pre{padding:0;border-radius:0;background:none;font-size:13px;color:var(--ink3)}
+.dx .lx-cap{margin-top:8px;font-size:14px;line-height:21px;color:var(--ink2)}
+.dx .lx-bars{margin-top:16px}
+.dx .lx-bars > div + div{margin-top:12px}
+.dx .lx-bar{height:6px;margin-top:6px;border-radius:0;background:var(--shade)}
+.dx .lx-bar > div{height:6px;border-radius:0;background:var(--ink4)}
+.dx .lx-bar > div.ours{background:var(--ink)}
+.dx .lx-dl > div + div{margin-top:10px}
+.dx .lx-dl dt{font-size:12px;line-height:18px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink3)}
+.dx .lx-dl dd{font-size:14px;line-height:22px}
+.dx .lx-more{margin-top:12px;font-size:14px}
+.dx .lx-more a{display:inline-flex;align-items:center;gap:4px}
+.dx .ax{margin-top:20px;padding:0;border:0;border-radius:0}
+.dx .ax-b{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 24px;padding:10px 0;border-top:1px solid var(--hair)}
+.dx .ax-b h4{margin:0;font-size:13px;line-height:22px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink3)}
+.dx .ax-b > div{margin:0;font-size:14px;line-height:22px}
+.dx .ax-b p + p{margin-top:6px}
+.dx .ax-b ul{margin-top:0;padding-left:18px}
+.dx .ax-b li + li{margin-top:3px}
+
+@media (max-width:1080px){
+.dx .dx-body{grid-template-columns:200px minmax(0,1fr);gap:0 28px}
+}
+/* a narrow screen: one column, the contents folded into one line above the page */
+@media (max-width:900px){
+.dx .dx-body{display:block;padding-top:16px}
+.dx .dx-side{display:none}
+.dx .dx-menu{display:block;margin-bottom:28px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.dx .dx-menu > summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-weight:600;cursor:pointer;list-style:none}
+.dx .dx-menu > summary::-webkit-details-marker{display:none}
+.dx .dx-menu[open] > summary svg{transform:rotate(180deg)}
+.dx .dx-menu nav{padding:0 0 16px}
+.dx .dx-menu .docs-nav a{padding:7px 0;font-size:14px;line-height:20px}
+.dx .dx-menu .docs-nav ul a{font-size:13.5px}
+.dx .dx-doc .dx-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+}
+@media (max-width:760px){
+.fx.cl.dx .frame{width:calc(100% - 40px)}
+.dx .dx-head h1{font-size:32px}
+.dx .dx-lede{margin-top:12px;font-size:16px;line-height:25px}
+.dx .dx-sec{margin-top:44px;padding-top:22px}
+.dx .dx-sec > h2,.dx .dx-doc h2{font-size:21px;line-height:28px}
+.dx .dxc-pair.two{grid-template-columns:minmax(0,1fr)}
+.dx .dx-doc table:not(.keep){display:block;overflow-x:auto}
+.dx .ax-b{grid-template-columns:minmax(0,1fr);gap:2px}
+.dx .dx-pn{flex-direction:column}
+.dx .dx-pn .nx{text-align:left}
+}
+.dx .ax-b > div > :first-child{margin-top:0}
+.dx .ax-b p{margin-top:0}
+.dx .ax-b p + p,.dx .ax-b p + ul,.dx .ax-b ul + p{margin-top:6px}

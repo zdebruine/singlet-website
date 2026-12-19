@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/components/auth/AuthProvider", () => ({ useAuth: () => ({ user: null }) }));
 
-import { SiteNotice } from "@/components/SiteNotice";
 import { DownloadPanel } from "@/components/DownloadPanel";
 import { SEX_CELL_LINES, SEX_CHECK } from "../../functions/_shared/atlas-scope";
 
@@ -20,29 +19,10 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-describe("site notice", { timeout: 20_000 }, () => {
-  it("shows the notice with a feedback button and no internal links, and remembers a dismissal", () => {
-    const { unmount } = render(<MemoryRouter><SiteNotice /></MemoryRouter>);
-    expect(screen.getByRole("button", { name: "send feedback" })).toBeInTheDocument();
-    expect(screen.queryAllByRole("link")).toHaveLength(0);
-    fireEvent.click(screen.getByRole("button", { name: /Dismiss/ }));
-    expect(screen.queryByText(/Studies are processed continuously/)).not.toBeInTheDocument();
-    unmount();
-    render(<MemoryRouter><SiteNotice /></MemoryRouter>);
-    expect(screen.queryByText(/Studies are processed continuously/)).not.toBeInTheDocument();
-  });
-
-  it("still renders and dismisses when storage throws", () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-      throw new Error("blocked");
-    });
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-      throw new Error("blocked");
-    });
-    render(<MemoryRouter><SiteNotice /></MemoryRouter>);
-    expect(screen.getByText(/Studies are processed continuously/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Dismiss/ }));
-    expect(screen.queryByText(/Studies are processed continuously/)).not.toBeInTheDocument();
+describe("site notice", () => {
+  it("is gone: no slim notice sits above the navbar", () => {
+    expect(read("src/components/Navbar.tsx")).not.toMatch(/SiteNotice|site-notice/);
+    expect(read("src/index.css")).not.toMatch(/\.site-notice/);
   });
 });
 
