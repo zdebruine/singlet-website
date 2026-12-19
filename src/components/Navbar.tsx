@@ -7,6 +7,7 @@ import { AccountMenu } from "@/components/auth/AccountMenu";
 import { useSignedIn } from "@/components/auth/AuthProvider";
 import { SiteNotice } from "@/components/SiteNotice";
 import { GITHUB_REPO } from "@/lib/install-snippets";
+import { isWideFrame } from "@/lib/wide-frame";
 import { cn } from "@/lib/utils";
 
 /** Public navigation. */
@@ -35,14 +36,14 @@ const Navbar = ({ search = true }: { search?: boolean }) => {
     setOpen(false);
   }, [location.pathname]);
 
-  // the home page and the search page share a wider frame (src/styles/clearing.css), so nothing moves between them
-  const box = isHome || location.pathname === "/search" ? "container-wide" : "container-site";
+  // the home page, the search page and the docs share a wider frame (src/styles/clearing.css), so nothing moves between them
+  const box = isWideFrame(location.pathname) ? "container-wide" : "container-site";
 
   const isActive = (to: string) => location.pathname === to || location.pathname.startsWith(to + "/");
 
   return (
     <header className={cn("site-navbar sticky top-0 z-40 bg-[color-mix(in_srgb,var(--background)_88%,transparent)] backdrop-blur-md", !isHome && "border-b border-[var(--hair,var(--border))]")}>
-      {!isHome && !["/search", "/browse", "/docs/search", "/docs/processing", "/docs/labels"].includes(location.pathname) && <SiteNotice />}
+      {!isHome && !["/search", "/browse"].includes(location.pathname) && !location.pathname.startsWith("/docs") && <SiteNotice />}
       <nav className={cn(box, "h-14 flex items-center gap-7")} aria-label="Main">
         <Logo variant="lockup" theme="auto" height={26} />
 
