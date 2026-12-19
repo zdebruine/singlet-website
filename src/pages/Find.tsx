@@ -1,6 +1,8 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { ChevronRight, Columns2, Download, Plus } from "lucide-react";
+import { LIMITS } from "../../functions/_shared/product-limits";
 import { useAuth } from "@/components/auth/AuthProvider";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
@@ -9,7 +11,7 @@ import { Clearing } from "@/components/find/Clearing";
 import { clearFilter, filterOf, setFilters, titleOf, type Edit } from "@/components/find/Filters";
 import { Groups, Letter, type Focus } from "@/components/find/Groups";
 import { Rail } from "@/components/find/Rail";
-import { BALANCED, GetCells, WAYS, type Way } from "@/components/find/GetCells";
+import { BALANCED, GetCells, WAYS, type Planned, type Way } from "@/components/find/GetCells";
 import { fmt, fmtK, Num, SearchMark } from "@/components/find/parts";
 import type { Counted } from "@/components/find/StudySamples";
 import { StudyTable } from "@/components/find/StudyTable";
@@ -426,6 +428,8 @@ export default function Find() {
     return false;
   };
   const signIn = () => openSignIn({ reason: "cells" });
+  // what the download panel would take as it stands: the count on the page's one primary button
+  const [planned, setPlanned] = useState<Planned | null>(null);
 
   // ── what is drawn ───────────────────────────────────────────────────────────
 
@@ -485,8 +489,30 @@ export default function Find() {
   const terms = cube ? describeFields(cube, held.shared, 2, sharedRc ?? undefined) : [];
   const dropTerm = (key: string) => editShared((c) => (key === "age" ? { ...c, age: null, noAge: false } : clearFilter(c, key)));
   const nSet = setFilters(railChoices).length;
-  const atlasHead = { cells: Math.max(snap.rc.cells, live?.cells_in_files ?? 0, atlasRc?.cells ?? 0), studies: Math.max(snap.rc.studies, live?.studies_with_files ?? 0, atlasRc?.studies ?? 0) };
-  const editing = !!text.trim() && text.trim() !== q;
+  // the primary action: it opens the download panel, where the amount and the layers are chosen
+  const matching = takes.reduce((a, t) => a + t.t.cells, 0);
+  const canDownload = !!cube && !counting && !!planned?.ok && planned.cells > 0;
+  const downloadButton = (note: boolean) => (
+    <>
+      <button type="button" className="dl" disabled={!canDownload} aria-haspopup="dialog" aria-describedby={note ? "dl-note" : undefined} onClick={() => setWay("files")}>
+        <Download size={17} aria-hidden="true" />
+        <span>{!cube || counting || !planned ? "Download cells" : canDownload ? <>Download {fmt(planned.cells)} cells</> : takes.length === 2 ? "Both groups need cells" : "No cells to download"}</span>
+      </button>
+      {note && (
+      <p className="dln" id="dl-note">
+        {!cube || counting || !planned
+          ? "Counts and labels in a zip"
+          : !canDownload
+            ? "Change a filter to bring cells back."
+            : planned.locked
+              ? `More than ${fmt(LIMITS.downloadCells.signedOut)} cells needs a free account.`
+              : planned.cells < matching
+                ? `A sample of the ${fmt(matching)} that match. Choose the amount in the next step.`
+                : "Every matching cell, with counts and labels in a zip."}
+      </p>
+      )}
+    </>
+  );
   const toStudies = () => document.getElementById("studies")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
@@ -500,20 +526,9 @@ export default function Find() {
           <h1 className="sr-only">Search cells</h1>
           <section className={`band${q || touched ? "" : " empty"}`} aria-label="Describe the cells">
             <div className="frame">
-              <p className="blab">
-                <span>{q ? "" : "Describe the cells you are looking for"}</span>
-                <span className="tabular">
-                  {fmtK(atlasHead.cells).replace(/M$/, " million").replace(/B$/, " billion")} cells from {fmt(atlasHead.studies)} public studies
-                </span>
-              </p>
               <Clearing value={text} asked={q} onChange={setText} onSubmit={() => submit()} busy={reading} vocab={vocab} big={!q && !touched} />
               <div className="under" aria-live="polite">
-                {editing || (!q && !touched) ? (
-                  <>
-                    <p>Spelling help only. Counts and filters do not change until you press Return.</p>
-                    {!q && <p className="faint">Write exclusions and conditions in full, for example: {EXAMPLES[0]?.q ?? "T cells from lung tumors, not cell lines"}.</p>}
-                  </>
-                ) : err && q ? (
+                {!q && !touched ? null : err && q ? (
                   <p className="err">That did not read: {err.message}</p>
                 ) : q && waiting ? (
                   <p className="wait">
@@ -567,6 +582,8 @@ export default function Find() {
           </section>
 
           <div className="frame body">
+            <div className="lcol">
+            <div className="dlw">{downloadButton(true)}</div>
             <button type="button" className="railtoggle" aria-expanded={railShown} aria-controls="rail" onClick={() => setRailShown((s) => !s)}>
               Filters{nSet ? ` · ${nSet} set` : ""}
               <span aria-hidden="true">{railShown ? "−" : "+"}</span>
@@ -603,6 +620,7 @@ export default function Find() {
                     : "A choice here applies at once. The shading behind each filter is the share of cells that have a value."
                 }
               />
+            </div>
             </div>
 
             <div className="results">
@@ -653,23 +671,35 @@ export default function Find() {
                       </span>
                     ))}
                 </div>
-                <div className="get" role="group" aria-label="Ways to get these cells">
-                  {WAYS.map((w) => (
-                    <button key={w.key} type="button" className="way" title={w.sub} disabled={!cube} aria-haspopup="dialog" onClick={() => setWay(w.key)}>
-                      {w.title}
-                    </button>
-                  ))}
-                  {!held.pairs.length && (
-                    <button type="button" className="way keep" disabled={!cube} onClick={compare} title="Set these cells against a second group, A against B">
-                      Compare with another group
-                    </button>
-                  )}
-                  {(touched || q || recurring) && (
-                    <button type="button" className="way keep" onClick={startOver}>
-                      Clear all
-                    </button>
-                  )}
-                </div>
+                {(touched || q || recurring) && (
+                  <button type="button" className="lnk clr" onClick={startOver}>
+                    Clear all
+                  </button>
+                )}
+              </div>
+              <div className="acts" role="group" aria-label="More ways to use these cells">
+                {WAYS.filter((w) => w.key !== "files").map((w) => (
+                  <button key={w.key} type="button" className="ac" disabled={!cube} aria-haspopup="dialog" onClick={() => setWay(w.key)}>
+                    <span className="aci">{w.icon}</span>
+                    <span className="acx">
+                      <b>{w.title}</b>
+                      <small>{w.sub}</small>
+                    </span>
+                    <ChevronRight className="acg" size={16} aria-hidden="true" />
+                  </button>
+                ))}
+                {!held.pairs.length && (
+                  <button type="button" className="ac" disabled={!cube} onClick={compare}>
+                    <span className="aci">
+                      <Columns2 size={18} aria-hidden="true" />
+                    </span>
+                    <span className="acx">
+                      <b>Compare with another group</b>
+                      <small>Add a second group, A against B</small>
+                    </span>
+                    <Plus className="acg" size={16} aria-hidden="true" />
+                  </button>
+                )}
               </div>
               {(excluded.length > 0 || hints.length > 0 || closed || cube?.qcBasis === "estimate" || (shown && pairCounts && (!pairCounts.a.cells || !pairCounts.b.cells))) && (
                 <p className="hint" aria-live="polite">
@@ -701,9 +731,7 @@ export default function Find() {
           </div>
         </main>
         <div className="phoneget">
-          <button type="button" className="bt k" disabled={!cube} onClick={() => setWay("files")}>
-            Get these cells
-          </button>
+          {downloadButton(false)}
         </div>
         {cube && (
           <GetCells
@@ -726,6 +754,7 @@ export default function Find() {
             gated={gateDownload}
             layers={layers}
             setLayers={setLayers}
+            onPlan={setPlanned}
           />
         )}
         {gate && (
