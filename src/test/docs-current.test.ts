@@ -35,7 +35,7 @@ describe("the docs are current", () => {
 
   it("list every MCP tool the server offers", () => {
     const mcp = read("src/pages/DocsMcp.tsx");
-    const table = mcp.slice(mcp.indexOf("const TOOLS"), mcp.indexOf("function Section("));
+    const table = mcp.slice(mcp.indexOf("const TOOLS"), mcp.indexOf("export const ASSISTANT_ANCHORS"));
     const listed = new Set([...table.matchAll(/name: "([a-z_]+)"/g)].map((m) => m[1]));
     const served = new Set([...PUBLIC_TOOL_NAMES, "save_cohort"]);
     expect([...served].filter((t) => !listed.has(t))).toEqual([]);
@@ -44,7 +44,9 @@ describe("the docs are current", () => {
 
   it("give the setup for every client, and lead with the connector", () => {
     const mcp = read("src/pages/DocsMcp.tsx");
-    for (const tab of ["claude", "claude-code", "codex", "chatgpt", "cursor", "vscode"]) expect(mcp).toContain(`value="${tab}"`);
+    // one anchored section per assistant the home page shows (its logos link to them), with Claude Code and Codex inside
+    for (const id of ["claude", "chatgpt-codex", "cursor", "copilot"]) expect(mcp).toContain(`<Assistant id="${id}">`);
+    for (const snippet of ["claudeCodeConfigNoKey", "codexConfigNoKey", "cursorConfigNoKey", "vscodeConfigNoKey"]) expect(mcp).toContain(`code={${snippet}}`);
     expect(read("src/lib/mcp-snippets.ts")).toContain("codex mcp add singlet --url ${MCP_URL}\ncodex mcp login singlet");
     const docs = read("src/pages/Docs.tsx");
     expect(docs.indexOf("Connect your AI assistant")).toBeLessThan(docs.indexOf("Use the Python or R package"));
