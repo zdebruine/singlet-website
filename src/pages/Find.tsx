@@ -12,6 +12,7 @@ import { clearFilter, filterOf, setFilters, titleOf, type Edit } from "@/compone
 import { Groups, Letter, type Focus } from "@/components/find/Groups";
 import { Rail } from "@/components/find/Rail";
 import { BALANCED, GetCells, WAYS, type Planned, type Way } from "@/components/find/GetCells";
+import { sizeText } from "@/lib/local-plan";
 import { fmt, fmtK, Num, SearchMark } from "@/components/find/parts";
 import type { Counted } from "@/components/find/StudySamples";
 import { StudyTable } from "@/components/find/StudyTable";
@@ -479,26 +480,23 @@ export default function Find() {
   const terms = cube ? describeFields(cube, held.shared, 2, sharedRc ?? undefined) : [];
   const dropTerm = (key: string) => editShared((c) => (key === "age" ? { ...c, age: null, noAge: false } : clearFilter(c, key)));
   const nSet = setFilters(railChoices).length;
-  // the primary action: it opens the download panel, where the amount and the layers are chosen
-  const matching = takes.reduce((a, t) => a + t.t.cells, 0);
+  // the primary action: it opens the panel with the code that loads these cells
   const canDownload = !!cube && !counting && !!planned?.ok && planned.cells > 0;
   const downloadButton = (note: boolean) => (
     <>
-      <button type="button" className="dl" disabled={!canDownload} aria-haspopup="dialog" aria-describedby={note ? "dl-note" : undefined} onClick={() => setWay("files")}>
+      <button type="button" className="dl" disabled={!canDownload} aria-haspopup="dialog" aria-describedby={note ? "dl-note" : undefined} onClick={() => setWay("code")}>
         <Download size={17} aria-hidden="true" />
-        <span>{!cube || counting || !planned ? "Download cells" : canDownload ? <>Download {fmt(planned.cells)} cells</> : takes.length === 2 ? "Both groups need cells" : "No cells to download"}</span>
+        <span>{!cube || counting || !planned ? "Get cells" : canDownload ? <>Get {fmt(planned.cells)} cells</> : takes.length === 2 ? "Both groups need cells" : "No cells to get"}</span>
       </button>
       {note && (
       <p className="dln" id="dl-note">
         {!cube || counting || !planned
-          ? "Counts and labels in a zip"
+          ? "Whole samples, free"
           : !canDownload
             ? "Change a filter to bring cells back."
-            : planned.locked
-              ? `More than ${fmt(LIMITS.downloadCells.signedOut)} cells needs a free account.`
-              : planned.cells < matching
-                ? `A sample of ${wholeAtlas ? "the whole atlas" : `the ${fmt(matching)} that match`}. Choose the amount in the next step.`
-                : "Every matching cell, with counts and labels in a zip."}
+            : planned.over > 0
+              ? `From the ${fmt(planned.studies)} studies with the most, about ${sizeText(planned.bytes)}, free`
+              : `From ${fmt(planned.studies)} ${planned.studies === 1 ? "study" : "studies"}, about ${sizeText(planned.bytes)}, free`}
       </p>
       )}
     </>
@@ -667,7 +665,7 @@ export default function Find() {
                 )}
               </div>
               <div className="acts" role="group" aria-label="More ways to use these cells">
-                {WAYS.filter((w) => w.key !== "files").map((w) => (
+                {WAYS.map((w) => (
                   <button key={w.key} type="button" className="ac" disabled={!cube} aria-haspopup="dialog" onClick={() => setWay(w.key)}>
                     <span className="aci">{w.icon}</span>
                     <span className="acx">
@@ -735,10 +733,8 @@ export default function Find() {
             takes={takes}
             nth={counted.pairs.length > 1 ? Math.max(0, at) + 1 : null}
             question={q}
-            equalAsked={samples?.equal}
             signedIn={!!user}
             onSignIn={signIn}
-            gated={gateDownload}
             layers={layers}
             setLayers={setLayers}
             onPlan={setPlanned}

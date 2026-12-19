@@ -21,6 +21,7 @@ export const START_SECTIONS = [
   { id: "start", label: "Get started" },
   { id: "install", label: "Install" },
   { id: "load", label: "Load a study" },
+  { id: "downloads", label: "Get cells: whole samples" },
   { id: "cells", label: "Find cells and load them" },
   { id: "cohorts", label: "Load a saved cohort" },
   { id: "formats", label: "Write the format you need" },

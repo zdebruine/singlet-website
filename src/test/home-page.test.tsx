@@ -430,13 +430,13 @@ describe("search page", () => {
     const { container } = renderSearch();
     // the download leads the left column, above the filters, and again in the bar a phone shows
     const dl = container.querySelector<HTMLButtonElement>(".lcol .dlw .dl");
-    expect(dl?.textContent).toMatch(/^Download/);
+    expect(dl?.textContent).toMatch(/^Get/);
     expect(dl?.getAttribute("aria-haspopup")).toBe("dialog");
     expect(container.querySelector(".lcol .dlw + .railtoggle")).not.toBeNull();
-    expect(container.querySelector(".phoneget .dl")?.textContent).toMatch(/^Download/);
+    expect(container.querySelector(".phoneget .dl")?.textContent).toMatch(/^Get/);
     // the other ways: a name, a line saying what you get, and a mark for what a click does
     const acts = [...container.querySelectorAll(".acts .ac")];
-    expect(acts.map((a) => a.querySelector("b")?.textContent)).toEqual(["Analyze with AI", "Load in Python or R", "Compare with another group"]);
+    expect(acts.map((a) => a.querySelector("b")?.textContent)).toEqual(["Load in Python or R", "Ask Claude or Codex", "Compare with another group"]);
     for (const a of acts) {
       expect(a.querySelector("small")?.textContent?.length).toBeGreaterThan(10);
       expect(a.querySelector(".aci svg, .aci img")).not.toBeNull();
@@ -446,7 +446,6 @@ describe("search page", () => {
     expect(container.querySelector(".acts")?.textContent).not.toMatch(/Download/);
     for (const w of WAYS) {
       expect(w.body.length).toBeGreaterThan(60);
-      expect(w.need).toMatch(/^Free/);
     }
   });
 
