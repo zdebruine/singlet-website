@@ -1,14 +1,10 @@
-/** A study's samples, under its row in the studies table: what tells them apart, their cells in the selection, and a download of each. */
-import { useEffect, useMemo, useRef, useState } from "react";
+/** A study's samples, under its row in the studies table: what tells them apart, their cells in the selection, and the line that loads each. */
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "@/integrations/api/client";
-import { choicesWhere } from "@/lib/choices";
 import { ageText, NONE, type Choices, type Cube } from "@/lib/cube";
-import { busy, runDownload, uniformParts, type DlState } from "@/lib/download";
-import { downloads } from "@/lib/find-api";
-import { uniSamples } from "@/lib/plan";
 import { Badge } from "./Contrasts";
-import { fmt, fmtK, SearchMark } from "./parts";
+import { fmt, fmtK } from "./parts";
 
 /** One set of cells the table counts: the selection, or a group of a comparison. `per` counts every study, left out or not. */
 export interface Counted {
@@ -41,7 +37,7 @@ function tellApart(cube: Cube, idx: number[]): Map<number, string[]> {
   return out;
 }
 
-export function StudySamples({ gse, study, cube, sets, layers, gated }: { gse: string; study: number; cube: Cube; sets: Counted[]; layers: Set<string>; gated: () => boolean }) {
+export function StudySamples({ gse, study, cube, sets, layers }: { gse: string; study: number; cube: Cube; sets: Counted[]; layers: Set<string>; gated?: () => boolean }) {
   const pair = sets.length === 2;
   const titles = useQuery({ queryKey: ["gse-titles", gse], queryFn: () => apiClient.gse(gse), staleTime: 3_600_000, retry: 0 });
   const names = useMemo(() => new Map((titles.data?.samples ?? []).map((s) => [s.gsm_id, s.title ?? s.source ?? ""])), [titles.data]);
@@ -52,52 +48,32 @@ export function StudySamples({ gse, study, cube, sets, layers, gated }: { gse: s
   }, [cube, study, sets]);
   const tell = useMemo(() => tellApart(cube, idx), [cube, idx]);
   const size = cube.sampleSize();
-  const [dl, setDl] = useState<{ gsm: string; s: DlState } | null>(null);
-  const abort = useRef<AbortController | null>(null);
-  useEffect(() => () => abort.current?.abort(), []);
+  // a sample (its index) or the whole study (-1): the line that loads it whole in Python, copied
+  const [copied, setCopied] = useState<string | null>(null);
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(null), 1600);
+    return () => clearTimeout(t);
+  }, [copied]);
   // a cell in both groups is one cell
   const cellsOf = (i: number) => Math.min(size[i], sets.reduce((a, s) => a + s.per[i], 0));
-  // a sample (its index) or the whole study (-1): every selected cell, with no cap
-  const get = async (i: number) => {
-    if (gated()) return;
+  const copy = (i: number) => {
     const key = i < 0 ? gse : cube.w.samples.gsm[i];
-    const plan = sets.flatMap((s) => {
-      const xs = uniSamples(cube, s.per, i < 0 ? { study } : { sample: i });
-      const n = xs.reduce((k, x) => k + Math.floor(x.cells), 0);
-      return n ? uniformParts(xs, n, choicesWhere(cube, { ...s.choices, studies: new Set() }), s.choices.low) : [];
-    });
-    const ctl = new AbortController();
-    abort.current = ctl;
-    try {
-      const done = await runDownload(plan, [...layers], ctl.signal, (s) => setDl({ gsm: key, s }));
-      downloads.bump();
-      setDl({ gsm: key, s: done });
-    } catch (e) {
-      setDl({ gsm: key, s: (e as Error).name === "AbortError" ? { kind: "idle" } : { kind: "error", message: (e as Error).message } });
-    }
+    const gsms = i < 0 ? idx.filter((j) => cellsOf(j) > 0).map((j) => cube.w.samples.gsm[j]) : [key];
+    const mods = [...layers].filter((l) => l !== "counts");
+    const line = `adata = singlet.load(${gsms.length === 1 ? JSON.stringify(gsms[0]) : JSON.stringify(gsms)}${mods.length ? `, modalities=${JSON.stringify([...layers])}` : ""})`;
+    void navigator.clipboard?.writeText(line);
+    setCopied(key);
   };
-  const running = !!dl && busy(dl.s);
   const all = idx.reduce((k, i) => k + cellsOf(i), 0);
-  const state = (key: string, n: number, label: string, title: string, i: number) => {
-    const mine = dl?.gsm === key ? dl.s : null;
-    return (
-      <>
-        {mine && busy(mine) ? (
-          <span className="st">
-            <SearchMark size={11} busy />
-            {mine.kind === "joining" ? "joining" : mine.kind === "downloading" ? `${(mine.bytes / 1e6).toFixed(1)} MB` : mine.kind === "getting" && mine.parts > 1 ? `file ${mine.part} of ${mine.parts}` : "getting"}
-          </span>
-        ) : mine?.kind === "done" ? (
-          <span className="st ok">✓ {fmtK(mine.cells)}</span>
-        ) : (
-          <button type="button" className="lnk" disabled={n <= 0 || running} title={n > 0 ? title : "No cells in your selection"} onClick={() => void get(i)}>
-            {label}
-          </button>
-        )}
-        {mine?.kind === "error" && <span className="err">{mine.message}</span>}
-      </>
+  const state = (key: string, n: number, label: string, title: string, i: number) =>
+    copied === key ? (
+      <span className="st ok">✓ Copied</span>
+    ) : (
+      <button type="button" className="lnk" disabled={n <= 0} title={n > 0 ? title : "No cells in your selection"} onClick={() => copy(i)}>
+        {label}
+      </button>
     );
-  };
   return (
     <div className="kids">
       <table>
@@ -133,7 +109,7 @@ export function StudySamples({ gse, study, cube, sets, layers, gated }: { gse: s
                 )}
                 <td className="num">{fmtK(n)}</td>
                 <td className="num">{fmtK(size[i])}</td>
-                <td className="kd">{state(gsm, n, "Download", `Download the ${fmt(n)} cells of ${gsm} in your selection`, i)}</td>
+                <td className="kd">{state(gsm, n, "Copy code", `Copy the Python line that loads ${gsm} whole`, i)}</td>
               </tr>
             );
           })}
@@ -146,7 +122,7 @@ export function StudySamples({ gse, study, cube, sets, layers, gated }: { gse: s
               {pair && <td />}
               <td className="num">{fmtK(all)}</td>
               <td className="num">{fmtK(idx.reduce((k, i) => k + size[i], 0))}</td>
-              <td className="kd">{state(gse, all, "Download all", `Download the ${fmt(all)} cells of ${gse} in your selection, every sample`, -1)}</td>
+              <td className="kd">{state(gse, all, "Copy code", `Copy the Python line that loads the samples of ${gse} that hold your cells`, -1)}</td>
             </tr>
           </tfoot>
         )}

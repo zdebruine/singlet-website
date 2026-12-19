@@ -232,6 +232,31 @@ sub <- singlet_cells("${GSE}", n_umi_exon > 5000)`}
             </Section>
 
             {/* ── Find cells ── */}
+            <Section id="downloads" title="Get cells: whole samples, filtered on your computer">
+              <p>
+                Every sample's file downloads whole and free, and the Python and R packages keep it in a local cache. Your own computer
+                then keeps the cells you want, by cell type, sex, ancestry, UMIs or any other per-cell column, so there is no limit on
+                how many cells you take. The search page writes this code for any search, or a request you can paste into an assistant
+                that runs code on your computer, such as Claude Code or Codex.
+              </p>
+              <PyR
+                py={`import singlet
+
+adata = singlet.load(["GSM4120733", "GSM4120734"])        # whole samples, cached
+path = adata.obs["cell_type_path"].astype("string").fillna("").str.split(">").apply(set)
+keep = path.apply(lambda p: "CL:0000084" in p)              # T cells, every subtype
+keep &= adata.obs["sex_chrom"] == "female"
+adata = adata[keep.to_numpy()].copy()`}
+                r={`sce <- singlet::singlet_load(c("GSM4120733", "GSM4120734"))
+path <- strsplit(ifelse(is.na(sce$cell_type_path), "", sce$cell_type_path), ">", fixed = TRUE)
+keep <- vapply(path, function(p) "CL:0000084" %in% p, logical(1))  # T cells
+keep <- keep & sce$sex_chrom %in% "female"
+sce <- sce[, keep]`}
+              />
+              <p className="note">
+                Without an account you can load up to 100 studies a day, and up to 1,000 with one. Both are free.
+              </p>
+            </Section>
             <Section id="cells" title="Find cells and load them">
               <p>
                 The atlas cell index finds cells across every study by cell type, sex, ancestry, tissue, disease, organism and more.

@@ -142,7 +142,7 @@ describe("GET /api/usage", () => {
 
 describe("sign-in rules", () => {
   it("are one shared constant", () => {
-    expect(LIMITS).toEqual({ contrasts: { signedOut: 2, signedIn: 10 }, downloadCells: { signedOut: 100_000 } });
+    expect(LIMITS).toEqual({ contrasts: { signedOut: 2, signedIn: 10 }, downloadCells: { signedOut: 100_000 }, studiesPerDay: { signedOut: 100, signedIn: 1000 } });
   });
 
   it("a signed-out download over 100,000 cells asks for sign-in before anything runs", async () => {

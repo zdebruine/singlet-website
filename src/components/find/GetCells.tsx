@@ -1,72 +1,54 @@
 /**
- * The three ways to take the cells on the page, in a panel over it: a file to download, an AI assistant that loads them through the
- * singlet connector, or a script for Python or R. Each says what it is before it asks for anything. The panel stays mounted while it is
- * closed, so a download keeps running.
+ * Getting the cells on the page: the samples that hold them download whole and free, and the user's own computer keeps the matching
+ * cells (owner decision 2026-12-19; src/lib/local-plan.ts). Two ways, in a panel over the page: a script for Python or R, or a request
+ * for an assistant that runs code on the user's computer. Both load the same samples with the same filter. The panel says first what
+ * will happen (download whole samples, keep the matching cells locally), then what it takes (studies, samples, size, the day's cap).
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Download, Sparkles, X } from "lucide-react";
-import { readAmount } from "../../../functions/_shared/cells/amount";
+import { Download, Filter, FolderDown, Sparkles, X } from "lucide-react";
 import type { Cube, Choices, Recount } from "@/lib/cube";
 import type { Contrast } from "@/lib/contrasts";
-import { busy, runDownload, type DlState } from "@/lib/download";
-import { downloads, FILE_LAYERS, FindError, FREE_DOWNLOADS, LAYERS } from "@/lib/find-api";
-import { MCP_URL } from "@/lib/mcp-snippets";
-import { codeFor, fileAsks, groupSlugs, planDownload, type Take } from "@/lib/plan";
-import { contrastPrompt, promptFor, type SaidContrast } from "@/lib/prompt";
+import { LAYERS } from "@/lib/find-api";
+import { assistantPrompt, filterWords, planFile, planLocal, pythonCode, rCode, sizeText } from "@/lib/local-plan";
+import type { Take } from "@/lib/plan";
+import type { SaidContrast } from "@/lib/prompt";
 import { LIMITS } from "../../../functions/_shared/product-limits";
-import { UsageMeter } from "@/components/UsageMeter";
 import { Badge } from "./Contrasts";
-import { Copy, fmt, Logo, Num, pctText, Q, SearchMark } from "./parts";
+import { Copy, fmt, Logo } from "./parts";
 
-export type Way = "files" | "ai" | "code";
+export type Way = "code" | "ai";
 
-/** What each way is, in the words of someone who has used none of them. */
-export const WAYS: { key: Way; title: string; sub: string; icon: ReactNode; body: string; need: string }[] = [
-  {
-    key: "files",
-    title: "Download a file",
-    sub: "Counts and labels in a zip",
-    icon: <Download size={17} aria-hidden="true" />,
-    body: "A zip file on your computer with the gene counts, each cell's labels and what is known about its sample. Open it in Python, R, or any tool that reads 10x files.",
-    need: `Free. ${FREE_DOWNLOADS} downloads without an account.`,
-  },
-  {
-    key: "ai",
-    title: "Analyze with AI",
-    sub: "In Claude, ChatGPT or others",
-    icon: <Sparkles size={17} aria-hidden="true" />,
-    body: "Assistants such as Claude and ChatGPT can read this atlas through a connector. You add it once, then ask in plain words: the assistant loads these cells, runs the analysis and shows you the result. You do not need to write code.",
-    need: "Free with an account. Sign in with Google or GitHub when the assistant asks.",
-  },
+/** What each way is, in the words of someone who has used neither. */
+export const WAYS: { key: Way; title: string; sub: string; icon: ReactNode; body: string }[] = [
   {
     key: "code",
     title: "Load in Python or R",
-    sub: "A script for your notebook",
+    sub: "A script that filters on your computer",
     icon: (
       <span className="lg2">
         <img src="/logos/python.png" alt="" width={18} height={18} />
         <img src="/logos/r.png" alt="" width={18} height={18} />
       </span>
     ),
-    body: "A short script for your own notebook or cluster. It asks for exactly these cells, so every run gets the same ones.",
-    need: "Free with an account. The script needs an API key, which you make on your account page.",
+    body: "Paste it into a notebook or run it on a cluster. It downloads the samples whole and keeps the matching cells.",
+  },
+  {
+    key: "ai",
+    title: "Ask Claude or Codex",
+    sub: "It runs the script for you",
+    icon: <Sparkles size={17} aria-hidden="true" />,
+    body: "Paste this request into an assistant that runs code on your computer. It loads the cells, then answers your question.",
   },
 ];
 
-const ASSISTANTS = [
-  { key: "claude", label: "Claude", logo: "claude" as const, how: "In Claude, open Settings, then Connectors, then Add custom connector. Paste the address and sign in when asked." },
-  { key: "chatgpt", label: "ChatGPT", logo: "openai" as const, how: "In ChatGPT, open Settings, then Connectors, then Create (this needs developer mode). Paste the address and sign in when asked." },
-  { key: "gemini", label: "Gemini", logo: "googlegemini" as const, how: "In the Gemini command line, add the address under mcpServers in settings.json, then sign in when asked." },
-  { key: "cursor", label: "Cursor", logo: "cursor" as const, how: "In Cursor, open Settings, then MCP, then Add new server. Paste the address and sign in when asked." },
+const AGENTS = [
+  { key: "claude", label: "Claude Code", logo: "claude" as const },
+  { key: "codex", label: "Codex", logo: "openai" as const },
+  { key: "cursor", label: "Cursor", logo: "cursor" as const },
 ];
 
-const READ_LINES = {
-  python: { install: "pip install -U singlet", read: (f: string) => `adata = singlet.read_cells("${f}")`, note: "AnnData, with every cell's labels and sample facts in .obs" },
-  r: { install: 'remotes::install_github("Singlet-Bio/singlet", subdir = "r")', read: (f: string) => `sce <- singlet::read_cells("${f}")`, note: 'SingleCellExperiment; as = "seurat" for Seurat' },
-};
-
-/** A question that asks for even shares ("50,000 balanced macrophages"). */
+/** A question that asks for even shares ("50,000 balanced macrophages"): read as a sampling word, not a filter. */
 export const BALANCED = /\b(balanced?|evenly|equally|equal numbers?)\b/i;
 const plural = (n: number, one: string, many: string) => `${fmt(n)} ${n === 1 ? one : many}`;
 
@@ -75,102 +57,51 @@ interface Props {
   setOpen: (w: Way | null) => void;
   cube: Cube;
   rc: Recount;
-  /** the bar's choices, and the comparisons on the page */
   shared: Choices;
   contrasts: { x: Contrast; said: SaidContrast }[];
-  /** what a download takes: the selection, or the shown comparison's two groups */
+  /** what to take: the selection, or the shown comparison's two groups */
   takes: Take[];
-  /** the number of the shown comparison, when there are more */
   nth: number | null;
-  /** the question asked: it may say how many cells, and whether to balance them */
   question: string;
-  equalAsked?: boolean;
   signedIn: boolean;
   onSignIn: () => void;
-  gated: () => boolean;
   layers: Set<string>;
   setLayers: (f: (s: Set<string>) => Set<string>) => void;
-  /** told what a download would take as the panel stands, so the page's own button can say it */
+  /** told what the panel would load as it stands, so the page's own button can say it */
   onPlan?: (p: Planned) => void;
 }
 
-/** What the download button would take: how many cells, whether there is anything to take, and whether it needs an account. */
+/** What the page's button says: the cells, the studies they come from and their size. */
 export interface Planned {
   cells: number;
+  studies: number;
+  bytes: number;
   ok: boolean;
-  locked: boolean;
+  /** studies past the day's cap */
+  over: number;
 }
 
-export function GetCells({ open, setOpen, cube, rc, shared, contrasts, takes, nth, question, equalAsked, signedIn, onSignIn, gated, layers, setLayers, onPlan }: Props) {
+export function GetCells({ open, setOpen, cube, takes, nth, question, signedIn, onSignIn, layers, setLayers, onPlan }: Props) {
   const pair = takes.length === 2;
-  const way = open ?? "files";
-  const [tab, setTab] = useState("claude");
+  const way = open ?? "code";
   const [lang, setLang] = useState<"python" | "r">("python");
-  const [want, setWant] = useState(10000);
-  // each study the same number of cells, or every cell the same chance; and, in a comparison, as many from each group
-  const [even, setEven] = useState(false);
-  const [equal, setEqual] = useState(true);
-  useEffect(() => {
-    const said = readAmount(question).amount;
-    if (said) setWant(said);
-    setEven(BALANCED.test(question));
-  }, [question]);
-  useEffect(() => {
-    if (equalAsked) setEqual(true);
-  }, [equalAsked]);
-  const [dl, setDl] = useState<DlState>({ kind: "idle" });
-  const [done, setDone] = useState<{ names: string[]; cells: number } | null>(null);
-  // how long the first bytes have taken
-  const [waited, setWaited] = useState(0);
-  useEffect(() => {
-    setWaited(0);
-    if (dl.kind !== "getting") return;
-    const from = Date.now();
-    const t = setInterval(() => setWaited(Math.round((Date.now() - from) / 1000)), 1000);
-    return () => clearInterval(t);
-  }, [dl.kind]);
-  const abort = useRef<AbortController | null>(null);
-  useEffect(() => () => abort.current?.abort(), []);
+  const cap = signedIn ? LIMITS.studiesPerDay.signedIn : LIMITS.studiesPerDay.signedOut;
+  const plan = useMemo(() => planLocal(cube, takes, cap), [cube, takes, cap]);
+  const opts = useMemo(() => ({ modalities: [...layers] }), [layers]);
+  const ok = plan.samples.length > 0 && (!pair || plan.groups.every((g) => g.cells > 0));
+  useEffect(() => onPlan?.({ cells: plan.cells, studies: plan.studies.length, bytes: plan.bytes, ok, over: plan.over.studies }), [onPlan, plan, ok]);
 
-  const plan = useMemo(() => planDownload(cube, takes, { want, even, equal }), [cube, takes, want, even, equal]);
-  const { steps, cells: shown, sets } = plan;
-  const pos = Math.max(0, steps.findIndex((s) => s >= plan.target));
-  // any change to the selection makes the last download stale
-  useEffect(() => {
-    setDl((d) => (d.kind === "done" || d.kind === "error" ? { kind: "idle" } : d));
-  }, [plan, layers]);
-
-  const download = async () => {
-    if (gated()) return;
-    const ctl = new AbortController();
-    abort.current = ctl;
-    const names: string[] = [];
-    let cells = 0;
-    const slugs = groupSlugs(sets.map((s) => s.name ?? ""));
-    try {
-      for (const [i, s] of sets.entries()) {
-        const r = await runDownload(s.parts, [...layers], ctl.signal, setDl, sets.length > 1 ? slugs[i] : undefined);
-        if (r.kind !== "done") throw new Error("The download stopped.");
-        names.push(r.name);
-        cells += r.cells;
-        if (i === sets.length - 1) setDl(r);
-      }
-      downloads.bump();
-      setDone({ names, cells });
-    } catch (e) {
-      if ((e as Error).name === "AbortError") setDl({ kind: "idle" });
-      else {
-        const code = e instanceof FindError ? (e.body as { error?: string } | undefined)?.error : undefined;
-        setDl({ kind: "error", message: (e as Error).message, signIn: !signedIn && (code === "allowance_used" || code === "sign_in_required") });
-      }
-    }
-  };
-
-  const prompt = useMemo(() => (contrasts.length ? contrastPrompt(cube, shared, contrasts.map((c) => c.said), { amount: shown, equal }) : promptFor(cube, shared, rc, { amount: shown })), [contrasts, cube, shared, rc, shown, equal]);
+  const code = useMemo(() => (lang === "python" ? pythonCode(plan, opts) : rCode(plan, opts)), [lang, plan, opts]);
+  const prompt = useMemo(() => assistantPrompt(plan, opts, question.trim() || null), [plan, opts, question]);
   const origin = typeof window === "undefined" || /localhost|127\.0\.0\.1/.test(window.location.origin) ? "https://singlet.bio" : window.location.origin;
-  const code = useMemo(() => codeFor(lang, fileAsks(sets), [...layers], origin), [lang, sets, layers, origin]);
-  const lines = READ_LINES[lang];
-  const files = dl.kind === "done" && done ? done.names : ["singlet_cells_….zip"];
+  const saveList = () => {
+    const blob = new Blob([planFile(plan, opts, origin)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "singlet_samples.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
 
   // the panel takes the keyboard while it is open, and gives it back
   const box = useRef<HTMLDivElement>(null);
@@ -202,70 +133,8 @@ export function GetCells({ open, setOpen, cube, rc, shared, contrasts, takes, nt
     };
   }, [isOpen]);
 
-  const langs = (
-    <div className="langs" role="radiogroup" aria-label="Language">
-      {(["python", "r"] as const).map((l) => (
-        <button key={l} type="button" role="radio" aria-checked={lang === l} onClick={() => setLang(l)}>
-          <Logo name={l} size={14} /> {l === "r" ? "R" : "Python"}
-        </button>
-      ))}
-    </div>
-  );
   const way_ = WAYS.find((w) => w.key === way)!;
-  // a large download needs an account (the server refuses it too)
-  const locked = !signedIn && shown > LIMITS.downloadCells.signedOut;
-
-  const ok = sets.length > 0;
-  useEffect(() => onPlan?.({ cells: shown, ok, locked }), [onPlan, shown, ok, locked]);
-
-  const amount = (
-    <div className="step">
-      <div className="sh">
-        <label htmlFor="amount">How many cells</label>
-        <b>
-          <Num value={shown} />
-        </b>
-      </div>
-      <input id="amount" type="range" className="one" min={0} max={steps.length - 1} value={pos} aria-valuetext={`${fmt(shown)} cells`} style={{ ["--p" as string]: `${steps.length > 1 ? (100 * pos) / (steps.length - 1) : 100}%` }} onChange={(e) => setWant(steps[Number(e.target.value)])} />
-      {pair ? (
-        <>
-          <div className="draw" role="radiogroup" aria-label="Cells from each group">
-            <label>
-              <input type="radio" name="equal" checked={equal} onChange={() => setEqual(true)} /> The same number from each group
-            </label>
-            <label>
-              <input type="radio" name="equal" checked={!equal} onChange={() => setEqual(false)} /> In proportion to the groups
-            </label>
-          </div>
-          <ul className="gs">
-            {takes.map((t, i) => (
-              <li key={i}>
-                <Badge side={i ? "b" : "a"} /> {t.name} <b>{fmt(plan.each[i] ?? 0)}</b>
-              </li>
-            ))}
-          </ul>
-          <p className="tip">{plan.sets.length === 1 ? "A column in the file names each cell's group." : "Each group is a file of its own."}</p>
-        </>
-      ) : (
-        <>
-          <div className="draw" role="radiogroup" aria-label="How the cells are drawn" hidden={rc.studies < 2}>
-            <label>
-              <input type="radio" name="draw" checked={!even} onChange={() => setEven(false)} /> Every cell the same chance
-            </label>
-            <label>
-              <input type="radio" name="draw" checked={even} onChange={() => setEven(true)} /> Balanced across studies
-            </label>
-          </div>
-          <p className="tip" hidden={!rc.cells}>
-            From {!even && <>{plural(plan.samples, "sample", "samples")} in </>}
-            {fmt(plan.studies)} of {plural(plan.of, "study", "studies")}.
-            {even ? <> About {fmt(plan.target / Math.max(1, plan.studies))} cells from each study, fewer where a study has fewer.</> : plan.studies > 1 && plan.top >= 0.25 && <> About {pctText(plan.top)} of them from the largest study.</>}
-            <Q to="/docs/search#sample" title="How the cells of a download are drawn" />
-          </p>
-        </>
-      )}
-    </div>
-  );
+  const share = plan.cells + plan.over.cells > 0 ? plan.cells / (plan.cells + plan.over.cells) : 1;
 
   return (
     <div className={`drawer${isOpen ? " open" : ""}`} aria-hidden={!isOpen} hidden={!isOpen}>
@@ -273,15 +142,55 @@ export function GetCells({ open, setOpen, cube, rc, shared, contrasts, takes, nt
       <div ref={box} className="dpanel" role="dialog" aria-modal="true" aria-labelledby="get-h" tabIndex={-1}>
         <div className="dh">
           <h2 id="get-h">
-            {pair ? nth ? `Get comparison ${nth}` : "Get this comparison" : "Get these cells"}
+            {pair ? (nth ? `Get comparison ${nth}` : "Get this comparison") : "Get these cells"}
             <small>
-              {fmt(takes.reduce((a, t) => a + t.t.cells, 0))} cells{pair ? " in both groups" : ` in ${plural(rc.studies, "study", "studies")}`}
+              {fmt(plan.cells)} cells{pair ? " in both groups" : ""} · {plural(plan.studies.length, "study", "studies")} · about {sizeText(plan.bytes)}
             </small>
           </h2>
           <button type="button" className="ibtn" aria-label="Close" onClick={() => setOpen(null)}>
             <X size={18} aria-hidden="true" />
           </button>
         </div>
+        <ol className="how" aria-label="How it works">
+          <li>
+            <FolderDown size={18} aria-hidden="true" />
+            <b>Whole samples download free</b>
+            <span>
+              {plural(plan.samples.length, "sample", "samples")}, about {sizeText(plan.bytes)}
+            </span>
+          </li>
+          <li>
+            <Filter size={18} aria-hidden="true" />
+            <b>Your computer keeps the matches</b>
+            <span>{pair ? "Each cell named by its group" : `${fmt(plan.cells)} cells`}</span>
+          </li>
+          <li>
+            <Download size={18} aria-hidden="true" />
+            <b>One file to analyze</b>
+            <span>AnnData, SingleCellExperiment or Seurat</span>
+          </li>
+        </ol>
+        {plan.over.studies > 0 ? (
+          <p className="cap warn">
+            These cells come from {plural(plan.of, "study", "studies")}. The {fmt(plan.cap)} with the most matching cells hold {Math.round(100 * share)}% of them, and you
+            can load {fmt(plan.cap)} a day{" "}
+            {signedIn ? (
+              "."
+            ) : (
+              <>
+                without an account.{" "}
+                <button type="button" className="lnk" onClick={onSignIn}>
+                  Sign in to load up to {fmt(LIMITS.studiesPerDay.signedIn)}
+                </button>
+                .
+              </>
+            )}
+          </p>
+        ) : (
+          <p className="cap">
+            Free: {fmt(LIMITS.studiesPerDay.signedOut)} studies a day, or {fmt(LIMITS.studiesPerDay.signedIn)} with an account.
+          </p>
+        )}
         <div className="ways" role="tablist" aria-label="Ways to get the cells">
           {WAYS.map((w) => (
             <button key={w.key} type="button" role="tab" id={`way-${w.key}-tab`} aria-selected={way === w.key} aria-controls="way" onClick={() => setOpen(w.key)}>
@@ -292,158 +201,90 @@ export function GetCells({ open, setOpen, cube, rc, shared, contrasts, takes, nt
         </div>
         <div className="db" role="tabpanel" id="way" aria-labelledby={`way-${way}-tab`}>
           <p className="wayi">{way_.body}</p>
-          <p className="wayn">{way_.need}</p>
-          {way === "files" && (
-            <>
-              {amount}
-              {locked && <p className="tip">Downloads of more than {fmt(LIMITS.downloadCells.signedOut)} cells need an account. It is free.</p>}
-              <button type="button" className={`go${dl.kind === "done" ? " done" : ""}`} disabled={busy(dl) || !shown || !sets.length} onClick={locked ? onSignIn : download}>
-                {dl.kind === "idle" && (locked ? <>Sign in to download {fmt(shown)} cells</> : sets.length ? <>Download {fmt(shown)} cells</> : pair ? <>Both groups need cells</> : <>No cells to download</>)}
-                {dl.kind === "error" && <>Try again</>}
-                {dl.kind === "getting" && (
-                  <>
-                    <SearchMark size={14} busy light />
-                    Finding the cells{waited >= 5 ? ` · ${waited} s` : ""}
-                    {dl.parts > 1 ? ` · file ${dl.part} of ${dl.parts}` : ""}
-                  </>
-                )}
-                {dl.kind === "downloading" && (
-                  <>
-                    Downloading{dl.parts > 1 ? ` ${dl.part} of ${dl.parts}` : ""} · {(dl.bytes / 1e6).toFixed(1)} MB
-                    <span className="bar" style={{ width: `${(100 * (dl.part - 0.5)) / dl.parts}%` }} />
-                  </>
-                )}
-                {dl.kind === "joining" && (
-                  <>
-                    <SearchMark size={14} busy light />
-                    Making one file · {Math.round(dl.share * 100)}%
-                    <span className="bar" style={{ width: `${100 * dl.share}%` }} />
-                  </>
-                )}
-                {dl.kind === "done" && done && <>✓ Downloaded {fmt(done.cells)} cells</>}
-              </button>
-              {dl.kind === "error" && (
-                <p className="err" role="alert">
-                  {dl.message}{" "}
-                  {dl.signIn && (
-                    <button type="button" className="lnk" onClick={onSignIn}>
-                      Sign in
-                    </button>
-                  )}
-                </p>
-              )}
-              <UsageMeter refreshKey={dl.kind === "done" || dl.kind === "error" ? dl.kind : ""} className="mt-3" />
-              {dl.kind === "getting" && waited >= 5 && <p className="tip">The cells are read from each sample's own file before the download starts, which can take a minute.</p>}
-              {dl.kind === "done" && done && done.cells < 0.98 * shown && (
-                <p className="tip">
-                  The samples drawn gave {fmt(done.cells)} of the {fmt(shown)} cells asked for.
-                </p>
-              )}
-              <details className="step" open={dl.kind === "done" || undefined}>
-                <summary>Open the file in Python or R</summary>
-                {langs}
-                <div className="ln">
-                  <code>{lines.install}</code>
-                  <Copy text={lines.install} />
-                </div>
-                {files.map((f) => (
-                  <div className="ln" key={f} title={lines.note}>
-                    <code>{lines.read(f)}</code>
-                    <Copy text={lines.read(f)} />
-                  </div>
+          {way === "code" && (
+            <div className="step">
+              <div className="langs" role="radiogroup" aria-label="Language">
+                {(["python", "r"] as const).map((l) => (
+                  <button key={l} type="button" role="radio" aria-checked={lang === l} onClick={() => setLang(l)}>
+                    <Logo name={l} size={14} /> {l === "r" ? "R" : "Python"}
+                  </button>
                 ))}
-                <p className="tip">
-                  {lines.note}.
-                  <Q to="/docs#cells" title="Reading the file" />
-                </p>
-              </details>
-              <details className="step">
-                <summary>What the file holds</summary>
-                <div className="layers">
-                  {LAYERS.map((l) => (
-                    <label key={l.key}>
-                      <input
-                        type="checkbox"
-                        className="ck"
-                        checked={layers.has(l.key)}
-                        onChange={() =>
-                          setLayers((s) => {
-                            const n = new Set(s);
-                            if (n.has(l.key)) {
-                              if (n.size > 1) n.delete(l.key);
-                            } else n.add(l.key);
-                            return n;
-                          })
-                        }
-                      />
-                      <span>{l.label}</span>
-                      <i>{l.gloss}</i>
-                    </label>
-                  ))}
-                </div>
-                <p className="tip">
-                  Every gene, and a folder for each kind of count.
-                  <Q to="/docs/processing#layers" title="What each layer holds" /> The Python and R packages also read, from each sample's own file: {FILE_LAYERS.join(", ")}.
-                </p>
-              </details>
-            </>
+              </div>
+              <div className="snip">
+                <Copy text={code} />
+                <pre className="fx-scroll">{code}</pre>
+              </div>
+            </div>
           )}
           {way === "ai" && (
             <>
               <div className="step">
-                <h3>1. Add singlet.bio to your assistant, once</h3>
-                <div className="langs" role="radiogroup" aria-label="Assistant">
-                  {ASSISTANTS.map((a) => (
-                    <button key={a.key} type="button" role="radio" aria-checked={tab === a.key} onClick={() => setTab(a.key)}>
+                <h3>1. Open an assistant that runs code on your computer</h3>
+                <div className="agents">
+                  {AGENTS.map((a) => (
+                    <span key={a.key}>
                       <Logo name={a.logo} size={15} /> {a.label}
-                    </button>
+                    </span>
                   ))}
                 </div>
-                <div className="ln">
-                  <code>{MCP_URL}</code>
-                  <Copy text={MCP_URL} />
-                </div>
-                <p className="tip">
-                  {ASSISTANTS.find((a) => a.key === tab)!.how}{" "}
-                  <Link to="/docs/mcp#setup" className="u">
-                    Every step
-                  </Link>
-                </p>
               </div>
               <div className="step">
                 <h3>
-                  2. Paste this request, or ask in your own words <Copy text={prompt} />
+                  2. Paste this request <Copy text={prompt} />
                 </h3>
                 <div className="box pre fx-scroll">{prompt}</div>
               </div>
-              {amount}
             </>
           )}
-          {way === "code" && (
-            <>
-              {amount}
-              <div className="step">
-                {langs}
-                <p className="tip">
-                  The script reads your API key from <code>SINGLET_API_KEY</code>:{" "}
-                  {signedIn ? (
-                    <Link to="/account" className="u">
-                      make one on your account page
-                    </Link>
-                  ) : (
-                    <button type="button" className="lnk" onClick={onSignIn}>
-                      sign in to make one
-                    </button>
-                  )}
-                  .<Q to="/docs#api-keys" title="API keys" />
-                </p>
-                <div className="snip">
-                  <Copy text={code} />
-                  <pre className="fx-scroll">{code}</pre>
-                </div>
-              </div>
-            </>
+          {pair && (
+            <ul className="gs">
+              {plan.groups.map((g, i) => (
+                <li key={i}>
+                  <Badge side={i ? "b" : "a"} /> {g.name} <b>{fmt(g.cells)}</b>
+                </li>
+              ))}
+            </ul>
           )}
+          <details className="step">
+            <summary>What the code keeps</summary>
+            <ul className="kept">
+              {plan.groups.flatMap((g) => filterWords(g.filter).map((w) => <li key={`${g.slug}-${w}`}>{pair ? `${g.name}: ${w}` : w}</li>))}
+              {plan.groups.every((g) => filterWords(g.filter).length === 0) && <li>Every cell of these samples</li>}
+            </ul>
+          </details>
+          <details className="step">
+            <summary>What to load</summary>
+            <div className="layers">
+              {LAYERS.map((l) => (
+                <label key={l.key}>
+                  <input
+                    type="checkbox"
+                    className="ck"
+                    checked={layers.has(l.key)}
+                    onChange={() =>
+                      setLayers((s) => {
+                        const n = new Set(s);
+                        if (n.has(l.key)) {
+                          if (n.size > 1) n.delete(l.key);
+                        } else n.add(l.key);
+                        return n;
+                      })
+                    }
+                  />
+                  <span>{l.label}</span>
+                  <i>{l.gloss}</i>
+                </label>
+              ))}
+            </div>
+          </details>
+          <div className="foot">
+            <button type="button" className="lnk" onClick={saveList}>
+              Save the sample list
+            </button>
+            <Link to="/docs#downloads" className="u">
+              Why whole samples
+            </Link>
+          </div>
         </div>
       </div>
     </div>

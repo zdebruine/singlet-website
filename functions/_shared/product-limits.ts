@@ -7,4 +7,7 @@ export const LIMITS = {
   contrasts: { signedOut: 2, signedIn: 10 },
   /** cells in one download (all its files together) without an account */
   downloadCells: { signedOut: 100_000 },
+  /** whole studies a person may load in a day (owner decision 2026-12-19): the matching samples download whole and are filtered on the
+   *  person's own computer */
+  studiesPerDay: { signedOut: 100, signedIn: 1000 },
 } as const;
