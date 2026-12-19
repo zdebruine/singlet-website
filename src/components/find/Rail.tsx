@@ -44,7 +44,7 @@ export interface RailProps {
   open: string | null;
   setOpen: (field: string | null) => void;
   heading: ReactNode;
-  note: ReactNode;
+  note?: ReactNode;
   hide?: string[];
   loaded: number;
   failed: boolean;
@@ -78,7 +78,7 @@ export function Rail({ cube, atlas, rc, choices, edit, tree, open, setOpen, head
       }}
     >
       <h2 className="rh">{heading}</h2>
-      <p className="rn">{note}</p>
+      {note && <p className="rn">{note}</p>}
       {FILTER_GROUPS.map((g) => (
         <section key={g.title} className="rg">
           <h3>{g.title}</h3>

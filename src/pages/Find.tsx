@@ -22,7 +22,7 @@ import { snapshotView, type Snapshot } from "@/lib/atlas-snapshot";
 import { choiceParams, choicesFrom, hasLink, withChoices } from "@/lib/choice-link";
 import { describeFields, whereToChoices, type FilterInfo } from "@/lib/choices";
 import { contrastField, contrastLimit, contrastParams, contrastsFrom, emptySide, endContrasts, fromAnswer, fromSamples, hasChoices, merge, nextContrast, readPairs, sideName, startContrast, type Contrast, type SideKey } from "@/lib/contrasts";
-import { ABSENCE, absenceLabel, Cube, estimateQc, exactQc, FIELDS, NONE, noChoices, relaxHints, type Choices, type CubeWire, type Recount, type Tally } from "@/lib/cube";
+import { Cube, estimateQc, exactQc, FIELDS, NONE, noChoices, relaxHints, type Choices, type CubeWire, type Recount, type Tally } from "@/lib/cube";
 import { offeredExamples } from "@/lib/examples";
 import { filterTree, type FilterNode } from "@/lib/filter-tree";
 import { aiSearches, ask, cellSample, downloads, FindError, FREE_AI_SEARCHES, FREE_DOWNLOADS, rangeCount, recurringSides } from "@/lib/find-api";
@@ -69,15 +69,6 @@ function useDebounced<T>(value: T, ms: number): T {
 }
 
 const plural = (n: number, one: string, many: string) => `${fmt(n)} ${n === 1 ? one : many}`;
-
-/** One field's missing cells, said as what they are: "70M cells have no tissue stated and are left out." */
-function absenceSentence(field: string, title: string, cells: number): string {
-  const t = title.toLowerCase();
-  const kind = ABSENCE[field]?.kind;
-  const n = fmtK(cells);
-  if (kind === "na") return `${n} cells are ${absenceLabel(field)} and are left out.`;
-  return `${n} cells have no ${t} ${kind === "uncalled" ? "called" : "stated"} and are left out.`;
-}
 
 /** The fields with something set in them, in the bar's order. */
 export function activeFields(c: Choices): string[] {
@@ -456,7 +447,6 @@ export default function Find() {
   // the whole atlas's counts are not the answer to a question, a comparison or a link that is still being read
   const counting = !atlasQ.error && ((!!q && !linked && waiting) || (!cube && !wholeAtlas) || (!!recurring && !q && !named && !recurringQ.error));
   // what the choices leave out because the value is missing: said once, near the total
-  const excluded = (sharedRc && !held.pairs.length ? FIELDS.filter((f) => counted.shared.out[f.key]?.has(NONE)).map((f) => ({ f, cells: (sharedRc.fields[f.key] ?? []).find((v) => v.key === NONE)?.cells ?? 0 })) : []).filter((x) => x.cells > 0).sort((a, b) => b.cells - a.cells);
   const hints = useMemo(() => (cube && sharedRc && !counted.pairs.length && sharedRc.cells === 0 ? relaxHints(cube, counted.shared) : []), [cube, sharedRc, counted]);
   const closed = (umi || genes) && cube && !scanKey && !counting;
 
@@ -574,7 +564,6 @@ export default function Find() {
                         {said?.notes?.join(" ")} {more > 0 && `${plural(more, "more comparison does", "more comparisons do")} not fit.`}
                       </p>
                     )}
-                    {q && <p className="faint">Select a term to change it in the filters, or × to remove it. Edit the description and press Return to read it again.</p>}
                   </>
                 )}
               </div>
@@ -617,7 +606,7 @@ export default function Find() {
                 note={
                   focusPair
                     ? `A choice here changes ${focus.side.toUpperCase()} only, at once.`
-                    : "A choice here applies at once. The shading behind each filter is the share of cells that have a value."
+                    : null
                 }
               />
             </div>
@@ -701,12 +690,10 @@ export default function Find() {
                   </button>
                 )}
               </div>
-              {(excluded.length > 0 || hints.length > 0 || closed || cube?.qcBasis === "estimate" || (shown && pairCounts && (!pairCounts.a.cells || !pairCounts.b.cells))) && (
+              {(hints.length > 0 || closed || cube?.qcBasis === "estimate" || (shown && pairCounts && (!pairCounts.a.cells || !pairCounts.b.cells))) && (
                 <p className="hint" aria-live="polite">
                   {cube?.qcBasis === "estimate" && "The count is an estimate until every cell has been read. "}
                   {closed && `The range of UMIs or genes is not used yet: it needs ${fmt(MAX_SCAN_SAMPLES)} samples or fewer, and there are ${fmt(inPlay.length)}. `}
-                  {excluded.slice(0, 2).map((x) => `${absenceSentence(x.f.key, x.f.title, x.cells)} `)}
-                  {excluded.length > 2 && `${excluded.length - 2} more filters leave out cells with no value. `}
                   {hints.length > 0 && (
                     <>
                       No cells match every filter. You could allow{" "}
