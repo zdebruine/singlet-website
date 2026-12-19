@@ -7,7 +7,7 @@
 .cl.hm h1,.cl.hm h2,.cl.hm h3{font-weight:400}
 .cl.hm #cell-types{--tone:color-mix(in srgb,var(--c0) var(--mix),var(--bg))}
 .cl.hm #studies{--tone:color-mix(in srgb,var(--act) var(--mix),var(--bg))}
-.cl.hm #samples{--tone:color-mix(in srgb,var(--c3) var(--mix),var(--bg))}
+.cl.hm #comparisons{--tone:color-mix(in srgb,var(--c3) var(--mix),var(--bg))}
 .cl.hm .hm-blog{--tone:color-mix(in srgb,var(--c4) calc(var(--mix) * .75),var(--bg))}
 .cl.hm .hm-thanks{--tone:color-mix(in srgb,var(--ink) calc(var(--mix) * .6),var(--bg))}
 
@@ -81,7 +81,7 @@
 .cl.hm .sd-key a:hover span,.cl.hm .sd-key a:focus-visible span{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 
 /* the studies as a flow split a step at a time: a band's color is where its samples came from, gray where a record says nothing */
-.cl.hm .sf,.cl.hm .sm{--room-fig:calc(var(--room) - 66px)}
+.cl.hm .sf,.cl.hm .vs{--room-fig:calc(var(--room) - 66px)}
 .cl.hm .k-tissue{--k:var(--c0)}
 .cl.hm .k-organoid{--k:var(--c1)}
 .cl.hm .k-stem-cell-line{--k:var(--c2)}
@@ -89,6 +89,7 @@
 .cl.hm .k-xenograft,.cl.hm .k-other{--k:var(--c4)}
 .cl.hm .k-primary-cell-culture{--k:var(--c5)}
 .cl.hm .k-none{--k:var(--co)}
+.cl.hm .k-mix{--k:var(--ink2)}
 .cl.hm .sf-crumbs{display:inline-flex;flex-wrap:wrap;align-items:baseline}
 .cl.hm .sf-crumbs i{margin:0 7px;font-style:normal;font-weight:400;color:var(--ink3)}
 .cl.hm .sf button{padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
@@ -125,24 +126,32 @@
 .cl.hm .sf-band.dim text{opacity:.5}
 .cl.hm .sf-band.on text{font-weight:600}
 .cl.hm .sf-band.on text .n{font-weight:400}
-.cl.hm .sf-band:hover text{text-decoration:underline}
+.cl.hm .sf-band:hover text,.cl.hm .sf-band.at text{text-decoration:underline}
+.cl.hm .sf-tip{pointer-events:none}
+.cl.hm .sf-tip rect{fill:var(--tone,var(--bg))}
+.cl.hm .sf-tip text{font-size:12.5px;font-weight:600;fill:var(--ink)}
+.cl.hm .sf-tip text .n{font-weight:400;fill:var(--ink2);font-variant-numeric:tabular-nums}
 
-/* the samples as nested tiles: a hue for each called ancestry, a shade for each called sex, a tile for each organ */
-.cl.hm .sm{--f:66%;--m:40%;--u:20%}
-.cl.hm .sm-fig{position:relative;height:calc(var(--room-fig) - 6px);margin:6px -4px 0}
-.cl.hm .sm-name{position:absolute;display:flex;align-items:baseline;gap:8px;overflow:hidden;font-size:13px;line-height:20px;color:var(--ink);white-space:nowrap;cursor:pointer;transition:opacity .15s}
-.cl.hm .sm-name.off{opacity:.4}
-.cl.hm .sm-name span{overflow:hidden;text-overflow:ellipsis}
-.cl.hm .sm-name em{font-size:12px;font-style:normal;color:var(--ink3);font-variant-numeric:tabular-nums}
-.cl.hm .sm-name:hover span,.cl.hm .sm-name:focus-visible span{text-decoration:underline;text-underline-offset:3px}
-.cl.hm .sm-tile{position:absolute;overflow:hidden;background:color-mix(in srgb,var(--k) var(--p),var(--tone,var(--bg)));cursor:pointer;transition:opacity .15s}
-.cl.hm .sm .x0{--p:var(--f)}
-.cl.hm .sm .x1{--p:var(--m)}
-.cl.hm .sm .x2{--p:var(--u)}
-.cl.hm .sm-tile.off{opacity:.38}
-.cl.hm .sm-tile:hover,.cl.hm .sm-tile:focus-visible{outline:1.5px solid var(--ink);outline-offset:0;z-index:1}
-.cl.hm .sm-tile span{display:block;padding:1px 5px;overflow:hidden;font-size:11.5px;line-height:15px;color:var(--ink);white-space:nowrap;text-overflow:ellipsis}
-.cl.hm .sm-key i{border-radius:1px;background:color-mix(in srgb,var(--ink) var(--p),var(--tone,var(--bg)))}
+/* the comparisons more than one study makes: the condition's cells left of the middle, the control's right, the studies between */
+.cl.hm .vs-rows{display:flex;flex-direction:column;justify-content:space-between;height:calc(var(--room-fig) - 6px);margin-top:6px;list-style:none}
+.cl.hm .vs-rows li{flex:1 1 0;min-height:0;transition:opacity .15s}
+.cl.hm .vs-rows li.off{opacity:.42}
+.cl.hm .vs-rows a{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) 104px minmax(0,1.5fr) minmax(0,1.1fr);align-items:center;column-gap:12px;height:100%;color:var(--ink);cursor:pointer}
+.cl.hm .vs-name{overflow:hidden;font-size:14px;line-height:20px;white-space:nowrap;text-overflow:ellipsis}
+.cl.hm .vs-name.vs-t{text-align:right}
+.cl.hm .vs-name.vs-r{color:var(--ink2);text-align:left}
+.cl.hm .vs-bar{display:flex;height:14px}
+.cl.hm .vs-bar.vs-t{justify-content:flex-end}
+.cl.hm .vs-bar i{display:block;height:100%;background:var(--c1)}
+.cl.hm .vs-bar.vs-r i{background:var(--co)}
+.cl.hm .vs-n{font-size:12px;line-height:20px;color:var(--ink3);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cl.hm .vs-n b{font-size:14px;font-weight:600;color:var(--ink)}
+.cl.hm .vs-rows a:hover .vs-name.vs-t,.cl.hm .vs-rows a:focus-visible .vs-name.vs-t{text-decoration:underline;text-underline-offset:3px}
+.cl.hm .vs .sd-read b i{font-style:normal;font-weight:400;color:var(--ink3)}
+.cl.hm .vs-all{color:var(--ink2);text-decoration:underline;text-decoration-color:var(--act);text-underline-offset:3px}
+.cl.hm .vs-key li{display:inline-flex;align-items:center;gap:7px;font-size:12px;line-height:22px;color:var(--ink2)}
+.cl.hm .vs-key i{border-radius:1px;background:var(--c1)}
+.cl.hm .vs-key i.vs-r{background:var(--co)}
 
 /* ── the blog: the newest posts, each under its own picture ── */
 .cl.hm .hm-blog,.cl.hm .hm-thanks{background:var(--tone,var(--bg))}
@@ -174,7 +183,6 @@
 /* on the dark ground: stronger tints, the one-color marks in white, and the logos drawn for a light ground on a white plate */
 @media (prefers-color-scheme:dark){
 :root:not([data-theme="light"]) .cl.hm{--mix:7%}
-:root:not([data-theme="light"]) .cl.hm .sm{--f:54%;--m:32%;--u:16%}
 :root:not([data-theme="light"]) .cl.hm .hm-logo img.mono{filter:invert(1)}
 :root:not([data-theme="light"]) .cl.hm .hm-logo img.day{display:none}
 :root:not([data-theme="light"]) .cl.hm .hm-logo img.night{display:block}
@@ -223,8 +231,18 @@
 .cl.hm .sf .sd-read{min-height:92px}
 .cl.hm .sf-fig{height:600px;margin-top:10px}
 .cl.hm .sf-band text{font-size:11px}
-.cl.hm .sm-fig{height:560px;margin:10px -3px 0}
+.cl.hm .vs-rows{height:auto;margin-top:10px;gap:14px}
+.cl.hm .vs-rows li{flex:none}
+.cl.hm .vs-rows a{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"tn rn" "tb rb" "n n";column-gap:2px;row-gap:3px;height:auto}
+.cl.hm .vs-name{font-size:13px;line-height:18px}
+.cl.hm .vs-name.vs-t{grid-area:tn;padding-right:8px}
+.cl.hm .vs-name.vs-r{grid-area:rn;padding-left:8px}
+.cl.hm .vs-bar.vs-t{grid-area:tb}
+.cl.hm .vs-bar.vs-r{grid-area:rb}
+.cl.hm .vs-n{grid-area:n;line-height:16px}
+.cl.hm .vs-n b{font-size:12px}
+.cl.hm .sf-tip text{font-size:11.5px}
 .cl.hm .hm-blog,.cl.hm .hm-thanks{padding:44px 0 48px}
 .cl.hm .hm-blog ul,.cl.hm .hm-orgs,.cl.hm .hm-terms{grid-template-columns:minmax(0,1fr)}
 }
-@media (prefers-reduced-motion:reduce){.cl.hm .cw-arc,.cl.hm .cw-lead,.cl.hm .cw-names li,.cl.hm .sd-key li,.cl.hm .sf-heads text,.cl.hm .sf-rib,.cl.hm .sf-band .bar,.cl.hm .sf-band text,.cl.hm .sm-name,.cl.hm .sm-tile{transition:none}.cl.hm .sf-col.in{animation:none}}
+@media (prefers-reduced-motion:reduce){.cl.hm .cw-arc,.cl.hm .cw-lead,.cl.hm .cw-names li,.cl.hm .sd-key li,.cl.hm .sf-heads text,.cl.hm .sf-rib,.cl.hm .sf-band .bar,.cl.hm .sf-band text,.cl.hm .vs-rows li{transition:none}.cl.hm .sf-col.in{animation:none}}

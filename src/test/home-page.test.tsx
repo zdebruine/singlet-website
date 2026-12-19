@@ -133,7 +133,7 @@ describe("home page", () => {
     expect(shows.map((s) => [s.id, s.querySelector(".hm-num span")?.textContent])).toEqual([
       ["cell-types", "cells"],
       ["studies", "studies"],
-      ["samples", "samples"],
+      ["comparisons", "comparisons"],
     ]);
     for (const s of shows) {
       expect(s.querySelector(".hm-num b")?.textContent).toMatch(/^\d[\d,.]*M?$/);
@@ -143,81 +143,120 @@ describe("home page", () => {
     // the first screen no longer holds them
     expect(container.querySelector("#get-started .hm-stats")).toBeNull();
     await waitFor(() => expect(container.querySelector("#studies .sf-svg")).not.toBeNull(), FIGURE_WAIT);
-    await waitFor(() => expect(container.querySelector("#samples .sm-fig")).not.toBeNull(), FIGURE_WAIT);
+    await waitFor(() => expect(container.querySelector("#comparisons .vs-rows")).not.toBeNull(), FIGURE_WAIT);
     await waitFor(() => expect(container.querySelector("#cell-types .cw")).not.toBeNull(), FIGURE_WAIT);
     // the two figures after the wheel have no controls: nothing to check, type or submit
-    expect(container.querySelector("#studies input, #samples input, #samples button")).toBeNull();
+    expect(container.querySelector("#studies input, #comparisons input, #comparisons button")).toBeNull();
     expect(container.querySelector("#studies button")).toBeNull();
   });
 
-  it("splits the studies a step at a time, keeps the bands selected, and hands the whole path to the search page", async () => {
+  it("splits the studies a step at a time, keeps what is selected whatever is pointed at, and hands the selection to the search page", async () => {
     const { container, getByTestId } = renderHome();
     await waitFor(() => expect(container.querySelector("#studies .sf-svg")).not.toBeNull(), FIGURE_WAIT);
     const sec = container.querySelector("#studies")!;
     // the headline stays the atlas's own number whatever is pointed at
     expect(sec.querySelector(".hm-num span")?.textContent).toBe("studies");
     const bands = () => [...sec.querySelectorAll("a.sf-band")] as unknown as HTMLAnchorElement[];
-    const band = (label: RegExp) => bands().find((a) => label.test(a.getAttribute("aria-label") ?? ""))!;
+    const band = (label: string) => bands().find((a) => (a.getAttribute("aria-label") ?? "").startsWith(`${label}, `))!;
+    const count = (label: string) => Number(band(label).getAttribute("aria-label")!.match(/, ([\d,]+) stud/)![1].replace(/,/g, ""));
     const read = () => sec.querySelector(".sd-read")?.textContent ?? "";
-    // at rest: the origins, and the largest one's organs flowing out of it; nothing is kept, and no path is read out
-    expect(band(/^tissue: [\d,]+ studies$/)).toBeTruthy();
-    expect(band(/^tissue, brain: \d+ studies$/)).toBeTruthy();
-    expect(band(/^origin not stated: /).getAttribute("class")).toContain("none");
+    const go = () => sec.querySelector(".sf-go")?.getAttribute("href");
+    // at rest: the origins, and the largest one's organs flowing out of it; nothing is kept, and no selection is read out
+    expect(band("origin: tissue")).toBeTruthy();
+    expect(band("organ: brain")).toBeTruthy();
+    expect(band("origin: origin not stated").getAttribute("class")).toContain("none");
     expect(sec.querySelector("a.sf-band.kept, a.sf-band.dim, .sf-go")).toBeNull();
     expect(read()).toMatch(/^Studies by originthen by organ, sex, ancestry and disease/);
-    // every band is a search of its own
     for (const a of bands()) expect(a.getAttribute("href")).toMatch(/^\/search\?f=1&(not\.)?sample_source=[^&]+(&(not\.)?tissue_general=[^&]+)?$/);
-    // pointing at a band draws its split and reads the path out, with the search for it
-    fireEvent.focus(band(/^organoid: /));
+    // pointing at a band draws its split and reads it out, with the search for it; nothing is kept by pointing
+    const tissueBrain = count("organ: brain");
+    fireEvent.focus(band("origin: organoid"));
     expect(read()).toMatch(/^organoid[\d,]+ studies · [\d.]+M cellsSearch these cells$/);
-    expect(band(/^organoid, brain: /)).toBeTruthy();
-    expect(band(/^tissue, brain: /)).toBeUndefined();
-    expect(sec.querySelector(".sf-go")?.getAttribute("href")).toBe("/search?f=1&sample_source=organoid");
-    // selecting keeps the band, and the next split can be selected in turn
-    fireEvent.click(band(/^tissue: /));
-    expect(band(/^tissue: /).getAttribute("class")).toContain("kept");
-    fireEvent.click(band(/^tissue, brain: /));
-    fireEvent.click(band(/^tissue, brain, female: /));
-    expect(read()).toMatch(/^tissue›brain›female\d+ studies · [\d.]+M cellsSearch these cellsStart over$/);
-    expect(sec.querySelectorAll("a.sf-band.kept")).toHaveLength(3);
-    expect(sec.querySelector(".sf-go")?.getAttribute("href")).toBe("/search?f=1&sample_source=tissue&tissue_general=UBERON_0000955&sex=female");
-    // the path's names lead back
+    expect(count("organ: brain")).toBeLessThan(tissueBrain);
+    expect(go()).toBe("/search?f=1&sample_source=organoid");
+    expect(sec.querySelector("a.sf-band.kept")).toBeNull();
+    // selecting keeps a band; a second band of the same column joins it, and the next column is of both together
+    fireEvent.click(band("origin: tissue"));
+    expect(band("origin: tissue").getAttribute("class")).toContain("kept");
+    expect(count("organ: brain")).toBe(tissueBrain);
+    fireEvent.click(band("origin: organoid"));
+    expect(sec.querySelectorAll("a.sf-band.kept")).toHaveLength(2);
+    expect(count("organ: brain")).toBeGreaterThan(tissueBrain);
+    expect(read()).toMatch(/^tissue \+ organoid[\d,]+ studies · [\d.]+M cellsSearch these cellsStart over$/);
+    expect(go()).toBe("/search?f=1&sample_source=tissue*organoid");
+    // what is kept does not move when another band of a kept column is pointed at
+    const both = count("organ: brain");
+    fireEvent.focus(band("origin: cell line"));
+    expect(sec.querySelectorAll("a.sf-band.kept")).toHaveLength(2);
+    expect(count("organ: brain")).toBe(both);
+    expect(read()).toMatch(/^tissue \+ organoid/);
+    // pointing looks past the last column kept, and selecting there keeps the next level
+    fireEvent.focus(band("organ: brain"));
+    expect(read()).toMatch(/^tissue \+ organoid›brain/);
+    expect(band("sex: female")).toBeTruthy();
+    fireEvent.click(band("organ: brain"));
+    fireEvent.click(band("sex: female"));
+    expect(sec.querySelectorAll("a.sf-band.kept")).toHaveLength(4);
+    expect(go()).toBe("/search?f=1&sample_source=tissue*organoid&tissue_general=UBERON_0000955&sex=female");
+    // selecting a kept band again lets it go, and the levels after it follow what is left
+    fireEvent.click(band("origin: organoid"));
+    expect(read()).toMatch(/^tissue›brain›female/);
+    expect(go()).toBe("/search?f=1&sample_source=tissue&tissue_general=UBERON_0000955&sex=female");
+    // the names in the line lead back
     fireEvent.click([...sec.querySelectorAll(".sf-crumbs button")].find((b) => b.textContent === "brain")!);
     expect(read()).toMatch(/^tissue›brain\d+ studies/);
-    expect(band(/^tissue, brain, female, /)).toBeUndefined();
+    expect(sec.querySelectorAll("a.sf-band.kept")).toHaveLength(2);
     fireEvent.click([...sec.querySelectorAll(".sd-read button")].find((b) => b.textContent === "Start over")!);
     expect(sec.querySelector("a.sf-band.kept")).toBeNull();
-    // down to a band that splits no further: selecting it is the search
-    for (const label of [/^tissue: /, /^tissue, brain: /, /^tissue, brain, female: /, /^tissue, brain, female, European: /]) fireEvent.click(band(label));
-    fireEvent.click(band(/^tissue, brain, female, European, healthy: /));
+    // a band of the last column is the search, for everything kept and the band
+    for (const label of ["origin: tissue", "organ: brain", "sex: female", "ancestry: European"]) fireEvent.click(band(label));
+    fireEvent.click(band("disease: healthy"));
     expect(getByTestId("landed").textContent).toBe("?f=1&sample_source=tissue&tissue_general=UBERON_0000955&sex=female&ancestry=HANCESTRO_0005&disease=PATO_0000461");
   }, 30000);
 
-  it("draws the samples as tiles by called ancestry, called sex and organ, and hands a tile to the search page", async () => {
+  it("says a band's name under it when the name beside it is cut or left out", async () => {
+    const { container } = renderHome();
+    await waitFor(() => expect(container.querySelector("#studies .sf-svg")).not.toBeNull(), FIGURE_WAIT);
+    const sec = container.querySelector("#studies")!;
+    const band = (label: string) => ([...sec.querySelectorAll("a.sf-band")] as unknown as HTMLAnchorElement[]).find((a) => (a.getAttribute("aria-label") ?? "").startsWith(`${label}, `))!;
+    expect(sec.querySelector(".sf-tip")).toBeNull();
+    // a name written in full needs no second saying
+    fireEvent.focus(band("origin: tissue"));
+    expect(sec.querySelector(".sf-tip")).toBeNull();
+    for (const label of ["origin: tissue", "organ: brain", "sex: female", "ancestry: European"]) fireEvent.click(band(label));
+    const cut = ([...sec.querySelectorAll("a.sf-band")] as unknown as HTMLAnchorElement[]).find((a) => /^disease: /.test(a.getAttribute("aria-label") ?? "") && /…/.test(a.querySelector("text")?.textContent ?? ""))!;
+    expect(cut).toBeTruthy();
+    fireEvent.focus(cut);
+    const full = cut.getAttribute("aria-label")!.replace(/^disease: /, "").replace(/, (\d+ stud\w+)$/, "$1");
+    expect(sec.querySelector(".sf-tip")?.textContent).toBe(full);
+    fireEvent.blur(cut);
+    expect(sec.querySelector(".sf-tip")).toBeNull();
+  }, 30000);
+
+  it("lists the comparisons more than one study makes, a condition against its control, and opens one on the search page", async () => {
     const { container, getByTestId } = renderHome();
-    await waitFor(() => expect(container.querySelector("#samples .sm-fig")).not.toBeNull(), FIGURE_WAIT);
-    const sec = container.querySelector("#samples")!;
-    expect(sec.querySelector(".hm-num span")?.textContent).toBe("samples");
-    const tiles = [...sec.querySelectorAll("a.sm-tile")] as HTMLAnchorElement[];
-    expect(tiles.length).toBeGreaterThan(100);
-    for (const a of tiles) expect(a.getAttribute("href")).toMatch(/^\/search\?f=1&ancestry=(HANCESTRO_\d+|-)&sex=(female|male|unknown\*ambiguous)(&tissue_general=(UBERON_\d+|-))?$/);
-    // the blocks are named, and a name asks for the ancestry alone
-    const blocks = [...sec.querySelectorAll("a.sm-name")] as HTMLAnchorElement[];
-    expect(blocks.map((a) => a.querySelector("span")?.textContent)).toContain("European");
-    expect(blocks[0].getAttribute("href")).toMatch(/^\/search\?f=1&ancestry=HANCESTRO_\d+$/);
-    expect([...sec.querySelectorAll(".sd-key a")].map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
-      ["female", "/search?f=1&sex=female"],
-      ["male", "/search?f=1&sex=male"],
-      ["sex not called", "/search?f=1&sex=unknown*ambiguous"],
-    ]);
-    // before anything is pointed at: what the reads add to what the studies state
-    expect(sec.querySelector(".sd-read")?.textContent).toMatch(/ancestry called for [\d.]+% of them.*state an ancestry for [\d.]+% of samples/);
-    const tile = tiles.find((a) => /^European, female, blood:/.test(a.getAttribute("aria-label") ?? ""))!;
-    fireEvent.focus(tile);
-    expect(sec.querySelector(".sd-read")?.textContent).toMatch(/^European · female · blood[\d,]+ samples · [\d.]+M cells/);
-    expect(sec.querySelectorAll("a.sm-tile:not(.off)")).toHaveLength(1);
-    fireEvent.click(tile);
-    expect(getByTestId("landed").textContent).toBe("?f=1&ancestry=HANCESTRO_0005&sex=female&tissue_general=UBERON_0000178");
+    await waitFor(() => expect(container.querySelector("#comparisons .vs-rows")).not.toBeNull(), FIGURE_WAIT);
+    const sec = container.querySelector("#comparisons")!;
+    expect(sec.querySelector(".hm-num b")?.textContent).toMatch(/^\d{1,3}(,\d{3})+$/);
+    const rows = [...sec.querySelectorAll(".vs-rows a")] as HTMLAnchorElement[];
+    expect(rows.length).toBeGreaterThanOrEqual(8);
+    for (const a of rows) {
+      expect(a.getAttribute("href")).toMatch(/^\/search\?contrast=[^&]+&hold=organism$/);
+      expect(a.getAttribute("aria-label")).toMatch(/^.+ vs .+: \d+ studies$/);
+      // both sides are drawn
+      expect(a.querySelectorAll(".vs-bar i")).toHaveLength(2);
+    }
+    // the ones made by the most studies come first
+    const studies = rows.map((a) => Number(a.querySelector(".vs-n b")?.textContent));
+    expect(studies).toEqual([...studies].sort((x, y) => y - x));
+    expect(studies[studies.length - 1]).toBeGreaterThanOrEqual(2);
+    expect(sec.querySelector(".sd-read")?.textContent).toMatch(/^A condition against its control/);
+    expect(sec.querySelector(".vs-all")?.getAttribute("href")).toBe("/contrasts");
+    fireEvent.focus(rows[0]);
+    expect(sec.querySelector(".sd-read")?.textContent).toMatch(/^.+ vs .+\d+ studies · [\d.]+[Mk] cells against [\d.]+[Mk]Select to compare these cells\.$/);
+    expect(sec.querySelectorAll(".vs-rows li.off")).toHaveLength(rows.length - 1);
+    fireEvent.click(rows[0]);
+    expect(getByTestId("landed").textContent).toBe(rows[0].getAttribute("href")!.replace("/search", ""));
   });
 
   it("lists the newest posts under their pictures, with the title Blog", async () => {

@@ -1,13 +1,14 @@
-// Refreshes src/generated/home-snapshot.json: what the home page's two figures after the wheel draw (src/lib/home-snapshot.ts),
-// counted from the atlas the search page loads. Runs in `npm run build`; a failed fetch keeps the committed file, so a build
-// never fails here.
-//   npm run snapshot:home            (SNAPSHOT_ATLAS_FILE=<decompressed atlas> reads a file instead of the network)
+// Refreshes what the home page's two figures after the wheel draw (src/lib/home-snapshot.ts):
+//   src/generated/home-flow.json        the studies' table, from the atlas the search page loads
+//   src/generated/home-contrasts.json   the comparisons more than one study makes, from /api/cells/contrast?recurring=1
+// Runs in `npm run build`; a failed fetch keeps the committed file, so a build never fails here.
+//   npm run snapshot:home     (SNAPSHOT_ATLAS_FILE=<decompressed atlas> and SNAPSHOT_CONTRASTS_FILE=<the answer, as JSON> read files instead)
 import { readFile, writeFile } from "node:fs/promises";
 import { decodeAtlas } from "../src/lib/atlas-decode";
-import { makeHomeSnapshot, type FlowNode } from "../src/lib/home-snapshot";
+import { makeHomeContrasts, makeStudyFlow } from "../src/lib/home-snapshot";
 
 const BASE = (process.env.SNAPSHOT_BASE ?? "https://singlet.bio").replace(/\/$/, "");
-const FILE = new URL("../src/generated/home-snapshot.json", import.meta.url);
+const out = (name: string) => new URL(`../src/generated/${name}`, import.meta.url);
 
 try {
   let raw: ArrayBuffer;
@@ -19,11 +20,26 @@ try {
     if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
     raw = await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   }
-  const snap = makeHomeSnapshot(decodeAtlas(raw));
-  const bands = (kids: FlowNode[]): number => kids.reduce((n, k) => n + 1 + bands(k[3] ?? []), 0);
-  if (snap.flow.kids.length < 3 || snap.donors.samples < 100) throw new Error("too little to draw");
-  await writeFile(FILE, JSON.stringify(snap) + "\n");
-  console.log(`home snapshot: ${snap.flow.studies.toLocaleString("en-US")} studies in ${bands(snap.flow.kids).toLocaleString("en-US")} bands over ${snap.flow.levels.length} levels; ${snap.donors.samples.toLocaleString("en-US")} samples by ${snap.donors.ancs.length} ancestries (${snap.index_version})`);
+  const flow = makeStudyFlow(decodeAtlas(raw));
+  if (flow.studies < 100 || flow.levels[0].options.length < 3) throw new Error("too little to draw");
+  await writeFile(out("home-flow.json"), JSON.stringify(flow) + "\n");
+  console.log(`home flow: ${flow.studies.toLocaleString("en-US")} studies in ${flow.groups.reduce((n, g) => n + g.length / 2, 0).toLocaleString("en-US")} rows of ${flow.tuples.length.toLocaleString("en-US")} kinds (${flow.index_version})`);
 } catch (e) {
-  console.warn(`home snapshot: kept the committed files (${(e as Error).message})`);
+  console.warn(`home flow: kept the committed file (${(e as Error).message})`);
+}
+
+try {
+  let answer: unknown;
+  if (process.env.SNAPSHOT_CONTRASTS_FILE) answer = JSON.parse(await readFile(process.env.SNAPSHOT_CONTRASTS_FILE, "utf8"));
+  else {
+    const res = await fetch(`${BASE}/api/cells/contrast?recurring=1&min_studies=2&limit=200`, { signal: AbortSignal.timeout(60000), headers: { Accept: "application/json" } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    answer = await res.json();
+  }
+  const contrasts = makeHomeContrasts(answer);
+  if (contrasts.rows.length < 8 || !contrasts.total) throw new Error("too little to draw");
+  await writeFile(out("home-contrasts.json"), JSON.stringify(contrasts) + "\n");
+  console.log(`home contrasts: ${contrasts.rows.length} drawn of ${contrasts.recurring.toLocaleString("en-US")} recurring; ${contrasts.total.toLocaleString("en-US")} curated in ${contrasts.studies.toLocaleString("en-US")} studies`);
+} catch (e) {
+  console.warn(`home contrasts: kept the committed file (${(e as Error).message})`);
 }

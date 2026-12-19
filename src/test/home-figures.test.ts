@@ -1,155 +1,178 @@
-// The home page's two figures after the wheel (src/components/home/StudyFlow.tsx, SampleMap.tsx) and the snapshot they draw
-// (src/lib/home-snapshot.ts). Every mark is a way to the search page, so each one's address is read back by the search page's own
-// code (src/lib/choice-link.ts) and counted by its own cube: the search finds what the figure said, and never nothing.
+// The home page's two figures after the wheel (src/components/home/StudyFlow.tsx, ContrastPairs.tsx) and what they draw from
+// (src/lib/home-snapshot.ts). Every mark is a way to the search page. The studies' selections are read back by the search page's
+// own code (src/lib/choice-link.ts) and counted by its own cube: the search finds what the figure said, and never nothing.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { atlasInputs } from "../../scripts/search-eval/cells/atlas-inputs";
-import SNAP from "@/generated/home-snapshot.json";
+import FLOW from "@/generated/home-flow.json";
+import CONTRASTS from "@/generated/home-contrasts.json";
 import { choicesFrom } from "@/lib/choice-link";
 import { Cube, type CubeWire } from "@/lib/cube";
-import { donorHref, FLOW_OTHER, flowHref, flowLabel, makeHomeSnapshot, type FlowNode, type HomeSnapshot, type StudyFlow } from "@/lib/home-snapshot";
+import { CONTRAST_ROWS, contrastHref, FLOW_OTHER, flowHref, flowTable, flowView, makeHomeContrasts, makeStudyFlow, type FlowView, type HomeContrasts, type StudyFlow } from "@/lib/home-snapshot";
 import type { AtlasWire } from "@/lib/atlas-decode";
-import { flowColumns, parts, stack } from "@/components/home/StudyFlow";
-import { sampleCount, sampleMap, squarify } from "@/components/home/SampleMap";
+import { flowLayout, parts, stack } from "@/components/home/StudyFlow";
+import { contrastBars, ROWS } from "@/components/home/ContrastPairs";
 
 const atlas = atlasInputs(readFileSync("src/test/fixtures/cell-atlas.bin.gz")).atlas as unknown as AtlasWire;
 const cube = new Cube(atlas as unknown as CubeWire);
-const built = makeHomeSnapshot(atlas);
-const live = SNAP as unknown as HomeSnapshot;
+const built = makeStudyFlow(atlas);
+const table = flowTable(built);
+const live = FLOW as unknown as StudyFlow;
+const liveTable = flowTable(live);
 /** Each address is counted by the whole cube, which takes a while when the whole suite runs at once. */
-const SLOW = 60000;
+const SLOW = 120000;
 /** What the search page counts at an address. */
 const ask = (href: string) => {
-  expect(href).toMatch(/^\/search\?f=1&/);
+  expect(href).toMatch(/^\/search\?f=1(&(not\.)?(sample_source|tissue_general|sex|ancestry|disease)=[^&]+)*$/);
   return cube.tally(choicesFrom(cube, new URLSearchParams(href.split("?")[1])));
 };
-
-/** Every path of a flow, from each first band down to each leaf. */
-function paths(flow: StudyFlow): number[][] {
-  const out: number[][] = [];
-  const walk = (kids: FlowNode[], at: number[]) =>
-    kids.forEach((k, i) => {
-      out.push([...at, i]);
-      if (k[3]) walk(k[3], [...at, i]);
-    });
-  walk(flow.kids, []);
-  return out;
+/** A repeatable stream of numbers below one. */
+function dice(seed: number) {
+  let x = seed;
+  return () => ((x = (x * 1664525 + 1013904223) % 4294967296) / 4294967296);
 }
-const nodeAt = (flow: StudyFlow, path: number[]) => path.reduce<FlowNode[]>((kids, i, d) => (d === path.length - 1 ? [kids[i]] : (kids[i][3] ?? [])), flow.kids)[0];
-/** A flow as it should be, whatever atlas it was counted from. */
-function soundFlow(flow: StudyFlow) {
-  expect(flow.levels.map((l) => l.field)).toEqual(["sample_source", "tissue_general", "sex", "ancestry", "disease"]);
-  for (const l of flow.levels) expect(l.options[0].label).toMatch(/not (stated|called)$/);
-  const all = paths(flow);
-  expect(all.length).toBeGreaterThan(flow.kids.length);
-  const pattern = /^\/search\?f=1(&(not\.)?(sample_source|tissue_general|sex|ancestry|disease)=[^&]+){1,5}$/;
-  for (const p of all) {
-    const [o, studies, cells, kids] = nodeAt(flow, p);
-    // never an empty band, and never a search for nothing
-    expect(studies).toBeGreaterThan(0);
-    expect(cells).toBeGreaterThan(0);
-    expect(o === FLOW_OTHER || o < flow.levels[p.length - 1].options.length).toBe(true);
-    expect(flowLabel(flow, p.length - 1, [o, studies, cells])).toBeTruthy();
-    const href = flowHref(flow, p);
-    expect(href).toMatch(pattern);
-    expect([...new URLSearchParams(href.split("?")[1]).keys()]).toHaveLength(p.length + 1);
-    if (kids) {
-      // a split never loses a study, and a band never holds more than the one it splits
-      expect(kids.length).toBeGreaterThan(0);
-      expect(kids.reduce((n, k) => n + k[1], 0)).toBeGreaterThanOrEqual(studies);
-      for (const k of kids) expect(k[1]).toBeLessThanOrEqual(studies);
-      expect(Math.abs(kids.reduce((n, k) => n + k[2], 0) - cells)).toBeLessThanOrEqual(kids.length);
-      // the values with a name come first, then the small ones together, then "not stated"
-      const order = kids.map((k) => (k[0] === 0 ? 2 : k[0] === FLOW_OTHER ? 1 : 0));
-      expect(order).toEqual([...order].sort());
-      expect(new Set(kids.map((k) => k[0])).size).toBe(kids.length);
-    }
+/** A selection made the way a visitor could: at each level some of the bands drawn, until a level is left alone. */
+function wander(flow: StudyFlow, t: ReturnType<typeof flowTable>, seed: number): FlowView {
+  const roll = dice(seed);
+  const picks: number[][] = [];
+  for (let d = 0; d < flow.levels.length; d++) {
+    const bands = flowView(t, flow, picks).columns[d]?.bands ?? [];
+    if (!bands.length || (d > 0 && roll() < 0.25)) break;
+    const want = 1 + Math.floor(roll() * Math.min(3, bands.length));
+    const mine = new Set<number>();
+    while (mine.size < want) mine.add(bands[Math.floor(roll() * bands.length)].key);
+    picks.push([...mine]);
   }
-  return all;
+  return flowView(t, flow, picks);
+}
+/** A view as it should be, whatever table it was counted from. */
+function sound(flow: StudyFlow, v: FlowView) {
+  expect(v.studies).toBeGreaterThan(0);
+  expect(v.cells).toBeGreaterThan(0);
+  expect(v.columns.length).toBe(Math.min(flow.levels.length, v.picks.length + 1));
+  v.columns.forEach((col, d) => {
+    expect(col.bands.length).toBeGreaterThan(0);
+    for (const b of col.bands) {
+      // never an empty band
+      expect(b.studies).toBeGreaterThan(0);
+      expect(b.cells).toBeGreaterThan(0);
+      expect(b.label).toBeTruthy();
+    }
+    // the values with a name come first, then the small ones together, then "not stated"
+    const order = col.bands.map((b) => (b.key === 0 ? 2 : b.key === FLOW_OTHER ? 1 : 0));
+    expect(order).toEqual([...order].sort());
+    expect(new Set(col.bands.map((b) => b.key)).size).toBe(col.bands.length);
+    if (d > 0) {
+      // every band is reached from a selected band of the column before, and by no fewer studies than it has
+      const from = new Set(v.picks[d - 1].map((k) => v.columns[d - 1].bands.findIndex((b) => b.key === k)));
+      col.bands.forEach((b, j) => {
+        const into = v.links[d].filter((l) => l.to === j);
+        expect(into.length).toBeGreaterThan(0);
+        for (const l of into) expect(from.has(l.from)).toBe(true);
+        expect(into.reduce((n, l) => n + l.studies, 0)).toBeGreaterThanOrEqual(b.studies);
+        for (const l of into) expect(l.studies).toBeLessThanOrEqual(b.studies);
+      });
+    }
+  });
 }
 
-describe("home snapshot: the studies", () => {
-  const f = built.flow;
-
-  it("splits every study with cells by origin, then organ, sex, ancestry and disease", () => {
+describe("the studies' flow, counted from the fixture atlas", () => {
+  it("holds every study with cells, and splits them first by origin", () => {
     const whole = cube.tally(choicesFrom(cube, new URLSearchParams("f=1")));
-    expect(f.studies).toBe(whole.studies);
-    expect(f.cells).toBe(Math.round(whole.cells));
-    expect(f.kids.reduce((n, k) => n + k[1], 0)).toBeGreaterThanOrEqual(f.studies);
-    soundFlow(f);
+    expect(built.studies).toBe(whole.studies);
+    expect(built.cells).toBe(Math.round(whole.cells));
+    expect(built.levels.map((l) => l.field)).toEqual(["sample_source", "tissue_general", "sex", "ancestry", "disease"]);
+    for (const l of built.levels) expect(l.options[0].label).toMatch(/not (stated|called)$/);
+    const rest = flowView(table, built, []);
+    expect([rest.studies, rest.cells, rest.picks, rest.columns.length]).toEqual([built.studies, built.cells, [], 1]);
+    sound(built, rest);
   });
 
   it(
-    "hands each path to a search that finds exactly the studies and cells the band says",
+    "counts each band as a search for it does: one band at a time, down every level",
     () => {
-      const all = paths(f);
-      // every band of the first two levels, every band of small values together, and one path in nine of the rest
-      const some = all.filter((p, i) => p.length <= 2 || nodeAt(f, p)[0] === FLOW_OTHER || i % 9 === 0).slice(0, 260);
-      expect(some.length).toBeGreaterThan(20);
-      expect(some.some((p) => nodeAt(f, p)[0] === FLOW_OTHER)).toBe(true);
-      expect(some.some((p) => p.length === f.levels.length)).toBe(true);
-      for (const p of some) {
-        const node = nodeAt(f, p);
-        const t = ask(flowHref(f, p));
-        expect([flowHref(f, p), t.studies, Math.round(t.cells)]).toEqual([flowHref(f, p), node[1], node[2]]);
-      }
+      let asked = 0;
+      // each band of the first column, each band under it, and one band in three of each level after
+      const walk = (picks: number[][], d: number) => {
+        const v = flowView(table, built, picks);
+        if (d >= built.levels.length) return;
+        v.columns[d].bands.forEach((b, i) => {
+          if (d > 1 && (i + d + picks[0][0]) % 3) return;
+          const next = flowView(table, built, [...picks, [b.key]]);
+          const t = ask(flowHref(built, next));
+          asked++;
+          expect([flowHref(built, next), t.studies, Math.round(t.cells)]).toEqual([flowHref(built, next), b.studies, Math.round(b.cells)]);
+          expect([next.studies, next.cells]).toEqual([b.studies, b.cells]);
+          if (asked < 150) walk([...picks, [b.key]], d + 1);
+        });
+      };
+      walk([], 0);
+      expect(asked).toBeGreaterThan(40);
     },
     SLOW,
   );
+
+  it(
+    "counts several bands of a level together, and levels together, as a search for the whole selection does",
+    () => {
+      const seen = new Set<string>();
+      let many = 0;
+      let others = 0;
+      for (let seed = 1; seed <= 90; seed++) {
+        const v = wander(built, table, seed);
+        const href = flowHref(built, v);
+        if (seen.has(href)) continue;
+        seen.add(href);
+        sound(built, v);
+        if (v.picks.some((p) => p.length > 1)) many++;
+        if (v.picks.some((p) => p.includes(FLOW_OTHER))) others++;
+        const t = ask(href);
+        expect([href, t.studies, Math.round(t.cells)]).toEqual([href, v.studies, Math.round(v.cells)]);
+      }
+      expect(seen.size).toBeGreaterThan(50);
+      expect(many).toBeGreaterThan(25);
+      expect(others).toBeGreaterThan(5);
+    },
+    SLOW,
+  );
+
+  it("asks for several values by name, and for the small ones together as all but the bands left out", () => {
+    const col = flowView(table, built, []).columns[0];
+    const named = col.bands.filter((b) => b.key > 0);
+    expect(named.length).toBeGreaterThan(1);
+    const two = flowView(table, built, [[named[0].key, named[1].key]]);
+    expect(flowHref(built, two)).toBe(`/search?${new URLSearchParams({ f: "1", sample_source: [named[0], named[1]].map((b) => built.levels[0].options[b.key].tokens[0]).join("*") })}`);
+    // a study with samples of both counts once
+    expect(two.studies).toBeLessThanOrEqual(named[0].studies + named[1].studies);
+    expect(two.studies).toBeGreaterThanOrEqual(Math.max(named[0].studies, named[1].studies));
+    expect(two.cells).toBe(named[0].cells + named[1].cells);
+    // a selection keeps only bands that are drawn, and nothing after a level left empty
+    expect(flowView(table, built, [[99999], [named[0].key]]).picks).toEqual([]);
+    expect(flowView(table, built, [[named[0].key, 99999]]).picks).toEqual([[named[0].key]]);
+  });
 });
 
-describe("home snapshot: the samples", () => {
-  const d = built.donors;
-
-  it("counts every sample with cells in exactly one tile", () => {
-    expect(d.tiles.reduce((n, t) => n + t[3], 0)).toBe(d.samples);
-    expect(d.samples).toBe(cube.tally(choicesFrom(cube, new URLSearchParams("f=1"))).samples);
-    expect(d.ancs[d.ancs.length - 1].tokens).toEqual(["-"]);
-    expect(d.organs[0].tokens).toEqual(["-"]);
-  });
-
-  it("hands each tile, ancestry and sex to a search that finds the cells it says, and never none", () => {
-    for (const [a, s, o, n, cells] of d.tiles) {
-      expect(n).toBeGreaterThan(0);
-      const t = ask(donorHref(d, { a, s, o }));
-      expect(t.cells).toBeGreaterThan(0);
-      if (o >= 0) expect(Math.round(t.cells)).toBe(cells);
-      else expect(donorHref(d, { a, s, o })).toBe(donorHref(d, { a, s }));
+describe("the committed table of studies", () => {
+  it("is the current shape, lean, with something to search behind every band", () => {
+    expect(live.levels.map((l) => l.field)).toEqual(["sample_source", "tissue_general", "sex", "ancestry", "disease"]);
+    expect(live.groups).toHaveLength(live.studies);
+    expect(liveTable.n).toBeLessThan(40000);
+    expect(JSON.stringify(live).length).toBeLessThan(400000);
+    expect(liveTable.cells.reduce((p, q) => p + q, 0)).toBe(live.cells);
+    const rest = flowView(liveTable, live, []);
+    expect(rest.studies).toBe(live.studies);
+    expect(rest.columns[0].bands.length).toBeGreaterThanOrEqual(3);
+    sound(live, rest);
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 200; seed++) {
+      const v = wander(live, liveTable, seed);
+      sound(live, v);
+      const href = flowHref(live, v);
+      expect(href).toMatch(/^\/search\?f=1(&(not\.)?(sample_source|tissue_general|sex|ancestry|disease)=[^&]+)*$/);
+      expect([...new URLSearchParams(href.split("?")[1]).keys()].length).toBeLessThanOrEqual(v.picks.length + 1);
+      seen.add(href);
     }
-    d.ancs.forEach((_, a) =>
-      d.sexes.forEach((__, s) => {
-        expect(Math.round(ask(donorHref(d, { a, s })).cells)).toBe(d.cells[a][s]);
-      }),
-    );
-    d.ancs.forEach((_, a) => expect(Math.round(ask(donorHref(d, { a })).cells)).toBe(d.cells[a].reduce((p, q) => p + q, 0)));
-    d.sexes.forEach((_, s) => expect(Math.round(ask(donorHref(d, { s })).cells)).toBe(d.cells.reduce((p, row) => p + row[s], 0)));
-  }, SLOW);
-});
-
-describe("the committed snapshot", () => {
-  it("is the current shape, with something to search behind every mark", () => {
-    const all = soundFlow(live.flow);
-    expect(live.flow.kids.length).toBeGreaterThanOrEqual(3);
-    expect(all.some((p) => p.length === live.flow.levels.length)).toBe(true);
-    // lean: a few thousand bands at most
-    expect(all.length).toBeLessThan(4000);
-    const d = live.donors;
-    expect(d.tiles.reduce((n, t) => n + t[3], 0)).toBe(d.samples);
-    for (const [a, s, o, n, cells] of d.tiles) {
-      expect(n).toBeGreaterThan(0);
-      if (o >= 0) expect(cells).toBeGreaterThan(0);
-      expect(d.cells[a][s]).toBeGreaterThan(0);
-      expect(donorHref(d, { a, s, o })).toMatch(/^\/search\?f=1&ancestry=[\w-]+&sex=[\w*]+(&tissue_general=[\w-]+)?$/);
-    }
-  });
-
-  it("adds a choice up from its tiles", () => {
-    const d = live.donors;
-    expect(sampleCount({}).samples).toBe(d.samples);
-    expect(d.ancs.reduce((n, _, a) => n + sampleCount({ a }).samples, 0)).toBe(d.samples);
-    expect(d.sexes.reduce((n, _, s) => n + sampleCount({ s }).samples, 0)).toBe(d.samples);
-    const [a, s, o, n, cells] = d.tiles.find((t) => t[2] > 0)!;
-    expect(sampleCount({ a, s, o })).toEqual({ samples: n, cells });
+    expect(seen.size).toBeGreaterThan(100);
   });
 });
 
@@ -178,58 +201,99 @@ describe("the flow's layout", () => {
     ]);
   });
 
-  it("draws the first split, and one more column for each band on the path that splits", () => {
-    const f = live.flow;
-    expect(flowColumns(f, [], 400, 5, 14).map((c) => c.kids)).toEqual([f.kids]);
-    const deep: number[] = [];
-    for (let kids: FlowNode[] | undefined = f.kids; kids; kids = kids[deep[deep.length - 1]][3]) deep.push(Math.max(0, kids.findIndex((k) => k[3])));
-    const cols = flowColumns(f, deep, 400, 5, 14);
-    expect(cols.length).toBeGreaterThan(2);
-    cols.forEach((c, d) => {
-      expect(c.d).toBe(d);
-      expect(c.spans).toHaveLength(c.kids.length);
-      expect(c.spans[c.spans.length - 1][1]).toBeCloseTo(400, 6);
-      // each band's ribbon leaves the band it splits: the whole figure first, then the band on the path
-      const out = d === 0 ? [0, 400] : cols[d - 1].spans[deep[d - 1]];
-      expect(c.from[0][0]).toBeCloseTo(out[0], 6);
-      expect(c.from[c.from.length - 1][1]).toBeCloseTo(out[1], 6);
+  it("draws a ribbon from every selected band to every band it reaches, each end inside its band", () => {
+    const c0 = flowView(liveTable, live, []).columns[0].bands;
+    const c1 = flowView(liveTable, live, [[c0[0].key, c0[1].key]]).columns[1].bands;
+    const v = flowView(liveTable, live, [[c0[0].key, c0[1].key], [c1[0].key]]);
+    const laid = flowLayout(v, 400, 5, 14);
+    expect(laid).toHaveLength(3);
+    // the first column flows out of the bar of all studies
+    expect(laid[0].ribbons.map((r) => r.from)).toEqual(c0.map(() => -1));
+    expect(laid[0].ribbons[0].out[0]).toBe(0);
+    expect(laid[0].ribbons[c0.length - 1].out[1]).toBeCloseTo(400, 6);
+    laid.forEach((col, d) => {
+      expect(col.spans).toHaveLength(v.columns[d].bands.length);
+      expect(col.spans[col.spans.length - 1][1]).toBeCloseTo(400, 6);
+      if (!d) return;
+      expect(col.ribbons).toHaveLength(v.links[d].length);
+      for (const r of col.ribbons) {
+        const out = laid[d - 1].spans[r.from];
+        const into = col.spans[r.to];
+        expect(r.out[0]).toBeGreaterThanOrEqual(out[0] - 1e-6);
+        expect(r.out[1]).toBeLessThanOrEqual(out[1] + 1e-6);
+        expect(r.into[0]).toBeGreaterThanOrEqual(into[0] - 1e-6);
+        expect(r.into[1]).toBeLessThanOrEqual(into[1] + 1e-6);
+        expect(r.out[1]).toBeGreaterThan(r.out[0]);
+      }
     });
+    // the second column is reached from both bands selected in the first
+    expect(new Set(laid[1].ribbons.map((r) => r.from))).toEqual(new Set([0, 1]));
+    expect(new Set(laid[2].ribbons.map((r) => r.from))).toEqual(new Set([0]));
   });
 });
 
-describe("the tiles' layout", () => {
-  it("gives each value a rectangle of its share of the frame, none outside it and none over another", () => {
-    const values = [50, 21, 12, 8, 5, 3, 1];
-    const box = { x: 10, y: 20, w: 640, h: 360 };
-    const out = squarify(values, box);
-    const total = values.reduce((p, q) => p + q, 0);
-    out.forEach((r, i) => {
-      expect(r.w * r.h).toBeCloseTo((box.w * box.h * values[i]) / total, 3);
-      expect(r.x).toBeGreaterThanOrEqual(box.x - 1e-6);
-      expect(r.y).toBeGreaterThanOrEqual(box.y - 1e-6);
-      expect(r.x + r.w).toBeLessThanOrEqual(box.x + box.w + 1e-6);
-      expect(r.y + r.h).toBeLessThanOrEqual(box.y + box.h + 1e-6);
-      for (const q of out.slice(i + 1)) expect(Math.max(0, Math.min(r.x + r.w, q.x + q.w) - Math.max(r.x, q.x)) * Math.max(0, Math.min(r.y + r.h, q.y + q.h) - Math.max(r.y, q.y))).toBeLessThan(1e-6);
+describe("the comparisons", () => {
+  const group = (key: string, kind: string, studies: number, test: number, reference: number, where: unknown = {}) => ({ key: `${key} | Homo sapiens`, kind, test: key.split(" vs ")[0], reference: key.split(" vs ")[1], studies, cells: { test, reference }, samples: { test: 3, reference: 2 }, where });
+
+  it("keeps the comparisons of a condition with its control that can be opened, the ones made by the most studies first", () => {
+    const c = makeHomeContrasts({
+      hold: ["organism"],
+      totals: { curated_contrasts: 900, studies_with_contrast: 300, recurring_contrasts: 40 },
+      basis: { facts_built_at: "2026-12-19T00:00:00Z" },
+      groups: [
+        group("asthma vs healthy", "biology", 2, 500, 400),
+        group("tumor vs adjacent normal", "biology", 9, 1000, 800),
+        group("blood vs the rest", "versus_rest", 30, 5000, 9000),
+        group("batch 1 vs batch 2", "technical", 12, 100, 100),
+        group("too many vs to open", "biology", 8, 100, 100, null),
+        group("empty vs control", "biology", 5, 0, 100),
+        group("once vs control", "biology", 1, 100, 100),
+        group("sepsis vs healthy", "biology", 2, 900, 900),
+      ],
     });
-    expect(squarify([], box)).toEqual([]);
-    expect(squarify([0, 0], box).every((r) => r.w === 0 && r.h === 0)).toBe(true);
+    expect(c.rows.map((r) => [r.test, r.studies])).toEqual([
+      ["tumor", 9],
+      ["sepsis", 2],
+      ["asthma", 2],
+    ]);
+    expect([c.total, c.studies, c.recurring, c.hold]).toEqual([900, 300, 40, "organism"]);
+    expect(c.rows[0]).toEqual({ key: "tumor vs adjacent normal | Homo sapiens", test: "tumor", reference: "adjacent normal", studies: 9, cells: [1000, 800], samples: [3, 2] });
+    expect(contrastHref(c, c.rows[0])).toBe("/search?contrast=tumor+vs+adjacent+normal+%7C+Homo+sapiens&hold=organism");
+    expect(makeHomeContrasts({}).rows).toEqual([]);
   });
 
-  it("lays every tile inside its ancestry's block, on a wide screen and a narrow one", () => {
-    for (const [w, h] of [
-      [1300, 520],
-      [350, 560],
-    ]) {
-      const blocks = sampleMap(live.donors, w, h);
-      expect(blocks.map((b) => b.a).sort()).toEqual(live.donors.ancs.map((_, a) => a));
-      expect(blocks.reduce((n, b) => n + b.tiles.length, 0)).toBe(live.donors.tiles.length);
-      for (const b of blocks)
-        for (const t of b.tiles) {
-          expect(t.x).toBeGreaterThanOrEqual(b.x - 1e-6);
-          expect(t.y).toBeGreaterThanOrEqual(b.y + b.head - 1e-6);
-          expect(t.x + t.w).toBeLessThanOrEqual(b.x + b.w + 1e-6);
-          expect(t.y + t.h).toBeLessThanOrEqual(b.y + b.h + 1e-6);
-        }
+  it("commits comparisons with cells on both sides behind every row, under the address /contrasts uses", () => {
+    const c = CONTRASTS as unknown as HomeContrasts;
+    expect(c.rows.length).toBeGreaterThanOrEqual(ROWS.wide);
+    expect(c.rows.length).toBeLessThanOrEqual(CONTRAST_ROWS);
+    expect(c.total).toBeGreaterThan(c.recurring);
+    expect(c.recurring).toBeGreaterThanOrEqual(c.rows.length);
+    expect(new Set(c.rows.map((r) => r.key)).size).toBe(c.rows.length);
+    for (const r of c.rows) {
+      // never a comparison with an empty side, or one a single study makes
+      expect(r.studies).toBeGreaterThanOrEqual(2);
+      expect(Math.min(...r.cells)).toBeGreaterThan(0);
+      expect(Math.min(...r.samples)).toBeGreaterThan(0);
+      expect(r.key).toMatch(/ vs .+ \| /);
+      expect(r.test && r.reference).toBeTruthy();
+      const p = new URLSearchParams(contrastHref(c, r).split("?")[1]);
+      expect([...p.keys()]).toEqual(["contrast", "hold"]);
+      expect([p.get("contrast"), p.get("hold")]).toEqual([r.key, c.hold]);
+    }
+    expect(c.rows.map((r) => r.studies)).toEqual([...c.rows.map((r) => r.studies)].sort((x, y) => y - x));
+  });
+
+  it("draws each side as its share of the longest side shown", () => {
+    const c = CONTRASTS as unknown as HomeContrasts;
+    for (const count of [ROWS.wide, ROWS.narrow]) {
+      const bars = contrastBars(c.rows, count);
+      expect(bars).toHaveLength(count);
+      expect(Math.max(...bars.flatMap((b) => [b.test, b.reference]))).toBe(1);
+      for (const b of bars) {
+        expect(b.test).toBeGreaterThan(0);
+        expect(b.reference).toBeGreaterThan(0);
+        expect(b.test / b.reference).toBeCloseTo(b.row.cells[0] / b.row.cells[1], 9);
+      }
     }
   });
 });
