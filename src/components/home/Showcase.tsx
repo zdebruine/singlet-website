@@ -2,10 +2,10 @@ import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 
 /**
  * One section of the home page, a browser high: one of the atlas's numbers as its headline, a line that says what the figure
- * shows, a short caption, and the figure. The figure's code and data are fetched only once the section is near the window, so the
+ * shows, and the figure. The figure's code and data are fetched only once the section is near the window, so the
  * page opens on the first screen alone.
  */
-export function Showcase({ id, number, unit, title, caption, children }: { id: string; number: string; unit: string; title: string; caption: ReactNode; children: ReactNode }) {
+export function Showcase({ id, number, unit, title, children }: { id: string; number: string; unit: string; title: string; children: ReactNode }) {
   const ref = useRef<HTMLElement | null>(null);
   const [near, setNear] = useState(false);
   useEffect(() => {
@@ -30,7 +30,6 @@ export function Showcase({ id, number, unit, title, caption, children }: { id: s
           </p>
           <div>
             <h2 id={`${id}-h`}>{title}</h2>
-            <p>{caption}</p>
           </div>
         </header>
         <div className="hm-fig">{near ? <Suspense fallback={wait}>{children}</Suspense> : wait}</div>

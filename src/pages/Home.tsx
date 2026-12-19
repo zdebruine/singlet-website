@@ -21,13 +21,12 @@ import "@/styles/home.css";
 // The home page. The first screen holds the three ways in, in the order they matter: add singlet.bio to an AI assistant, describe
 // cells in the search page's own field (src/components/find/Clearing.tsx, which changes nothing while you type and hands the
 // description to /search on Return), or install the Python or R package. The next three screens each lead with one of the atlas's
-// numbers: its cells over the wheel of cell types, its studies over the conditions that share them, its samples over the controls
-// that narrow them. The last two are tools: what is chosen in them is handed to /search. Then the blog, who supported the work,
-// the license and the citation.
+// numbers: its cells over the wheel of cell types, its studies as a flow split a step at a time, its samples as tiles nested by called
+// ancestry, called sex and organ. Every mark in the three is a way to /search. Then the blog, who supported the work, the license and the citation.
 
 const CellWheel = lazy(() => import("@/components/home/CellWheel"));
-const ConditionNet = lazy(() => import("@/components/home/ConditionNet"));
-const SampleFilter = lazy(() => import("@/components/home/SampleFilter"));
+const StudyFlow = lazy(() => import("@/components/home/StudyFlow"));
+const SampleMap = lazy(() => import("@/components/home/SampleMap"));
 
 /** The assistants docs/mcp has steps for, each under the mark people know it by and linked to its own section there. */
 export const ASSISTANTS: { mark: MarkName; name: string; anchor: string }[] = [
@@ -110,9 +109,6 @@ const Home = () => {
   const nav = useNavigate();
   const stats = useCorpusStats();
   const [text, setText] = useState("");
-  // what each figure's controls have narrowed its number to; null while everything is selected, when the atlas's own total shows
-  const [studies, setStudies] = useState<number | null>(null);
-  const [samples, setSamples] = useState<number | null>(null);
   const [vocab, loadVocab] = useVocab();
   const submit = () => {
     const q = text.trim();
@@ -177,29 +173,26 @@ const Home = () => {
             number={stats ? millions(stats.cells_in_files) : "–"}
             unit="cells"
             title="Every cell is labeled the same way, whatever study it came from."
-            caption="Each arc is a cell type, as wide as the cells called as it. General types sit in the inner ring and specific ones outside them. Select an arc to search for those cells."
           >
             <CellWheel />
           </Showcase>
 
           <Showcase
-            id="conditions"
-            number={studies !== null ? fmt(studies) : stats ? fmt(stats.studies_with_files) : "–"}
-            unit={studies !== null ? (studies === 1 ? "study in your selection" : "studies in your selection") : "studies"}
-            title="Choose conditions that share studies, then search their cells."
-            caption="Each circle is a disease or a kind of perturbation, sized by its cells, and a line joins two that appear in the same study. Select circles and narrow the lists: the count is the studies with a sample that fits all of it. Lines come from shared studies, not from curated case-control contrasts."
+            id="studies"
+            number={stats ? fmt(stats.studies_with_files) : "–"}
+            unit="studies"
+            title="Every study can be narrowed by origin, organ, sex, ancestry and disease."
           >
-            <ConditionNet onCount={setStudies} />
+            <StudyFlow />
           </Showcase>
 
           <Showcase
             id="samples"
-            number={samples !== null ? fmt(samples) : stats ? fmt(stats.samples_in_files) : "–"}
-            unit={samples !== null ? (samples === 1 ? "sample in your selection" : "samples in your selection") : "samples"}
-            title="Narrow the samples by age, sex, ancestry and source."
-            caption="Everything starts selected. Leave a value out and every count updates to the samples that fit all the controls at once. A sample counts under the sex and ancestry called for most of its cells, and its age is the one the study stated."
+            number={stats ? fmt(stats.samples_in_files) : "–"}
+            unit="samples"
+            title="Every sample's sex and ancestry are called from its own reads."
           >
-            <SampleFilter onCount={setSamples} />
+            <SampleMap />
           </Showcase>
 
           <BlogList />
