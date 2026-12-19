@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import { Mark, type MarkName } from "@/components/Marks";
 import { Clearing } from "@/components/find/Clearing";
 import { Copy, fmt } from "@/components/find/parts";
+import { BlogList } from "@/components/home/BlogList";
 import { Showcase } from "@/components/home/Showcase";
 import { useCorpusStats } from "@/components/site/kit";
 import { PY_INSTALL, R_INSTALL } from "@/lib/install-snippets";
@@ -17,14 +18,16 @@ import "@/styles/clearing-shared.css";
 import "@/styles/clearing.css";
 import "@/styles/home.css";
 
-// The home page, in four screens. The first holds the three ways in, in the order they matter: add singlet.bio to an AI assistant,
-// describe cells in the search page's own field (src/components/find/Clearing.tsx, which changes nothing while you type and hands
-// the description to /search on Return), or install the Python or R package. The next three each show the atlas itself in one
-// figure, drawn from its own counts and fetched when the visitor reaches it. Then who supported the work, the license and the citation.
+// The home page. The first screen holds the three ways in, in the order they matter: add singlet.bio to an AI assistant, describe
+// cells in the search page's own field (src/components/find/Clearing.tsx, which changes nothing while you type and hands the
+// description to /search on Return), or install the Python or R package. The next three screens each lead with one of the atlas's
+// numbers: its cells over the wheel of cell types, its studies over the conditions that share them, its samples over the controls
+// that narrow them. The last two are tools: what is chosen in them is handed to /search. Then the blog, who supported the work,
+// the license and the citation.
 
 const CellWheel = lazy(() => import("@/components/home/CellWheel"));
 const ConditionNet = lazy(() => import("@/components/home/ConditionNet"));
-const LifePyramid = lazy(() => import("@/components/home/LifePyramid"));
+const SampleFilter = lazy(() => import("@/components/home/SampleFilter"));
 
 /** The assistants docs/mcp has steps for, each under the mark people know it by and linked to its own section there. */
 export const ASSISTANTS: { mark: MarkName; name: string; anchor: string }[] = [
@@ -64,15 +67,11 @@ function useVocab(): [readonly string[], () => void] {
   return [vocab, load];
 }
 
-/** One way in: its name in the column the search page gives its filters, the way itself beside it. */
-function Way({ title, children, className = "" }: { title: string; children: ReactNode; className?: string }) {
-  return (
-    <div className={`hm-way ${className}`}>
-      <p className="hm-way-t">{title}</p>
-      <div>{children}</div>
-    </div>
-  );
-}
+/** The two languages the package comes in, each under its own logo (public/logos), with the line that installs it. */
+const LANGUAGES = [
+  { name: "Python", logo: "/logos/python.png", line: PY_INSTALL },
+  { name: "R", logo: "/logos/r.png", line: R_INSTALL },
+];
 
 const THANKS: { name: string; logo: ReactNode; href: string; text: ReactNode }[] = [
   {
@@ -111,6 +110,9 @@ const Home = () => {
   const nav = useNavigate();
   const stats = useCorpusStats();
   const [text, setText] = useState("");
+  // what each figure's controls have narrowed its number to; null while everything is selected, when the atlas's own total shows
+  const [studies, setStudies] = useState<number | null>(null);
+  const [samples, setSamples] = useState<number | null>(null);
   const [vocab, loadVocab] = useVocab();
   const submit = () => {
     const q = text.trim();
@@ -123,7 +125,7 @@ const Home = () => {
         <main>
           <section id="get-started" className="hm-sec hm-hero" aria-label="Ways to use singlet.bio">
             <div className="frame hm-hero-in">
-              <Way title="In your AI assistant" className="hm-ai">
+              <div className="hm-ai">
                 <h1>Ask your AI assistant for cells.</h1>
                 <p className="hm-lede">
                   singlet.bio is public human single-cell RNA-seq from GEO, reprocessed and labeled with one pipeline. Add it to your assistant to search the studies, compare groups, and load the cells.
@@ -143,58 +145,37 @@ const Home = () => {
                   <code>{MCP_URL}</code>
                   <Copy text={MCP_URL} />
                 </p>
-              </Way>
+              </div>
 
-              <Way title="In your browser" className="hm-ask">
-                <div className="hm-field" onFocus={loadVocab}>
-                  <Clearing value={text} asked="" onChange={setText} onSubmit={submit} vocab={touchOnly() ? NO_WORDS : vocab} />
-                  <div className="under">
-                    <p className="hm-key">Press Return to search.</p>
-                    <button type="button" className="hm-go lnk" onClick={submit} disabled={!text.trim()}>
-                      Search
-                    </button>
-                  </div>
+              <div className="hm-field" onFocus={loadVocab}>
+                <Clearing value={text} asked="" onChange={setText} onSubmit={submit} vocab={touchOnly() ? NO_WORDS : vocab} />
+                <div className="under">
+                  <p className="hm-key">Press Return to search.</p>
+                  <button type="button" className="hm-go lnk" onClick={submit} disabled={!text.trim()}>
+                    Search
+                  </button>
                 </div>
-              </Way>
+              </div>
 
-              <Way title="In Python or R" className="hm-code">
-                <p>
-                  <Link to="/docs#install" className="u">
-                    Python
-                  </Link>
-                  <code>{PY_INSTALL}</code>
-                  <Copy text={PY_INSTALL} />
-                </p>
-                <p>
-                  <Link to="/docs#install" className="u">
-                    R
-                  </Link>
-                  <code>{R_INSTALL}</code>
-                  <Copy text={R_INSTALL} />
-                </p>
-              </Way>
-
-              <Way title="The atlas today" className="hm-now">
-                <dl className="hm-stats">
-                  <div>
-                    <dd>{stats ? millions(stats.cells_in_files) : "–"}</dd>
-                    <dt>cells</dt>
-                  </div>
-                  <div>
-                    <dd>{stats ? fmt(stats.studies_with_files) : "–"}</dd>
-                    <dt>studies</dt>
-                  </div>
-                  <div>
-                    <dd>{stats ? fmt(stats.samples_in_files) : "–"}</dd>
-                    <dt>samples</dt>
-                  </div>
-                </dl>
-              </Way>
+              <ul className="hm-code" aria-label="Install the package">
+                {LANGUAGES.map((l) => (
+                  <li key={l.name}>
+                    <Link to="/docs#install">
+                      <img src={l.logo} alt="" width={22} height={22} />
+                      <span>{l.name}</span>
+                    </Link>
+                    <code>{l.line}</code>
+                    <Copy text={l.line} />
+                  </li>
+                ))}
+              </ul>
             </div>
           </section>
 
           <Showcase
             id="cell-types"
+            number={stats ? millions(stats.cells_in_files) : "–"}
+            unit="cells"
             title="Every cell is labeled the same way, whatever study it came from."
             caption="Each arc is a cell type, as wide as the cells called as it. General types sit in the inner ring and specific ones outside them. Select an arc to search for those cells."
           >
@@ -203,19 +184,25 @@ const Home = () => {
 
           <Showcase
             id="conditions"
-            title="Conditions that share a study can be compared directly."
-            caption="Each circle is a disease or a kind of perturbation, sized by its cells. A line joins two that appear in the same study, and most diseases join healthy donors. The lines come from which conditions share studies; curated case-control contrasts will join them once they are reviewed."
+            number={studies !== null ? fmt(studies) : stats ? fmt(stats.studies_with_files) : "–"}
+            unit={studies !== null ? (studies === 1 ? "study in your selection" : "studies in your selection") : "studies"}
+            title="Choose conditions that share studies, then search their cells."
+            caption="Each circle is a disease or a kind of perturbation, sized by its cells, and a line joins two that appear in the same study. Select circles and narrow the lists: the count is the studies with a sample that fits all of it. Lines come from shared studies, not from curated case-control contrasts."
           >
-            <ConditionNet />
+            <ConditionNet onCount={setStudies} />
           </Showcase>
 
           <Showcase
-            id="ages"
-            title="Donors span a lifetime, from infancy to past ninety."
-            caption="Cells by the donor's stated age and the sex called from each cell's own reads. Only cells whose donor has a stated age are drawn. Select a bar to search for those cells."
+            id="samples"
+            number={samples !== null ? fmt(samples) : stats ? fmt(stats.samples_in_files) : "–"}
+            unit={samples !== null ? (samples === 1 ? "sample in your selection" : "samples in your selection") : "samples"}
+            title="Narrow the samples by age, sex, ancestry and source."
+            caption="Everything starts selected. Leave a value out and every count updates to the samples that fit all the controls at once. A sample counts under the sex and ancestry called for most of its cells, and its age is the one the study stated."
           >
-            <LifePyramid />
+            <SampleFilter onCount={setSamples} />
           </Showcase>
+
+          <BlogList />
 
           <section id="cite" className="hm-thanks" aria-labelledby="thanks-h">
             <div className="frame">

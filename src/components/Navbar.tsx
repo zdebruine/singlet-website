@@ -13,7 +13,6 @@ import { cn } from "@/lib/utils";
 /** `reload`: a page served by Functions (the blog), not a route of this app, so the link loads it in full. */
 const NAV: { to: string; label: string; title?: string; wide?: boolean; reload?: boolean }[] = [
   { to: "/search", label: "Search" },
-  { to: "/explore", label: "Explore" },
   { to: "/docs", label: "Docs" },
   { to: "/blog/", label: "Blog", reload: true },
 ];
