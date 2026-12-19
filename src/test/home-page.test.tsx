@@ -67,165 +67,254 @@ function renderHome() {
   );
 }
 
-// The home page is four screens (owner, 2026-12-18). The first holds the ways in, in the order they matter: an AI assistant, the
-// search page's own field (which changes nothing while you type and hands the description to /search on Return), then Python and
-// R. Three figures follow, each drawn from the atlas's own counts when the visitor reaches it. Then the acknowledgements, the
-// license and the citation.
+// The home page (owner, 2026-12-19). The first screen says what the atlas is and holds the ways in, in the order they matter: an AI
+// assistant, the search page, then Python and R. Beside them is the wheel of cell types. Two figures follow, each drawn from the
+// atlas's own counts when the visitor reaches it. Then the acknowledgements, the license and the citation.
 /** A figure is fetched when its section mounts; under a full test run that can take a few seconds. */
 const FIGURE_WAIT = { timeout: 10000 };
 
 describe("home page", () => {
-  it("leads with the AI assistant: one heading, the assistants the docs cover, and the connector address", () => {
+  it("leads with the AI assistant: one heading, what the atlas is, and two buttons with the assistant's first", () => {
     const { container } = renderHome();
     expect([...container.querySelectorAll("h1")].map((h) => h.textContent)).toEqual(["Ask your AI assistant for cells."]);
-    const apps = [...container.querySelectorAll("#get-started .hm-apps a")] as HTMLAnchorElement[];
-    expect(apps.map((a) => a.textContent)).toEqual(HOME_ASSISTANTS.map((a) => a.name));
-    // each to its own section of the connector docs
+    expect(container.querySelector("#get-started .hh-lede")?.textContent).toMatch(/open atlas of \d+ million human cells from [\d,]+ public studies/);
+    const buttons = [...container.querySelectorAll("#get-started .hh-go a")] as HTMLAnchorElement[];
+    expect(buttons.map((a) => [a.textContent, a.getAttribute("href"), a.classList.contains("teal")])).toEqual([
+      ["Add singlet.bio to your assistant", "/docs/mcp", false],
+      ["Search cells in your browser", "/search", true],
+    ]);
+    // the old first screen's field, connector address and install lines live on the pages the buttons and logos open
+    expect(container.querySelector("#get-started textarea, #get-started code")).toBeNull();
+  });
+
+  it("sends each assistant's mark to that assistant's own setup steps", () => {
+    const { container } = renderHome();
+    const apps = [...container.querySelectorAll("#get-started .hh-apps a")] as HTMLAnchorElement[];
+    expect(apps.map((a) => a.getAttribute("aria-label"))).toEqual(HOME_ASSISTANTS.map((a) => a.name));
+    expect(apps.map((a) => a.textContent)).toEqual(["Claude", "ChatGPT", "Cursor", "Copilot"]);
     expect(apps.map((a) => a.getAttribute("href"))).toEqual(["/docs/mcp#claude", "/docs/mcp#chatgpt-codex", "/docs/mcp#cursor", "/docs/mcp#copilot"]);
     for (const a of apps) expect(a.querySelector("svg")).not.toBeNull();
-    expect(container.querySelector(".hm-addr")?.textContent).toMatch(/https:\/\/singlet\.bio\/mcp/);
-    // the three ways in, in order
-    // no labels beside the rows (owner, 2026-12-18): the assistants, the field, then the languages, one under another
-    expect(container.querySelector(".hm-way-t")).toBeNull();
-    expect([...container.querySelectorAll("#get-started .hm-hero-in > *")].map((e) => e.className)).toEqual(["hm-ai", "hm-field", "hm-code"]);
+    // every anchor is a section of the connector docs
+    const docs = readFileSync("src/pages/DocsMcp.tsx", "utf8");
+    for (const a of HOME_ASSISTANTS) expect(docs).toContain(`<Assistant id="${a.anchor}">`);
   });
 
-  it("holds the search page's field, and Return hands the description to the search page", () => {
-    const { container, getByTestId } = renderHome();
-    expect(container.querySelector(".fx.cl .hm-field .clf")).not.toBeNull();
-    const boxes = container.querySelectorAll("textarea");
-    expect(boxes).toHaveLength(1);
-    const box = boxes[0];
-    expect(box.getAttribute("placeholder") ?? box.getAttribute("aria-label")).toContain("Describe the cells you need");
-    // nothing to hand over yet
-    fireEvent.keyDown(box, { key: "Enter" });
-    expect(container.querySelector("[data-testid=landed]")).toBeNull();
-    // typing stays on the page
-    fireEvent.change(box, { target: { value: "microglia in mouse brain" } });
-    expect(container.querySelector("[data-testid=landed]")).toBeNull();
-    fireEvent.keyDown(box, { key: "Enter" });
-    expect(getByTestId("landed").textContent).toBe("?q=microglia%20in%20mouse%20brain");
-  });
-
-  it("has a Search control for screens without a Return key", () => {
-    const { container, getByTestId } = renderHome();
-    const go = container.querySelector(".hm-field button.hm-go") as HTMLButtonElement;
-    expect(go.disabled).toBe(true);
-    fireEvent.change(container.querySelector("textarea")!, { target: { value: "T cells in blood" } });
-    expect(go.disabled).toBe(false);
-    fireEvent.click(go);
-    expect(getByTestId("landed").textContent).toBe("?q=T%20cells%20in%20blood");
-  });
-
-  it("gives the Python and R install lines under their logos, linked to the docs", () => {
+  it("gives Python and R as their logos, each linked to its own install steps in the docs", () => {
     const { container } = renderHome();
-    const rows = [...container.querySelectorAll(".hm-code li")];
-    expect(rows.map((r) => [r.querySelector("a")?.textContent, r.querySelector("a")?.getAttribute("href"), r.querySelector("a img")?.getAttribute("src"), r.querySelector("code")?.textContent])).toEqual([
-      ["Python", "/docs#install", "/logos/python.png", "pip install singlet"],
-      ["R", "/docs#install", "/logos/r.png", 'remotes::install_github("Singlet-Bio/singlet", subdir = "r")'],
+    const rows = [...container.querySelectorAll("#get-started .hh-code a")];
+    expect(rows.map((a) => [a.textContent, a.getAttribute("href"), a.querySelector("img")?.getAttribute("src")])).toEqual([
+      ["Python", "/docs#install-python", "/logos/python.png"],
+      ["R", "/docs#install-r", "/logos/r.png"],
     ]);
+    const docs = readFileSync("src/pages/Docs.tsx", "utf8");
+    for (const id of ["install-python", "install-r"]) {
+      expect(docs).toContain(`<h3 id="${id}">`);
+      expect(docs).toContain(`"${id}": "install"`);
+    }
     expect(container.textContent).not.toMatch(/counted live/i);
   });
 
-  it("gives each of the atlas's three numbers its own section, as that section's headline", async () => {
+  it("says the data is open and who selected the atlas, on one line", () => {
+    const { container } = renderHome();
+    const proof = container.querySelector("#get-started .hh-proof")!;
+    expect(proof.textContent).toBe("Open data, CC0Selected for Anthropic's AI for Science program");
+    expect(proof.querySelector("a")?.getAttribute("href")).toMatch(/^https:\/\/www\.anthropic\.com\//);
+  });
+
+  it("shows the wheel of cell types in the first screen, with no caption under it", async () => {
+    const { container } = renderHome();
+    await waitFor(() => expect(container.querySelector("#get-started #cell-types .cw")).not.toBeNull(), FIGURE_WAIT);
+    expect(container.querySelector("#cell-types")?.textContent).not.toMatch(/Each arc/);
+  });
+
+  it("gives the studies and the samples each their own section, with the number as its headline", async () => {
     const { container } = renderHome();
     const shows = [...container.querySelectorAll("section.hm-show")];
     expect(shows.map((s) => [s.id, s.querySelector(".hm-num span")?.textContent])).toEqual([
-      ["cell-types", "cells"],
-      ["conditions", "studies"],
-      ["samples", "samples"],
+      ["studies", "studies"],
+      ["design", "samples"],
     ]);
+    // the studies follow the first screen directly
+    expect(container.querySelector("#get-started")?.nextElementSibling?.id).toBe("studies");
     for (const s of shows) {
       expect(s.querySelector(".hm-num b")?.textContent).toMatch(/^\d[\d,.]*M?$/);
       expect(s.querySelectorAll("h2")).toHaveLength(1);
-      expect(s.querySelector("header div p")?.textContent?.length).toBeGreaterThan(40);
+      expect(s.querySelector("header div p")).toBeNull();
     }
-    // the first screen no longer holds them
     expect(container.querySelector("#get-started .hm-stats")).toBeNull();
-    await waitFor(() => expect(container.querySelector("#conditions .cn-svg")).not.toBeNull(), FIGURE_WAIT);
-    await waitFor(() => expect(container.querySelector("#samples .sf-bars")).not.toBeNull(), FIGURE_WAIT);
-    await waitFor(() => expect(container.querySelector("#cell-types .cw")).not.toBeNull(), FIGURE_WAIT);
+    await waitFor(() => expect(container.querySelector("#studies .sf-svg")).not.toBeNull(), FIGURE_WAIT);
+    await waitFor(() => expect(container.querySelector("#design .xb-sheet")).not.toBeNull(), FIGURE_WAIT);
   });
 
-  it("builds a selection of conditions without moving the figure, counts its studies, and hands it to the search page", async () => {
+  it("splits the studies a step at a time, keeps what is selected whatever is pointed at, and hands the selection to the search page", async () => {
     const { container, getByTestId } = renderHome();
-    await waitFor(() => expect(container.querySelector("#conditions .cn-svg")).not.toBeNull(), FIGURE_WAIT);
-    const sec = container.querySelector("#conditions")!;
-    const num = () => Number(sec.querySelector(".hm-num b")!.textContent!.replace(/,/g, ""));
-    const nodes = [...sec.querySelectorAll(".cn-node")];
-    expect(nodes.length).toBeGreaterThan(20);
-    expect(sec.querySelectorAll(".cn-edges line").length).toBeGreaterThan(20);
-    const places = () => [...sec.querySelectorAll(".cn-node circle")].map((c) => `${c.getAttribute("cx")},${c.getAttribute("cy")},${c.getAttribute("r")}`).join(" ");
-    const before = places();
-    // everything selected: the section's number is the atlas's, and no search is narrowed
+    await waitFor(() => expect(container.querySelector("#studies .sf-svg")).not.toBeNull(), FIGURE_WAIT);
+    const sec = container.querySelector("#studies")!;
+    // the headline stays the atlas's own number whatever is pointed at
     expect(sec.querySelector(".hm-num span")?.textContent).toBe("studies");
-    expect(sec.querySelector("a.hm-do")?.getAttribute("href")).toBe("/search?f=1");
-    // choosing a circle adds it to the selection, and the number becomes the studies of the selection
-    const alz = nodes.find((n) => /^Alzheimer/.test(n.getAttribute("aria-label") ?? ""))!;
-    fireEvent.focus(alz);
-    expect(sec.querySelector(".cn-read")?.textContent).toMatch(/Alzheimer disease[\d,]+ stud/);
-    fireEvent.click(alz);
-    expect(alz.getAttribute("aria-checked")).toBe("true");
-    expect([...sec.querySelectorAll(".cn-sel li span")].map((e) => e.textContent)).toEqual(["Alzheimer disease"]);
-    expect(sec.querySelector(".hm-num span")?.textContent).toBe("studies in your selection");
-    const one = num();
-    expect(one).toBeGreaterThan(0);
-    // a list narrows it further: a true joint count, never more than before
-    const male = [...sec.querySelectorAll(".hk label")].find((l) => l.querySelector("span")?.textContent === "male")!;
-    fireEvent.click(male.querySelector("input")!);
-    expect(num()).toBeLessThanOrEqual(one);
-    // the find box adds the largest match on Return
-    const find = sec.querySelector("input.cn-find") as HTMLInputElement;
-    fireEvent.change(find, { target: { value: "parkinson" } });
-    expect(sec.querySelector(".cn-read")?.textContent).toMatch(/match/);
-    fireEvent.keyDown(find, { key: "Enter" });
-    expect(sec.querySelectorAll(".cn-sel li")).toHaveLength(2);
-    // nothing in the figure has moved
-    expect(places()).toBe(before);
-    const href = sec.querySelector("a.hm-do")!.getAttribute("href")!;
-    expect(href).toMatch(/^\/search\?f=1&sex=female\*unknown\*ambiguous&disease=MONDO_\d+\*MONDO_\d+$/);
-    fireEvent.click(sec.querySelector("a.hm-do")!);
-    expect(getByTestId("landed").textContent).toBe(href.replace("/search", "").replace(/\*/g, "*"));
-  });
+    const bands = () => [...sec.querySelectorAll("a.sf-band")] as unknown as HTMLAnchorElement[];
+    const band = (label: string) => bands().find((a) => (a.getAttribute("aria-label") ?? "").startsWith(`${label}, `))!;
+    const count = (label: string) => Number(band(label).getAttribute("aria-label")!.match(/, ([\d,]+) stud/)![1].replace(/,/g, ""));
+    const read = () => sec.querySelector(".sd-read")?.textContent ?? "";
+    const go = () => sec.querySelector(".sf-go")?.getAttribute("href");
+    // at rest: the origins, and the largest one's organs flowing out of it; nothing is kept, and no selection is read out
+    expect(band("origin: tissue")).toBeTruthy();
+    expect(band("organ: brain")).toBeTruthy();
+    expect(band("origin: origin not stated").getAttribute("class")).toContain("none");
+    expect(sec.querySelector("a.sf-band.kept, a.sf-band.dim, .sf-go")).toBeNull();
+    expect(read()).toMatch(/^Studies by originthen by organ, sex, ancestry and disease/);
+    for (const a of bands()) expect(a.getAttribute("href")).toMatch(/^\/search\?f=1&(not\.)?sample_source=[^&]+(&(not\.)?tissue_general=[^&]+)?$/);
+    // pointing at a band draws its split and reads it out, with the search for it; nothing is kept by pointing
+    const tissueBrain = count("organ: brain");
+    fireEvent.focus(band("origin: organoid"));
+    expect(read()).toMatch(/^organoid[\d,]+ studies · [\d.]+M cellsSearch these cells$/);
+    expect(count("organ: brain")).toBeLessThan(tissueBrain);
+    expect(go()).toBe("/search?f=1&sample_source=organoid");
+    expect(sec.querySelector("a.sf-band.kept")).toBeNull();
+    // selecting keeps a band; a second band of the same column joins it, and the next column is of both together
+    fireEvent.click(band("origin: tissue"));
+    expect(band("origin: tissue").getAttribute("class")).toContain("kept");
+    expect(count("organ: brain")).toBe(tissueBrain);
+    fireEvent.click(band("origin: organoid"));
+    expect(sec.querySelectorAll("a.sf-band.kept")).toHaveLength(2);
+    expect(count("organ: brain")).toBeGreaterThan(tissueBrain);
+    expect(read()).toMatch(/^tissue \+ organoid[\d,]+ studies · [\d.]+M cellsSearch these cellsStart over$/);
+    expect(go()).toBe("/search?f=1&sample_source=tissue*organoid");
+    // what is kept does not move when another band of a kept column is pointed at
+    const both = count("organ: brain");
+    fireEvent.focus(band("origin: cell line"));
+    expect(sec.querySelectorAll("a.sf-band.kept")).toHaveLength(2);
+    expect(count("organ: brain")).toBe(both);
+    expect(read()).toMatch(/^tissue \+ organoid/);
+    // pointing looks past the last column kept, and selecting there keeps the next level
+    fireEvent.focus(band("organ: brain"));
+    expect(read()).toMatch(/^tissue \+ organoid›brain/);
+    expect(band("sex: female")).toBeTruthy();
+    fireEvent.click(band("organ: brain"));
+    fireEvent.click(band("sex: female"));
+    expect(sec.querySelectorAll("a.sf-band.kept")).toHaveLength(4);
+    expect(go()).toBe("/search?f=1&sample_source=tissue*organoid&tissue_general=UBERON_0000955&sex=female");
+    // selecting a kept band again lets it go, and the levels after it follow what is left
+    fireEvent.click(band("origin: organoid"));
+    expect(read()).toMatch(/^tissue›brain›female/);
+    expect(go()).toBe("/search?f=1&sample_source=tissue&tissue_general=UBERON_0000955&sex=female");
+    // the names in the line lead back
+    fireEvent.click([...sec.querySelectorAll(".sf-crumbs button")].find((b) => b.textContent === "brain")!);
+    expect(read()).toMatch(/^tissue›brain\d+ studies/);
+    expect(sec.querySelectorAll("a.sf-band.kept")).toHaveLength(2);
+    fireEvent.click([...sec.querySelectorAll(".sd-read button")].find((b) => b.textContent === "Start over")!);
+    expect(sec.querySelector("a.sf-band.kept")).toBeNull();
+    // a band of the last column is the search, for everything kept and the band
+    for (const label of ["origin: tissue", "organ: brain", "sex: female", "ancestry: European"]) fireEvent.click(band(label));
+    fireEvent.click(band("disease: healthy"));
+    expect(getByTestId("landed").textContent).toBe("?f=1&sample_source=tissue&tissue_general=UBERON_0000955&sex=female&ancestry=HANCESTRO_0005&disease=PATO_0000461");
+  }, 30000);
 
-  it("narrows the samples with linked controls: every count is of samples that fit them all", async () => {
+  it("says a band's name under it when the name beside it is cut or left out", async () => {
     const { container } = renderHome();
-    await waitFor(() => expect(container.querySelector("#samples .sf-bars")).not.toBeNull(), FIGURE_WAIT);
-    const sec = container.querySelector("#samples")!;
-    const num = () => Number(sec.querySelector(".hm-num b")!.textContent!.replace(/,/g, ""));
-    const count = (el: Element | null | undefined) => Number((el?.querySelector("em")?.textContent ?? "").replace(/,/g, ""));
-    // everything starts selected
-    const boxes = [...sec.querySelectorAll("input[type=checkbox]")] as HTMLInputElement[];
-    expect(boxes.length).toBeGreaterThan(15);
-    expect(boxes.every((b) => b.checked)).toBe(true);
-    expect([...sec.querySelectorAll(".sf-bars button")].every((b) => b.getAttribute("aria-pressed") === "true")).toBe(true);
-    expect([...sec.querySelectorAll(".hk legend")].map((l) => l.childNodes[0].textContent)).toEqual(["Sex, from reads", "Ancestry, from reads", "Sample source", "Cells or nuclei"]);
+    await waitFor(() => expect(container.querySelector("#studies .sf-svg")).not.toBeNull(), FIGURE_WAIT);
+    const sec = container.querySelector("#studies")!;
+    const band = (label: string) => ([...sec.querySelectorAll("a.sf-band")] as unknown as HTMLAnchorElement[]).find((a) => (a.getAttribute("aria-label") ?? "").startsWith(`${label}, `))!;
+    expect(sec.querySelector(".sf-tip")).toBeNull();
+    // a name written in full needs no second saying
+    fireEvent.focus(band("origin: tissue"));
+    expect(sec.querySelector(".sf-tip")).toBeNull();
+    for (const label of ["origin: tissue", "organ: brain", "sex: female", "ancestry: European"]) fireEvent.click(band(label));
+    const cut = ([...sec.querySelectorAll("a.sf-band")] as unknown as HTMLAnchorElement[]).find((a) => /^disease: /.test(a.getAttribute("aria-label") ?? "") && /…/.test(a.querySelector("text")?.textContent ?? ""))!;
+    expect(cut).toBeTruthy();
+    fireEvent.focus(cut);
+    const full = cut.getAttribute("aria-label")!.replace(/^disease: /, "").replace(/, (\d+ stud\w+)$/, "$1");
+    expect(sec.querySelector(".sf-tip")?.textContent).toBe(full);
+    fireEvent.blur(cut);
+    expect(sec.querySelector(".sf-tip")).toBeNull();
+  }, 30000);
+
+  it("sets up an experiment by selecting: a baseline, arms that change one variable, their sample sizes, and the search for the groups", async () => {
+    const { container, getByTestId } = renderHome();
+    await waitFor(() => expect(container.querySelector("#design .xb-sheet")).not.toBeNull(), FIGURE_WAIT);
+    const sec = container.querySelector("#design")!;
     expect(sec.querySelector(".hm-num span")?.textContent).toBe("samples");
-    const label = (text: string) => [...sec.querySelectorAll(".hk label")].find((l) => l.querySelector("span")?.textContent === text)!;
-    const female = count(label("female"));
-    const bars = () => [...sec.querySelectorAll(".sf-bars button")].map((b) => count(b));
-    const allBars = bars();
-    // leaving male and "not called" out keeps exactly the samples called female
-    fireEvent.click(label("male").querySelector("input")!);
-    fireEvent.click(label("not called").querySelector("input")!);
-    expect(sec.querySelector(".hm-num span")?.textContent).toBe("samples in your selection");
-    expect(num()).toBe(female);
-    // the histogram follows: no bar grows, and they now sum to the female samples with a stated age
-    const now = bars();
-    now.forEach((n, i) => expect(n).toBeLessThanOrEqual(allBars[i]));
-    expect(now.reduce((a, b) => a + b, 0) + count(sec.querySelector(".sf-none"))).toBe(female);
-    // leaving an age out narrows the samples by that bar
-    const bar = sec.querySelectorAll(".sf-bars button")[3];
-    const inBar = count(bar);
-    fireEvent.click(bar);
-    expect(bar.getAttribute("aria-pressed")).toBe("false");
-    expect(num()).toBe(female - inBar);
-    expect(sec.querySelector("a.hm-do")?.getAttribute("href")).toMatch(/^\/search\?f=1&age=[\d.-]+_[\d.]+&sex=female$/);
-    // and everything comes back
-    fireEvent.click([...sec.querySelectorAll(".hm-act button")].find((b) => b.textContent === "Select everything")!);
-    expect(sec.querySelector(".hm-num span")?.textContent).toBe("samples");
-    expect(bars()).toEqual(allBars);
-  });
+    const read = () => sec.querySelector(".sd-read")?.textContent ?? "";
+    const go = () => decodeURIComponent(sec.querySelector(".xb-go")?.getAttribute("href") ?? "");
+    const heads = () => [...sec.querySelectorAll(".xb-sheet thead th")].map((th) => th.textContent?.replace("×", "").trim());
+    const row = (title: string) => [...sec.querySelectorAll(".xb-sheet tbody tr")].find((tr) => tr.querySelector("th")?.textContent === title)!;
+    const cells = (title: string) => [...row(title).querySelectorAll("td")].map((td) => td.textContent);
+    const foot = (k: string) => [...sec.querySelectorAll(`.xb-sheet tfoot tr.xb-${k} td`)].map((td) => td.textContent).filter(Boolean);
+    const press = (el: Element | null | undefined) => fireEvent.click(el!);
+    const inList = (label: string) => [...sec.querySelectorAll(".xb-list button")].find((b) => b.querySelector(".xb-name")?.textContent === label) as HTMLButtonElement;
+    const text = (label: string, within: Element = sec) => [...within.querySelectorAll("button")].find((b) => b.textContent === label)!;
+    // at rest: an example, healthy lung tissue against idiopathic pulmonary fibrosis, read as a sheet
+    expect(read()).toMatch(/^lung · tissue · healthyagainst idiopathic pulmonary fibrosisSearch these groupsStart your own$/);
+    expect(heads()).toEqual(["varying disease", "Baseline", "Arm 1", ""]);
+    expect([...sec.querySelectorAll(".xb-sheet tbody th")].map((th) => th.textContent)).toEqual(["organ", "origin", "disease", "sex", "ancestry", "treatment", "cells or nuclei", "assay"]);
+    expect(cells("organ")).toEqual(["lung", "lung", "vary"]);
+    expect(cells("disease")).toEqual(["healthy", "idiopathic pulmonary fibrosis", "vary"]);
+    expect(cells("sex")).toEqual(["any", "any", "vary"]);
+    // what varies is marked, what is held is repeated quietly
+    expect(row("disease").getAttribute("class")).toContain("varied");
+    expect(row("disease").querySelector("td.changed")).not.toBeNull();
+    expect(row("organ").querySelector("td.same")).not.toBeNull();
+    // every group says its samples, cells and studies, and none is empty
+    for (const k of ["samples", "cells", "studies"]) expect(foot(k)).toHaveLength(2);
+    for (const n of foot("samples")) expect(Number(n!.replace(/,/g, ""))).toBeGreaterThan(0);
+    expect(sec.querySelector(".xb-notes td.xb-arm")?.textContent).toMatch(/^\d+ stud(y has|ies have) both$/);
+    expect(go()).toBe("/search?f=1&tissue_general=UBERON_0002048&sample_source=tissue&disease=PATO_0000461&c1.a.disease=MONDO_0800504&c1.b.disease=PATO_0000461");
+    // the list beside it: the other diseases of healthy lung tissue's kind, each with its samples; the baseline and the arm are marked
+    expect(sec.querySelector(".xb-pick-h")?.textContent).toMatch(/^Vary diseaseselect a value to add another arm$/);
+    expect(inList("healthy").disabled).toBe(true);
+    expect(inList("healthy").closest("li")?.getAttribute("class")).toContain("base");
+    expect(inList("idiopathic pulmonary fibrosis").closest("li")?.getAttribute("class")).toContain("arm");
+    expect(inList("idiopathic pulmonary fibrosis").querySelector(".xb-n b")?.textContent).toBe(foot("samples")[1]);
+    // a second arm: one more value of the same variable
+    const second = [...sec.querySelectorAll(".xb-list li:not(.base):not(.arm):not(.none) button")][0] as HTMLButtonElement;
+    const name = second.querySelector(".xb-name")!.textContent!;
+    const size = second.querySelector(".xb-n b")!.textContent;
+    press(second);
+    expect(heads()).toEqual(["varying disease", "Baseline", "Arm 1", "Arm 2", ""]);
+    expect(cells("disease")).toEqual(["healthy", "idiopathic pulmonary fibrosis", name, "vary"]);
+    expect(foot("samples")[2]).toBe(size);
+    expect(go()).toMatch(/&c1\.a\.disease=MONDO_0800504&c1\.b\.disease=PATO_0000461&c2\.a\.disease=[^&]+&c2\.b\.disease=PATO_0000461$/);
+    // two arms are the most: the other values wait
+    expect(sec.querySelector(".xb-pick-h")?.textContent).toMatch(/2 arms at most/);
+    expect((sec.querySelector(".xb-list li:not(.base):not(.arm) button") as HTMLButtonElement).disabled).toBe(true);
+    // an arm is removed at its head, or by selecting its value again
+    press(sec.querySelector('.xb-x[aria-label="Remove arm 2"]'));
+    expect(heads()).toHaveLength(4);
+    // an arm can change another variable instead: sex, with the baseline's sex any
+    press(text("vary", row("sex")));
+    expect(sec.querySelector(".xb-pick-h b")?.textContent).toBe("Vary sex");
+    press(inList("female"));
+    expect(cells("sex")).toEqual(["any", "any", "female", "vary"]);
+    expect(heads()[0]).toBe("varying disease and sex");
+    expect(go()).toMatch(/&c2\.a\.sex=female&c2\.b\.any=1$/);
+    expect([...sec.querySelectorAll(".xb-notes td.xb-arm")][1].textContent).toBe("the baseline includes it");
+    press(inList("female"));
+    expect(heads()).toHaveLength(4);
+    // the baseline is changed by selecting its cell, then a value: every count follows
+    const before = foot("samples")[0];
+    press(row("sex").querySelector("td.xb-base button"));
+    expect(sec.querySelector(".xb-pick-h b")?.textContent).toBe("Baseline sex");
+    press(inList("male"));
+    expect(cells("sex")).toEqual(["male", "male", "vary"]);
+    expect(Number(foot("samples")[0]!.replace(/,/g, ""))).toBeLessThan(Number(before!.replace(/,/g, "")));
+    expect(go()).toContain("&sex=male&c1.a.disease=");
+    expect(read()).toMatch(/^lung · tissue · healthy · male/);
+    // starting over: a prompt, and each variable's most common values to begin from
+    press(text("Start your own"));
+    expect(read()).toMatch(/^Choose a baselinethe group every arm is compared withSelect a value for any variable\.Use the example$/);
+    expect(sec.querySelector(".xb-sheet tfoot")).toBeNull();
+    expect(sec.querySelector(".xb-go")).toBeNull();
+    expect([...row("organ").querySelectorAll(".xb-tops button")].map((b) => b.textContent)).toEqual(["blood", "brain", "bone marrow", "lung", "more"]);
+    press(text("brain", row("organ")));
+    expect(cells("organ")).toEqual(["brain", "vary"]);
+    expect(read()).toMatch(/^brain[\d,]+ samples · vary one variable to add an armSearch these cellsUse the exampleStart your own$/);
+    expect(go()).toBe("/search?f=1&tissue_general=UBERON_0000955");
+    press(text("vary", row("cells or nuclei")));
+    press(inList("nuclei"));
+    expect(go()).toBe("/search?f=1&tissue_general=UBERON_0000955&c1.a.suspension_type=nucleus&c1.b.any=1");
+    press(sec.querySelector(".xb-go"));
+    expect(getByTestId("landed").textContent).toBe("?f=1&tissue_general=UBERON_0000955&c1.a.suspension_type=nucleus&c1.b.any=1");
+  }, 30000);
 
   it("lists the newest posts under their pictures, with the title Blog", async () => {
     vi.stubGlobal("fetch", vi.fn(async (u: unknown) => (String(u).includes("/api/blog/latest") ? new Response(JSON.stringify({ posts: [{ title: "A post", dek: "What it says.", date: "2026-12-01", slug: "a-post" }] })) : new Response("{}", { status: 503 }))));

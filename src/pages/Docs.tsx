@@ -20,7 +20,7 @@ const COHORT_ID = "<cohort id>";
 type SectionId = (typeof SECTIONS)[number]["id"];
 
 /** Anchors inside a section, or old anchors, mapped to the section that holds them. */
-const SUB_ANCHORS: Record<string, SectionId> = { modalities: "singlet-file", croissant: "bulk-manifests", mcp: "start", citation: "provenance" };
+const SUB_ANCHORS: Record<string, SectionId> = { modalities: "singlet-file", croissant: "bulk-manifests", mcp: "start", citation: "provenance", "install-python": "install", "install-r": "install" };
 
 /**
  * One section at a time: the URL hash picks it (default: Get started). A hash that names an anchor inside a
@@ -120,14 +120,14 @@ sce <- singlet::load("${GSE}")`}
 
             {/* ── Install ── */}
             <Section id="install" title="Install">
-              <h3>Python</h3>
+              <h3 id="install-python">Python</h3>
               <p>
                 Python 3.9 or newer, from PyPI. The wheels for Linux, macOS and Windows include the compiled codec, so no compiler is
                 needed. Cells from across the atlas (<Mono>from singlet import atlas</Mono>) need singlet 1.4.11 or later, and{" "}
                 <Mono>singlet.read_cells</Mono> needs 1.4.12 or later.
               </p>
               <DocCode label="Shell" code={PY_INSTALL} />
-              <h3>R</h3>
+              <h3 id="install-r">R</h3>
               <p>
                 R 4.2 or newer, from GitHub. The package compiles a small C++17 extension with Zstandard bundled, so you need a C++
                 compiler. The Bioconductor packages below are needed for the default SingleCellExperiment return type.

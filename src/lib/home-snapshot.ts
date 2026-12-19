@@ -1,302 +1,281 @@
 /**
- * What the home page's showcases draw besides the cell-type wheel, counted ahead of time (scripts/home-snapshot.ts, at build) from
- * the atlas the search page loads: the conditions that share studies, and the donors' ages by the sex called from each cell.
+ * What the home page's studies figure draws (src/components/home/StudyFlow.tsx), made ahead of time and committed
+ * (scripts/home-snapshot.ts, run by hand): a small table of the atlas the search page loads, one row for each study and each
+ * combination of sample source, organ, called sex, called ancestry and disease its cells have. The figure counts its columns from
+ * the table as the visitor selects, so any selection (several values in a field, fields together) is counted the way the search
+ * page counts it. The experiment builder's table is in src/lib/home-design.ts.
  */
 import type { AtlasWire } from "./atlas-decode";
 
-export interface NetNode {
-  /** the value as the API names it: an ontology id, or a perturbation type's name */
-  id: string;
-  label: string;
-  kind: "healthy" | "disease" | "perturbation";
-  cells: number;
-  samples: number;
-  studies: number;
-  /** where it is drawn, 0 to 1 across the figure's frame inside its margins (NET_W by NET_H) */
-  x: number;
-  y: number;
-}
-export interface HomeSnapshot {
-  built_at: string;
-  index_version: string;
-  net: { nodes: NetNode[]; /** [node, node, studies that hold both] */ edges: [number, number, number][]; studies: number };
-  tab: SampleTable;
-}
+// ── the studies' flow ───────────────────────────────────────────────────────
 
-/** One choice of a control: what it is called, and the names the search page's address knows it by ("-" is "not recorded"). */
-export interface TabOption {
+/** One value of a field: what it is called, and the names the search page's address knows it by ("-" is "not stated"). */
+export interface FlowOption {
   label: string;
   tokens: string[];
 }
-/**
- * Every sample with cells, one character per sample in each column (its code less TAB_BASE is the option's place in the list beside
- * it), in the order of their studies. A sample's sex and ancestry are the ones called for most of its cells.
- */
-export interface SampleTable {
-  n: number;
-  /** samples in each study, in order: the first `runs[0]` samples are study 0's, and so on */
-  runs: number[];
-  /** age: place 0 is "not stated", then one place per bin */
-  age: string;
-  sex: string;
-  anc: string;
-  src: string;
-  susp: string;
-  /** each sample's conditions (places in net.nodes), samples parted by a space */
-  cond: string;
-  ages: { label: string; lo: number; hi: number }[];
-  sexes: TabOption[];
-  ancs: TabOption[];
-  srcs: TabOption[];
-  susps: TabOption[];
+/** One step of the studies' flow: a field of the search page, what the step is called, and its values. */
+export interface FlowLevel {
+  field: "sample_source" | "tissue_general" | "sex" | "ancestry" | "disease";
+  title: string;
+  /** what the values too small to draw are called together */
+  other: string;
+  /** place 0 is the value "not stated" (or "not called") */
+  options: FlowOption[];
 }
-export const TAB_BASE = 35;
+/** The studies' table. */
+export interface StudyFlow {
+  built_at: string;
+  index_version: string;
+  studies: number;
+  cells: number;
+  levels: FlowLevel[];
+  /** each combination of values that occurs: a place in each level's options */
+  tuples: number[][];
+  /** one list for each study: a combination (a place in `tuples`) and its cells, in turn */
+  groups: number[][];
+}
+/** The band of a column that stands for its small values together. */
+export const FLOW_OTHER = -1;
+/**
+ * A column names its values down to a long tail: at most this many, and none with less than this share of the column's studies
+ * (a band that thin could not be pointed at). The rest are drawn together.
+ */
+const FLOW_SHARE = 0.006;
+const FLOW_NAMED = 16;
+
+/** The table laid flat for counting: a row's study, its value at each level, and its cells. Rows of a study are together. */
+export interface FlowTable {
+  n: number;
+  study: Int32Array;
+  code: Int32Array[];
+  cells: Float64Array;
+}
+export function flowTable(flow: StudyFlow): FlowTable {
+  const n = flow.groups.reduce((p, g) => p + g.length / 2, 0);
+  const t: FlowTable = { n, study: new Int32Array(n), code: flow.levels.map(() => new Int32Array(n)), cells: new Float64Array(n) };
+  let r = 0;
+  flow.groups.forEach((g, s) => {
+    for (let i = 0; i < g.length; i += 2, r++) {
+      t.study[r] = s;
+      t.cells[r] = g[i + 1];
+      flow.tuples[g[i]].forEach((c, d) => (t.code[d][r] = c));
+    }
+  });
+  return t;
+}
+
+/** One band of a column: a value (FLOW_OTHER: the small ones together; 0: not stated), and the studies and cells it has under the selection before it. */
+export interface FlowBand {
+  key: number;
+  label: string;
+  studies: number;
+  cells: number;
+}
+export interface FlowColumn {
+  d: number;
+  bands: FlowBand[];
+  /** the values with a band of their own */
+  named: Set<number>;
+}
+/** The studies two bands of neighboring columns share: `from` in the column before, `to` in this one. */
+export interface FlowLink {
+  from: number;
+  to: number;
+  studies: number;
+}
+export interface FlowView {
+  /** the selection as it holds: a band that is no longer drawn is dropped, and so is everything after a level left empty */
+  picks: number[][];
+  /** the first column, then one for each level after a selected one */
+  columns: FlowColumn[];
+  /** links[d]: from the selected bands of column d-1 to the bands of column d (links[0] is empty) */
+  links: FlowLink[][];
+  /** what a search for the whole selection finds */
+  studies: number;
+  cells: number;
+}
+
+/** The band of a column a value belongs to. */
+const bandOf = (col: FlowColumn, code: number) => (code === 0 ? 0 : col.named.has(code) ? code : FLOW_OTHER);
+
+/**
+ * The flow for a selection: for each level, the bands selected (any of them), levels together (all of them). Each column is counted
+ * from the rows the levels before it keep. Counts are of studies with any such cells, as the search page counts.
+ */
+export function flowView(t: FlowTable, flow: StudyFlow, picks: number[][]): FlowView {
+  const keep = new Uint8Array(t.n).fill(1);
+  const view: FlowView = { picks: [], columns: [], links: [], studies: 0, cells: 0 };
+  let before: { col: FlowColumn; place: Map<number, number> } | null = null;
+  for (let d = 0; d < flow.levels.length; d++) {
+    const code = t.code[d];
+    // every value's studies and cells among the rows kept
+    const width = flow.levels[d].options.length;
+    const studies = new Int32Array(width);
+    const cells = new Float64Array(width);
+    const last = new Int32Array(width).fill(-1);
+    for (let r = 0; r < t.n; r++) {
+      if (!keep[r]) continue;
+      const c = code[r];
+      cells[c] += t.cells[r];
+      if (last[c] !== t.study[r]) {
+        last[c] = t.study[r];
+        studies[c]++;
+      }
+    }
+    const found: number[] = [];
+    for (let c = 1; c < width; c++) if (studies[c] > 0) found.push(c);
+    found.sort((a, b) => studies[b] - studies[a] || cells[b] - cells[a] || a - b);
+    const total = found.reduce((p, c) => p + studies[c], studies[0]);
+    let named = found.filter((c, i) => i < FLOW_NAMED && studies[c] >= FLOW_SHARE * total);
+    // one small value alone keeps its name
+    if (found.length - named.length === 1) named = found;
+    const col: FlowColumn = { d, bands: [], named: new Set(named) };
+    for (const c of named) col.bands.push({ key: c, label: flow.levels[d].options[c].label, studies: studies[c], cells: cells[c] });
+    if (found.length > named.length) {
+      // the small values together: a study with two of them is one study
+      const rest: FlowBand = { key: FLOW_OTHER, label: flow.levels[d].other, studies: 0, cells: 0 };
+      let seen = -1;
+      for (let r = 0; r < t.n; r++) {
+        if (!keep[r] || code[r] === 0 || col.named.has(code[r])) continue;
+        rest.cells += t.cells[r];
+        if (seen !== t.study[r]) {
+          seen = t.study[r];
+          rest.studies++;
+        }
+      }
+      col.bands.push(rest);
+    }
+    if (studies[0] > 0) col.bands.push({ key: 0, label: flow.levels[d].options[0].label, studies: studies[0], cells: cells[0] });
+    const place = new Map(col.bands.map((b, i) => [b.key, i]));
+    // the studies each selected band of the column before shares with each band of this one
+    const links: FlowLink[] = [];
+    if (before) {
+      const wide = col.bands.length;
+      const shared = new Int32Array(before.col.bands.length * wide);
+      const mark = new Int32Array(shared.length).fill(-1);
+      const prior = t.code[d - 1];
+      for (let r = 0; r < t.n; r++) {
+        if (!keep[r]) continue;
+        const at = before.place.get(bandOf(before.col, prior[r]))! * wide + place.get(bandOf(col, code[r]))!;
+        if (mark[at] !== t.study[r]) {
+          mark[at] = t.study[r];
+          shared[at]++;
+        }
+      }
+      shared.forEach((n, at) => n > 0 && links.push({ from: Math.floor(at / wide), to: at % wide, studies: n }));
+    }
+    view.columns.push(col);
+    view.links.push(links);
+    const pick = (picks[d] ?? []).filter((k) => place.has(k));
+    if (!pick.length) break;
+    view.picks.push(pick);
+    const chosen = new Set(pick);
+    for (let r = 0; r < t.n; r++) if (keep[r] && !chosen.has(bandOf(col, code[r]))) keep[r] = 0;
+    before = { col, place };
+  }
+  let seen = -1;
+  for (let r = 0; r < t.n; r++) {
+    if (!keep[r]) continue;
+    view.cells += t.cells[r];
+    if (seen !== t.study[r]) {
+      seen = t.study[r];
+      view.studies++;
+    }
+  }
+  return view;
+}
+
+/**
+ * The address that asks the search page for a selection, as `view` holds it: each level's values by name. A level whose small
+ * values are selected is written as everything but the bands left unselected.
+ */
+export function flowHref(flow: StudyFlow, view: Pick<FlowView, "columns" | "picks">): string {
+  const p = new URLSearchParams({ f: "1" });
+  view.picks.forEach((pick, d) => {
+    const level = flow.levels[d];
+    const tokens = (keys: number[]) => [...new Set(keys.flatMap((k) => level.options[k].tokens))].join("*");
+    const chosen = new Set(pick);
+    if (!chosen.has(FLOW_OTHER)) return p.set(level.field, tokens(pick));
+    // the small values have no names here: ask for all but the named values (and "not stated") that were left out
+    const left = [...view.columns[d].named].filter((k) => !chosen.has(k));
+    if (!chosen.has(0)) left.push(0);
+    if (left.length) p.set(`not.${level.field}`, tokens(left));
+  });
+  return `/search?${p}`;
+}
 
 type Wire = {
   rows: { s: ArrayLike<number>; sex: ArrayLike<number>; anc: ArrayLike<number>; n: ArrayLike<number> };
-  samples: { study: number[]; disease: number[][]; perturbation_type: number[][]; age: (number | null)[]; sample_source: number[][]; suspension_type: number[][] };
+  samples: { study: number[]; tissue_general: number[][]; sample_source: number[][]; disease: number[][] };
   ancestries: { id: string | null; label: string }[];
   terms: Record<string, [string, string][]>;
   sexes: string[];
   built_at: string;
   index_version: string;
 };
-
+/** The disease term for no disease. */
 const HEALTHY = "PATO:0000461";
-/** Conditions in fewer studies than this are left out of the figure, and pairs in fewer than MIN_SHARED studies are not joined. */
-const MIN_STUDIES = 2;
-const MIN_SHARED = 1;
-/** One character names a node in the sample table, so there are at most this many. */
-const MAX_NODES = 88;
-const DECADES = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90];
+const token = (id: string) => id.replace(/^([A-Za-z]+):(\w+)$/, "$1_$2");
 
-/** A small seeded generator, so the same atlas always draws the same figure. */
-function rng(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** The figure's own units: its frame, the room left around it, and a circle's radius from its cells. */
-export const NET_W = 1600;
-export const NET_H = 1000;
-export const NET_PAD = 70;
-export const netRadius = (cells: number, maxCells: number) => 9 + 38 * Math.sqrt(cells / (maxCells || 1));
-/** The least room between two circles, so a name fits under each. */
-const NET_GAP = 30;
-
-/** Where each node sits: joined nodes pull together, all nodes push apart, the healthy donors stay in the middle, and no two touch. */
-function layout(n: number, edges: [number, number, number][], r: number[], hub: number): [number, number][] {
-  const rand = rng(20261218);
-  const [cx, cy] = [NET_W / 2, NET_H / 2];
-  const pos = Array.from({ length: n }, (_, i) => {
-    const a = rand() * 2 * Math.PI;
-    const d = i === hub ? 0 : 0.15 + 0.3 * rand();
-    return [cx + d * NET_W * Math.cos(a), cy + d * NET_H * Math.sin(a)] as [number, number];
-  });
-  const k = 0.82 * Math.sqrt((NET_W * NET_H) / n);
-  const squash = NET_W / NET_H;
-  const STEPS = 900;
-  for (let step = 0; step < STEPS; step++) {
-    const temp = 60 * (1 - step / STEPS) + 1;
-    const f = pos.map(() => [0, 0]);
-    for (let i = 0; i < n; i++)
-      for (let j = i + 1; j < n; j++) {
-        const dx = pos[i][0] - pos[j][0];
-        const dy = pos[i][1] - pos[j][1];
-        const d = Math.max(0.01, Math.hypot(dx, dy));
-        const gap = Math.max(4, d - r[i] - r[j]);
-        const push = (k * k) / gap;
-        f[i][0] += (dx / d) * push;
-        f[i][1] += (dy / d) * push;
-        f[j][0] -= (dx / d) * push;
-        f[j][1] -= (dy / d) * push;
-      }
-    for (const [i, j, w] of edges) {
-      const dx = pos[i][0] - pos[j][0];
-      const dy = pos[i][1] - pos[j][1];
-      const d = Math.max(0.01, Math.hypot(dx, dy));
-      const gap = Math.max(0, d - r[i] - r[j]);
-      // the hub is joined to nearly everything, so its pull is weak or it would gather the whole figure
-      const pull = ((gap * gap) / k) * (i === hub || j === hub ? 0.1 : 0.22 + 0.06 * Math.log2(w));
-      f[i][0] -= (dx / d) * pull;
-      f[i][1] -= (dy / d) * pull;
-      f[j][0] += (dx / d) * pull;
-      f[j][1] += (dy / d) * pull;
-    }
-    for (let i = 0; i < n; i++) {
-      if (i === hub) continue;
-      // a pull to the middle, stronger up and down so the figure fills a wide frame
-      f[i][0] -= (pos[i][0] - cx) * 0.55;
-      f[i][1] -= (pos[i][1] - cy) * 0.55 * squash * squash;
-      const m = Math.hypot(f[i][0], f[i][1]) || 1;
-      const go = Math.min(m, temp);
-      pos[i][0] += (f[i][0] / m) * go;
-      pos[i][1] += (f[i][1] / m) * go;
-    }
-  }
-  // fit the frame
-  const fit = () => {
-    const x0 = Math.min(...pos.map((p, i) => p[0] - r[i]));
-    const x1 = Math.max(...pos.map((p, i) => p[0] + r[i]));
-    const y0 = Math.min(...pos.map((p, i) => p[1] - r[i]));
-    const y1 = Math.max(...pos.map((p, i) => p[1] + r[i] + NET_GAP));
-    const sx = (NET_W - 2 * NET_PAD) / (x1 - x0);
-    const sy = (NET_H - 2 * NET_PAD) / (y1 - y0);
-    for (const p of pos) {
-      p[0] = NET_PAD + (p[0] - x0) * sx;
-      p[1] = NET_PAD + (p[1] - y0) * sy;
-    }
-  };
-  fit();
-  // then part any two circles that are closer than a name is tall
-  for (let pass = 0; pass < 300; pass++) {
-    let moved = false;
-    for (let i = 0; i < n; i++)
-      for (let j = i + 1; j < n; j++) {
-        const dx = pos[i][0] - pos[j][0];
-        const dy = pos[i][1] - pos[j][1];
-        const d = Math.max(0.01, Math.hypot(dx, dy));
-        const need = r[i] + r[j] + NET_GAP;
-        if (d >= need) continue;
-        const half = (need - d) / 2;
-        const [ux, uy] = [dx / d, dy / d];
-        const [wi, wj] = i === hub ? [0, 2] : j === hub ? [2, 0] : [1, 1];
-        pos[i][0] += ux * half * wi;
-        pos[i][1] += uy * half * wi;
-        pos[j][0] -= ux * half * wj;
-        pos[j][1] -= uy * half * wj;
-        moved = true;
-      }
-    if (!moved) break;
-  }
-  fit();
-  return pos.map((p) => [(p[0] - NET_PAD) / (NET_W - 2 * NET_PAD), (p[1] - NET_PAD) / (NET_H - 2 * NET_PAD)]);
-}
-
-export function makeHomeSnapshot(atlas: AtlasWire): HomeSnapshot {
+/** The studies' table: the atlas's rows with cells, gathered by study, sample source, organ, called sex, called ancestry and disease. */
+export function makeStudyFlow(atlas: AtlasWire): StudyFlow {
   const w = atlas as unknown as Wire;
-  const nSamples = w.samples.study.length;
-  const cellsOf = new Float64Array(nSamples);
-  const nAnc = w.ancestries.length;
-  const sexCells = new Float64Array(nSamples * 4);
-  const ancCells = new Float64Array(nSamples * nAnc);
-  for (let i = 0; i < w.rows.s.length; i++) {
-    const s = w.rows.s[i];
-    cellsOf[s] += w.rows.n[i];
-    sexCells[s * 4 + w.rows.sex[i]] += w.rows.n[i];
-    ancCells[s * nAnc + w.rows.anc[i]] += w.rows.n[i];
-  }
-
-  // ── conditions that share studies ──
-  type Acc = { id: string; label: string; kind: NetNode["kind"]; cells: number; samples: number; studies: Set<number> };
-  const acc = new Map<string, Acc>();
-  const inStudy = new Map<number, Set<string>>();
-  const add = (key: string, id: string, label: string, kind: NetNode["kind"], s: number) => {
-    let a = acc.get(key);
-    if (!a) acc.set(key, (a = { id, label, kind, cells: 0, samples: 0, studies: new Set() }));
-    a.cells += cellsOf[s];
-    a.samples += 1;
-    a.studies.add(w.samples.study[s]);
-    const st = w.samples.study[s];
-    if (!inStudy.has(st)) inStudy.set(st, new Set());
-    inStudy.get(st)!.add(key);
-  };
-  for (let s = 0; s < nSamples; s++) {
-    if (!(cellsOf[s] > 0)) continue;
-    for (const t of w.samples.disease[s] ?? []) {
-      const [id, label] = w.terms.disease[t];
-      add(`d:${id}`, id, id === HEALTHY ? "healthy" : label, id === HEALTHY ? "healthy" : "disease", s);
-    }
-    for (const t of w.samples.perturbation_type[s] ?? []) {
-      const [id, label] = w.terms.perturbation_type[t];
-      if (id !== "other") add(`p:${id}`, id, label, "perturbation", s);
-    }
-  }
-  const keep = [...acc.entries()].filter(([, a]) => a.studies.size >= MIN_STUDIES).sort((a, b) => b[1].studies.size - a[1].studies.size || b[1].cells - a[1].cells).slice(0, MAX_NODES);
-  const at = new Map(keep.map(([k], i) => [k, i]));
-  const shared = new Map<string, number>();
-  for (const set of inStudy.values()) {
-    const ks = [...set].filter((k) => at.has(k)).map((k) => at.get(k)!).sort((a, b) => a - b);
-    for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) shared.set(`${ks[i]}|${ks[j]}`, (shared.get(`${ks[i]}|${ks[j]}`) ?? 0) + 1);
-  }
-  const edges = [...shared.entries()].filter(([, n]) => n >= MIN_SHARED).map(([k, n]) => [...k.split("|").map(Number), n] as [number, number, number]);
-  // a condition joined to nothing has no comparison to show
-  const joined = new Set(edges.flatMap(([i, j]) => [i, j]));
-  const order = keep.map((_, i) => i).filter((i) => joined.has(i));
-  const renum = new Map(order.map((i, k) => [i, k]));
-  const nodes = order.map((i) => keep[i][1]);
-  const es = edges.map(([i, j, n]) => [renum.get(i)!, renum.get(j)!, n] as [number, number, number]).sort((a, b) => b[2] - a[2]);
-  const maxCells = Math.max(1, ...nodes.map((a) => a.cells));
-  const radius = nodes.map((a) => netRadius(a.cells, maxCells));
-  const hub = nodes.findIndex((a) => a.kind === "healthy");
-  const pos = layout(nodes.length, es, radius, hub);
-
-  // ── every sample, for the controls ──
-  const keyOf = new Map(nodes.map((a, i) => [`${a.kind === "perturbation" ? "p" : "d"}:${a.id}`, i]));
-  const ages = [{ label: "before birth", lo: -1, hi: 0 }, ...DECADES.map((lo, k) => ({ label: k === DECADES.length - 1 ? `${lo}+` : `${lo}–${lo + 9}`, lo, hi: k === DECADES.length - 1 ? 200 : lo + 10 }))];
   const female = w.sexes.indexOf("female");
   const male = w.sexes.indexOf("male");
-  const sexes: TabOption[] = [
-    { label: "female", tokens: ["female"] },
-    { label: "male", tokens: ["male"] },
-    { label: "not called", tokens: w.sexes.filter((x) => x !== "female" && x !== "male") },
-  ];
-  const ancs: TabOption[] = [...w.ancestries.slice(1).map((a) => ({ label: a.label.replace(/ ancestry$/, ""), tokens: [(a.id ?? "-").replace(":", "_")] })), { label: "not called", tokens: ["-"] }];
-  const named = (terms: [string, string][], rest: string): TabOption[] => [...terms.map(([id, label]) => ({ label, tokens: [id] })), { label: rest, tokens: ["-"] }];
-  const srcs = named(w.terms.sample_source ?? [], "not stated");
-  const susps = named(w.terms.suspension_type ?? [], "not stated");
-  const order2 = Array.from({ length: nSamples }, (_, i) => i)
-    .filter((i) => cellsOf[i] > 0)
-    .sort((a, b) => w.samples.study[a] - w.samples.study[b] || a - b);
-  const ch = (v: number) => String.fromCharCode(TAB_BASE + v);
-  const top = (cells: Float64Array, s: number, width: number) => {
-    let best = 0;
-    for (let k = 1; k < width; k++) if (cells[s * width + k] > cells[s * width + best]) best = k;
-    return best;
+  const term = (field: "sample_source" | "tissue_general" | "disease") => (k: number): FlowOption => {
+    const [id, label] = w.terms[field][k];
+    return { label: id === HEALTHY ? "healthy" : label, tokens: [token(id)] };
   };
-  const col = { age: "", sex: "", anc: "", src: "", susp: "" };
-  const cond: string[] = [];
-  const runs: number[] = [];
-  let last = -1;
-  for (const s of order2) {
-    if (w.samples.study[s] !== last) runs.push(0);
-    last = w.samples.study[s];
-    runs[runs.length - 1]++;
-    const a = w.samples.age[s];
-    col.age += ch(a === null || a === undefined || Number.isNaN(a) ? 0 : a < 0 ? 1 : 2 + Math.min(DECADES.length - 1, Math.floor(a / 10)));
-    const sx = top(sexCells, s, 4);
-    col.sex += ch(sx === female ? 0 : sx === male ? 1 : 2);
-    const an = top(ancCells, s, nAnc);
-    col.anc += ch(an === 0 ? ancs.length - 1 : an - 1);
-    const so = w.samples.sample_source[s]?.[0];
-    col.src += ch(so === undefined ? srcs.length - 1 : so);
-    const su = w.samples.suspension_type[s]?.[0];
-    col.susp += ch(su === undefined ? susps.length - 1 : su);
-    const ks: number[] = [];
-    for (const t of w.samples.disease[s] ?? []) {
-      const k = keyOf.get(`d:${w.terms.disease[t][0]}`);
-      if (k !== undefined) ks.push(k);
-    }
-    for (const t of w.samples.perturbation_type[s] ?? []) {
-      const k = keyOf.get(`p:${w.terms.perturbation_type[t][0]}`);
-      if (k !== undefined) ks.push(k);
-    }
-    cond.push(ks.map(ch).join(""));
-  }
-
-  return {
-    built_at: w.built_at,
-    index_version: w.index_version,
-    net: {
-      nodes: nodes.map((a, i) => ({ id: a.id, label: a.label, kind: a.kind, cells: Math.round(a.cells), samples: a.samples, studies: a.studies.size, x: +pos[i][0].toFixed(4), y: +pos[i][1].toFixed(4) })),
-      edges: es,
-      studies: runs.length,
+  // (a sample states one value of each of these fields; were it two, the first is drawn, and the tests against the search page's counts would say so)
+  const ofSample = (field: "sample_source" | "tissue_general" | "disease") => (r: number) => w.samples[field][w.rows.s[r]]?.[0] ?? -1;
+  // each level: its value for a row (-1: "not stated"), and what a value is called
+  const defs: { level: FlowLevel; val: (r: number) => number; name: (k: number) => FlowOption }[] = [
+    { level: { field: "sample_source", title: "origin", other: "other origins", options: [{ label: "origin not stated", tokens: ["-"] }] }, val: ofSample("sample_source"), name: term("sample_source") },
+    { level: { field: "tissue_general", title: "organ", other: "other organs", options: [{ label: "organ not stated", tokens: ["-"] }] }, val: ofSample("tissue_general"), name: term("tissue_general") },
+    {
+      level: { field: "sex", title: "sex", other: "", options: [{ label: "sex not called", tokens: w.sexes.filter((x) => x !== "female" && x !== "male") }] },
+      val: (r) => (w.rows.sex[r] === female || w.rows.sex[r] === male ? w.rows.sex[r] : -1),
+      name: (k) => ({ label: w.sexes[k], tokens: [w.sexes[k]] }),
     },
-    tab: { n: order2.length, runs, ...col, cond: cond.join(" "), ages, sexes, ancs, srcs, susps },
+    {
+      level: { field: "ancestry", title: "ancestry", other: "other ancestries", options: [{ label: "ancestry not called", tokens: ["-"] }] },
+      val: (r) => (w.rows.anc[r] > 0 ? w.rows.anc[r] : -1),
+      name: (k) => ({ label: w.ancestries[k].label.replace(/ ancestry$/, ""), tokens: [token(w.ancestries[k].id ?? "-")] }),
+    },
+    { level: { field: "disease", title: "disease", other: "other diseases", options: [{ label: "disease not stated", tokens: ["-"] }] }, val: ofSample("disease"), name: term("disease") },
+  ];
+  const place = defs.map(() => new Map<number, number>([[-1, 0]]));
+  const option = (d: number, k: number) => {
+    let at = place[d].get(k);
+    if (at === undefined) {
+      at = defs[d].level.options.length;
+      defs[d].level.options.push(defs[d].name(k));
+      place[d].set(k, at);
+    }
+    return at;
   };
+  const tuples: number[][] = [];
+  const tupleAt = new Map<string, number>();
+  const perStudy = new Map<number, Map<number, number>>();
+  let cells = 0;
+  for (let r = 0; r < w.rows.s.length; r++) {
+    const n = w.rows.n[r];
+    if (!(n > 0)) continue;
+    cells += n;
+    const codes = defs.map((x, d) => option(d, x.val(r)));
+    const key = codes.join(",");
+    let t = tupleAt.get(key);
+    if (t === undefined) {
+      t = tuples.length;
+      tuples.push(codes);
+      tupleAt.set(key, t);
+    }
+    const st = w.samples.study[w.rows.s[r]];
+    let mine = perStudy.get(st);
+    if (!mine) perStudy.set(st, (mine = new Map()));
+    mine.set(t, (mine.get(t) ?? 0) + n);
+  }
+  const groups = [...perStudy.keys()].sort((a, b) => a - b).map((st) => [...perStudy.get(st)!].sort((a, b) => a[0] - b[0]).flatMap(([t, n]) => [t, Math.round(n)]));
+  return { built_at: w.built_at, index_version: w.index_version, studies: groups.length, cells: Math.round(cells), levels: defs.map((x) => x.level), tuples, groups };
 }
