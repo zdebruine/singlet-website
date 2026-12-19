@@ -161,22 +161,6 @@ export function filterWords(f: CellFilter): string[] {
 }
 
 const q = (s: string) => JSON.stringify(s);
-/** A list of strings, wrapped to a readable width. */
-function wrapList(xs: string[], indent: string, open: string, close: string, width = 96): string {
-  if (!xs.length) return `${open}${close}`;
-  const lines: string[] = [];
-  let line = "";
-  for (const x of xs.map(q)) {
-    const add = line ? `${line}, ${x}` : x;
-    if (indent.length + add.length + 1 > width && line) {
-      lines.push(`${line},`);
-      line = x;
-    } else line = add;
-  }
-  lines.push(line);
-  return `${open}\n${lines.map((l) => indent + l).join("\n")}\n${close}`;
-}
-
 function pyFilter(f: CellFilter, v: string): string[] {
   const out: string[] = [];
   if (f.typesIn.length || !f.typesNone) {
@@ -228,8 +212,8 @@ export function pythonCode(p: LocalPlan, o: CodeOpts): string {
     "import singlet",
     ...(p.groups.length > 1 ? ["import anndata as ad"] : []),
     "",
-    `# ${fmt(p.studies.length)} ${p.studies.length === 1 ? "study" : "studies"}, ${fmt(p.samples.length)} samples, about ${sizeText(p.bytes)}. Whole samples download free and stay cached.`,
-    `SAMPLES = ${wrapList(p.samples, "    ", "[", "]")}`,
+    `# ${fmt(p.samples.length)} samples from ${fmt(p.studies.length)} ${p.studies.length === 1 ? "study" : "studies"}, about ${sizeText(p.bytes)}: whole samples download free and stay cached`,
+    `SAMPLES = [${p.samples.map(q).join(", ")}]`,
     `adata = singlet.load(SAMPLES${modArg(o, "python")})`,
     "",
   ];
@@ -249,7 +233,7 @@ export function pythonCode(p: LocalPlan, o: CodeOpts): string {
     "parts = []",
     ...p.groups.flatMap((g) => [
       `# ${g.name}: about ${fmt(g.cells)} cells`,
-      `keep = adata.obs["gsm_id"].isin(${wrapList(g.samples, "    ", "[", "]")})`,
+      `keep = adata.obs["gsm_id"].isin([${g.samples.map(q).join(", ")}])`,
       ...pyFilter(g.filter, "adata"),
       "part = adata[keep.to_numpy()].copy()",
       `part.obs["group"] = ${q(g.name ?? "")}`,
@@ -266,8 +250,8 @@ export function rCode(p: LocalPlan, o: CodeOpts): string {
   const head = [
     '# remotes::install_github("Singlet-Bio/singlet", subdir = "r")',
     "",
-    `# ${fmt(p.studies.length)} ${p.studies.length === 1 ? "study" : "studies"}, ${fmt(p.samples.length)} samples, about ${sizeText(p.bytes)}. Whole samples download free and stay cached.`,
-    `samples <- ${wrapList(p.samples, "  ", "c(", ")")}`,
+    `# ${fmt(p.samples.length)} samples from ${fmt(p.studies.length)} ${p.studies.length === 1 ? "study" : "studies"}, about ${sizeText(p.bytes)}: whole samples download free and stay cached`,
+    `samples <- c(${p.samples.map(q).join(", ")})`,
     `sce <- singlet::singlet_load(samples${modArg(o, "r")})`,
     "",
   ];
@@ -286,7 +270,7 @@ export function rCode(p: LocalPlan, o: CodeOpts): string {
     "parts <- list()",
     ...p.groups.flatMap((g) => [
       `# ${g.name}: about ${fmt(g.cells)} cells`,
-      `keep <- sce$gsm_id %in% ${wrapList(g.samples, "  ", "c(", ")")}`,
+      `keep <- sce$gsm_id %in% c(${g.samples.map(q).join(", ")})`,
       ...rFilter(g.filter, "sce"),
       "part <- sce[, keep]",
       `part$group <- ${q(g.name ?? "")}`,
