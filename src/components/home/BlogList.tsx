@@ -50,24 +50,24 @@ export function BlogList() {
   if (!posts.length) return <div ref={end} aria-hidden="true" />;
   return (
     <section className="hm-blog" aria-labelledby="blog-h">
-      <div className="frame hm-blog-in">
-        <h2 id="blog-h">From the blog</h2>
-        <div>
-          <ul>
-            {posts.map((p) => (
-              <li key={p.slug}>
-                <a href={`/blog/${p.slug}/`} className="u">
-                  {p.title}
-                </a>
+      <div className="frame">
+        <h2 id="blog-h">Blog</h2>
+        <ul>
+          {posts.map((p) => (
+            <li key={p.slug}>
+              <a href={`/blog/${p.slug}/`}>
+                {/* the post's own share image */}
+                <img src={`/blog/${p.slug}/og.png`} alt="" width={1200} height={630} loading="lazy" decoding="async" />
                 <time dateTime={p.date}>{day(p.date)}</time>
-                <p>{p.dek}</p>
-              </li>
-            ))}
-          </ul>
-          <a href="/blog/" className="u hm-blog-all">
-            All posts
-          </a>
-        </div>
+                <b>{p.title}</b>
+                <span>{p.dek}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a href="/blog/" className="u hm-blog-all">
+          All posts
+        </a>
       </div>
     </section>
   );
