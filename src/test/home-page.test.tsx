@@ -77,10 +77,9 @@ describe("home page", () => {
     expect([...container.querySelectorAll("h1")].map((h) => h.textContent)).toEqual(["Ask your AI assistant for cells."]);
     const apps = [...container.querySelectorAll("#get-started .hm-apps a")] as HTMLAnchorElement[];
     expect(apps.map((a) => a.textContent)).toEqual(HOME_ASSISTANTS.map((a) => a.name));
-    for (const a of apps) {
-      expect(a.getAttribute("href")).toBe("/docs/mcp#setup");
-      expect(a.querySelector("svg")).not.toBeNull();
-    }
+    // each to its own section of the connector docs
+    expect(apps.map((a) => a.getAttribute("href"))).toEqual(["/docs/mcp#claude", "/docs/mcp#chatgpt-codex", "/docs/mcp#cursor", "/docs/mcp#copilot"]);
+    for (const a of apps) expect(a.querySelector("svg")).not.toBeNull();
     expect(container.querySelector(".hm-addr")?.textContent).toMatch(/https:\/\/singlet\.bio\/mcp/);
     // the three ways in, in order
     expect([...container.querySelectorAll("#get-started .hm-way-t")].map((t) => t.textContent)).toEqual(["In your AI assistant", "In your browser", "In Python or R", "The atlas today"]);

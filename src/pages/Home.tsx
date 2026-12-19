@@ -26,14 +26,13 @@ const CellWheel = lazy(() => import("@/components/home/CellWheel"));
 const ConditionNet = lazy(() => import("@/components/home/ConditionNet"));
 const LifePyramid = lazy(() => import("@/components/home/LifePyramid"));
 
-/** The assistants docs/mcp has steps for (its "Set it up" section), each under the mark people know it by. */
-export const ASSISTANTS: { mark: MarkName; name: string }[] = [
-  { mark: "claude", name: "Claude" },
-  { mark: "openai", name: "ChatGPT and Codex" },
-  { mark: "cursor", name: "Cursor" },
-  { mark: "copilot", name: "Copilot in VS Code" },
+/** The assistants docs/mcp has steps for, each under the mark people know it by and linked to its own section there. */
+export const ASSISTANTS: { mark: MarkName; name: string; anchor: string }[] = [
+  { mark: "claude", name: "Claude", anchor: "claude" },
+  { mark: "openai", name: "ChatGPT and Codex", anchor: "chatgpt-codex" },
+  { mark: "cursor", name: "Cursor", anchor: "cursor" },
+  { mark: "copilot", name: "Copilot in VS Code", anchor: "copilot" },
 ];
-const SETUP = "/docs/mcp#setup";
 
 /** The fields whose value names the field finishes, as on the search page. */
 const VOCAB_FIELDS = ["cell_type", "tissue", "disease", "organism", "sex", "assay", "sample_source", "development_stage", "cell_line"];
@@ -132,7 +131,7 @@ const Home = () => {
                 <ul className="hm-apps" aria-label="Set it up in">
                   {ASSISTANTS.map((a) => (
                     <li key={a.name}>
-                      <Link to={SETUP}>
+                      <Link to={`/docs/mcp#${a.anchor}`}>
                         <Mark name={a.mark} size={22} aria-hidden="true" />
                         <span>{a.name}</span>
                       </Link>
