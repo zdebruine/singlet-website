@@ -83,7 +83,12 @@ const THANKS: { name: string; logo: ReactNode; href: string; text: ReactNode }[]
   {
     name: "ACCESS",
     href: "https://access-ci.org/",
-    logo: <img src="/logos/support/access.svg" alt="ACCESS" />,
+    logo: (
+      <>
+        <img src="/logos/support/access.svg" alt="ACCESS" className="day" />
+        <img src="/logos/support/access-night.svg" alt="ACCESS" className="night" />
+      </>
+    ),
     text: "NSF ACCESS Allocation BIO260157, Purdue University Cluster",
   },
   {
@@ -100,8 +105,13 @@ const THANKS: { name: string; logo: ReactNode; href: string; text: ReactNode }[]
   {
     name: "Chan Zuckerberg Initiative",
     href: "https://chanzuckerberg.com/",
-    // the owner's file, drawn on white: it stands taller than the others so its three lines read at their size
-    logo: <img src="/logos/support/czi.webp" alt="Chan Zuckerberg Initiative" width={2000} height={900} className="tall" />,
+    // the owner's file, with a lighter-lettered copy for dark mode: it stands taller than the others so its three lines read at their size
+    logo: (
+      <>
+        <img src="/logos/support/czi.webp" alt="Chan Zuckerberg Initiative" width={2000} height={900} className="tall day" />
+        <img src="/logos/support/czi-night.webp" alt="Chan Zuckerberg Initiative" width={2000} height={900} className="tall night" />
+      </>
+    ),
     text: "the Chan Zuckerberg Initiative Single-Cell Data Insights program, Cycle 3",
   },
 ];
