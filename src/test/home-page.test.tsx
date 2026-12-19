@@ -185,8 +185,8 @@ describe("home page", () => {
   it("thanks who supported the work, in their own marks, and keeps the license and the citation", () => {
     const { container } = renderHome();
     const cite = container.querySelector("#cite")!;
-    expect([...cite.querySelectorAll(".hm-orgs a.hm-logo")].map((a) => a.getAttribute("aria-label"))).toEqual(["Anthropic", "ACCESS", "Grand Valley State University"]);
-    for (const img of cite.querySelectorAll(".hm-logo img")) expect(img.getAttribute("src")).toMatch(/^\/logos\/support\/[a-z-]+\.svg$/);
+    expect([...cite.querySelectorAll(".hm-orgs a.hm-logo")].map((a) => a.getAttribute("aria-label"))).toEqual(["Anthropic", "ACCESS", "Grand Valley State University", "Chan Zuckerberg Initiative"]);
+    for (const img of cite.querySelectorAll(".hm-logo img")) expect(img.getAttribute("src")).toMatch(/^\/logos\/support\/[a-z-]+\.(svg|webp)$/);
     const text = cite.textContent ?? "";
     expect(text).toContain("Supported in part by Anthropic's AI for Science program.");
     // the owner's wording (2026-12-18)
@@ -194,6 +194,7 @@ describe("home page", () => {
       "Supported in part by Anthropic's AI for Science program.",
       "Supported in part by NSF ACCESS Allocation BIO260157, Purdue University Cluster",
       "Supported in part by the IT Scientific Computing Team",
+      "Supported in part by the Chan Zuckerberg Initiative Single-Cell Data Insights program, Cycle 3",
     ]);
     expect(text).toMatch(/CC0/);
     expect(text).toMatch(/DeBruine/);

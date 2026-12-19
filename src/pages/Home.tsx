@@ -99,6 +99,13 @@ const THANKS: { name: string; logo: ReactNode; href: string; text: ReactNode }[]
     ),
     text: "Supported in part by the IT Scientific Computing Team",
   },
+  {
+    name: "Chan Zuckerberg Initiative",
+    href: "https://chanzuckerberg.com/",
+    // the owner's file, drawn on white: it stands taller than the others so its three lines read at their size
+    logo: <img src="/logos/support/czi.webp" alt="Chan Zuckerberg Initiative" width={2000} height={900} className="tall" />,
+    text: "Supported in part by the Chan Zuckerberg Initiative Single-Cell Data Insights program, Cycle 3",
+  },
 ];
 
 const Home = () => {

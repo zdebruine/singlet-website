@@ -116,14 +116,16 @@
 /* ── thanks, the license and the citation ── */
 .cl.hm .hm-thanks{padding:72px 0 80px;border-top:1px solid var(--hair)}
 .cl.hm .hm-thanks .frame{display:grid;grid-template-columns:232px minmax(0,1fr);gap:0 40px}
-.cl.hm .hm-thanks h2{font-size:13px;line-height:30px;color:var(--ink3)}
-.cl.hm .hm-orgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 56px;list-style:none}
-.cl.hm .hm-logo{display:flex;align-items:center;height:30px}
+.cl.hm .hm-thanks h2{font-size:13px;line-height:46px;color:var(--ink3)}
+.cl.hm .hm-orgs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 44px;list-style:none}
+.cl.hm .hm-logo{display:flex;align-items:center;height:46px}
 .cl.hm .hm-logo img{display:block;width:auto;height:30px}
+/* drawn on white: multiplied, its ground takes the page's color */
+.cl.hm .hm-logo img.tall{height:46px;mix-blend-mode:multiply}
 .cl.hm .hm-logo img.night{display:none}
 .cl.hm .hm-orgs p{margin-top:16px;font-size:13px;line-height:20px;color:var(--ink2)}
-.cl.hm .hm-terms{display:grid;grid-column:2;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 56px;margin-top:48px;padding-top:28px;border-top:1px solid var(--hair)}
-.cl.hm .hm-terms > div:last-child{grid-column:span 2}
+.cl.hm .hm-terms{display:grid;grid-column:2;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 44px;margin-top:48px;padding-top:28px;border-top:1px solid var(--hair)}
+.cl.hm .hm-terms > div:last-child{grid-column:span 3}
 .cl.hm .hm-terms h3{font-size:13px;line-height:20px;color:var(--ink3)}
 .cl.hm .hm-terms p{margin-top:6px;font-size:13px;line-height:20px;color:var(--ink2)}
 /* on the dark ground: the one-color marks in white, and the ACCESS logo on the light ground it is drawn for */
@@ -132,12 +134,14 @@
 :root:not([data-theme="light"]) .cl.hm .hm-logo img.day{display:none}
 :root:not([data-theme="light"]) .cl.hm .hm-logo img.night{display:block}
 :root:not([data-theme="light"]) .cl.hm .hm-logo img:not(.mono):not(.day):not(.night){box-sizing:content-box;height:22px;padding:4px 8px;border-radius:3px;background:#fff}
+:root:not([data-theme="light"]) .cl.hm .hm-logo img.tall{height:42px;padding:2px 6px;mix-blend-mode:normal}
 }
 
 @media (max-width:1080px){
 .cl.hm .hm-way,.cl.hm .hm-thanks .frame{grid-template-columns:168px minmax(0,1fr);gap:0 28px}
 .cl.hm .hm-show-in{grid-template-columns:196px minmax(0,1fr)}
-.cl.hm .hm-orgs,.cl.hm .hm-terms{gap:28px 32px}
+.cl.hm .hm-orgs,.cl.hm .hm-terms{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px}
+.cl.hm .hm-terms > div:last-child{grid-column:auto}
 }
 /* a narrow screen: one column, each part's name above it, every figure in its simpler form */
 @media (max-width:760px){
@@ -175,7 +179,7 @@
 .cl.hm .lp-rows li{height:38px}
 .cl.hm .lp-bar i{flex-basis:calc(var(--v) * (100% - 46px))}
 .cl.hm .hm-thanks{padding:48px 0 56px}
-.cl.hm .hm-thanks h2{margin-bottom:14px}
+.cl.hm .hm-thanks h2{margin-bottom:14px;line-height:20px}
 .cl.hm .hm-orgs,.cl.hm .hm-terms{grid-template-columns:1fr}
 .cl.hm .hm-terms > div:last-child{grid-column:auto}
 }
