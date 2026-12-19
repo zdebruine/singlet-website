@@ -144,7 +144,7 @@ export default function StudyFlow() {
   const extent = narrow ? W : H - TOP;
   const step = ((narrow ? H - TOP : W) - BAR - TAIL - ROOT) / (LEVELS - 1);
   const pos = (d: number) => ROOT + d * step;
-  const laid = useMemo(() => flowLayout(view, extent, narrow ? 3 : 5, narrow ? 7 : 14), [view, extent, narrow]);
+  const laid = useMemo(() => flowLayout(view, extent, narrow ? 2 : 3, narrow ? 6 : 14), [view, extent, narrow]);
   const r = (v: number) => Math.round(v * 10) / 10;
   const pt = (u: number, v: number) => (narrow ? `${r(v)},${r(u + TOP)}` : `${r(u)},${r(v + TOP)}`);
   const rect = (u: number, len: number, [a, b]: [number, number]) => (narrow ? { x: r(a), y: r(u + TOP), width: r(Math.max(0, b - a)), height: r(len) } : { x: r(u), y: r(a + TOP), width: r(len), height: r(Math.max(0, b - a)) });

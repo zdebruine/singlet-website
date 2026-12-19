@@ -1,13 +1,9 @@
 /**
- * What the home page's two figures after the cell-type wheel draw, made ahead of time and committed (scripts/home-snapshot.ts, run by hand).
- *
- * The studies (src/components/home/StudyFlow.tsx): a small table of the atlas the search page loads, one row for each study and
- * each combination of sample source, organ, called sex, called ancestry and disease its cells have. The figure counts its
- * columns from the table as the visitor selects, so any selection (several values in a field, fields together) is counted the
- * way the search page counts it.
- *
- * The comparisons (src/components/home/ContrastPairs.tsx): the curated contrasts that more than one study makes, a condition
- * against its control, from /api/cells/contrast?recurring=1.
+ * What the home page's studies figure draws (src/components/home/StudyFlow.tsx), made ahead of time and committed
+ * (scripts/home-snapshot.ts, run by hand): a small table of the atlas the search page loads, one row for each study and each
+ * combination of sample source, organ, called sex, called ancestry and disease its cells have. The figure counts its columns from
+ * the table as the visitor selects, so any selection (several values in a field, fields together) is counted the way the search
+ * page counts it. The experiment builder's table is in src/lib/home-design.ts.
  */
 import type { AtlasWire } from "./atlas-decode";
 
@@ -41,9 +37,12 @@ export interface StudyFlow {
 }
 /** The band of a column that stands for its small values together. */
 export const FLOW_OTHER = -1;
-/** A value with less than this share of its column's studies is drawn with the other small ones, and at most this many are named. */
-const FLOW_SHARE = 0.025;
-const FLOW_NAMED = 7;
+/**
+ * A column names its values down to a long tail: at most this many, and none with less than this share of the column's studies
+ * (a band that thin could not be pointed at). The rest are drawn together.
+ */
+const FLOW_SHARE = 0.006;
+const FLOW_NAMED = 16;
 
 /** The table laid flat for counting: a row's study, its value at each level, and its cells. Rows of a study are together. */
 export interface FlowTable {
@@ -280,62 +279,3 @@ export function makeStudyFlow(atlas: AtlasWire): StudyFlow {
   const groups = [...perStudy.keys()].sort((a, b) => a - b).map((st) => [...perStudy.get(st)!].sort((a, b) => a[0] - b[0]).flatMap(([t, n]) => [t, Math.round(n)]));
   return { built_at: w.built_at, index_version: w.index_version, studies: groups.length, cells: Math.round(cells), levels: defs.map((x) => x.level), tuples, groups };
 }
-
-// ── the comparisons ─────────────────────────────────────────────────────────
-
-/** One comparison that more than one study makes: a condition against its control, and what each side has across those studies. */
-export interface ContrastRow {
-  /** the name /search?contrast= knows it by */
-  key: string;
-  test: string;
-  reference: string;
-  studies: number;
-  /** [the condition's, the control's] */
-  cells: [number, number];
-  samples: [number, number];
-}
-export interface HomeContrasts {
-  built_at: string;
-  /** every curated contrast, the studies that have one, and the comparisons that recur in two or more studies */
-  total: number;
-  studies: number;
-  recurring: number;
-  /** what the comparisons hold fixed, as the address says it */
-  hold: string;
-  /** the comparisons of a condition with its control made by the most studies */
-  rows: ContrastRow[];
-}
-/** How many comparisons the figure keeps. */
-export const CONTRAST_ROWS = 24;
-
-type RecurringAnswer = {
-  hold?: string[];
-  totals?: { curated_contrasts?: number; studies_with_contrast?: number; recurring_contrasts?: number };
-  basis?: { facts_built_at?: string };
-  groups?: { key: string; kind: string; test: string; reference: string; studies: number; cells?: { test?: number; reference?: number }; samples?: { test?: number; reference?: number }; where?: unknown }[];
-};
-
-/**
- * The comparisons the home page draws, from the answer of /api/cells/contrast?recurring=1: those between a condition and its
- * control ("biology"; not a value against the rest, nor a batch against another) that the search page can open and that have
- * cells on both sides, the ones made by the most studies first.
- */
-export function makeHomeContrasts(answer: unknown): HomeContrasts {
-  const a = answer as RecurringAnswer;
-  const rows = (a.groups ?? [])
-    .filter((g) => g.kind === "biology" && !!g.where && g.studies >= 2 && (g.cells?.test ?? 0) > 0 && (g.cells?.reference ?? 0) > 0)
-    .map((g): ContrastRow => ({ key: g.key, test: g.test, reference: g.reference, studies: g.studies, cells: [g.cells!.test!, g.cells!.reference!], samples: [g.samples?.test ?? 0, g.samples?.reference ?? 0] }))
-    .sort((x, y) => y.studies - x.studies || y.cells[0] + y.cells[1] - (x.cells[0] + x.cells[1]) || (x.key < y.key ? -1 : 1))
-    .slice(0, CONTRAST_ROWS);
-  return {
-    built_at: a.basis?.facts_built_at ?? "",
-    total: a.totals?.curated_contrasts ?? 0,
-    studies: a.totals?.studies_with_contrast ?? 0,
-    recurring: a.totals?.recurring_contrasts ?? 0,
-    hold: (a.hold ?? ["organism"]).join(","),
-    rows,
-  };
-}
-
-/** The address that opens a comparison on the search page, both sides at once (the same one /contrasts links to). */
-export const contrastHref = (c: Pick<HomeContrasts, "hold">, row: Pick<ContrastRow, "key">) => `/search?${new URLSearchParams({ contrast: row.key, hold: c.hold })}`;

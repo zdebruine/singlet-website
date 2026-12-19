@@ -1,17 +1,20 @@
-// The home page's two figures after the wheel (src/components/home/StudyFlow.tsx, ContrastPairs.tsx) and what they draw from
-// (src/lib/home-snapshot.ts). Every mark is a way to the search page. The studies' selections are read back by the search page's
+// The home page's two figures after the wheel (src/components/home/StudyFlow.tsx, DesignBuilder.tsx) and what they count from
+// (src/lib/home-snapshot.ts, home-design.ts). Every mark is a way to the search page. The studies' selections are read back by the search page's
 // own code (src/lib/choice-link.ts) and counted by its own cube: the search finds what the figure said, and never nothing.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { atlasInputs } from "../../scripts/search-eval/cells/atlas-inputs";
 import FLOW from "@/generated/home-flow.json";
-import CONTRASTS from "@/generated/home-contrasts.json";
+import DESIGN from "@/generated/home-design.json";
 import { choicesFrom } from "@/lib/choice-link";
 import { Cube, type CubeWire } from "@/lib/cube";
-import { CONTRAST_ROWS, contrastHref, FLOW_OTHER, flowHref, flowTable, flowView, makeHomeContrasts, makeStudyFlow, type FlowView, type HomeContrasts, type StudyFlow } from "@/lib/home-snapshot";
+import { contrastsFrom, merge } from "@/lib/contrasts";
+import { armGroup, choices, designHref, designTable, groupWords, MAX_ARMS, shared, tally, type Arm, type DesignData, type Group, type Tally } from "@/lib/home-design";
+import { makeDesign } from "@/lib/home-design-make";
+import { FLOW_OTHER, flowHref, flowTable, flowView, makeStudyFlow, type FlowView, type StudyFlow } from "@/lib/home-snapshot";
 import type { AtlasWire } from "@/lib/atlas-decode";
 import { flowLayout, parts, stack } from "@/components/home/StudyFlow";
-import { contrastBars, ROWS } from "@/components/home/ContrastPairs";
+import { armNotes, example } from "@/components/home/DesignBuilder";
 
 const atlas = atlasInputs(readFileSync("src/test/fixtures/cell-atlas.bin.gz")).atlas as unknown as AtlasWire;
 const cube = new Cube(atlas as unknown as CubeWire);
@@ -232,68 +235,127 @@ describe("the flow's layout", () => {
   });
 });
 
-describe("the comparisons", () => {
-  const group = (key: string, kind: string, studies: number, test: number, reference: number, where: unknown = {}) => ({ key: `${key} | Homo sapiens`, kind, test: key.split(" vs ")[0], reference: key.split(" vs ")[1], studies, cells: { test, reference }, samples: { test: 3, reference: 2 }, where });
+describe("the experiment builder's table, made from the fixture atlas", () => {
+  const made = makeDesign(cube);
+  const dt = designTable(made);
+  /** The groups an address opens on the search page, as it counts them: the baseline, then each arm. */
+  const opened = (href: string) => {
+    expect(href).toMatch(/^\/search\?f=1(&[\w.]+=[^&]+)*$/);
+    const p = new URLSearchParams(href.split("?")[1]);
+    const bar = choicesFrom(cube, p);
+    const { contrasts, more } = contrastsFrom(cube, p, MAX_ARMS);
+    expect(more).toBe(0);
+    return { base: cube.tally(bar), arms: contrasts.map((x) => ({ a: cube.tally(merge(bar, x.a.c)), b: cube.tally(merge(bar, x.b.c)) })) };
+  };
+  const same = (mine: { samples: number; cells: number; studies: number }, theirs: { samples: number; cells: number; studies: number }, what: string) =>
+    expect([what, mine.samples, Math.round(mine.cells), mine.studies]).toEqual([what, theirs.samples, theirs.cells, theirs.studies]);
 
-  it("keeps the comparisons of a condition with its control that can be opened, the ones made by the most studies first", () => {
-    const c = makeHomeContrasts({
-      hold: ["organism"],
-      totals: { curated_contrasts: 900, studies_with_contrast: 300, recurring_contrasts: 40 },
-      basis: { facts_built_at: "2026-12-19T00:00:00Z" },
-      groups: [
-        group("asthma vs healthy", "biology", 2, 500, 400),
-        group("tumor vs adjacent normal", "biology", 9, 1000, 800),
-        group("blood vs the rest", "versus_rest", 30, 5000, 9000),
-        group("batch 1 vs batch 2", "technical", 12, 100, 100),
-        group("too many vs to open", "biology", 8, 100, 100, null),
-        group("empty vs control", "biology", 5, 0, 100),
-        group("once vs control", "biology", 1, 100, 100),
-        group("sepsis vs healthy", "biology", 2, 900, 900),
-      ],
-    });
-    expect(c.rows.map((r) => [r.test, r.studies])).toEqual([
-      ["tumor", 9],
-      ["sepsis", 2],
-      ["asthma", 2],
-    ]);
-    expect([c.total, c.studies, c.recurring, c.hold]).toEqual([900, 300, 40, "organism"]);
-    expect(c.rows[0]).toEqual({ key: "tumor vs adjacent normal | Homo sapiens", test: "tumor", reference: "adjacent normal", studies: 9, cells: [1000, 800], samples: [3, 2] });
-    expect(contrastHref(c, c.rows[0])).toBe("/search?contrast=tumor+vs+adjacent+normal+%7C+Homo+sapiens&hold=organism");
-    expect(makeHomeContrasts({}).rows).toEqual([]);
+  it("holds every sample with cells, under the variables in the order a design is read", () => {
+    const whole = cube.tally(choicesFrom(cube, new URLSearchParams("f=1")));
+    expect([made.samples, made.cells, made.studies]).toEqual([whole.samples, whole.cells, whole.studies]);
+    expect(made.fields.map((f) => f.field)).toEqual(["tissue_general", "sample_source", "disease", "sex", "ancestry", "perturbation", "suspension_type", "assay"]);
+    for (const f of made.fields) expect(f.options[0].label).toMatch(/^not (stated|called)$/);
+    same(tally(dt, made.fields.map(() => null)), whole, "everything");
   });
 
-  it("commits comparisons with cells on both sides behind every row, under the address /contrasts uses", () => {
-    const c = CONTRASTS as unknown as HomeContrasts;
-    expect(c.rows.length).toBeGreaterThanOrEqual(ROWS.wide);
-    expect(c.rows.length).toBeLessThanOrEqual(CONTRAST_ROWS);
-    expect(c.total).toBeGreaterThan(c.recurring);
-    expect(c.recurring).toBeGreaterThanOrEqual(c.rows.length);
-    expect(new Set(c.rows.map((r) => r.key)).size).toBe(c.rows.length);
-    for (const r of c.rows) {
-      // never a comparison with an empty side, or one a single study makes
-      expect(r.studies).toBeGreaterThanOrEqual(2);
-      expect(Math.min(...r.cells)).toBeGreaterThan(0);
-      expect(Math.min(...r.samples)).toBeGreaterThan(0);
-      expect(r.key).toMatch(/ vs .+ \| /);
-      expect(r.test && r.reference).toBeTruthy();
-      const p = new URLSearchParams(contrastHref(c, r).split("?")[1]);
-      expect([...p.keys()]).toEqual(["contrast", "hold"]);
-      expect([p.get("contrast"), p.get("hold")]).toEqual([r.key, c.hold]);
-    }
-    expect(c.rows.map((r) => r.studies)).toEqual([...c.rows.map((r) => r.studies)].sort((x, y) => y - x));
-  });
-
-  it("draws each side as its share of the longest side shown", () => {
-    const c = CONTRASTS as unknown as HomeContrasts;
-    for (const count of [ROWS.wide, ROWS.narrow]) {
-      const bars = contrastBars(c.rows, count);
-      expect(bars).toHaveLength(count);
-      expect(Math.max(...bars.flatMap((b) => [b.test, b.reference]))).toBe(1);
-      for (const b of bars) {
-        expect(b.test).toBeGreaterThan(0);
-        expect(b.reference).toBeGreaterThan(0);
-        expect(b.test / b.reference).toBeCloseTo(b.row.cells[0] / b.row.cells[1], 9);
+  it(
+    "counts a baseline and its arms as the search page counts the groups its address opens",
+    () => {
+      const roll = dice(11);
+      let asked = 0;
+      let twoArms = 0;
+      let anyBase = 0;
+      for (let turn = 0; turn < 60; turn++) {
+        // a baseline of one to four values, each taken from what the baseline so far still has samples for
+        const base: Group = made.fields.map(() => null);
+        const want = 1 + Math.floor(roll() * 4);
+        for (let k = 0; k < want; k++) {
+          const f = Math.floor(roll() * made.fields.length);
+          const cs = choices(dt, base, f);
+          if (base[f] != null || !cs.length) continue;
+          base[f] = cs[Math.floor(roll() * Math.min(cs.length, 6))].v;
+        }
+        // one or two arms, each another value of one variable
+        const arms: Arm[] = [];
+        for (let k = 0; k < 1 + Math.floor(roll() * 2); k++) {
+          const f = Math.floor(roll() * made.fields.length);
+          const cs = choices(dt, base, f).filter((c) => c.v !== base[f] && !arms.some((a) => a.f === f && a.v === c.v));
+          if (cs.length) arms.push({ f, v: cs[Math.floor(roll() * Math.min(cs.length, 8))].v });
+        }
+        const href = designHref(made, base, arms);
+        const got = opened(href);
+        const mine = tally(dt, base);
+        // never an empty group
+        expect(mine.samples).toBeGreaterThan(0);
+        same(mine, got.base, `${href} baseline`);
+        expect(got.arms).toHaveLength(arms.length);
+        arms.forEach((a, i) => {
+          const arm = tally(dt, armGroup(base, a));
+          expect(arm.samples).toBeGreaterThan(0);
+          same(arm, got.arms[i].a, `${href} arm ${i + 1}`);
+          same(mine, got.arms[i].b, `${href} arm ${i + 1}'s baseline`);
+          if (base[a.f] == null) anyBase++;
+        });
+        asked++;
+        if (arms.length === 2) twoArms++;
       }
-    }
+      expect(asked).toBe(60);
+      expect(twoArms).toBeGreaterThan(10);
+      expect(anyBase).toBeGreaterThan(10);
+    },
+    SLOW,
+  );
+
+  it("offers a variable's values with the samples each would have, the rest held, most first", () => {
+    const base: Group = made.fields.map(() => null);
+    const organ = choices(dt, base, 0);
+    expect(organ.length).toBeGreaterThan(3);
+    expect(organ[organ.length - 1].v).toBe(0);
+    const named = organ.filter((c) => c.v > 0);
+    expect(named.map((c) => c.samples)).toEqual([...named.map((c) => c.samples)].sort((a, b) => b - a));
+    // a sample states one organ or none: the values share out every sample
+    expect(organ.reduce((n, c) => n + c.samples, 0)).toBe(made.samples);
+    base[0] = named[0].v;
+    const sex = choices(dt, base, made.fields.findIndex((f) => f.field === "sex"));
+    for (const c of sex) expect(c.samples).toBeLessThanOrEqual(named[0].samples);
+    // a sample with cells of both sexes counts under both
+    expect(sex.reduce((n, c) => n + c.samples, 0)).toBeGreaterThanOrEqual(named[0].samples);
+  });
+
+  it("says what an arm's numbers mean for the experiment", () => {
+    const t = (samples: number, studies: number[]): Tally => ({ samples, cells: samples * 100, studies: studies.length, held: Uint8Array.from({ length: 6 }, (_, i) => (studies.includes(i) ? 1 : 0)) });
+    expect(armNotes(t(40, [0, 1, 2]), t(50, [1, 2, 3]), false)).toEqual([]);
+    expect(armNotes(t(2, [0, 1]), t(50, [1, 2]), false)).toEqual(["few samples"]);
+    expect(armNotes(t(1, [0]), t(50, [1, 2]), false)).toEqual(["one sample", "no study has both groups"]);
+    expect(armNotes(t(9, [1]), t(50, [1, 2]), false)).toEqual(["one study"]);
+    expect(armNotes(t(9, [1, 2]), t(50, [1, 2]), true)).toEqual(["the baseline includes it"]);
+    expect(shared(t(1, [0, 2, 4]), t(1, [2, 3, 4]))).toBe(2);
+  });
+});
+
+describe("the committed table of samples", () => {
+  const d = DESIGN as unknown as DesignData;
+  const dt = designTable(d);
+  it("is lean, whole, and opens on an example with samples in both groups", () => {
+    expect(JSON.stringify(d).length).toBeLessThan(500000);
+    const whole = tally(dt, d.fields.map(() => null));
+    expect([whole.samples, whole.cells, whole.studies]).toEqual([d.samples, d.cells, d.studies]);
+    expect(d.index_version).toBe((FLOW as unknown as StudyFlow).index_version);
+    const { base, arms } = example();
+    expect(groupWords(d, base)).toEqual(["lung", "tissue", "healthy"]);
+    expect(arms).toHaveLength(1);
+    const b = tally(dt, base);
+    const a = tally(dt, armGroup(base, arms[0]));
+    expect(b.samples).toBeGreaterThanOrEqual(10);
+    expect(a.samples).toBeGreaterThanOrEqual(10);
+    expect(shared(a, b)).toBeGreaterThan(0);
+    expect(armNotes(a, b, false)).toEqual([]);
+    expect(designHref(d, base, arms)).toBe("/search?f=1&tissue_general=UBERON_0002048&sample_source=tissue&disease=PATO_0000461&c1.a.disease=MONDO_0800504&c1.b.disease=PATO_0000461");
+    // every variable has values to start from, and every value offered has samples
+    d.fields.forEach((_, f) => {
+      const cs = choices(dt, d.fields.map(() => null), f);
+      expect(cs.filter((c) => c.v > 0).length).toBeGreaterThanOrEqual(2);
+      for (const c of cs) expect(c.samples).toBeGreaterThan(0);
+    });
   });
 });

@@ -11,7 +11,6 @@ import { useCorpusStats } from "@/components/site/kit";
 import { PY_INSTALL, R_INSTALL } from "@/lib/install-snippets";
 import { MCP_URL } from "@/lib/mcp-snippets";
 import { CITATION } from "@/lib/site-facts";
-import CONTRASTS from "@/generated/home-contrasts.json";
 import { millions } from "../../functions/_shared/home-totals";
 import "@/styles/palette.css";
 import "@/styles/finder.css";
@@ -22,12 +21,12 @@ import "@/styles/home.css";
 // The home page. The first screen holds the three ways in, in the order they matter: add singlet.bio to an AI assistant, describe
 // cells in the search page's own field (src/components/find/Clearing.tsx, which changes nothing while you type and hands the
 // description to /search on Return), or install the Python or R package. The next three screens each lead with one of the atlas's
-// numbers: its cells over the wheel of cell types, its studies as a flow split a step at a time, and the comparisons its studies
-// make, a condition against its control. Every mark in the three is a way to /search. Then the blog, who supported the work, the license and the citation.
+// numbers: its cells over the wheel of cell types, its studies as a flow split a step at a time, and its samples as a case-control
+// experiment to set up, a baseline and the arms that change one variable of it. Every mark in the three is a way to /search. Then the blog, who supported the work, the license and the citation.
 
 const CellWheel = lazy(() => import("@/components/home/CellWheel"));
 const StudyFlow = lazy(() => import("@/components/home/StudyFlow"));
-const ContrastPairs = lazy(() => import("@/components/home/ContrastPairs"));
+const DesignBuilder = lazy(() => import("@/components/home/DesignBuilder"));
 
 /** The assistants docs/mcp has steps for, each under the mark people know it by and linked to its own section there. */
 export const ASSISTANTS: { mark: MarkName; name: string; anchor: string }[] = [
@@ -188,12 +187,12 @@ const Home = () => {
           </Showcase>
 
           <Showcase
-            id="comparisons"
-            number={fmt(CONTRASTS.total)}
-            unit="comparisons"
-            title="Every study's own comparisons are recorded, so the same one lines up across studies."
+            id="design"
+            number={stats ? fmt(stats.samples_in_files) : "–"}
+            unit="samples"
+            title="Set a baseline, change one variable, and see the sample sizes of the experiment before you search."
           >
-            <ContrastPairs />
+            <DesignBuilder />
           </Showcase>
 
           <BlogList />

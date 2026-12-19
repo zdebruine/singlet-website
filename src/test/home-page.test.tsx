@@ -133,7 +133,7 @@ describe("home page", () => {
     expect(shows.map((s) => [s.id, s.querySelector(".hm-num span")?.textContent])).toEqual([
       ["cell-types", "cells"],
       ["studies", "studies"],
-      ["comparisons", "comparisons"],
+      ["design", "samples"],
     ]);
     for (const s of shows) {
       expect(s.querySelector(".hm-num b")?.textContent).toMatch(/^\d[\d,.]*M?$/);
@@ -143,10 +143,10 @@ describe("home page", () => {
     // the first screen no longer holds them
     expect(container.querySelector("#get-started .hm-stats")).toBeNull();
     await waitFor(() => expect(container.querySelector("#studies .sf-svg")).not.toBeNull(), FIGURE_WAIT);
-    await waitFor(() => expect(container.querySelector("#comparisons .vs-rows")).not.toBeNull(), FIGURE_WAIT);
+    await waitFor(() => expect(container.querySelector("#design .xb-sheet")).not.toBeNull(), FIGURE_WAIT);
     await waitFor(() => expect(container.querySelector("#cell-types .cw")).not.toBeNull(), FIGURE_WAIT);
     // the two figures after the wheel have no controls: nothing to check, type or submit
-    expect(container.querySelector("#studies input, #comparisons input, #comparisons button")).toBeNull();
+    expect(container.querySelector("#studies input, #design input")).toBeNull();
     expect(container.querySelector("#studies button")).toBeNull();
   });
 
@@ -233,31 +233,92 @@ describe("home page", () => {
     expect(sec.querySelector(".sf-tip")).toBeNull();
   }, 30000);
 
-  it("lists the comparisons more than one study makes, a condition against its control, and opens one on the search page", async () => {
+  it("sets up an experiment by selecting: a baseline, arms that change one variable, their sample sizes, and the search for the groups", async () => {
     const { container, getByTestId } = renderHome();
-    await waitFor(() => expect(container.querySelector("#comparisons .vs-rows")).not.toBeNull(), FIGURE_WAIT);
-    const sec = container.querySelector("#comparisons")!;
-    expect(sec.querySelector(".hm-num b")?.textContent).toMatch(/^\d{1,3}(,\d{3})+$/);
-    const rows = [...sec.querySelectorAll(".vs-rows a")] as HTMLAnchorElement[];
-    expect(rows.length).toBeGreaterThanOrEqual(8);
-    for (const a of rows) {
-      expect(a.getAttribute("href")).toMatch(/^\/search\?contrast=[^&]+&hold=organism$/);
-      expect(a.getAttribute("aria-label")).toMatch(/^.+ vs .+: \d+ studies$/);
-      // both sides are drawn
-      expect(a.querySelectorAll(".vs-bar i")).toHaveLength(2);
-    }
-    // the ones made by the most studies come first
-    const studies = rows.map((a) => Number(a.querySelector(".vs-n b")?.textContent));
-    expect(studies).toEqual([...studies].sort((x, y) => y - x));
-    expect(studies[studies.length - 1]).toBeGreaterThanOrEqual(2);
-    expect(sec.querySelector(".sd-read")?.textContent).toMatch(/^A condition against its control/);
-    expect(sec.querySelector(".vs-all")?.getAttribute("href")).toBe("/contrasts");
-    fireEvent.focus(rows[0]);
-    expect(sec.querySelector(".sd-read")?.textContent).toMatch(/^.+ vs .+\d+ studies · [\d.]+[Mk] cells against [\d.]+[Mk]Select to compare these cells\.$/);
-    expect(sec.querySelectorAll(".vs-rows li.off")).toHaveLength(rows.length - 1);
-    fireEvent.click(rows[0]);
-    expect(getByTestId("landed").textContent).toBe(rows[0].getAttribute("href")!.replace("/search", ""));
-  });
+    await waitFor(() => expect(container.querySelector("#design .xb-sheet")).not.toBeNull(), FIGURE_WAIT);
+    const sec = container.querySelector("#design")!;
+    expect(sec.querySelector(".hm-num span")?.textContent).toBe("samples");
+    const read = () => sec.querySelector(".sd-read")?.textContent ?? "";
+    const go = () => decodeURIComponent(sec.querySelector(".xb-go")?.getAttribute("href") ?? "");
+    const heads = () => [...sec.querySelectorAll(".xb-sheet thead th")].map((th) => th.textContent?.replace("×", "").trim());
+    const row = (title: string) => [...sec.querySelectorAll(".xb-sheet tbody tr")].find((tr) => tr.querySelector("th")?.textContent === title)!;
+    const cells = (title: string) => [...row(title).querySelectorAll("td")].map((td) => td.textContent);
+    const foot = (k: string) => [...sec.querySelectorAll(`.xb-sheet tfoot tr.xb-${k} td`)].map((td) => td.textContent).filter(Boolean);
+    const press = (el: Element | null | undefined) => fireEvent.click(el!);
+    const inList = (label: string) => [...sec.querySelectorAll(".xb-list button")].find((b) => b.querySelector(".xb-name")?.textContent === label) as HTMLButtonElement;
+    const text = (label: string, within: Element = sec) => [...within.querySelectorAll("button")].find((b) => b.textContent === label)!;
+    // at rest: an example, healthy lung tissue against idiopathic pulmonary fibrosis, read as a sheet
+    expect(read()).toMatch(/^lung · tissue · healthyagainst idiopathic pulmonary fibrosisSearch these groupsStart your own$/);
+    expect(heads()).toEqual(["varying disease", "Baseline", "Arm 1", ""]);
+    expect([...sec.querySelectorAll(".xb-sheet tbody th")].map((th) => th.textContent)).toEqual(["organ", "origin", "disease", "sex", "ancestry", "treatment", "cells or nuclei", "assay"]);
+    expect(cells("organ")).toEqual(["lung", "lung", "vary"]);
+    expect(cells("disease")).toEqual(["healthy", "idiopathic pulmonary fibrosis", "vary"]);
+    expect(cells("sex")).toEqual(["any", "any", "vary"]);
+    // what varies is marked, what is held is repeated quietly
+    expect(row("disease").getAttribute("class")).toContain("varied");
+    expect(row("disease").querySelector("td.changed")).not.toBeNull();
+    expect(row("organ").querySelector("td.same")).not.toBeNull();
+    // every group says its samples, cells and studies, and none is empty
+    for (const k of ["samples", "cells", "studies"]) expect(foot(k)).toHaveLength(2);
+    for (const n of foot("samples")) expect(Number(n!.replace(/,/g, ""))).toBeGreaterThan(0);
+    expect(sec.querySelector(".xb-notes td.xb-arm")?.textContent).toMatch(/^\d+ stud(y has|ies have) both$/);
+    expect(go()).toBe("/search?f=1&tissue_general=UBERON_0002048&sample_source=tissue&disease=PATO_0000461&c1.a.disease=MONDO_0800504&c1.b.disease=PATO_0000461");
+    // the list beside it: the other diseases of healthy lung tissue's kind, each with its samples; the baseline and the arm are marked
+    expect(sec.querySelector(".xb-pick-h")?.textContent).toMatch(/^Vary diseaseselect a value to add another arm$/);
+    expect(inList("healthy").disabled).toBe(true);
+    expect(inList("healthy").closest("li")?.getAttribute("class")).toContain("base");
+    expect(inList("idiopathic pulmonary fibrosis").closest("li")?.getAttribute("class")).toContain("arm");
+    expect(inList("idiopathic pulmonary fibrosis").querySelector(".xb-n b")?.textContent).toBe(foot("samples")[1]);
+    // a second arm: one more value of the same variable
+    const second = [...sec.querySelectorAll(".xb-list li:not(.base):not(.arm):not(.none) button")][0] as HTMLButtonElement;
+    const name = second.querySelector(".xb-name")!.textContent!;
+    const size = second.querySelector(".xb-n b")!.textContent;
+    press(second);
+    expect(heads()).toEqual(["varying disease", "Baseline", "Arm 1", "Arm 2", ""]);
+    expect(cells("disease")).toEqual(["healthy", "idiopathic pulmonary fibrosis", name, "vary"]);
+    expect(foot("samples")[2]).toBe(size);
+    expect(go()).toMatch(/&c1\.a\.disease=MONDO_0800504&c1\.b\.disease=PATO_0000461&c2\.a\.disease=[^&]+&c2\.b\.disease=PATO_0000461$/);
+    // two arms are the most: the other values wait
+    expect(sec.querySelector(".xb-pick-h")?.textContent).toMatch(/2 arms at most/);
+    expect((sec.querySelector(".xb-list li:not(.base):not(.arm) button") as HTMLButtonElement).disabled).toBe(true);
+    // an arm is removed at its head, or by selecting its value again
+    press(sec.querySelector('.xb-x[aria-label="Remove arm 2"]'));
+    expect(heads()).toHaveLength(4);
+    // an arm can change another variable instead: sex, with the baseline's sex any
+    press(text("vary", row("sex")));
+    expect(sec.querySelector(".xb-pick-h b")?.textContent).toBe("Vary sex");
+    press(inList("female"));
+    expect(cells("sex")).toEqual(["any", "any", "female", "vary"]);
+    expect(heads()[0]).toBe("varying disease and sex");
+    expect(go()).toMatch(/&c2\.a\.sex=female&c2\.b\.any=1$/);
+    expect([...sec.querySelectorAll(".xb-notes td.xb-arm")][1].textContent).toBe("the baseline includes it");
+    press(inList("female"));
+    expect(heads()).toHaveLength(4);
+    // the baseline is changed by selecting its cell, then a value: every count follows
+    const before = foot("samples")[0];
+    press(row("sex").querySelector("td.xb-base button"));
+    expect(sec.querySelector(".xb-pick-h b")?.textContent).toBe("Baseline sex");
+    press(inList("male"));
+    expect(cells("sex")).toEqual(["male", "male", "vary"]);
+    expect(Number(foot("samples")[0]!.replace(/,/g, ""))).toBeLessThan(Number(before!.replace(/,/g, "")));
+    expect(go()).toContain("&sex=male&c1.a.disease=");
+    expect(read()).toMatch(/^lung · tissue · healthy · male/);
+    // starting over: a prompt, and each variable's most common values to begin from
+    press(text("Start your own"));
+    expect(read()).toMatch(/^Choose a baselinethe group every arm is compared withSelect a value for any variable\.Use the example$/);
+    expect(sec.querySelector(".xb-sheet tfoot")).toBeNull();
+    expect(sec.querySelector(".xb-go")).toBeNull();
+    expect([...row("organ").querySelectorAll(".xb-tops button")].map((b) => b.textContent)).toEqual(["blood", "brain", "bone marrow", "lung", "more"]);
+    press(text("brain", row("organ")));
+    expect(cells("organ")).toEqual(["brain", "vary"]);
+    expect(read()).toMatch(/^brain[\d,]+ samples · vary one variable to add an armSearch these cellsUse the exampleStart your own$/);
+    expect(go()).toBe("/search?f=1&tissue_general=UBERON_0000955");
+    press(text("vary", row("cells or nuclei")));
+    press(inList("nuclei"));
+    expect(go()).toBe("/search?f=1&tissue_general=UBERON_0000955&c1.a.suspension_type=nucleus&c1.b.any=1");
+    press(sec.querySelector(".xb-go"));
+    expect(getByTestId("landed").textContent).toBe("?f=1&tissue_general=UBERON_0000955&c1.a.suspension_type=nucleus&c1.b.any=1");
+  }, 30000);
 
   it("lists the newest posts under their pictures, with the title Blog", async () => {
     vi.stubGlobal("fetch", vi.fn(async (u: unknown) => (String(u).includes("/api/blog/latest") ? new Response(JSON.stringify({ posts: [{ title: "A post", dek: "What it says.", date: "2026-12-01", slug: "a-post" }] })) : new Response("{}", { status: 503 }))));

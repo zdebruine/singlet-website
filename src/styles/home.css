@@ -7,7 +7,7 @@
 .cl.hm h1,.cl.hm h2,.cl.hm h3{font-weight:400}
 .cl.hm #cell-types{--tone:color-mix(in srgb,var(--c0) var(--mix),var(--bg))}
 .cl.hm #studies{--tone:color-mix(in srgb,var(--act) var(--mix),var(--bg))}
-.cl.hm #comparisons{--tone:color-mix(in srgb,var(--c3) var(--mix),var(--bg))}
+.cl.hm #design{--tone:color-mix(in srgb,var(--c3) var(--mix),var(--bg))}
 .cl.hm .hm-blog{--tone:color-mix(in srgb,var(--c4) calc(var(--mix) * .75),var(--bg))}
 .cl.hm .hm-thanks{--tone:color-mix(in srgb,var(--ink) calc(var(--mix) * .6),var(--bg))}
 
@@ -81,7 +81,7 @@
 .cl.hm .sd-key a:hover span,.cl.hm .sd-key a:focus-visible span{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 
 /* the studies as a flow split a step at a time: a band's color is where its samples came from, gray where a record says nothing */
-.cl.hm .sf,.cl.hm .vs{--room-fig:calc(var(--room) - 66px)}
+.cl.hm .sf,.cl.hm .xb{--room-fig:calc(var(--room) - 66px)}
 .cl.hm .k-tissue{--k:var(--c0)}
 .cl.hm .k-organoid{--k:var(--c1)}
 .cl.hm .k-stem-cell-line{--k:var(--c2)}
@@ -132,26 +132,61 @@
 .cl.hm .sf-tip text{font-size:12.5px;font-weight:600;fill:var(--ink)}
 .cl.hm .sf-tip text .n{font-weight:400;fill:var(--ink2);font-variant-numeric:tabular-nums}
 
-/* the comparisons more than one study makes: the condition's cells left of the middle, the control's right, the studies between */
-.cl.hm .vs-rows{display:flex;flex-direction:column;justify-content:space-between;height:calc(var(--room-fig) - 6px);margin-top:6px;list-style:none}
-.cl.hm .vs-rows li{flex:1 1 0;min-height:0;transition:opacity .15s}
-.cl.hm .vs-rows li.off{opacity:.42}
-.cl.hm .vs-rows a{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) 104px minmax(0,1.5fr) minmax(0,1.1fr);align-items:center;column-gap:12px;height:100%;color:var(--ink);cursor:pointer}
-.cl.hm .vs-name{overflow:hidden;font-size:14px;line-height:20px;white-space:nowrap;text-overflow:ellipsis}
-.cl.hm .vs-name.vs-t{text-align:right}
-.cl.hm .vs-name.vs-r{color:var(--ink2);text-align:left}
-.cl.hm .vs-bar{display:flex;height:14px}
-.cl.hm .vs-bar.vs-t{justify-content:flex-end}
-.cl.hm .vs-bar i{display:block;height:100%;background:var(--c1)}
-.cl.hm .vs-bar.vs-r i{background:var(--co)}
-.cl.hm .vs-n{font-size:12px;line-height:20px;color:var(--ink3);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
-.cl.hm .vs-n b{font-size:14px;font-weight:600;color:var(--ink)}
-.cl.hm .vs-rows a:hover .vs-name.vs-t,.cl.hm .vs-rows a:focus-visible .vs-name.vs-t{text-decoration:underline;text-underline-offset:3px}
-.cl.hm .vs .sd-read b i{font-style:normal;font-weight:400;color:var(--ink3)}
-.cl.hm .vs-all{color:var(--ink2);text-decoration:underline;text-decoration-color:var(--act);text-underline-offset:3px}
-.cl.hm .vs-key li{display:inline-flex;align-items:center;gap:7px;font-size:12px;line-height:22px;color:var(--ink2)}
-.cl.hm .vs-key i{border-radius:1px;background:var(--c1)}
-.cl.hm .vs-key i.vs-r{background:var(--co)}
+/* the experiment builder: a sheet of variables by groups, and beside it the values of the variable in hand as bars of samples */
+.cl.hm .xb button{padding:0;border:0;background:none;font:inherit;color:inherit;text-align:inherit;cursor:pointer}
+.cl.hm .xb button:disabled{cursor:default}
+.cl.hm .xb-go{color:var(--ink);text-decoration:underline;text-decoration-color:var(--act);text-underline-offset:3px}
+.cl.hm .xb-alt{margin-left:18px;color:var(--ink3)}
+.cl.hm .xb-alt:hover,.cl.hm .xb-alt:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.cl.hm .xb-quiet{font-weight:400;color:var(--ink3)}
+.cl.hm .xb-body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:56px;align-items:start;min-height:calc(var(--room-fig) - 6px);margin-top:14px}
+.cl.hm .xb-sheet{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:20px}
+.cl.hm .xb-sheet th,.cl.hm .xb-sheet td{padding:6px 14px 6px 0;overflow:hidden;font-weight:400;text-align:left;white-space:nowrap;text-overflow:ellipsis;vertical-align:baseline}
+.cl.hm .xb-sheet thead th{padding-bottom:8px;font-size:12px;color:var(--ink2);border-bottom:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
+.cl.hm .xb-sheet thead th:first-child{width:22%}
+.cl.hm .xb-sheet .xb-do{width:44px;padding-right:0;text-align:right}
+.cl.hm .xb-sheet tbody th{color:var(--ink2)}
+.cl.hm .xb-sheet tbody tr.at th{color:var(--ink);font-weight:600}
+.cl.hm .xb-sheet td button{max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.cl.hm .xb-base button{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ink) 22%,transparent);text-underline-offset:3px}
+.cl.hm .xb-base button:hover,.cl.hm .xb-base button:focus-visible,.cl.hm .xb-base button[aria-pressed="true"]{text-decoration-color:var(--ink)}
+.cl.hm .xb-base button.any,.cl.hm .xb-arm.same{color:var(--ink3)}
+.cl.hm .xb-sheet tr.varied .xb-base button{font-weight:600}
+.cl.hm .xb-arm.changed button{font-weight:600;color:var(--c1);text-decoration:underline;text-underline-offset:3px}
+.cl.hm .xb-do button{font-size:12px;color:var(--ink3)}
+.cl.hm .xb-do button:hover,.cl.hm .xb-do button:focus-visible,.cl.hm .xb-do button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.cl.hm .xb-x{margin-left:8px;color:var(--ink3)}
+.cl.hm .xb-x:hover,.cl.hm .xb-x:focus-visible{color:var(--ink)}
+.cl.hm .xb-sheet tfoot th{font-size:12px;color:var(--ink2)}
+.cl.hm .xb-sheet tfoot td{font-variant-numeric:tabular-nums}
+.cl.hm .xb-sheet tfoot tr:first-child>*{padding-top:12px;border-top:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
+.cl.hm .xb-samples td{font-size:20px;line-height:26px;font-weight:600}
+.cl.hm .xb-notes td{font-size:12px;color:var(--ink3);white-space:normal}
+.cl.hm .xb-notes td.warn{color:var(--c1)}
+.cl.hm .xb-tops{display:flex;gap:0 16px;overflow:hidden}
+.cl.hm .xb-tops button{flex:none}
+.cl.hm .xb-tops .xb-more{color:var(--ink3);text-decoration:none}
+.cl.hm .xb.start .xb-sheet thead th:first-child{width:18%}
+.cl.hm .xb-pick-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;padding-bottom:8px;font-size:12px;line-height:20px;color:var(--ink3);border-bottom:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
+.cl.hm .xb-pick-h b{font-size:14px;font-weight:600;color:var(--ink)}
+.cl.hm .xb-list{max-height:calc(var(--room-fig) - 80px);margin-top:4px;overflow-y:auto;list-style:none}
+.cl.hm .xb-list button{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1.15fr);align-items:center;column-gap:12px;width:100%;padding:5px 0;font-size:14px;line-height:20px}
+.cl.hm .xb-name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cl.hm .xb-bar{display:flex;height:12px}
+.cl.hm .xb-bar i{display:block;height:100%;background:color-mix(in srgb,var(--ink) 20%,transparent);transition:background-color .15s}
+.cl.hm .xb-n{overflow:hidden;font-size:12px;white-space:nowrap;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.cl.hm .xb-n b{font-size:14px;font-weight:600}
+.cl.hm .xb-list button:not(:disabled):hover .xb-name,.cl.hm .xb-list button:focus-visible .xb-name{text-decoration:underline;text-underline-offset:3px}
+.cl.hm .xb-list li:not(.arm):not(.base) button:not(:disabled):hover .xb-bar i{background:color-mix(in srgb,var(--ink) 42%,transparent)}
+.cl.hm .xb-list li.base .xb-name{font-weight:600}
+.cl.hm .xb-list li.base .xb-bar i{background:var(--ink2)}
+.cl.hm .xb-list li.arm .xb-name{font-weight:600;color:var(--c1)}
+.cl.hm .xb-list li.arm .xb-bar i{background:var(--c1)}
+.cl.hm .xb-list li.none .xb-name{color:var(--ink3)}
+.cl.hm .xb-list button:disabled:not([aria-pressed="true"]){opacity:.55}
+.cl.hm .xb-list li.base button:disabled{opacity:1}
+.cl.hm .xb-all{margin-top:6px;font-size:12px;color:var(--ink3)}
+.cl.hm .xb-all:hover,.cl.hm .xb-all:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 
 /* ── the blog: the newest posts, each under its own picture ── */
 .cl.hm .hm-blog,.cl.hm .hm-thanks{background:var(--tone,var(--bg))}
@@ -231,18 +266,19 @@
 .cl.hm .sf .sd-read{min-height:92px}
 .cl.hm .sf-fig{height:600px;margin-top:10px}
 .cl.hm .sf-band text{font-size:11px}
-.cl.hm .vs-rows{height:auto;margin-top:10px;gap:14px}
-.cl.hm .vs-rows li{flex:none}
-.cl.hm .vs-rows a{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"tn rn" "tb rb" "n n";column-gap:2px;row-gap:3px;height:auto}
-.cl.hm .vs-name{font-size:13px;line-height:18px}
-.cl.hm .vs-name.vs-t{grid-area:tn;padding-right:8px}
-.cl.hm .vs-name.vs-r{grid-area:rn;padding-left:8px}
-.cl.hm .vs-bar.vs-t{grid-area:tb}
-.cl.hm .vs-bar.vs-r{grid-area:rb}
-.cl.hm .vs-n{grid-area:n;line-height:16px}
-.cl.hm .vs-n b{font-size:12px}
+.cl.hm .xb-body{display:block;min-height:0;margin-top:10px}
+.cl.hm .xb-sheet{font-size:13px}
+.cl.hm .xb-sheet th,.cl.hm .xb-sheet td{padding:5px 8px 5px 0}
+.cl.hm .xb-sheet thead th:first-child{width:24%}
+.cl.hm .xb-sheet .xb-do{width:34px}
+.cl.hm .xb-samples td{font-size:17px}
+.cl.hm .xb-alt{margin-left:14px}
+.cl.hm .xb-pick{margin-top:22px}
+.cl.hm .xb-list{max-height:none}
+.cl.hm .xb-list button{grid-template-columns:minmax(0,1.1fr) minmax(0,.7fr) minmax(0,1fr);column-gap:8px;padding:7px 0}
+.cl.hm .xb .sd-read{min-height:84px}
 .cl.hm .sf-tip text{font-size:11.5px}
 .cl.hm .hm-blog,.cl.hm .hm-thanks{padding:44px 0 48px}
 .cl.hm .hm-blog ul,.cl.hm .hm-orgs,.cl.hm .hm-terms{grid-template-columns:minmax(0,1fr)}
 }
-@media (prefers-reduced-motion:reduce){.cl.hm .cw-arc,.cl.hm .cw-lead,.cl.hm .cw-names li,.cl.hm .sd-key li,.cl.hm .sf-heads text,.cl.hm .sf-rib,.cl.hm .sf-band .bar,.cl.hm .sf-band text,.cl.hm .vs-rows li{transition:none}.cl.hm .sf-col.in{animation:none}}
+@media (prefers-reduced-motion:reduce){.cl.hm .cw-arc,.cl.hm .cw-lead,.cl.hm .cw-names li,.cl.hm .sd-key li,.cl.hm .sf-heads text,.cl.hm .sf-rib,.cl.hm .sf-band .bar,.cl.hm .sf-band text,.cl.hm .xb-bar i{transition:none}.cl.hm .sf-col.in{animation:none}}
