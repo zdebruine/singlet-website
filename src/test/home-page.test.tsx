@@ -67,84 +67,83 @@ function renderHome() {
   );
 }
 
-// The home page is four screens (owner, 2026-12-18). The first holds the ways in, in the order they matter: an AI assistant, the
-// search page's own field (which changes nothing while you type and hands the description to /search on Return), then Python and
-// R. Three figures follow, each drawn from the atlas's own counts when the visitor reaches it. Then the acknowledgements, the
-// license and the citation.
+// The home page (owner, 2026-12-19). The first screen says what the atlas is and holds the ways in, in the order they matter: an AI
+// assistant, the search page, then Python and R. Beside them is the wheel of cell types. Two figures follow, each drawn from the
+// atlas's own counts when the visitor reaches it. Then the acknowledgements, the license and the citation.
 /** A figure is fetched when its section mounts; under a full test run that can take a few seconds. */
 const FIGURE_WAIT = { timeout: 10000 };
 
 describe("home page", () => {
-  it("leads with the AI assistant: one heading, the assistants the docs cover, and the connector address", () => {
+  it("leads with the AI assistant: one heading, what the atlas is, and two buttons with the assistant's first", () => {
     const { container } = renderHome();
     expect([...container.querySelectorAll("h1")].map((h) => h.textContent)).toEqual(["Ask your AI assistant for cells."]);
-    const apps = [...container.querySelectorAll("#get-started .hm-apps a")] as HTMLAnchorElement[];
-    expect(apps.map((a) => a.textContent)).toEqual(HOME_ASSISTANTS.map((a) => a.name));
-    // each to its own section of the connector docs
+    expect(container.querySelector("#get-started .hh-lede")?.textContent).toMatch(/open atlas of \d+ million human cells from [\d,]+ public studies/);
+    const buttons = [...container.querySelectorAll("#get-started .hh-go a")] as HTMLAnchorElement[];
+    expect(buttons.map((a) => [a.textContent, a.getAttribute("href"), a.classList.contains("teal")])).toEqual([
+      ["Add singlet.bio to your assistant", "/docs/mcp", false],
+      ["Search cells in your browser", "/search", true],
+    ]);
+    // the old first screen's field, connector address and install lines live on the pages the buttons and logos open
+    expect(container.querySelector("#get-started textarea, #get-started code")).toBeNull();
+  });
+
+  it("sends each assistant's mark to that assistant's own setup steps", () => {
+    const { container } = renderHome();
+    const apps = [...container.querySelectorAll("#get-started .hh-apps a")] as HTMLAnchorElement[];
+    expect(apps.map((a) => a.getAttribute("aria-label"))).toEqual(HOME_ASSISTANTS.map((a) => a.name));
+    expect(apps.map((a) => a.textContent)).toEqual(["Claude", "ChatGPT", "Cursor", "Copilot"]);
     expect(apps.map((a) => a.getAttribute("href"))).toEqual(["/docs/mcp#claude", "/docs/mcp#chatgpt-codex", "/docs/mcp#cursor", "/docs/mcp#copilot"]);
     for (const a of apps) expect(a.querySelector("svg")).not.toBeNull();
-    expect(container.querySelector(".hm-addr")?.textContent).toMatch(/https:\/\/singlet\.bio\/mcp/);
-    // the three ways in, in order
-    // no labels beside the rows (owner, 2026-12-18): the assistants, the field, then the languages, one under another
-    expect(container.querySelector(".hm-way-t")).toBeNull();
-    expect([...container.querySelectorAll("#get-started .hm-hero-in > *")].map((e) => e.className)).toEqual(["hm-ai", "hm-field", "hm-code"]);
+    // every anchor is a section of the connector docs
+    const docs = readFileSync("src/pages/DocsMcp.tsx", "utf8");
+    for (const a of HOME_ASSISTANTS) expect(docs).toContain(`<Assistant id="${a.anchor}">`);
   });
 
-  it("holds the search page's field, and Return hands the description to the search page", () => {
-    const { container, getByTestId } = renderHome();
-    expect(container.querySelector(".fx.cl .hm-field .clf")).not.toBeNull();
-    const boxes = container.querySelectorAll("textarea");
-    expect(boxes).toHaveLength(1);
-    const box = boxes[0];
-    expect(box.getAttribute("placeholder") ?? box.getAttribute("aria-label")).toContain("Describe the cells you need");
-    // nothing to hand over yet
-    fireEvent.keyDown(box, { key: "Enter" });
-    expect(container.querySelector("[data-testid=landed]")).toBeNull();
-    // typing stays on the page
-    fireEvent.change(box, { target: { value: "microglia in mouse brain" } });
-    expect(container.querySelector("[data-testid=landed]")).toBeNull();
-    fireEvent.keyDown(box, { key: "Enter" });
-    expect(getByTestId("landed").textContent).toBe("?q=microglia%20in%20mouse%20brain");
-  });
-
-  it("has a Search control for screens without a Return key", () => {
-    const { container, getByTestId } = renderHome();
-    const go = container.querySelector(".hm-field button.hm-go") as HTMLButtonElement;
-    expect(go.disabled).toBe(true);
-    fireEvent.change(container.querySelector("textarea")!, { target: { value: "T cells in blood" } });
-    expect(go.disabled).toBe(false);
-    fireEvent.click(go);
-    expect(getByTestId("landed").textContent).toBe("?q=T%20cells%20in%20blood");
-  });
-
-  it("gives the Python and R install lines under their logos, linked to the docs", () => {
+  it("gives Python and R as their logos, each linked to its own install steps in the docs", () => {
     const { container } = renderHome();
-    const rows = [...container.querySelectorAll(".hm-code li")];
-    expect(rows.map((r) => [r.querySelector("a")?.textContent, r.querySelector("a")?.getAttribute("href"), r.querySelector("a img")?.getAttribute("src"), r.querySelector("code")?.textContent])).toEqual([
-      ["Python", "/docs#install", "/logos/python.png", "pip install singlet"],
-      ["R", "/docs#install", "/logos/r.png", 'remotes::install_github("Singlet-Bio/singlet", subdir = "r")'],
+    const rows = [...container.querySelectorAll("#get-started .hh-code a")];
+    expect(rows.map((a) => [a.textContent, a.getAttribute("href"), a.querySelector("img")?.getAttribute("src")])).toEqual([
+      ["Python", "/docs#install-python", "/logos/python.png"],
+      ["R", "/docs#install-r", "/logos/r.png"],
     ]);
+    const docs = readFileSync("src/pages/Docs.tsx", "utf8");
+    for (const id of ["install-python", "install-r"]) {
+      expect(docs).toContain(`<h3 id="${id}">`);
+      expect(docs).toContain(`"${id}": "install"`);
+    }
     expect(container.textContent).not.toMatch(/counted live/i);
   });
 
-  it("gives each of the atlas's three numbers its own section, as that section's headline", async () => {
+  it("says the data is open and who selected the atlas, on one line", () => {
+    const { container } = renderHome();
+    const proof = container.querySelector("#get-started .hh-proof")!;
+    expect(proof.textContent).toBe("Open data, CC0Selected for Anthropic's AI for Science program");
+    expect(proof.querySelector("a")?.getAttribute("href")).toMatch(/^https:\/\/www\.anthropic\.com\//);
+  });
+
+  it("shows the wheel of cell types in the first screen, with no caption under it", async () => {
+    const { container } = renderHome();
+    await waitFor(() => expect(container.querySelector("#get-started #cell-types .cw")).not.toBeNull(), FIGURE_WAIT);
+    expect(container.querySelector("#cell-types")?.textContent).not.toMatch(/Each arc/);
+  });
+
+  it("gives the studies and the samples each their own section, with the number as its headline", async () => {
     const { container } = renderHome();
     const shows = [...container.querySelectorAll("section.hm-show")];
     expect(shows.map((s) => [s.id, s.querySelector(".hm-num span")?.textContent])).toEqual([
-      ["cell-types", "cells"],
       ["conditions", "studies"],
       ["samples", "samples"],
     ]);
+    // the studies follow the first screen directly
+    expect(container.querySelector("#get-started")?.nextElementSibling?.id).toBe("conditions");
     for (const s of shows) {
       expect(s.querySelector(".hm-num b")?.textContent).toMatch(/^\d[\d,.]*M?$/);
       expect(s.querySelectorAll("h2")).toHaveLength(1);
       expect(s.querySelector("header div p")?.textContent?.length).toBeGreaterThan(40);
     }
-    // the first screen no longer holds them
     expect(container.querySelector("#get-started .hm-stats")).toBeNull();
     await waitFor(() => expect(container.querySelector("#conditions .cn-svg")).not.toBeNull(), FIGURE_WAIT);
     await waitFor(() => expect(container.querySelector("#samples .sf-bars")).not.toBeNull(), FIGURE_WAIT);
-    await waitFor(() => expect(container.querySelector("#cell-types .cw")).not.toBeNull(), FIGURE_WAIT);
   });
 
   it("builds a selection of conditions without moving the figure, counts its studies, and hands it to the search page", async () => {

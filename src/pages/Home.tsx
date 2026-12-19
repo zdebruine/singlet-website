@@ -1,31 +1,26 @@
-import { lazy, useCallback, useState, type ReactNode } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { lazy, useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { Mark, type MarkName } from "@/components/Marks";
-import { Clearing } from "@/components/find/Clearing";
-import { Copy, fmt } from "@/components/find/parts";
+import type { MarkName } from "@/components/Marks";
+import { fmt } from "@/components/find/parts";
 import { BlogList } from "@/components/home/BlogList";
+import { Hero } from "@/components/home/Hero";
 import { Showcase } from "@/components/home/Showcase";
 import { useCorpusStats } from "@/components/site/kit";
-import { PY_INSTALL, R_INSTALL } from "@/lib/install-snippets";
-import { MCP_URL } from "@/lib/mcp-snippets";
 import { CITATION } from "@/lib/site-facts";
-import { millions } from "../../functions/_shared/home-totals";
 import "@/styles/palette.css";
 import "@/styles/finder.css";
 import "@/styles/clearing-shared.css";
 import "@/styles/clearing.css";
 import "@/styles/home.css";
 
-// The home page. The first screen holds the three ways in, in the order they matter: add singlet.bio to an AI assistant, describe
-// cells in the search page's own field (src/components/find/Clearing.tsx, which changes nothing while you type and hands the
-// description to /search on Return), or install the Python or R package. The next three screens each lead with one of the atlas's
-// numbers: its cells over the wheel of cell types, its studies over the conditions that share them, its samples over the controls
-// that narrow them. The last two are tools: what is chosen in them is handed to /search. Then the blog, who supported the work,
-// the license and the citation.
+// The home page. The first screen (src/components/home/Hero.tsx) says what the atlas is and holds the ways in, in the order they
+// matter: add singlet.bio to an AI assistant, search in the browser, load in Python or R. Beside them is the atlas itself, as the
+// wheel of cell types. The next two screens each lead with one of the atlas's numbers: its studies over the conditions that share
+// them, its samples over the controls that narrow them. Both are tools: what is chosen in them is handed to /search. Then the
+// blog, who supported the work, the license and the citation.
 
-const CellWheel = lazy(() => import("@/components/home/CellWheel"));
 const ConditionNet = lazy(() => import("@/components/home/ConditionNet"));
 const SampleFilter = lazy(() => import("@/components/home/SampleFilter"));
 
@@ -35,42 +30,6 @@ export const ASSISTANTS: { mark: MarkName; name: string; anchor: string }[] = [
   { mark: "openai", name: "ChatGPT and Codex", anchor: "chatgpt-codex" },
   { mark: "cursor", name: "Cursor", anchor: "cursor" },
   { mark: "copilot", name: "Copilot in VS Code", anchor: "copilot" },
-];
-
-/** The fields whose value names the field finishes, as on the search page. */
-const VOCAB_FIELDS = ["cell_type", "tissue", "disease", "organism", "sex", "assay", "sample_source", "development_stage", "cell_line"];
-const EXTRA_WORDS = ["human", "mouse", "healthy", "donors", "patients", "without", "excluding", "versus", "compared"];
-/** A touch keyboard has no Tab or arrow key to take a finished word with, so the field offers none there. */
-const touchOnly = () => typeof window !== "undefined" && !!window.matchMedia?.("(pointer: coarse)").matches;
-const NO_WORDS: readonly string[] = [];
-
-type SnapFields = Record<string, { label: string; cells: number }[]>;
-
-/** The words the field finishes, from the atlas snapshot made at build time; fetched the first time the field is used. */
-function useVocab(): [readonly string[], () => void] {
-  const [vocab, setVocab] = useState<readonly string[]>(EXTRA_WORDS);
-  const [asked, setAsked] = useState(false);
-  const load = useCallback(() => {
-    if (asked || touchOnly()) return;
-    setAsked(true);
-    void import("@/generated/atlas-snapshot.json").then((m) => {
-      const fields = ((m.default ?? m) as unknown as { fields: SnapFields }).fields;
-      const seen = new Map<string, number>();
-      for (const f of VOCAB_FIELDS)
-        for (const v of fields[f] ?? []) {
-          const k = v.label?.trim();
-          if (k && k !== "unknown" && (seen.get(k) ?? -1) < v.cells) seen.set(k, v.cells);
-        }
-      setVocab([...EXTRA_WORDS, ...[...seen.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k)]);
-    });
-  }, [asked]);
-  return [vocab, load];
-}
-
-/** The two languages the package comes in, each under its own logo (public/logos), with the line that installs it. */
-const LANGUAGES = [
-  { name: "Python", logo: "/logos/python.png", line: PY_INSTALL },
-  { name: "R", logo: "/logos/r.png", line: R_INSTALL },
 ];
 
 const THANKS: { name: string; logo: ReactNode; href: string; text: ReactNode }[] = [
@@ -117,80 +76,16 @@ const THANKS: { name: string; logo: ReactNode; href: string; text: ReactNode }[]
 ];
 
 const Home = () => {
-  const nav = useNavigate();
   const stats = useCorpusStats();
-  const [text, setText] = useState("");
   // what each figure's controls have narrowed its number to; null while everything is selected, when the atlas's own total shows
   const [studies, setStudies] = useState<number | null>(null);
   const [samples, setSamples] = useState<number | null>(null);
-  const [vocab, loadVocab] = useVocab();
-  const submit = () => {
-    const q = text.trim();
-    if (q) nav(`/search?q=${encodeURIComponent(q)}`);
-  };
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
       <div className="fx cl hm flex-1">
         <main>
-          <section id="get-started" className="hm-sec hm-hero" aria-label="Ways to use singlet.bio">
-            <div className="frame hm-hero-in">
-              <div className="hm-ai">
-                <h1>Ask your AI assistant for cells.</h1>
-                <p className="hm-lede">
-                  singlet.bio is public human single-cell RNA-seq from GEO, reprocessed and labeled with one pipeline. Add it to your assistant to search the studies, compare groups, and load the cells.
-                </p>
-                <ul className="hm-apps" aria-label="Set it up in">
-                  {ASSISTANTS.map((a) => (
-                    <li key={a.name}>
-                      <Link to={`/docs/mcp#${a.anchor}`}>
-                        <Mark name={a.mark} size={22} aria-hidden="true" />
-                        <span>{a.name}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                <p className="hm-addr">
-                  <span>Connector address</span>
-                  <code>{MCP_URL}</code>
-                  <Copy text={MCP_URL} />
-                </p>
-              </div>
-
-              <div className="hm-field" onFocus={loadVocab}>
-                <Clearing value={text} asked="" onChange={setText} onSubmit={submit} vocab={touchOnly() ? NO_WORDS : vocab} />
-                <div className="under">
-                  <p className="hm-key">Press Return to search.</p>
-                  <button type="button" className="hm-go lnk" onClick={submit} disabled={!text.trim()}>
-                    Search
-                  </button>
-                </div>
-              </div>
-
-              <ul className="hm-code" aria-label="Install the package">
-                {LANGUAGES.map((l) => (
-                  <li key={l.name}>
-                    <Link to="/docs#install">
-                      <img src={l.logo} alt="" width={22} height={22} />
-                      <span>{l.name}</span>
-                    </Link>
-                    <code>{l.line}</code>
-                    <Copy text={l.line} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-
-          <Showcase
-            id="cell-types"
-            number={stats ? millions(stats.cells_in_files) : "–"}
-            unit="cells"
-            title="Every cell is labeled the same way, whatever study it came from."
-            caption="Each arc is a cell type, as wide as the cells called as it. General types sit in the inner ring and specific ones outside them. Select an arc to search for those cells."
-          >
-            <CellWheel />
-          </Showcase>
+          <Hero assistants={ASSISTANTS} cells={stats?.cells_in_files} studies={stats?.studies_with_files} />
 
           <Showcase
             id="conditions"
