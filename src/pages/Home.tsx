@@ -79,13 +79,13 @@ const THANKS: { name: string; logo: ReactNode; href: string; text: ReactNode }[]
     name: "Anthropic",
     href: "https://www.anthropic.com/news/ai-for-science-program",
     logo: <img src="/logos/support/anthropic.svg" alt="Anthropic" className="mono" />,
-    text: "Supported in part by Anthropic's AI for Science program.",
+    text: "Anthropic's AI for Science program",
   },
   {
     name: "ACCESS",
     href: "https://access-ci.org/",
     logo: <img src="/logos/support/access.svg" alt="ACCESS" />,
-    text: "Supported in part by NSF ACCESS Allocation BIO260157, Purdue University Cluster",
+    text: "NSF ACCESS Allocation BIO260157, Purdue University Cluster",
   },
   {
     name: "Grand Valley State University",
@@ -96,14 +96,14 @@ const THANKS: { name: string; logo: ReactNode; href: string; text: ReactNode }[]
         <img src="/logos/support/gvsu-white.svg" alt="Grand Valley State University" className="night" />
       </>
     ),
-    text: "Supported in part by the IT Scientific Computing Team",
+    text: "the IT Scientific Computing Team",
   },
   {
     name: "Chan Zuckerberg Initiative",
     href: "https://chanzuckerberg.com/",
     // the owner's file, drawn on white: it stands taller than the others so its three lines read at their size
     logo: <img src="/logos/support/czi.webp" alt="Chan Zuckerberg Initiative" width={2000} height={900} className="tall" />,
-    text: "Supported in part by the Chan Zuckerberg Initiative Single-Cell Data Insights program, Cycle 3",
+    text: "the Chan Zuckerberg Initiative Single-Cell Data Insights program, Cycle 3",
   },
 ];
 
@@ -219,7 +219,7 @@ const Home = () => {
 
           <section id="cite" className="hm-thanks" aria-labelledby="thanks-h">
             <div className="frame">
-              <h2 id="thanks-h">Acknowledgements</h2>
+              <h2 id="thanks-h">Supported in part by</h2>
               <ul className="hm-orgs">
                 {THANKS.map((t) => (
                   <li key={t.name}>
