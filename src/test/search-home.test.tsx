@@ -1,5 +1,5 @@
 /**
- * /search before anything is asked (owner, 2026-12-11): a chat-style first screen with one composer, a few examples,
+ * The first screen of the search (owner, 2026-12-11), as the home page shows it: a chat-style composer, a few examples,
  * and three points (fast search, uniform reprocessing, AI-ready labels), each leading to its own page.
  */
 import { describe, expect, it, vi } from "vitest";
@@ -17,14 +17,14 @@ vi.mock("@/integrations/api/client", async (orig) => ({
     search: async () => ({ data: [] }),
   },
 }));
-import Search from "@/pages/Search";
+import { SearchHome } from "@/components/search/SearchHome";
 
 function renderSearch() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
       <MemoryRouter initialEntries={["/search"]}>
-        <Search />
+        <SearchHome composer={<textarea aria-label="Describe the cells you need" />} />
       </MemoryRouter>
     </QueryClientProvider>,
   );

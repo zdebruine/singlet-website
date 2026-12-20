@@ -52,7 +52,7 @@ describe("/known-issues", () => {
   it("covers each issue with what to do, and states inclusion criteria only", () => {
     const { container } = renderPage(<KnownIssues />);
     const text = container.textContent ?? "";
-    for (const s of [/more are added every day/, /not clonotypes/, /the file is the\s+truth/, /transit amplifying cell/, /one page of cells per link/]) {
+    for (const s of [/more are added every day/, /not clonotypes/, /the file is the\s+truth/, /transit amplifying cell/, /whole samples, filtered on your computer/]) {
       expect(text).toMatch(s);
     }
     expect(screen.getAllByText("What to do").length).toBeGreaterThanOrEqual(4);
@@ -74,16 +74,16 @@ describe("what the main pages do not say", () => {
   // Owner, 2026-12-03: the storage format is never named ("they get it in the data format of their choice"), and
   // nothing is said about price while the site is in research preview.
   const files = [
-    "src/pages/Index.tsx", "src/pages/Search.tsx", "src/pages/DocsProcessing.tsx", "src/pages/DocsSearch.tsx", "src/pages/DocsLabels.tsx", "src/components/site/LabelExplorer.tsx", "src/components/site/kit.tsx", "src/lib/site-facts.ts", "src/pages/Browse.tsx", "src/pages/AiSearch.tsx",
+    "src/pages/Index.tsx", "src/pages/Find.tsx", "src/pages/DocsProcessing.tsx", "src/pages/DocsSearch.tsx", "src/pages/DocsLabels.tsx", "src/components/site/LabelExplorer.tsx", "src/components/site/kit.tsx", "src/lib/site-facts.ts", "src/pages/Browse.tsx", "src/pages/AiSearch.tsx",
     "src/components/landing/Hero.tsx", "src/components/landing/sections.tsx", "src/components/landing/QueryParse.tsx",
-    "src/components/Composer.tsx", "src/components/search/GetCells.tsx", "src/components/search/Comparison.tsx",
-    "src/components/Navbar.tsx", "src/components/Footer.tsx", "src/lib/reply.ts", "src/lib/contrast.ts", "src/lib/cell-code.ts", "src/lib/greetings.ts",
-    "src/components/search/StudyList.tsx", "src/lib/study-list.ts", "src/lib/group-bundle.ts",
+    "src/components/Composer.tsx", "src/components/find/GetCells.tsx",
+    "src/components/Navbar.tsx", "src/components/Footer.tsx", "src/lib/reply.ts", "src/lib/contrast.ts", "src/lib/greetings.ts",
+    "src/components/search/StudyList.tsx", "src/lib/study-list.ts",
   ];
   const text = (f: string) => read(f).replace(/^\s*(\/\/|\*|\/\*).*$/gm, "");
   it("never says research preview on the search page", () => {
     // Owner, 2026-12-11: "Don't mention research preview anywhere."
-    for (const f of ["src/pages/Search.tsx", "src/components/search/StudyList.tsx", "src/components/search/GetCells.tsx", "src/components/search/Comparison.tsx", "src/lib/study-list.ts", "src/lib/group-bundle.ts", "src/lib/cell-code.ts", "public/llms.txt"])
+    for (const f of ["src/pages/Find.tsx", "src/components/search/StudyList.tsx", "src/components/find/GetCells.tsx", "src/lib/study-list.ts", "public/llms.txt"])
       expect(read(f), f).not.toMatch(/research preview/i);
   });
   it("never names the storage format", () => {
@@ -103,10 +103,10 @@ describe("release gates", () => {
   it("keeps internal processing details off the pages reachable from home", () => {
     const files = [
       "src/pages/Index.tsx", "src/components/landing/Highlights.tsx", "src/components/landing/Modalities.tsx", "src/components/landing/charts.tsx",
-      "src/components/landing/Hero.tsx", "src/components/landing/sections.tsx", "src/components/landing/art.tsx", "src/pages/Search.tsx",
+      "src/components/landing/Hero.tsx", "src/components/landing/sections.tsx", "src/components/landing/art.tsx", "src/pages/Find.tsx",
       "src/components/Navbar.tsx", "src/components/Footer.tsx", "src/pages/DocsProcessing.tsx", "src/pages/DocsSearch.tsx", "src/pages/DocsLabels.tsx", "src/components/site/LabelExplorer.tsx", "src/components/site/kit.tsx", "src/lib/site-facts.ts", "src/pages/Browse.tsx",
-      "src/components/browse/EmptyState.tsx", "src/components/Composer.tsx", "src/components/search/GetCells.tsx", "src/components/search/Comparison.tsx",
-      "src/lib/reply.ts", "src/lib/contrast.ts", "src/lib/cell-code.ts", "src/lib/greetings.ts",
+      "src/components/browse/EmptyState.tsx", "src/components/Composer.tsx", "src/components/find/GetCells.tsx",
+      "src/lib/reply.ts", "src/lib/contrast.ts", "src/lib/greetings.ts",
     ];
     for (const f of files) {
       const t = read(f).replace(/^\s*(\/\/|\*|\/\*).*$/gm, "");

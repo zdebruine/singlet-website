@@ -29,7 +29,7 @@ const EXAMPLES: { ask: string; tools: string; gets: string }[] = [
   {
     ask: "Give me female CD8 T cells from lung adenocarcinoma, and how much GZMB and PDCD1 they express.",
     tools: "search_cells, export_cells",
-    gets: "The count, the studies and samples, a download link to a zip of those cells' gene counts with their labels, and per cell type the mean and fraction expressing of each gene.",
+    gets: "The count, the studies and samples that hold them, and Python and R code that downloads those samples whole and keeps the matching cells on your computer.",
   },
   {
     ask: "Find brain studies with at least 20,000 cells.",
@@ -59,7 +59,7 @@ const EXAMPLES: { ask: string; tools: string; gets: string }[] = [
   {
     ask: `Which cells in ${GSE} have more than 5,000 UMIs? Give me just their counts.`,
     tools: "find_cells, slice_cells",
-    gets: "The matching cells as column runs per sample, then the byte ranges that cover just those cells' matrix chunks.",
+    gets: "The matching cells as column runs per sample, then the code that loads the sample and keeps just those cells on your computer.",
   },
   {
     ask: `What was compared in ${GSE}, and which contrasts can I test?`,
@@ -96,8 +96,8 @@ const EXAMPLES: { ask: string; tools: string; gets: string }[] = [
 /** Every tool the server lists (functions/mcp.ts, _shared/cells/mcp.ts, _shared/mcp-design.ts), with a one-line purpose. */
 const TOOLS: { name: string; input: string; returns: string }[] = [
   { name: "search_cells", input: "where? / question?, include_low_qc?, limit?, offset?", returns: "Counts and locates cells across the atlas by cell type, sex, ancestry, tissue, disease, stage, assay and more; ontology terms match their descendants." },
-  { name: "export_cells", input: "where? / question?, include_low_qc?, genes?, max_cells?, modality?, cursor?", returns: "A plain download link (opens in a browser) to the matching cells as a 10x-style zip with each cell's labels; up to 10,000 cells from 10 studies a link. With up to 20 genes, also each gene's mean and fraction expressing per cell type." },
-  { name: "get_cells_page", input: "where? / question?, include_low_qc?, page_cells?, cursor?, modalities?", returns: "One page (up to 10,000 cells) of the cells a search matches, with the byte ranges of their matrix chunks; singlet.atlas.gather turns it into AnnData." },
+  { name: "export_cells", input: "where? / question?, include_low_qc?, modalities?", returns: "A plan: the samples and studies that hold the matching cells with counts, an estimated size, the daily study cap, and Python and R code that loads them whole (free) and keeps the matching cells on your computer. The server sends no cells." },
+  { name: "get_cells_page", input: "where? / question?, include_low_qc?, modalities?", returns: "The same plan as export_cells." },
   { name: "list_cell_fields", input: "fields?", returns: "Every field search_cells accepts, with its ontology, coverage and most common values." },
   { name: "search_datasets", input: "query, interpret?, level?, limit?, page?, organism?, tissue?, disease?, assay?, min_cells?, cell_type_label?, sex_genetic?, ancestry_genetic?, sample_source?, suspension_type?, tissue_type?, tumor_sample_type?, cell_line?, include_unbuilt?, include_low_qc?, include_unclassified?", returns: "Studies or samples matching a question or filters, each with the reason it matched, the download link and loaders." },
   { name: "get_study", input: "gse_id, known_rev?", returns: "Everything known about one study: title, abstract, groups, conditions, samples, file link and loaders." },
@@ -108,7 +108,7 @@ const TOOLS: { name: string; input: string; returns: string }[] = [
   { name: "list_bundle_files", input: "gse_id, gsm_id?, detail?, modalities?, limit?, after?, known_rev?", returns: "Every part of a study's samples with its size." },
   { name: "get_partial_download", input: "gse_id, gsm_id, file?, modalities?, known_rev?", returns: "The URL and byte range of one part of one sample, with curl and Python." },
   { name: "find_cells", input: "gse_ids? / gsm_ids? / sample_filter?, cell_filter?, cell_labels?, limit_samples?, max_runs_per_sample?, after?", returns: "Within chosen samples, the cells matching per-cell statistics or labels, as column runs." },
-  { name: "slice_cells", input: "gse_id, gsm_id, file?, runs? / indices? / range?, max_ranges?, modalities?", returns: "The byte ranges that cover just those cells in a sample's count matrices." },
+  { name: "slice_cells", input: "gse_id, gsm_id, runs? / indices? / range?, modalities?", returns: "Python and R code that loads one sample and keeps just those cells on your computer." },
   { name: "resolve_features", input: "indices, pack? / gse_id, gsm_id, file?, axis?", returns: "Feature names for matrix row numbers (or barcodes for column numbers)." },
   { name: "find_matched_controls", input: "gse_id, min_samples?, same_assay?, tissue?, include_unclassified?", returns: "Candidate control studies for a study, with reasons and caveats." },
   { name: "build_contrast", input: "a, b?, scope?, names?, include_low_qc?, limit?", returns: "Two groups of samples from any two filters: whether they meet within one study or only across studies, every control the first group has (best first, each with its caveats and counts), whether the same donor is on both sides, curated contrasts that match, and the fields where the groups differ." },

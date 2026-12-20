@@ -4,7 +4,6 @@ import { checkGroups, contrastFields, exclusiveGroups, nameFor, namedSeveral, sp
 import { describeCells, plural, replyTo, whyEmpty } from "@/lib/reply";
 import { crc32, readStoredZip, safeName, zipParts } from "@/lib/zip";
 import { greetingFor, GREETINGS } from "@/lib/greetings";
-import { pythonFor, rFor } from "@/lib/cell-code";
 
 const fv = (value: string, cells: number, label?: string): FacetValue => ({ value, cells, label });
 const T = { field: "cell_type", any: ["CL:0000084"] };
@@ -176,45 +175,6 @@ describe("a bundle of downloads", () => {
     expect(crc32(enc.encode("123456789"))).toBe(0xcbf43926);
     expect(() => readStoredZip(new Uint8Array(40))).toThrow();
     expect(safeName("COVID-19 / over 70")).toBe("COVID-19_over_70");
-  });
-});
-
-describe("the code a visitor copies", () => {
-  const lung = { and: [T, { field: "assay", any: ["10x 3'"] }] };
-  it("streams more cells than one file carries with the package, by its public name", () => {
-    const code = pythonFor([{ name: "cells", where: lung }], 20000);
-    expect(code).toContain("from singlet import atlas");
-    expect(code).toContain("singlet 1.4.11 or later");
-    expect(code).toContain('"page_cells": min(10000, max_cells - got)');
-    expect(code).toContain('atlas.gather(page["cells"])');
-    expect(code).toContain("/api/cells/slice");
-    expect(code).toMatch(/adata = cells\(\{.*\}, 20000\)\n/);
-    expect(code).toContain(`"any":["10x 3'"]`);
-    expect(code).not.toMatch(/singlet\.s1\b|X-Export-Next/);
-  });
-  it("asks Python for up to one file of cells with their labels", () => {
-    const code = pythonFor([{ name: "cells", where: lung }], 5000);
-    expect(code).toContain("adata = cells(");
-    expect(code).toContain(", 5000, ");
-    expect(code).toContain('"max_cells": min(max_cells, 10000)');
-    expect(code).toContain("X-Export-Next");
-    expect(code).toContain("r.status_code == 413");
-    // the filter is a Python literal: an apostrophe inside a value stays inside double quotes
-    expect(code).toContain(`"any":["10x 3'"]`);
-    expect(code).not.toMatch(/\.s1\b|singlet\.s1/);
-  });
-  it("keeps every group when two have the same name or none", () => {
-    const sets = [
-      { name: "Healthy", where: T },
-      { name: "Healthy", where: BLOOD },
-      { name: " ", where: COVID },
-    ];
-    const py = pythonFor(sets, 5000);
-    for (const key of ['"Healthy":', '"Healthy 2":', '"Group 3":']) expect(py).toContain(key);
-    const r = rFor(sets, 5000);
-    for (const key of ['"Healthy" =', '"Healthy 2" =', '"Group 3" =']) expect(r).toContain(key);
-    expect(r).toContain("max_cells = 5000");
-    expect(r).toContain('\\"field\\":\\"cell_type\\"');
   });
 });
 

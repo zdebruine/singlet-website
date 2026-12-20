@@ -1,17 +1,18 @@
 /**
- * MCP tools over cell search (./http.ts): search_cells (the /api/cells answer), get_cells_page (one /api/cells/slice page) and
- * export_cells (a download link to the decoded cells, /api/cells/export, with per-cell-type gene means for a few genes: ./export.ts).
- * The answers are the endpoints' JSON, with a short text that quotes the computed numbers.
+ * MCP tools over cell search (./http.ts): search_cells (the /api/cells answer), and get_cells_page and export_cells, which return a plan:
+ * the samples and studies that hold the matching cells, an estimated size, the study cap and Python / R code that loads them whole and
+ * keeps the matching cells on the user's computer (./local-plan.ts; owner decision 2026-12-19). The server gathers and decodes no cells.
+ * The answers carry a short text that quotes the computed numbers.
  */
 import type { AppEnv, WaitUntil } from "../env";
 import type { Identity } from "../identity";
-import { fmt, fmtBytes, toolError, toolResult, type ToolResult } from "../mcp-core";
-import { cellSearchResponse, fieldsBody, loadInputs, parseCellRequest, sliceResponse } from "./http";
+import { fmt, toolError, toolResult, type ToolResult } from "../mcp-core";
+import { cellSearchResponse, fieldsBody, loadInputs, parseCellRequest } from "./http";
 import { FIELDS } from "./fields";
 import { siteOrigin } from "../channel";
 import { parseContrastRequest } from "./contrast";
 import { contrastAnswer } from "./contrast-question";
-import { callExport, exportBase, exportLink, overBudget, parseExportRequest, planExport } from "./export";
+import { localPlanText, planForRequest } from "./local-plan";
 
 const FIELD_LIST = FIELDS.map((f) => `${f.name} (${f.level}${f.ontology ? `, ${f.ontology.join("/")}` : ""})`).join(", ");
 
@@ -41,42 +42,37 @@ export const CELL_TOOLS = [
   },
   {
     name: "get_cells_page",
-    title: "Fetch a page of matching cells",
+    title: "Plan: load the matching cells locally",
     description:
-      "One page (up to 10,000 cells, 10 studies) of the cells a search_cells filter matches: the cells as [GSM, [columns]], the byte ranges of their matrix chunks in each sample's file (HTTP Range on data.singlet.bio), and a body that streams them all in one POST to data.singlet.bio/s1/cidx/gather. Continue with `cursor`. Python: singlet.atlas.gather(page['cells']).",
+      "The samples and studies that hold the cells a search_cells filter matches, with cell counts per sample, an estimated size and the day's study cap, plus ready-to-run Python and R code that loads those samples whole (free) and keeps the matching cells on the user's own computer. The server sends no cells and decodes none. Run the code (or hand it to the user): `import singlet; adata = singlet.load([\"GSM…\", ...])`, then the filter on the cell columns (cell_type_path, sex_chrom, ancestry_hancestro, n_umi_exon, n_feat_exon). Same answer as export_cells.",
     inputSchema: {
       type: "object",
       properties: {
         where: WHERE_PROP,
         question: { type: "string", maxLength: 500 },
         include_low_qc: { type: "boolean", default: false },
-        page_cells: { type: "integer", minimum: 1, maximum: 10000, default: 5000 },
-        cursor: { type: "string", description: "next_cursor of the previous page." },
         modalities: { type: "array", items: { type: "string" }, description: "counts (default), spliced, unspliced, splice_junctions, vdj." },
       },
       additionalProperties: false,
     },
-    annotations: { title: "Fetch a page of matching cells", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Plan: load the matching cells locally", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: "export_cells",
-    title: "Export matching cells as a download link",
+    title: "Plan: get matching cells with the singlet package",
     description:
-      "Hand the user the cells a search_cells filter matches as a file: a plain HTTPS link (opens in a browser without an account) to a zip of matrix.mtx.gz, features.tsv.gz, barcodes.tsv.gz and obs.tsv.gz (10x layout, genes x cells, UMI counts summed to genes; opens with scanpy.read_10x_mtx or Seurat::Read10X) with each cell's type, sex, ancestry and its sample's tissue, disease and stage. The server decodes the cells; no code execution or singlet package is needed. One link holds one file (max_cells, default 2,000, at most 10,000 cells from at most 10 studies). Without `cursor` the file is a sample spread across the matching studies and samples (each study gets a floor, the rest in proportion to its matching cells; fixed seed, so the same call gives the same file), and the answer lists its cells per study. To take every matching cell instead, follow `next_cursor` / `next_link`: they walk all matching cells in accession order, a page per call (the first page holds the sampled cells again). With `genes` (up to 20) the answer also gives, computed now, each gene's mean count, mean counts per 10k and fraction of cells expressing it per cell type, so you can answer expression questions directly. Same `where` / `question` as search_cells.",
+      "Hand the user the cells a search_cells filter matches, as a plan: the samples (GSM) and studies (GSE) holding them with cell counts per sample, an estimated download size, the study cap (100 studies a day without an account, 1,000 with a free account) and ready-to-run Python and R code. The code downloads the whole sample files from data.singlet.bio (free) and keeps the matching cells on the user's computer; run it if you can run code (Claude Code, Codex, Cursor), or give it to the user. The server decodes no cells and builds no zip. Python: `pip install -U singlet`, `singlet.load([\"GSM…\"])`; R: `singlet::singlet_load(c(\"GSM…\"))`.",
     inputSchema: {
       type: "object",
       properties: {
         where: WHERE_PROP,
         question: { type: "string", maxLength: 500, description: "Plain English, read with the built-in vocabulary only. AND-ed with `where`." },
         include_low_qc: { type: "boolean", default: false },
-        genes: { type: "array", items: { type: "string" }, maxItems: 2000, description: "Gene symbols or Ensembl ids. Keeps only these genes in the file; with 20 or fewer, the answer carries per-cell-type means." },
-        max_cells: { type: "integer", minimum: 1, maximum: 10000, default: 2000, description: "Cells per link (one page)." },
-        modality: { type: "string", enum: ["counts", "spliced", "unspliced"], default: "counts", description: "counts = spliced + unspliced." },
-        cursor: { type: "string", description: "next_cursor of the previous answer: the next page of the walk through every matching cell (accession order)." },
+        modalities: { type: "array", items: { type: "string" }, description: "counts (default), spliced, unspliced, splice_junctions, vdj." },
       },
       additionalProperties: false,
     },
-    annotations: { title: "Export matching cells as a download link", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Plan: get matching cells with the singlet package", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: "build_contrast",
@@ -196,41 +192,32 @@ export function searchCellsText(j: Record<string, any>): string {
   }
   if (j.cell_type_lineage?.length) L.push("", `Cell-type lineage of the matching cells: ${j.cell_type_lineage.slice(0, 10).map((v: any) => `${term(v)} ${fmt(v.cells)}`).join("; ")}`);
   if (t.cells) {
-    L.push("", `Next: get_cells_page with the same filter returns the cells as [GSM, [columns]] and the byte ranges of their matrix chunks (filtered ${j.slice?.filtered ?? "by the cell index"}). HTTP: ${j.slice?.url ?? ""}`);
+    L.push("", "Next: export_cells with the same filter returns the plan: the samples and studies that hold these cells and Python and R code that loads them whole and keeps the matching cells on the user's computer.");
   }
   if (j.caveats?.length) L.push("", `Caveat: ${j.caveats[0]}`);
   if (j.basis) L.push(`Basis: ${j.basis.served}; cell index ${j.basis.index_version}, facts built ${j.basis.facts_built_at}.`);
   return L.join("\n");
 }
 
-/** The text of a get_cells_page answer: the cells, the byte ranges and the cursor, so a text-only client can fetch and continue. */
-export function cellsPageText(j: Record<string, any>): string {
-  const L: string[] = [];
-  L.push(`${fmt(j.page?.cells)} cells from ${j.page?.samples} samples (${fmt(j.progress?.samples_done)} of ${fmt(j.progress?.samples_total)} samples done): ${fmtBytes(j.bytes)} in ${j.requests} ranged reads.`);
-  if (j.next_cursor) L.push(`More: pass cursor="${j.next_cursor}".`);
-  const cells = (j.cells ?? []) as [string, number[]][];
-  if (cells.length) {
-    L.push("", "Cells as [GSM, matrix columns] (a column is the cell's row in the sample's cells table):");
-    for (const [g, cols] of cells.slice(0, 40)) L.push(`${g}: ${cols.length} cells, columns ${JSON.stringify(cols.length > 60 ? cols.slice(0, 60) : cols)}${cols.length > 60 ? ` ... (+${cols.length - 60}; all in structuredContent.cells)` : ""}`);
-    if (cells.length > 40) L.push(`... ${cells.length - 40} more samples.`);
-  }
-  if (j.python) L.push("", "Python (fetches every page):", j.python);
-  return L.join("\n");
-}
-
-
-export async function cellsPageTool(env: AppEnv, request: Request, identity: Identity, waitUntil: WaitUntil, args: Record<string, unknown>): Promise<ToolResult> {
+/** get_cells_page and export_cells: the plan for the cells a filter matches (no cells are gathered or decoded here). */
+export async function cellsPlanTool(env: AppEnv, identity: Identity, waitUntil: WaitUntil, args: Record<string, unknown>): Promise<ToolResult> {
   let p;
   try {
-    p = toParsed(args);
+    const a = { ...args };
+    // the old export_cells took one `modality`
+    if (!a.modalities && typeof a.modality === "string" && a.modality !== "counts") a.modalities = [a.modality];
+    p = toParsed(a);
   } catch (e) {
     return toolError(e instanceof Error ? e.message : String(e));
   }
-  if (!p.query.where && !p.q) return toolError("Give `where` or `question`.");
-  const res = await sliceResponse(env, request, waitUntil, p, identity);
-  const j = (await res.json()) as Record<string, any>;
-  if (res.status !== 200) return toolError(j.message ?? "Could not page the cells.", j);
-  return toolResult(cellsPageText(j), j);
+  if (!p.query.where && !p.q) return toolError("Give `where` or `question` (the filter of search_cells).");
+  try {
+    const ans = await planForRequest(env, identity, waitUntil, p);
+    if (!ans) return toolError("No cells match this filter. search_cells shows each filter's count and relaxations.");
+    return toolResult(localPlanText(ans), ans.body, undefined, { textHasData: true });
+  } catch (e) {
+    return toolError(e instanceof Error ? e.message : String(e));
+  }
 }
 
 export async function cellFieldsTool(env: AppEnv, waitUntil: WaitUntil, args: Record<string, unknown>): Promise<ToolResult> {
@@ -245,115 +232,6 @@ export async function cellFieldsTool(env: AppEnv, waitUntil: WaitUntil, args: Re
   }
   L.push("", `Syntax: ${b.syntax.flat}`, `Tree form: ${b.syntax.tree}`);
   return toolResult(L.join("\n"), { ...b, fields }, undefined, { textHasData: true });
-}
-
-/** Genes up to which export_cells computes the per-cell-type summary inline. */
-export const SUMMARY_GENES = 20;
-
-export async function exportCellsTool(env: AppEnv, identity: Identity, waitUntil: WaitUntil, args: Record<string, unknown>): Promise<ToolResult> {
-  let er;
-  try {
-    const body: Record<string, unknown> = {};
-    if (args.where !== undefined) body.where = args.where;
-    if (typeof args.question === "string") body.q = args.question;
-    for (const k of ["include_low_qc", "genes", "max_cells", "modality", "cursor"]) if (args[k] !== undefined) body[k] = args[k];
-    body.ai = false;
-    er = parseExportRequest(new URL(exportBase()), body);
-  } catch (e) {
-    return toolError(e instanceof Error ? e.message : String(e));
-  }
-  if (!er.p.query.where && !er.p.q) return toolError("Give `where` or `question` (the filter of search_cells).");
-  let plan;
-  try {
-    plan = await planExport(env, identity, waitUntil, er, null);
-  } catch (e) {
-    return toolError(e instanceof Error ? e.message : String(e));
-  }
-  let pg = plan.page;
-  const opts = { include_low_qc: er.p.query.include_low_qc, genes: er.genes, maxCells: er.maxCells, modality: er.modality };
-  if (!pg.cells.length)
-    return toolError(pg.progress.cells_total ? "This page is past the last one: the export is complete." : "No cells match this filter. search_cells shows each filter's count and relaxations.", { progress: pg.progress });
-  // the Worker's plan (cells, bytes, caps) before the link is handed out
-  let dry = await callExport(env, null, identity, { ...plan.body, format: "mtx", dry_run: true });
-  if (dry.status === 413 && plan.sampling && (await overBudget(dry))) {
-    // as the link does when opened (exportResponse): the same cells from fewer studies and samples
-    try {
-      plan = await planExport(env, identity, waitUntil, er, null, false, null, true);
-    } catch (e) {
-      return toolError(e instanceof Error ? e.message : String(e));
-    }
-    pg = plan.page;
-    dry = await callExport(env, null, identity, { ...plan.body, format: "mtx", dry_run: true });
-  }
-  const dj = (await dry.json().catch(() => ({}))) as Record<string, any>;
-  if (!dry.ok) return toolError(`The export cannot be built as asked: ${dj.message ?? `HTTP ${dry.status}`}${dry.status === 413 ? " Pass a smaller max_cells." : ""}`, dj);
-  const link = exportLink(plan.where, { ...opts, cursor: er.p.cursor });
-  const next = pg.next_cursor ? exportLink(plan.where, { ...opts, cursor: pg.next_cursor }) : null;
-  let summary: Record<string, any> | null = null;
-  let summaryError: string | null = null;
-  if (er.genes && er.genes.length <= SUMMARY_GENES) {
-    const res = await callExport(env, null, identity, { ...plan.body, format: "summary" });
-    const j = (await res.json().catch(() => ({}))) as Record<string, any>;
-    if (res.ok) summary = j;
-    else summaryError = j.message ?? `HTTP ${res.status}`;
-  }
-  const out = {
-    link,
-    format: "zip: matrix.mtx.gz, features.tsv.gz, barcodes.tsv.gz, obs.tsv.gz, manifest.json, README.txt",
-    page: pg.page,
-    progress: pg.progress,
-    next_cursor: pg.next_cursor,
-    next_link: next,
-    plan: dj.plan ?? null,
-    query: { where: plan.where, include_low_qc: er.p.query.include_low_qc, genes: er.genes, max_cells: er.maxCells, modality: er.modality },
-    samples: pg.cells.map(([g, c]) => ({ gsm_id: g, gse_id: pg.objects.find((o) => o.gsm_id === g)?.gse_id ?? null, cells: c.length })),
-    ...(plan.sampling ? { sampling: plan.sampling } : {}),
-    ...(summary ? { summary } : {}),
-    ...(summaryError ? { summary_error: summaryError } : {}),
-    summary_link: er.genes?.length ? exportLink(plan.where, { ...opts, cursor: er.p.cursor, format: "summary" }) : null,
-  };
-  return toolResult(exportCellsText(out), out, undefined, { textHasData: true });
-}
-
-/** The text of an export_cells answer: the link first, what it holds, how to open it, and the gene summary when one was computed. */
-export function exportCellsText(j: Record<string, any>): string {
-  const L: string[] = [];
-  const pg = j.page ?? {};
-  const pr = j.progress ?? {};
-  const studies = new Set((j.samples ?? []).map((s: any) => s.gse_id)).size;
-  const what = j.query?.genes?.length ? `${j.query.genes.length} requested genes` : "every gene";
-  const counts = j.query?.modality && j.query.modality !== "counts" ? `${j.query.modality} UMI counts` : "UMI counts (spliced + unspliced)";
-  L.push(`Download (opens in a browser, no account needed): ${j.link}`);
-  const sp = j.sampling as { studies?: Record<string, number> } | undefined;
-  if (sp) {
-    const per = Object.entries(sp.studies ?? {}).map(([g, n]) => `${g} ${fmt(n)}`);
-    L.push(
-      `It holds ${fmt(pg.cells)} cells sampled across ${fmt(studies)} studies and ${fmt(pg.samples)} samples (${fmt(pr.cells_total)} cells in ${fmt(pr.samples_total)} samples match in all), ${what}, ${counts}. Cells per study: ${per.join(", ") || "none"}. The server builds the zip when the link is opened (seconds to a minute) from ${fmtBytes(j.plan?.bytes)} of the samples' files.`
-    );
-    if (j.next_link) L.push(`Every matching cell instead, page by page in accession order (the first page holds these cells again): ${j.next_link}`);
-  } else {
-    L.push(
-      `It holds ${fmt(pg.cells)} cells from ${fmt(pg.samples)} samples of ${fmt(studies)} studies (${fmt(pr.cells_total)} cells match in all${j.next_link ? `; this is one page: ${fmt(pr.samples_done)} of ${fmt(pr.samples_total)} samples so far` : ""}), ${what}, ${counts}. The server builds the zip when the link is opened (seconds to a minute) from ${fmtBytes(j.plan?.bytes)} of the samples' files.`
-    );
-    if (j.next_link) L.push(`Next page: ${j.next_link}`);
-  }
-  L.push("", `Files: ${j.format}. Python (singlet 1.4.12 or later): adata = singlet.read_cells("<file>.zip"). R: singlet::read_cells("<file>.zip"). scanpy.read_10x_mtx and Seurat::Read10X open the unzipped folder.`);
-  const smp = (j.samples ?? []) as any[];
-  L.push(`Samples in this ${sp ? "file" : "page"}: ${smp.slice(0, 30).map((s) => `${s.gsm_id} (${s.gse_id}) ${s.cells}`).join(", ")}${smp.length > 30 ? ", ..." : ""}`);
-  const s = j.summary;
-  if (s) {
-    L.push("", `Expression in these ${fmt(s.cells)} cells by cell type (mean UMI count / mean counts per 10k / % of cells expressing):`);
-    const genes = (s.genes ?? []) as { id: string; symbol: string }[];
-    L.push(["cell type", "cells", ...genes.map((g) => g.symbol || g.id)].join("\t"));
-    for (const g of (s.groups ?? []).slice(0, 25)) {
-      L.push([g.cell_type, g.cells, ...g.genes.map((x: any) => `${x.mean.toFixed(2)} / ${x.mean_cp10k.toFixed(1)} / ${Math.round(100 * x.frac_expressing)}%`)].join("\t"));
-    }
-    if ((s.groups ?? []).length > 25) L.push(`... ${s.groups.length - 25} more cell types (structuredContent.summary).`);
-    if (s.missing_genes?.length) L.push(`Not found in the reference: ${s.missing_genes.join(", ")}.`);
-    L.push("Cell-type labels below lineage level are previews (agreement with authors' own labels, measured once on 16 studies of an earlier release and not yet remeasured on current samples: compartment 0.84, lineage 0.75, cell type 0.43, subtype 0.32).");
-  } else if (j.summary_error) L.push("", `The gene summary could not be computed: ${j.summary_error}`);
-  else if (j.query?.genes?.length) L.push("", `Per-cell-type means of these genes (JSON): ${j.summary_link}`);
-  return L.join("\n");
 }
 
 export async function buildContrastTool(env: AppEnv, waitUntil: WaitUntil, args: Record<string, unknown>): Promise<ToolResult> {

@@ -7,9 +7,9 @@ import { contrastLimit, contrastParams, contrastsFrom, emptySide, endContrasts, 
 import { choiceParams, withChoices } from "../lib/choice-link";
 import { valueNames } from "../lib/choices";
 import { Cube, HEALTHY, noChoices, type Choices, type CubeWire } from "../lib/cube";
-import { codeFor, fileAsks, planDownload, type Take } from "../lib/plan";
+import { pythonCode, planLocal, rCode } from "../lib/local-plan";
+import type { Take } from "../lib/plan";
 import { contrastPrompt } from "../lib/prompt";
-import { FILE_CELLS } from "../lib/uniform";
 
 const cube = new Cube(atlasInputs(readFileSync("src/test/fixtures/cell-atlas.bin.gz")).atlas as unknown as CubeWire);
 const only = (field: string, ...names: string[]): Choices => keepOnly(cube, field, valueNames(cube, field).filter((v) => v.name !== null && names.includes(v.name)).map((v) => v.key));
@@ -74,41 +74,22 @@ describe("comparisons", { timeout: 60_000 }, () => {
 
   const takes = (shared: Choices): Take[] => [x.a, x.b].map((s, i) => ({ name: i ? "healthy" : "COPD", choices: merge(shared, s.c), t: per(merge(shared, s.c)) }));
 
-  it("downloads a small comparison as one file with its two groups, as many cells from each", () => {
-    const p = planDownload(cube, takes(noChoices()), { want: FILE_CELLS, even: false, equal: true });
-    expect(p.sets).toHaveLength(1);
-    const parts = p.sets[0].parts;
-    // every file names its cells' group, also when dense cells need a file for each
-    expect(parts.flatMap((f) => (f.groups ?? []).map((g) => g.name))).toEqual(["COPD", "healthy"]);
-    expect(new Set(parts.map((f) => f.maxCells)).size).toBe(1);
-    expect(p.each[0]).toBe(p.each[1]);
-    const asks = fileAsks(p.sets);
-    expect(asks.flatMap((f) => (f.body.groups as { name: string }[]).map((g) => g.name))).toEqual(["COPD", "healthy"]);
-    expect(asks[0].body.sampling).toBeUndefined();
-  });
-
-  it("gives groups in proportion a file each: a shared file takes the same number from both", () => {
-    const p = planDownload(cube, takes(noChoices()), { want: 5000, even: false, equal: false });
-    expect(p.each[0]).not.toBe(p.each[1]);
-    expect(p.sets.map((s) => s.name)).toEqual(["COPD", "healthy"]);
-    for (const [i, s] of p.sets.entries()) expect(s.parts.reduce((a, f) => a + f.maxCells + (f.draw?.rest ?? 0), 0)).toBe(p.each[i]);
-  });
-
-  it("downloads a larger one as a file for each group, and the script keeps them apart", () => {
-    const p = planDownload(cube, takes(noChoices()), { want: 50_000, even: false, equal: true });
-    expect(p.sets.map((s) => s.name)).toEqual(["COPD", "healthy"]);
-    expect(p.sets.flatMap((s) => s.parts).some((f) => f.groups)).toBe(false);
-    const files = fileAsks(p.sets);
-    expect(new Set(files.map((f) => f.group))).toEqual(new Set(["copd", "healthy"]));
-    expect(Math.abs(files.reduce((a, f) => a + f.cells, 0) - p.cells)).toBeLessThanOrEqual(2);
-    expect(codeFor("python", files, ["counts"], "https://singlet.bio")).toContain('groups = {g: singlet.read_cells(f"singlet_cells/{g}") for g in ["copd","healthy"]}');
-    expect(codeFor("r", files, ["counts"], "https://singlet.bio")).toContain("files[[i]]$group");
-  });
-
-  it("has nothing to download when a group is empty", () => {
+  it("plans a comparison as whole samples, with each group's cells named in the code", () => {
     const t = takes(noChoices());
-    const none: Take = { ...t[0], t: { cells: 0, samples: 0, studies: 0, perSample: new Float64Array(cube.nSamples) } };
-    expect(planDownload(cube, [none, t[1]], { want: 10_000, even: false, equal: true }).sets).toEqual([]);
+    const p = planLocal(cube, t, 100);
+    expect(p.groups.map((g) => g.name)).toEqual(["COPD", "healthy"]);
+    expect(p.samples.length).toBeGreaterThan(0);
+    for (const g of p.groups) expect(g.samples.every((gsm) => p.samples.includes(gsm))).toBe(true);
+    expect(pythonCode(p, { modalities: ["counts"] })).toContain('part.obs["group"] = "healthy"');
+    expect(rCode(p, { modalities: ["counts"] })).toContain("part$group <-");
+  });
+
+  it("keeps the studies with the most matching cells when the day's cap is short", () => {
+    const all = planLocal(cube, takes(noChoices()), 1000);
+    const one = planLocal(cube, takes(noChoices()), 1);
+    expect(one.studies).toHaveLength(1);
+    expect(one.studies[0].gse).toBe(all.studies[0].gse);
+    expect(one.over.studies).toBe(all.studies.length - 1);
   });
 
   it("writes a prompt that keeps every comparison's groups apart", () => {

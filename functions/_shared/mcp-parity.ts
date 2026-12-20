@@ -51,13 +51,13 @@ export const CAPABILITIES: Capability[] = [
   },
   {
     id: "cell-search",
-    what: "Count and locate cells by any metadata, with a breakdown by every field; page through them",
+    what: "Count and locate cells by any metadata, with a breakdown by every field",
     site: ["/cells", "/api/cells/index", "/api/cells/atlas"],
     tools: ["search_cells", "get_cells_page", "list_cell_fields"],
   },
   { id: "cell-fields", what: "The cell metadata vocabulary", site: ["/api/cells/fields"], tools: ["list_cell_fields"] },
-  { id: "cell-export", what: "Download matching cells as 10x-style files or per-cell-type summaries", site: ["/api/cells/export"], tools: ["export_cells"] },
-  { id: "cell-slice", what: "Byte ranges of selected cells inside a sample's file", site: ["/api/cells/slice"], tools: ["slice_cells", "find_cells"] },
+  { id: "cell-export", what: "The samples that hold matching cells, with Python and R code that filters them on the user's computer (the route answers 410 with the same plan)", site: ["/api/cells/export"], tools: ["export_cells"] },
+  { id: "cell-slice", what: "Code that keeps selected cells of one sample on the user's computer; find_cells counts and locates them", site: ["/api/cells/slice"], tools: ["slice_cells", "find_cells"] },
   { id: "contrast", what: "Build a comparison between two groups of cells", site: ["/api/cells/contrast"], tools: ["build_contrast"] },
   {
     id: "study-page",

@@ -3,7 +3,9 @@
 // repeated as compact JSON in the text, and search_cells / get_cells_page render their whole answer as text.
 import { describe, expect, it } from "vitest";
 import { compactJson, toolError, toolResult, withDataText, DATA_TEXT_MAX_CHARS } from "../../functions/_shared/mcp-core";
-import { cellsPageText, searchCellsText } from "../../functions/_shared/cells/mcp";
+import { searchCellsText } from "../../functions/_shared/cells/mcp";
+import { localPlanText } from "../../functions/_shared/cells/local-plan";
+import { pythonCode, rCode, type LocalPlan } from "../../functions/_shared/local-code";
 
 describe("withDataText", () => {
   it("adds the structured data as JSON text and strips the internal flag", () => {
@@ -74,20 +76,39 @@ describe("searchCellsText", () => {
     expect(text).toContain("- sex: male (PATO:0000384) 9,000; unknown 10");
     expect(text).not.toContain("- ancestry:");
     expect(text).toContain("T cell (CL:0000084) 14,435");
-    expect(text).toContain("get_cells_page");
+    expect(text).toContain("export_cells");
   });
   it("explains an empty answer", () => {
     const t = searchCellsText({ ...ANSWER, totals: { cells: 0, samples: 0, studies: 0 }, studies: [], samples: [], relaxations: [{ filter: "ancestry=HANCESTRO:0010", alone: 188804, without: 0 }] });
     expect(t).toContain("Nothing matches");
     expect(t).toContain("ancestry=HANCESTRO:0010: alone 188,804 cells; without it 0 cells");
-    expect(t).not.toContain("get_cells_page");
+    expect(t).not.toContain("export_cells");
   });
 });
 
-describe("cellsPageText", () => {
-  it("gives the columns and the cursor value", () => {
-    const t = cellsPageText({ page: { cells: 3, samples: 1 }, progress: { samples_done: 1, samples_total: 2 }, bytes: 2_500_000, requests: 7, next_cursor: "abc123", cells: [["GSM1", [4, 8, 15]]], python: "print(1)" });
-    expect(t).toContain('cursor="abc123"');
-    expect(t).toContain("GSM1: 3 cells, columns [4,8,15]");
+describe("localPlanText", () => {
+  const filter = { typesIn: [{ id: "CL:0000084", label: "T cell" }], typesOut: [], typesNone: false, sex: { values: ["female"], none: false }, ancestry: null, umi: null, genes: null };
+  const plan: LocalPlan = {
+    groups: [{ name: null, slug: null, samples: ["GSM1", "GSM2"], cells: 1200, filter }],
+    studies: [{ gse: "GSE1", cells: 1200, samples: 2, bytes: 8_400_000 }],
+    samples: ["GSM1", "GSM2"],
+    cells: 1200,
+    bytes: 8_400_000,
+    over: { studies: 0, cells: 0 },
+    cap: 100,
+    of: 1,
+  };
+  const o = { modalities: ["counts"] };
+  const t = localPlanText({ plan, notes: [], modalities: ["counts"], body: {}, python: pythonCode(plan, o), r: rCode(plan, o), assistant_prompt: "" });
+  it("sends no cells: it names the samples and carries the code that filters them locally", () => {
+    expect(t).toContain("The server no longer sends cells.");
+    expect(t).toContain("1,200 matching cells sit in 2 samples of 1 study");
+    expect(t).toContain('singlet.load(SAMPLES)');
+    expect(t).toContain("singlet::singlet_load");
+    expect(t).toContain('"CL:0000084"');
+    expect(t).toContain('sex_chrom');
+  });
+  it("says the study cap", () => {
+    expect(t).toContain("Free: 100 studies a day without an account, 1,000 with one.");
   });
 });

@@ -618,36 +618,28 @@ describe("slice_cells", () => {
     return env;
   }
 
-  it("plans the chunk runs of the named cells for both matrices, from the chunk index", async () => {
+  it("sends no cells and reads no matrix: it writes the code that keeps the named cells locally", async () => {
     const env = await seeded();
     const r = (await rpc(env, "slice_cells", { gse_id: "GSE1", gsm_id: "GSM1000001", runs: [[70, 10], [250, 5]] })).structuredContent;
-    expect(r).toMatchObject({ format: "singlet-s1", rev: hex("1", 16), url: `https://data.singlet.bio/${sampleKey("GSM1000001")}`, immutable: true, n_columns: 300, skipped: [] });
-    expect(r.files.map((f: { file: string }) => f.file)).toEqual(["exon_counts.1pz", "intron_counts.1pz"]);
-    const exon = r.files[0];
-    const hdr = EXPECTED.matrices["exon_counts.1pz"];
-    const base = hdr.member_off + hdr.header.sections.chunks[0];
-    const rec = hdr.chunk_index;
-    expect(exon.chunks.map((c: { first_chunk: number; last_chunk: number }) => [c.first_chunk, c.last_chunk])).toEqual([[1, 1], [3, 3]]);
-    expect(exon.chunks[0]).toMatchObject({ first_col: 64, end_col: 128, start: base + rec[1].off, end: base + rec[1].off + rec[1].len - 1 });
-    // 250..254 is in chunk 3 (192..255)
-    expect(exon.chunks[1]).toMatchObject({ first_chunk: 3, last_chunk: 3 });
-    expect(exon.columns_wanted).toBe(15);
-    expect(exon.prefix[0]).toMatchObject({ start: hdr.member_off });
-    expect(exon).toMatchObject({ rows: 400, columns: 300, nnz: 9379, chunk_cols: 64, codec: { id: 2 } });
-    expect(r.cells_table).toMatchObject({ kind: 2, columns: 300 });
-    expect(r.requests).toBe(2); // one read of header + chunk index per matrix
+    expect(log).toHaveLength(0); // nothing is fetched: the answer comes from D1
+    expect(r).toMatchObject({ gse_id: "GSE1", gsm_id: "GSM1000001", rev: hex("1", 16), modalities: ["counts"] });
+    expect(r.plan).toMatchObject({ matching_cells: 15, runs: [[70, 10], [250, 5]], samples: [{ gsm_id: "GSM1000001", cells: 15, cells_in_sample: 300 }] });
+    expect(r.python).toContain('singlet.load("GSE1", samples=["GSM1000001"])');
+    expect(r.python).toContain("RUNS = [[70,10],[250,5]]");
+    expect(r.r).toContain('singlet::singlet_load("GSM1000001")');
+    expect(r).not.toHaveProperty("files");
   });
 
-  it("takes a single file, indices or a range, and no selection means every chunk", async () => {
+  it("takes indices or a range, and no selection means every cell", async () => {
     const env = await seeded();
-    const one = (await rpc(env, "slice_cells", { gse_id: "GSE1", gsm_id: "GSM1000001", file: "intron_counts.1pz", indices: [0, 1, 2, 299] })).structuredContent;
-    expect(one.files).toHaveLength(1);
-    expect(one.files[0].chunks.map((c: { first_chunk: number }) => c.first_chunk)).toEqual([0, 4]);
-    const range = (await rpc(env, "slice_cells", { gse_id: "GSE1", gsm_id: "GSM1000001", file: "exon_counts.1pz", range: [64, 192] })).structuredContent;
-    expect(range.files[0].chunks).toHaveLength(1);
-    expect(range.files[0].chunks[0]).toMatchObject({ first_chunk: 1, last_chunk: 2 });
-    const all = (await rpc(env, "slice_cells", { gse_id: "GSE1", gsm_id: "GSM1000001", file: "exon_counts.1pz" })).structuredContent;
-    expect(all.files[0].bytes_chunks).toBe(EXPECTED.matrices["exon_counts.1pz"].header.sections.chunks[1]);
+    const idx = (await rpc(env, "slice_cells", { gse_id: "GSE1", gsm_id: "GSM1000001", indices: [0, 1, 2, 299] })).structuredContent;
+    expect(idx.plan.runs).toEqual([[0, 3], [299, 1]]);
+    expect(idx.plan.matching_cells).toBe(4);
+    const range = (await rpc(env, "slice_cells", { gse_id: "GSE1", gsm_id: "GSM1000001", range: [64, 192] })).structuredContent;
+    expect(range.plan.matching_cells).toBe(128);
+    const all = (await rpc(env, "slice_cells", { gse_id: "GSE1", gsm_id: "GSM1000001" })).structuredContent;
+    expect(all.plan).toMatchObject({ runs: null, matching_cells: 300 });
+    expect(all.python).not.toContain("RUNS");
   });
 
   it("explains what it cannot do", async () => {
@@ -659,21 +651,9 @@ describe("slice_cells", () => {
     };
     await bad({ gse_id: "GSE1", gsm_id: "GSM1000001", runs: [[290, 20]] }, /outside the matrix/);
     await bad({ gse_id: "GSE1", gsm_id: "GSM1000001", runs: [[0, 1]], indices: [1] }, /one of runs, indices or range/);
-    await bad({ gse_id: "GSE1", gsm_id: "GSM1000001", file: "summary.json" }, /no chunks/);
     await bad({ gse_id: "GSE1", gsm_id: "GSM404" }, /not in GSE1/);
     await bad({ gse_id: "GSE404", gsm_id: "GSM1000001" }, /not in the per-sample format/);
     await bad({ gse_id: "nope", gsm_id: "GSM1" }, /gse_id/);
-  });
-
-  it("reports a manifest that disagrees with the object", async () => {
-    const env = await seeded();
-    const row = env.DB.raw.prepare(`SELECT members_json FROM s1_sample`).get() as { members_json: string };
-    const m = JSON.parse(row.members_json);
-    m["exon_counts.1pz"].len += 5;
-    env.DB.raw.prepare(`UPDATE s1_sample SET members_json = ?`).run(JSON.stringify(m));
-    const r = await rpc(env, "slice_cells", { gse_id: "GSE1", gsm_id: "GSM1000001", file: "exon_counts.1pz", runs: [[0, 1]] });
-    expect(r.isError).toBe(true);
-    expect(r.content[0].text).toMatch(/disagree/);
   });
 });
 
