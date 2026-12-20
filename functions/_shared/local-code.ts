@@ -3,6 +3,7 @@
  * the request for an assistant, and the plan file. Pure (no browser, no cube), so the site's pages (src/lib/local-plan.ts) and the MCP
  * tools (functions/_shared/cells/local-plan.ts) write the same code. Owner decision 2026-12-19: the server no longer decodes or gathers cells.
  */
+import { LIMITS } from "./product-limits";
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
 /** Bytes of a sample's file per called cell, measured on six studies' manifests on 2026-12-19 (4.5-9.8 KB). Until the atlas cube carries
@@ -124,6 +125,9 @@ const modArg = (o: CodeOpts, lang: "python" | "r") =>
       : `, modalities = c(${o.modalities.map(q).join(", ")})`
     : "";
 
+/** Over the signed-out daily limit, the packages need the account's API key to open the rest. */
+const needsKey = (p: LocalPlan) => p.studies.length > LIMITS.studiesPerDay.signedOut;
+
 /** The Python script: load the samples whole, keep the matching cells, save one AnnData. */
 export function pythonCode(p: LocalPlan, o: CodeOpts): string {
   const head = [
@@ -132,6 +136,9 @@ export function pythonCode(p: LocalPlan, o: CodeOpts): string {
     ...(p.groups.length > 1 ? ["import anndata as ad"] : []),
     "",
     `# ${fmt(p.samples.length)} samples from ${fmt(p.studies.length)} ${p.studies.length === 1 ? "study" : "studies"}, about ${sizeText(p.bytes)}: whole samples download free and stay cached`,
+    ...(needsKey(p)
+      ? [`# more than ${fmt(LIMITS.studiesPerDay.signedOut)} studies a day needs your API key from https://singlet.bio/account`, 'singlet.set_api_key("sk_live_...")  # or set SINGLET_API_KEY']
+      : []),
     `SAMPLES = [${p.samples.map(q).join(", ")}]`,
     `adata = singlet.load(SAMPLES${modArg(o, "python")})`,
     "",
@@ -170,6 +177,9 @@ export function rCode(p: LocalPlan, o: CodeOpts): string {
     '# remotes::install_github("Singlet-Bio/singlet", subdir = "r")',
     "",
     `# ${fmt(p.samples.length)} samples from ${fmt(p.studies.length)} ${p.studies.length === 1 ? "study" : "studies"}, about ${sizeText(p.bytes)}: whole samples download free and stay cached`,
+    ...(needsKey(p)
+      ? [`# more than ${fmt(LIMITS.studiesPerDay.signedOut)} studies a day needs your API key from https://singlet.bio/account`, 'Sys.setenv(SINGLET_API_KEY = "sk_live_...")']
+      : []),
     `samples <- c(${p.samples.map(q).join(", ")})`,
     `sce <- singlet::singlet_load(samples${modArg(o, "r")})`,
     "",

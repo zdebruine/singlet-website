@@ -141,15 +141,14 @@ export function localPlanFor(o: {
       studies_matching: plan.of,
       study_cap: cap,
       over_cap: plan.over,
-      cap_note: `A person can load ${fmt(LIMITS.studiesPerDay.signedOut)} studies a day without an account, or ${fmt(LIMITS.studiesPerDay.signedIn)} with a free account.${plan.over.studies ? ` ${fmt(plan.over.studies)} more studies match (${fmt(plan.over.cells)} cells) beyond the ${fmt(cap)} with the most matching cells; narrow the filter or load them on another day.` : ""}`,
+      cap_note: `A person can load ${fmt(LIMITS.studiesPerDay.signedOut)} studies a day without an account, or ${fmt(LIMITS.studiesPerDay.signedIn)} with a free account (the packages read its API key from SINGLET_API_KEY).${plan.over.studies ? ` ${fmt(plan.over.studies)} more studies match (${fmt(plan.over.cells)} cells) beyond the ${fmt(cap)} with the most matching cells; narrow the filter or load them on another day.` : ""}`,
       keep: filterWords(filter),
       notes,
       modalities: co.modalities,
     },
     python,
     r,
-    assistant_prompt: prompt,
-    plan_file: JSON.parse(planFile(plan, co, siteOrigin())),
+    // the assistant reading this is the one that runs the code: no prompt for it, and the sample list is not repeated in a plan file
     docs: DOCS_DOWNLOADS,
   };
   return { plan, notes, modalities: co.modalities, body, python, r, assistant_prompt: prompt };
