@@ -185,11 +185,11 @@ mcp=$(curl -s -m 30 -X POST "$BASE/mcp" -H 'content-type: application/json' \
 n=$(printf '%s' "$mcp" | grep -o '"name":"[a-z_]*","title"' | wc -l | tr -d ' ')
 if [ "$n" = "21" ] || [ "$n" = "26" ]; then ok "mcp tools/list ($n)"; else bad "mcp tools/list ($n tools, want 21 or 26)"; fi
 
-# Cell export (functions/_shared/cells/export.ts -> data Worker POST /s1/cidx/export): a small page of a cell search as a zip, no
-# account. Needs the data Worker with the export route deployed (workers/data/README.md).
+# Cell export (functions/api/cells/export.ts): retired for the public on 2026-12-19; it answers 410 with the download plan.
 exp=$(mktemp)
 code=$(curl -s -m 120 -o "$exp" -w '%{http_code}' "$BASE/api/cells/export?cell_type=T%20cell&tissue=lung&max_cells=20&genes=CD3E,CD8A")
-if [ "$code" = 200 ] && [ "$(head -c 2 "$exp")" = "PK" ]; then ok "cell export zip"; else bad "cell export ($code: $(head -c 200 "$exp"))"; fi
+# Retired 2026-12-19: the server sends no cells; the answer is 410 with the samples and the code that keeps them locally.
+if [ "$code" = 410 ] && grep -q '"retired"' "$exp" && grep -q 'singlet.load' "$exp"; then ok "cell export retired, answers with the plan"; else bad "cell export ($code: $(head -c 200 "$exp"))"; fi
 rm -f "$exp"
 
 # MCP tool calls need an account: without a credential a call is HTTP 401 whose WWW-Authenticate points at the
