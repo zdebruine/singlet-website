@@ -428,13 +428,15 @@ describe("limits and routes", () => {
     expect(old.status).toBe(200);
     expect(((await old.json()) as { count: number }).count).toBe(expected.queries[1].answer.count);
     expect((await handleCidx(new Request("https://data.singlet.bio/v2/cidx/_part", { method: "POST", body: "{}" }), deps)).status).toBe(404);
+    // a script asking for a gather is retired (owner decision 2026-12-19); the site's own pages still reach it
+    expect((await handleCidx(new Request("https://data.singlet.bio/s1/cidx/gather", { method: "POST", body: "{}" }), deps)).status).toBe(410);
     const big = await handleCidx(
-      new Request("https://data.singlet.bio/s1/cidx/gather", { method: "POST", body: JSON.stringify({ cells: expected.gathers[0].cells }) }),
+      new Request("https://data.singlet.bio/s1/cidx/gather", { method: "POST", headers: { origin: "https://singlet.bio" }, body: JSON.stringify({ cells: expected.gathers[0].cells }) }),
       { ...deps, limitsOverride: JSON.stringify({ anon: { maxCellsPerRequest: 3 } }) }
     );
     expect(big.status).toBe(413);
     const ob = await handleCidx(
-      new Request("https://data.singlet.bio/s1/cidx/gather", { method: "POST", body: JSON.stringify({ cells: expected.gathers[0].cells }) }),
+      new Request("https://data.singlet.bio/s1/cidx/gather", { method: "POST", headers: { origin: "https://singlet.bio" }, body: JSON.stringify({ cells: expected.gathers[0].cells }) }),
       { ...deps, limitsOverride: JSON.stringify({ anon: { maxReadsPerRequest: 1 } }) }
     );
     expect(ob.status).toBe(413);

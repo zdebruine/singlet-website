@@ -57,6 +57,28 @@ interface DurableObjectStateLike {
   };
 }
 
+interface Day {
+  day: string;
+  studies: string[];
+  spent: number;
+}
+interface DayBody {
+  gse?: string;
+}
+export interface DayReply {
+  ok: boolean;
+  count?: number;
+  spent?: number;
+}
+
+export function utcDay(now = Date.now()): string {
+  return new Date(now).toISOString().slice(0, 10);
+}
+export function nextUtcDay(now = Date.now()): number {
+  const d = new Date(now);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);
+}
+
 /** The class keeps its first name and migration tag; its old daily counters (storage key "u") are no longer read. */
 export class CidxQuota {
   private loading: Promise<Month | null> | null = null;
@@ -91,10 +113,39 @@ export class CidxQuota {
     if (first) await this.state.storage.setAlarm?.(usageResetsAt(now) + Math.floor(Math.random() * 3_600_000));
   }
 
+  /** Daily counters (objects named `day:<payer>` and `global:spend`): today's studies or spend, erased at the next UTC midnight. */
+  private async daily(op: string, b: LedgerBody & DayBody, now: number): Promise<Response> {
+    const day = utcDay(now);
+    let d = await this.state.storage.get<Day>("d");
+    const fresh = !d || d.day !== day;
+    if (!d || d.day !== day) d = { day, studies: [], spent: 0 };
+    const save = async () => {
+      await this.state.storage.put("d", d);
+      if (fresh) await this.state.storage.setAlarm?.(nextUtcDay(now) + Math.floor(Math.random() * 600_000));
+    };
+    if (op === "/study") {
+      const gse = String(b.gse ?? "");
+      if (!/^GSE\d{1,9}$/.test(gse)) return Response.json({ ok: false }, { status: 400 });
+      if (d.studies.includes(gse)) return Response.json({ ok: true, count: d.studies.length } satisfies DayReply);
+      if (d.studies.length >= (b.limit ?? Infinity)) return Response.json({ ok: false, count: d.studies.length } satisfies DayReply, { status: 429 });
+      d.studies.push(gse);
+      await save();
+      return Response.json({ ok: true, count: d.studies.length } satisfies DayReply);
+    }
+    // "/spend": add today's spend (micro-dollars) and say whether it is still under the limit
+    const micros = Math.max(0, Number(b.micros) || 0);
+    if (micros > 0) {
+      d.spent += micros;
+      await save();
+    }
+    return Response.json({ ok: d.spent < (b.limit ?? Infinity), spent: d.spent } satisfies DayReply);
+  }
+
   async fetch(request: Request): Promise<Response> {
     const op = new URL(request.url).pathname;
     const b = (await request.json()) as LedgerBody;
     const now = b.now ?? Date.now();
+    if (op === "/study" || op === "/spend") return this.daily(op, b as LedgerBody & DayBody, now);
     const micros = Math.max(0, Number(b.micros) || 0);
     const s = await this.month(now);
     const held = () => Object.values(s.holds).reduce((n, h) => n + h.m, 0);
@@ -142,6 +193,11 @@ export class CidxQuota {
   /** After the month is over nothing is kept. An object used again since then waits for the end of its new month. */
   async alarm(): Promise<void> {
     const now = Date.now();
+    const d = await this.state.storage.get<Day>("d");
+    if (d && d.day === utcDay(now)) {
+      await this.state.storage.setAlarm?.(nextUtcDay(now) + 60_000);
+      return;
+    }
     const s = await this.state.storage.get<Month>("m");
     if (s && s.month === usageMonth(now)) {
       await this.state.storage.setAlarm?.(usageResetsAt(now) + 60_000);
@@ -340,4 +396,76 @@ export class Meter {
       resets_at: new Date(usageResetsAt(now)).toISOString(),
     };
   }
+}
+
+// ── daily counters: studies per person, and the site-wide ceiling on paid work ──
+
+/** Studies this isolate has already let a person open today, so a repeat costs no ledger call. Key: `<who>|<day>`. */
+const opened = new Map<string, Set<string>>();
+
+export function clearDaily(): void {
+  opened.clear();
+  spend.pending = 0;
+  spend.flushedAt = 0;
+  spend.over = 0;
+}
+
+export type StudyAnswer = { ok: true } | { ok: false; count: number };
+
+/**
+ * Count one study opened by `who` today (its manifest was fetched) against `limit` studies a day. A study already counted is free.
+ * Fails open: when the ledger cannot be reached the study is served.
+ */
+export async function openStudy(ns: QuotaNamespaceLike | null | undefined, who: string, gse: string, limit: number, now = Date.now()): Promise<StudyAnswer> {
+  if (!ns) return { ok: true };
+  const key = `${who}|${utcDay(now)}`;
+  const seen = opened.get(key);
+  if (seen?.has(gse)) return { ok: true };
+  let reply: DayReply | null = null;
+  try {
+    const res = await ns.get(ns.idFromName(`day:${who}`)).fetch("https://quota/study", { method: "POST", body: JSON.stringify({ gse, limit, now }) });
+    if (res.status === 200 || res.status === 429) reply = (await res.json()) as DayReply;
+  } catch {
+    /* fail open */
+  }
+  if (reply && !reply.ok) return { ok: false, count: reply.count ?? limit };
+  if (opened.size > 20_000) opened.clear();
+  (opened.get(key) ?? opened.set(key, new Set()).get(key)!).add(gse);
+  return { ok: true };
+}
+
+/** Spend this isolate has not yet reported, and whether the ceiling was reached (until when). */
+const spend = { pending: 0, flushedAt: 0, over: 0 };
+/** Report spend at least this often, or once this much has gathered. */
+export const SPEND_FLUSH_MS = 30_000;
+export const SPEND_FLUSH_MICROS = 2_000;
+
+/** True when today's paid work across everyone has reached the ceiling (as this isolate last heard). */
+export function ceilingReached(now = Date.now()): boolean {
+  return spend.over > now;
+}
+
+/**
+ * Add paid work this isolate did to today's site-wide total, reporting it in batches. When the total reaches `limitMicros`, paid work
+ * stops for everyone until the next UTC day (each isolate rechecks a minute later, so a raised ceiling takes effect).
+ */
+export function noteSpend(ns: QuotaNamespaceLike | null | undefined, micros: number, limitMicros: number, waitUntil: (p: Promise<unknown>) => void, now = Date.now()): void {
+  if (!ns || !(limitMicros > 0)) return;
+  spend.pending += Math.max(0, micros);
+  const due = spend.pending >= SPEND_FLUSH_MICROS || now - spend.flushedAt >= SPEND_FLUSH_MS || spend.over > 0;
+  if (!due) return;
+  const add = spend.pending;
+  spend.pending = 0;
+  spend.flushedAt = now;
+  waitUntil(
+    (async () => {
+      try {
+        const res = await ns.get(ns.idFromName("global:spend")).fetch("https://quota/spend", { method: "POST", body: JSON.stringify({ micros: add, limit: limitMicros, now }) });
+        const r = (await res.json()) as DayReply;
+        spend.over = r.ok ? 0 : Math.min(now + 60_000, nextUtcDay(now));
+      } catch {
+        spend.pending += add; // try again with the next batch
+      }
+    })()
+  );
 }

@@ -8,8 +8,9 @@ import { countOps, handle, type Deps } from "./handler";
 import { CidxError, newStats, OverBudget, PRICE, runQuery, spentMicros, type QueryBody } from "./cidx";
 import { runExport, type ExportBody } from "./export";
 import { runGather, runPart, type GatherBody, type Read } from "./gather";
-import { AllowanceUsed, anyExhausted, isExhausted, Meter, type QuotaNamespaceLike, type UsageState } from "./ledger";
-import { identify, limitsFor, monthlyLimits, rateLimit, type D1Like, type RateLimiterLike, type Subject } from "./limits";
+import { AllowanceUsed, ceilingReached, Meter, nextUtcDay, noteSpend, openStudy, type QuotaNamespaceLike, type UsageState } from "./ledger";
+import { dailyCeilingUsd, identify, limitsFor, monthlyLimits, rateLimit, type D1Like, type RateLimiterLike, type Subject } from "./limits";
+import { LIMITS } from "../../../functions/_shared/product-limits";
 import { allowanceUsedBody, USAGE_HEADER } from "../../../functions/_shared/usage-cap";
 
 const CIDX_ENDPOINTS = ["query", "gather", "export", "_part", "_meter"];
@@ -144,6 +145,8 @@ async function handleMeter(request: Request, deps: CidxDeps): Promise<Response> 
   const id = typeof b.id === "string" && /^[0-9a-f-]{36}$/.test(b.id) ? b.id : undefined;
   const meter = new Meter(deps.quota, subject, deps.waitUntil, id);
   if (!deps.quota) return json(503, { error: "no_ledger", message: "The usage ledger is not bound." });
+  if ((b.op === "charge" || b.op === "reserve") && ceilingReached()) return ceilingResponse();
+  if (b.op === "charge" || b.op === "add" || b.op === "settle") noteSpend(deps.quota, micros, dailyCeilingUsd(deps.limitsOverride) * 1e6, deps.waitUntil);
   if (b.op === "charge") await meter.charge(micros + METER_CALL_MICROS);
   else if (b.op === "add") await meter.add(micros + METER_CALL_MICROS);
   else if (b.op === "reserve") await meter.reserve(micros);
@@ -158,34 +161,70 @@ async function handleMeter(request: Request, deps: CidxDeps): Promise<Response> 
 
 // ── GET of objects ──────────────────────────────────────────────────────────
 
-/** One GET in this many is charged, at this many times its cost: a ledger call for each would cost more than the GET. */
-export const GET_SAMPLE = 50;
-/** CPU of one object GET, ms. */
-const GET_CPU_MS = 2;
-/** Every Worker on Cloudflare fetches from this address, this site's own pages and API among them. It is nobody's, so it is not metered. */
+/** Every Worker on Cloudflare fetches from this address, this site's own pages and API among them. It is nobody's, so it is not counted. */
 const WORKERS_EGRESS = /^2a06:98c0:3600:/i;
+/** A study's manifest: the one file every loader (Python, R, the site) fetches first to open a study. */
+const MANIFEST = /^\/(?:s1|v2)\/m\/(GSE\d{1,9})\.json$/;
 
-/** GET or HEAD of an object with its sampled charge. A caller this isolate knows to be over the cap is refused. */
+/** The answer when a person has opened their studies for today. */
+export function studyCapResponse(signedIn: boolean, count: number, now = Date.now()): Response {
+  const resets = new Date(nextUtcDay(now)).toISOString();
+  const message = signedIn
+    ? `You have opened ${count.toLocaleString("en-US")} studies today, the daily limit for an account. More open at ${resets} (midnight UTC).`
+    : `You have opened ${count.toLocaleString("en-US")} studies today, the daily limit without an account. Sign in at https://singlet.bio/account and use an API key (SINGLET_API_KEY) to open up to ${LIMITS.studiesPerDay.signedIn.toLocaleString("en-US")} a day, or wait until ${resets} (midnight UTC).`;
+  return json(429, { error: "study_limit", message, signed_in: signedIn, studies_today: count, resets_at: resets }, { "Retry-After": String(Math.max(60, Math.ceil((nextUtcDay(now) - now) / 1000))) });
+}
+
+/**
+ * GET or HEAD of an object. Whole files are free to download and never count against the monthly allowance. Opening a study (fetching its
+ * manifest) counts once per person per UTC day against the daily study limit: 100 signed out (per network address), 1,000 with an API key.
+ */
 export async function meteredGet(request: Request, deps: CidxDeps): Promise<Response> {
-  if (!deps.quota || request.method === "OPTIONS" || WORKERS_EGRESS.test(request.headers.get("cf-connecting-ip") ?? "")) return handle(request, deps);
+  const m = request.method === "GET" ? MANIFEST.exec(new URL(request.url).pathname) : null;
+  if (!m || !deps.quota || WORKERS_EGRESS.test(request.headers.get("cf-connecting-ip") ?? "")) return handle(request, deps);
   if (await isPipeline(request, deps)) return handle(request, deps); // D-218: our own pipeline is nobody's usage
-  const who = () => identify(request, deps.db ?? null, { monthly: monthlyLimits(deps.limitsOverride), salt: deps.internalSecret }).catch(() => null);
-  if (anyExhausted()) {
-    const subject = await who();
-    if (subject && isExhausted(subject.payers)) return json(429, allowanceUsedBody(subject.signedIn), { [USAGE_HEADER]: "100" });
+  let subject: Subject;
+  try {
+    subject = await identify(request, deps.db ?? null, { monthly: monthlyLimits(deps.limitsOverride), salt: deps.internalSecret });
+  } catch (e) {
+    if (e instanceof CidxError && e.status === 401) return json(401, { error: e.code, message: e.message });
+    return handle(request, deps); // keys cannot be checked: serve, as signed out would be
   }
-  if ((deps.random ?? Math.random)() >= 1 / GET_SAMPLE) return handle(request, deps);
-  const counted = countOps(deps);
-  const res = await handle(request, counted);
-  deps.waitUntil(
-    (async () => {
-      const subject = await who();
-      if (!subject) return;
-      const micros = (PRICE.request + GET_CPU_MS * PRICE.cpuMs + counted.ops.n * PRICE.classB) * 1e6;
-      await new Meter(deps.quota, subject, deps.waitUntil).add(GET_SAMPLE * micros);
-    })()
+  const who = subject.signedIn ? subject.payers[0].id : subject.network ?? subject.id;
+  const limit = subject.signedIn ? LIMITS.studiesPerDay.signedIn : LIMITS.studiesPerDay.signedOut;
+  const r = await openStudy(deps.quota, who, m[1], limit);
+  if (!r.ok) return studyCapResponse(subject.signedIn, r.count);
+  return handle(request, deps);
+}
+
+/** The answer while today's paid work across everyone is at the ceiling. */
+export function ceilingResponse(now = Date.now()): Response {
+  const resets = new Date(nextUtcDay(now)).toISOString();
+  return json(
+    503,
+    {
+      error: "daily_ceiling",
+      message: `Server-side cell work has reached today's limit for the whole site. It opens again at ${resets} (midnight UTC). Downloads of whole samples are unaffected: load them with the singlet package and filter on your computer (https://singlet.bio/docs#downloads).`,
+      resets_at: resets,
+    },
+    { "Retry-After": "600" }
   );
-  return res;
+}
+
+/** Pages of the site itself (and its previews) calling from a visitor's browser. */
+const SITE_ORIGIN = /^https:\/\/(?:[a-z0-9-]+\.)?(?:singlet\.bio|singlet-4gc\.pages\.dev)$/;
+function fromSite(request: Request): boolean {
+  return SITE_ORIGIN.test(request.headers.get("origin") ?? "");
+}
+
+/** The answer to scripts that ask the server to gather or decode cells. */
+export function retiredResponse(): Response {
+  return json(410, {
+    error: "retired",
+    message:
+      "The server no longer gathers or decodes cells for scripts. Download the matching samples whole (free) and filter on your computer: in Python, adata = singlet.load([\"GSM...\"]) then subset adata.obs; in R, singlet::singlet_load(c(\"GSM...\")). See https://singlet.bio/docs#downloads.",
+    docs: "https://singlet.bio/docs#downloads",
+  });
 }
 
 export async function handleCidx(request: Request, deps: CidxDeps): Promise<Response> {
@@ -203,6 +242,10 @@ export async function handleCidx(request: Request, deps: CidxDeps): Promise<Resp
       if (!trusted) return json(404, { error: "not_found", message: "No such object." });
       return await handleMeter(request, deps);
     }
+    // owner decision 2026-12-19: gathering and decoding cells is retired for scripts; the site's own viewers keep it under the ceiling
+    const decodes = path.endsWith("/cidx/gather") || path.endsWith("/cidx/export");
+    if (decodes && !trusted && !fromSite(request) && !(await isPipeline(request, deps))) return retiredResponse();
+    if (ceilingReached()) return ceilingResponse();
     const subject = await identify(request, deps.db ?? null, { trusted, monthly: monthlyLimits(deps.limitsOverride), salt: deps.internalSecret });
     await rateLimit(deps.rateLimiter, subject);
     const meter = new Meter(deps.quota, subject, deps.waitUntil);
@@ -220,7 +263,11 @@ export async function handleCidx(request: Request, deps: CidxDeps): Promise<Resp
       return res;
     } finally {
       // a streamed answer is settled when its last byte is written
-      const settle = () => meter.settle(spentMicros(stats, counted.ops.n));
+      const settle = () => {
+        const spent = spentMicros(stats, counted.ops.n);
+        meter.settle(spent);
+        noteSpend(deps.quota, spent, dailyCeilingUsd(deps.limitsOverride) * 1e6, deps.waitUntil);
+      };
       if (work) deps.waitUntil((work as Promise<unknown>).then(settle, settle));
       else settle();
     }
