@@ -8,7 +8,6 @@ import { askCells } from "@/integrations/api/cells";
 import { useCellFields } from "@/lib/cell-fields";
 import { fmtCompact, fmtInt } from "@/lib/catalog-display";
 import { LIMITS } from "../../functions/_shared/product-limits";
-import { BIN_SAMPLES, BALANCED_BIN, BALANCED_MAX, BIN_STUDIES, DOWNLOAD_STUDIES, FILE_CELLS } from "@/lib/uniform";
 
 // How search works: where the home page's "Search every cell in under a second" leads. The searches below run in the
 // visitor's browser and show the time they took there (warm round trips measured 0.17 to 0.5 s on 2026-12-11).
@@ -125,8 +124,8 @@ const DocsSearch = () => {
           only one.
         </p>
         <p>
-          The <strong>Download</strong> button above the filters, and <strong>Analyze with AI</strong> and{" "}
-          <strong>Load in Python or R</strong> above the table, hand you the cells. Downloads need no account up to {fmtInt(LIMITS.downloadCells.signedOut)} cells.
+          The <strong>Get cells</strong> button above the filters names the samples that hold the cells and writes the code that keeps them on your
+          computer, for Python, R, or an assistant such as Claude Code or Codex. You can load {fmtInt(LIMITS.studiesPerDay.signedOut)} studies a day without an account, and {fmtInt(LIMITS.studiesPerDay.signedIn)} with one.
         </p>
       </TopicSection>
 
@@ -159,53 +158,27 @@ const DocsSearch = () => {
         </p>
       </TopicSection>
 
-      <TopicSection id="sample" title="How a download draws cells">
+      <TopicSection id="sample" title="How getting cells works">
         <p>
-          A download from <Link to="/search">Search</Link> holds as many cells as you ask for, from at most {DOWNLOAD_STUDIES} studies: all of the selection, or a uniform random
-          sample of it. A selection of more than {DOWNLOAD_STUDIES} studies draws from {DOWNLOAD_STUDIES} of them, each study picked with the same chance. Every matching cell of
-          those studies has the same chance to be drawn, and no study is given a minimum share. A sample or a whole study (the studies table) downloads in full.
+          The site sends whole samples, not cells. Every sample's file downloads free, and the Python and R packages keep it in a local cache. Your
+          own computer then keeps the matching cells by cell type, sex, ancestry, UMIs or any other per-cell column, so no number of cells is capped. Studies with the most
+          matching cells come first, up to {fmtInt(LIMITS.studiesPerDay.signedOut)} studies a day without an account and {fmtInt(LIMITS.studiesPerDay.signedIn)} with one.
         </p>
-        <ul>
-          <li>
-            The chance is the same for every cell: the cells asked for divided by the cells that match. Larger studies give more cells because they have more cells, not because
-            they are favored.
-          </li>
-          <li>
-            The cells are read a file at a time. A file holds up to {fmtInt(FILE_CELLS)} cells from at most {BIN_STUDIES} studies and {BIN_SAMPLES} samples of one species, so the
-            samples are first put into groups a file can read, studies taking turns. Groups are drawn by systematic sampling with a chance in proportion to their matching cells, which
-            keeps each cell's chance the same.
-          </li>
-          <li>
-            Within a group the cell index draws cells in runs of about 35 cells that sit next to each other in the sample, ordered by a hash with a fixed seed. Cells from one run
-            come together, so the sample is clustered at that scale.
-          </li>
-          <li>The seed is fixed: the same selection, asked again, gives the same cells. The files are joined into one in your browser.</li>
-          <li>
-            Balanced across studies gives each study the same number of cells, or all it has when that is fewer. It draws from at most {BALANCED_MAX} studies of one species and holds
-            up to {fmtInt((BALANCED_MAX / BALANCED_BIN) * FILE_CELLS)} cells. A question that says "balanced" or "evenly" picks it, and one that names a number of cells sets the amount.
-          </li>
-          <li>A study's samples (open its row in the Studies table) download the same way, one sample at a time.</li>
-        </ul>
         <p>
-          From the API, <Mono>/api/cells/export</Mono> with <Mono>sampling=uniform</Mono> and <Mono>total_cells</Mono> draws the same
-          way, one file per request; each answer's <Mono>X-Export-Draw-Next</Mono> header is the <Mono>after</Mono> of the next file.{" "}
-          <Mono>sampling=balanced</Mono> gives one file of equal shares from at most {BALANCED_BIN} studies. Without either, the
-          export and the connector's <Mono>export_cells</Mono> spread up to 10,000 cells over at most 10 studies, giving each study a
-          share first. Every call counts toward the free monthly use (<Link to="/docs/mcp#limits">Limits</Link>), and a
-          download of more than {fmtInt(LIMITS.downloadCells.signedOut)} cells needs a free account.
+          <Link to="/docs#downloads">The docs</Link> show the code. The size on the button is an estimate from the number of cells in each sample.
         </p>
       </TopicSection>
 
       <TopicSection id="ways" title="Three ways in">
         <ul>
           <li>
-            <strong>On the site.</strong> Describe the cells on <Link to="/search">Search</Link>, compare groups and download them as one file.
+            <strong>On the site.</strong> Describe the cells on <Link to="/search">Search</Link>, compare groups and copy the code that loads them.
           </li>
           <li>
-            <strong>In your assistant.</strong> The connector's <Mono>search_cells</Mono>, <Mono>get_cells_page</Mono> and <Mono>export_cells</Mono> run the same search (<Link to="/docs/mcp#setup">set it up</Link>).
+            <strong>In your assistant.</strong> The connector's <Mono>search_cells</Mono> runs the same search, and <Mono>export_cells</Mono> returns the samples and the code that keeps the cells on your computer (<Link to="/docs/mcp#setup">set it up</Link>).
           </li>
           <li>
-            <strong>In Python or R.</strong> <Mono>atlas.find_cells</Mono> and <Mono>atlas.gather</Mono> in Python, or <Mono>singlet_fetch_cells</Mono> in R, turn the same filters into an AnnData or a SingleCellExperiment of counts (<Link to="/docs#cells">docs</Link>).
+            <strong>In Python or R.</strong> <Mono>singlet.load</Mono> in Python and <Mono>singlet_load</Mono> in R load whole samples, and <Mono>atlas.count_cells</Mono> counts matching cells first (<Link to="/docs#downloads">docs</Link>).
           </li>
         </ul>
       </TopicSection>

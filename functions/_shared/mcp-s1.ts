@@ -149,7 +149,7 @@ export async function s1DownloadUrl(ctx: S1ToolCtx, id: string, title: string | 
     license: "CC0-1.0",
     ...LOADERS(id),
     curl: `curl -fLO ${s1ManifestUrl(id)}`,
-    note: "Load it with singlet.load(\"GSE…\") in Python (AnnData) or singlet::load() in R (SingleCellExperiment, or Seurat with as = \"seurat\"), and write any format from there. get_partial_download and slice_cells give byte ranges inside one sample.",
+    note: "Load it with singlet.load(\"GSE…\") in Python (AnnData) or singlet::load() in R (SingleCellExperiment, or Seurat with as = \"seurat\"), and write any format from there. get_partial_download gives byte ranges inside one sample; slice_cells gives the code that keeps only some of its cells on your computer.",
   };
   const text = selected
     ? `${id}: ${selected.modalities.join(", ")} of ${selected.samples} sample${selected.samples === 1 ? "" : "s"} on this page is ${fmtBytes(selected.bytes)} of ${fmtBytes(selected.object_bytes)} (rev ${s.rev}); each sample lists its byte ranges.${nextAfter ? ` More samples: pass after=${nextAfter}.` : ""}\nPython: ${loadSnippets(id, null, selected.modalities).python}   R: ${loadSnippets(id, null, selected.modalities).r}`
@@ -194,7 +194,7 @@ export async function s1PartialDownload(ctx: S1ToolCtx, gse: string, gsm: string
     curl: d.range ? `curl -s -r ${a}-${b} "${url}" -o ${base}.member` : null,
     how:
       m.kind === 1
-        ? `Fetch the range and decode it with the singlet package (singlet.load("${gse}", samples=["${gsm}"]) does it for you), or take only some cells with slice_cells.`
+        ? `Fetch the range and decode it with the singlet package (singlet.load("${gse}", samples=["${gsm}"]) does it for you), or keep only some cells with the code slice_cells returns.`
         : m.kind === 4
           ? `Nothing is stored for this file: it is regenerated from ${JSON.stringify(m.needs ?? [])} by recipe ${String(m.recipe)}. singlet.load and the singlet package do this.`
           : "The range holds the file zstd-compressed (kind 3) or as is (kind 5).",
@@ -226,7 +226,7 @@ function partialByModalities(gse: string, gsm: string, state: S1State, sample: S
     packs: packsOf(state),
     curl: sel.files.filter((f) => f.range).map((f) => `curl -s -r ${f.range!.slice(6)} "${url}" -o ${f.name.split("/").pop()}.member`),
     load: loadSnippets(gse, gsm, sel.modalities.filter((m) => !sel.missing.includes(m))),
-    how: "Each range is one part of the sample's file and never changes. singlet.load with the same modalities fetches exactly these ranges and decodes them; slice_cells with modalities takes only some cells.",
+    how: "Each range is one part of the sample's file and never changes. singlet.load with the same modalities fetches exactly these ranges and decodes them; slice_cells with modalities returns the code that keeps only some cells.",
   };
   const text = `${gse} / ${gsm}: ${names.join(", ")} is ${fmtBytes(sel.bytes)} of the ${fmtBytes(sample.bytes)} sample file in ${sel.files.filter((f) => f.range).length} ranges (${sel.files.map((f) => f.name).join(", ")}).${sel.missing.length ? ` Not in this sample: ${sel.missing.join(", ")}.` : ""}`;
   return toolResult(text, structured);
@@ -809,7 +809,7 @@ export async function findCells(ctx: S1ToolCtx, args: Record<string, unknown>, o
         }
       : {}),
     next_after: nextAfter,
-    next: results.length ? `slice_cells with gse_id, gsm_id and runs gives the byte ranges of those cells' matrix chunks.` : null,
+    next: results.length ? `slice_cells with gse_id, gsm_id and runs gives the Python and R code that loads the sample and keeps those cells on the user's computer.` : null,
   };
   const textOut = `${fmt(cells)} cells match in ${results.length} of ${scanned} samples scanned (${requests} reads of the data host).${nextAfter ? ` More samples: pass after="${nextAfter}".` : ""}${errors.length ? ` ${errors.length} samples could not be read.` : ""}`;
   return toolResult(textOut, structured);
@@ -824,92 +824,56 @@ export async function sliceCells(ctx: S1ToolCtx, args: Record<string, unknown>):
   if (!gsm) return toolError("`gsm_id` must be a GEO sample accession like GSM4746717.");
   const mods = modalitiesArg(args);
   if (isToolResult(mods)) return mods;
-  if (mods && (args.file !== undefined || args.files !== undefined)) return toolError("Give `file` or `modalities`, not both.");
-  let wantFiles = Array.isArray(args.files)
-    ? (args.files as unknown[]).map((v) => String(v).trim()).filter(Boolean).slice(0, 4)
-    : typeof args.file === "string" && args.file.trim()
-      ? [args.file.trim()]
-      : ["exon_counts.1pz", "intron_counts.1pz"];
-
   const state = await getS1State(ctx.db, gse);
-  if (!state) return toolError(`${gse} is not in the per-sample format yet, so cells cannot be sliced by chunk. Use get_partial_download for the legacy file.`);
+  if (!state) return toolError(`${gse} is not in the per-sample format yet. Use get_download_url for its files.`);
   const sample = await getS1Sample(ctx.db, gse, gsm, state.study.rev);
   if (!sample) return toolError(`${gsm} is not in ${gse}. Use list_bundle_files to see which samples are.`);
-
-  const members = parseMembers(sample.members_json);
-  const url = sampleObjectUrl(sample.key);
-  const maxRanges = count(args.max_ranges, 64, 1, 200);
-
-  const files: Record<string, unknown>[] = [];
+  const n = Number(sample.n_columns);
+  // validated against the sample's cell count; no matrix is read and no cell decoded
+  const own = selectColumns({ runs: args.runs, indices: args.indices, range: args.range }, n);
+  if ("error" in own) return toolError(own.error);
+  const runs = own.runs;
+  const cells = runs ? runs.reduce((t, [, len]) => t + len, 0) : n;
   const skipped: { file: string; reason: string }[] = [];
+  let names = ["counts"];
   if (mods) {
-    // the matrices of these modalities (the cells table is listed as cells_table below)
+    // only the modalities this sample holds
+    const members = parseMembers(sample.members_json);
     const sel = selectMembers(members, mods.names);
-    wantFiles = sel.files.filter((f) => f.name !== "cells").map((f) => f.name);
     for (const m of sel.missing) skipped.push({ file: m, reason: "this sample does not have it" });
-    if (!wantFiles.length) return toolError(`${gsm} has none of ${mods.names.join(", ")}. It has: ${sampleLoadModalities(members).join(", ") || "no matrices"}.`);
+    if (!sel.files.some((f) => f.name !== "cells")) return toolError(`${gsm} has none of ${mods.names.join(", ")}. It has: ${sampleLoadModalities(members).join(", ") || "no matrices"}.`);
+    names = mods.names.filter((m) => !sel.missing.includes(m));
   }
-  let requests = 0;
-  for (const want of wantFiles) {
-    const name = findMember(members, want);
-    if (!name) {
-      skipped.push({ file: want, reason: "not in this sample" });
-      continue;
-    }
-    const m = members[name];
-    if (m.kind !== 1) {
-      skipped.push({ file: name, reason: `${describeMember(name, m).kind_name} has no chunks; use get_partial_download` });
-      continue;
-    }
-    if (!Number.isInteger(m.n) || !Number.isInteger(m.chunk_cols)) {
-      skipped.push({ file: name, reason: "the study's file list does not describe this matrix's chunks" });
-      continue;
-    }
-    // validated against this matrix's own column count (it equals the cells table's)
-    const own = selectColumns({ runs: args.runs, indices: args.indices, range: args.range }, Number(m.n));
-    if ("error" in own) return toolError(own.error);
-    try {
-      const { header, index, requests: r } = await readPz2Prefix(url, m);
-      requests += r;
-      const plan = planSlice(m, header, index, own, { maxRanges });
-      files.push({
-        file: name,
-        rows: header.m,
-        columns: header.n,
-        nnz: header.nnz,
-        codec: describeMember(name, m).codec,
-        chunk_cols: header.chunkCols,
-        names: m.names,
-        ...plan,
-      });
-    } catch (e) {
-      if (e instanceof S1FetchError) return toolError(`Could not read ${name} of ${gsm}: ${e.message}`);
-      throw e;
-    }
-  }
-  if (!files.length) return toolError(`Nothing to slice: ${skipped.map((s) => `${s.file} (${s.reason})`).join("; ") || "no matrix files"}.`);
-
-  const cellsMember = members["cells"];
-  const first = files[0] as { chunks: { range: string }[]; prefix: { range: string }[]; file: string; columns_wanted: number; bytes_chunks: number; bytes_prefix: number };
+  const load = loadSnippets(gse, gsm, names);
+  const py = [
+    "# pip install -U singlet",
+    "import numpy as np, singlet",
+    `adata = singlet.load("${gse}", samples=["${gsm}"]${names.length === 1 && names[0] === "counts" ? "" : `, modalities=${JSON.stringify(names)}`})`,
+    ...(runs
+      ? [`RUNS = ${JSON.stringify(runs)}  # [start, length] positions in the sample's cell table`, "keep = np.concatenate([np.arange(s, s + n) for s, n in RUNS])", "adata = adata[keep].copy()"]
+      : []),
+    `print(adata)  # ${fmt(cells)} cells`,
+  ].join("\n");
+  const rr = [
+    '# remotes::install_github("Singlet-Bio/singlet", subdir = "r")',
+    `sce <- singlet::singlet_load("${gsm}"${names.length === 1 && names[0] === "counts" ? "" : `, modalities = c(${names.map((m) => JSON.stringify(m)).join(", ")})`})`,
+    ...(runs ? [`runs <- list(${runs.map(([s, l]) => `c(${s}, ${l})`).join(", ")})  # c(start, length), 0-based positions in the sample's cell table`, "keep <- unlist(lapply(runs, function(r) r[1] + seq_len(r[2])))", "sce <- sce[, keep]"] : []),
+    `sce  # ${fmt(cells)} cells`,
+  ].join("\n");
   const structured = {
     gse_id: gse,
     gsm_id: gsm,
-    format: FORMAT,
     rev: state.study.rev,
-    url,
-    immutable: true,
-    object_bytes: sample.bytes,
-    n_columns: sample.n_columns,
-    files,
+    plan: { studies: [{ gse_id: gse, samples: 1, cells }], samples: [{ gsm_id: gsm, gse_id: gse, cells, cells_in_sample: n, bytes: sample.bytes }], matching_cells: cells, estimated_bytes: sample.bytes, runs },
+    modalities: names,
     skipped,
-    cells_table: cellsMember ? describeMember("cells", cellsMember) : null,
-    ...(mods ? { modalities: mods.names, load: loadSnippets(gse, gsm, mods.names) } : {}),
-    requests,
-    how: "For each file, GET the prefix ranges once and the chunk ranges for the cells you want (each with a Range header on `url`); the chunks decode independently. Column numbers are positions in the stored matrix, the same positions find_cells reports. singlet.load(gse, samples=[gsm]) does all of this.",
+    load,
+    python: py,
+    r: rr,
+    note: "The server sends no cells and reads no matrix here. Load the sample whole (free) and keep these cells on your computer.",
   };
-  const bytes = files.reduce((n, f) => n + (f as unknown as typeof first).bytes_prefix + (f as unknown as typeof first).bytes_chunks, 0);
-  const text = `${gse} / ${gsm}: ${files.length} matri${files.length === 1 ? "x" : "ces"}, ${fmtBytes(bytes)} to fetch in ${files.reduce((n, f) => n + (f as unknown as typeof first).chunks.length + (f as unknown as typeof first).prefix.length, 0)} ranges of ${url}.`;
-  return toolResult(text, structured);
+  const text = `${gse} / ${gsm}: ${fmt(cells)} of ${fmt(n)} cells (${fmtBytes(sample.bytes)} sample file, free to download whole). The server sends no cells; run this on the user's computer.\n\nPython:\n${py}\n\nR:\n${rr}`;
+  return toolResult(text, structured, undefined, { textHasData: true });
 }
 
 // ── resolve_features ────────────────────────────────────────────────────────

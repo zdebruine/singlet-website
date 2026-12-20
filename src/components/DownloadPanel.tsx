@@ -101,7 +101,7 @@ export function DownloadPanel({ accession, bundleUrl, bundleBytes, s1 = null, ma
               {manifestUrl
                 ? `The study is ${files}. The file list gives the address of each, and the Python and R packages read them.`
                 : "The study is one file, read by the Python and R packages."}{" "}
-              For 10x-style matrix files that open in any tool, choose the cells and press Download.
+              To keep only some cells, choose them and get the code that loads their samples.
             </p>
           )}
           <pre className="codebox">{code}</pre>

@@ -7,7 +7,7 @@
  *   initialize                → capabilities + serverInfo + instructions
  *   notifications/initialized → 202
  *   ping                      → {}
- *   tools/list                → the twenty-two tools below (find_cells, slice_cells, resolve_features, search_cells, get_cells_page, export_cells and list_cell_fields are s1-only)
+ *   tools/list                → the twenty-two tools below (find_cells, slice_cells, resolve_features, search_cells, get_cells_page, export_cells and list_cell_fields are s1-only; get_cells_page, export_cells and slice_cells return a plan and code, never cells)
  *   tools/call                → needs a free account: an OAuth access token
  *                               (Authorization: Bearer sat_…, from signing in
  *                               when the client connects; _shared/mcp-oauth) or
@@ -59,7 +59,7 @@ import { dietEnabled, diet, withDataText } from "./_shared/mcp-core";
 import { s1ToolsVisible } from "./_shared/s1-gate";
 import { findCells, resolveFeatures, sliceCells, s1DownloadUrl } from "./_shared/mcp-s1";
 import { DESIGN_TOOLS, designText, designToolsVisible, findContrasts, getContrast, getDesign, getSampleStatus, studyDesignSummary } from "./_shared/mcp-design";
-import { buildContrastTool, CELL_TOOLS, cellFieldsTool, cellsPageTool, exportCellsTool, searchCellsTool } from "./_shared/cells/mcp";
+import { buildContrastTool, CELL_TOOLS, cellFieldsTool, cellsPlanTool, searchCellsTool } from "./_shared/cells/mcp";
 import { combineRev, fileRev, knownRev, unchangedBody } from "./_shared/rev";
 import { getS1State, isLegacyAlive } from "./_shared/s1-catalog";
 import { configureS1, s1ManifestUrl } from "./_shared/s1-urls";
@@ -106,7 +106,7 @@ const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"] as const;
 const LATEST_PROTOCOL = PROTOCOL_VERSIONS[0];
 const MAX_SAMPLES_IN_STUDY = 60;
 
-const INSTRUCTIONS_BASE = `singlet.bio is an open atlas of public single-cell RNA-seq studies from GEO, reprocessed from raw reads with one pipeline. Studies are processed continuously and more are added every day. A study whose deposited reads cannot be processed is left out, and get_study reports completeness for each study. Data is CC0. Each sample has count matrices, a per-cell table, per-sample QC and provenance. A user loads a study with singlet.load("GSE…") in Python (AnnData) or singlet::load("GSE…") in R (SingleCellExperiment, or Seurat with as = "seurat"), or gets its cells as 10x-style matrix files from export_cells, and converts to any other format from there.
+const INSTRUCTIONS_BASE = `singlet.bio is an open atlas of public single-cell RNA-seq studies from GEO, reprocessed from raw reads with one pipeline. Studies are processed continuously and more are added every day. A study whose deposited reads cannot be processed is left out, and get_study reports completeness for each study. Data is CC0. Each sample has count matrices, a per-cell table, per-sample QC and provenance. A user loads a study with singlet.load("GSE…") in Python (AnnData) or singlet::load("GSE…") in R (SingleCellExperiment, or Seurat with as = "seurat"), and converts to any other format from there. Whole samples download free from data.singlet.bio; the server never sends or decodes cells, so to get only some cells, load the samples with the singlet package on the user's own computer and keep the matching cells there.
 
 Recommended order: search_datasets → assess_study or get_study → get_sample_qc → get_modalities (what is in the file beyond gene counts) → get_download_url (whole study) or get_partial_download (one sample's matrix, by HTTP range) → export_manifest for a cohort. compare_studies and find_matched_controls help pick controls.
 
@@ -119,7 +119,7 @@ const ACCESS_ACCOUNT = `Every tool call needs a free singlet.bio account: sign i
 
 
 /** Added to the instructions only once some study is served from s1 (see _shared/s1-gate). */
-const S1_INSTRUCTIONS = `For a study stored per sample, get_download_url returns the link to its file list (JSON) and the loaders that read the data, list_bundle_files and get_partial_download give byte ranges inside each sample's file, find_cells searches cells by their per-cell statistics and labels, slice_cells gives the byte ranges of just those cells' matrix chunks, and resolve_features turns row numbers into feature names. Across the whole atlas, search_cells counts and locates cells by any metadata and get_cells_page returns them page by page; list_cell_fields is the vocabulary. You are the language model: write search_cells' \`where\` yourself (ontology ids, labels or synonyms); a plain-English \`question\` is read with the built-in vocabulary only. To hand a user the cells themselves, call export_cells with the same filter: it returns a plain download link (no account needed) to a zip of decoded gene counts in the 10x layout with per-cell labels, and with a few \`genes\` also their mean and fraction expressing per cell type, so no code has to run. To turn cells into an AnnData in Python, use the singlet package (1.4.11 or later): \`pip install -U singlet\`, then \`from singlet import atlas; adata = atlas.gather(page["cells"])\` turns a get_cells_page page (or [(GSM, [columns])] from find_cells) into an AnnData of counts.`;
+const S1_INSTRUCTIONS = `For a study stored per sample, get_download_url returns the link to its file list (JSON) and the loaders that read the data, list_bundle_files and get_partial_download give byte ranges inside each sample's file, find_cells searches cells by their per-cell statistics and labels (counts and positions only), and resolve_features turns row numbers into feature names. Across the whole atlas, search_cells counts and locates cells by any metadata; list_cell_fields is the vocabulary. You are the language model: write search_cells' \`where\` yourself (ontology ids, labels or synonyms); a plain-English \`question\` is read with the built-in vocabulary only. The server does not gather or decode cells. To get the cells a filter matches, call export_cells (or get_cells_page, slice_cells for one sample's cell positions) with the same filter: it returns a plan, the samples and studies that hold the cells with counts, the estimated size, the study cap (100 studies a day without an account, 1,000 with a free account) and ready-to-run Python and R code. Run that code on the user's computer if you can run code (Claude Code, Codex, Cursor), or give it to the user: \`pip install -U singlet\`, then \`adata = singlet.load(["GSM…", ...])\` downloads whole samples (free, cached) and the code keeps the matching cells from the obs columns (gsm_id, cell_type, cell_type_ontology_term_id, cell_type_path, sex_chrom, ancestry_hancestro, n_umi_exon, n_feat_exon). In R: \`sce <- singlet::singlet_load(c("GSM…"))\`.`;
 const REV_INSTRUCTIONS = `Answers about a study carry a \`rev\`; send it back as \`known_rev\` to get {unchanged: true} instead of the same answer again.`;
 const DIET_INSTRUCTIONS = `Results hold their data in structuredContent with a short text; pass verbose=true for the full text too.`;
 
@@ -280,7 +280,7 @@ const TOOLS = [
     name: "get_partial_download",
     title: "Fetch one sample's file",
     description:
-      "Get the HTTP byte range for one file of one sample inside that sample's file on the data host, so a multi-GB study can be used by downloading only the sample you need. Returns the URL, the Range header, the compression method, compressed and uncompressed sizes, and ready-to-run curl and Python snippets (raw-deflate inflate included).",
+      "Get the HTTP byte range for one file of one sample inside that sample's file on the data host. For the cells themselves prefer singlet.load (whole samples download free); this is for reading one file of a sample. Returns the URL, the Range header, the compression method, compressed and uncompressed sizes, and ready-to-run curl and Python snippets (raw-deflate inflate included).",
     inputSchema: {
       type: "object",
       properties: {
@@ -407,7 +407,7 @@ const NEW_TOOLS = [
     name: "find_cells",
     title: "Find cells by their statistics",
     description:
-      "Find cells in samples by per-cell statistics and labels. Pick samples (gse_ids, gsm_ids, or a sample_filter, which also takes the samples' labelled sex, ancestry and cell types), then filter their cells (called, UMIs, features, any numeric or text cells-table column; cell_labels: the cell type, chromosomal sex and genetic ancestry called for each cell, answered by the atlas cell index). Returns per sample the matching cells as [start, length] column runs for slice_cells. At most 25 samples and 40 reads of the data host per call; continue with `after`. " + S1_ONLY,
+      "Find cells in samples by per-cell statistics and labels. Pick samples (gse_ids, gsm_ids, or a sample_filter, which also takes the samples' labelled sex, ancestry and cell types), then filter their cells (called, UMIs, features, any numeric or text cells-table column; cell_labels: the cell type, chromosomal sex and genetic ancestry called for each cell, answered by the atlas cell index). Returns per sample the number of matching cells and their [start, length] column runs; pass them to slice_cells for the code that keeps them locally. At most 25 samples and 40 reads of the data host per call; continue with `after`. " + S1_ONLY,
     inputSchema: {
       type: "object",
       properties: {
@@ -482,24 +482,22 @@ const NEW_TOOLS = [
   },
   {
     name: "slice_cells",
-    title: "Byte ranges for some cells",
+    title: "Plan: keep some cells of one sample",
     description:
-      "Byte ranges (HTTP Range on the sample's file) to read only some cells of one sample's count matrices: a prefix a decoder needs once, and the chunk runs covering the cells. Name cells as `runs` ([start, length] pairs, as find_cells returns), `indices` or `range` [start, end); none means every chunk. " + S1_ONLY,
+      "Python and R code that loads one sample whole (free) and keeps only some of its cells on the user's own computer. The server reads no matrix and sends no cells. Name cells as `runs` ([start, length] pairs, as find_cells returns), `indices` or `range` [start, end); none means every cell. Run the code if you can run code, or give it to the user." + S1_ONLY,
     inputSchema: {
       type: "object",
       properties: {
         gse_id: { type: "string", pattern: "^GSE\\d+$" },
         gsm_id: { type: "string", pattern: "^GSM\\d+$" },
-        file: { type: "string", description: "One matrix file, e.g. exon_counts.1pz. Default: exon and intron counts." },
         runs: { type: "array", items: { type: "array", items: { type: "integer", minimum: 0 }, minItems: 2, maxItems: 2 }, maxItems: 2000, description: "[start, length] pairs of matrix columns." },
         indices: { type: "array", items: { type: "integer", minimum: 0 }, maxItems: 50000 },
         range: { type: "array", items: { type: "integer", minimum: 0 }, minItems: 2, maxItems: 2, description: "[start, end) matrix columns." },
-        max_ranges: { type: "integer", minimum: 1, maximum: 200, default: 64, description: "Join neighboring chunk runs to stay within this many ranges." },
       },
       required: ["gse_id", "gsm_id"],
       additionalProperties: false,
     },
-    annotations: { title: "Byte ranges for some cells", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Plan: keep some cells of one sample", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: "resolve_features",
@@ -1346,9 +1344,9 @@ async function runTool(ctx: CallContext, name: string, args: Record<string, unkn
       case "build_contrast":
         return { result: withQuota(await buildContrastTool(ctx.env, ctx.waitUntil, args), meta) };
       case "get_cells_page":
-        return { result: withQuota(await cellsPageTool(ctx.env, ctx.request, ctx.identity, ctx.waitUntil, args), meta) };
+        return { result: withQuota(await cellsPlanTool(ctx.env, ctx.identity, ctx.waitUntil, args), meta) };
       case "export_cells":
-        return { result: withQuota(await exportCellsTool(ctx.env, ctx.identity, ctx.waitUntil, args), meta) };
+        return { result: withQuota(await cellsPlanTool(ctx.env, ctx.identity, ctx.waitUntil, args), meta) };
       case "get_design":
         return { result: withQuota(await getDesign(ctx.env.DB, args), meta) };
       case "find_contrasts":

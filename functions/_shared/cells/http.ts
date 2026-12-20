@@ -297,10 +297,9 @@ export async function cellSearchResponse(env: AppEnv, identity: Identity, waitUn
     cell_type_lineage: r.cell_type_lineage,
     ...(rx.length ? { relaxations: rx } : {}),
     unmapped: unmappedFor(where, query.include_low_qc, inputs.idx, inputs.facts),
-    slice: {
-      url: `${siteOrigin()}/api/cells/slice?${params}`,
-      filtered: cellPushdown(where, inputs.idx, inputs.facts) ? "by the cell index" : "by the site (OR / NOT across cell fields)",
-      python: slicePython(siteOrigin(), JSON.stringify(paramsObject(params))),
+    download: {
+      how: "The server sends no cells. Whole samples download free from data.singlet.bio; the singlet package (Python: singlet.load, R: singlet::singlet_load) keeps the matching cells on your computer. export_cells (MCP) returns the samples and the code for this filter.",
+      docs: `${siteOrigin()}/docs#downloads`,
     },
     basis: {
       index_version: inputs.idx.version,

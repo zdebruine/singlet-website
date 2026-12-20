@@ -17,8 +17,19 @@ import type { PlanSample } from "../../../workers/data/src/cidx";
 import { s1Url } from "../s1-urls";
 import type { CellIndex } from "./atlas-index";
 import { canonicalWhere, cellPushdown, filterCellRows, joinOf, QueryError, type CellQuery, type CellSearchResult } from "./query";
-import { refused } from "./spread";
 import type { SampleFacts } from "./sample-facts";
+
+const ALLOWANCE_USED = "Today's free allowance for this network is used up. It starts again at midnight UTC; signing in or sending an API key gives a larger one.";
+
+/** The cell index's refusal, as the caller reads it. */
+function refused(status: number, ans: { message?: string; error?: string }): QueryError {
+  if (ans.error === "allowance_used") {
+    const { message, ...rest } = ans;
+    return new QueryError(message ?? "You have used this month's allowance.", { status: 429, ...rest });
+  }
+  if (ans.error === "quota_exceeded") return new QueryError(ALLOWANCE_USED, { status: 429, error: "quota_exceeded" });
+  return new QueryError(`The cell index refused the sample: ${ans.message ?? ans.error ?? `HTTP ${status}`}`, { status });
+}
 
 export const PAGE_CELLS_MAX = 10_000;
 const PAGE_STUDIES_MAX = 10;

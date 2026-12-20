@@ -1,7 +1,6 @@
 /**
  * The search page as the one search for cells and studies (docs/LANDING.md, "One search for cells and studies"): study rows
- * with group tags, the natural contrasts an answer offers, the /browse redirect, and the download of several groups as one
- * matrix (functions/_shared/cells/export.ts groups, src/lib/group-bundle.ts).
+ * with group tags, the natural contrasts an answer offers and the /browse redirect.
  */
 import fs from "node:fs";
 import { describe, expect, it, vi } from "vitest";
@@ -13,10 +12,6 @@ import { clausesOf } from "@/integrations/api/cells";
 import { naturalContrasts } from "@/lib/contrast";
 import { accessionsIn, answerRows, groupRows, namedMatches, sortRows, withNamed, withoutAccessions } from "@/lib/study-list";
 import { browseToSearch } from "@/lib/search-routing";
-import { BUNDLE_FOLDER, CITATION, groupBundle, gunzip, gzip, type BundleGroup } from "@/lib/group-bundle";
-import { readStoredZip, zipParts } from "@/lib/zip";
-import { MAX_EXPORT_GROUPS, mergeGroupPages, parseExportRequest, parseGroups, perGroupCells } from "../../functions/_shared/cells/export";
-import { ZipWriter } from "../../workers/data/src/zipstream";
 
 vi.mock("@/components/auth/AuthProvider", () => ({ useAuth: () => ({ user: null, openSignIn: () => undefined }) }));
 vi.mock("@/integrations/api/client", async (orig) => ({
@@ -153,13 +148,6 @@ describe("natural contrasts", () => {
     ]);
   });
 
-  it("wrap their long button on a phone instead of widening the page", () => {
-    // 390 px: "Compare healthy vs idiopathic pulmonary fibrosis" overflowed by 33 px as one line
-    const src = fs.readFileSync("src/pages/Search.tsx", "utf8");
-    const button = /<button key=\{c\.label\}[^>]*className="([^"]*)"/.exec(src)![1].split(" ");
-    for (const c of ["max-w-full", "!whitespace-normal", "text-left", "!h-auto"]) expect(button).toContain(c);
-  });
-
   it("offer nothing when the answer does not split", () => {
     const where = { field: "donor_status", any: ["healthy"] };
     expect(naturalContrasts(ans([["GSE1", 5, 1]], { query: { where } }), clausesOf(where)!)).toEqual([]);
@@ -178,96 +166,5 @@ describe("/browse", () => {
     expect(app).toMatch(/<Route path="\/browse" element={<BrowseRedirect \/>} \/>/);
     expect(app).not.toMatch(/pages\/Browse/);
     expect(fs.readFileSync("functions/sitemap.xml.ts", "utf8")).not.toMatch(/"\/browse"/);
-  });
-});
-
-describe("the export of several groups", () => {
-  const T = { field: "cell_type", any: ["CL:0000084"] };
-  const H = { field: "donor_status", any: ["healthy"] };
-
-  it("reads groups from the query string or the body, with distinct names", () => {
-    const url = new URL(`https://singlet.bio/api/cells/export?max_cells=3000&groups=${encodeURIComponent(JSON.stringify([{ name: "A", where: T }, { name: "A", where: H }]))}`);
-    const er = parseExportRequest(url, null);
-    expect(er.groups!.map((g) => g.name)).toEqual(["A", "A 2"]);
-    expect(er.maxCells).toBe(3000);
-    expect(er.p.query.where).toBeNull(); // `groups` is not read as a field
-    const post = parseExportRequest(new URL("https://singlet.bio/api/cells/export"), { groups: [{ name: " ", where: T }], max_cells: 10 });
-    expect(post.groups![0].name).toBe("Group 1");
-    expect(parseExportRequest(new URL("https://singlet.bio/api/cells/export?cell_type=T%20cell"), null).groups).toBeNull();
-  });
-
-  it("refuses groups it cannot export", () => {
-    expect(() => parseGroups("not json")).toThrow(/JSON list/);
-    expect(() => parseGroups([{ name: "A" }])).toThrow(/no `where`/);
-    expect(() => parseGroups(Array.from({ length: MAX_EXPORT_GROUPS + 1 }, () => ({ where: T })))).toThrow(/At most/);
-    expect(() => parseExportRequest(new URL(`https://x/api/cells/export?format=summary&groups=${encodeURIComponent(JSON.stringify([{ where: T }]))}`), null)).toThrow(/format=mtx/);
-  });
-
-  it("shares the file's 10,000 cells between the groups", () => {
-    expect(perGroupCells(5000, 2)).toBe(5000);
-    expect(perGroupCells(5000, 3)).toBe(3333);
-    expect(perGroupCells(1000, 6)).toBe(1000);
-  });
-
-  it("lists each cell once and says which group each is in, with the cells of each group per study", () => {
-    const m = mergeGroupPages([
-      { name: "Healthy", where: H, matching: { cells: 50, samples: 2, studies: 2 }, cells: [["GSM2", [3, 1]], ["GSM1", [0]]], gse: { GSM1: "GSE1", GSM2: "GSE2" } },
-      { name: "T", where: T, matching: { cells: 80, samples: 1, studies: 1 }, cells: [["GSM1", [0, 5]]], gse: { GSM1: "GSE1" } },
-    ]);
-    expect(m.cells).toEqual([
-      ["GSM1", [0, 5]],
-      ["GSM2", [1, 3]],
-    ]);
-    expect(m.overlap).toBe(1);
-    expect(m.groups[0]).toMatchObject({ name: "Healthy", exported_cells: 3, studies: { GSE2: 2, GSE1: 1 }, cells: { GSM2: [3, 1], GSM1: [0] }, matching: { cells: 50 } });
-    expect(m.groups[1].where).toEqual({ field: "cell_type", any: ["CL:0000084"] });
-  });
-
-  it("becomes one zip: the matrix as sent, a group and a study column per cell, and a README that defines each group", async () => {
-    // the data Worker's own zip writer, so the bundle reads what production sends
-    const parts: Uint8Array[] = [];
-    const zw = new ZipWriter(async (b) => void parts.push(b.slice()));
-    const enc = new TextEncoder();
-    const groups: BundleGroup[] = [
-      { name: "Healthy", where: H, matching: { cells: 50, samples: 2, studies: 2 }, exported_cells: 2, studies: { GSE1: 1, GSE2: 1 }, cells: { GSM1: [0], GSM2: [1] } },
-      { name: "IPF", where: T, matching: { cells: 80, samples: 1, studies: 1 }, exported_cells: 1, studies: { GSE1: 1 }, cells: { GSM1: [5] } },
-    ];
-    const matrix = await gzip(enc.encode("%%MatrixMarket matrix coordinate integer general\n2 3 1\n1 1 4\n"));
-    await zw.file("singlet_groups_x/README.txt", enc.encode("worker readme"));
-    await zw.file("singlet_groups_x/manifest.json", enc.encode(JSON.stringify({ cells: 3, provenance: { groups } })));
-    await zw.file("singlet_groups_x/features.tsv.gz", await gzip(enc.encode("G1\tA\tGene Expression\n")));
-    await zw.file("singlet_groups_x/barcodes.tsv.gz", await gzip(enc.encode("GSM1_0\nGSM1_5\nGSM2_1\n")));
-    await zw.file("singlet_groups_x/obs.tsv.gz", await gzip(enc.encode("cell\tgsm\tgse\tcolumn\tcell_type\nGSM1_0\tGSM1\tGSE1\t0\tT cell\nGSM1_5\tGSM1\tGSE1\t5\tT cell\nGSM2_1\tGSM2\tGSE2\t1\tB cell\n")));
-    await zw.file("singlet_groups_x/matrix.mtx.gz", matrix);
-    await zw.finish();
-    const zip = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
-    let o = 0;
-    for (const p of parts) zip.set(p, (o += p.length) - p.length);
-
-    const b = await groupBundle(zip, new Date("2026-12-11T00:00:00Z"));
-    expect(b.cells).toBe(3);
-    expect(b.entries.map((e) => e.name)).toEqual(["README.txt", "matrix.mtx.gz", "features.tsv.gz", "barcodes.tsv.gz", "obs.tsv.gz", "groups.tsv", "studies.tsv", "manifest.json"].map((f) => `${BUNDLE_FOLDER}/${f}`));
-    const get = (f: string) => b.entries.find((e) => e.name.endsWith(f))!.data;
-    expect([...get("matrix.mtx.gz")]).toEqual([...matrix]);
-    const obs = new TextDecoder().decode(await gunzip(get("obs.tsv.gz"))).trim().split("\n").map((l) => l.split("\t"));
-    expect(obs[0].slice(0, 4)).toEqual(["cell", "group", "study", "gsm"]);
-    expect(obs.slice(1).map((r) => r.slice(0, 3))).toEqual([
-      ["GSM1_0", "Healthy", "GSE1"],
-      ["GSM1_5", "IPF", "GSE1"],
-      ["GSM2_1", "Healthy", "GSE2"],
-    ]);
-    const readme = new TextDecoder().decode(get("README.txt"));
-    expect(readme).toContain(CITATION);
-    expect(readme).toContain(`Filter: ${JSON.stringify(H)}`);
-    expect(readme).toContain("Studies with cells in every group: GSE1");
-    expect(readme).toContain("Matching in the atlas: 80 cells, 1 samples, 1 studies");
-    expect(new TextDecoder().decode(get("groups.tsv")).split("\n")[1]).toBe(`Healthy\t2\t50\t2\t2\t2\t${JSON.stringify(H)}`);
-    expect(new TextDecoder().decode(get("studies.tsv")).trim().split("\n")).toEqual(["study\tgroup\tcells", "GSE1\tHealthy\t1", "GSE2\tHealthy\t1", "GSE1\tIPF\t1"]);
-    // and the client's own zip writer packs it back into one readable file
-    const packed = zipParts(b.entries);
-    const out = new Uint8Array(packed.reduce((n, p) => n + p.length, 0));
-    let at = 0;
-    for (const p of packed) out.set(p, (at += p.length) - p.length);
-    expect(readStoredZip(out).length).toBe(8);
   });
 });

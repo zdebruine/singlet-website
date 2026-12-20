@@ -123,8 +123,7 @@ sce <- singlet::load("${GSE}")`}
               <h3 id="install-python">Python</h3>
               <p>
                 Python 3.9 or newer, from PyPI. The wheels for Linux, macOS and Windows include the compiled codec, so no compiler is
-                needed. Cells from across the atlas (<Mono>from singlet import atlas</Mono>) need singlet 1.4.11 or later, and{" "}
-                <Mono>singlet.read_cells</Mono> needs 1.4.12 or later.
+                needed. Counting cells across the atlas (<Mono>from singlet import atlas</Mono>) needs singlet 1.4.11 or later.
               </p>
               <DocCode label="Shell" code={PY_INSTALL} />
               <h3 id="install-r">R</h3>
@@ -257,45 +256,30 @@ sce <- sce[, keep]`}
                 Without an account you can load up to 100 studies a day, and up to 1,000 with one. Both are free.
               </p>
             </Section>
-            <Section id="cells" title="Find cells and load them">
+            <Section id="cells" title="Find cells">
               <p>
-                The atlas cell index finds cells across every study by cell type, sex, ancestry, tissue, disease, organism and more.
+                The atlas cell index counts cells across every study by cell type, sex, ancestry, tissue, disease, organism and more.
                 Cell type, tissue, disease and ancestry take ontology ids (CL, UBERON, MONDO, HANCESTRO) or labels, and match their
-                descendants. Count first, then fetch the cells you want as one object.
+                descendants. Count first, then <a href="#downloads">load the samples that hold them</a> and keep the cells you want on
+                your own computer.
               </p>
               <PyR
                 py={`from singlet import atlas
 
 where = dict(cell_type="T cell", sex="female", tissue="lung")
-atlas.count_cells(**where, by=["study"])     # how many, per study
-cells = atlas.find_cells(**where, n=2000)    # a seeded sample of cells
-adata = atlas.gather(cells)                  # those cells, one AnnData`}
+atlas.count_cells(**where, by=["sample"])    # how many, per sample`}
                 r={`library(singlet)
 
 where <- list(cell_type = "T cell", sex = "female", tissue = "lung")
-hits <- singlet_search_cells(where)          # how many, per study
-hits$totals
-sce <- singlet_fetch_cells(where, max_cells = 2000)`}
+hits <- singlet_search_cells(where)          # how many, per study and sample
+hits$totals`}
               />
               <p className="note">
-                <Mono>from singlet import atlas</Mono> needs singlet 1.4.11 or later. Each request returns at most 10,000 cells from 10
-                studies; larger requests are fetched in pages. The fields you can filter on, with their coverage, are listed by{" "}
-                <Mono>singlet_cell_fields()</Mono> in R and by <Mono>GET {SITE_BASE}/api/cells/fields</Mono>.
-              </p>
-              <h3>Without code</h3>
-              <p>
-                <Mono>GET /api/cells/export</Mono> takes the same filters and returns the cells as a zip of 10x-style files (
-                <Mono>matrix.mtx.gz</Mono>, <Mono>features.tsv.gz</Mono>, <Mono>barcodes.tsv.gz</Mono>, and <Mono>obs.tsv.gz</Mono> with
-                each cell's labels and its sample's facts, named as in CELLxGENE's schema where it has the column), up to 10,000 cells a request, sampled across the matching studies. A download of up to 100,000 cells needs no account. Open the zip with
-                <Mono>singlet.read_cells("cells.zip")</Mono> in Python (1.4.12 or later) or <Mono>singlet::read_cells("cells.zip")</Mono> in R; the
-                unzipped folder also opens with <Mono>scanpy.read_10x_mtx</Mono> or{" "}
-                <Mono>Seurat::Read10X</Mono>. <Mono>format=summary&amp;genes=…</Mono> returns each gene's mean and fraction expressing
-                per cell type instead.
-              </p>
-              <DocCode label="Shell" code={`curl -L "${SITE_BASE}/api/cells/export?cell_type=T%20cell&tissue=lung&max_cells=2000" -o cells.zip`} />
-              <p className="note">
-                The same search runs on the website at <Link to="/search">Search</Link>, and from an assistant with the{" "}
-                <Mono>search_cells</Mono> and <Mono>export_cells</Mono> tools.
+                The fields you can filter on, with their coverage, are listed by <Mono>singlet_cell_fields()</Mono> in R and by{" "}
+                <Mono>GET {SITE_BASE}/api/cells/fields</Mono>. The same search runs on the website at <Link to="/search">Search</Link>,
+                which writes the loading code for you, and from an assistant with the <Mono>search_cells</Mono> and{" "}
+                <Mono>export_cells</Mono> tools: <Mono>export_cells</Mono> returns the samples that hold the cells and the Python and R
+                code that keeps them on your computer.
               </p>
             </Section>
 
@@ -477,16 +461,13 @@ singlet_study_modalities(singlet_study("${GSE}"))   # what each sample has`}
               <DocCode label="Shell" code={`curl "${SITE_BASE}/api/bundle/${GSE}/index"`} />
               <p>
                 To fetch one part of one sample, ask your assistant: <Mono>get_partial_download</Mono> returns its URL, byte range and a
-                curl command, <Mono>list_bundle_files</Mono> lists the parts, <Mono>find_cells</Mono> picks cells by their statistics or
-                labels and <Mono>slice_cells</Mono> gives the ranges of just those cells' matrix chunks. In code, the loaders do the same:
+                curl command, <Mono>list_bundle_files</Mono> lists the parts, <Mono>find_cells</Mono> counts and locates cells by their statistics or
+                labels and <Mono>slice_cells</Mono> writes the code that keeps just those cells on your computer. In code, the loaders do the same:
               </p>
               <PyR
                 py={`adata = singlet.load("${GSM}", modalities="spliced")   # one sample, one layer`}
                 r={`sce <- singlet::load("${GSM}", modalities = "spliced")`}
               />
-              <p className="note">
-                Without either package, <a href="#cells">GET /api/cells/export</a> returns cells as plain matrix files.
-              </p>
             </Section>
 
             {/* ── Bulk downloads and manifests ── */}
@@ -757,20 +738,8 @@ accs <- singlet::find("microglia in the aging brain")`}
                     <td>The number of matching cells across the atlas, or a DataFrame of counts grouped <Mono>by</Mono> organism, cell type, tissue, sex, ancestry, sample or study.</td>
                   </tr>
                   <tr>
-                    <td><Mono>atlas.find_cells(**filters, n=)</Mono></td>
-                    <td>A seeded sample of matching cells as a DataFrame; <Mono>df.attrs["cursor"]</Mono> gives the next page.</td>
-                  </tr>
-                  <tr>
-                    <td><Mono>atlas.gather(cells, modalities=, genes=)</Mono></td>
-                    <td>The given cells, from any number of samples, as one <Mono>AnnData</Mono>.</td>
-                  </tr>
-                  <tr>
                     <td><Mono>singlet.to_h5ad</Mono>, <Mono>to_mtx</Mono>, <Mono>to_zarr</Mono>, <Mono>to_tiledb</Mono></td>
                     <td>Write an <Mono>AnnData</Mono> to that format; <Mono>from_h5ad</Mono>, <Mono>from_mtx</Mono>, <Mono>from_zarr</Mono> and <Mono>from_tiledb</Mono> read it back.</td>
-                  </tr>
-                  <tr>
-                    <td><Mono>singlet.read_cells(path)</Mono></td>
-                    <td>The zip a download from the website or <Mono>export_cells</Mono> hands out (or the folder it unzips to) as one <Mono>AnnData</Mono>. Needs 1.4.12 or later.</td>
                   </tr>
                   <tr>
                     <td><Mono>singlet.set_api_key(key)</Mono></td>
@@ -831,14 +800,6 @@ sc.pp.highly_variable_genes(adata, batch_key="gsm_id")`}
                   <tr>
                     <td><Mono>singlet_search_cells(where, question)</Mono>, <Mono>singlet_cell_fields()</Mono></td>
                     <td>Counts and locates cells across the atlas; the fields you can filter on.</td>
-                  </tr>
-                  <tr>
-                    <td><Mono>singlet_fetch_cells(where, max_cells, as = "sce")</Mono>, <Mono>singlet_gather(cells)</Mono></td>
-                    <td>The cells a search matches, or a given list of cells, as one object.</td>
-                  </tr>
-                  <tr>
-                    <td><Mono>singlet::read_cells(path, as = "sce")</Mono></td>
-                    <td>The zip a download from the website or <Mono>export_cells</Mono> hands out, as one object.</td>
                   </tr>
                   <tr>
                     <td><Mono>set_api_key(key)</Mono></td>

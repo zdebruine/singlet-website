@@ -142,17 +142,14 @@ describe("GET /api/usage", () => {
 
 describe("sign-in rules", () => {
   it("are one shared constant", () => {
-    expect(LIMITS).toEqual({ contrasts: { signedOut: 2, signedIn: 10 }, downloadCells: { signedOut: 100_000 }, studiesPerDay: { signedOut: 100, signedIn: 1000 } });
+    expect(LIMITS).toEqual({ contrasts: { signedOut: 2, signedIn: 10 }, studiesPerDay: { signedOut: 100, signedIn: 1000 } });
   });
 
-  it("a signed-out download over 100,000 cells asks for sign-in before anything runs", async () => {
+  it("the cell export answers 410 and points to the whole-sample flow, for any caller", async () => {
     const env = await setup();
     const res = await run(exportGet, site("/api/cells/export?cell_type=T%20cell&total_cells=100001"), env);
-    expect(res.status).toBe(401);
-    expect(await res.json()).toMatchObject({ error: "sign_in_required", message: "Sign in (free) to download more than 100,000 cells at once." });
-    expect(asked).toEqual([]);
-    const asUser = await run(exportGet, site("/api/cells/export?cell_type=T%20cell&total_cells=100001", { authorization: `Bearer ${KEY}` }), env);
-    expect(asUser.status).not.toBe(401);
+    expect(res.status).toBe(410);
+    expect(await res.json()).toMatchObject({ error: "retired", plan: { docs: "https://singlet.bio/docs#downloads" } });
   });
 });
 

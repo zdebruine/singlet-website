@@ -103,20 +103,19 @@ const ISSUES: Issue[] = [
   },
   {
     id: "ai-assistants",
-    title: "AI assistants: one page of cells per link",
+    title: "AI assistants: whole samples, filtered on your computer",
     effect:
-      "Claude and other assistants can hand over the cells they find with export_cells: a download link to a zip of gene counts with per-cell labels, up to 10,000 cells from 10 studies per link, with a link to the next page.",
+      "Claude and other assistants name the samples that hold the cells you want and write the code that keeps them. The server sends no cells.",
     action: (
       <>
-        Open the zip with read_cells in the Python or R package, or the unzipped folder with scanpy (read_10x_mtx) or Seurat (Read10X). For more cells or other layers, load them with the Python or R
-        package. See <L to="/docs/mcp">the MCP docs</L>.
+        Ask an assistant that runs code on your computer, such as Claude Code or Codex. It loads whole samples with the Python or R package (free, up to 100 studies a day, or 1,000 with an account) and keeps the
+        matching cells. See <L to="/docs/mcp">the MCP docs</L>.
       </>
     ),
     details: (
       <p>
-        export_cells decodes the matching cells on the server and returns gene counts (spliced plus unspliced, or either alone) with
-        each cell's type, sex, ancestry and its sample's facts. Splice junctions and other modalities are not exported this way. With up
-        to 20 genes it also answers with each gene's mean and the fraction of cells expressing it, per cell type.
+        export_cells returns the plan: the samples and studies with their cell counts, an estimated size and the code. Cell-level conditions such as cell type, sex, ancestry, UMIs and genes
+        become a filter on the loaded cells.
       </p>
     ),
   },

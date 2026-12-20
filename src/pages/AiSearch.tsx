@@ -48,7 +48,7 @@ const AiSearch = () => {
               <QueryParse />
             </div>
             <p className="mt-6 text-[14px] text-muted-foreground">
-              Browsing and filtering never need an account, and neither do downloads up to 100,000 cells.{" "}
+              Browsing and filtering never need an account, and neither does loading up to 100 studies a day.{" "}
               <Link to="/docs/processing#made" className="inline-flex min-h-6 items-center text-[var(--accent-text)] underline underline-offset-4">
                 How search works
               </Link>

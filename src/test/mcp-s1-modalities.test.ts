@@ -189,16 +189,15 @@ describe("list_bundle_files, get_download_url, get_modalities", () => {
 });
 
 describe("slice_cells", () => {
-  it("plans only the matrices of the selected modalities", async () => {
+  it("writes the load code for only the selected modalities", async () => {
     const env = await seeded();
     const r = (await rpc(env, "slice_cells", { gse_id: "GSE1", gsm_id: "GSM1000001", modalities: ["spliced"], runs: [[70, 10]] })).structuredContent;
-    expect(r.files.map((f: { file: string }) => f.file)).toEqual(["exon_counts.1pz"]);
-    expect(r.requests).toBe(1);
+    expect(r.modalities).toEqual(["spliced"]);
+    expect(r.python).toContain('modalities=["spliced"]');
     const sj = (await rpc(env, "slice_cells", { gse_id: "GSE1", gsm_id: "GSM1000001", modalities: ["splice_junctions"], runs: [[70, 10]] })).structuredContent;
-    expect(sj.files.map((f: { file: string }) => f.file)).toEqual(["sj_counts.1pz"]);
     expect(sj.modalities).toEqual(["splice_junctions"]);
     const mixed = (await rpc(env, "slice_cells", { gse_id: "GSE1", gsm_id: "GSM1000002", modalities: ["counts", "psi"], runs: [[0, 4]] })).structuredContent;
-    expect(mixed.files.map((f: { file: string }) => f.file)).toEqual(["exon_counts.1pz", "intron_counts.1pz"]);
+    expect(mixed.modalities).toEqual(["counts"]);
     expect(mixed.skipped).toEqual([{ file: "psi", reason: "this sample does not have it" }]);
     const none = await rpc(env, "slice_cells", { gse_id: "GSE1", gsm_id: "GSM1000002", modalities: ["mt"] });
     expect(none.isError).toBe(true);
