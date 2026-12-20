@@ -289,7 +289,7 @@ describe("export inputs", () => {
     expect(modalityMembers(undefined)).toEqual(["exon_counts.1pz", "intron_counts.1pz"]);
     expect(modalityMembers("unspliced")).toEqual(["intron_counts.1pz"]);
     for (const m of ["mt", "splice_junctions", "vdj"]) expect(() => modalityMembers(m)).toThrow(/gene counts only/);
-    const res = await handleCidx(new Request("https://data.singlet.bio/s1/cidx/export", { method: "POST", body: JSON.stringify({ cells: [["GSM1", [0]]], modality: "mt" }) }), {
+    const res = await handleCidx(new Request("https://data.singlet.bio/s1/cidx/export", { method: "POST", headers: { origin: "https://singlet.bio" }, body: JSON.stringify({ cells: [["GSM1", [0]]], modality: "mt" }) }), {
       bucket: new MemBucket(new Map()),
       cache: null,
       waitUntil: () => undefined,

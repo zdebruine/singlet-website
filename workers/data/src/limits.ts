@@ -70,6 +70,22 @@ export function monthlyLimits(override?: string | null): MonthlyUsd {
   return base;
 }
 
+/**
+ * The most the whole site spends on paid server work (counts, row scans, the site's decoders, model readings) in one UTC day, in USD.
+ * Downloads of whole files are not paid work. `CIDX_LIMITS` {"daily": n} overrides it; 0 switches the ceiling off.
+ */
+export const DAILY_CEILING_USD = 3;
+
+export function dailyCeilingUsd(override?: string | null): number {
+  try {
+    const d = (JSON.parse(override || "{}") as { daily?: unknown }).daily;
+    if (typeof d === "number" && d >= 0) return d;
+  } catch {
+    /* a bad override keeps the default */
+  }
+  return DAILY_CEILING_USD;
+}
+
 export interface Payer {
   id: string;
   /** micro-dollars a month */

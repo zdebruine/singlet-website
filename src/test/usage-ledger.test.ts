@@ -3,9 +3,9 @@
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { AllowanceUsed, clearExhausted, HOLD_TTL_MS, Meter } from "../../workers/data/src/ledger";
+import { AllowanceUsed, ceilingReached, clearDaily, clearExhausted, HOLD_TTL_MS, Meter, noteSpend, SPEND_FLUSH_MICROS } from "../../workers/data/src/ledger";
 import { identify, monthlyLimits, rateLimit, type Subject } from "../../workers/data/src/limits";
-import { GET_SAMPLE, handleCidx, isPipeline, meteredGet, PIPELINE_HEADER, type CidxDeps } from "../../workers/data/src/routes";
+import { handleCidx, isPipeline, meteredGet, PIPELINE_HEADER, type CidxDeps } from "../../workers/data/src/routes";
 import type { R2BucketLike, R2ObjectBodyLike } from "../../workers/data/src/handler";
 import { allowanceUsedMessage, MONTHLY_USD, normalizeIp, USAGE_HEADER, usageMonth, usagePercent, usageResetsAt } from "../../functions/_shared/usage-cap";
 import { LedgerNamespace } from "./helpers/ledger";
@@ -25,6 +25,7 @@ beforeEach(() => {
   ns = new LedgerNamespace();
   pending = [];
   clearExhausted();
+  clearDaily();
 });
 
 describe("what people see", () => {
@@ -325,69 +326,71 @@ describe("the routes", () => {
     expect(out).toMatchObject({ signed_in: false, percent: 10, shared_percent: 1 });
   });
 
-  it("one object GET in fifty is charged, at fifty times its cost", async () => {
-    const key = "s1/cidx/current.json";
-    const get = (d: CidxDeps, headers: Record<string, string> = {}) => meteredGet(new Request(`https://data.singlet.bio/${key}`, { headers: { "cf-connecting-ip": "203.0.113.6", ...headers } }), d);
-    expect(GET_SAMPLE).toBe(50);
-    expect((await get(routes({ random: () => 0.5 }))).status).toBe(200);
-    await drain();
-    expect(ns.calls).toEqual([]);
-    expect((await get(routes({ random: () => 0 }))).status).toBe(200);
-    await drain();
-    const own = [...ns.stores.keys()].find((k) => k.startsWith("direct:"))!;
-    expect(ns.used(own)).toBeGreaterThan(50 * 0.3);
-    expect(ns.used(own)).toBeLessThan(50 * 1.5);
-    // a fetch by the site's own Functions is nobody's
-    ns.calls = [];
-    await get(routes({ random: () => 0 }), { "cf-connecting-ip": "2a06:98c0:3600::103" });
+  const manifest = (d: CidxDeps, gse: string, headers: Record<string, string> = {}) =>
+    meteredGet(new Request(`https://data.singlet.bio/s1/m/${gse}.json`, { headers: { "cf-connecting-ip": "203.0.113.6", ...headers } }), d);
+
+  it("whole files are free: an object GET never reaches the ledger", async () => {
+    const d = routes({ limitsOverride: '{"monthly":{"direct":0,"network":0}}' });
+    for (let i = 0; i < 20; i++) expect((await meteredGet(new Request("https://data.singlet.bio/s1/cidx/current.json", { headers: { "cf-connecting-ip": "203.0.113.6" } }), d)).status).toBe(200);
     await drain();
     expect(ns.calls).toEqual([]);
   });
 
-  it("the sampled total is right on average, and a caller over the cap is refused", async () => {
-    const key = "s1/cidx/current.json";
-    let x = 7;
-    const random = () => (x = (x * 48271) % 2147483647) / 2147483647;
-    const d = routes({ random });
-    const get = () => meteredGet(new Request(`https://data.singlet.bio/${key}`, { headers: { "cf-connecting-ip": "203.0.113.8" } }), d);
-    const n = 2000;
-    for (let i = 0; i < n; i++) await get();
-    await drain();
-    const own = [...ns.stores.keys()].find((k) => k.startsWith("direct:"))!;
-    const each = ns.used(own) / n;
-    expect(each).toBeGreaterThan(0.45);
-    expect(each).toBeLessThan(1.2);
-    d.limitsOverride = '{"monthly":{"direct":0.0001}}';
-    let status = 200;
-    for (let i = 0; i < 1000 && status === 200; i++) {
-      status = (await get()).status;
-      await drain();
-    }
-    expect(status).toBe(429);
-  }, 60_000);
+  it("counts studies opened per person per day: 100 signed out, a repeat is free, the 101st is refused", async () => {
+    const d = routes();
+    for (let i = 1; i <= 100; i++) expect((await manifest(d, `GSE${i}`)).status).not.toBe(429);
+    const calls = ns.calls.length;
+    expect((await manifest(d, "GSE1")).status).not.toBe(429);
+    expect(ns.calls.length).toBe(calls); // remembered in the isolate
+    clearDaily();
+    expect((await manifest(d, "GSE2")).status).not.toBe(429); // and in the ledger
+    const no = await manifest(d, "GSE101");
+    expect(no.status).toBe(429);
+    const body = (await no.json()) as { error: string; studies_today: number; message: string };
+    expect(body.error).toBe("study_limit");
+    expect(body.studies_today).toBe(100);
+    expect(body.message).toContain("1,000");
+    // another address has its own count; the site's own Functions are not counted
+    expect((await manifest(d, "GSE101", { "cf-connecting-ip": "203.0.113.77" })).status).not.toBe(429);
+    ns.calls = [];
+    expect((await manifest(d, "GSE555", { "cf-connecting-ip": "2a06:98c0:3600::103" })).status).not.toBe(429);
+    expect(ns.calls).toEqual([]);
+  });
 
-  it("D-218: the pipeline token skips the ledger; a wrong or missing token is charged and refused as before", async () => {
+  it("paid work stops for everyone at the daily ceiling, and plain downloads go on", async () => {
+    const d = routes({ limitsOverride: '{"daily":0.001}' });
+    noteSpend(ns, 2 * SPEND_FLUSH_MICROS, 1000, waitUntil);
+    await drain();
+    expect(ceilingReached()).toBe(true);
+    const r = await query(d);
+    expect(r.status).toBe(503);
+    expect(((await r.json()) as { error: string }).error).toBe("daily_ceiling");
+    expect((await manifest(d, "GSE7")).status).not.toBe(503);
+  });
+
+  it("scripts asking the server to gather or export cells are told to download whole samples", async () => {
+    const d = routes();
+    for (const e of ["gather", "export"]) {
+      const r = await handleCidx(new Request(`https://data.singlet.bio/s1/cidx/${e}`, { method: "POST", headers: { "cf-connecting-ip": "203.0.113.5" }, body: "{}" }), d);
+      expect(r.status).toBe(410);
+      expect(((await r.json()) as { message: string }).message).toContain("singlet.load");
+    }
+    // the site's own viewers still reach it
+    const site = await handleCidx(new Request("https://data.singlet.bio/s1/cidx/export", { method: "POST", headers: { origin: "https://singlet.bio", "cf-connecting-ip": "203.0.113.5" }, body: "{}" }), d);
+    expect(site.status).not.toBe(410);
+  });
+
+  it("D-218: the pipeline token opens studies without counting them; a wrong token counts as anyone", async () => {
     const token = "p".repeat(48);
     const sha = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)))].map((b) => b.toString(16).padStart(2, "0")).join("");
-    const key = "s1/cidx/current.json";
-    const d = routes({ random: () => 0 });
+    const d = routes();
     d.pipelineTokenSha256 = sha;
-    d.limitsOverride = '{"monthly":{"direct":0.0001,"network":0.0001}}';
-    const get = (headers: Record<string, string> = {}) =>
-      meteredGet(new Request(`https://data.singlet.bio/${key}`, { headers: { "cf-connecting-ip": "203.0.113.9", ...headers } }), d);
-    for (let i = 0; i < 50; i++) {
-      expect((await get({ [PIPELINE_HEADER]: token })).status).toBe(200);
-      await drain();
-    }
+    for (let i = 0; i < 150; i++) expect((await manifest(d, `GSE${i + 1}`, { [PIPELINE_HEADER]: token })).status).not.toBe(429);
     expect(ns.calls).toEqual([]);
     let status = 200;
-    for (let i = 0; i < 1000 && status === 200; i++) {
-      status = (await get({ [PIPELINE_HEADER]: "q".repeat(48) })).status;
-      await drain();
-    }
+    for (let i = 0; i < 150 && status !== 429; i++) status = (await manifest(d, `GSE${i + 1}`, { [PIPELINE_HEADER]: "q".repeat(48) })).status;
     expect(status).toBe(429);
-    expect((await get()).status).toBe(429);
-    expect((await get({ [PIPELINE_HEADER]: token })).status).toBe(200);
+    expect((await manifest(d, "GSE999", { [PIPELINE_HEADER]: token })).status).not.toBe(429);
     expect(await isPipeline(new Request("https://x/", { headers: { [PIPELINE_HEADER]: token } }), { pipelineTokenSha256: null })).toBe(false);
     expect(await isPipeline(new Request("https://x/", { headers: { [PIPELINE_HEADER]: token } }), { pipelineTokenSha256: "abc" })).toBe(false);
   }, 60_000);
