@@ -546,14 +546,23 @@ export function readSpan(text: string, idx: CellIndex, facts: SampleFacts, opts:
       }
     }
     if (!hit) {
+      let skip = 1;
       if (t === "cells" || t === "cell") bareCells = true;
       if (AGENT_MODIFIERS.has(t) && last?.field === "perturbation_agent") last.text += ` ${t}`;
-      else if (SPECIES_WORDS[t] || SPECIES_WORDS[`${t} ${toks[i + 1] ?? ""}`]) {
-        unparsed.push(t);
-        const sci = SPECIES_WORDS[t] ?? SPECIES_WORDS[`${t} ${toks[i + 1]}`];
-        notes.push(`The atlas holds ${facts.vocab.organism.join(" and ") || "human"} cells only, so "${t}" (${sci}) was not used.`);
-      } else if (!STOP.has(t.replace(/['’]+$/, "")) && t !== "and" && t !== "&") unparsed.push(t);
-      i++;
+      else {
+        // a species the atlas does not hold: drop it and say so. The two-word name first and whole, or its second
+        // word is left to be read as something else -- "mus musculus" became muscle structure, and no cell is in
+        // both that and the rest of the question, so the question answered with nothing.
+        const pair = toks[i + 1] ? SPECIES_WORDS[`${t} ${toks[i + 1]}`] : undefined;
+        const sci = pair ?? SPECIES_WORDS[t];
+        if (sci) {
+          const phrase = pair ? `${t} ${toks[i + 1]}` : t;
+          if (pair) skip = 2;
+          unparsed.push(phrase);
+          notes.push(`The atlas holds ${facts.vocab.organism.join(" and ") || "human"} cells only, so "${phrase}" (${sci}) was not used.`);
+        } else if (!STOP.has(t.replace(/['’]+$/, "")) && t !== "and" && t !== "&") unparsed.push(t);
+      }
+      i += skip;
       continue;
     }
     let entry = hit.entry;
