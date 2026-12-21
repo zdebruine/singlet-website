@@ -215,23 +215,35 @@ visible pending state and an explicit commit.
 
 ## 5. A defect found while gathering figures, unrelated to the redesign
 
-The natural-language parser **does not resolve "mouse" to an organism**, and mis-parses "Mus musculus".
+**An earlier version of this section was wrong and is corrected here.** It claimed the parser silently
+returns every species for `mouse microglia`. Both halves of that were false.
+
+The catalog holds **one species**: `organism` has a single value, Homo sapiens, at 100% coverage over
+25,833 samples. There are no other species to return. And the drop is not silent — a species word the
+atlas does not hold is deliberately dropped and reported, with a note on the reading: *"The atlas holds
+Homo sapiens cells only, so 'mouse' (Mus musculus) was not used."* That is correct behaviour.
+
+The gap between `mouse microglia` (531,774 cells) and `microglia from the human brain` (348,738) is the
+**brain tissue** constraint, not species. The original note conflated the two.
+
+**What is a real defect**, found in the same pass: the drop consumed one token, so a two-word name left
+its second word behind.
 
 | query | parsed as | returns |
 |---|---|---|
-| `microglia from the human brain` | cell type + organism Homo sapiens + tissue brain | 348,738 cells · 98 studies |
-| `mouse microglia` | **cell type only — no organism** | 511,553 cells · 242 studies, every species including human |
-| `Mus musculus microglia` | tissue `UBERON:0005090` (**muscle**) | 0 cells |
+| `mouse microglia` | cell type; "mouse" shown as not used | 531,774 cells — correct |
+| `Mus musculus microglia` | "mus" dropped, then **"musculus" read as `UBERON:0005090` muscle structure** | **0 cells** |
 
-`CLAUDE.md` states organism is a hard filter that must come from explicit species words. "mouse" is as
-explicit as it gets, and the failure is silent: the user gets human data back and nothing says so.
+`musculus` is a genuine UBERON synonym of muscle structure, so this was an exact vocabulary match rather
+than a misspelling, and nothing in the reading looked wrong. No cell is both muscle and a brain cell, so
+the question answered with nothing while the reading said it had understood it. It affects every
+two-word name the atlas does not hold: `mus musculus`, `danio rerio`, `fruit fly`.
 
-Not fixed on this branch — it is application code and this branch is design only.
+Fixed in a separate branch, not here: this branch is design only.
 
-Worth noting that the read-back sentence proposed above would have caught it: the user would have seen a
-sentence with no species in it.
-
----
+Worth keeping the general point, which survives the correction: the read-back sentence this design is
+built around would have shown `Muscle structure` in the constraint list, and the user would have caught
+in one glance what took an API dump to find.
 
 ## 6. Open questions
 
