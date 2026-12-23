@@ -1,0 +1,186 @@
+<!--
+  MOCK B: THE COMMAND SURFACE
+
+  Bet:      One text field is the whole interface. It accepts a plain description, a filter
+            name, a value or an ontology synonym, and what it understood is written back as
+            a sentence whose terms can be edited. There is no filter rail. Available
+            dimensions are an index of text under the field that narrows as you type; set
+            constraints exist only inside the sentence. Comparison is the word "versus".
+  Gives up: Browsing by pointing. A user who does not know what to type has only the index,
+            and range filters (genes per cell, year) are awkward to express in a sentence.
+  Riskiest: The field has to parse well. If it misreads a description, the sentence shows
+            the error clearly, but the user's first experience is correcting the tool.
+  Dark:     The page is one line of input and a table. Dark makes the single lit line the
+            obvious starting point and suits long sessions beside a terminal or notebook.
+  Extra:    A short third strip shows type-ahead for "treg", since neither the empty nor
+            the result state can show it honestly.
+  Mock notes: unfiltered study rows were not supplied (placeholder bars). Group B's
+            definition was not supplied, so B is shown by name only.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mock B: the command surface</title>
+<style>
+:root{--bg:#0b0c0f;--ink:#eceef2;--ink2:#a6abb8;--ink3:#6a7080;--line:#1f2229;--line2:#16181d;--a:#86a8ff;--b:#e9a35c;
+--sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#2a2c31;font:13px/1.45 var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+.divider{width:1440px;margin:0 auto;padding:11px 24px;font:11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#b9bcc4}
+.frame{width:1440px;height:900px;margin:0 auto;background:var(--bg);overflow:hidden}
+.frame.short{height:400px}
+.top{display:flex;align-items:center;gap:28px;height:44px;padding:0 120px;border-bottom:1px solid var(--line)}
+.top .wm{font-weight:650;font-size:15px}.top a{color:var(--ink2)}.top a.on{color:var(--ink)}.top .sp{flex:1}.top .rp{color:var(--ink3);font-size:12px}
+.wrap{padding:0 120px}
+.cmd{display:flex;align-items:baseline;gap:14px;margin-top:44px;padding-bottom:12px;border-bottom:1px solid var(--ink2);font-size:26px;letter-spacing:-.015em;line-height:1.25}
+.cmd .pr{font:20px var(--mono);color:var(--ink3)}
+.cmd .ph{color:var(--ink3)}
+.cmd .caret{display:inline-block;width:2px;height:26px;background:var(--a);transform:translateY(5px);margin:0 2px}
+.cmd .t{border-bottom:1px dotted var(--ink3)}
+.cmd .w{color:var(--ink2)}
+.keys{display:flex;gap:28px;margin-top:10px;font:12px var(--mono);color:var(--ink3)}
+.keys b{font-weight:400;color:var(--ink2);margin-right:7px}
+.keys .sp{flex:1}
+.read{margin-top:10px;font-size:13px;color:var(--ink2);display:flex;gap:26px}
+.read span b{font-weight:400;color:var(--ink3);margin-right:7px}
+.read .note{color:var(--ink3)}
+.tot{display:flex;gap:56px;align-items:baseline;margin-top:34px}
+.tot div{font-size:13px;color:var(--ink3)}
+.tot div b{display:block;font-size:30px;font-weight:600;letter-spacing:-.02em;color:var(--ink);line-height:1.15}
+.tot div.s b{font-size:22px;color:var(--ink2);line-height:1.5}
+h5{margin:36px 0 0;padding-bottom:8px;border-bottom:1px solid var(--line);font:500 11px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);display:flex;justify-content:space-between}
+h5 span{letter-spacing:0;text-transform:none}
+.idx{display:grid;grid-template-columns:repeat(5,1fr);column-gap:40px;margin-top:12px}
+.idx h6{margin:0 0 4px;font:600 13px var(--sans);color:var(--ink)}
+.idx p{margin:0;display:flex;justify-content:space-between;height:22px;align-items:center;color:var(--ink2)}
+.idx p b{font-weight:400;color:var(--ink3);font-size:12px}
+.idx p:hover{color:var(--ink)}
+
+/* type-ahead */
+.ta{margin-top:0}
+.ta .sec{display:flex;justify-content:space-between;padding:16px 0 6px;font:500 11px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.ta .sec span{letter-spacing:0;text-transform:none}
+.opt{display:grid;grid-template-columns:18px 1fr 220px 110px;column-gap:10px;padding:7px 0 8px;border-top:1px solid var(--line2);align-items:baseline}
+.opt .cur{font:13px var(--mono);color:var(--a)}
+.opt .n{font-size:15px}.opt .path{grid-column:2/5;font-size:12px;color:var(--ink3);margin-top:1px}
+.opt .syn{color:var(--ink2);font-size:12px}.opt .syn b{font-weight:400;color:var(--ink3);margin-right:7px}
+.opt .c{text-align:right;color:var(--ink2)}
+.opt.on{background:linear-gradient(90deg,#12151c,transparent)}
+.opt.on .n{font-weight:600}
+.ta .foot{border-top:1px solid var(--line);margin-top:4px;padding-top:10px;font-size:12px;color:var(--ink3)}
+
+/* groups */
+.grp{margin-top:30px}
+.gl{display:grid;grid-template-columns:70px 1fr 150px 110px 100px;column-gap:12px;align-items:baseline;height:36px}
+.gl.h{height:22px;font-size:12px;color:var(--ink3);border-bottom:1px solid var(--line)}
+.gl .L{font:13px var(--mono);color:var(--ink3)}.gl .L i{font-style:normal;font-weight:600;margin-right:8px}
+.gl .L i.a{color:var(--a)}.gl .L i.b{color:var(--b)}
+.gl .nm{font-size:14px;font-weight:600}.gl .nm span{font-weight:400;color:var(--ink3);font-size:13px;margin-left:10px}
+.gl .r{text-align:right}.gl .big{font-size:22px;font-weight:600;letter-spacing:-.02em}.gl .md{font-size:14px;color:var(--ink2)}
+.gl + .gl:not(.h){border-top:1px solid var(--line2)}
+.views{display:flex;gap:26px;align-items:center;height:38px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:4px}
+.views .lab{color:var(--ink3);width:58px}
+.views a{color:var(--ink2);height:38px;line-height:38px}.views a b{font-weight:400;color:var(--ink3);margin-left:5px}
+.views a.on{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--ink)}
+.views .sp{flex:1}.views .act{color:var(--ink2)}.views .act.c{color:var(--ink3)}
+.views a:hover{color:var(--ink)}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-weight:500;font-size:12px;color:var(--ink3);text-align:left;height:30px;border-bottom:1px solid var(--line);padding:0 12px 0 0}
+td{height:31px;border-bottom:1px solid var(--line2);padding:0 12px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r{text-align:right}th.r,td.r{padding:0 0 0 12px}
+td.id{font:12px var(--mono);color:var(--ink2)}td.m{color:var(--ink2)}td .more{color:var(--ink3)}
+tr.pl td::before{content:"";display:block;height:6px;width:var(--w,60%);background:#1b1e25}
+tr.pl td.r::before{margin-left:auto}
+.pg{display:flex;gap:22px;height:38px;align-items:center;color:var(--ink2);font-size:12px}.pg .sp{flex:1}.pg .d{color:var(--ink3)}
+.mock{font:11px var(--mono);color:var(--ink3)}
+</style>
+</head>
+<body>
+
+<div class="divider">B &middot; Empty state</div>
+<div class="frame">
+  <div class="top"><span class="wm">singlet</span><a class="on" href="#">Search</a><a href="#">Docs</a><a href="#">About</a><span class="sp"></span><span class="rp">Research preview</span></div>
+  <div class="wrap">
+    <div class="cmd"><span class="pr">&rsaquo;</span><span class="caret"></span><span class="ph">Describe cells, or type any filter, value or synonym</span></div>
+    <div class="keys"><span><b>enter</b>run</span><span><b>tab</b>accept suggestion</span><span><b>backspace</b>remove last term</span><span><b>versus</b>start a second group</span><span class="sp"></span><span>for example: microglia from the human brain</span></div>
+    <div class="tot"><div><b>167,068,212</b>cells</div><div class="s"><b>23,930</b>samples</div><div class="s"><b>3,221</b>studies</div></div>
+    <h5>What you can ask for <span>share of cells with a value &middot; narrows as you type</span></h5>
+    <div class="idx">
+      <div><h6>Donor</h6>
+        <p>Species<b>all</b></p><p>Disease<b>16%</b></p><p>Donor status<b>16%</b></p><p>Sex<b>all</b></p><p>Age and stage<b>16%</b></p><p>Ancestry<b>84%</b></p><p>Ancestry as stated<b>3%</b></p></div>
+      <div><h6>Cells and sample</h6>
+        <p>Cell type<b>98%</b></p><p>Tissue<b>56%</b></p><p>Sample source<b>73%</b></p><p>Sorted population<b>23%</b></p><p>Cell line<b>6%</b></p><p>Tumor sample<b>2%</b></p><p>Sampled site<b>7%</b></p></div>
+      <div><h6>Perturbation</h6>
+        <p>Perturbed or control<b>33%</b></p><p>Perturbation type<b>34%</b></p><p>Perturbation agent<b>21%</b></p><p>Kind of control<b>34%</b></p><p>Dose<b>2%</b></p><p>Treatment time<b>2%</b></p><p>Time point<b>6%</b></p><p>Genotype<b>7%</b></p></div>
+      <div><h6>Assay and quality</h6>
+        <p>Assay<b>all</b></p><p>Cells or nuclei<b>78%</b></p><p>Genes per cell<b>all</b></p><p>UMIs per cell<b>all</b></p><p>Cells in the sample<b>all</b></p></div>
+      <div><h6>Study</h6>
+        <p>Year<b>all</b></p><p>Paper<b>83%</b></p></div>
+    </div>
+    <div class="views" style="margin-top:30px"><span style="font-weight:600">3,221 studies</span><span class="sp"></span><a class="act" href="#">Download</a><a class="act" href="#">Load in Python or R</a><a class="act" href="#">Analyze with AI</a><a class="act c" href="#">Columns</a></div>
+    <table>
+      <colgroup><col style="width:104px"><col><col style="width:150px"><col style="width:190px"><col style="width:110px"><col style="width:80px"><col style="width:80px"></colgroup>
+      <tr><th>Study</th><th>Title</th><th>Tissue</th><th>Disease</th><th>Assay</th><th class="r">Samples</th><th class="r">Cells &darr;</th></tr>
+      <tr class="pl"><td style="--w:74%"></td><td style="--w:71%"></td><td style="--w:40%"></td><td style="--w:55%"></td><td style="--w:66%"></td><td class="r" style="--w:30%"></td><td class="r" style="--w:52%"></td></tr>
+      <tr class="pl"><td style="--w:74%"></td><td style="--w:48%"></td><td style="--w:62%"></td><td style="--w:30%"></td><td style="--w:66%"></td><td class="r" style="--w:22%"></td><td class="r" style="--w:52%"></td></tr>
+      <tr class="pl"><td style="--w:74%"></td><td style="--w:83%"></td><td style="--w:34%"></td><td style="--w:0"></td><td style="--w:66%"></td><td class="r" style="--w:30%"></td><td class="r" style="--w:44%"></td></tr>
+      <tr class="pl"><td style="--w:74%"></td><td style="--w:56%"></td><td style="--w:50%"></td><td style="--w:68%"></td><td style="--w:60%"></td><td class="r" style="--w:22%"></td><td class="r" style="--w:44%"></td></tr>
+      <tr class="pl"><td style="--w:74%"></td><td style="--w:66%"></td><td style="--w:40%"></td><td style="--w:42%"></td><td style="--w:66%"></td><td class="r" style="--w:30%"></td><td class="r" style="--w:44%"></td></tr>
+      <tr class="pl"><td style="--w:74%"></td><td style="--w:39%"></td><td style="--w:70%"></td><td style="--w:0"></td><td style="--w:60%"></td><td class="r" style="--w:14%"></td><td class="r" style="--w:44%"></td></tr>
+      <tr class="pl"><td style="--w:74%"></td><td style="--w:77%"></td><td style="--w:34%"></td><td style="--w:50%"></td><td style="--w:66%"></td><td class="r" style="--w:22%"></td><td class="r" style="--w:36%"></td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="divider">B &middot; While typing &middot; treg (the index narrows to matches; nothing floats over the page)</div>
+<div class="frame short">
+  <div class="top"><span class="wm">singlet</span><a class="on" href="#">Search</a><a href="#">Docs</a><a href="#">About</a><span class="sp"></span><span class="rp">Research preview</span></div>
+  <div class="wrap">
+    <div class="cmd"><span class="pr">&rsaquo;</span><span>treg</span><span class="caret"></span></div>
+    <div class="ta">
+      <div class="sec">Cell type <span>2 values, matched through synonyms</span></div>
+      <div class="opt on"><span class="cur">&rsaquo;</span><span class="n">CD4-positive, CD25-positive, alpha-beta regulatory T cell</span><span class="syn"><b>synonym</b>Treg</span><span class="c">891k cells</span>
+        <span class="path">hematopoietic cell &rsaquo; T cell &rsaquo; regulatory T cell</span></div>
+      <div class="opt"><span class="cur"></span><span class="n">naive regulatory T cell</span><span class="syn"><b>synonym</b>naive Treg</span><span class="c">208k cells</span>
+        <span class="path">hematopoietic cell &rsaquo; T cell &rsaquo; regulatory T cell</span></div>
+      <div class="sec" style="padding-top:18px">Filters <span>no filter name matches</span></div>
+      <div class="foot">Cell type is called for 98% of cells, from expression. Choosing a value leaves out cells with no call.</div>
+    </div>
+    <div class="keys" style="margin-top:14px"><span><b>up / down</b>move</span><span><b>tab</b>accept</span><span><b>enter</b>accept and run</span><span><b>esc</b>back to the full index</span></div>
+  </div>
+</div>
+
+<div class="divider">B &middot; Result state &middot; microglia from the human brain, with a second group</div>
+<div class="frame">
+  <div class="top"><span class="wm">singlet</span><a class="on" href="#">Search</a><a href="#">Docs</a><a href="#">About</a><span class="sp"></span><span class="rp">Research preview</span></div>
+  <div class="wrap">
+    <div class="cmd"><span class="pr">&rsaquo;</span><span><span class="t">microglial cell</span> <span class="w">from</span> <span class="t">brain</span> <span class="w">in</span> <span class="t">Homo sapiens</span> <span class="w">versus</span> <span class="t">Group B</span></span><span class="caret"></span></div>
+    <div class="read"><span><b>Cell type</b>called for 98% of cells, from expression</span><span><b>Tissue</b>recorded for 56% of cells, from GEO</span><span class="note">88k cells have no tissue stated and are left out.</span></div>
+    <div class="keys"><span><b>you typed</b>microglia from the human brain</span><span class="sp"></span><span><b>click a term</b>change it</span><span><b>backspace</b>remove last term</span></div>
+
+    <div class="grp">
+      <div class="gl h"><span></span><span>Group</span><span class="r">Cells</span><span class="r">Samples</span><span class="r">Studies</span></div>
+      <div class="gl"><span class="L"><i class="a">A</i></span><span class="nm">Microglia, human brain<span>microglial cell &middot; brain &middot; Homo sapiens</span></span><span class="r big">348,738</span><span class="r md">770</span><span class="r md">98</span></div>
+      <div class="gl"><span class="L"><i class="b">B</i>versus</span><span class="nm">Group B<span>show definition</span></span><span class="r big">511,553</span><span class="r md"></span><span class="r md">242</span></div>
+      <div class="views"><span class="lab">Studies</span><a class="on" href="#">In both groups<b>98</b></a><a href="#">In A alone<b>0</b></a><a href="#">In B alone<b>144</b></a><a href="#">All<b>242</b></a><span class="sp"></span><a class="act" href="#">Download</a><a class="act" href="#">Load in Python or R</a><a class="act" href="#">Analyze with AI</a><a class="act c" href="#">Columns</a></div>
+    </div>
+    <table>
+      <colgroup><col style="width:104px"><col><col style="width:150px"><col style="width:190px"><col style="width:110px"><col style="width:80px"><col style="width:80px"></colgroup>
+      <tr><th>Study</th><th>Title</th><th>Tissue</th><th>Disease</th><th>Assay</th><th class="r">Samples</th><th class="r">Cells &darr;</th></tr>
+      <tr><td class="id">GSE249263</td><td>Cancer-Associated Fibroblast Secreted Collagen is associated&hellip;</td><td class="m">brain</td><td class="m">low grade glioma <span class="more">+2</span></td><td class="m">10x 5' v2</td><td class="r">19</td><td class="r">73k</td></tr>
+      <tr><td class="id">GSE259276</td><td>Prolonged exposure to lung-derived cytokines&hellip;</td><td class="m">frontal lobe</td><td class="m">COVID-19</td><td class="m">10x 5' v2</td><td class="r">7</td><td class="r">47k</td></tr>
+      <tr><td class="id">GSE162631</td><td>Single cell RNA-seq of brain glioblastoma samples</td><td class="m">brain</td><td class="m"></td><td class="m">10x 3' v3</td><td class="r">8</td><td class="r">42k</td></tr>
+      <tr><td class="id">GSE288856</td><td>Clonal CD8+ T Cells Populate the Leptomeninges&hellip;</td><td class="m">brain <span class="more">+2</span></td><td class="m"></td><td class="m">10x 5' v2</td><td class="r">27</td><td class="r">36k</td></tr>
+      <tr><td class="id">GSE179427</td><td>Brain macrophages adopt distinct profiles prior to demyelination</td><td class="m">brain</td><td class="m"></td><td class="m">10x 3' v2</td><td class="r">14</td><td class="r">35k</td></tr>
+      <tr><td class="id">GSE256491</td><td>Single-cell atlas of the human brain vasculature&hellip;</td><td class="m">brain</td><td class="m"></td><td class="m">10x 3' v3</td><td class="r">5</td><td class="r">18k</td></tr>
+      <tr><td class="id">GSE260461</td><td>Sex-dependent APOE4 Neutrophil-microglia interactions&hellip;</td><td class="m">brain</td><td class="m">healthy <span class="more">+1</span></td><td class="m">10x 3' v3</td><td class="r">29</td><td class="r">17k</td></tr>
+    </table>
+    <div class="pg"><span>1 to 25 of 98</span><span class="sp"></span><span>Rows 25</span><span class="d">Previous</span><span>Next</span></div>
+    <div class="mock">Mock note: rows 8 to 25 omitted. Per-group samples and cells columns not drawn; per-study figures for B were not supplied.</div>
+  </div>
+</div>
+
+</body>
+</html>
