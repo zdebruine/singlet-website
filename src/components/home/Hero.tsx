@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Mark, type MarkName } from "@/components/Marks";
 import { fmt } from "@/components/find/parts";
+import { roundMillions } from "../../../functions/_shared/home-totals";
 import "@/styles/home-hero.css";
 
 // The home page's first screen: what the atlas is and the ways in on the left, the atlas itself on the right as the wheel of cell
@@ -32,7 +33,7 @@ export function Hero({ assistants, cells, studies }: { assistants: { mark: MarkN
         <div className="hh-say">
           <h1>Ask your AI assistant for cells.</h1>
           <p className="hh-lede">
-            singlet.bio is an open atlas of {cells ? `${Math.round(cells / 1e6)} million` : "–"} human cells from {studies ? fmt(studies) : "–"} public studies, reprocessed from raw reads with one pipeline. Every cell is labeled the same way.
+            singlet.bio is an open atlas of {cells ? roundMillions(cells) : "–"} human cells from {studies ? fmt(studies) : "–"} public studies, reprocessed from raw reads with one pipeline. Every cell is labeled the same way.
           </p>
           <div className="hh-go">
             <Link to="/docs/mcp" className="hh-btn">
