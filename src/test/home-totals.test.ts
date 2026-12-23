@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compact, millions, whole, fillHomeTotals, builtTotals } from "../../functions/_shared/home-totals";
+import { compact, millions, roundMillions, whole, fillHomeTotals, builtTotals } from "../../functions/_shared/home-totals";
 import { fmtCompact, fmtInt } from "@/lib/catalog-display";
 
 const page = (c: number, s: number, st: number) =>
@@ -24,6 +24,12 @@ describe("home page totals", () => {
     const html = (c: number) => `<script type="application/json" id="atlas-stats">${JSON.stringify({ cells_in_files: c, samples_in_files: 1500, studies_with_files: 300 })}</script><dd><span>${millions(c)}</span></dd>`;
     expect(millions(158_921_345)).toBe("158.9M");
     expect(fillHomeTotals(html(158_921_345), { cells_in_files: 162_722_942, samples_in_files: 1500, studies_with_files: 300 })).toBe(html(162_722_942));
+  });
+
+  it("swaps the hero sentence's whole-million count", () => {
+    const html = (c: number) => `<script type="application/json" id="atlas-stats">${JSON.stringify({ cells_in_files: c, samples_in_files: 1500, studies_with_files: 300 })}</script><p>an open atlas of <!-- -->${roundMillions(c)}<!-- --> human cells</p>`;
+    expect(roundMillions(187_100_000)).toBe("187 million");
+    expect(fillHomeTotals(html(187_100_000), { cells_in_files: 193_064_840, samples_in_files: 1500, studies_with_files: 300 })).toBe(html(193_064_840));
   });
 
   it("leaves a page without totals, or bad live values, as it is", () => {

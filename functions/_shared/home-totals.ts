@@ -27,6 +27,11 @@ export function millions(n: number): string {
   return n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : whole(n);
 }
 
+/** The cell count as the home hero's sentence writes it: whole millions in words ("193 million"). The hero imports this. */
+export function roundMillions(n: number): string {
+  return `${Math.round(n / 1e6)} million`;
+}
+
 /** Same output as fmtInt in src/lib/catalog-display.ts. */
 export function whole(n: number): string {
   return Math.round(n).toLocaleString("en-US");
@@ -67,6 +72,7 @@ export function fillHomeTotals(html: string, live: HomeTotals): string {
   };
   swap(compact(built.cells_in_files), compact(live.cells_in_files));
   swap(millions(built.cells_in_files), millions(live.cells_in_files));
+  swap(roundMillions(built.cells_in_files), roundMillions(live.cells_in_files));
   swap(whole(built.samples_in_files), whole(live.samples_in_files));
   swap(whole(built.studies_with_files), whole(live.studies_with_files));
   return out.replace(TAG, `<script type="application/json" id="atlas-stats">${JSON.stringify(live)}</script>`);
