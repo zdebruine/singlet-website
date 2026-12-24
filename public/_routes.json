@@ -13,7 +13,9 @@
     "/blog",
     "/blog/*",
     "/campaign",
-    "/study/*"
+    "/study/*",
+    "/ontology",
+    "/ontology/*"
   ],
   "exclude": []
 }
