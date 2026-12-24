@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>MGE interneuron (CL:4023063) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / MGE interneuron</p>
+<h1>medial ganglionic eminence derived interneuron</h1>
+<div class="chips"><span class="chip id">CL:4023063</span><span class="chip">Also called MGE interneuron</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.0</span></div>
+<p class="lead">An inhibitory (GABA-releasing) interneuron born in the medial ganglionic eminence of the embryonic forebrain. The group keeps the transcription factor LHX6 into adult life. In the cortex it holds the PVALB and SST classes, and it also supplies most interneurons of the striatum.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Should the LAMP5 LHX6 subclass count as MGE-derived, as its LHX6 expression suggests, or as CGE-derived, as the human cross-areal atlas lists it?</li><li>SOX6 rests on the Cell Ontology entry and on protein staining of developing primate brain. A human transcript source should be added.</li><li>Striatal MGE-derived interneurons, such as the TAC3-positive type, are not Cell Ontology children of this term. Should they score under it?</li><li>NKX2-1 marks the MGE itself. Cortical interneurons are reported to switch it off after they leave, so it is not listed as a feature.</li></ul></div>
+<h2>What it is</h2>
+<p>Forebrain interneurons are born in swellings of the embryonic brain called ganglionic eminences and then migrate. This term covers those from the medial one (MGE). In human fetal brain, cells with LHX6 RNA stream from the MGE into the cortex<sup><a href="#ref-1">1</a></sup>. In rodents Nkx2-1 switches on Lhx6, which these cells need to mature<sup><a href="#ref-2">2</a></sup>.</p>
+<p>The origin stays readable in adult RNA. Human cortical inhibitory neurons split into an LHX6 branch, which holds the PVALB and SST subclasses, and an ADARB2 branch<sup><a href="#ref-3">3</a>,<a href="#ref-4">4</a></sup>. Most interneurons of the human and monkey striatum are also MGE-derived<sup><a href="#ref-5">5</a></sup>.</p>
+<h3>Function</h3><p>Inhibits other neurons by releasing GABA. The members differ in their targets, so the group has no single circuit role. Function was not measured in the sources cited here. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-6">[6]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Lineage</b></td><td>Defined by birth in the medial ganglionic eminence. In human fetal brain, cells with LHX6 RNA are traced from the MGE into the cortex.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>In adult human cortex the group is the LHX6 branch of inhibitory neurons in single-nucleus RNA data.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>An interneuron that is derived from the medial ganglionic eminence. In mice and humans, it expresses LHX6 and SOX6.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">GAD1</td><td>High</td><td>GABA-synthesising enzyme. Marks every inhibitory neuron type in the human cortical taxonomy.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr><tr><td class="gene">LHX6</td><td>Moderate</td><td>Transcription factor that marks MGE-derived cells in human fetal brain and the MGE-matched branch of adult cortical inhibitory neurons. Named in the Cell Ontology definition.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">SOX6</td><td>Moderate</td><td>Named in the Cell Ontology definition. The primate evidence read is protein staining of developing brain. Not specific outside neurons, so it supports the call only within GAD1-positive cells. The last point is a curator note.<br><span class="tag">Protein evidence only</span> <span class="src">The transcript may not follow the protein. It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">ADARB2</td><td>Low</td><td>Marks the opposite, CGE-matched branch of cortical inhibitory neurons. Low and not absent, because one LAMP5 type expresses LHX6 together with ADARB2.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">SLC17A7</td><td>Absent</td><td>Vesicular glutamate transporter of the excitatory neuron types of human cortex.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The group is read from single-nucleus RNA data of adult cortex. Two limits apply. Origin is inferred from expression and is not observed directly in adult human tissue. LHX6 is a transcription factor with few transcripts, so in shallow nuclei its absence is weak evidence. One LAMP5 type expresses both LHX6 and ADARB2, so the two branches are not fully exclusive. The comment on LHX6 depth is a curator note and is not from a cited source. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-7">[7]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>caudal ganglionic eminence derived interneuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4023064">CL:4023064</a></h4><p><span class="k">Why</span><br>The sister branch of cortical inhibitory neurons. One LAMP5 type expresses LHX6 with ADARB2, and authors differ on which branch holds it.</p><p><span class="k">How it is separated</span><br>CGE-derived interneurons express ADARB2 with little LHX6 and hold the LAMP5, SNCG, VIP and PAX6 subclasses. MGE-derived interneurons express LHX6. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-7">[7]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_4023063.yaml</span>, version 0.1.0.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>cerebral cortex</b> <span class=mono>UBERON:0000956</span>: Site of the in-scope children.</li><li><b>neocortex</b> <span class=mono>UBERON:0001950</span>: Source of the adult human evidence. More MGE-derived PVALB neurons in primary visual cortex than in other areas (<a href="#ref-4">Jorstad 2023</a>).</li><li><b>striatum</b> <span class=mono>UBERON:0002435</span>: Most striatal interneurons of human and monkey are MGE-derived (<a href="#ref-5">Wang 2014</a>). No in-scope child covers them.</li><li><b>hippocampal formation</b> <span class=mono>UBERON:0002421</span>: Expected from rodent work. Not sampled in the human sources read.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>The parent term CL:0020124 covers MGE-derived GABAergic neurons of any kind, including projection neurons of the globus pallidus (<a href="#ref-1">Hansen 2013</a>). This term is its interneuron part. The Cell Ontology does not place the sst chodl type (CL:4023121) under this term, because its cortical members are long-range projection neurons.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>GABAergic interneuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0011005">CL:0011005</a></li><li>medial ganglionic eminence derived GABAergic neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0020124">CL:0020124</a></li></ul>
+<h3>Subtypes</h3><ul><li>medial ganglionic eminence derived GABAergic interneuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4023069">CL:4023069</a>: The members that have migrated to the cerebral cortex. In the Cell Ontology it holds the sst class and the pvalb chandelier cell. <span class="ev"><a href="#claim-3">[3]</a></span></li><li>pvalb GABAergic interneuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4023018">CL:4023018</a>: Listed as MGE-derived in human neocortex. Part of the LHX6 branch with the SST class. <span class="ev"><a href="#claim-3">[3]</a></span></li></ul>
+<h3>Synonyms</h3><p>MGE interneuron</p>
+<h3>Names used by authors</h3><ul><li>LHX6 branch (PVALB and SST subclasses) <span class="src">(<a href="#ref-3">Hodge 2019</a>, narrower)</span></li><li>MGE-derived GABAergic (neighbourhood) <span class="src">(<a href="#ref-4">Jorstad 2023</a>, narrower)</span></li><li>MGE-derived cortical interneurons <span class="src">(<a href="#ref-2">Lim 2018</a>, narrower)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines this term by origin in the medial ganglionic eminence and by expression of LHX6 and SOX6 in mice and humans.<blockquote>“An interneuron that is derived from the medial ganglionic eminence. In mice and humans, it expresses LHX6 and SOX6.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Human cortical inhibitory neurons split into an ADARB2 branch and an LHX6 branch, which match CGE and MGE origin in mouse.<blockquote>“Inhibitory neurons formed two major branches, distinguished by expression of ADARB2 and LHX6, like mouse cortex where these branches correlate with developmental origins in CGE and medial ganglionic eminence (MGE), respectively”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">In human middle temporal gyrus the LHX6 branch holds the PVALB and SST subclasses, and the ADARB2 branch holds the LAMP5/PAX6 and VIP subclasses.<blockquote>“The LHX6 branch included PVALB and SST subclasses and the ADARB2 branch had LAMP5/PAX6 and VIP subclasses”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">In human fetal brain, probes for LHX6 mRNA show MGE-derived cells passing through the lateral ganglionic eminence and into the cortex.<blockquote>“Probes for LHX6 mRNA further revealed MGE-derived cells throughout the entire LGE OSVZ and continuing into the cortex”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">In developing human and monkey brain, continuity of Sox6, COUP-TFII and Sp8 staining supports an origin of most neocortical interneurons in the ganglionic eminences.<blockquote>“On the basis of the continuity of Sox6, COUP-TFII and Sp8 transcription factor expression and evidence from cell migration and cell fate analyses, we propose that the majority of primate neocortical GABAergic interneurons originate from ganglionic eminences of the ventral telencephalon”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-7">reference 7</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">In human middle temporal gyrus all inhibitory neuron types express GAD1 and all excitatory neuron types express SLC17A7.<blockquote>“45 inhibitory neuron types that express the GABAergic interneuron marker GAD1, 24 excitatory neuron types that express the vesicular glutamate transporter SLC17A7”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Among the LAMP5/PAX6 types of human middle temporal gyrus, one type expresses LHX6, which suggests an MGE origin.<blockquote>“Among LAMP5/PAX6 types, only Inh L2-6 LAMP5 CA1 expressed LHX6, suggesting possible origins in MGE like Lamp5 Lhx6 cells described in mouse”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Hansen DV, Lui JH, Flandin P, et al. Nat Neurosci 2013;16(11):1576-1587. <i>Non-epithelial stem cells and cortical interneuron production in the human ganglionic eminences.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/24097039/">PMID 24097039</a> · <a href="https://doi.org/10.1038/nn.3541">doi:10.1038/nn.3541</a></li>
+<li id="ref-2">Lim L, Mi D, Llorca A, et al. Neuron 2018;100(2):294-313. <i>Development and Functional Diversification of Cortical Interneurons.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/30359598/">PMID 30359598</a> · <a href="https://doi.org/10.1016/j.neuron.2018.10.009">doi:10.1016/j.neuron.2018.10.009</a></li>
+<li id="ref-3">Hodge RD, Bakken TE, Miller JA, et al. Nature 2019;573(7772):61-68. <i>Conserved cell types with divergent features in human versus mouse cortex.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31435019/">PMID 31435019</a> · <a href="https://doi.org/10.1038/s41586-019-1506-7">doi:10.1038/s41586-019-1506-7</a></li>
+<li id="ref-4">Jorstad NL, Close J, Johansen N, et al. Science 2023;382(6667):eadf6812. <i>Transcriptomic cytoarchitecture reveals principles of human neocortex organization.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37824655/">PMID 37824655</a> · <a href="https://doi.org/10.1126/science.adf6812">doi:10.1126/science.adf6812</a></li>
+<li id="ref-5">Wang C, You Y, Qi D, et al. J Neurosci 2014;34(33):10906-10923. <i>Human and monkey striatal interneurons are derived from the medial ganglionic eminence but not from the adult subventricular zone.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/25122892/">PMID 25122892</a> · <a href="https://doi.org/10.1523/jneurosci.1758-14.2014">doi:10.1523/jneurosci.1758-14.2014</a></li>
+<li id="ref-6">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-7">Ma T, Wang C, Wang L, et al. Nat Neurosci 2013;16(11):1588-1597. <i>Subcortical origins of human and monkey neocortical interneurons.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/24097041/">PMID 24097041</a> · <a href="https://doi.org/10.1038/nn.3536">doi:10.1038/nn.3536</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>
