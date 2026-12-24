@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>mature B cell (CL:0000785) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / mature B cell</p>
+<h1>mature B cell</h1>
+<div class="chips"><span class="chip id">CL:0000785</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A B cell that has completed its development in the bone marrow and can respond to antigen. The group spans resting naive cells, germinal centre cells, memory cells and plasmablasts.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Should this term be scored as a roll-up of its children? The shared core is the B-lineage set and is also met by immature and transitional B cells.</li><li>The absence of VPREB1, RAG1, RAG2 and DNTT transcripts rests on the Cell Ontology comment alone. Atlas data should confirm it.</li><li>The Cell Ontology comment calls mature B cells CD10-negative, but germinal centre B cells, a child of this term, are commonly identified as CD10-positive. MME is therefore not used as an excluding gene.</li><li>CD79B and other B-lineage transcripts can be seen in plasmacytoid dendritic cells, and ambient B cell RNA is common in lymphoid tissue. Should at least two genes of the lineage set be demanded?</li></ul></div>
+<h2>What it is</h2>
+<p>A mature B cell has left the bone marrow with a working antibody receptor. It can be activated by antigen. The children of this term are the paths such a cell can take. A naive cell has not met its antigen, a memory cell has, and a plasmablast has started to secrete antibody.</p>
+<p>The children share the B cell lineage genes and little else. CD79A, CD79B, CD19 and MS4A1 mark B cells of bone marrow in single-cell data<sup><a href="#ref-1">1</a></sup>, and memory cells across tissues express MS4A1 and CD19<sup><a href="#ref-2">2</a></sup>. Late plasmablasts lower MS4A1<sup><a href="#ref-3">3</a></sup>, so no single gene covers the group. The absence of precursor genes separates mature cells from cells that are still developing. Most cells should be called at the level of a child term.</p>
+<h3>Function</h3><p>Can be activated by antigen. The mature state is the starting point of memory and antibody secretion. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Lineage</b></td><td>Defined by completed development and exit from the bone marrow.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>The members share the B-lineage genes.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A B cell that is mature, having left the bone marrow. Initially, these cells are IgM-positive and IgD-positive, and they can be activated by antigen.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>B-lineage set</b><br><span class="mono">MS4A1, CD79A, CD79B, CD19</span></td><td>High</td><td>Marks B cells against all other lineages. It is scored as a set because CD19 is sparse and plasmablasts lower MS4A1.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><p class="src">None listed.</p>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>precursor programme</b><br><span class="mono">VPREB1, RAG1, RAG2, DNTT</span></td><td>Absent</td><td>These genes serve the assembly of the antibody receptor in precursor cells. The Cell Ontology lists mature B cells as negative for them.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The lineage set is well detected in most members. It is weakest in plasmablasts, which lower MS4A1. The set alone does not separate mature from immature or transitional B cells. <span class="ev"><a href="#claim-4">[4]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>transitional stage B cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000818">CL:0000818</a></h4><p><span class="k">Why</span><br>It shares the lineage set and circulates in blood with mature cells.</p><p><span class="k">How it is separated</span><br>The lineage set cannot separate them. Use the transitional programme in the file of that term. <span class="ev"><a href="#claim-2">[2]</a></span></p></div>
+<div class="card"><h4>immature B cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000816">CL:0000816</a></h4><p><span class="k">Why</span><br>It is a B cell of the bone marrow and also expresses the lineage gene MS4A1.</p><p><span class="k">How it is separated</span><br>The lineage set cannot separate them. Immature cells of the bone marrow have high MME, CD24 and CD38. Germinal centre B cells can share MME, so tissue matters. <span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-9">[9]</a></span></p></div>
+<div class="card"><h4>plasma cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000786">CL:0000786</a></h4><p><span class="k">Why</span><br>It descends from mature B cells, and an early group of bone marrow plasma cells still expresses CD79A.</p><p><span class="k">How it is separated</span><br>Plasma cells express CD38, XBP1 and SDC1. The plasmablasts inside this group share that programme, so they need the rule in the file of that term. <span class="ev"><a href="#claim-7">[7]</a> <a href="#claim-8">[8]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000785.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>blood</b> <span class=mono>UBERON:0000178</span></li><li><b>lymph node</b> <span class=mono>UBERON:0000029</span></li><li><b>spleen</b> <span class=mono>UBERON:0002106</span></li><li><b>tonsil</b> <span class=mono>UBERON:0002372</span></li><li><b>bone marrow</b> <span class=mono>UBERON:0002371</span>: Recirculating cells.</li></ul>
+<p><b>Stages.</b> fetal; paediatric; adult</p>
+<p>Mature B cells also enter many other tissues in small numbers, above all in inflammation.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>professional antigen presenting cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000145">CL:0000145</a></li><li>B cell, CD19-positive <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001201">CL:0001201</a></li></ul>
+<h3>Subtypes</h3><ul><li>B-1 B cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000819">CL:0000819</a> <span class="ev"></span></li><li>B-2 B cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000822">CL:0000822</a> <span class="ev"></span></li><li>Be cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000968">CL:0000968</a> <span class="ev"></span></li><li>germinal center B cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000844">CL:0000844</a> <span class="ev"></span></li><li>marginal zone B cell of lymph node <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0009060">CL:0009060</a> <span class="ev"></span></li><li>marginal zone B cell of spleen <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000845">CL:0000845</a> <span class="ev"></span></li><li>memory B cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000787">CL:0000787</a>: Expresses MS4A1, CD19 and TNFRSF13B across tissues. <span class="ev"><a href="#claim-3">[3]</a></span></li><li>naive B cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000788">CL:0000788</a> <span class="ev"></span></li><li>plasmablast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000980">CL:0000980</a>: Lowers MS4A1 and gains the plasma cell genes. <span class="ev"><a href="#claim-4">[4]</a></span></li></ul>
+<h3>Synonyms</h3><p>mature B lymphocyte, mature B-cell, mature B-lymphocyte</p>
+<h3>Names used by authors</h3><ul><li>B cells <span class="src">(<a href="#ref-2">Domínguez Conde 2022</a>, broader)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines the type as a B cell that has left the bone marrow, starts out with IgM and IgD and can be activated by antigen.<blockquote>“A B cell that is mature, having left the bone marrow. Initially, these cells are IgM-positive and IgD-positive, and they can be activated by antigen.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">CD79A, CD79B, CD19 and MS4A1 marked the B cell cluster in single-cell data of human bone marrow.<blockquote>“The B cell cluster specifically expressed CD79A, CD79B, CD19, and MS4A1”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Memory B cells across human tissues express the lineage genes MS4A1 and CD19 together with TNFRSF13B.<blockquote>“Within memory B cells, which were characterized by expression of the B-cell lineage markers (MS4A1, CD19) and TNFRSF13B”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Late plasmablasts of the germinal centre lower MS4A1 and PAX5 and express XBP1, MZB1 and TNFRSF17.<blockquote>“down-regulation of MS4A1 and PAX5, and robust expression of plasma cell markers, including XBP1, MZB1, and TNFRSF17”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">The Cell Ontology comment lists mature B cells as negative for RAG, TdT, Vpre-B and the pre-B cell receptor.<blockquote>“RAG-negative, TdT-negative, Vpre-B-negative, and pre-BCR-negative”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-6">In single-cell RNA data of human bone marrow, high CD10, CD24 and CD38 marked immature B cells.<blockquote>“CD10hi, CD44lo, CD24hi, and CD38hi expressions defined immature bone marrow B cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Plasmablasts and plasma cells across human tissues are marked by CD38, XBP1 and SDC1.<blockquote>“two populations of plasmablasts and plasma cells marked by expression of CD38, XBP1 and SDC1”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">CD79A and CD74 were the marker genes of an early cluster of antibody-secreting cells in human bone marrow.<blockquote>“early 2 CD79A, CD74”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Immature B cells of fetal lung express MS4A1 and high IGHM with low IGHD.<blockquote>“immature B (MS4A1+IGHDloIGHMhiVPREB3hi)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Guo S, Mohan GS, Wang B, et al. J Immunother Cancer 2024;12(2):e008318. <i>Paired single-B-cell transcriptomics and receptor sequencing reveal activation states and clonal signatures that characterize B cells in acute myeloid leukemia.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38418394/">PMID 38418394</a> · <a href="https://doi.org/10.1136/jitc-2023-008318">doi:10.1136/jitc-2023-008318</a></li>
+<li id="ref-2">Domínguez Conde C, Xu C, Jarvis LB, et al. Science 2022;376(6594):eabl5197. <i>Cross-tissue immune cell analysis reveals tissue-specific features in humans.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35549406/">PMID 35549406</a> · <a href="https://doi.org/10.1126/science.abl5197">doi:10.1126/science.abl5197</a></li>
+<li id="ref-3">Holmes AB, Corinaldesi C, Shen Q, et al. J Exp Med 2020;217(10):e20200483. <i>Single-cell analysis of germinal-center B cells informs on lymphoma cell of origin and outcome.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32603407/">PMID 32603407</a> · <a href="https://doi.org/10.1084/jem.20200483">doi:10.1084/jem.20200483</a></li>
+<li id="ref-4">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-5">Duan M, Nguyen DC, Joyner CJ, et al. Cell Rep 2023;42(7):112682. <i>Understanding heterogeneity of human bone marrow plasma cell maturation and survival pathways by single-cell analyses.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37355988/">PMID 37355988</a> · <a href="https://doi.org/10.1016/j.celrep.2023.112682">doi:10.1016/j.celrep.2023.112682</a></li>
+<li id="ref-6">Barnes JL, Yoshida M, He P, et al. Sci Immunol 2023;8(90):eadf9988. <i>Early human lung immune cell development and its role in epithelial cell fate.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38100545/">PMID 38100545</a> · <a href="https://doi.org/10.1126/sciimmunol.adf9988">doi:10.1126/sciimmunol.adf9988</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: After review, added the immature B cell and the plasma cell as look-alikes.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

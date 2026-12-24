@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>DB2 (CL:4033028) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / DB2</p>
+<h1>diffuse bipolar 2 cell</h1>
+<div class="chips"><span class="chip id">CL:4033028</span><span class="chip">Also called DB2</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A retinal bipolar cell that signals the dimming of light from several cones, mostly to the parasol ganglion cells that serve motion vision. Its small axon arbor holds many synapses. In single-cell data it is an OFF bipolar cell with TAFA4 and DSCAM.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>The Cell Ontology definition says that DB2 connects to ON parasol cells. Its comment and the macaque papers say OFF parasol cells. This looks like an error to report to the Cell Ontology.</li><li>KCNJ2, CACNA1G and SLC1A2 rest on macaque data. Are they enriched in human DB2 cells?</li><li>The human marker set comes from the Cell Ontology entry, which does not name the dataset. A second marker set there has only Ensembl identifiers and was left out.</li><li>DSCAM is widely expressed in neurons and may be detected in flat midget bipolar cells. Would NKAIN3 as an excluding feature separate the two better?</li><li>SLC1A2 is abundant in glia, so leaked RNA may mimic it.</li></ul></div>
+<h2>What it is</h2>
+<p>Bipolar cells carry signals from the light-sensing cells of the retina to the ganglion cells. OFF types respond when light dims. DB2 is an OFF type that collects from about eight cones in macaque<sup><a href="#ref-1">1</a></sup>.</p>
+<p>Its axon ends closer to the ganglion cells than that of any other OFF type<sup><a href="#ref-2">2</a></sup>. The terminal is packed with 133 synaptic ribbons on average, the most of any OFF type<sup><a href="#ref-1">1</a></sup>. Ribbons are the sites where the cell releases its transmitter. Most of its ganglion cell output goes to OFF parasol cells<sup><a href="#ref-1">1</a>,<a href="#ref-3">3</a></sup>. DB2 cells also have inward-rectifier potassium and T-type calcium currents that DB1 cells lack<sup><a href="#ref-4">4</a></sup>. These counts and recordings are from macaque.</p>
+<p>Human atlases find DB2 as a separate cluster<sup><a href="#ref-5">5</a>,<a href="#ref-6">6</a></sup>. TAFA4 with DSCAM identifies it<sup><a href="#ref-7">7</a></sup>. TAFA4 also marks the flat midget bipolar cell, so TAFA4 alone is not enough. The Cell Ontology definition says that DB2 connects to ON parasol cells. Its own comment and the primary papers say OFF parasol cells.</p>
+<h3>Function</h3><p>Carries OFF signals from several cones, mainly to OFF parasol ganglion cells. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Transcriptomic</b></td><td>A separate cluster among human OFF bipolar cells, identified by TAFA4 with DSCAM.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td><b>Morphology</b></td><td>A small axon arbor with many ribbons, as counted in macaque.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-5">[5]</a></span></td></tr><tr><td><b>Electrophysiology</b></td><td>Macaque DB2 cells have currents that DB1 cells lack.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>An OFF diffuse bipolar cell that predominantly connects to ON parasol cells and lateral amacrine cells. This cell contains a large number of synaptic ribbons and a small axon arbor area.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>pan-bipolar set</b><br><span class="mono">VSX2, OTX2, NETO1</span></td><td>High</td><td>Marks every retinal bipolar cell and places the cell in its lineage. OTX2 is also a photoreceptor factor, so the genes are read as a set.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">GRIK1</td><td>High</td><td>Kainate-type glutamate receptor subunit. It marks the OFF bipolar types.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">TAFA4</td><td>High</td><td>Part of the human marker set for DB2. The flat midget bipolar cell shares it.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-8">[8]</a></span></td></tr><tr><td class="gene">DSCAM</td><td>High</td><td>Paired with TAFA4 in the human marker set. It is a long gene used by many neurons, so it counts only inside the lineage gate.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">KCNJ2</td><td>Moderate</td><td>Potassium channel Kir2.1. Its transcript is higher in DB2 than in DB1. The evidence is from macaque.</td><td><span class="ev"><a href="#claim-9">[9]</a></span></td></tr><tr><td class="gene">CACNA1G</td><td>Moderate</td><td>Calcium channel CaV3.1. Its transcript is higher in DB2 than in DB1. The evidence is from macaque.</td><td><span class="ev"><a href="#claim-9">[9]</a></span></td></tr><tr><td class="gene">SLC1A2</td><td>Moderate</td><td>Glutamate transporter EAAT2, also called GLT-1. Antibodies to it label DB2 cells in macaque.<br><span class="tag">Protein evidence only</span> <span class="src">The transcript may not follow the protein. It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">GRM6</td><td>Low</td><td>Glutamate receptor of ON bipolar cells. High GRM6 points to an ON type or a rod bipolar cell.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Bipolar subtypes are rare in whole retina samples and separate only after bipolar cells are clustered on their own. TAFA4 alone does not separate DB2 from the flat midget bipolar cell. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-8">[8]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>flat midget bipolar cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033033">CL:4033033</a></h4><p><span class="k">Why</span><br>Both are OFF types that express TAFA4.</p><p><span class="k">How it is separated</span><br>DB2 pairs TAFA4 with DSCAM. FMB pairs it with NKAIN3 or SCG2. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-8">[8]</a></span></p></div>
+<div class="card"><h4>diffuse bipolar 3a cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033029">CL:4033029</a></h4><p><span class="k">Why</span><br>Both send most of their ganglion cell output to parasol cells.</p><p><span class="k">How it is separated</span><br>DB3a is identified by ERBB4. DB2 is identified by TAFA4 with DSCAM. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-10">[10]</a> <a href="#claim-4">[4]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_4033028.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>retina</b> <span class=mono>UBERON:0000966</span>: Cell body in the inner nuclear layer.</li></ul>
+<p><b>Stages.</b> adult</p>
+<p>Found in fovea and peripheral retina.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>OFF-bipolar cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000750">CL:0000750</a></li></ul>
+<h3>Synonyms</h3><p>DB2 cell</p>
+<h3>Names used by authors</h3><ul><li>DB2 <span class="src">(<a href="#ref-5">Yan 2020</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">DB2 is an OFF diffuse bipolar cell with many synaptic ribbons and a small axon arbor. The entry says that it connects mainly to ON parasol cells and lateral amacrine cells.<blockquote>“An OFF diffuse bipolar cell that predominantly connects to ON parasol cells and lateral amacrine cells. This cell contains a large number of synaptic ribbons and a small axon arbor area.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">In macaque, each DB3a or DB2 cell makes 45 to 47 synapses onto parasol ganglion cells, and each DB1 or DB3b cell makes 13 to 14.<blockquote>“The number of synapses directed to parasol ganglion cells per DB3a or DB2 cell was 45-47 and that per DB1 or DB3b cell was 13-14.”</blockquote><span class="src">Human and mouse evidence. Shape measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">In macaque, DB2 cells are labelled by antibodies to EAAT2 and touch OFF parasol cells.<blockquote>“DB2 diffuse bipolar cells were labeled with antibodies to excitatory amino acid transporter 2, and they also made appositions with OFF parasol cells.”</blockquote><span class="src">Human and mouse evidence. Protein measured. Source: <a href="#ref-3">reference 3</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">TAFA4 with DSCAM identifies human DB2 cells in single-cell retina data.<blockquote>“The marker set TAFA4, DSCAM can identify the Human cell type diffuse bipolar 2 cell in the retina with a confidence of 0.886091243 (NS-Forest FBeta value).”</blockquote><span class="src">Human evidence. Transcript measured. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-5">In macaque, DB2 has the most synaptic ribbons per axon terminal of the OFF types.<blockquote>“DB2 had the largest number (133) of ribbons at their axon terminals”</blockquote><span class="src">Human and mouse evidence. Shape measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Macaque DB2 cells have hyperpolarization-activated, inward-rectifier and T-type calcium currents. DB1 cells do not.<blockquote>“Our functional experiments indicated that DB2 cells exhibit Ih, KIR, and T-type calcium currents, whereas these currents were absent in DB1 cells.”</blockquote><span class="src">Human and mouse evidence. Function measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">In a human retina atlas of nuclei, NETO1, OTX2 and VSX2 mark all bipolar cells, GRIK1 marks OFF types and GRM6 marks ON types.<blockquote>“NETO1, OTX2, and VSX2 were used as BC pan-markers. GRIK1 and GRM6 were used as OFF and ON markers, respectively.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">NKAIN3 with TAFA4 identifies human flat midget bipolar cells in single-cell retina data.<blockquote>“The marker set NKAIN3, TAFA4 can identify the Human cell type flat midget bipolar cell in the retina with a confidence of 0.915774104 (NS-Forest FBeta value).”</blockquote><span class="src">Human evidence. Transcript measured. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-9">CACNA1G and KCNJ2 transcripts are higher in DB2 than in DB1 cells in primate single-cell data.<blockquote>“transcriptomic data showing higher levels of expression of CACNA1G (Cav3.1) and KCNJ2 (Kir2.1) in DB2 compared with DB1 cells”</blockquote><span class="src">Human and mouse evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">ERBB4 alone identifies human DB3a cells in single-cell retina data.<blockquote>“The marker set ERBB4 can identify the Human cell type diffuse bipolar 3a cell in the retina with a confidence of 0.949243066 (NS-Forest FBeta value).”</blockquote><span class="src">Human evidence. Transcript measured. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Tsukamoto Y, Omi N. Front Neuroanat 2015;9:122. <i>OFF bipolar cells in macaque retina: type-specific connectivity in the outer and inner synaptic layers.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/26500507/">PMID 26500507</a> · <a href="https://doi.org/10.3389/fnana.2015.00122">doi:10.3389/fnana.2015.00122</a></li>
+<li id="ref-2">Tsukamoto Y, Omi N. Front Neuroanat 2014;8:105. <i>Some OFF bipolar cell types make contact with both rods and cones in macaque and mouse retinas.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/25309346/">PMID 25309346</a> · <a href="https://doi.org/10.3389/fnana.2014.00105">doi:10.3389/fnana.2014.00105</a></li>
+<li id="ref-3">Jacoby RA, Wiechmann AF, Amara SG, et al. J Comp Neurol 2000;416(1):6-18. <i>Diffuse bipolar cells provide input to OFF parasol ganglion cells in the macaque retina.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/10578099/">PMID 10578099</a> · <a href="https://doi.org/10.1002/(sici)1096-9861(20000103)416:1&lt;6::aid-cne2&gt;3.0.co;2-x">doi:10.1002/(sici)1096-9861(20000103)416:1&lt;6::aid-cne2&gt;3.0.co;2-x</a></li>
+<li id="ref-4">McLaughlin AJ, Percival KA, Gayet-Primo J, et al. eNeuro 2021;8(1):ENEURO.0432-20.2020. <i>Glycinergic Inhibition Targets Specific Off Cone Bipolar Cells in Primate Retina.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33188005/">PMID 33188005</a> · <a href="https://doi.org/10.1523/eneuro.0432-20.2020">doi:10.1523/eneuro.0432-20.2020</a></li>
+<li id="ref-5">Yan W, Peng YR, van Zyl T, et al. Sci Rep 2020;10(1):9802. <i>Cell Atlas of The Human Fovea and Peripheral Retina.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32555229/">PMID 32555229</a> · <a href="https://doi.org/10.1038/s41598-020-66092-9">doi:10.1038/s41598-020-66092-9</a></li>
+<li id="ref-6">Li J, Wang J, Ibarra IL, et al. Nat Genet 2026;58(2):418-433. <i>Single-cell atlas of the transcriptome and chromatin accessibility in the human retina.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/41578023/">PMID 41578023</a> · <a href="https://doi.org/10.1038/s41588-025-02454-1">doi:10.1038/s41588-025-02454-1</a></li>
+<li id="ref-7">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied the review by limiting the statement of claim c1 to what its quote says.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>bipolar neuron (CL:0000103) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / bipolar neuron</p>
+<h1>bipolar neuron</h1>
+<div class="chips"><span class="chip id">CL:0000103</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A neuron with two processes that leave opposite ends of an oval cell body, usually one axon and one dendrite. It is defined by shape alone and includes unrelated neurons of the cortex, the nose and the inner ear.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>The Cell Ontology defines the retinal bipolar neuron as a bipolar neuron but does not place it beneath this term. Should it be reported as missing upstream?</li><li>One human CELLxGENE dataset uses this label. If it comes from the retina, the label should be mapped to retinal bipolar neuron.</li><li>Can a term defined by shape be used as an RNA label at all?</li></ul></div>
+<h2>What it is</h2>
+<p>A bipolar neuron has one process at each end of its cell body<sup><a href="#ref-1">1</a></sup>. The name describes a shape. It does not name a lineage or a function.</p>
+<p>Very different neurons share this shape. Cajal-Retzius cells of the developing cortex and type 1 neurons of the spiral ganglion in the inner ear are bipolar<sup><a href="#ref-1">1</a></sup>. So are the neurons of the human vestibular ganglion<sup><a href="#ref-2">2</a></sup>, the ciliated olfactory receptor neurons of the human nose<sup><a href="#ref-3">3</a></sup> and the von Economo neurons of the human frontoinsula and anterior cingulate cortex<sup><a href="#ref-4">4</a></sup>.</p>
+<p>Shape does not map onto RNA. The nuclear RNA cluster that holds human von Economo neurons also holds cells of other shapes<sup><a href="#ref-4">4</a></sup>. The term is therefore scored as the roll-up of its subtypes.</p>
+<h3>Function</h3><p>No single function. The term names a shape, a cell body with two neurites at opposite poles. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Morphology</b></td><td>Defined by two neurites at opposite poles of the cell body. Cajal-Retzius cells, type 1 spiral ganglion neurons, vestibular ganglion neurons, ciliated olfactory receptor neurons and von Economo neurons all fit.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-5">[5]</a> <a href="#claim-7">[7]</a> <a href="#claim-8">[8]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A type of neuron that has two neurites, usually an axon and a dendrite, extending from opposite poles of an ovoid cell body.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><p class="src">None listed.</p>
+<h3>Supporting</h3><p class="src">None listed.</p>
+<h3>Should be absent or low</h3><p class="src">None listed.</p>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Shape is lost when tissue is dissociated or nuclei are isolated. RNA cannot show that a neuron is bipolar. A cell can be called only through a subtype that has its own RNA profile. <span class="ev"><a href="#claim-6">[6]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>retinal bipolar neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000748">CL:0000748</a></h4><p><span class="k">Why</span><br>Authors who work on the retina call this type bipolar cell, so a label of bipolar neuron in retina data most likely means this type.</p><p><span class="k">How it is separated</span><br>By tissue. The retinal bipolar neuron lies in the retina and connects with photoreceptor cells. The pinned Cell Ontology keeps it outside this term. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-4">[4]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000103.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>cerebral cortex</b> <span class=mono>UBERON:0000956</span>: Cajal-Retzius cells in development and von Economo neurons in the adult.</li><li><b>spiral ganglion</b> <span class=mono>UBERON:0000395</span>: Type 1 spiral ganglion neurons.</li><li><b>olfactory epithelium</b> <span class=mono>UBERON:0001997</span>: Ciliated olfactory receptor neurons. The pinned Cell Ontology does not place them beneath this term.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>Retinal bipolar neurons are common in human data. The pinned Cell Ontology does not place them beneath this term.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000540">CL:0000540</a></li></ul>
+<h3>Subtypes</h3><ul><li>Cajal-Retzius cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000695">CL:0000695</a>: The only child in scope. A transient neuron of the developing cortex. <span class="ev"></span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">A bipolar neuron has two neurites that leave opposite poles of the cell body.<blockquote>“A type of neuron that has two neurites, usually an axon and a dendrite, extending from opposite poles of an ovoid cell body.”</blockquote><span class="src">Human and mouse evidence. Shape measured. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">The Cajal-Retzius cell has a bipolar shape.<blockquote>“it is characterized by a bipolar morphology with an elongated soma, a single thick dendrite oriented toward the pial surface, and a long, thin axon that extends tangentially”</blockquote><span class="src">Human and mouse evidence. Shape measured. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-3">Type 1 spiral ganglion neurons are bipolar.<blockquote>“Type 1 spiral ganglion neurons are myelinated and bipolar.”</blockquote><span class="src">Human and mouse evidence. Shape measured. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-4">The retinal bipolar neuron lies in the retina and connects with photoreceptor cells.<blockquote>“A bipolar neuron found in the retina and having connections with photoreceptors cells and neurons in the inner plexiform layer.”</blockquote><span class="src">Human and mouse evidence. Shape measured. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-5">Von Economo neurons are bipolar neurons of layer 5 in human frontoinsula and anterior cingulate cortex.<blockquote>“von Economo neurons (VENs) are bipolar, spindle-shaped neurons restricted to layer 5 of human frontoinsula and anterior cingulate cortex”</blockquote><span class="src">Human evidence. Shape measured. Source: <a href="#ref-4">reference 4</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">The transcriptomic cluster that holds human von Economo neurons also holds cells of other shapes.<blockquote>“suggesting that this single transcriptomic type contains a mixture of morphological cell types”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Neurons of the human vestibular ganglion are bipolar.<blockquote>“vestibular ganglions, which are bipolar neurons that relay peripheral vestibular information to the central nervous system”</blockquote><span class="src">Human evidence. Shape measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Ciliated olfactory receptor cells of the human nose are bipolar neurons.<blockquote>“The ciliated olfactory receptors, as in other mammals, are bipolar neurons”</blockquote><span class="src">Human evidence. Shape measured. Source: <a href="#ref-3">reference 3</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Park JJ, Tang Y, Lopez I, et al. J Comp Neurol 2001;431(4):437-443. <i>Age-related change in the number of neurons in the human vestibular ganglion.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/11223813/">PMID 11223813</a> · <a href="https://doi.org/10.1002/1096-9861(20010319)431:4&lt;437::aid-cne1081&gt;3.0.co;2-p">doi:10.1002/1096-9861(20010319)431:4&lt;437::aid-cne1081&gt;3.0.co;2-p</a></li>
+<li id="ref-3">Moran DT, Rowley JC, Jafek BW, et al. J Neurocytol 1982;11(5):721-746. <i>The fine structure of the olfactory mucosa in man.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/7143026/">PMID 7143026</a> · <a href="https://doi.org/10.1007/bf01153516">doi:10.1007/bf01153516</a></li>
+<li id="ref-4">Hodge RD, Miller JA, Novotny M, et al. Nat Commun 2020;11(1):1172. <i>Transcriptomic evidence that von Economo neurons are regionally specialized extratelencephalic-projecting excitatory neurons.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32127543/">PMID 32127543</a> · <a href="https://doi.org/10.1038/s41467-020-14952-3">doi:10.1038/s41467-020-14952-3</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: After review, added olfactory and vestibular ganglion neurons as bipolar examples and cut the function text to what its claim supports.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

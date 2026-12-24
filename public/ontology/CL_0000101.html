@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>sensory neuron (CL:0000101) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / sensory neuron</p>
+<h1>sensory neuron</h1>
+<div class="chips"><span class="chip id">CL:0000101</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A neuron that carries information about the body or the outside world into the nervous system. The group joins cells as different as touch neurons, light-sensing cells of the eye and smell neurons. It is defined by what the cells do and not by a shared set of genes.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Should a cell labelled only as sensory neuron be read as a ganglion neuron, which is how the term is commonly used, or as any member of the group?</li><li>The roll-up inherits pulmonary neuroendocrine cells of the lung through neuronal receptor cell, and inner ear hair cells through mechanoreceptor cell. Should these epithelial cells be left out of the roll-up?</li></ul></div>
+<h2>What it is</h2>
+<p>Sensory neurons are the entry points of the nervous system. Some have their cell bodies in ganglia beside the spinal cord and detect touch, temperature, pain and body position<sup><a href="#ref-1">1</a></sup>. Others sit in a sense organ, such as the rods and cones of the retina<sup><a href="#ref-2">2</a></sup> and the smell neurons of the nose<sup><a href="#ref-3">3</a></sup>.</p>
+<p>Each kind builds its own detection machinery. Human ganglion neurons express SLC17A6, SYP and UCHL1<sup><a href="#ref-4">4</a></sup>. Rods and cones are recognised by opsins and phototransduction genes<sup><a href="#ref-2">2</a></sup>. The nose is marked by olfactory receptor genes, CNGA2 and OMP<sup><a href="#ref-3">3</a></sup>.</p>
+<p>We found no source that names one gene set for all of them. The term is therefore scored as the roll-up of its subtypes and has no panel of its own.</p>
+<h3>Function</h3><p>Detects a stimulus, or receives it from a detecting cell, and conveys sensory impulses towards the central nervous system. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Function</b></td><td>Defined by its sensory role.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Transcripts identify each kind separately. The marker genes reported for ganglion neurons, rods and smell neurons differ.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>Any neuron having a sensory function; an afferent neuron conveying sensory impulses.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><p class="src">None listed.</p>
+<h3>Supporting</h3><p class="src">None listed.</p>
+<h3>Should be absent or low</h3><p class="src">None listed.</p>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Most of the cells lie in sense organs and sensory ganglia, so they are seen mainly when those tissues are sampled. The roll-up also inherits epithelial sensor cells, namely the pulmonary neuroendocrine cells of the airway and the hair cells of the inner ear. General neuronal genes do not separate them from other neurons. <span class="ev"></span></p>
+<h2>What it is confused with</h2>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000101.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>dorsal root ganglion</b> <span class=mono>UBERON:0000044</span>: Touch, temperature, pain and position sense.</li><li><b>trigeminal ganglion</b> <span class=mono>UBERON:0001675</span>: The matching ganglion of the face.</li><li><b>retina</b> <span class=mono>UBERON:0000966</span>: Rods and cones.</li><li><b>olfactory epithelium</b> <span class=mono>UBERON:0001997</span>: Smell neurons.</li><li><b>inferior vagus X ganglion</b> <span class=mono>UBERON:0005363</span>: The nodose ganglion, which holds vagal sensory neurons.</li><li><b>superior vagus X ganglion</b> <span class=mono>UBERON:0005364</span>: The jugular ganglion, which holds vagal sensory neurons.</li><li><b>geniculate ganglion</b> <span class=mono>UBERON:0001700</span>: Sensory neurons of the facial nerve.</li><li><b>vestibular ganglion</b> <span class=mono>UBERON:0002824</span>: Balance neurons.</li><li><b>inner ear</b> <span class=mono>UBERON:0001846</span>: Hair cells, which are epithelial and are inherited through mechanoreceptor cell.</li><li><b>lung</b> <span class=mono>UBERON:0002048</span>: Pulmonary neuroendocrine cells of the airway, which are epithelial and are inherited through neuronal receptor cell.</li></ul>
+<p>Neurons of this group are expected in sense organs and sensory ganglia. The inherited airway cells are the exception.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>afferent neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000526">CL:0000526</a></li></ul>
+<h3>Subtypes</h3><ul><li>mechanoreceptor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000199">CL:0000199</a>: Detects mechanical force, as in touch and body position. <span class="ev"></span></li><li>neuronal receptor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000006">CL:0000006</a>: The broad group of neurons that detect a stimulus themselves. <span class="ev"></span></li><li>photoreceptor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000210">CL:0000210</a>: Detects light. <span class="ev"><a href="#claim-4">[4]</a></span></li><li>primary sensory neuron (sensu Teleostei) <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000531">CL:0000531</a>: A cell of bony fish. Not expected in human samples. <span class="ev"></span></li><li>vestibular afferent neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4023112">CL:4023112</a>: Carries balance signals from the hair cells of the inner ear. Out of the present scope. <span class="ev"></span></li><li>vestibular ganglion SP neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033147">CL:4033147</a>: Cell body in the vestibular ganglion. Out of the present scope. <span class="ev"></span></li><li>nodose ganglion TRPV1 neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033148">CL:4033148</a>: A vagal sensory neuron. Cell body in the nodose ganglion. Out of the present scope. <span class="ev"></span></li><li>nodose ganglion P2X3 neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033149">CL:4033149</a>: A vagal sensory neuron. Cell body in the nodose ganglion. Out of the present scope. <span class="ev"></span></li><li>nodose ganglion TRPV2 neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033150">CL:4033150</a>: A vagal sensory neuron. Cell body in the nodose ganglion. Out of the present scope. <span class="ev"></span></li><li>nodose ganglion PVALB neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033151">CL:4033151</a>: A vagal sensory neuron. Cell body in the nodose ganglion. Out of the present scope. <span class="ev"></span></li><li>jugular ganglion TRPV1 neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033152">CL:4033152</a>: A vagal sensory neuron. Cell body in the jugular ganglion. Out of the present scope. <span class="ev"></span></li><li>jugular ganglion TRPV2 neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033153">CL:4033153</a>: A vagal sensory neuron. Cell body in the jugular ganglion. Out of the present scope. <span class="ev"></span></li><li>jugular ganglion SP neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033154">CL:4033154</a>: A vagal sensory neuron. Cell body in the jugular ganglion. Out of the present scope. <span class="ev"></span></li><li>jugular ganglion CGRP neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033155">CL:4033155</a>: A vagal sensory neuron. Cell body in the jugular ganglion. Out of the present scope. <span class="ev"></span></li><li>jugular ganglion SPARCL1 neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033156">CL:4033156</a>: A vagal sensory neuron. Cell body in the jugular ganglion. Out of the present scope. <span class="ev"></span></li><li>geniculate ganglion TRPV1 neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033157">CL:4033157</a>: Cell body in the geniculate ganglion. Out of the present scope. <span class="ev"></span></li><li>geniculate ganglion SPARCL1 neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033158">CL:4033158</a>: Cell body in the geniculate ganglion. Out of the present scope. <span class="ev"></span></li><li>geniculate ganglion VGLUT2 neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033159">CL:4033159</a>: Cell body in the geniculate ganglion. Out of the present scope. <span class="ev"></span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">A sensory neuron is a neuron with a sensory function that conveys sensory impulses.<blockquote>“Any neuron having a sensory function; an afferent neuron conveying sensory impulses.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Neurons of the dorsal root ganglia detect touch and temperature and mediate proprioception and interoception.<blockquote>“Somatosensory neurons with cell bodies in the dorsal root ganglia (DRG) project to the skin, muscles, bones, and viscera to detect touch and temperature as well as to mediate proprioception and many types of interoception.”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">All sequenced human dorsal root ganglion neurons expressed SLC17A6, SYP and UCHL1.<blockquote>“All cells expressed peripheral sensory neuronal markers SLC17A6 (VGLUT2), SYP (synaptophysin) and UCHL1 (PGP9.5)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Human rods are recognised by high RHO and PDE6A transcripts.<blockquote>“Clusters 1–2 were interpreted as being derived from rod photoreceptor cells, with high expression of the rod-specific opsin rhodopsin (RHO) as well as the rod-specific phosphodiesterase PDE6A.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Human olfactory tissue is enriched for olfactory receptor genes and for the smell-transduction and mature-neuron genes CNGA2, ANO2 and OMP.<blockquote>“olfactory-specific genes, including olfactory receptor genes, CNGA2 and ANO2, OMP, and ERMN (encoding critical elements of the olfactory transduction cascade, a specific marker of mature olfactory sensory neurons and a marker of sustentacular cells, respectively), were significantly enriched in olfactory samples”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Nguyen MQ, von Buchholtz LJ, Reker AN, et al. Elife 2021;10:e71752. <i>Single-nucleus transcriptomic analysis of human dorsal root ganglion neurons.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34825887/">PMID 34825887</a> · <a href="https://doi.org/10.7554/elife.71752">doi:10.7554/elife.71752</a></li>
+<li id="ref-2">Voigt AP, Whitmore SS, Flamme-Wiese MJ, et al. Exp Eye Res 2019;184:234-242. <i>Molecular characterization of foveal versus peripheral human retina by single-cell RNA sequencing.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31075224/">PMID 31075224</a> · <a href="https://doi.org/10.1016/j.exer.2019.05.001">doi:10.1016/j.exer.2019.05.001</a></li>
+<li id="ref-3">Fodoulian L, Tuberosa J, Rossier D, et al. iScience 2020;23(12):101839. <i>SARS-CoV-2 Receptors and Entry Genes Are Expressed in the Human Olfactory Neuroepithelium and Brain.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33251489/">PMID 33251489</a> · <a href="https://doi.org/10.1016/j.isci.2020.101839">doi:10.1016/j.isci.2020.101839</a></li>
+<li id="ref-4">Yu H, Nagi SS, Usoskin D, et al. Nat Neurosci 2024;27(12):2326-2340. <i>Leveraging deep single-soma RNA sequencing to explore the neural basis of human somatosensation.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39496796/">PMID 39496796</a> · <a href="https://doi.org/10.1038/s41593-024-01794-1">doi:10.1038/s41593-024-01794-1</a></li>
+<li id="ref-5">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Added the vagal, geniculate and vestibular neurons and their ganglia, and corrected the text on where the cells occur to cover the inherited epithelial cells.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>cardiac neuron (CL:0010022) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / cardiac neuron</p>
+<h1>cardiac neuron</h1>
+<div class="chips"><span class="chip id">CL:0010022</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A neuron whose cell body sits in the heart itself, mainly in small ganglia in the fat around the atria. These neurons take part in the local nervous control of the heart. They are rare in heart datasets, and many cells labelled as cardiac neurons are glia.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>The required genes mark any peripheral neuron, so only the tissue of origin makes the call specific to the heart. Is there a heart-specific transcript?</li><li>No RNA dataset of adult human cardiac ganglia was found in this search. Do PRPH and STMN2 hold in the adult?</li><li>The three CELLxGENE datasets with this label should be checked for glia. The label may need to be corrected.</li><li>STMN2 is a general neuron gene, and PRPH also marks sympathetic and sensory neurons. Should PHOX2B be tested as a gate for the autonomic lineage?</li><li>Glial transcripts such as PLP1 can leak into rare neuron nuclei as ambient RNA. Should the excluding genes lower the score only when they exceed the neuron genes?</li></ul></div>
+<h2>What it is</h2>
+<p>The heart has its own small ganglia, and their neurons are called cardiac neurons. The human heart is estimated to hold more than 14,000 of them<sup><a href="#ref-1">1</a></sup>. Most of those in adult atrial ganglia contain the enzymes that make acetylcholine and nitric oxide<sup><a href="#ref-2">2</a></sup>. A smaller group stains for noradrenaline markers<sup><a href="#ref-2">2</a></sup>.</p>
+<p>RNA evidence in human comes mainly from the fetus. Two groups of autonomic neurons and neuroblasts express PRPH and STMN2<sup><a href="#ref-3">3</a></sup>. SST is their main transmitter gene, and CHAT appears in fewer cells<sup><a href="#ref-3">3</a></sup>.</p>
+<p>Labels in adult heart atlases need care. The first large atlas named a group of neuronal cells by genes such as NRXN1, but most of them carried a glial programme<sup><a href="#ref-4">4</a></sup>. A later atlas relabelled cells with PLP1, NRXN1 and NRXN3 as glia, because they lacked core neuronal genes<sup><a href="#ref-5">5</a></sup>. A true cardiac neuron must show neuron genes and lack the glial ones.</p>
+<h3>Function</h3><p>Forms local ganglia in the heart. Most of the neurons carry the enzymes for acetylcholine and nitric oxide signalling. <span class="ev"><a href="#claim-4">[4]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Location</b></td><td>Cell body in the heart.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-6">[6]</a></span></td></tr><tr><td><b>Function</b></td><td>Transmitter type, read from antibody staining for the enzymes.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Fetal human heart only.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A neuron that has its soma in the heart.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>peripheral neuron genes</b><br><span class="mono">PRPH, STMN2</span></td><td>High</td><td>Neuron structure genes that mark the autonomic neurons of the fetal human heart. Glia and heart muscle are not defined by them.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">CHAT</td><td>Low</td><td>Makes acetylcholine. The protein is present in most adult neurons, but the transcript was seen in few fetal cells.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">SST</td><td>Moderate</td><td>The main transmitter gene in the fetal heart. Not confirmed in adults.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr><tr><td class="gene">NOS1</td><td>Low</td><td>Makes nitric oxide. The protein is present in most adult atrial neurons.<br><span class="tag">Protein evidence only</span> <span class="src">The transcript may not follow the protein. It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">PLP1</td><td>Low</td><td>Marks glia, which are often mislabelled as neurons in heart data.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">MPZ</td><td>Absent</td><td>Marks Schwann cells of the heart.</td><td><span class="ev"><a href="#claim-9">[9]</a></span></td></tr><tr><td class="gene">LGI4</td><td>Low</td><td>Part of the glial programme in cells first called neuronal.</td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Neurons are very few beside the other cells of the heart, and they cluster in fat outside the muscle. Samples of the ventricle wall may hold none. NRXN1 must not be used alone, because heart glia express it. <span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-7">[7]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>Schwann cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002573">CL:0002573</a></h4><p><span class="k">Why</span><br>Heart glia express NRXN1 and were labelled as neuronal cells in an influential atlas.</p><p><span class="k">How it is separated</span><br>Glia express PLP1, LGI4 or MPZ and lack core neuronal genes. Neurons express PRPH and STMN2. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-7">[7]</a> <a href="#claim-8">[8]</a> <a href="#claim-9">[9]</a></span></p></div>
+<div class="card"><h4>sympathetic neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0011103">CL:0011103</a></h4><p><span class="k">Why</span><br>Sympathetic neurons supply the heart, and some cardiac neurons carry noradrenaline enzymes.</p><p><span class="k">How it is separated</span><br>The cell bodies of sympathetic neurons that supply the heart lie in ganglia outside it. Their fibres in the heart hold no nuclei. Most cardiac neurons carry choline acetyltransferase. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></p></div>
+<div class="card"><h4>chromaffin cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000166">CL:0000166</a></h4><p><span class="k">Why</span><br>Chromaffin cells also lie in sympathetic paraganglia, and postnatal ones express PRPH. The sources read here do not show how often heart samples hold them.</p><p><span class="k">How it is separated</span><br>Chromaffin cells of human embryos express CHGA, PNMT, PENK and TH. Whether these genes separate them from cardiac neurons in RNA data is not tested. <span class="ev"><a href="#claim-10">[10]</a> <a href="#claim-11">[11]</a> <a href="#claim-12">[12]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0010022.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>heart</b> <span class=mono>UBERON:0000948</span>: The defining site.</li><li><b>cardiac atrium</b> <span class=mono>UBERON:0002081</span>: Ganglia lie in the fat on its outer surface.</li><li><b>epicardial fat</b>: Holds many of the ganglia.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>Dissection of the atrial ganglia gives the best chance of capture.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>peripheral nervous system neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:2000032">CL:2000032</a></li></ul>
+<h3>Names used by authors</h3><ul><li>autonomic neuroblast-neuron clusters (Aut_Neu_1-2) <span class="src">(<a href="#ref-3">Lázár 2025</a>, narrower)</span></li><li>intrinsic cardiac neurons <span class="src">(<a href="#ref-2">Hoover 2009</a>, exact)</span></li><li>neuronal cells <span class="src">(<a href="#ref-4">Litviňuková 2020</a>, broader)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The term covers any neuron whose cell body lies in the heart.<blockquote>“A neuron that has its soma in the heart.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Two autonomic neuroblast and neuron groups of the fetal human heart are marked by PRPH and STMN2.<blockquote>“two autonomic neuroblast-neuron clusters (Aut_Neu_1-2; PRPH, STMN2)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">SST is the main transmitter gene of these fetal heart neurons, and CHAT is present in a smaller share.<blockquote>“We identified somatostatin (SST) as the main neurotransmitter gene expressed in the Aut_Neu_1 and Aut_Neu_2 populations, with cholinergic marker CHAT present in a smaller proportion of these cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Most neurons in adult human atrial ganglia contain choline acetyltransferase and neuronal nitric oxide synthase protein.<blockquote>“Most intrinsic cardiac neuronal somata displayed immunoreactivity for the cholinergic marker choline acetyltransferase and the nitrergic marker neuronal nitric oxide synthase.”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Some of these neurons also stain for noradrenergic markers.<blockquote>“A subpopulation of intrinsic cardiac neurons also stained for noradrenergic markers.”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">The human heart is estimated to hold more than 14,000 neurons.<blockquote>“The human heart is estimated to contain more than 14,000 neurons.”</blockquote><span class="src">Human evidence. Shape measured. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">A later heart atlas relabelled cells with PLP1, NRXN1 and NRXN3 as glia because they lack core neuronal genes.<blockquote>“cells expressing PLP1, NRXN1 and NRXN3 as glial cells, we annotated cells expressing pan-glial gene markers and lacking core neuronal genes”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">In the first adult heart atlas, 75 to 80% of the cells called neuronal carried a basal programme that includes the glial gene LGI4.<blockquote>“NC1 constitutes 75–80% of neuronal cells and exhibits a basal gene program including LGI4, required for glia development and axon myelination”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">A Schwann cell group in the fetal human heart is marked by MPZ, PMP22 and MBP.<blockquote>“a myelinating Schwann cell (My_SC; MPZ, PMP22, MBP)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">In human embryos, chromaffin cells express CHGA, PNMT, PENK and TH.<blockquote>“sympathetic neuroblasts (PRPH, STMN2, ISL1, TH) and chromaffin cells (CHGA, PNMT, PENK, TH) of different maturity”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">Postnatal human chromaffin cells with PNMT also express PRPH.<blockquote>“human postnatal PNMT+ chromaffin cells (cluster hC4) showed a significant expression of the sympathoblast marker PRPH”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-12">Chromaffin cells lie in the adrenal medulla and sympathetic paraganglia.<blockquote>“Characteristically, they are located in the adrenal medulla and paraganglia of the sympathetic nervous system.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Armour JA, Murphy DA, Yuan BX, et al. Anat Rec 1997;247(2):289-298. <i>Gross and microscopic anatomy of the human intrinsic cardiac nervous system.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/9026008/">PMID 9026008</a> · <a href="https://doi.org/10.1002/(sici)1097-0185(199702)247:2&lt;289::aid-ar15&gt;3.0.co;2-l">doi:10.1002/(sici)1097-0185(199702)247:2&lt;289::aid-ar15&gt;3.0.co;2-l</a></li>
+<li id="ref-2">Hoover DB, Isaacs ER, Jacques F, et al. Neuroscience 2009;164(3):1170-1179. <i>Localization of multiple neurotransmitters in surgically derived specimens of human atrial ganglia.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/19747529/">PMID 19747529</a> · <a href="https://doi.org/10.1016/j.neuroscience.2009.09.001">doi:10.1016/j.neuroscience.2009.09.001</a></li>
+<li id="ref-3">Lázár E, Mauron R, Andrusivová Ž, et al. Nat Genet 2025;57(11):2756-2771. <i>Spatiotemporal gene expression and cellular dynamics of the developing human heart.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/41162788/">PMID 41162788</a> · <a href="https://doi.org/10.1038/s41588-025-02352-6">doi:10.1038/s41588-025-02352-6</a></li>
+<li id="ref-4">Litviňuková M, Talavera-López C, Maatz H, et al. Nature 2020;588(7838):466-472. <i>Cells of the adult human heart.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32971526/">PMID 32971526</a> · <a href="https://doi.org/10.1038/s41586-020-2797-4">doi:10.1038/s41586-020-2797-4</a></li>
+<li id="ref-5">Kanemaru K, Cranley J, Muraro D, et al. Nature 2023;619(7971):801-810. <i>Spatially resolved multiomics of human cardiac niches.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37438528/">PMID 37438528</a> · <a href="https://doi.org/10.1038/s41586-023-06311-1">doi:10.1038/s41586-023-06311-1</a></li>
+<li id="ref-6">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-7">Kameneva P, Artemov AV, Kastriti ME, et al. Nat Genet 2021;53(5):694-706. <i>Single-cell transcriptomics of human embryos identifies multiple sympathoblast lineages with potential implications for neuroblastoma origin.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33833454/">PMID 33833454</a> · <a href="https://doi.org/10.1038/s41588-021-00818-x">doi:10.1038/s41588-021-00818-x</a></li>
+<li id="ref-8">Bedoya-Reina OC, Li W, Arceo M, et al. Nat Commun 2021;12(1):5309. <i>Single-nuclei transcriptomes from human adrenal gland reveal distinct cellular identities of low and high-risk neuroblastoma tumors.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34493726/">PMID 34493726</a> · <a href="https://doi.org/10.1038/s41467-021-24870-7">doi:10.1038/s41467-021-24870-7</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Named the chromaffin cell as a look-alike.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

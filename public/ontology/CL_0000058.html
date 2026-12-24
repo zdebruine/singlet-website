@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>chondroblast (CL:0000058) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / chondroblast</p>
+<h1>chondroblast</h1>
+<div class="chips"><span class="chip id">CL:0000058</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.0</span></div>
+<p class="lead">A young cartilage-forming cell. It can still divide and has begun to make cartilage matrix, but it is not yet enclosed in it. It expresses SOX9 and starts to express cartilage matrix genes.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Can the chondroblast be separated from the chondrocyte by transcripts at all, or should they share one call?</li><li>Do datasets that use this label mean the embryonic stage, or do they use it for any young or dividing cartilage cell?</li><li>Are the atlas chondrocyte progenitors chondroblasts, or do they match the prechondroblast (CL:0007009)?</li><li>Mature chondrocytes hold more COL2A1 and ACAN than chondroblasts, so the core may rank them above the chondroblast. Would an upper bound on COL2A1 or a perichondrial gene help?</li><li>RUNX2 is also expressed in prehypertrophic and hypertrophic chondrocytes. Is it a fair exclusion for a cell on the cartilage path?</li></ul></div>
+<h2>What it is</h2>
+<p>Chondroblasts build cartilage. By definition they lie next to cartilage or in its outer sheath, and they are not yet buried in matrix. Once enclosed, the cell is called a chondrocyte. The difference is therefore one of position and stage.</p>
+<p>RNA data rarely use the name. One study of human embryonic long bones labelled a cluster as chondroblasts by its SOX9 expression<sup><a href="#ref-1">1</a></sup>. An atlas of the embryonic limb found the same path under other names. Progenitors with high SOX9 and low COL2A1 gave way to chondrocytes with high levels of both<sup><a href="#ref-2">2</a></sup>. The young stage is thus best described as high SOX9 with a rising matrix programme.</p>
+<p>Adult cartilage cells grown in their own matrix resume making cartilage molecules, much like embryonic chondroblasts<sup><a href="#ref-3">3</a></sup>.</p>
+<p>The evidence is thin. No source we read gives a gene that is specific to the chondroblast. The core below finds young cartilage-forming cells and will also accept many chondrocytes.</p>
+<h3>Function</h3><p>Produces the first cartilage matrix and gives rise to chondrocytes. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Location</b></td><td>Next to cartilage and not enclosed in matrix.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Lineage</b></td><td>The step between the mesenchymal progenitor and the chondrocyte.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>A SOX9-positive cluster in human embryonic long bone.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>Skeletogenic cell that is typically non-terminally differentiated, secretes an avascular, GAG rich matrix; is not buried in cartilage tissue matrix, retains the ability to divide, located adjacent to cartilage tissue (including within the perichondrium), and develops from prechondroblast (and thus prechondrogenic) cell.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">SOX9</td><td>High</td><td>The transcription factor that marks the cartilage lineage and names this cluster in human embryonic bone.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr><tr><td><b>Early cartilage matrix</b><br><span class="mono">COL2A1, COL9A1, ACAN</span></td><td>Moderate</td><td>Cartilage matrix genes. COL2A1 is low in progenitors and rises as the cell matures. The set separates the cell from other SOX9-positive lineages.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">SOX5</td><td>Moderate</td><td>Its regulatory activity rises as condensed mesenchyme commits to cartilage.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr><tr><td class="gene">SOX6</td><td>Moderate</td><td>Its regulatory activity rises as condensed mesenchyme commits to cartilage.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">COL10A1</td><td>Absent</td><td>Marks the late hypertrophic chondrocyte.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr><tr><td class="gene">RUNX2</td><td>Low</td><td>Marks bone-forming progenitors in the same tissue.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">SOX10</td><td>Absent</td><td>Absent from cartilage clusters. It marks Schwann cells, some of which express cartilage genes.</td><td><span class="ev"><a href="#claim-8">[8]</a> <a href="#claim-9">[9]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Position in tissue is lost when cells are dissociated, so RNA data alone cannot apply the classical definition. The stage is brief and mostly seen in embryonic samples. <span class="ev"></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>chondrocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000138">CL:0000138</a></h4><p><span class="k">Why</span><br>It is the next stage and shares SOX9 and the matrix genes. One study pools the two under the same marker.</p><p><span class="k">How it is separated</span><br>The chondrocyte is enclosed in matrix and has higher COL2A1. There is no sharp transcript border. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></p></div>
+<div class="card"><h4>preosteoblast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0007010">CL:0007010</a></h4><p><span class="k">Why</span><br>It comes from the same progenitor in embryonic long bone.</p><p><span class="k">How it is separated</span><br>The bone-forming progenitor expresses RUNX2. <span class="ev"><a href="#claim-7">[7]</a></span></p></div>
+<div class="card"><h4>Schwann cell precursor <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002375">CL:0002375</a></h4><p><span class="k">Why</span><br>Some embryonic Schwann lineage cells in cartilage express SOX9, COL9A1, ACAN and COL2A1.</p><p><span class="k">How it is separated</span><br>The Schwann lineage cell expresses MPZ and SOX10. Cartilage cells do not. <span class="ev"><a href="#claim-8">[8]</a> <a href="#claim-9">[9]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000058.yaml</span>, version 0.1.0.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>cartilage tissue</b> <span class=mono>UBERON:0002418</span>: At its surface and in the perichondrium.</li><li><b>limb</b> <span class=mono>UBERON:0002101</span>: Embryonic long bones are the main human source of data.</li></ul>
+<p><b>Stages.</b> embryonic; fetal</p>
+<p>Expected mainly before birth and wherever cartilage grows.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>connective tissue cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002320">CL:0002320</a></li><li>progenitor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0011026">CL:0011026</a></li></ul>
+<h3>Subtypes</h3><ul><li>ChondroPro1 <span class="chip">proposed</span>: Chondrocyte progenitor of the limb joints. Its match to the chondroblast is uncertain. <span class="ev"><a href="#claim-10">[10]</a></span></li><li>ChondroPro2 <span class="chip">proposed</span>: Chondrocyte progenitor of the skull base. Its match to the chondroblast is uncertain. <span class="ev"><a href="#claim-10">[10]</a></span></li></ul>
+<h3>Synonyms</h3><p>chrondoplast</p>
+<h3>Names used by authors</h3><ul><li>chondroblast <span class="src">(<a href="#ref-1">He 2021</a>, exact)</span></li><li>chondrocyte progenitor <span class="src">(<a href="#ref-2">Zhang 2024</a>, broader)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines the cell by matrix secretion, its position beside cartilage and its ability to divide.<blockquote>“secretes an avascular, GAG rich matrix; is not buried in cartilage tissue matrix, retains the ability to divide, located adjacent to cartilage tissue (including within the perichondrium)”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">SOX9-positive chondroblasts and chondrocytes form neighbouring clusters in human embryonic long bone.<blockquote>“OSR2+NOV+ perichondrial mesenchymal stromal cells (PMSCs, cluster 6), SOX9+ chondroblasts and chondrocytes (clusters 7 and 8)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">In the human embryonic limb, progenitors with high SOX9 and low COL2A1 are followed by chondrocytes high in both.<blockquote>“SOXlowCOL2A1lowPRRX1hi osteochondral progenitors and SOX9hiCOL2A1low chondrocyte progenitors gave way to three populations of SOX9hiCOL2A1hi chondrocytes”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Cartilage-forming cells of the human embryonic jaw express COL9A1 and ACAN.<blockquote>“chondrogenic cells (COL9A1+ and ACAN+)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">The step from condensed mesenchyme to committed chondrocytes goes with SOX5, SOX6 and SOX9 regulatory activity.<blockquote>“was associated with activity in SOX5, SOX6 and SOX9”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">COL10A1 marks hypertrophic chondrocytes in the human embryonic limb.<blockquote>“COL10A1+ hypertrophic chondrocytes (HCCs) mapped to the mid-diaphysis of the tibia”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">RUNX2 marks a separate cluster of bone-forming progenitors.<blockquote>“RUNX2+ osteoprogenitors (cluster 5)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Cartilage clusters of the human embryonic skeleton lack SOX10 and MPZ.<blockquote>“our chondrocyte clusters do not express SOX10 or MPZ”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Some embryonic Schwann cells express cartilage genes together with MPZ and SOX10.<blockquote>“chondrocyte (SOX9, COL9A1, ACAN and COL2A1) and classical Schwann cell markers (MPZ and SOX10”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">Two regional chondrocyte progenitors of the human embryo still express fibroblast genes.<blockquote>“ChondroPro1 and ChondroPro2 were enriched in appendicular joints and the skull base, respectively, and expressed fibroblast differentiation markers (POSTN, COL1A1, PRRX1 and TWIST1)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">He J, Yan J, Wang J, et al. Cell Res 2021;31(7):742-757. <i>Dissecting human embryonic skeletal stem cell ontogeny by single-cell transcriptomic and functional analyses.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33473154/">PMID 33473154</a> · <a href="https://doi.org/10.1038/s41422-021-00467-z">doi:10.1038/s41422-021-00467-z</a></li>
+<li id="ref-2">Zhang B, He P, Lawrence JEG, et al. Nature 2024;635(8039):668-678. <i>A human embryonic limb cell atlas resolved in space and time.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38057666/">PMID 38057666</a> · <a href="https://doi.org/10.1038/s41586-023-06806-x">doi:10.1038/s41586-023-06806-x</a></li>
+<li id="ref-3">Karlsen TA, Shahdadfar A, Brinchmann JE. Tissue Eng Part C Methods 2011;17(2):219-227. <i>Human primary articular chondrocytes, chondroblasts-like cells, and dedifferentiated chondrocytes: differences in gene, microRNA, and protein expression and phenotype.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/20799885/">PMID 20799885</a> · <a href="https://doi.org/10.1089/ten.tec.2010.0200">doi:10.1089/ten.tec.2010.0200</a></li>
+<li id="ref-4">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-5">Wang Z, Wang K, Yu Y, et al. Sci Adv 2025;11(1):eado7852. <i>Identification of human cranio-maxillofacial skeletal stem cells for mandibular development.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39742474/">PMID 39742474</a> · <a href="https://doi.org/10.1126/sciadv.ado7852">doi:10.1126/sciadv.ado7852</a></li>
+<li id="ref-6">To K, Fei L, Pett JP, et al. Nature 2024;635(8039):657-667. <i>A multi-omic atlas of human embryonic skeletal development.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39567793/">PMID 39567793</a> · <a href="https://doi.org/10.1038/s41586-024-08189-z">doi:10.1038/s41586-024-08189-z</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

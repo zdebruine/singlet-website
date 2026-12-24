@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>erythroid lineage cell (CL:0000764) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / erythroid lineage cell</p>
+<h1>erythroid lineage cell</h1>
+<div class="chips"><span class="chip id">CL:0000764</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">Any cell on the path that ends in the red blood cell, from the first committed progenitor to the mature erythrocyte. Most of these cells are recognised by haemoglobin genes. The earliest ones are recognised by regulators such as KLF1.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Erythroid progenitor genes such as KLF1 are enriched in the megakaryocyte-erythroid progenitor gate, so the early border of the lineage is not sharp.</li><li>What globin level separates an erythroid cell from a droplet with leaked globin RNA must be set from atlas data.</li><li>Cells before the globin rise express only KLF1 from the required set. Should the set include early genes such as GATA1, or be split into early and late rules of which one must be met?</li><li>Ambient globin RNA can meet the set in non-erythroid cells, so should at least one gene other than a globin be required?</li></ul></div>
+<h2>What it is</h2>
+<p>Red blood cells carry oxygen. This term covers the whole line that makes them, including the mature cell<sup><a href="#ref-1">1</a></sup>. The line starts with progenitors that look like other blood progenitors. It passes through erythroblasts that fill with haemoglobin and ends with cells that have no nucleus.</p>
+<p>The shared programme is the building of a haemoglobin-filled cell. Erythroid cells express globin genes, the haem synthesis gene ALAS2 and the membrane protein gene GYPA<sup><a href="#ref-2">2</a></sup>. HBB marks the lineage in adult bone marrow<sup><a href="#ref-3">3</a></sup>. The regulator KLF1 marks the earliest committed cells<sup><a href="#ref-4">4</a></sup>. It drives the genes needed to build the red cell<sup><a href="#ref-5">5</a></sup>.</p>
+<p>No single gene marks every stage, so the definition uses a set.</p>
+<h3>Function</h3><p>The lineage builds red blood cells, which hold haemoglobin. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-4">[4]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Lineage</b></td><td>Defined by the path that leads to the erythrocyte.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Shared globin, haem and red cell membrane genes, controlled by KLF1.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A immature or mature cell in the lineage leading to and including erythrocytes.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>erythroid programme</b><br><span class="mono">HBB, HBA1, HBA2, HBG1, GYPA, ALAS2, KLF1</span></td><td>High</td><td>Covers all stages. KLF1 carries the early end, and the globin genes carry the late end. HBB is the adult beta-type globin and HBG1 a fetal one.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-5">[5]</a> <a href="#claim-6">[6]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">AHSP</td><td>High</td><td>Haemoglobin chaperone gene. Its expression depends on KLF1 in human erythroblasts.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><p class="src">None listed.</p>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Globin RNA leaks from broken red cells into many droplets. A low globin count alone is therefore not evidence of an erythroid cell. Mature erythrocytes hold little RNA and are often removed by gene count filters. Early progenitors have little globin and rest on KLF1. <span class="ev"></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>megakaryocyte-erythroid progenitor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000050">CL:0000050</a></h4><p><span class="k">Why</span><br>It is the stage just before and already has some KLF1.</p><p><span class="k">How it is separated</span><br>It still has megakaryocyte potential. The classical sorting gate overlaps with committed erythroid progenitors, so KLF1 alone does not separate them. Rising globin and GYPA do. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-2">[2]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000764.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>bone marrow</b> <span class=mono>UBERON:0002371</span>: Main adult site.</li><li><b>liver</b> <span class=mono>UBERON:0002107</span>: Main fetal site in the second trimester.</li><li><b>blood</b> <span class=mono>UBERON:0000178</span>: Reticulocytes and erythrocytes.</li><li><b>umbilical cord blood</b> <span class=mono>UBERON:0012168</span>: Erythroid progenitors are present (<a href="#ref-4">Zheng 2018</a>).</li><li><b>yolk sac</b> <span class=mono>UBERON:0001040</span>: Early embryonic site.</li><li><b>skin of body</b> <span class=mono>UBERON:0002097</span>: Reported as a site of red cell formation in the fetus.</li></ul>
+<p><b>Stages.</b> embryonic; fetal; adult</p>
+<p>Mature red cells are found in any tissue sample that contains blood.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>myeloid cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000763">CL:0000763</a></li></ul>
+<h3>Subtypes</h3><ul><li>erythroblast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000765">CL:0000765</a>: KLF1 controls its globin, AHSP and haem synthesis genes. <span class="ev"><a href="#claim-4">[4]</a></span></li><li>erythrocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000232">CL:0000232</a> <span class="ev"></span></li><li>erythroid progenitor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000038">CL:0000038</a>: Recognised by KLF1 and GATA1 before globin is high. <span class="ev"><a href="#claim-3">[3]</a></span></li><li>proerythroblast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000547">CL:0000547</a> <span class="ev"></span></li><li>reticulocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000558">CL:0000558</a> <span class="ev"></span></li></ul>
+<h3>Synonyms</h3><p>erythropoietic cell</p>
+<h3>Names used by authors</h3><ul><li>erythroid cells <span class="src">(<a href="#ref-2">Ranzoni 2021</a>, narrower)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The term covers immature and mature cells of the lineage and includes erythrocytes.<blockquote>“A immature or mature cell in the lineage leading to and including erythrocytes.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Human fetal erythroid cells express HBG1, HBA1, GYPA and ALAS2.<blockquote>“erythroid cells (expressing HBG1, HBA1, GYPA, and ALAS2)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Erythroid progenitors in cord blood are marked by GATA1, CD36 and KLF1, and their genes are enriched in the classical megakaryocyte-erythroid progenitor gate.<blockquote>“cluster 3 (C3) was characterized by erythroid fate regulators and markers GATA1, CD36, and KLF1 (Pevny et al, 1991; van Schravendijk et al, 1992) and the entire set of markers we identified in C3 were highly enriched for expression in the MEP reference microarray profiles”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">In human erythroblasts KLF1 controls globin, AHSP, haem synthesis and other red cell genes.<blockquote>“human KLF1 acts like mouse Klf1 to coordinate expression of many genes required to build a red cell including those encoding globins, cytoskeletal components, AHSP, heme synthesis enzymes”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">HBB was used as the lineage-defining gene of erythroid cells in an adult bone marrow map.<blockquote>“Representative gene expression maps of lineage defining genes (PLEK, Meg; HBB, E; MPO, G; SPIB, DC;”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Nearly all single human red cells outside the fetal haemoglobin cluster carry HBA2 and HBB transcripts.<blockquote>“Other than F cells, almost all remaining RBC express both HBA2 and HBB”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Ranzoni AM, Tangherloni A, Berest I, et al. Cell Stem Cell 2021;28(3):472-487.e7. <i>Integrative Single-Cell RNA-Seq and ATAC-Seq Analysis of Human Developmental Hematopoiesis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33352111/">PMID 33352111</a> · <a href="https://doi.org/10.1016/j.stem.2020.11.015">doi:10.1016/j.stem.2020.11.015</a></li>
+<li id="ref-3">Pellin D, Loperfido M, Baricordi C, et al. Nat Commun 2019;10(1):2395. <i>A comprehensive single cell transcriptional landscape of human hematopoietic progenitors.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31160568/">PMID 31160568</a> · <a href="https://doi.org/10.1038/s41467-019-10291-0">doi:10.1038/s41467-019-10291-0</a></li>
+<li id="ref-4">Zheng S, Papalexi E, Butler A, et al. Mol Syst Biol 2018;14(3):e8041. <i>Molecular transitions in early progenitors during human cord blood hematopoiesis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/29545397/">PMID 29545397</a> · <a href="https://doi.org/10.15252/msb.20178041">doi:10.15252/msb.20178041</a></li>
+<li id="ref-5">Magor GW, Tallack MR, Gillinder KR, et al. Blood 2015;125(15):2405-2417. <i>KLF1-null neonates display hydrops fetalis and a deranged erythroid transcriptome.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/25724378/">PMID 25724378</a> · <a href="https://doi.org/10.1182/blood-2014-08-590968">doi:10.1182/blood-2014-08-590968</a></li>
+<li id="ref-6">Jain V, Yang WH, Wu J, et al. Front Physiol 2022;13:828700. <i>Single Cell RNA-Seq Analysis of Human Red Cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35514346/">PMID 35514346</a> · <a href="https://doi.org/10.3389/fphys.2022.828700">doi:10.3389/fphys.2022.828700</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Added HBA2 to the erythroid gene set with a claim from single red cells.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

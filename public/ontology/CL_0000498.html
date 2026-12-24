@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>inhibitory interneuron (CL:0000498) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / inhibitory interneuron</p>
+<h1>inhibitory interneuron</h1>
+<div class="chips"><span class="chip id">CL:0000498</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">An interneuron that reduces the activity of the neurons it contacts. Most members release GABA and some release glycine. The term groups cells by their effect and holds many unrelated types from cortex, cerebellum, retina and spinal cord.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Should this term be scored as a roll-up of its children, since its panel also accepts inhibitory projection neurons?</li><li>The printed Cell Ontology definition describes interneurons in general and never mentions inhibition. Should it be reported upstream?</li><li>Glycinergic interneurons have no Cell Ontology child here. Should one be proposed?</li><li>Glycinergic amacrine cells were identified by SLC6A9 in human retina. Do they express SLC32A1 or SLC6A5 at a level that passes the required set?</li></ul></div>
+<h2>What it is</h2>
+<p>An interneuron passes signals between other neurons. This term covers those that inhibit. It is a grouping by function and not a single lineage.</p>
+<p>What the members share is the ability to make or load an inhibitory transmitter. Human cortical types express GAD1, which makes GABA<sup><a href="#ref-1">1</a></sup>. Inhibitory neurons of the human spinal cord and cerebellum are found by GAD genes or by the glycine transporter gene SLC6A5, and many spinal populations have both<sup><a href="#ref-2">2</a>,<a href="#ref-3">3</a></sup>. Some amacrine cells of the retina use glycine<sup><a href="#ref-4">4</a></sup>.</p>
+<p>The same genes are found in inhibitory neurons with long axons, such as those of the striatum. RNA does not show the axon, so these genes alone do not prove that a cell is an interneuron.</p>
+<h3>Function</h3><p>Inhibits other neurons within its circuit, by releasing GABA, glycine or both. The members differ in which cells they contact. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a> <a href="#claim-4">[4]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Function</b></td><td>Defined by a place between other neurons in a pathway and by inhibitory action. The printed definition describes interneurons in general and leaves inhibition to the name.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Human atlases select inhibitory neurons by GAD1, GAD2, SLC32A1 or SLC6A5.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>An interneuron (also called relay neuron, association neuron or local circuit neuron) is a multipolar neuron which connects afferent neurons and efferent neurons in neural pathways. Like motor neurons, interneuron cell bodies are always located in the central nervous system (CNS).</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>inhibitory transmitter set</b><br><span class="mono">GAD1, GAD2, SLC32A1, SLC6A5</span></td><td>High</td><td>GAD1 and GAD2 make GABA. SLC6A5 is the glycine transporter of glycinergic neurons. SLC32A1 loads both transmitters into vesicles and was used with the others to select inhibitory neurons of human cerebellum. Scored as a set because members use GABA, glycine or both.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><p class="src">None listed.</p>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">SLC17A7</td><td>Low</td><td>Vesicular glutamate transporter of the excitatory neuron types of human cortex.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr><tr><td class="gene">SLC17A6</td><td>Low</td><td>Vesicular glutamate transporter that defines the glutamatergic populations of human spinal cord.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The GAD genes are well detected in cortical nuclei. The limit is specificity. The panel reads inhibitory transmitter use and cannot show whether the axon is local, so inhibitory projection neurons will also pass. Purely glycinergic cells rest on SLC32A1 and SLC6A5 and are easier to miss. The last two sentences are a curator note. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>medium spiny neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:1001474">CL:1001474</a></h4><p><span class="k">Why</span><br>The main neuron of the striatum. It is GABAergic and passes the required set.</p><p><span class="k">How it is separated</span><br>It is a projection neuron. Human striatal studies remove it by PPP1R1B, DRD1 and DRD2 before interneurons are classified. <span class="ev"><a href="#claim-6">[6]</a></span></p></div>
+<div class="card"><h4>Purkinje cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000121">CL:0000121</a></h4><p><span class="k">Why</span><br>An inhibitory neuron of the cerebellar cortex. It expresses GAD1 and passes the required set.</p><p><span class="k">How it is separated</span><br>It is the output neuron of the cerebellar cortex and not an interneuron. In adult primate cerebellum, ALDOC and CALB1 annotate Purkinje cells and SORCS3 annotates the other inhibitory neurons. <span class="ev"><a href="#claim-7">[7]</a> <a href="#claim-8">[8]</a> <a href="#claim-9">[9]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000498.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>cerebral cortex</b> <span class=mono>UBERON:0000956</span>: GABAergic types.</li><li><b>spinal cord</b> <span class=mono>UBERON:0002240</span>: GABAergic, glycinergic and mixed populations (<a href="#ref-2">Yadav 2023</a>).</li><li><b>cerebellum</b> <span class=mono>UBERON:0002037</span>: GABAergic, glycinergic and mixed types (<a href="#ref-3">Schilling K. Cerebellum 2025;24(2):55. 2025</a>).</li><li><b>retina</b> <span class=mono>UBERON:0000966</span>: GABAergic and glycinergic amacrine cells (<a href="#ref-4">Yan 2020</a>).</li><li><b>striatum</b> <span class=mono>UBERON:0002435</span>: GABAergic interneurons, a minority of striatal neurons.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>The only child in the Cell Ontology is the GABAergic interneuron. Glycinergic interneurons belong here by meaning but have no child term. The Cell Ontology text says that interneurons are always in the central nervous system, which does not fit its own term for ganglion interneurons.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>interneuron (sensu lato) <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000099">CL:0000099</a></li></ul>
+<h3>Subtypes</h3><ul><li>GABAergic interneuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0011005">CL:0011005</a>: The large majority of the described members. <span class="ev"><a href="#claim-2">[2]</a></span></li><li>glycinergic interneuron (such as glycinergic amacrine cells) <span class="chip">proposed</span>: The Cell Ontology has a glycinergic amacrine cell (CL:4030028) and a glycinergic neuron (CL:1001509) but places neither under this term. <span class="ev"><a href="#claim-5">[5]</a></span></li></ul>
+<h3>Names used by authors</h3><ul><li>inhibitory neuron types (GAD1) <span class="src">(<a href="#ref-1">Hodge 2019</a>, narrower)</span></li><li>GABA/glycinergic populations <span class="src">(<a href="#ref-2">Yadav 2023</a>, narrower)</span></li><li>putative glycinergic amacrine cell types <span class="src">(<a href="#ref-4">Yan 2020</a>, narrower)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology describes interneurons as neurons that connect afferent and efferent neurons in neural pathways.<blockquote>“An interneuron (also called relay neuron, association neuron or local circuit neuron) is a multipolar neuron which connects afferent neurons and efferent neurons in neural pathways.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">In human middle temporal gyrus all inhibitory neuron types express GAD1 and all excitatory neuron types express SLC17A7.<blockquote>“45 inhibitory neuron types that express the GABAergic interneuron marker GAD1, 24 excitatory neuron types that express the vesicular glutamate transporter SLC17A7”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">In adult human spinal cord, glutamatergic populations were defined by SLC17A6, and GABA/glycinergic populations by GAD1, GAD2, PAX2 and SLC6A5.<blockquote>“identifying 19 glutamatergic (defined by the expression of SLC17A6), and 14 GABA/glycinergic populations (defined by expression of GAD1, GAD2, PAX2, and SLC6A5)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Inhibitory neurons of adult human cerebellum were isolated by GAD2, SLC32A1 or SLC6A5, established markers of GABAergic and glycinergic neurons.<blockquote>“were isolated based on the expression of established marker genes for GABAergic and/or glycinergic neurons (GAD2 and/or SLC32A1 and/or SLC6A5)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Human retina holds 16 putative GABAergic and 8 putative glycinergic amacrine cell types.<blockquote>“we identified 16 putative GABAergic and 8 putative glycinergic amacrine cell types among a total of 25 types”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Human striatal interneurons were selected by GAD1, GAD2 or CHAT after medium spiny neurons (PPP1R1B, DRD1, DRD2) and excitatory neurons (SLC17A7) were removed.<blockquote>“MSNs (PPP1R1B, DRD1, DRD2), and excitatory neurons (SLC17A7)—and selected positively for nuclei expressing GAD1 and/or GAD2 and/or CHAT”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">The Cell Ontology describes the Purkinje cell as an inhibitory neuron and the sole output neuron of the cerebellar cortex.<blockquote>“An inhibitory neuron and the sole output neuron of the cerebellar cortex”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-8">In adult human brain, inhibitory cortical neurons and Purkinje neurons share expression of GAD1.<blockquote>“Inhibitory (In) and Purk neurons, marked by shared expression of GAD1”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">In adult cerebellar cortex of human and three other primates, Purkinje cells were annotated by ALDOC and CALB1, and inhibitory neurons by GAD1, GAD2 and SORCS3.<blockquote>“Purkinje cells (ALDOC and CALB1), inhibitory neurons (GAD1, GAD2, and SORCS3)”</blockquote><span class="src">Human and mouse evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Hodge RD, Bakken TE, Miller JA, et al. Nature 2019;573(7772):61-68. <i>Conserved cell types with divergent features in human versus mouse cortex.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31435019/">PMID 31435019</a> · <a href="https://doi.org/10.1038/s41586-019-1506-7">doi:10.1038/s41586-019-1506-7</a></li>
+<li id="ref-2">Yadav A, Matson KJE, Li L, et al. Neuron 2023;111(3):328-344.e7. <i>A cellular taxonomy of the adult human spinal cord.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36731429/">PMID 36731429</a> · <a href="https://doi.org/10.1016/j.neuron.2023.01.007">doi:10.1016/j.neuron.2023.01.007</a></li>
+<li id="ref-3">Schilling K. Cerebellum 2025;24(2):55. <i>A Gene-Expression Based Comparison of Murine and Human Inhibitory Interneurons in the Cerebellar Cortex and Nuclei.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/40019676/">PMID 40019676</a> · <a href="https://doi.org/10.1007/s12311-025-01809-y">doi:10.1007/s12311-025-01809-y</a></li>
+<li id="ref-4">Yan W, Peng YR, van Zyl T, et al. Sci Rep 2020;10(1):9802. <i>Cell Atlas of The Human Fovea and Peripheral Retina.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32555229/">PMID 32555229</a> · <a href="https://doi.org/10.1038/s41598-020-66092-9">doi:10.1038/s41598-020-66092-9</a></li>
+<li id="ref-5">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-6">Garma LD, Harder L, Barba-Reyes JM, et al. Nat Commun 2024;15(1):6164. <i>Interneuron diversity in the human dorsal striatum.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39039043/">PMID 39039043</a> · <a href="https://doi.org/10.1038/s41467-024-50414-w">doi:10.1038/s41467-024-50414-w</a></li>
+<li id="ref-7">Lake BB, Chen S, Sos BC, et al. Nat Biotechnol 2018;36(1):70-80. <i>Integrative single-cell analysis of transcriptional and epigenetic states in the human adult brain.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/29227469/">PMID 29227469</a> · <a href="https://doi.org/10.1038/nbt.4038">doi:10.1038/nbt.4038</a></li>
+<li id="ref-8">Kim SK, Cherskov A, Sindhwani A, et al. Cell 2026;189(6):1802-1819.e28. <i>Human-specific features of the cerebellum and ZP2-regulated synapse development.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/41819103/">PMID 41819103</a> · <a href="https://doi.org/10.1016/j.cell.2026.02.014">doi:10.1016/j.cell.2026.02.014</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied review points. Added SLC32A1 to the required set and named the Purkinje cell as a look-alike.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

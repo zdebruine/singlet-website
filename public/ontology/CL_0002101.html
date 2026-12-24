@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>CD38-positive naive B cell (CL:0002101) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / CD38-positive naive B cell</p>
+<h1>CD38-positive naive B cell</h1>
+<div class="chips"><span class="chip id">CL:0002101</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A naive B cell that carries the surface protein CD38. It makes IgM and IgD, lacks CD27 and has not yet met its antigen. In adult blood it is the larger part of the naive B cells.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Is this a distinct cell type, or one part of a continuous range of CD38 on naive B cells?</li><li>Can it be called at all in RNA data without surface protein? The parent term may be the finest safe call.</li><li>Should CD38-high cells be excluded? The Cell Ontology entry sets no upper limit, so transitional and pre-germinal centre cells can fall inside it.</li><li>Bulk expression data exist for sorted CD38-positive and CD38-negative IgD-positive B cells (<a href="#ref-6">Inamo 2020</a>). A direct comparison of the two in healthy donors was not found in the text read.</li></ul></div>
+<h2>What it is</h2>
+<p>Naive B cells circulate and wait for antigen. This type is the part of them that stains for CD38, a surface enzyme that can also act as a signalling partner of mature B cells<sup><a href="#ref-1">1</a></sup>.</p>
+<p>CD38 is not an on or off mark in this lineage. Among IgD-positive, CD27-negative blood B cells it is highest in transitional cells, the stage just before the naive cell. In one study of 15 healthy adults, about 58 percent of the IgD-positive, CD27-negative blood B cells were CD38-positive, about 38 percent were negative and about 5 percent were high<sup><a href="#ref-2">2</a></sup>. The cut between the groups is set by the gate.</p>
+<p>The definition rests on protein. In RNA data the cell shows the general naive programme, with TCL1A<sup><a href="#ref-3">3</a></sup> and with IL4R and FCER2<sup><a href="#ref-4">4</a></sup>. The CD38 transcript falls as transitional cells become naive and then memory cells<sup><a href="#ref-3">3</a></sup>. No separate RNA programme was found for the CD38-positive part in the papers read here. CD38-positive and CD38-negative cells also behaved alike in a calcium signalling test<sup><a href="#ref-2">2</a></sup>. The label may therefore mark a level of one protein more than a distinct cell type.</p>
+<h3>Function</h3><p>Waits in a resting state for its antigen. CD38 on mature B cells can act as a co-receptor that adds to activation signals. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-11">[11]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Surface protein</b></td><td>Positive for CD38, IgD and IgM and negative for CD27. This is the only evidence that separates it from other naive B cells.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>The programme of naive B cells in general. It is not specific to the CD38-positive part.</td><td><span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A CD38-positive naive B cell is a mature B cell that has the phenotype CD38-positive, surface IgD-positive, surface IgM-positive, and CD27-negative, and that has not yet been activated by antigen in the periphery.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">MS4A1</td><td>High</td><td>Encodes CD20 and anchors the call in the B cell lineage.</td><td><span class="ev"><a href="#claim-7">[7]</a> <a href="#claim-8">[8]</a></span></td></tr><tr><td><b>naive B programme</b><br><span class="mono">TCL1A, IL4R, FCER2</span></td><td>High</td><td>The same set as in the parent term. Each gene marked naive B cells in single-cell data of human blood.</td><td><span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">CD38</td><td>Moderate</td><td>Names the type. The transcript falls along the path from transitional to memory cells, so naive cells hold less than transitional cells. A zero count does not show that the protein is absent, so it is not required.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr><tr><td class="gene">IGHD</td><td>High</td><td>Naive cells make IgD with IgM. Some unswitched memory cells do too.</td><td><span class="ev"><a href="#claim-9">[9]</a></span></td></tr><tr><td class="gene">IGHM</td><td>High</td><td>Naive cells have not switched class.</td><td><span class="ev"><a href="#claim-9">[9]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">CD27</td><td>Low</td><td>The type is CD27-negative by antibody. Dropout is common, so a zero count is weak evidence.<br><span class="tag">Protein evidence only</span> <span class="src">The transcript may not follow the protein. It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>RNA alone is unlikely to separate this type from the rest of the naive B cells. The difference is the level of one surface protein, and the CD38 transcript changes gradually. Surface protein data from the same cells, as in CITE-seq, are needed. Without them the call should stop at naive B cell. The required features are the same as in the parent term, so CD38-negative naive cells and transitional cells can meet them too. CD38-high transitional cells blend into the CD38-positive naive cells even by flow cytometry. <span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-10">[10]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>CD38-negative naive B cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002102">CL:0002102</a></h4><p><span class="k">Why</span><br>It shares IgD, IgM and the lack of CD27. The two behaved alike in a calcium signalling test.</p><p><span class="k">How it is separated</span><br>Only by surface CD38. No reliable RNA difference was found in the papers read. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></p></div>
+<div class="card"><h4>transitional stage B cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000818">CL:0000818</a></h4><p><span class="k">Why</span><br>It is IgD-positive and CD27-negative with even more CD38, and the two groups merge on a flow cytometry plot.</p><p><span class="k">How it is separated</span><br>Transitional cells carry more surface CD38 and more TCL1A transcript than naive cells. <span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-10">[10]</a></span></p></div>
+<div class="card"><h4>pre-germinal centre B cell (IgD-positive, CD38-high)</h4><p><span class="k">Why</span><br>Both are IgD-positive and CD38-positive.</p><p><span class="k">How it is separated</span><br>The pre-germinal centre gate takes the cells with high CD38. This type has a middle level. <span class="ev"><a href="#claim-2">[2]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0002101.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>blood</b> <span class=mono>UBERON:0000178</span>: The larger part of IgD-positive, CD27-negative B cells in adults (<a href="#ref-2">Temesfői 2026</a>).</li><li><b>tonsil</b> <span class=mono>UBERON:0002372</span>: Expected, because naive B cells are common there. Not measured in the sources read.</li><li><b>spleen</b> <span class=mono>UBERON:0002106</span>: Expected, because naive B cells are common there. Not measured in the sources read.</li></ul>
+<p><b>Stages.</b> paediatric; adult</p>
+<p>The share depends on the CD38 gate and on how transitional cells are removed.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>naive B cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000788">CL:0000788</a></li></ul>
+<h3>Synonyms</h3><p>CD38+ naive B cell, CD38+ naive B lymphocyte, CD38+ naive B-cell, CD38+ naive B-lymphocyte, CD38-positive naive B lymphocyte, CD38-positive naive B-cell, CD38-positive naive B-lymphocyte</p>
+<h3>Names used by authors</h3><ul><li>naive B cells <span class="src">(<a href="#ref-6">Inamo 2020</a>, exact)</span></li><li>CD38+ (naive and transitional compartment) <span class="src">(<a href="#ref-2">Temesfői 2026</a>, broader)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines the type as a mature B cell with CD38, surface IgD and surface IgM and without CD27 that antigen has not activated.<blockquote>“A CD38-positive naive B cell is a mature B cell that has the phenotype CD38-positive, surface IgD-positive, surface IgM-positive, and CD27-negative, and that has not yet been activated by antigen in the periphery.”</blockquote><span class="src">Human and mouse evidence. Protein measured. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">A study of blood B cells sorted CD38-positive, IgD-positive cells as naive B cells, apart from CD38-negative Bm1 cells and CD38-high pre-germinal centre cells.<blockquote>“CD38−IgD+ (Bm1), CD38+IgD+ (naive B cells), CD38highIgD+ (pre-germinal centre B cells) and CD38±IgD− (memory B cells)”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-6">reference 6</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Among IgD-positive, CD27-negative blood B cells of healthy people, about 58 percent were CD38-positive, 38 percent CD38-negative and 5 percent CD38-high.<blockquote>“CD38+ (58.20% [52.68; 63.63]) &gt;CD38− (37.50% [30.88; 41.63]) &gt;CD38high (4.94% [4.29; 5.24])”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">CD38-positive and CD38-negative cells of the naive and transitional compartment grouped together in a calcium signalling test, with low resting calcium.<blockquote>“Naïve and transitional CD38− and CD38+ cells (depicted in orange) are positioned distantly from the other two clusters, exhibit reduced basal Ca2+ levels, require a stronger stimulus”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">In single-cell RNA data of blood B cells, CD38 and TCL1A transcripts are lost along the path from transitional to naive to memory cells.<blockquote>“In branch 1 the clear direction of development was transitional to naïve to memory and markers such as CD38 and TCL1A are lost in the progression”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">In sorted blood B cells, TCL1A is high in transitional cells, present in naive cells and absent in all others.<blockquote>“Transitional and Naive cells are best distinguished from other B cells by expression of TCL1A, higher in transitional, present in Naive and absent in all other cells.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">The naive cluster of MS4A1-positive blood B cells was marked by FCER2, CCR7 and IL4R.<blockquote>“UMAP analysis further clustered MS4A1+ B cells into 4 populations: FCER2+CCR7+IL4R+ naïve (NAV)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">In sorted blood B cells, the CD20 transcript was a more reliable B cell marker than the CD19 transcript.<blockquote>“only 34.4% percent of cells had CD19+ in the transcriptome, CD20 proving to be a much more reliable B cell marker in the transcriptome”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Sequenced receptor transcripts of naive B cells across human tissues were mainly IgM and IgD.<blockquote>“As expected, naive B cells mainly showed a subclass preference for IgM and IgD.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">CD38-high transitional cells are not clearly separated from CD38-positive naive cells by flow cytometry.<blockquote>“The CD38high transitional cells do not separate from the naïve CD38+ cells so clearly”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">CD38 acts as a co-receptor in mature B cells of healthy people.<blockquote>“human CD38 plays a key role as a co-receptor in mature B cells from normal individuals”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Funaro A, Morra M, Calosso L, et al. Tissue Antigens 1997;49(1):7-15. <i>Role of the human CD38 molecule in B cell activation and proliferation.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/9027959/">PMID 9027959</a> · <a href="https://doi.org/10.1111/j.1399-0039.1997.tb02703.x">doi:10.1111/j.1399-0039.1997.tb02703.x</a></li>
+<li id="ref-2">Temesfői V, Kaltenecker P, Nörenberg A, et al. J Immunol Res 2026;2026(1):e1377217. <i>Linking CD38 Cell Surface Expression to the Unique Calcium Flux Properties in Human Peripheral B Lymphocytes Following anti-IgM and anti-IgG Stimulation.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/42658013/">PMID 42658013</a> · <a href="https://doi.org/10.1155/jimr/1377217">doi:10.1155/jimr/1377217</a></li>
+<li id="ref-3">Stewart A, Ng JC, Wallis G, et al. Front Immunol 2021;12:602539. <i>Single-Cell Transcriptomic Analyses Define Distinct Peripheral B Cell Subsets and Discrete Development Pathways.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33815362/">PMID 33815362</a> · <a href="https://doi.org/10.3389/fimmu.2021.602539">doi:10.3389/fimmu.2021.602539</a></li>
+<li id="ref-4">Mountz JD, Gao M, Ponder DM, et al. Clin Immunol 2022;244:109130. <i>IL-4 receptor blockade is a global repressor of naïve B cell development and responses in a dupilumab-treated patient.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36189576/">PMID 36189576</a> · <a href="https://doi.org/10.1016/j.clim.2022.109130">doi:10.1016/j.clim.2022.109130</a></li>
+<li id="ref-5">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-6">Inamo J, Suzuki K, Takeshita M, et al. Arthritis Res Ther 2020;22(1):153. <i>Identification of novel genes associated with dysregulation of B cells in patients with primary Sjögren&#x27;s syndrome.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32571405/">PMID 32571405</a> · <a href="https://doi.org/10.1186/s13075-020-02248-2">doi:10.1186/s13075-020-02248-2</a></li>
+<li id="ref-7">Domínguez Conde C, Xu C, Jarvis LB, et al. Science 2022;376(6594):eabl5197. <i>Cross-tissue immune cell analysis reveals tissue-specific features in humans.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35549406/">PMID 35549406</a> · <a href="https://doi.org/10.1126/science.abl5197">doi:10.1126/science.abl5197</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied the review: limited the CD38 ranking to IgD-positive, CD27-negative cells and stated that the required features do not separate the type from its parent.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

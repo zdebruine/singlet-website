@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>CD22-positive, CD38-low small pre-B cell (CL:0002053) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / CD22-positive, CD38-low small pre-B cell</p>
+<h1>CD22-positive, CD38-low small pre-B cell</h1>
+<div class="chips"><span class="chip id">CL:0002053</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A small, resting B-cell precursor that is building its antibody light chain and has CD22 and little CD38 on its surface. It is a flow cytometry definition. The literature on this exact population is thin.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Which study first defined this population? No primary source was found.</li><li>Is the subset distinct from the rest of the small pre-B cells in RNA data, or should it be scored with its parent?</li><li>How does low CD38 fit with the CD38 expression reported for human pre-B cells?</li><li>RAG genes are required at a low level, which is hard to tell from dropout. Should they be supporting instead?</li></ul></div>
+<h2>What it is</h2>
+<p>Small pre-B cells are resting precursors in the bone marrow. They rearrange the genes for the antibody light chain<sup><a href="#ref-1">1</a></sup>. This term names the part of them with CD22 and low CD38 on the surface.</p>
+<p>The Cell Ontology notes that RAG expression may be falling in this cell. This suggests a late small pre-B cell that is close to finishing its light chain. No study was found that sorted this population and measured its RNA. The genes below are therefore those of human small pre-B cells in general.</p>
+<p>Two findings do not fit easily. Human fetal pre-B cells express CD38 transcript<sup><a href="#ref-2">2</a></sup>, and a flow cytometry scheme gates small pre-B cells as CD38-positive<sup><a href="#ref-3">3</a></sup>. An early marrow study saw CD22 reach the surface only when CD10 was lost, which is after the precursor stages<sup><a href="#ref-4">4</a></sup>.</p>
+<h3>Function</h3><p>As a small pre-B cell, it rearranges the immunoglobulin light chain genes. No function specific to this subset is known. <span class="ev"><a href="#claim-2">[2]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Surface protein</b></td><td>CD22 with low CD38. Other human studies do not match both markers.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A small pre-B cell that is CD22-positive and CD38-low.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>B-lineage set</b><br><span class="mono">CD79A, CD79B, CD19</span></td><td>Moderate</td><td>Places the cell in the B lineage. CD79B was found in single sorted precursors, and CD19 is raised in human pre-B cells.</td><td><span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-6">[6]</a> <a href="#claim-7">[7]</a></span></td></tr><tr><td><b>recombinase set</b><br><span class="mono">RAG1, RAG2</span></td><td>Low</td><td>Measured in small pre-B cells as a group. The level may be falling in this subset.</td><td><span class="ev"><a href="#claim-8">[8]</a> <a href="#claim-9">[9]</a> <a href="#claim-10">[10]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>light chain constant region set</b><br><span class="mono">IGKC, IGLC2, IGLC3</span></td><td>Moderate</td><td>Small pre-B clusters express kappa or lambda transcripts. Ambient antibody RNA can add false counts.</td><td><span class="ev"><a href="#claim-11">[11]</a> <a href="#claim-8">[8]</a></span></td></tr><tr><td class="gene">CD22</td><td>Moderate</td><td>Defines the term as a surface protein. Its transcript was not measured in this subset.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td class="gene">CD38</td><td>Low</td><td>Low on the surface by definition. The transcript level in this subset is unknown.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">MKI67</td><td>Absent</td><td>Small pre-B cells are resting.</td><td><span class="ev"><a href="#claim-12">[12]</a></span></td></tr><tr><td class="gene">DNTT</td><td>Absent</td><td>Confined to earlier, CD34-positive precursors, which also express the RAG genes.</td><td><span class="ev"><a href="#claim-14">[14]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The subset is defined by two surface proteins, and one of them by its level. RNA data alone probably cannot separate it from other small pre-B cells. Data with antibody tags for CD22 and CD38 would be needed. RAG1 transcript was found in only half of single small precursors. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-9">[9]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>immature B cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000816">CL:0000816</a></h4><p><span class="k">Why</span><br>It is the next stage, and it also expresses light chain genes.</p><p><span class="k">How it is separated</span><br>IgM on the surface marks the immature cell. In fetal lung its MS4A1 and IGHM transcripts are high. <span class="ev"><a href="#claim-13">[13]</a></span></p></div>
+<div class="card"><h4>small pre-B-II cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000954">CL:0000954</a></h4><p><span class="k">Why</span><br>It is the parent type. Its other members share the stage and the genes listed here.</p><p><span class="k">How it is separated</span><br>Only by surface protein. This subset has CD22 and low CD38, while a flow cytometry scheme gates small pre-B cells as CD38-positive. No transcript is known to separate them. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-3">[3]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0002053.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>bone marrow</b> <span class=mono>UBERON:0002371</span>: The main site after birth.</li></ul>
+<p><b>Stages.</b> paediatric; adult</p>
+<p>The subset has not been mapped by tissue. Bone marrow is expected because small pre-B cells reside there.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>small pre-B-II cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000954">CL:0000954</a></li></ul>
+<h3>Synonyms</h3><p>small pre-B cell</p>
+<h3>Names used by authors</h3><ul><li>small pre-B <span class="src">(<a href="#ref-8">Barnes 2023</a>, broader)</span></li><li>pre-BII small <span class="src">(<a href="#ref-3">Kaiser 2023</a>, broader)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines this type as a small pre-B cell with CD22 and low CD38.<blockquote>“A small pre-B cell that is CD22-positive and CD38-low.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Light chain gene rearrangement rises sharply in small pre-B-II cells.<blockquote>“The first IGK/IGL gene rearrangements were initiated in pre-B-I cells, but their frequency increased enormously in small pre-B-II cells, and in-frame selection was found in immature B cells.”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">A flow cytometry scheme defines small pre-B-II cells as CD38-positive.<blockquote>“pre-BII small (CD34−, CD10+, CD38+, CD19+, surface IgM−, and cytoplasmic CD179A− and Ki-67− or FSC-Asmall)”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">CD22 reached the surface of human marrow B-lineage cells when CD10 was lost.<blockquote>“Cell surface CD10 was lost at the time when CD21 and CD22 were acquired on the cell surface.”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-4">reference 4</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">The CD79B transcript, then called B29, served as the positive control in single human B-cell precursors.<blockquote>“As a control for cDNA integrity, B29 cDNA was amplified”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Human fetal pre-B cells express CD38 and more CD19 transcript than pro-B cells.<blockquote>“Pre-B cells specifically expressed CD38 and had higher expression of CD19 than pro-B cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">A human blood and marrow study scored B cells by CD79A, MS4A1, CD19 and VPREB3 transcripts.<blockquote>“B cells: CD79A, MS4A1, CD19, VPREB3”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">One small pre-B cluster of human bone marrow expresses RAG genes and IGKC.<blockquote>“Small pre-B/pre-BII-I RAG+/IGKC+”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">RAG1 transcript is present in most CD34-positive precursors, suppressed in most large CD34-negative cells and present again in half of the small ones.<blockquote>“RAG-1 expression was detectable in most of the CD34+ B-lineage precursors, was suppressed in the majority of CD34− large cells, and was again detectable in half of the small CD34− cells.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">The Cell Ontology notes that RAG expression may be falling in this cell.<blockquote>“RAG expression maybe diminishing.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-11">Small pre-B cells of fetal lung form clusters with either kappa or lambda light chain transcripts.<blockquote>“small pre-B cell clusters, expressing either immunoglobulin kappa (IGKC+) or lambda (IGLC2+IGLC3+) light chain genes”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-12">In fetal lung, large pre-B cells express IL7R, MS4A1 and MKI67, and small pre-B cells express IL7R and SPIB without MKI67.<blockquote>“large pre-B (IL7R+MS4A1+MKI67+), small pre-B (IL7R+SPIB+MKI67-)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-13">Immature B cells of fetal lung express MS4A1, high IGHM and high VPREB3 with low IGHD.<blockquote>“immature B (MS4A1+IGHDloIGHMhiVPREB3hi)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-14">DNTT transcript is confined to CD34-positive B-lineage precursors in human bone marrow.<blockquote>“TdT-specific RNA expression followed the pattern of protein expression that was detected in the earlier experiments (see Fig. 1). It was only expressed in the large majority of all CD34+ B lineage cells.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">van Zelm MC, van der Burg M, de Ridder D, et al. J Immunol 2005;175(9):5912-5922. <i>Ig gene rearrangement steps are initiated in early human precursor B cell subsets and correlate with specific transcription factor expression.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/16237084/">PMID 16237084</a> · <a href="https://doi.org/10.4049/jimmunol.175.9.5912">doi:10.4049/jimmunol.175.9.5912</a></li>
+<li id="ref-2">Elmentaite R, Kumasaka N, Roberts K, et al. Nature 2021;597(7875):250-255. <i>Cells of the human intestinal tract mapped across space and time.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34497389/">PMID 34497389</a> · <a href="https://doi.org/10.1038/s41586-021-03852-1">doi:10.1038/s41586-021-03852-1</a></li>
+<li id="ref-3">Kaiser FMP, Janowska I, Menafra R, et al. Blood 2023;142(13):1113-1130. <i>IL-7 receptor signaling drives human B-cell progenitor differentiation and expansion.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37369082/">PMID 37369082</a> · <a href="https://doi.org/10.1182/blood.2023019721">doi:10.1182/blood.2023019721</a></li>
+<li id="ref-4">Loken MR, Shah VO, Dattilio KL, et al. Blood 1987;70(5):1316-1324. <i>Flow cytometric analysis of human bone marrow. II. Normal B lymphocyte development.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/3117132/">PMID 3117132</a> · <a href="https://doi.org/10.1182/blood.v70.5.1316.1316">doi:10.1182/blood.v70.5.1316.1316</a></li>
+<li id="ref-5">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-6">Ghia P, ten Boekel E, Sanz E, et al. J Exp Med 1996;184(6):2217-2229. <i>Ordering of human bone marrow B lymphocyte precursors by single-cell polymerase chain reaction analyses of the rearrangement status of the immunoglobulin H and L chain gene loci.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/8976177/">PMID 8976177</a> · <a href="https://doi.org/10.1084/jem.184.6.2217">doi:10.1084/jem.184.6.2217</a></li>
+<li id="ref-7">Xu C, Yang J, Kosters A, et al. iScience 2022;25(10):105123. <i>Comprehensive multi-omics single-cell data integration reveals greater heterogeneity in the human immune system.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36185375/">PMID 36185375</a> · <a href="https://doi.org/10.1016/j.isci.2022.105123">doi:10.1016/j.isci.2022.105123</a></li>
+<li id="ref-8">Barnes JL, Yoshida M, He P, et al. Sci Immunol 2023;8(90):eadf9988. <i>Early human lung immune cell development and its role in epithelial cell fate.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38100545/">PMID 38100545</a> · <a href="https://doi.org/10.1126/sciimmunol.adf9988">doi:10.1126/sciimmunol.adf9988</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Excluded DNTT as in the parent term and named the other small pre-B cells as a look-alike after review.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

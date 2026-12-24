@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>GABAergic neuron (CL:0000617) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / GABAergic neuron</p>
+<h1>GABAergic neuron</h1>
+<div class="chips"><span class="chip id">CL:0000617</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A neuron that releases the transmitter GABA from synaptic vesicles. The group spans the cortex, hypothalamus, spinal cord, retina and other sites. Its members share the genes that make and package GABA.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Do islet endocrine cells pass both required sets, and are INS and GCG as excluding genes enough to keep them out?</li><li>Should a neuron with both GAD genes and SLC6A5 be called GABAergic, glycinergic or both?</li><li>GAD1 or GAD2 transcript does not prove that a neuron releases GABA. Histaminergic neurons, for example, contain GAD1 protein.</li><li>Reviewer: SNAP25 and SYT1 are also expressed by neuroendocrine cells. Should SLC32A1 weigh more in the score?</li><li>Reviewer: Some glutamatergic neurons, such as dentate granule cells, can carry GAD1 transcript. Should a cell with high SLC17A7 and GAD1 but no SLC32A1 be kept out?</li></ul></div>
+<h2>What it is</h2>
+<p>GABA is a small molecule that neurons use to signal, mostly to inhibit other neurons. A GABAergic neuron is any neuron that packs GABA into vesicles and releases it<sup><a href="#ref-1">1</a></sup>. The term groups cells by transmitter. It covers local interneurons and also cells with long axons.</p>
+<p>The enzymes GAD1 and GAD2 make GABA. The transporter SLC32A1 loads it into vesicles. Human atlases use these genes to label GABAergic neurons in cortex<sup><a href="#ref-2">2</a></sup>, hypothalamus<sup><a href="#ref-3">3</a></sup> and spinal cord<sup><a href="#ref-4">4</a></sup>.</p>
+<p>Two overlaps matter. Many spinal neurons carry markers of both GABA and glycine use<sup><a href="#ref-4">4</a></sup>. Pancreatic islets contain abundant GAD2 transcript<sup><a href="#ref-5">5</a></sup>, so GAD genes alone do not prove that a cell is a neuron.</p>
+<h3>Function</h3><p>Releases GABA from vesicles to signal to other cells, in most settings to inhibit them. The second half is general knowledge and is not from a cited source. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Function</b></td><td>Defined by the use of GABA as a vesicular transmitter.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Human atlases assign the type from GAD1, GAD2 or SLC32A1.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A neuron that uses GABA as a vesicular neurotransmitter</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>neuronal set</b><br><span class="mono">SNAP25, SYT1, STMN2</span></td><td>High</td><td>Lineage gate. SNAP25 is a pan-neuronal marker in human cortex. STMN2 and SYT1 selected the neurons of the human hypothalamus atlas, GABAergic cells included.</td><td><span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-6">[6]</a></span></td></tr><tr><td><b>GABA synthesis set</b><br><span class="mono">GAD1, GAD2</span></td><td>High</td><td>The enzymes that make GABA. Used to label GABAergic neurons in human cortex and spinal cord.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">SLC32A1</td><td>Moderate</td><td>Vesicular transporter for GABA. Marks GABAergic neurons in the human hypothalamus. Glycinergic neurons use it too.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">SLC17A7</td><td>Low</td><td>Vesicular glutamate transporter that marks excitatory neuron types of human cortex. Its absence from GABAergic neurons is inferred from that contrast.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr><tr><td class="gene">SLC17A6</td><td>Low</td><td>Vesicular glutamate transporter that marks glutamatergic neurons of the human hypothalamus and spinal cord. Some neurons use both transmitters, so this lowers the score and does not forbid the call.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">INS</td><td>Absent</td><td>Beta cells of the pancreas secrete insulin and contain GAD2, so they could pass the GABA synthesis set. Its absence from GABAergic neurons is inferred.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-9">[9]</a> <a href="#claim-10">[10]</a></span></td></tr><tr><td class="gene">GCG</td><td>Absent</td><td>Alpha cells of the pancreas secrete glucagon and contain GAD2 protein. Its absence from GABAergic neurons is inferred.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-9">[9]</a> <a href="#claim-11">[11]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Curator note, not from a cited source. GAD1 and GAD2 are well detected in single cells and nuclei. SLC32A1 is detected less often. Ambient transcripts from abundant excitatory neurons can add a low SLC17A7 signal. <span class="ev"></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>type B pancreatic cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000169">CL:0000169</a></h4><p><span class="k">Why</span><br>Human islets are rich in GAD2 transcript, and GAD2 protein is found in beta cells and alpha cells.</p><p><span class="k">How it is separated</span><br>Beta cells secrete insulin and alpha cells secrete glucagon, so INS and GCG count against the neuron. Neuronal vesicle genes may not separate them well, because endocrine cells share part of that machinery. The last point is a curator note. <span class="ev"><a href="#claim-7">[7]</a> <a href="#claim-9">[9]</a> <a href="#claim-10">[10]</a> <a href="#claim-11">[11]</a></span></p></div>
+<div class="card"><h4>glycinergic neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:1001509">CL:1001509</a></h4><p><span class="k">Why</span><br>Many human spinal inhibitory neurons express both GAD genes and the glycine transporter SLC6A5.</p><p><span class="k">How it is separated</span><br>The two types overlap. SLC6A5 or SLC6A9 in a neuron supports glycine use. A cell may be both. <span class="ev"><a href="#claim-8">[8]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000617.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>cerebral cortex</b> <span class=mono>UBERON:0000956</span>: Interneurons.</li><li><b>hypothalamus</b> <span class=mono>UBERON:0001898</span>: All clusters of the suprachiasmatic nucleus were GABAergic in one human atlas (<a href="#ref-3">Herb 2023</a>).</li><li><b>spinal cord</b> <span class=mono>UBERON:0002240</span>: Many cells also carry glycinergic markers.</li><li><b>striatum</b> <span class=mono>UBERON:0002435</span></li><li><b>cerebellum</b> <span class=mono>UBERON:0002037</span></li><li><b>retina</b> <span class=mono>UBERON:0000966</span>: GABAergic amacrine cells.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>The Cell Ontology has 14 further children that are not in scope. They include neurons that release GABA together with glycine, glutamate or acetylcholine.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>secretory cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000151">CL:0000151</a></li><li>neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000540">CL:0000540</a></li></ul>
+<h3>Subtypes</h3><ul><li>GABAergic interneuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0011005">CL:0011005</a>: Members whose axon stays within their own region. <span class="ev"></span></li></ul>
+<h3>Synonyms</h3><p>GABA-ergic neuron</p>
+<h3>Names used by authors</h3><ul><li>GABAergic (SLC32A1+) <span class="src">(<a href="#ref-3">Herb 2023</a>, narrower)</span></li><li>GABA/glycinergic populations <span class="src">(<a href="#ref-4">Yadav 2023</a>, narrower)</span></li><li>inhibitory neuron types (GAD1) <span class="src">(<a href="#ref-2">Hodge 2019</a>, narrower)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines this term as a neuron that uses GABA as a vesicular neurotransmitter.<blockquote>“A neuron that uses GABA as a vesicular neurotransmitter”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">In human middle temporal gyrus inhibitory neuron types express GAD1 and excitatory neuron types express SLC17A7.<blockquote>“45 inhibitory neuron types that express the GABAergic interneuron marker GAD1, 24 excitatory neuron types that express the vesicular glutamate transporter SLC17A7”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">In human hypothalamus, neurons were classed as GABAergic by SLC32A1, glutamatergic by SLC17A6 and histaminergic by HDC.<blockquote>“These annotations classified neurons according to the neurotransmitters they produce, including GABAergic (SLC32A1+), glutaminergic (SLC17A6+), and histaminergic (HDC+) subtypes”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">In adult human spinal cord, glutamatergic populations were defined by SLC17A6 and GABA or glycine populations by GAD1, GAD2, PAX2 and SLC6A5.<blockquote>“identifying 19 glutamatergic (defined by the expression of SLC17A6), and 14 GABA/glycinergic populations (defined by expression of GAD1, GAD2, PAX2, and SLC6A5)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">SNAP25 was used as a pan-neuronal marker in human cortex nuclei.<blockquote>“did not express the pan-neuronal marker SNAP25”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">The neurons of the human hypothalamus atlas were selected as cells that express STMN2 and SYT1.<blockquote>“We integrated STMN2/SYT1+ neurons and intermediate progenitors from GW10 to adulthood”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Isolated adult human pancreatic islets are highly enriched in GAD2 (GAD65) transcript.<blockquote>“Isolated adult pancreatic islets were highly enriched in GAD65 mRNA”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Most dorsal inhibitory populations of the adult human spinal cord express both GABAergic and glycinergic markers.<blockquote>“Most populations expressed markers for both GABAergic (GAD1/2) and glycinergic (SLC6A5) cell types, with the exception of Inh-Dorsal-2 and Inh-Dorsal-3, which seemed exclusively GABAergic”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">GAD2 (GAD65) protein is found in alpha and beta cells of human fetal and adult pancreas.<blockquote>“Triple immunofluorescent staining of fetal and adult pancreases revealed colocalization of GAD65 with alpha- and beta-cells”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-5">reference 5</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">The Cell Ontology defines the pancreatic beta cell as a cell that secretes insulin.<blockquote>“A cell that secretes insulin”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-11">The Cell Ontology defines the pancreatic alpha cell as an islet cell that secretes glucagon.<blockquote>“found in the periphery of the islets of Langerhans that secretes glucagon”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Hodge RD, Bakken TE, Miller JA, et al. Nature 2019;573(7772):61-68. <i>Conserved cell types with divergent features in human versus mouse cortex.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31435019/">PMID 31435019</a> · <a href="https://doi.org/10.1038/s41586-019-1506-7">doi:10.1038/s41586-019-1506-7</a></li>
+<li id="ref-3">Herb BR, Glover HJ, Bhaduri A, et al. Sci Adv 2023;9(45):eadf6251. <i>Single-cell genomics reveals region-specific developmental trajectories underlying neuronal diversity in the human hypothalamus.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37939194/">PMID 37939194</a> · <a href="https://doi.org/10.1126/sciadv.adf6251">doi:10.1126/sciadv.adf6251</a></li>
+<li id="ref-4">Yadav A, Matson KJE, Li L, et al. Neuron 2023;111(3):328-344.e7. <i>A cellular taxonomy of the adult human spinal cord.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36731429/">PMID 36731429</a> · <a href="https://doi.org/10.1016/j.neuron.2023.01.007">doi:10.1016/j.neuron.2023.01.007</a></li>
+<li id="ref-5">Mally MI, Cirulli V, Otonkoski T, et al. Diabetes 1996;45(4):496-501. <i>Ontogeny and tissue distribution of human GAD expression.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/8603772/">PMID 8603772</a> · <a href="https://doi.org/10.2337/diab.45.4.496">doi:10.2337/diab.45.4.496</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied review points. Added INS and GCG as excluding genes and a claim for GAD2 protein in alpha and beta cells.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Epidermal LC (CL:0002457) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / Epidermal LC</p>
+<h1>epidermal Langerhans cell</h1>
+<div class="chips"><span class="chip id">CL:0002457</span><span class="chip">Also called Epidermal LC</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">The Langerhans cell that lives in the epidermis, the outer layer of the skin. It is the resident dendritic cell of that layer. It is recognised by high CD207 and CD1A, and it carries unusual HLA-DQA2 and HLA-DQB2 genes.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>The Cell Ontology calls the cell CD11b-positive, but human studies report less CD11b than on dermal dendritic cells. Does the entry rest on mouse data?</li><li>Is LC2 a Langerhans cell or a dendritic cell that has entered the epidermis? C1QB in LC2 also means that complement genes cannot be used to exclude the type.</li><li>Can HLA-DQA2 and HLA-DQB2 be counted reliably in short-read data?</li><li>The required features are the same as those of the parent Langerhans cell (CL:0000453). Should this term be scored by tissue layer only and not compete with its parent?</li><li>CCL22 rises when dendritic cells mature and may be induced while cells are isolated from epidermis. Is it a sound supporting marker for the resident cell?</li><li>Long enzyme digestion of epidermis can raise CCR7 and LAMP3 in resident cells. Should the exclusion be relaxed for such samples?</li></ul></div>
+<h2>What it is</h2>
+<p>This is the resident dendritic cell of the outer skin. It is held among the keratinocytes by adhesion proteins such as E-cadherin and EpCAM<sup><a href="#ref-1">1</a></sup>. It takes up antigens there and can prime tolerance as well as immune responses<sup><a href="#ref-2">2</a></sup>.</p>
+<p>CD207 and CD1A transcripts identify it in human epidermis at every body site sampled<sup><a href="#ref-3">3</a></sup>. It also expresses HLA-DQA2 and HLA-DQB2, which monocyte-derived and blood CD1c+ dendritic cells do not<sup><a href="#ref-4">4</a></sup>.</p>
+<p>The cells are not all alike. Studies separate a main state (LC1) from a second one (LC2) that looks more like a monocyte or a myeloid dendritic cell<sup><a href="#ref-5">5</a></sup>. LC2 has high LYZ and C1QB<sup><a href="#ref-6">6</a></sup>. A few cells are getting ready to leave. They raise CCR7 and CD83 and lower CD207 and CD1A<sup><a href="#ref-6">6</a></sup>.</p>
+<p>The Cell Ontology calls the cell CD11b-positive<sup><a href="#ref-7">7</a></sup>. In human skin its CD11b protein is lower than that of dermal dendritic cells<sup><a href="#ref-1">1</a></sup>.</p>
+<h3>Function</h3><p>Takes up antigens in the epidermis and presents them to T cells. It can prime tolerance or an immune response. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Location</b></td><td>Defined by its place in the epidermis.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>CD207 and CD1A in human epidermis.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td><b>Surface protein</b></td><td>High langerin, CD1a and EpCAM.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A Langerhans cell that is in the epidermis and is CD45-positive, MHCII-positive, and CD11b-positive.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">CD207</td><td>High</td><td>Encodes langerin. High in the main steady-state cluster of sorted epidermal cells.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">CD1A</td><td>High</td><td>Marks the cell together with CD207 in human epidermis.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>HLA-DQ2 paralogue set</b><br><span class="mono">HLA-DQA2, HLA-DQB2</span></td><td>Moderate</td><td>Found by RT-PCR in Langerhans cells and not in monocyte-derived or blood dendritic cells. Reads can be misassigned to HLA-DQA1 and HLA-DQB1, which are very similar.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr><tr><td class="gene">EPCAM</td><td>Moderate</td><td>Encodes an adhesion protein that holds the cell in the epidermis. Reads from keratinocytes can add to it.<br><span class="tag">Protein evidence only</span> <span class="src">The transcript may not follow the protein. It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">CDH1</td><td>Moderate</td><td>Encodes E-cadherin, which binds the cell to keratinocytes. Reads from keratinocytes can add to it.<br><span class="tag">Protein evidence only</span> <span class="src">The transcript may not follow the protein. It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">CCL22</td><td>Moderate</td><td>High in the main steady-state cluster.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>dendritic cell migration set</b><br><span class="mono">CCR7, LAMP3</span></td><td>Low</td><td>Raised in Langerhans cells that are leaving the epidermis and in mature dendritic cells. A resident cell should have little.</td><td><span class="ev"><a href="#claim-8">[8]</a> <a href="#claim-9">[9]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Well detected in single-cell data from human epidermis, but few in number. RNA cannot show that a cell was in the epidermis, so the tissue layer has to come from the sample. Migratory cells have less CD207 and CD1A. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-8">[8]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>CD1c-positive myeloid dendritic cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002399">CL:0002399</a></h4><p><span class="k">Why</span><br>Some of these cells in the dermis carry langerin and CD1a.</p><p><span class="k">How it is separated</span><br>The epidermal cell has more langerin, CD1a and EpCAM and less CD11c and CD11b. <span class="ev"><a href="#claim-5">[5]</a></span></p></div>
+<div class="card"><h4>mature conventional dendritic cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000841">CL:0000841</a></h4><p><span class="k">Why</span><br>Migrating Langerhans cells share its maturation genes, and one state of it is ready to migrate.</p><p><span class="k">How it is separated</span><br>The resident cell has high CD207 and CD1A and little CCR7 or LAMP3. <span class="ev"><a href="#claim-8">[8]</a> <a href="#claim-9">[9]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0002457.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>skin epidermis</b> <span class=mono>UBERON:0001003</span>: The defining site.</li><li><b>skin of body</b> <span class=mono>UBERON:0002097</span>: Whole-skin samples contain the epidermis.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>Fetal cells correlate poorly with adult cells and carry macrophage-related genes (<a href="#ref-8">Reynolds 2021</a>). The cells are fewer in psoriatic skin (<a href="#ref-3">Cheng 2018</a>).</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>Langerhans cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000453">CL:0000453</a></li><li>CD11b-positive dendritic cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002465">CL:0002465</a></li></ul>
+<h3>Subtypes</h3><ul><li>LC1 <span class="chip">proposed</span>: The main steady-state cell with high CD207 and CD1A. Described as the classical Langerhans cell. <span class="ev"><a href="#claim-10">[10]</a> <a href="#claim-4">[4]</a></span></li><li>LC2 <span class="chip">proposed</span>: A steady-state cell that looks more like a monocyte or a myeloid dendritic cell. High in LYZ and C1QB. <span class="ev"><a href="#claim-10">[10]</a> <a href="#claim-11">[11]</a></span></li></ul>
+<h3>Common attributes</h3><ul><li><b>fetal state</b>: Fetal cells are enriched for macrophage-related genes such as C1QC. <span class="ev"><a href="#claim-12">[12]</a></span></li></ul>
+<h3>Names used by authors</h3><ul><li>LC1; LC1H; LC2; migratory LC <span class="src">(<a href="#ref-6">Tamminga 2025</a>, narrower)</span></li><li>LC1; LC2 <span class="src">(<a href="#ref-5">Liu 2021</a>, narrower)</span></li><li>CD207+CD1A+ Langerhans cells <span class="src">(<a href="#ref-3">Cheng 2018</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">Langerhans cells can prime tolerance as well as immune responses in skin.<blockquote>“Langerhans cells (LC) can prime tolerogenic as well as immunogenic responses in skin”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-2">The Cell Ontology places the type in the epidermis and calls it CD11b-positive.<blockquote>“A Langerhans cell that is in the epidermis and is CD45-positive, MHCII-positive, and CD11b-positive.”</blockquote><span class="src">Human and mouse evidence. Protein measured. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-3">CD207+ CD1A+ Langerhans cells are found in human epidermis at every body site sampled.<blockquote>“CD207+CD1A+ Langerhans cells were detected across all anatomic sites but underrepresented in psoriatic skin”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">The LC1 cluster, 830 of 1,677 sorted epidermal Langerhans cells, has high CD207, CD1A, CCL22 and MARCKS.<blockquote>“LC subset 1 (LC1) (830 of 1,677 cells) was characterized by high expression of classical LC markers langerin (CD207) (Fig. 1C) and CD1a (Fig. 1D), the CCR4 ligand CCL22, and the actin cross-linking protein MARCKS”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">High langerin, CD1a and EpCAM with lower CD11c, CD11b and CD13 separate Langerhans cells from cDC2.<blockquote>“the high expression of langerin, CD1a and EpCAM, together with lower expression of CD11c, CD11b and CD13 by LC, is usually sufficient to separate them clearly”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">HLA-DQA2 and HLA-DQB2 transcripts are found in Langerhans cells and not in monocyte-derived, blood CD1c+ or plasmacytoid dendritic cells.<blockquote>“HLA-DQA2 and -DQB2 genes are both expressed in LCs, but not in monocyte-derived dendritic cells, or in blood CD1c(+) or plasmacytoid dendritic cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">E-cadherin, EpCAM and TROP2 hold Langerhans cells within the epithelium.<blockquote>“The close integration of LC within the epithelial layer is mediated by E‐Cadherin, EpCAM (TROP1) TROP2”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Migratory Langerhans cells raise CD83 and CCR7 and lower CD207 and CD1A.<blockquote>“LC maturation and activation marker CD83 (Fig. 1G) as well as CCR7 (Fig. 1H), which is needed for migration toward lymph nodes, were both highly expressed in this cluster, whereas langerin (CD207) and CD1a were downregulated”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Migratory skin dendritic cells, a Langerhans cell cluster and a monocyte-derived cluster share the maturation genes CD83, CCR7, LAMP3, CD40 and CD86.<blockquote>“express transcripts associated with DC maturation (CD83, CCR7, LAMP3, CD40, CD86)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">Human epidermis holds two steady-state Langerhans cell subsets, LC1 and LC2, and two activated subsets.<blockquote>“we have identified two steady-state (LC1 and LC2) and two activated LC subsets in the epidermis of human skin”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-5">reference 5</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">The LC2 cluster has high LYZ and C1QB.<blockquote>“LC2 showed high expression of molecules involved in host defense: lysozyme (LYZ) and C1QB”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-12">Fetal Langerhans cells carry macrophage-related genes and correlate poorly with adult Langerhans cells.<blockquote>“embryonic/fetal LCs are enriched for macrophage-related genes such as C1QC, FCGR2A and CTSB (Fig. 3B) and correlate poorly with adult LCs”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Collin M, Bigley V. Immunology 2018;154(1):3-20. <i>Human dendritic cell subsets: an update.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/29313948/">PMID 29313948</a> · <a href="https://doi.org/10.1111/imm.12888">doi:10.1111/imm.12888</a></li>
+<li id="ref-2">Sirvent S, Vallejo AF, Davies J, et al. Nat Commun 2020;11(1):313. <i>Genomic programming of IRF4-expressing human Langerhans cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31949143/">PMID 31949143</a> · <a href="https://doi.org/10.1038/s41467-019-14125-x">doi:10.1038/s41467-019-14125-x</a></li>
+<li id="ref-3">Cheng JB, Sedgewick AJ, Finnegan AI, et al. Cell Rep 2018;25(4):871-883. <i>Transcriptional Programming of Normal and Inflamed Human Epidermis at Single-Cell Resolution.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/30355494/">PMID 30355494</a> · <a href="https://doi.org/10.1016/j.celrep.2018.09.006">doi:10.1016/j.celrep.2018.09.006</a></li>
+<li id="ref-4">Lenormand C, Bausinger H, Gross F, et al. J Immunol 2012;188(8):3903-3911. <i>HLA-DQA2 and HLA-DQB2 genes are specifically expressed in human Langerhans cells and encode a new HLA class II molecule.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/22407913/">PMID 22407913</a> · <a href="https://doi.org/10.4049/jimmunol.1103048">doi:10.4049/jimmunol.1103048</a></li>
+<li id="ref-5">Liu X, Zhu R, Luo Y, et al. Immunity 2021;54(10):2305-2320.e11. <i>Distinct human Langerhans cell subsets orchestrate reciprocal functions and require different developmental regulation.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34508661/">PMID 34508661</a> · <a href="https://doi.org/10.1016/j.immuni.2021.08.012">doi:10.1016/j.immuni.2021.08.012</a></li>
+<li id="ref-6">Tamminga SM, Van Der Wal MM, Saager ES, et al. Immunohorizons 2025;9(2):vlae009. <i>Single-cell sequencing of human Langerhans cells identifies altered gene expression profiles in patients with atopic dermatitis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39849992/">PMID 39849992</a> · <a href="https://doi.org/10.1093/immhor/vlae009">doi:10.1093/immhor/vlae009</a></li>
+<li id="ref-7">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-8">Reynolds G, Vegh P, Fletcher J, et al. Science 2021;371(6527):eaba6500. <i>Developmental cell programs are co-opted in inflammatory skin disease.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33479125/">PMID 33479125</a> · <a href="https://doi.org/10.1126/science.aba6500">doi:10.1126/science.aba6500</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: After review, the quote of claim c4 was extended to cover MARCKS and the cell count of the cluster.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

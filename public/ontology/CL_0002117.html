@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>IgG-negative class switched memory B cell (CL:0002117) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / IgG-negative class switched memory B cell</p>
+<h1>IgG-negative class switched memory B cell</h1>
+<div class="chips"><span class="chip id">CL:0002117</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A memory B cell that has switched its antibody class to something other than IgG. In practice this means IgA in almost every case, with a very small number of IgE cells.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Should this term be merged with IgA memory B cell (CL:0000973) for scoring? Their features here are nearly the same, so the two cannot be told apart.</li><li>The Cell Ontology lists IgA and IgE memory B cells as siblings and not as children of this term. Is that an omission?</li></ul></div>
+<h2>What it is</h2>
+<p>A switched memory B cell carries IgG, IgA or IgE. This term covers those without IgG.</p>
+<p>IgE cells are exceedingly rare in healthy blood<sup><a href="#ref-1">1</a></sup>. The group is therefore made up almost entirely of IgA memory cells, and its RNA profile should be theirs. That means IGHA1 or IGHA2, raised RUNX2, and the programme shared by all switched memory cells<sup><a href="#ref-2">2</a></sup>.</p>
+<p>No study was found that profiled this group under this name. The definition is built from work on sorted IgA cells. IGHE transcripts must be read with care. Many B cells that transcribe IGHE carry IgG1 or IgG4 and are only primed to switch<sup><a href="#ref-3">3</a></sup>.</p>
+<h3>Function</h3><p>Keeps memory for IgA responses and rarely IgE responses. Reactivated cells divide and become plasma cells. <span class="ev"><a href="#claim-2">[2]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Surface protein</b></td><td>Defined by class switching together with the absence of IgG.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A class switched memory B cell that lacks IgG on the cell surface.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">MS4A1</td><td>High</td><td>Encodes CD20. It is high in all naive and memory B cell subsets and places the cell in the B cell lineage.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr><tr><td><b>IgA heavy chain</b><br><span class="mono">IGHA1, IGHA2</span></td><td>High</td><td>IgA is the main isotype of the group. IgE cells would be missed, but they are very rare. The transcripts were measured in sorted IgA memory cells.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">RUNX2</td><td>Moderate</td><td>Raised in IgA memory cells, which make up most of the group.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr><tr><td><b>switched memory signature</b><br><span class="mono">COCH, HOPX, TOX, SSPN, MIAT</span></td><td>Moderate</td><td>Five of the 24 genes that were higher in both IgA and IgG memory cells than in IgM memory cells.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>IgG heavy chain</b><br><span class="mono">IGHG1, IGHG2, IGHG3, IGHG4</span></td><td>Low</td><td>Lack of IgG defines the type, and IGHG transcripts mark IgG memory cells.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">IGHM</td><td>Low</td><td>IgM transcripts follow surface IgM, which switched cells have lost.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr><tr><td class="gene">IGHD</td><td>Low</td><td>IgD transcripts follow surface IgD, which switched cells have lost.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Lack of IgG is hard to prove from RNA. A missing IGHG count may be a detection failure, and some IGHG transcripts can appear in cells of another isotype. <span class="ev"><a href="#claim-7">[7]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>IgG memory B cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000979">CL:0000979</a></h4><p><span class="k">Why</span><br>The two share a core memory signature.</p><p><span class="k">How it is separated</span><br>By the main heavy chain transcript. <span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-4">[4]</a></span></p></div>
+<div class="card"><h4>IgA plasma cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000987">CL:0000987</a></h4><p><span class="k">Why</span><br>Both carry IGHA1 or IGHA2 transcripts, and plasma cells carry far more of them.</p><p><span class="k">How it is separated</span><br>Plasma cells and plasmablasts express SDC1, XBP1 and CD38. Memory cells keep the B cell gene MS4A1. <span class="ev"><a href="#claim-8">[8]</a> <a href="#claim-3">[3]</a></span></p></div>
+<div class="card"><h4>germinal center B cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000844">CL:0000844</a></h4><p><span class="k">Why</span><br>Germinal centre B cells that have switched to IgA also carry MS4A1 and IGHA1 or IGHA2 transcripts.</p><p><span class="k">How it is separated</span><br>Germinal centre B cells express AICDA and BCL6, and part of them divide and express MKI67. <span class="ev"><a href="#claim-11">[11]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0002117.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>blood</b> <span class=mono>UBERON:0000178</span></li><li><b>ileum</b> <span class=mono>UBERON:0002116</span></li><li><b>tonsil</b> <span class=mono>UBERON:0002372</span></li></ul>
+<p><b>Stages.</b> paediatric; adult</p>
+<p>The tissues are those of the IgA memory B cell.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>IgD-negative class switched memory B cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4052108">CL:4052108</a></li></ul>
+<h3>Related terms</h3><ul><li>IgA memory B cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000973">CL:0000973</a>: overlaps Makes up nearly all cells of this term. The Cell Ontology lists the two as siblings. <span class="ev"><a href="#claim-9">[9]</a></span></li><li>IgE memory B cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000948">CL:0000948</a>: overlaps Fits the definition of this term. Many cells with IGHE transcripts are in fact IgG cells. <span class="ev"><a href="#claim-10">[10]</a></span></li></ul>
+<h3>Synonyms</h3><p>IgG- class switched memory B cell, IgG- class switched memory B lymphocyte, IgG- class switched memory B-cell, IgG- class switched memory B-lymphocyte, IgG-negative class switched memory B lymphocyte, IgG-negative class switched memory B-cell, IgG-negative class switched memory B-lymphocyte</p>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines the type as a class switched memory B cell without IgG on its surface.<blockquote>“A class switched memory B cell that lacks IgG on the cell surface.”</blockquote><span class="src">Human and mouse evidence. Protein measured. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Reactivated memory B cells divide quickly and become plasma cells that secrete high-affinity antibody.<blockquote>“Upon reactivation, MBCs rapidly proliferate and differentiate into plasma cells to secrete large amounts of high-affinity antibodies”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Sorted naive and memory B cell subsets, including CD27-negative memory cells, had high CD19, CD20, CD79A and CD79B transcripts. Transcripts for IgM, IgD, IgA, IgG and CD27 followed the surface proteins used to sort the cells.<blockquote>“B-cell subsets showed high gene expression levels of pan-B markers CD19, CD20, BAFF-R, CD79A and CD79B (Fig. 1C, Supplemental Table I), and the gene expression levels for markers that were used to define the subsets (CD5, CD38, IgM, IgD, IgA, IgG, CD27) correlated well with their protein expression levels”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Sorted IgA memory B cells had raised IGHA1 and IGHA2 transcripts, and sorted IgG memory B cells expressed IGHG1, IGHG2 and IGHG3.<blockquote>“IGHA1 and IGHA2 mRNA were upregulated in IgA+ memory B cells, and IGHG1, IGHG2, and IGHG3 mRNA were expressed in IgG+ memory B cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">RUNX2, ARHGEF10L, TRPS1, XYLT1 and CHL1 transcripts were high in IgA memory B cells. MIR4432 and CARNS1 were raised in IgG memory B cells.<blockquote>“RUNX2, ARHGEF10L, TRPS1, XYLT1, CHL1, and ZHX1‐C8orf76 mRNA were highly expressed in IgA+ B cells, while the miR4432 and CARNS1 mRNA were upregulated in IgG+ memory B cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">In sorted blood memory B cells, 24 genes were higher in both IgA and IgG cells than in IgM cells. They include COCH, HOPX, MIAT, SSPN and TOX.<blockquote>“24 common genes coding mainly transcription factors and kinases were upregulated in IgA+ and IgG+ memory B cells compared with IgM+ cells: AK8, CDK6, COCH, EPHA4, EYA2, FAM129A, FGD6, HOPX, LCP2, MARK1, MIAT, MLXIP, MUC16, NPAP1P6, PAG1, PDE4D, PIK3R5, PLEKHG7, SLC25A42, SSPN, TCF7L1, TEX9, TNIK, and TOX”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Even in stringently sorted cells, some transcripts of other isotypes can be detected because of class switching.<blockquote>“due to potential class switch recombination (CSR), some transcripts corresponding to other Ig isotypes can be detected”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Plasmablasts and plasma cells across human tissues are marked by CD38, XBP1 and SDC1 transcripts.<blockquote>“two populations of plasmablasts and plasma cells marked by expression of CD38, XBP1 and SDC1”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">IgE B cells are exceedingly rare in healthy blood.<blockquote>“These cells are not mislabeled IgE+ B cells as they are exceedingly rare in healthy blood”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">Most B cells that transcribed IGHE carried another isotype in their receptor, mainly IgG1 or IgG4.<blockquote>“These IGHE-transcribing B cells had non-IGHE constant regions associated with their BCRs, predominantly IGHG1 or IGHG4”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">Germinal centre B cells of human tissues expressed AICDA and BCL6. Two populations differed in how much they divide, as marked by MKI67.<blockquote>“we identified two populations of germinal center B cells, expressing AICDA and BCL6, that differed in their proliferative states (marked by MKI67)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Glass DR, Tsai AG, Oliveria JP, et al. Immunity 2020;53(1):217-232.e5. <i>An Integrated Multi-omic Single-Cell Atlas of Human B Cell Identity.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32668225/">PMID 32668225</a> · <a href="https://doi.org/10.1016/j.immuni.2020.06.013">doi:10.1016/j.immuni.2020.06.013</a></li>
+<li id="ref-2">Le Gal L, Boussamet L, Garcia A, et al. Eur J Immunol 2026;56(4):e70191. <i>Human Blood IgA+ Memory B Cells Differ From IgG+ B Cells by Expressing Gut-Homing and Regulatory Markers.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/42036774/">PMID 42036774</a> · <a href="https://doi.org/10.1002/eji.70191">doi:10.1002/eji.70191</a></li>
+<li id="ref-3">Ota M, Hoehn KB, Fernandes-Braga W, et al. Sci Transl Med 2024;16(733):eadi0673. <i>CD23+IgG1+ memory B cells are poised to switch to pathogenic IgE production in food allergy.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38324641/">PMID 38324641</a> · <a href="https://doi.org/10.1126/scitranslmed.adi0673">doi:10.1126/scitranslmed.adi0673</a></li>
+<li id="ref-4">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-5">Moroney JB, Vasudev A, Pertsemlidis A, et al. Nat Commun 2020;11(1):5435. <i>Integrative transcriptome and chromatin landscape analysis reveals distinct epigenetic regulations in human memory B cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33116135/">PMID 33116135</a> · <a href="https://doi.org/10.1038/s41467-020-19242-6">doi:10.1038/s41467-020-19242-6</a></li>
+<li id="ref-6">Berkowska MA, Schickel JN, Grosserichter-Wagener C, et al. J Immunol 2015;195(4):1417-1426. <i>Circulating Human CD27-IgA+ Memory B Cells Recognize Bacteria with Polyreactive Igs.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/26150533/">PMID 26150533</a> · <a href="https://doi.org/10.4049/jimmunol.1402708">doi:10.4049/jimmunol.1402708</a></li>
+<li id="ref-7">Koers J, Hoogendijk AJ, Tol S, et al. Eur J Immunol 2026;56(3):e70159. <i>Transcriptome-Proteome Analysis of Human Naive and Memory B Cell Subsets Reveals Isotype and Subclass-Specific Phenotypes.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/41817307/">PMID 41817307</a> · <a href="https://doi.org/10.1002/eji.70159">doi:10.1002/eji.70159</a></li>
+<li id="ref-8">Domínguez Conde C, Xu C, Jarvis LB, et al. Science 2022;376(6594):eabl5197. <i>Cross-tissue immune cell analysis reveals tissue-specific features in humans.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35549406/">PMID 35549406</a> · <a href="https://doi.org/10.1126/science.abl5197">doi:10.1126/science.abl5197</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied the review: removed an unsourced sentence on sorting, added IGHM and IGHD as excluding, and named germinal centre B cells as a look-alike.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

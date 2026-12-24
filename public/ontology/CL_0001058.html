@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>pDC (CL:0001058) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / pDC</p>
+<h1>plasmacytoid dendritic cell, human</h1>
+<div class="chips"><span class="chip id">CL:0001058</span><span class="chip">Also called pDC</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.0</span></div>
+<p class="lead">The human cell that makes very large amounts of type I interferon when it senses a virus. It expresses LILRA4, CLEC4C and GZMB.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>This term restates its parent, plasmacytoid dendritic cell (CL:0000784), for human. Should the two share one definition?</li><li>Plasma cells can also express MZB1 and JCHAIN. Is the required set enough to keep them out in shallow data?</li><li>Does activation of the cell lower CLEC4C transcript as it lowers the protein?</li><li>The quote of claim c8 omits the words that contrast the two cells. The same passage of <a href="#ref-2">Villani 2017</a> reads &#x27;the genes specifically expressed by pDCs, but not by AS DCs&#x27;, so the quote should be extended.</li><li>CLEC4C can be sparse in droplet data. Would a rule that needs LILRA4 with either other gene be safer than an even average, given that GZMB is shared with cytotoxic lymphocytes?</li></ul></div>
+<h2>What it is</h2>
+<p>This cell is an early alarm against viruses. After microbial challenge it makes 200 to 1000 times more interferon than other blood cells<sup><a href="#ref-1">1</a></sup>. It carries the parts needed for this, including the virus sensor TLR7 and the transcription factor IRF7<sup><a href="#ref-2">2</a></sup>.</p>
+<p>Single-cell studies identify it by CLEC4C, GZMB, LILRB4, LILRA4 and MZB1<sup><a href="#ref-3">3</a>,<a href="#ref-4">4</a></sup>. The transcription factor TCF4, also called E2-2, sets its identity<sup><a href="#ref-5">5</a></sup>.</p>
+<p>Older studies sorted the cell by CD123 and by BDCA-2, the protein made from CLEC4C. A second dendritic cell, the AS DC, also carries both. It makes almost no interferon-alpha. Samples sorted by the old markers therefore held a mixture<sup><a href="#ref-2">2</a></sup>. AXL and SIGLEC6 mark the AS DC<sup><a href="#ref-3">3</a></sup>.</p>
+<p>The cell is found in blood, bone marrow, thymus, spleen, lymph nodes and tonsils, and in some other tissues such as liver and gut. Dividing forms are common in fetal and infant lymphoid tissue<sup><a href="#ref-3">3</a></sup>.</p>
+<h3>Function</h3><p>Senses microbes and secretes very large amounts of type I interferon. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Function</b></td><td>Defined by its interferon output.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>A discrete cluster in blood, lymphoid tissue and tumours.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></td></tr><tr><td><b>Surface protein</b></td><td>HLA-DR and CD123 positive, CD11c and CD14 negative.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Lineage</b></td><td>Depends on the transcription factor E2-2.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr><tr><td><b>Location</b></td><td>Found in blood, lymphoid organs and some other tissues.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A plasmacytoid dendritic cell with the phenotype HLA-DRA-positive, CD123-positive, CD11c-negative, and CD14-negative.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>plasmacytoid dendritic cell set</b><br><span class="mono">LILRA4, CLEC4C, GZMB</span></td><td>High</td><td>Signature genes from two single-cell atlases. GZMB is also a gene of cytotoxic lymphocytes, so it counts only with the other two.</td><td><span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">TCF4</td><td>High</td><td>Master regulator of the lineage. Expressed in pDC and not in AS DC.</td><td><span class="ev"><a href="#claim-8">[8]</a> <a href="#claim-6">[6]</a></span></td></tr><tr><td class="gene">IRF7</td><td>High</td><td>Drives the interferon response. Expressed in pDC and not in AS DC.</td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr><tr><td class="gene">PACSIN1</td><td>Moderate</td><td>Expressed in pDC and not in AS DC.</td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr><tr><td class="gene">LAMP5</td><td>Moderate</td><td>Secretory pathway gene expressed in pDC and not in AS DC.</td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr><tr><td class="gene">TLR7</td><td>Moderate</td><td>Sensor of viral RNA. It may be sparse in droplet data.</td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr><tr><td class="gene">LILRB4</td><td>Moderate</td><td>Marks pDC in a study of blood and lymphoid tissue. Other leukocytes share it.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">MZB1</td><td>Moderate</td><td>In the pDC signature of a pan-cancer atlas. AS DC with a pDC-like signature also express it.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr><tr><td class="gene">IL3RA</td><td>Moderate</td><td>Encodes CD123, a common marker of pDC. AS DC share it.</td><td><span class="ev"><a href="#claim-9">[9]</a> <a href="#claim-1">[1]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>AS DC set</b><br><span class="mono">AXL, SIGLEC6</span></td><td>Absent</td><td>The two genes that mark AS DC.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td><b>conventional dendritic cell set</b><br><span class="mono">CD1C, FCER1A, CLEC10A, CLEC9A, XCR1</span></td><td>Low</td><td>Signature genes of the two conventional dendritic cells.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The signature transcripts are found in droplet data from blood, lymphoid tissue and tumours. The main error is merging with AS DC, which share IL3RA and CLEC4C. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-9">[9]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>Axl+ dendritic cell, human <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0017009">CL:0017009</a></h4><p><span class="k">Why</span><br>Both express IL3RA and CLEC4C, and standard pDC gates include both.</p><p><span class="k">How it is separated</span><br>AS DC express AXL and SIGLEC6 and lack IRF7, TLR7, PACSIN1 and LAMP5. They make almost no interferon-alpha. <span class="ev"><a href="#claim-9">[9]</a> <a href="#claim-4">[4]</a> <a href="#claim-8">[8]</a> <a href="#claim-3">[3]</a></span></p></div>
+<div class="card"><h4>blastic plasmacytoid dendritic cell neoplasm cell</h4><p><span class="k">Why</span><br>This leukaemia is most closely related to pDC and shares genes with it.</p><p><span class="k">How it is separated</span><br>The malignant cells lack or barely express GZMB, IRF7, CLEC4C and SLC15A4. <span class="ev"><a href="#claim-10">[10]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0001058.yaml</span>, version 0.1.0.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>blood</b> <span class=mono>UBERON:0000178</span></li><li><b>bone marrow</b> <span class=mono>UBERON:0002371</span>: Cycling pDC persist here in adults.</li><li><b>thymus</b> <span class=mono>UBERON:0002370</span></li><li><b>spleen</b> <span class=mono>UBERON:0002106</span></li><li><b>lymph node</b> <span class=mono>UBERON:0000029</span></li><li><b>tonsil</b> <span class=mono>UBERON:0002372</span></li><li><b>liver</b> <span class=mono>UBERON:0002107</span></li><li><b>intestine</b> <span class=mono>UBERON:0000160</span></li></ul>
+<p><b>Stages.</b> fetal; paediatric; adult</p>
+<p>The tissue list follows <a href="#ref-3">Antonova 2026</a>.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>plasmacytoid dendritic cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000784">CL:0000784</a></li><li>dendritic cell, human <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001056">CL:0001056</a></li></ul>
+<h3>Subtypes</h3><ul><li>cycling pDC <span class="chip">proposed</span>: A dividing form marked by MKI67. Common in fetal and infant lymphoid tissue and in bone marrow at all ages. <span class="ev"><a href="#claim-11">[11]</a></span></li></ul>
+<h3>Synonyms</h3><p>plasmacytoid dendritic cell, natural interferon-producing cell</p>
+<h3>Names used by authors</h3><ul><li>pDCs (cluster DC6) <span class="src">(<a href="#ref-2">Villani 2017</a>, exact)</span></li><li>pDCs <span class="src">(<a href="#ref-3">Antonova 2026</a>, exact)</span></li><li>pDC <span class="src">(<a href="#ref-4">Ma 2025</a>, exact)</span></li><li>natural IFN-producing cells (IPCs) <span class="src">(<a href="#ref-1">Siegal 1999</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The human plasmacytoid dendritic cell is HLA-DRA and CD123 positive and CD11c and CD14 negative.<blockquote>“A plasmacytoid dendritic cell with the phenotype HLA-DRA-positive, CD123-positive, CD11c-negative, and CD14-negative.”</blockquote><span class="src">Human evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">The natural interferon-producing cells of blood make 200 to 1000 times more interferon than other blood cells after microbial challenge.<blockquote>“produce 200 to 1000 times more IFN than other blood cells after microbial challenge”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Pure pDC make interferon-alpha after TLR9 stimulation and AS DC make almost none.<blockquote>“pure pDCs produced their hallmark cytokine, interferon-α (IFN-α), while AS DCs produced negligible amounts of IFN-α upon Toll-like receptor 9 (TLR9) stimulation”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">In blood, thymus, lymph node and tonsil, pDC are marked by CLEC4C, GZMB and LILRB4, and AS DC by AXL and SIGLEC6.<blockquote>“pDCs, marked by expression of CLEC4C, GZMB, and LILRB417; AS-DCs, expressing AXL and SIGLEC617”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">A pan-cancer single-cell atlas identified cDC1, cDC2, pDC and LAMP3+ dendritic cells by short transcript signatures.<blockquote>“cDC1s (CLEC9A, XCR1, and CADM1), cDC2s (CD1C, FCER1A, and CLEC10A), pDCs (LILRA4, GZMB, and MZB1), and LAMP3+ DCs (LAMP3, CCR7, and FSCN1)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">The transcription factor E2-2 (TCF4) is a specific regulator of the pDC lineage in mouse and human.<blockquote>“These results identify E2-2 as a specific transcriptional regulator of the PDC lineage in mice and humans”</blockquote><span class="src">Human and mouse evidence. Function measured. Source: <a href="#ref-5">reference 5</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Outside the bone marrow, pDC are found in blood, thymus, spleen, lymph nodes, tonsils, liver and gut.<blockquote>“Outside of the BM, pDCs are found in the blood, thymus, secondary lymphoid organs, such as spleen, lymph nodes, and tonsils, as well as non-lymphoid tissues such as liver and gut”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Genes expressed by pDC and not by AS DC include IRF7, TLR7, SLC15A4, PACSIN1, DERL3, LAMP5, SCAMP5 and TCF4.<blockquote>“genes associated with pathogen sensing and induction of type I interferons (IRF7, TLR7, SLC15A4, and PACSIN1), secretion (e.g. DERL3, LAMP5, and SCAMP5), and the pDC master regulator transcription factor TCF4”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">AS DC also express IL3RA and CLEC4C, which are commonly used to identify pDC.<blockquote>“several markers commonly used to identify pDCs (e.g. IL3RA/CD123, CLEC4C/CD303) were also expressed in the population defined by the DC5 cluster”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">Blastic pDC neoplasm cells share some pDC genes and lack or barely express GZMB, IRF7, CLEC4C, IRF4 and SLC15A4.<blockquote>“several key genes essential for pDC function were missing or were expressed only slightly in patient cells (e.g. GZMB, IRF7, CLEC4C/CD303, IRF4, and SLC15A4; fig. S8B)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">Cycling pDC are abundant in fetal and infant lymphoid tissue and stay enriched in bone marrow throughout life.<blockquote>“Cycling pDCs were abundant in fetal and infant lymphoid tissues and declined with age, while remaining enriched in bone marrow (BM) throughout life.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Siegal FP, Kadowaki N, Shodell M, et al. Science 1999;284(5421):1835-1837. <i>The nature of the principal type 1 interferon-producing cells in human blood.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/10364556/">PMID 10364556</a> · <a href="https://doi.org/10.1126/science.284.5421.1835">doi:10.1126/science.284.5421.1835</a></li>
+<li id="ref-2">Villani AC, Satija R, Reynolds G, et al. Science 2017;356(6335):eaah4573. <i>Single-cell RNA-seq reveals new types of human blood dendritic cells, monocytes, and progenitors.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/28428369/">PMID 28428369</a> · <a href="https://doi.org/10.1126/science.aah4573">doi:10.1126/science.aah4573</a></li>
+<li id="ref-3">Antonova AU, Rodrigues PF, Mannie C, et al. Immunity 2026;59(5):1221-1236.e5. <i>Age- and tissue-dependent diversity of human plasmacytoid dendritic cells uncovers a cycling subset dominant in early life and cancer.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/42061412/">PMID 42061412</a> · <a href="https://doi.org/10.1016/j.immuni.2026.04.003">doi:10.1016/j.immuni.2026.04.003</a></li>
+<li id="ref-4">Ma T, Chu X, Wang J, et al. Cancer Res 2025;85(19):3596-3613. <i>Pan-Cancer Analyses Refine the Single-Cell Portrait of Tumor-Infiltrating Dendritic Cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/40742316/">PMID 40742316</a> · <a href="https://doi.org/10.1158/0008-5472.can-24-3595">doi:10.1158/0008-5472.can-24-3595</a></li>
+<li id="ref-5">Cisse B, Caton ML, Lehner M, et al. Cell 2008;135(1):37-48. <i>Transcription factor E2-2 is an essential and specific regulator of plasmacytoid dendritic cell development.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/18854153/">PMID 18854153</a> · <a href="https://doi.org/10.1016/j.cell.2008.09.016">doi:10.1016/j.cell.2008.09.016</a></li>
+<li id="ref-6">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

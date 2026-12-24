@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>double negative memory B cell (CL:0000981) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / double negative memory B cell</p>
+<h1>double negative memory B cell</h1>
+<div class="chips"><span class="chip id">CL:0000981</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A memory B cell that lacks two surface proteins, CD27 and IgD. The name covers several different kinds of cell. Some are close to ordinary memory cells and others are on the way to becoming plasma cells.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Is this one cell type, or a sorting gate that holds several types? The subtypes may serve better as scored terms.</li><li>DN3 is defined by surface protein in one study and by RNA cluster in another. Are they the same cells?</li><li>TNFRSF13B was measured in sorted CD27-negative memory cells with known isotype. Its level in DN2 and DN3 needs a check in atlas data.</li><li>TNFRSF13B and CD80 are raised in every memory subset, so the required features are also met by CD27-positive memory cells. Should the file say that a high score means memory B cell and not double negative cell?</li><li>TNFRSF13B and CD80 mark memory in general, while FCRL5, FCRL3, ITGAX and TBX21 mark DN2. Should the set be split, so that a DN2 cell and a DN1 cell are not scored by one average?</li></ul></div>
+<h2>What it is</h2>
+<p>Blood B cells are often sorted by CD27 and IgD. Cells that have neither are called double negative. They occur in blood and tonsil of healthy people and include IgG, IgA and IgM cells<sup><a href="#ref-1">1</a></sup>.</p>
+<p>The group is mixed. Single-cell RNA data from sorted blood cells split it into four clusters<sup><a href="#ref-2">2</a></sup>. DN1 is rich in IgA2 and resembles classical memory cells. DN2 expresses TBX21, ITGAX and FCRL5 and lacks CD21. DN3 still expresses IgM. DN4 was rich in IgE.</p>
+<p>DN2 cells expand in lupus, where they act as precursors of plasma cells<sup><a href="#ref-3">3</a></sup>. DN3 cells build up in IgG4-related disease and severe COVID-19<sup><a href="#ref-4">4</a></sup>.</p>
+<p>No single gene marks the whole group. It is a B cell with memory genes and without the naive gene TCL1A. The absence of CD27 in RNA proves little, because its transcripts are detected only in part of the cells that carry the protein<sup><a href="#ref-2">2</a></sup>.</p>
+<h3>Function</h3><p>One subset, DN2, is a precursor of plasma cells and expands in lupus. The function of the other subsets is less clear. <span class="ev"><a href="#claim-2">[2]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Surface protein</b></td><td>Defined by the absence of two proteins, IgD and CD27.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-3">[3]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Sorted cells form four RNA clusters.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A memory B cell with the phenotype IgD-negative and CD27-negative.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">MS4A1</td><td>High</td><td>Encodes CD20. It is high in all naive and memory B cell subsets and places the cell in the B cell lineage.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr><tr><td><b>memory and DN2 programme</b><br><span class="mono">TNFRSF13B, CD80, FCRL5, FCRL3, ITGAX, TBX21</span></td><td>Moderate</td><td>No single gene covers the group. TNFRSF13B and CD80 rise in CD27-negative memory cells over naive cells. FCRL5, FCRL3, ITGAX and TBX21 mark the DN2 part.</td><td><span class="ev"><a href="#claim-7">[7]</a> <a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>switched heavy chain</b><br><span class="mono">IGHG1, IGHG2, IGHG3, IGHG4, IGHA1, IGHA2</span></td><td>Moderate</td><td>Many of the cells have switched. DN3 keeps IgM.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">TCL1A</td><td>Absent</td><td>Marks transitional and naive B cells and is absent from the memory cells of blood.</td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr><tr><td class="gene">IGHD</td><td>Low</td><td>Transcripts for IgD follow the surface protein, which defines the gate.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr><tr><td class="gene">CD27</td><td>Low</td><td>Transcripts for CD27 follow the surface protein in bulk data. Absence in one cell carries little weight.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The defining features are two absences. In sparse data an ordinary memory cell with no CD27 count looks the same, so DN1 cells merge with classical memory cells. A firm call needs surface protein data. <span class="ev"><a href="#claim-9">[9]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>class switched memory B cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000972">CL:0000972</a></h4><p><span class="k">Why</span><br>DN1 cells have switched and resemble classical memory cells in RNA.</p><p><span class="k">How it is separated</span><br>CD27 protein separates them. RNA alone does so poorly. <span class="ev"><a href="#claim-9">[9]</a></span></p></div>
+<div class="card"><h4>naive B cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000788">CL:0000788</a></h4><p><span class="k">Why</span><br>Both lack CD27.</p><p><span class="k">How it is separated</span><br>Naive cells express TCL1A and IgD. <span class="ev"><a href="#claim-8">[8]</a> <a href="#claim-6">[6]</a></span></p></div>
+<div class="card"><h4>age-associated B cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033094">CL:4033094</a></h4><p><span class="k">Why</span><br>It expresses ITGAX and TBX21, as DN2 does.</p><p><span class="k">How it is separated</span><br>The two overlap, and no marker that separates them was found. The age-associated type is not limited to cells without CD27 and IgD. <span class="ev"><a href="#claim-5">[5]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000981.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>blood</b> <span class=mono>UBERON:0000178</span>: Raised in lupus.</li><li><b>tonsil</b> <span class=mono>UBERON:0002372</span></li></ul>
+<p><b>Stages.</b> paediatric; adult</p>
+<p>Expanded in lupus, IgG4-related disease and severe COVID-19.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>IgD-negative memory B cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001053">CL:0001053</a></li></ul>
+<h3>Subtypes</h3><ul><li>DN1 <span class="chip">proposed</span>: Rich in IgA2 and close to classical memory cells. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-9">[9]</a></span></li><li>DN2 <span class="chip">proposed</span>: Expresses TBX21, ITGAX, FCRL3 and FCRL5 and lacks CXCR5, CD24 and CD21. <span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-2">[2]</a></span></li><li>DN3 <span class="chip">proposed</span>: Lacks CXCR5 and CD11c protein. It expressed IgM in one RNA study. <span class="ev"><a href="#claim-10">[10]</a> <a href="#claim-4">[4]</a></span></li><li>DN4 <span class="chip">proposed</span>: Rich in IgE. The authors suggest a recent allergen exposure as the cause (<a href="#ref-2">Stewart 2021</a>), so it may not be a stable type. <span class="ev"><a href="#claim-4">[4]</a></span></li></ul>
+<h3>Synonyms</h3><p>dn memory B cell, dn memory B lymphocyte, dn memory B-cell, dn memory B-lymphocyte, double negative memory B lymphocyte, double negative memory B-cell, double negative memory B-lymphocyte</p>
+<h3>Names used by authors</h3><ul><li>Double Negative (DN) <span class="src">(<a href="#ref-2">Stewart 2021</a>, exact)</span></li><li>DN B cells <span class="src">(<a href="#ref-3">Jenks 2018</a>, exact)</span></li><li>CD27neg memory B cells <span class="src">(<a href="#ref-1">Wei 2007</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines the type as a memory B cell without IgD and CD27.<blockquote>“A memory B cell with the phenotype IgD-negative and CD27-negative.”</blockquote><span class="src">Human and mouse evidence. Protein measured. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">In lupus, the expanded double negative cells were mainly CXCR5-negative, CD11c-positive DN2 cells that are precursors of plasma cells.<blockquote>“DN cell expansions reflected a subset of CXCR5- CD11c+ cells (DN2) representing pre-plasma cells (PC)”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-3">reference 3</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Memory B cells without CD27 and IgD include IgG, IgA and IgM-only cells. They occur in blood and tonsil of healthy people.<blockquote>“We describe a new population of memory B cells containing isotype-switched (IgG and IgA) and IgM-only cells and lacking expression of CD27 and IgD. These cells are present in peripheral blood and tonsils of healthy subjects”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">DN3 expressed IgM, which DN2 lacked. DN1 was rich in IgA2 and DN4 in IgE.<blockquote>“DN3 expressed IgM which is absent in DN2. DN1 is IgA2-rich, while DN4 is IgE-rich”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">The DN2 cluster expressed TBX21, ITGAX, FCRL3 and FCRL5 and lacked CD21, LTB, CD24 and CXCR5. The authors equate it with age-related B cells.<blockquote>“expressing T-bet (TBX21), CD11c (ITGAX), and lacking CD21 (Figure 3D, Supplementary Figure S3) concomitant with an identity of Age-related B cells. This population is also enriched in the inhibitory receptors FCRL3, FCRL5 and lacks lymphotoxin-B (LTB), CD24 and CXCR5”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Sorted naive and memory B cell subsets, including CD27-negative memory cells, had high CD19, CD20, CD79A and CD79B transcripts. Transcripts for IgM, IgD, IgA, IgG and CD27 followed the surface proteins used to sort the cells.<blockquote>“B-cell subsets showed high gene expression levels of pan-B markers CD19, CD20, BAFF-R, CD79A and CD79B (Fig. 1C, Supplemental Table I), and the gene expression levels for markers that were used to define the subsets (CD5, CD38, IgM, IgD, IgA, IgG, CD27) correlated well with their protein expression levels”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">All sorted memory subsets, with or without CD27, had more CD80, CD86, TACI (TNFRSF13B), FAS and CD58 transcripts than naive cells.<blockquote>“all memory-B-cell subsets showed the expected increase in activation markers and co-stimulatory molecules, such as CD80, CD86, TACI, FAS and CD58”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">In sorted blood B cells, TCL1A is high in transitional cells, present in naive cells and absent in all others, including the double negative cells.<blockquote>“Transitional and Naive cells are best distinguished from other B cells by expression of TCL1A, higher in transitional, present in Naive and absent in all other cells.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">DN1 and DN4 lie close to classical memory cells, and patchy detection of CD27 makes the two harder to tell apart.<blockquote>“the proximity of DN1/4 cells to the classical memory cells; particularly when there is only partial coverage in the transcriptome of the main marker (CD27) for differentiating the two populations”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">DN3 cells, which lack CXCR5 and CD11c, build up in blood in IgG4-related disease and in severe COVID-19.<blockquote>“A distinct IgD-CD27-CXCR5-CD11c- DN3 B cell subset accumulates in the blood both in IgG4-related disease, an autoimmune disease in which inflammation and fibrosis can be reversed by B cell depletion, and in severe COVID-19”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-4">reference 4</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Wei C, Anolik J, Cappione A, et al. J Immunol 2007;178(10):6624-6633. <i>A new population of cells lacking expression of CD27 represents a notable component of the B cell memory compartment in systemic lupus erythematosus.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/17475894/">PMID 17475894</a> · <a href="https://doi.org/10.4049/jimmunol.178.10.6624">doi:10.4049/jimmunol.178.10.6624</a></li>
+<li id="ref-2">Stewart A, Ng JC, Wallis G, et al. Front Immunol 2021;12:602539. <i>Single-Cell Transcriptomic Analyses Define Distinct Peripheral B Cell Subsets and Discrete Development Pathways.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33815362/">PMID 33815362</a> · <a href="https://doi.org/10.3389/fimmu.2021.602539">doi:10.3389/fimmu.2021.602539</a></li>
+<li id="ref-3">Jenks SA, Cashman KS, Zumaquero E, et al. Immunity 2018;49(4):725-739.e6. <i>Distinct Effector B Cells Induced by Unregulated Toll-like Receptor 7 Contribute to Pathogenic Responses in Systemic Lupus Erythematosus.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/30314758/">PMID 30314758</a> · <a href="https://doi.org/10.1016/j.immuni.2018.08.015">doi:10.1016/j.immuni.2018.08.015</a></li>
+<li id="ref-4">Allard-Chamard H, Kaneko N, Bertocchi A, et al. Cell Rep 2023;42(6):112630. <i>Extrafollicular IgD-CD27-CXCR5-CD11c- DN3 B cells infiltrate inflamed tissues in autoimmune fibrosis and in severe COVID-19.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37300833/">PMID 37300833</a> · <a href="https://doi.org/10.1016/j.celrep.2023.112630">doi:10.1016/j.celrep.2023.112630</a></li>
+<li id="ref-5">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-6">Berkowska MA, Schickel JN, Grosserichter-Wagener C, et al. J Immunol 2015;195(4):1417-1426. <i>Circulating Human CD27-IgA+ Memory B Cells Recognize Bacteria with Polyreactive Igs.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/26150533/">PMID 26150533</a> · <a href="https://doi.org/10.4049/jimmunol.1402708">doi:10.4049/jimmunol.1402708</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied the review: extended the quote of claim c9 so that it covers the whole statement.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

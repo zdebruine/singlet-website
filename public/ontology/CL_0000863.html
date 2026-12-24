@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>M1 macrophage (CL:0000863) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / M1 macrophage</p>
+<h1>M1 macrophage</h1>
+<div class="chips"><span class="chip id">CL:0000863</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A macrophage in an inflammatory, microbe-fighting state. It is modelled in culture by treating human macrophages with interferon gamma, alone or with bacterial products. It turns on interferon-driven chemokines, the high-affinity antibody receptor CD64 and inflammatory cytokines.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Should M1 be an attribute that any macrophage can carry, since experts describe a spectrum and not a lineage?</li><li>How well does the culture signature separate M1 macrophages from interferon-responding macrophages in human tissue data?</li><li>The Cell Ontology lists iNOS and nitric oxide as markers, but the human evidence for NOS2 is disputed. Should a note be sent to the Cell Ontology?</li><li>Interferon-exposed monocytes and activated dendritic cells may also meet the required core. Should a macrophage gene set such as C1QA, C1QB and C1QC support CD68?</li><li>IL6 and IL23A are often poorly detected in droplet data from macrophages. Should the cytokine set rest mainly on TNF and IL1B?</li><li>CCL17 and CCL22 are also high in mature dendritic cells. Is their absence a useful test of M1 against M2 in tissue?</li></ul></div>
+<h2>What it is</h2>
+<p>An M1 macrophage is a macrophage that has switched on an inflammatory programme. The Cell Ontology describes a cell recruited into tissue after injury or infection. It makes inflammatory cytokines and toxic oxygen and nitrogen products, and it kills microbes.</p>
+<p>The name comes from culture experiments. Human macrophages treated with interferon gamma raise the genes for CD64, the chemokines CXCL9, CXCL10 and CXCL11, the protein GBP1 and several cytokines<sup><a href="#ref-1">1</a></sup>. The general macrophage gene CD68 stays high, so it shows the lineage and not the state.</p>
+<p>M1 is one end of a range, not a separate lineage. A study of 299 human macrophage transcriptomes found a spectrum of states beyond M1 and M2<sup><a href="#ref-2">2</a></sup>. Experts advise naming the stimulus and using several markers together<sup><a href="#ref-3">3</a></sup>.</p>
+<p>One textbook marker is weak in humans. Rodent macrophages make much nitric oxide, but whether human macrophages do so remains disputed<sup><a href="#ref-4">4</a></sup>. The gene NOS2 is therefore not part of this definition.</p>
+<h3>Function</h3><p>It drives inflammation by releasing cytokines and it kills microbes. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Transcriptomic</b></td><td>RNA sequencing and arrays of human macrophages polarized in culture. They form a spectrum and not two classes.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-9">[9]</a></span></td></tr><tr><td><b>Function</b></td><td>Inflammatory cytokine output and killing of microbes.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>An elicited macrophage that is recruited into the tissues in response to injury and infection as part of an inflammatory response, expresses high levels of pro-inflammatory cytokines, ROS and NO, and shows potent microbicidal activity.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">CD68</td><td>High</td><td>General macrophage gene that places the cell in its lineage. It does not separate M1 from M2.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr><tr><td><b>interferon-driven M1 programme</b><br><span class="mono">FCGR1A, CXCL9, CXCL10, CXCL11, GBP1</span></td><td>High</td><td>Genes raised in human macrophages polarized toward M1. Scored as a set because single genes drop out.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>inflammatory cytokines</b><br><span class="mono">TNF, IL1B, IL6, IL23A</span></td><td>Moderate</td><td>Cytokine genes raised in M1-like macrophages. Monocytes also express some of them.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr><tr><td class="gene">CD86</td><td>Moderate</td><td>Costimulatory molecule raised in M1-like macrophages. Dendritic cells and B cells also express it.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr><tr><td class="gene">SLAMF7</td><td>Moderate</td><td>Surface marker associated with M1 polarization in human RNA sequencing.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>interleukin-4 response genes</b><br><span class="mono">FCER2, CCL17, CCL22</span></td><td>Low</td><td>Raised in the opposite, M2-like state. Mature dendritic cells also express CCL17 and CCL22.</td><td><span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-12">[12]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>No single gene marks the state, so a set must be scored. Cytokine transcripts are short lived and tissue dissociation can induce them. The second point is general experience and is not cited here. NOS2 is not used, because nitric oxide release by human macrophages is disputed. <span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-10">[10]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>M2 macrophage <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000890">CL:0000890</a></h4><p><span class="k">Why</span><br>Both are activation states of the same macrophage lineage and share CD68.</p><p><span class="k">How it is separated</span><br>M2-like macrophages raise FCER2, CCL17, CCL18, CCL22 and F13A1 in place of the interferon-driven genes. <span class="ev"><a href="#claim-5">[5]</a></span></p></div>
+<div class="card"><h4>classical monocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000860">CL:0000860</a></h4><p><span class="k">Why</span><br>Monocytes and freshly recruited cells also express IL1B.</p><p><span class="k">How it is separated</span><br>They keep FCN1 and other monocyte genes. IL1B alone must not be used to call M1. <span class="ev"><a href="#claim-7">[7]</a></span></p></div>
+<div class="card"><h4>IL4I1-positive macrophage</h4><p><span class="k">Why</span><br>This tumour macrophage is also induced by interferon gamma and expresses IDO1 and CD274.</p><p><span class="k">How it is separated</span><br>It has immunosuppressive features, with IL4I1 and IDO1 breaking down tryptophan. <span class="ev"><a href="#claim-8">[8]</a></span></p></div>
+<div class="card"><h4>dendritic cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000451">CL:0000451</a></h4><p><span class="k">Why</span><br>Maturing dendritic cells also express CD86, which supports this definition.</p><p><span class="k">How it is separated</span><br>Dendritic cells carry the genes of their own subset, such as CLEC9A, CD1C, FCER1A and CLEC10A, or LAMP3 and CCR7 once mature. <span class="ev"><a href="#claim-11">[11]</a> <a href="#claim-13">[13]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000863.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>lung</b> <span class=mono>UBERON:0002048</span>: During infection or other inflammation.</li><li><b>kidney</b> <span class=mono>UBERON:0002113</span>: During inflammatory disease.</li></ul>
+<p>Expected in inflamed or infected tissue of any organ. Expected to be rare in healthy tissue.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>elicited macrophage <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000861">CL:0000861</a></li></ul>
+<h3>Synonyms</h3><p>classically activated macrophage, inflammatory macrophage</p>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">M1 macrophages are recruited in inflammation, make inflammatory cytokines and kill microbes.<blockquote>“An elicited macrophage that is recruited into the tissues in response to injury and infection as part of an inflammatory response, expresses high levels of pro-inflammatory cytokines, ROS and NO, and shows potent microbicidal activity.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Human M1-like macrophages raise FCGR1A, CD86, CXCL9, CXCL10, CXCL11, GBP1 and inflammatory cytokine transcripts.<blockquote>“the genes encoding for the surface molecules FCGR1A and FCGR1B (both representing CD64) and CD86, the cytokine/chemokine genes CXCL10, CXCL9, IL-1B, IL-6, CXCL11, TNF, IL-23A, and the genes encoding for the intracellular protein GBP1 were increased in M1-like macrophages”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">CD68 transcript is similarly high in human M1-like and M2-like macrophages.<blockquote>“For CD68, RNA-seq data revealed similarly high expression for M1 and M2 macrophages for all exons”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">SLAMF7, TLR2 and CD120b are M1-associated markers found by RNA sequencing.<blockquote>“this approach led to the identification of novel M1-associated (CD120b, TLR2, SLAMF7) as well as M2-associated (CD1a, CD1b, CD93, CD226) cell surface markers”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Human M2-like macrophages raise FCER2, CCL17, CCL18, CCL22 and F13A1 transcripts.<blockquote>“M2-associated genes encoding for the surface molecules FCER2 (CD23), IL27RA, and CLEC4A, the chemokine genes CCL22, CCL18, and CCL17, and the intracellular protein F13A1 were increased in the M2-like macrophages”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Macrophage activation should be assigned by combinations of markers.<blockquote>“we favor an approach using combinations of markers (or lack of marker expression used) to ascribe activation outcomes”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Monocyte-like cells of the human lung express FCN1 together with CD14 and IL1B.<blockquote>“A third macrophage population (FCN1hi monocyte/macrophages) expressed relatively high levels of FCN1, as well as several marker genes associated with monocytes: CD14, IL1B, INSIG1, OSM, IL1R2 and THBS1”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Interferon gamma also induces an immunosuppressive macrophage marked by IL4I1, CD274 and IDO1.<blockquote>“we focused on IL4I1+CD274(PD-L1)+IDO1+ macrophages, which accumulated in the tumor periphery in a T cell-dependent manner via interferon-γ (IFN-γ) and CD40/CD40L-induced maturation from IFN-primed monocytes”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Human macrophage activation is a spectrum that extends beyond M1 and M2.<blockquote>“Analysis of this data set revealed a spectrum of macrophage activation states extending the current M1 versus M2-polarization model”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">Release of nitric oxide by human macrophages is controversial.<blockquote>“the circumstances required for its release from human monocytes/macrophages and its potential role in human pathology remain controversial”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-4">reference 4</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">Human dendritic cell subsets are identified by CLEC9A, XCR1 and CADM1, by CD1C, FCER1A and CLEC10A, or by LAMP3, CCR7 and FSCN1.<blockquote>“identified DCs based on canonical DC signatures: cDC1s (CLEC9A, XCR1, and CADM1), cDC2s (CD1C, FCER1A, and CLEC10A), pDCs (LILRA4, GZMB, and MZB1), and LAMP3+ DCs (LAMP3, CCR7, and FSCN1)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-12">Human mature dendritic cells rich in regulatory molecules express CCL17 and CCL22.<blockquote>“Human mregDCs also expressed high levels of the TH2 response genes IL4R, IL4I1, CCL17, CCL22 and BCL2L1”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-9">reference 9</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-13">Maturing human dendritic cells express CD86 with CD83, CCR7, LAMP3 and CD40.<blockquote>“express transcripts associated with DC maturation (CD83, CCR7, LAMP3, CD40, CD86)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-10">reference 10</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Beyer M, Mallmann MR, Xue J, et al. PLoS One 2012;7(9):e45466. <i>High-resolution transcriptome of human macrophages.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/23029029/">PMID 23029029</a> · <a href="https://doi.org/10.1371/journal.pone.0045466">doi:10.1371/journal.pone.0045466</a></li>
+<li id="ref-2">Xue J, Schmidt SV, Sander J, et al. Immunity 2014;40(2):274-288. <i>Transcriptome-based network analysis reveals a spectrum model of human macrophage activation.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/24530056/">PMID 24530056</a> · <a href="https://doi.org/10.1016/j.immuni.2014.01.006">doi:10.1016/j.immuni.2014.01.006</a></li>
+<li id="ref-3">Murray PJ, Allen JE, Biswas SK, et al. Immunity 2014;41(1):14-20. <i>Macrophage activation and polarization: nomenclature and experimental guidelines.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/25035950/">PMID 25035950</a> · <a href="https://doi.org/10.1016/j.immuni.2014.06.008">doi:10.1016/j.immuni.2014.06.008</a></li>
+<li id="ref-4">Albina JE. J Leukoc Biol 1995;58(6):643-649. <i>On the expression of nitric oxide synthase by human macrophages. Why no NO?.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/7499961/">PMID 7499961</a> · <a href="https://doi.org/10.1002/jlb.58.6.643">doi:10.1002/jlb.58.6.643</a></li>
+<li id="ref-5">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-6">Morse C, Tabib T, Sembrat J, et al. Eur Respir J 2019;54(2):1802441. <i>Proliferating SPP1/MERTK-expressing macrophages in idiopathic pulmonary fibrosis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31221805/">PMID 31221805</a> · <a href="https://doi.org/10.1183/13993003.02441-2018">doi:10.1183/13993003.02441-2018</a></li>
+<li id="ref-7">Mulder K, Patel AA, Kong WT, et al. Immunity 2021;54(8):1883-1900.e5. <i>Cross-tissue single-cell landscape of human monocytes and macrophages in health and disease.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34331874/">PMID 34331874</a> · <a href="https://doi.org/10.1016/j.immuni.2021.07.007">doi:10.1016/j.immuni.2021.07.007</a></li>
+<li id="ref-8">Ma T, Chu X, Wang J, et al. Cancer Res 2025;85(19):3596-3613. <i>Pan-Cancer Analyses Refine the Single-Cell Portrait of Tumor-Infiltrating Dendritic Cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/40742316/">PMID 40742316</a> · <a href="https://doi.org/10.1158/0008-5472.can-24-3595">doi:10.1158/0008-5472.can-24-3595</a></li>
+<li id="ref-9">Maier B, Leader AM, Chen ST, et al. Nature 2020;580(7802):257-262. <i>A conserved dendritic-cell regulatory program limits antitumour immunity.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32269339/">PMID 32269339</a> · <a href="https://doi.org/10.1038/s41586-020-2134-y">doi:10.1038/s41586-020-2134-y</a></li>
+<li id="ref-10">Reynolds G, Vegh P, Fletcher J, et al. Science 2021;371(6527):eaba6500. <i>Developmental cell programs are co-opted in inflammatory skin disease.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33479125/">PMID 33479125</a> · <a href="https://doi.org/10.1126/science.aba6500">doi:10.1126/science.aba6500</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Added dendritic cell as a look-alike and noted that mature dendritic cells share CCL17 and CCL22, after review.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

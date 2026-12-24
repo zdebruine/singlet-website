@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>CILP (CL:0001074) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / CILP</p>
+<h1>CD34-positive, CD56-positive, CD117-positive common innate lymphoid precursor, human</h1>
+<div class="chips"><span class="chip id">CL:0001074</span><span class="chip">Also called CILP</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">An early precursor of innate lymphoid cells that still carries the stem cell protein CD34 together with CD117. It lives in tonsil, lymph node and spleen. Some of these cells also carry CD56.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>The Cell Ontology limits this term to CD56-positive cells with NK cell and ILC3 potential. The study that reports that potential describes a CD34-negative precursor. Is the CD34-positive label correct?</li><li>The child term, NKp46-positive ILC, was described as CD34-negative. Should it move to CL:0001072?</li><li>Does this term differ from the pre-natural killer cell, CL:0000937?</li><li>Multipotent progenitors that are CD34-positive and MYB-positive may partly meet the required features, for example in spleen. Which genes separate them from this cell?</li></ul></div>
+<h2>What it is</h2>
+<p>Innate lymphoid cells (ILCs) include natural killer (NK) cells and three groups of helper-type cells. In human lymphoid tissue they develop in steps. A progenitor with CD34 and CD117 comes first. It then loses CD34 and becomes the later ILC precursor<sup><a href="#ref-1">1</a></sup>.</p>
+<p>This progenitor was found in tonsil, lymph node and spleen and not in blood, bone marrow or thymus. It expresses ID2 and the receptor IL1R1, and it formed all ILC types in culture<sup><a href="#ref-2">2</a></sup>. The Cell Ontology limits the term to cells with CD56. The studies read here mention CD56 on part of the population and did not test the CD56-positive cells alone.</p>
+<h3>Function</h3><p>Gives rise to ILCs, including NK cells. <span class="ev"><a href="#claim-2">[2]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Surface protein</b></td><td>CD34, CD117 and CD56 together.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-3">[3]</a></span></td></tr><tr><td><b>Lineage</b></td><td>Fate was tested in culture on the wider CD34-positive, CD117-positive population.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>An innate lymphoid cell precursor in the human with the phenotype CD34-positive, CD56-positive, CD117-positive. This cell type may include precursors to NK cells and ILC3 cells.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">CD34</td><td>Moderate</td><td>Present at stage 2 of tonsil development, which is the CD34-positive, CD117-positive stage. Lost at the next stage.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">MYB</td><td>Moderate</td><td>One of the top genes shared by the CD34-positive tonsil progenitors. It supports a blood progenitor identity, because CD34 is also found outside the blood system.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr><tr><td><b>ILC commitment set</b><br><span class="mono">ID2, IL1R1</span></td><td>Moderate</td><td>ID2 is higher in stage 2 than in stage 1 cells, and IL1R1 is switched on at stage 2. Together with CD34 they mark a progenitor that has turned towards the ILC lineage.</td><td><span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">KIT</td><td>High</td><td>Gene for CD117, part of the definition.<br><span class="tag">Protein evidence only</span> <span class="src">The transcript may not follow the protein. It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-10">[10]</a></span></td></tr><tr><td class="gene">NCAM1</td><td>Moderate</td><td>Gene for CD56, part of the definition. The protein was seen on the IL1R1-positive part of stage 2.<br><span class="tag">Protein evidence only</span> <span class="src">The transcript may not follow the protein. It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr><tr><td class="gene">RORC</td><td>Moderate</td><td>Gene for RORγt. Within stage 2 the protein is highest in the IL1R1-positive part. Mature ILC3s have more, so this is not specific.<br><span class="tag">Protein evidence only</span> <span class="src">The transcript may not follow the protein. It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-12">[12]</a> <a href="#claim-13">[13]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">RAG1</td><td>Low</td><td>Not detected in the ILC-restricted part. A sign of T and B cell potential.</td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The cell is very rare and was studied after sorting. The transcript evidence is PCR and bulk sequencing, not single-cell data. No source read here measured transcripts in the CD56-positive cells alone. CD34 is lowly expressed and easily missed, so few cells will pass in shallow data. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>pre-natural killer cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000937">CL:0000937</a></h4><p><span class="k">Why</span><br>It is the same stage 2 population described from the NK cell side. It shares CD34, CD117 and IL1R1.</p><p><span class="k">How it is separated</span><br>Not separable by the evidence read here. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-7">[7]</a></span></p></div>
+<div class="card"><h4>CD34-negative, CD117-positive innate lymphoid cell, human <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001072">CL:0001072</a></h4><p><span class="k">Why</span><br>It is the next stage of the same path.</p><p><span class="k">How it is separated</span><br>It has lost CD34. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-9">[9]</a></span></p></div>
+<div class="card"><h4>hematopoietic stem cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000037">CL:0000037</a></h4><p><span class="k">Why</span><br>Both express CD34.</p><p><span class="k">How it is separated</span><br>Stem cells express HLF, CRHBP, AVP and MLLT3. No source read here compares the two cells directly. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-14">[14]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0001074.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>tonsil</b> <span class=mono>UBERON:0002372</span>: The main tissue studied.</li><li><b>lymph node</b> <span class=mono>UBERON:0000029</span></li><li><b>spleen</b> <span class=mono>UBERON:0002106</span></li></ul>
+<p><b>Stages.</b> paediatric; adult</p>
+<p>Essentially undetectable in blood, cord blood, thymus and bone marrow (<a href="#ref-2">Scoville 2016</a>).</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>immature innate lymphoid cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001082">CL:0001082</a></li></ul>
+<h3>Subtypes</h3><ul><li>NKp46-positive innate lymphoid cell, human <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001076">CL:0001076</a>: The study that described these cells gated out CD34-positive cells, so they would not pass the CD34 rule of this file. <span class="ev"><a href="#claim-11">[11]</a></span></li></ul>
+<h3>Synonyms</h3><p>CD34-positive, CD56-positive, CD117-positive CILP</p>
+<h3>Names used by authors</h3><ul><li>CD34+CD117+ CILPs <span class="src">(<a href="#ref-1">Chen 2018</a>, broader)</span></li><li>Stage 2 IL-1R1+ cells; common ILC progenitor <span class="src">(<a href="#ref-2">Scoville 2016</a>, broader)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines the type by CD34, CD56 and CD117.<blockquote>“An innate lymphoid cell precursor in the human with the phenotype CD34-positive, CD56-positive, CD117-positive.”</blockquote><span class="src">Human evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">A CD34-positive, CD117-positive, IL1R1-positive progenitor expressed ID2 and formed all ILCs in culture.<blockquote>“Here we identified a Lin−CD34+CD45RA+CD117+IL-1R1+RORγt+ progenitor population that expressed ID2 and gave rise to all ILCs, including NK cells, in vitro”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">CD56 was seen only on the IL1R1-positive part of stage 2.<blockquote>“the Stage 2 IL-1R1+ subset expressed the highest amount of CD127 and appeared to be the only subset expressing CD56”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">CD34 transcript is present in stages 1 and 2 of tonsil NK cell development and undetectable in stages 3 and 4.<blockquote>“CD34 mRNA was highest among PB CD34(+) HPCs, lower among stages 1 and 2, and invariably undetectable in lysates from stages 3 and 4”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">MYB is among the top genes shared by the two CD34-positive progenitors of tonsil.<blockquote>“some of the top genes were shared between CD34+CD117− ETPs and CD34+CD117+ CILPs (MYB)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">ID2 is higher in both parts of stage 2 than in stage 1.<blockquote>“Stage 2 IL-1R1− and Stage 2 IL-1R1+ cells had significantly higher ID2 expression when compared to Stage 1 cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">IL1R1 transcript is confined to stages 2 and 3 among tonsil stages 1 to 4.<blockquote>“significant IL-1R1 mRNA expression was confined to stage 2 pre-NK cells and stage 3 iNK cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">RAG1 is undetectable in the IL1R1-positive part of stage 2.<blockquote>“Stage 1 and Stage 2 IL-1R1− cells expressed some RAG1, but it was undetectable within Stage 2 IL-1R1+ cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">ILCs develop in tonsil through a CD34-positive stage followed by a CD34-negative stage.<blockquote>“ILC3s can develop in tonsils from tissue-resident CD34+CD117− ETPs that sequentially differentiate through CD34+CD117+ CILP and CD34−CD117+ ILCP intermediates”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">Stage 2 cells of tonsil are defined by CD34 and CD117.<blockquote>“Stage 2 cells express CD117 and are thus defined as Lin−CD34+CD45RA+CD117+CD94−”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">The lineage mix used to gate out other cells from blood ILCs contained an antibody to CD34.<blockquote>“stained with antibodies against Lin (CD1a, CD3, CD4, CD5, CD14, CD19, CD16, CD34, CD94, CD123, BDCA2, TCRαβ, TCRγδ, and FcER1α)”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-12">Within stage 2, the IL1R1-positive part has the most RORγt protein inside the cell.<blockquote>“according to the surface expression of IL-1R1 and relative intracellular expression of RORγt, with the IL-1R1+ subset showing the highest expression of RORγt”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-13">All mature ILC groups of lymphoid tissue express RORγt transcript, and ILC3s have the most.<blockquote>“all mature ILC subsets, including SLT-resident NK cells, expressed RORγt transcript, with ILC3s having the most as expected”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-14">AVP, MLLT3, HLF and CRHBP are marker genes of human hematopoietic stem cells.<blockquote>“Many previously reported marker genes were also confirmed in our data (Figures 1C and S2 and Table S1), such as AVP, MLLT3, HLF and CRHBP of HSCs.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Chen L, Youssef Y, Robinson C, et al. Immunity 2018;49(3):464-476.e4. <i>CD56 Expression Marks Human Group 2 Innate Lymphoid Cell Divergence from a Shared NK Cell and Group 3 Innate Lymphoid Cell Developmental Pathway.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/30193847/">PMID 30193847</a> · <a href="https://doi.org/10.1016/j.immuni.2018.08.010">doi:10.1016/j.immuni.2018.08.010</a></li>
+<li id="ref-2">Scoville SD, Mundy-Bosse BL, Zhang MH, et al. Immunity 2016;44(5):1140-1150. <i>A Progenitor Cell Expressing Transcription Factor RORγt Generates All Human Innate Lymphoid Cell Subsets.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/27178467/">PMID 27178467</a> · <a href="https://doi.org/10.1016/j.immuni.2016.04.007">doi:10.1016/j.immuni.2016.04.007</a></li>
+<li id="ref-3">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-4">Freud AG, Yokohama A, Becknell B, et al. J Exp Med 2006;203(4):1033-1043. <i>Evidence for discrete stages of human natural killer cell differentiation in vivo.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/16606675/">PMID 16606675</a> · <a href="https://doi.org/10.1084/jem.20052507">doi:10.1084/jem.20052507</a></li>
+<li id="ref-5">Hughes T, Becknell B, Freud AG, et al. Immunity 2010;32(6):803-814. <i>Interleukin-1beta selectively expands and sustains interleukin-22+ immature human natural killer cells in secondary lymphoid tissue.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/20620944/">PMID 20620944</a> · <a href="https://doi.org/10.1016/j.immuni.2010.06.007">doi:10.1016/j.immuni.2010.06.007</a></li>
+<li id="ref-6">Nagasawa M, Heesters BA, Kradolfer CMA, et al. J Exp Med 2019;216(8):1762-1776. <i>KLRG1 and NKp46 discriminate subpopulations of human CD117+CRTH2- ILCs biased toward ILC2 or ILC3.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31201208/">PMID 31201208</a> · <a href="https://doi.org/10.1084/jem.20190490">doi:10.1084/jem.20190490</a></li>
+<li id="ref-7">Dong G, Xu X, Li Y, et al. Clin Transl Med 2023;13(1):e1175. <i>Stemness-related genes revealed by single-cell profiling of naïve and stimulated human CD34+ cells from CB and mPB.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36683248/">PMID 36683248</a> · <a href="https://doi.org/10.1002/ctm2.1175">doi:10.1002/ctm2.1175</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: After review, added NCAM1 and RORC as supporting protein-level features and hematopoietic stem cell as a look-alike.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>retinal bipolar neuron (CL:0000748) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / retinal bipolar neuron</p>
+<h1>retinal bipolar neuron</h1>
+<div class="chips"><span class="chip id">CL:0000748</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">The interneuron of the retina that passes the signal of rods and cones to the inner retina. It has one process toward the photoreceptors and one toward the amacrine and ganglion cells.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Are VSX2 and OTX2 each detected often enough in human single-nucleus data to be required one by one?</li><li>GRIK1 occurs in other retinal neurons. Do VSX2 and OTX2 together keep them out of this type?</li></ul></div>
+<h2>What it is</h2>
+<p>Bipolar cells sit in the middle layer of the retina. They receive input from rods and cones, process it, and hand it to the retinal ganglion cells<sup><a href="#ref-1">1</a></sup>.</p>
+<p>All bipolar cells share a developmental programme that includes VSX2 and OTX2<sup><a href="#ref-2">2</a></sup>. Neither gene is enough alone. Mueller glia also have VSX2, and photoreceptors also have OTX2.</p>
+<p>There are ON and OFF cone bipolar cells and rod bipolar cells<sup><a href="#ref-3">3</a></sup>. ON cells have GRM6 and TRPM1. OFF cells have GRIK1. A cell therefore needs the shared genes and one of these receptor genes.</p>
+<h3>Function</h3><p>It receives input from rods and cones, processes it and passes it to retinal ganglion cells. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Transcriptomic</b></td><td>One of the main neuron classes in human retina atlases.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td><b>Location</b></td><td>Defined by its place between photoreceptors and the inner plexiform layer.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A bipolar neuron found in the retina and having connections with photoreceptors cells and neurons in the inner plexiform layer.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">VSX2</td><td>Moderate</td><td>Part of the shared bipolar programme. Photoreceptors have OTX2 but are not marked by VSX2.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-6">[6]</a></span></td></tr><tr><td class="gene">OTX2</td><td>Moderate</td><td>Part of the shared bipolar programme. Mueller glia have VSX2 but are not marked by OTX2.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr><tr><td><b>photoreceptor signal set</b><br><span class="mono">GRM6, TRPM1, GRIK1</span></td><td>High</td><td>ON cells have GRM6 and TRPM1. OFF cells have GRIK1. Scored as a set because no cell is expected to have all three.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">VSX1</td><td>Moderate</td><td>Found in bipolar cells of the human fetal retina and of human retinal organoids.</td><td><span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-6">[6]</a></span></td></tr><tr><td class="gene">CABP5</td><td>Moderate</td><td>Used with VSX1 and GRM6 to recognise bipolar cells in human retinal organoids. Not present in every type.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">TFAP2A</td><td>Absent</td><td>Marks amacrine cells.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr><tr><td class="gene">ONECUT1</td><td>Absent</td><td>Marks horizontal cells.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr><tr><td><b>retinal pigment epithelium set</b><br><span class="mono">RPE65, BEST1</span></td><td>Low</td><td>Marks the retinal pigment epithelium of the human fetal eye, where OTX2 is also active.</td><td><span class="ev"><a href="#claim-7">[7]</a> <a href="#claim-8">[8]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>VSX2, OTX2 and VSX1 encode transcription factors and may drop out in shallow cells. VSX2 and OTX2 are both required, so a shallow cell can fail on one missed transcript. Rod transcripts such as RHO often contaminate retinal samples and should not be held against the cell. <span class="ev"></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>Mueller cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000636">CL:0000636</a></h4><p><span class="k">Why</span><br>It also expresses VSX2.</p><p><span class="k">How it is separated</span><br>The bipolar cell adds OTX2 and GRM6, TRPM1 or GRIK1. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></p></div>
+<div class="card"><h4>photoreceptor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000210">CL:0000210</a></h4><p><span class="k">Why</span><br>It also expresses OTX2, and its transcripts contaminate other retinal cells.</p><p><span class="k">How it is separated</span><br>The bipolar cell adds VSX2 and a receptor gene of the ON or OFF class. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></p></div>
+<div class="card"><h4>retinal pigment epithelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002586">CL:0002586</a></h4><p><span class="k">Why</span><br>It lies next to the retina, and OTX2 is also active in it.</p><p><span class="k">How it is separated</span><br>The pigment epithelial cell expresses RPE65 and BEST1. The bipolar cell expresses VSX2 and a receptor gene of the ON or OFF class. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-7">[7]</a> <a href="#claim-8">[8]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000748.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>retina</b> <span class=mono>UBERON:0000966</span>: The only expected site.</li><li><b>fovea centralis</b> <span class=mono>UBERON:0001786</span>: Present, with different proportions of the types.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>Retinal progenitor cells also express VSX2, so fetal samples need care.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>glutamatergic neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000679">CL:0000679</a></li><li>local interneuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0004001">CL:0004001</a></li><li>visual system neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0008028">CL:0008028</a></li><li>retinal cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0009004">CL:0009004</a></li></ul>
+<h3>Subtypes</h3><ul><li>cone retinal bipolar cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000752">CL:0000752</a>: Holds both ON and OFF types. Lacks the PKC alpha gene PRKCA that marks the rod bipolar cell. <span class="ev"><a href="#claim-3">[3]</a></span></li><li>OFF-bipolar cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000750">CL:0000750</a>: Marked by GRIK1. <span class="ev"><a href="#claim-3">[3]</a></span></li><li>ON-bipolar cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000749">CL:0000749</a>: Marked by GRM6 and TRPM1. Includes the rod bipolar cell. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></li></ul>
+<h3>Synonyms</h3><p>BC, BCs, BPs</p>
+<h3>Names used by authors</h3><ul><li>bipolar cells (BC) <span class="src">(<a href="#ref-3">Yan 2020</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">Bipolar cells relay and process the input of rods and cones and pass it to retinal ganglion cells.<blockquote>“BCs receive synaptic input from rod and cone photoreceptors, process it in diverse ways, and transmit it to retinal ganglion cells (RGCs)”</blockquote><span class="src">Mouse evidence. Function measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-2">Across 17 vertebrate species that include human, VSX2 is a conserved gene of bipolar cells and Mueller glia, OTX2 of photoreceptors and bipolar cells, TFAP2 genes of amacrine cells and ONECUT genes of horizontal cells.<blockquote>“VSX2 (bipolar cells and Müller glia), OTX2 (photoreceptors and bipolar cells), TFAP2A–C (amacrine cells), ONECUT1/2 (horizontal cells)”</blockquote><span class="src">Human and mouse evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">GRM6 marks ON, GRIK1 marks OFF and the gene for PKC alpha marks rod bipolar cells. The patterns found in macaque hold in human.<blockquote>“the metabotropic glutamate receptor 6, GRM6, and the kainate-type glutamate receptor, GRIK1, respectively; rod bipolars are distinguished from cone bipolars by expression of PKCα, encoding protein kinase Cα. These expression patterns were conserved in human bipolars”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">In human retina, GRM6 and TRPM1 are expressed in ON and not in OFF bipolar cells.<blockquote>“Heat map showing expression of GRM6 and TRPM1, two previously reported congenital stationary night blindness genes, in ON bipolar cells (blue bar, top), but not in OFF bipolar cells (red bar, top).”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Bipolar cells of human retinal organoids are recognised by VSX1, CABP5 and GRM6.<blockquote>“D205 organoids have substantial numbers of BCs, as evidenced by their expression of VSX1, CABP5, and GRM6”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Bipolar cells of the human fetal retina express VSX1 and VSX2.<blockquote>“BCs expressing VSX1 and VSX2”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Retinal pigment epithelium of the human fetal eye expresses RPE65 and BEST1.<blockquote>“RPE cells expressing SERPINF1, TYR, MITF, RPE65, BEST1, and TTR”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">OTX2 is among the active transcription factors of human fetal retinal pigment epithelium, as inferred from single-cell RNA data.<blockquote>“In the RPE, MITF, BHLHE40, OTX2, and SMAD3 were active.”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Shekhar K, Lapan SW, Whitney IE, et al. Cell 2016;166(5):1308-1323.e30. <i>Comprehensive Classification of Retinal Bipolar Neurons by Single-Cell Transcriptomics.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/27565351/">PMID 27565351</a> · <a href="https://doi.org/10.1016/j.cell.2016.07.054">doi:10.1016/j.cell.2016.07.054</a></li>
+<li id="ref-2">Hahn J, Monavarfeshani A, Qiao M, et al. Nature 2023;624(7991):415-424. <i>Evolution of neuronal cell classes and types in the vertebrate retina.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38092908/">PMID 38092908</a> · <a href="https://doi.org/10.1038/s41586-023-06638-9">doi:10.1038/s41586-023-06638-9</a></li>
+<li id="ref-3">Yan W, Peng YR, van Zyl T, et al. Sci Rep 2020;10(1):9802. <i>Cell Atlas of The Human Fovea and Peripheral Retina.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32555229/">PMID 32555229</a> · <a href="https://doi.org/10.1038/s41598-020-66092-9">doi:10.1038/s41598-020-66092-9</a></li>
+<li id="ref-4">Sridhar A, Hoshino A, Finkbeiner CR, et al. Cell Rep 2020;30(5):1644-1659.e4. <i>Single-Cell Transcriptomic Comparison of Human Fetal Retina, hPSC-Derived Retinal Organoids, and Long-Term Retinal Cultures.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32023475/">PMID 32023475</a> · <a href="https://doi.org/10.1016/j.celrep.2020.01.007">doi:10.1016/j.celrep.2020.01.007</a></li>
+<li id="ref-5">Hu Y, Wang X, Hu B, et al. PLoS Biol 2019;17(7):e3000365. <i>Dissecting the transcriptome landscape of the human fetal neural retina and retinal pigment epithelium by single-cell RNA-seq analysis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31269016/">PMID 31269016</a> · <a href="https://doi.org/10.1371/journal.pbio.3000365">doi:10.1371/journal.pbio.3000365</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Made VSX2 and OTX2 separate required features with VSX1 as supporting, and added retinal pigment epithelium as a look-alike with RPE65 and BEST1 as an excluding set.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>megakaryocyte-erythroid progenitor cell (CL:0000050) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / megakaryocyte-erythroid progenitor cell</p>
+<h1>megakaryocyte-erythroid progenitor cell</h1>
+<div class="chips"><span class="chip id">CL:0000050</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A blood progenitor of the branch that makes red cells and platelets. It has turned on GATA1 while keeping features of an early progenitor.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>The Cell Ontology comment lists this cell as CD34-negative. Human studies sort it as CD34-positive.</li><li>Does the core also accept mast cell and basophil progenitors, which share GATA1 and GATA2?</li><li>Should PF4 and PPBP be excluding genes at high level? The MK-MEP subset may express some of them, so atlas data must settle it.</li></ul></div>
+<h2>What it is</h2>
+<p>Red cells and platelets look very different but share a progenitor. This cell has switched on GATA1, which both lineages need<sup><a href="#ref-1">1</a></sup>. It has little or no MPO, a gene of the granulocyte branch<sup><a href="#ref-2">2</a></sup>. As it matures, CD34 falls while GATA1 rises<sup><a href="#ref-2">2</a></sup>.</p>
+<p>The sorted population is mixed. Some cells still have myeloid potential, some are strongly biased towards red cells, and a rare group mostly makes megakaryocytes<sup><a href="#ref-2">2</a></sup>. One study found that most cells in the classic gate make only red cells<sup><a href="#ref-3">3</a></sup>. In the fetus the same branch also leads to mast cells<sup><a href="#ref-4">4</a></sup>.</p>
+<h3>Function</h3><p>Gives rise to red cell precursors and megakaryocytes. Many single cells are already set on one of the two. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Function</b></td><td>Single-cell cultures show red cell and megakaryocyte output.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>GATA1 is high while early progenitor genes remain.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A progenitor cell committed to the megakaryocyte and erythroid lineages.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">GATA1</td><td>High</td><td>Master factor of both lineages.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr><tr><td class="gene">CD34</td><td>Moderate</td><td>Shows the progenitor state. It falls as the cell matures.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">GATA2</td><td>Moderate</td><td>Early factor of this branch. It does not prove a progenitor state on its own.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td><b>Red cell and megakaryocyte priming</b><br><span class="mono">KLF1, ITGA2B, PLEK</span></td><td>Low</td><td>Early genes of the two daughter lineages.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">TPSAB1</td><td>Absent</td><td>Tryptase gene that is strong in mature mast cells.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr><tr><td class="gene">CPA3</td><td>Absent</td><td>Protease gene that is strong in mature mast cells.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr><tr><td class="gene">HDC</td><td>Low</td><td>Makes histamine in mast cells. The fetal form of this branch can turn it on, so a low level is allowed.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-8">[8]</a></span></td></tr><tr><td class="gene">MPO</td><td>Absent</td><td>Gene of the granulocyte branch.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The label covers cells at different steps. In one study the classic sorting gate held mostly progenitors that make only red cells. <span class="ev"><a href="#claim-7">[7]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>proerythroblast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000547">CL:0000547</a></h4><p><span class="k">Why</span><br>Both express GATA1 and red cell genes.</p><p><span class="k">How it is separated</span><br>The proerythroblast is further along the path on which CD34 is lost. <span class="ev"><a href="#claim-3">[3]</a></span></p></div>
+<div class="card"><h4>mast cell progenitor <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000831">CL:0000831</a></h4><p><span class="k">Why</span><br>It arises from the same fetal branch and can share GATA1.</p><p><span class="k">How it is separated</span><br>Mast cell genes such as HDC should be stronger in the mast cell progenitor. This needs atlas data. <span class="ev"><a href="#claim-6">[6]</a></span></p></div>
+<div class="card"><h4>mast cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000097">CL:0000097</a></h4><p><span class="k">Why</span><br>Mast cells share a fetal progenitor with this branch and can share GATA1.</p><p><span class="k">How it is separated</span><br>Mature mast cells strongly express TPSAB1 and CPA3 and also express HDC. CD34 supports the progenitor. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-6">[6]</a> <a href="#claim-8">[8]</a></span></p></div>
+<div class="card"><h4>megakaryocyte progenitor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000553">CL:0000553</a></h4><p><span class="k">Why</span><br>It is a direct progeny and has even higher GATA1.</p><p><span class="k">How it is separated</span><br>PF4 marks the megakaryocyte progenitor cluster. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-9">[9]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000050.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>bone marrow</b> <span class=mono>UBERON:0002371</span>: Main site after birth.</li><li><b>umbilical cord blood</b> <span class=mono>UBERON:0012168</span>: Common source for progenitor studies.</li><li><b>fetal liver</b> <span class=mono>UBERON:0002107</span>: Site of blood formation before birth. The ID is for liver.</li></ul>
+<p><b>Stages.</b> fetal; neonatal; adult</p>
+<p>Rare in unsorted samples.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>myeloid cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000763">CL:0000763</a></li><li>hematopoietic oligopotent progenitor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002032">CL:0002032</a></li><li>progenitor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0011026">CL:0011026</a></li></ul>
+<h3>Subtypes</h3><ul><li>CD34-positive, CD38-positive megakaryocyte erythroid progenitor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002005">CL:0002005</a>: The usual human sorting phenotype. <span class="ev"></span></li><li>Pre-MEP <span class="chip">proposed</span>: Keeps some myeloid potential. <span class="ev"><a href="#claim-1">[1]</a></span></li><li>E-MEP <span class="chip">proposed</span>: Strongly biased to red cells. <span class="ev"><a href="#claim-1">[1]</a></span></li><li>MK-MEP <span class="chip">proposed</span>: Rare. Mostly makes megakaryocytes. <span class="ev"><a href="#claim-1">[1]</a></span></li></ul>
+<h3>Synonyms</h3><p>CFU-EM, CFU-MegE, colony forming unit erythroid megakaryocyte, Meg/E progenitor, megakaryocyte/erythrocyte progenitor, megakaryocyte/erythroid progenitor cell, MEP</p>
+<h3>Names used by authors</h3><ul><li>MEP <span class="src">(<a href="#ref-2">Psaila 2016</a>, exact)</span></li><li>MEMP <span class="src">(<a href="#ref-4">Ranzoni 2021</a>, broader)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The sorted population contains Pre-MEP, E-MEP and MK-MEP subpopulations.<blockquote>“immunophenotypic MEP comprise three distinct subpopulations: &quot;Pre-MEP,&quot; enriched for erythroid/megakaryocyte progenitors but with residual myeloid differentiation capacity; &quot;E-MEP,&quot; strongly biased towards erythroid differentiation; and &quot;MK-MEP,&quot; a previously undescribed, rare population of cells that are bipotent but primarily generate megakaryocytic progeny”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-2">GATA1 transcript is high in sorted MEPs.<blockquote>“GATA1 is low in CMPs and highly expressed in MEPs, with increasing expression levels in both MKPs and ERPs”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">CD34 falls and GATA1 rises along both paths out of the Pre-MEP.<blockquote>“downregulation of CD44 and CD34 together with upregulation of GATA1 and CD71 along both trajectories”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">GATA1 and GATA2 are lower in the least differentiated subpopulation than in the other two.<blockquote>“expression of the key erythroid-megakaryocytic transcription factors GATA1 and GATA2 were significantly lower in this population”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">MPO was undetectable in nearly all single MEPs.<blockquote>“Expression of myeloperoxidase (MPO), a gene abundantly expressed by granulocytes, CMP and GMP, was undetectable in all but five of 681 cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Fetal progenitors of this branch turn on megakaryocyte, red cell and mast cell genes.<blockquote>“differentially regulated genes in the HSC/MPP transition to MEMPs included MK/erythroid/mast cell lineage-specific genes such as GATA1, ITGA2B, PLEK, KLF1, HDC, and MS4A3”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">The classic gate holds mostly progenitors that make only red cells.<blockquote>“classically defined MEPs are principally comprised of Er-only progenitors when analyzed at single cell resolution”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Human airway mast cell clusters strongly express TPSAB1 and CPA3 and also express HDC.<blockquote>“all strongly expressed the MC proteases tryptase (TPSAB1) and CPA3 (CPA3) and similar levels of transcripts encoding the histamine biosynthetic enzyme histidine decarboxylase (HDC)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">PF4 is a marker of the megakaryocyte progenitor cluster in a human marrow progenitor atlas.<blockquote>“PF4 in megakaryocyte progenitors”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Lu YC, Sanada C, Xavier-Ferrucio J, et al. Cell Rep 2018;25(8):2083-2093.e4. <i>The Molecular Signature of Megakaryocyte-Erythroid Progenitors Reveals a Role for the Cell Cycle in Fate Specification.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/30463007/">PMID 30463007</a> · <a href="https://doi.org/10.1016/j.celrep.2018.10.084">doi:10.1016/j.celrep.2018.10.084</a></li>
+<li id="ref-2">Psaila B, Barkas N, Iskander D, et al. Genome Biol 2016;17:83. <i>Single-cell profiling of human megakaryocyte-erythroid progenitors identifies distinct megakaryocyte and erythroid differentiation pathways.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/27142433/">PMID 27142433</a> · <a href="https://doi.org/10.1186/s13059-016-0939-7">doi:10.1186/s13059-016-0939-7</a></li>
+<li id="ref-3">Notta F, Zandi S, Takayama N, et al. Science 2016;351(6269):aab2116. <i>Distinct routes of lineage development reshape the human blood hierarchy across ontogeny.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/26541609/">PMID 26541609</a> · <a href="https://doi.org/10.1126/science.aab2116">doi:10.1126/science.aab2116</a></li>
+<li id="ref-4">Ranzoni AM, Tangherloni A, Berest I, et al. Cell Stem Cell 2021;28(3):472-487.e7. <i>Integrative Single-Cell RNA-Seq and ATAC-Seq Analysis of Human Developmental Hematopoiesis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33352111/">PMID 33352111</a> · <a href="https://doi.org/10.1016/j.stem.2020.11.015">doi:10.1016/j.stem.2020.11.015</a></li>
+<li id="ref-5">Dwyer DF, Ordovas-Montanes J, Allon SJ, et al. Sci Immunol 2021;6(56):eabb7221. <i>Human airway mast cells proliferate and acquire distinct inflammation-driven phenotypes during type 2 inflammation.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33637594/">PMID 33637594</a> · <a href="https://doi.org/10.1126/sciimmunol.abb7221">doi:10.1126/sciimmunol.abb7221</a></li>
+<li id="ref-6">Zhang X, Song B, Carlino MJ, et al. Nat Immunol 2024;25(4):703-715. <i>An immunophenotype-coupled transcriptomic atlas of human hematopoietic progenitors.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38514887/">PMID 38514887</a> · <a href="https://doi.org/10.1038/s41590-024-01782-4">doi:10.1038/s41590-024-01782-4</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied the review by requiring CD34 on its own, moving GATA2 to supporting, adding mast cell genes as excluding and naming the mast cell and the megakaryocyte progenitor as look-alikes.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

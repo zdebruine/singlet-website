@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>mechanoreceptor cell (CL:0000199) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / mechanoreceptor cell</p>
+<h1>mechanoreceptor cell</h1>
+<div class="chips"><span class="chip id">CL:0000199</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A cell that turns mechanical force into a nerve signal. This file scores the main human form, the touch and position-sense neurons of the sensory ganglia. They express the stretch-gated channel gene PIEZO2.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Should this term be scored by a ganglion neuron panel, as here, or be a roll-up once hair cells and touch neurons have their own files?</li><li>Which cells does the one human dataset with this label contain, ganglion neurons or inner ear hair cells?</li><li>SCN9A evidence is a cross-species statement. Is it detected well enough in human nuclei to stay required?</li><li>The three required genes are also met by nociceptors that express PIEZO2. Should SCN10A, which human A-fibre touch neurons lack, be added as an excluding feature for the A-fibre types?</li></ul></div>
+<h2>What it is</h2>
+<p>Mechanoreceptors let us feel touch and know where our limbs are. The channel PIEZO2 is central to both senses. Two patients with inactivating variants in both copies of the gene lost fine touch and had profoundly reduced position sense<sup><a href="#ref-1">1</a></sup>.</p>
+<p>The cell bodies of these neurons lie in ganglia beside the spinal cord. All human dorsal root ganglion neurons express SLC17A6<sup><a href="#ref-2">2</a></sup>, and SCN9A is expressed across the subtypes in several species<sup><a href="#ref-3">3</a></sup>. Within that lineage, the fast touch neurons have large cell bodies, high NTRK2 and NTRK3, and no SCN10A or PRDM12<sup><a href="#ref-2">2</a></sup>. Position-sense neurons add PVALB<sup><a href="#ref-2">2</a></sup>. A slower C-fibre touch type has also been reported, but datasets disagree on it [<a href="#ref-6">Tavares-Ferreira 2022</a>, <a href="#ref-2">Yu 2024</a>]. Unlike the fast types it has PRDM12<sup><a href="#ref-2">2</a></sup>.</p>
+<p>The Cell Ontology term is wider. It also holds the hair cells of the inner ear, which are epithelial cells marked by MYO7A<sup><a href="#ref-4">4</a></sup>. They do not fit the panel given here and need their own definition.</p>
+<h3>Function</h3><p>Converts touch, stretch or movement into an electrical signal and relays it to the central nervous system. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Function</b></td><td>Defined by the detection of mechanical force.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Human ganglion studies separate low-threshold touch neurons and proprioceptors from pain and itch neurons.</td><td><span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-6">[6]</a></span></td></tr><tr><td><b>Electrophysiology</b></td><td>Recordings from human nerve fibres match the predicted touch neurons, which respond to soft brushing and not to heat or cold.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A cell specialized to transduce mechanical stimuli and relay that information centrally in the nervous system.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">SLC17A6</td><td>Moderate</td><td>Lineage gate. Found in all sequenced human dorsal root ganglion neurons.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr><tr><td class="gene">SCN9A</td><td>Moderate</td><td>Lineage gate. Sodium channel gene expressed across sensory ganglion neuron subtypes.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">PIEZO2</td><td>High</td><td>The stretch-gated channel behind touch and position sense. Its transcript is relatively high in human touch neurons.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>A-fibre touch neuron receptors</b><br><span class="mono">NTRK2, NTRK3</span></td><td>High</td><td>High in fast touch neurons. The balance between the two differs by subtype. The C-fibre type is not covered by this evidence.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr><tr><td class="gene">PVALB</td><td>High</td><td>High in proprioceptors. Not expected in every mechanoreceptor.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">TRPV1</td><td>Absent</td><td>Heat and capsaicin channel gene, not detected in human A-fibre touch neurons.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>These neurons are a small part of a ganglion sample, so small datasets hold few of them. Datasets also disagree on the finer types, most of all on the C-fibre touch type. <span class="ev"><a href="#claim-11">[11]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>pain receptor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000198">CL:0000198</a></h4><p><span class="k">Why</span><br>Some human peptidergic neurons express PIEZO2 at a level similar to touch neurons.</p><p><span class="k">How it is separated</span><br>Fast touch neurons have high NTRK2 and NTRK3 and lack SCN10A and PRDM12. PIEZO2 alone does not separate the two. PRDM12 does not set the C-fibre touch type apart, because that type has it too. <span class="ev"><a href="#claim-8">[8]</a> <a href="#claim-5">[5]</a> <a href="#claim-12">[12]</a> <a href="#claim-13">[13]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000199.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>dorsal root ganglion</b> <span class=mono>UBERON:0000044</span>: Cell bodies of touch and position-sense neurons of the body.</li><li><b>trigeminal ganglion</b> <span class=mono>UBERON:0001675</span>: The matching ganglion of the face.</li><li><b>inner ear</b> <span class=mono>UBERON:0001846</span>: Hair cells, which the term includes but this panel does not cover.</li></ul>
+<p>Skin and muscle hold the endings of these neurons and not their nuclei.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>sensory neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000101">CL:0000101</a></li></ul>
+<h3>Subtypes</h3><ul><li>sensory hair cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000855">CL:0000855</a>: The mechanoreceptor of the inner ear. An epithelial cell marked by MYO7A. Out of the present scope and not covered by the core panel. <span class="ev"><a href="#claim-9">[9]</a></span></li><li>Aβ low-threshold mechanoreceptor (hAβ.LTMR) <span class="chip">proposed</span>: Higher NTRK3 and lower NTRK2 than the Aδ type. <span class="ev"><a href="#claim-10">[10]</a></span></li><li>Aδ low-threshold mechanoreceptor (hAδ.LTMR) <span class="chip">proposed</span>: More NTRK2 and less NTRK3 than the Aβ type. <span class="ev"><a href="#claim-10">[10]</a></span></li><li>C low-threshold mechanoreceptor (hC.LTMR) <span class="chip">proposed</span>: Reported in human ganglia, but clusters are inconsistent across datasets. It lies in the group of clusters with PRDM12. <span class="ev"><a href="#claim-11">[11]</a> <a href="#claim-12">[12]</a> <a href="#claim-13">[13]</a> <a href="#claim-14">[14]</a></span></li><li>proprioceptor (hPropr) <span class="chip">proposed</span>: The position-sense neuron, with high PVALB. <span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-14">[14]</a></span></li></ul>
+<h3>Synonyms</h3><p>mechanoreceptor</p>
+<h3>Names used by authors</h3><ul><li>hAβ.LTMR, hAδ.LTMR, hC.LTMR and hPropr <span class="src">(<a href="#ref-2">Yu 2024</a>, narrower)</span></li><li>Aβ, Aδ and C LTMRs and proprioceptors <span class="src">(<a href="#ref-6">Tavares-Ferreira 2022</a>, narrower)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">A mechanoreceptor transduces mechanical stimuli and relays the information centrally.<blockquote>“A cell specialized to transduce mechanical stimuli and relay that information centrally in the nervous system.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">People with inactivating variants in both copies of PIEZO2 lose discriminative touch and have profoundly decreased proprioception.<blockquote>“Each patient carried compound-inactivating variants in PIEZO2, and each had a selective loss of discriminative touch perception but nevertheless responded to specific types of gentle mechanical stimulation on hairy skin. The patients had profoundly decreased proprioception”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">All sequenced human dorsal root ganglion neurons expressed SLC17A6, SYP and UCHL1.<blockquote>“All cells expressed peripheral sensory neuronal markers SLC17A6 (VGLUT2), SYP (synaptophysin) and UCHL1 (PGP9.5)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">SCN9A is expressed across all sensory neuron subtypes in a cross-species atlas that includes human.<blockquote>“the ubiquitous expression of Scn9a (Nav1.7) across all sensory neuron subtypes”</blockquote><span class="src">Human and mouse evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Human A-fibre low-threshold mechanoreceptors have large cell bodies, high NTRK2 and NTRK3, and lack SCN10A and PRDM12.<blockquote>“A-LTMRs were characterized by large-diameter somata, high expression of NTRK2 and NTRK3 and lack of SCN10A and PRDM12.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Human proprioceptors express high PVALB and REEP5.<blockquote>“hPropr expressed high levels of PVALB and REEP5”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Human A-fibre touch neurons express relatively high PIEZO2 and no TRPV1 or TRPM8.<blockquote>“Our sequencing dataset revealed a relatively high expression of PIEZO2 and no TRPV1 or TRPM8 in human A-LTMRs”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">One human peptidergic neuron type expresses PIEZO2 at a level similar to touch neurons.<blockquote>“cluster expressed PIEZO2 transcripts at a level similar to hC.LTMR and hA.LTMRs”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">MYO7A is a general marker of human hair cells and is highest in the hair cell cluster of the utricle.<blockquote>“expression of MYO7A, a known human generic hair cell marker, is the highest in cluster 7”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">The human A-beta touch type has more NTRK3 and less NTRK2 than the A-delta type.<blockquote>“expressed higher levels of NTRK3 and lower levels of NTRK2 compared to hAδ.LTMRs”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">C-fibre touch neuron clusters do not agree across human datasets.<blockquote>“C-LTMR clusters were inconsistent across different datasets”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-12">PRDM12 is expressed in clusters 1 to 12 of human dorsal root ganglion neurons and not in the A-fibre touch neurons.<blockquote>“PRDM12, a transcriptional regulator critical for the development of human C-fibers and pain-sensing afferents (nociceptors), was expressed in clusters 1–12, further distinguishing them from A-fiber low-threshold mechanoreceptors (A-LTMRs)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-13">The human C-fibre touch type is cluster 2 of the same study.<blockquote>“cluster 1 was named hTRPM8; cluster 2 was named hC.LTMR”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-14">Spatial transcriptomics of human dorsal root ganglia found one C-fibre touch cluster and one proprioceptor cluster among its neuron types.<blockquote>“1 C low-threshold mechanoreceptors (LTMRs), 1 Aβ nociceptor, 2 Aδ, 2 Aβ, and 1 proprioceptor subtypes”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Chesler AT, Szczot M, Bharucha-Goebel D, et al. N Engl J Med 2016;375(14):1355-1364. <i>The Role of PIEZO2 in Human Mechanosensation.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/27653382/">PMID 27653382</a> · <a href="https://doi.org/10.1056/nejmoa1602812">doi:10.1056/nejmoa1602812</a></li>
+<li id="ref-2">Yu H, Nagi SS, Usoskin D, et al. Nat Neurosci 2024;27(12):2326-2340. <i>Leveraging deep single-soma RNA sequencing to explore the neural basis of human somatosensation.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39496796/">PMID 39496796</a> · <a href="https://doi.org/10.1038/s41593-024-01794-1">doi:10.1038/s41593-024-01794-1</a></li>
+<li id="ref-3">Jung M, Dourado M, Maksymetz J, et al. Nat Commun 2023;14(1):366. <i>Cross-species transcriptomic atlas of dorsal root ganglia reveals species-specific programs for sensory function.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36690629/">PMID 36690629</a> · <a href="https://doi.org/10.1038/s41467-023-36014-0">doi:10.1038/s41467-023-36014-0</a></li>
+<li id="ref-4">Wang T, Ling AH, Billings SE, et al. Nat Commun 2024;15(1):4833. <i>Single-cell transcriptomic atlas reveals increased regeneration in diseased human inner ear balance organs.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38844821/">PMID 38844821</a> · <a href="https://doi.org/10.1038/s41467-024-48491-y">doi:10.1038/s41467-024-48491-y</a></li>
+<li id="ref-5">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-6">Tavares-Ferreira D, Shiers S, Ray PR, et al. Sci Transl Med 2022;14(632):eabj8186. <i>Spatial transcriptomics of dorsal root ganglia identifies molecular signatures of human nociceptors.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35171654/">PMID 35171654</a> · <a href="https://doi.org/10.1126/scitranslmed.abj8186">doi:10.1126/scitranslmed.abj8186</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Removed the PRDM12 exclusion because the C-fibre touch type expresses it, and added claims for PRDM12 and for the spatial study.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

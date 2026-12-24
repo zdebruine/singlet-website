@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>alpha-beta T cell (CL:0000789) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / alpha-beta T cell</p>
+<h1>alpha-beta T cell</h1>
+<div class="chips"><span class="chip id">CL:0000789</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A T cell whose receptor is built from an alpha chain and a beta chain. It includes the CD4 helper cells and the CD8 killer cells.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>How often is TRAC RNA detected in gamma-delta T cells?</li><li>Do thymocytes that carry only a beta chain belong here, although they would fail on TRAC?</li><li>Does the TRAC requirement keep out natural killer cells with CD3 transcripts in shallow data with ambient T cell RNA?</li></ul></div>
+<h2>What it is</h2>
+<p>The T cell receptor comes in two forms. This group carries the alpha-beta form<sup><a href="#ref-1">1</a></sup>. Its conventional members are CD4 helper cells, which support other immune cells, and CD8 cytotoxic cells, which kill their targets<sup><a href="#ref-2">2</a></sup>.</p>
+<p>All of them share the CD3 genes<sup><a href="#ref-3">3</a></sup>. TRAC, which encodes the constant part of the alpha chain, was used with CD3E to name these cells in blood and cerebrospinal fluid<sup><a href="#ref-4">4</a></sup>. In the thymus TRAC is highest in cells that resemble mature T cells<sup><a href="#ref-5">5</a></sup>. Early developing cells may therefore score low.</p>
+<h3>Function</h3><p>Conventional alpha-beta T cells help other immune cells or kill target cells. <span class="ev"><a href="#claim-6">[6]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Surface protein</b></td><td>The alpha-beta T cell receptor.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>CD3 genes with TRAC.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A T cell that expresses an alpha-beta T cell receptor complex.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>CD3 complex</b><br><span class="mono">CD3D, CD3E, CD3G</span></td><td>High</td><td>CD3 transcripts label T cells in single-cell data. They are scored as a set because any one gene can be missed in a single cell.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr><tr><td class="gene">TRAC</td><td>High</td><td>Constant part of the receptor alpha chain. It names alpha-beta T cells in blood and is raised in thymus cells that carry both chains.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>beta chain constant genes</b><br><span class="mono">TRBC1, TRBC2</span></td><td>High</td><td>Constant part of the receptor beta chain. In the small intestine, alpha-beta T cells had higher levels of TRAC and TRBC genes than gamma-delta T cells.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">TRDC</td><td>Low</td><td>Constant part of the delta chain. It counts only as weak evidence against this type, because some CD8 alpha-beta T cells express TRDC or gamma constant genes.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>TRAC does not depend on which variable segment a cell uses, so one gene serves the whole group. TRAC RNA does not prove a productive receptor. Receptor sequencing is the firmest test. Thymus cells that have not yet rearranged the alpha chain may be missed. <span class="ev"><a href="#claim-4">[4]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>gamma-delta T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000798">CL:0000798</a></h4><p><span class="k">Why</span><br>Both express the CD3 genes, and some CD8 alpha-beta T cells express TRDC or gamma constant genes.</p><p><span class="k">How it is separated</span><br>A productive alpha-beta receptor in receptor sequencing is the clearest test. Single delta or gamma constant genes are not enough. <span class="ev"><a href="#claim-5">[5]</a></span></p></div>
+<div class="card"><h4>natural killer cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000623">CL:0000623</a></h4><p><span class="k">Why</span><br>One natural killer subset, NK3, expresses CD3D, CD3E and CD3G transcripts.</p><p><span class="k">How it is separated</span><br>A productive T cell receptor chain in receptor sequencing is the clearest test, because natural killer clusters held none. CD3 transcripts alone do not prove a T cell. <span class="ev"><a href="#claim-8">[8]</a> <a href="#claim-9">[9]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000789.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>blood</b> <span class=mono>UBERON:0000178</span></li><li><b>thymus</b> <span class=mono>UBERON:0002370</span>: Site of development.</li><li><b>lymph node</b> <span class=mono>UBERON:0000029</span></li><li><b>spleen</b> <span class=mono>UBERON:0002106</span></li><li><b>jejunum</b> <span class=mono>UBERON:0002115</span></li></ul>
+<p><b>Stages.</b> fetal; paediatric; adult</p>
+<p>Name a finer child term where the data allow it.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000084">CL:0000084</a></li></ul>
+<h3>Subtypes</h3><ul><li>immature alpha-beta T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000790">CL:0000790</a> <span class="ev"></span></li><li>mature alpha-beta T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000791">CL:0000791</a> <span class="ev"></span></li></ul>
+<h3>Synonyms</h3><p>alpha-beta T lymphocyte, alpha-beta T-cell, alpha-beta T-lymphocyte</p>
+<h3>Names used by authors</h3><ul><li>αβ T cells <span class="src">(<a href="#ref-4">Schafflick 2020</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">Cell Ontology definition of the type.<blockquote>“A T cell that expresses an alpha-beta T cell receptor complex.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">CD3D, CD3E and CD3G label CD4 and CD8 T cells in single-cell data.<blockquote>“CD4+ and CD8+ T cells (CD3D, CD3E, CD3G, CD40, CD40LG, CD8A, and CD8B), B cells (CD79A, CD79B, MS4A1, and CD19)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">CD3E and TRAC mark alpha-beta T cells in blood and cerebrospinal fluid.<blockquote>“we identified αβ T cells (CD3E, LCK, TRAC, and TRAJ16)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">In the human thymus, TRAC is raised in cells with alpha and beta chains and no delta chain, which resemble mature T cells.<blockquote>“TRAC and MHC class I antigens were significantly overexpressed in the TCRα+TCRβ+TCRδ- population, suggesting a close association between the latter and mature T cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">CD8 alpha-beta T cells and natural killer cells also express TRDC, TRGC1 or TRGC2 transcripts.<blockquote>“Both TCRαβ T CD8 lymphocytes and NK cells also express either of the TRDC, TRGC1, or TRGC2 genes, imposing the use of a multigene signature rather than single genes to reliably identify γδ T lymphocytes only”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Conventional alpha-beta T cells are helper cells or cytotoxic cells.<blockquote>“Conventional αβ T cells are categorized as CD4+ helper T cells, which provide help to other immune cells, or CD8+ cytotoxic T cells, which kill their target cells”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">In immune cells of the human small intestine, alpha-beta T cells express more of the TRAC and TRBC genes, and gamma-delta T cells more of the TRGC and TRDC genes.<blockquote>“the TCRg/d cells have higher expressions of TRGCs/TRDC and TCRa/b cells express higher levels of TRAC/TRBCs genes”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">The NK3 subset of natural killer cells expresses CD3D, CD3E and CD3G transcripts.<blockquote>“CD3 chain transcripts (CD3D, CD3E, CD3G), secreted cytokines and chemokines (IL32, CCL5) and granzyme H (GZMH)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Natural killer and innate lymphoid clusters from adult tissues had no productive T cell receptor chains.<blockquote>“As expected, the NK and ILC clusters held no productive TCR chains.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-9">reference 9</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Chopp L, Redmond C, O&#x27;Shea JJ, et al. J Allergy Clin Immunol 2023;151(1):81-97. <i>From thymus to tissues and tumors: A review of T-cell biology.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36272581/">PMID 36272581</a> · <a href="https://doi.org/10.1016/j.jaci.2022.10.011">doi:10.1016/j.jaci.2022.10.011</a></li>
+<li id="ref-3">Ding S, Qiao N, Zhu Q, et al. Cancer Commun (Lond) 2023;43(6):661-684. <i>Single-cell atlas reveals a distinct immune profile fostered by T cell-B cell crosstalk in triple negative breast cancer.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37158690/">PMID 37158690</a> · <a href="https://doi.org/10.1002/cac2.12429">doi:10.1002/cac2.12429</a></li>
+<li id="ref-4">Schafflick D, Xu CA, Hartlehnert M, et al. Nat Commun 2020;11(1):247. <i>Integrated single cell analysis of blood and cerebrospinal fluid leukocytes in multiple sclerosis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31937773/">PMID 31937773</a> · <a href="https://doi.org/10.1038/s41467-019-14118-w">doi:10.1038/s41467-019-14118-w</a></li>
+<li id="ref-5">Li Y, Li H, Peng C, et al. Nat Commun 2024;15(1):7784. <i>Unraveling the spatial organization and development of human thymocytes through integration of spatial transcriptomics and single-cell multi-omics profiling.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39237503/">PMID 39237503</a> · <a href="https://doi.org/10.1038/s41467-024-51767-y">doi:10.1038/s41467-024-51767-y</a></li>
+<li id="ref-6">Cerapio JP, Perrier M, Balança CC, et al. Oncoimmunology 2021;10(1):1939518. <i>Phased differentiation of γδ T and T CD8 tumor-infiltrating lymphocytes revealed by single-cell transcriptomics of human cancers.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34721945/">PMID 34721945</a> · <a href="https://doi.org/10.1080/2162402x.2021.1939518">doi:10.1080/2162402x.2021.1939518</a></li>
+<li id="ref-7">Atlasy N, Bujko A, Bækkevold ES, et al. Nat Commun 2022;13(1):4920. <i>Single cell transcriptomic analysis of the immune cell compartment in the human small intestine and in Celiac disease.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35995787/">PMID 35995787</a> · <a href="https://doi.org/10.1038/s41467-022-32691-5">doi:10.1038/s41467-022-32691-5</a></li>
+<li id="ref-8">Rebuffet L, Melsen JE, Escalière B, et al. Nat Immunol 2024;25(8):1474-1488. <i>High-dimensional single-cell analysis of human natural killer cell heterogeneity.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38956378/">PMID 38956378</a> · <a href="https://doi.org/10.1038/s41590-024-01883-0">doi:10.1038/s41590-024-01883-0</a></li>
+<li id="ref-9">Domínguez Conde C, Xu C, Jarvis LB, et al. Science 2022;376(6594):eabl5197. <i>Cross-tissue immune cell analysis reveals tissue-specific features in humans.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35549406/">PMID 35549406</a> · <a href="https://doi.org/10.1126/science.abl5197">doi:10.1126/science.abl5197</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied the review by adding TRBC1 and TRBC2 as a supporting set and natural killer cells as a look-alike.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

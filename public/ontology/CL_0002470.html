@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>MHC-II-positive classical monocyte (CL:0002470) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / MHC-II-positive classical monocyte</p>
+<h1>MHC-II-positive classical monocyte</h1>
+<div class="chips"><span class="chip id">CL:0002470</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A classical monocyte that carries MHC class II, the molecules that show antigen to helper T cells. The term was made for mouse cells. In human data it fits classical monocytes with high HLA-DR genes.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Does this mouse-based term name a real human subset, or only the upper end of a range?</li><li>Why do seven human datasets use this term? Their labels should be checked.</li><li>Would an attribute for MHC class II level serve better than an identity?</li><li>The parent CL:0002395 is a Gr1-high monocyte with mouse markers, so should this term be scored in human data at all?</li></ul></div>
+<h2>What it is</h2>
+<p>The Cell Ontology defines this cell with the mouse marker Gr1. In mouse blood, only a minority of monocytes carry MHC class II<sup><a href="#ref-1">1</a></sup>. Gaining it changes few other genes<sup><a href="#ref-1">1</a></sup>. In mouse lung, recruited monocytes pick up antigen and carry it to lymph nodes<sup><a href="#ref-1">1</a></sup>.</p>
+<p>Human monocytes are different. Most of them have some HLA-DR, so its presence alone does not mark a subset. The level does vary. One classical cluster of healthy human blood had several MHC class II genes, though less than intermediate monocytes<sup><a href="#ref-2">2</a></sup>. A group with high HLA-DRA and HLA-DRB1 appeared in mild COVID-19<sup><a href="#ref-3">3</a></sup>. In severe disease the monocytes had low HLA-DR<sup><a href="#ref-3">3</a></sup>.</p>
+<p>The human evidence is thin. This label is best read as a state of the classical monocyte.</p>
+<h3>Function</h3><p>In mouse, carries antigen from tissue to lymph nodes. No human test of this function is cited here. <span class="ev"><a href="#claim-2">[2]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Surface protein</b></td><td>Defined in mouse by MHC class II on Ly-6C-positive monocytes.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Human classical clusters differ in MHC class II genes.</td><td><span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-6">[6]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>Gr1-high monocyte that has a MHC-II receptor complex.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>mononuclear phagocyte set</b><br><span class="mono">LYZ, CST3, AIF1, LST1, HLA-DRA</span></td><td>High</td><td>Lineage gate shared with the monocyte file. It separates the cell from NK cells, T cells and other lineages. The source measured it across mononuclear phagocytes of the airway.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr><tr><td><b>classical monocyte set</b><br><span class="mono">CD14, VCAN, MS4A6A</span></td><td>High</td><td>Places the cell among classical monocytes.</td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr><tr><td><b>MHC class II set</b><br><span class="mono">HLA-DRB1, HLA-DPA1, HLA-DPB1, HLA-DQB1</span></td><td>High</td><td>The defining feature. The level matters, since most human monocytes have some.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">CD83</td><td>Moderate</td><td>High in the HLA-DR-high group of mild COVID-19. It marks activation and may be absent in health.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>non-classical monocyte set</b><br><span class="mono">FCGR3A, MS4A7, TCF7L2</span></td><td>Low</td><td>High in non-classical monocytes instead.</td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr><tr><td><b>CD1C-positive dendritic cell set</b><br><span class="mono">CD1C, FCER1A</span></td><td>Low</td><td>Marks of dendritic cells, which also have high MHC class II.</td><td><span class="ev"><a href="#claim-9">[9]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>MHC class II genes are well detected. The difference from other classical monocytes is one of level, so batch and disease can shift the call. <span class="ev"><a href="#claim-5">[5]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>CD14-positive, CD16-low monocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001055">CL:0001055</a></h4><p><span class="k">Why</span><br>It has CD14 and even more MHC class II.</p><p><span class="k">How it is separated</span><br>It has CD16 and higher MHC class II genes. <span class="ev"><a href="#claim-5">[5]</a></span></p></div>
+<div class="card"><h4>CD14-positive, CD16-negative classical monocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002057">CL:0002057</a></h4><p><span class="k">Why</span><br>This cell is a classical monocyte, and most human ones have some HLA-DR.</p><p><span class="k">How it is separated</span><br>Only the level of MHC class II genes separates them. The low end is clear in severe COVID-19. <span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-10">[10]</a></span></p></div>
+<div class="card"><h4>DC3 (CD14-positive, CD1C-positive dendritic cell)</h4><p><span class="k">Why</span><br>DC3 cells also express CD14, S100A8 and S100A9.</p><p><span class="k">How it is separated</span><br>DC3 expresses CD1C and FCER1A. <span class="ev"><a href="#claim-9">[9]</a> <a href="#claim-11">[11]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0002470.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>blood</b> <span class=mono>UBERON:0000178</span>: The main site.</li><li><b>lung</b> <span class=mono>UBERON:0002048</span>: Mostly cells in vessels or newly arrived.</li><li><b>lymph node</b> <span class=mono>UBERON:0000029</span>: Shown in mouse.</li></ul>
+<p><b>Stages.</b> adult</p>
+<p>HLA-DR falls on monocytes in severe infection.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>Gr1-high classical monocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002395">CL:0002395</a></li></ul>
+<h3>Synonyms</h3><p>Mo.6c+II</p>
+<h3>Names used by authors</h3><ul><li>Ly-6C+MHCII+ monocytes <span class="src">(<a href="#ref-1">Jakubzick 2013</a>, exact)</span></li><li>HLA-DRhi CD14+ monocytes (cluster 1) <span class="src">(<a href="#ref-3">Schulte-Schrepping 2020</a>, narrower)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines this as a Gr1-high monocyte with MHC class II.<blockquote>“Gr1-high monocyte that has a MHC-II receptor complex.”</blockquote><span class="src">Mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">In mouse lung, recruited monocytes picked up antigen and carried it to lymph nodes.<blockquote>“recruited endogenous monocytes acquired antigen for carriage to draining LNs”</blockquote><span class="src">Mouse evidence. Function measured. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">In mouse blood, a minority of monocytes carry MHC class II, and these are high or intermediate for Ly-6C.<blockquote>“A minority of monocytes were MHC II+. These were high or intermediate for Ly-6C”</blockquote><span class="src">Mouse evidence. Protein measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">In mouse, gaining MHC class II changed few other genes in Ly-6C-positive blood monocytes.<blockquote>“Upregulation of MHC II on Ly-6C+ blood monocytes was accompanied by limited change in gene expression.”</blockquote><span class="src">Mouse evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">One classical monocyte cluster of human blood expressed MHC class II transcripts, at lower levels than the intermediate cluster.<blockquote>“c2 was found to include cells expressing MHC class II genes (such as HLA-DRA, HLA-DRB1, HLA-DPB1, HLA-DQA1, HLA-DQB1 and HLA-DPA1), however at lower levels than those observed in c5 (the cluster representing INT-monocytes)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">A group of CD14-expressing monocytes with high HLA-DRA, HLA-DRB1 and CD83 transcripts was detected selectively in mild COVID-19.<blockquote>“marked by high expression of HLA-DRA, HLA-DRB1, and co-stimulatory molecule CD83 (Figure S2D), the engagement of which has been linked to prolonged expansion of antigen-specific T cells (Hirano et al., 2006), was selectively detected in mild COVID-19”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">In human airway samples, mononuclear phagocytes were told apart from other cells by LYZ, CST3, AIF1, LST1 and HLA-DRA transcripts.<blockquote>“MPS cells were distinguished from other populations based on expression of signature markers LYZ, CST3, AIF1, LST1, and HLA-DRA”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Classical clusters mainly expressed CD14, MS4A6A and VCAN, and the non-classical cluster mainly expressed FCGR3A, MS4A7 and TCF7L2.<blockquote>“found to primarily express genes typical of, respectively, CL-monocytes (such as CD14, MS4A6A and VCAN) and NC-monocytes (such as FCGR3A, MS4A7 and TCF7L2)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">CD1C-positive dendritic cells express CD1C, CLEC10A, FCER1A, FCGR2B and CD1D.<blockquote>“CD1C+ DCs (DC2 and DC3) expressed unique markers (e.g. CD1C, CLEC10A, FCER1A, FCGR2B, and CD1D)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">In severe COVID-19, blood monocytes had low HLA-DR and high S100A8, S100A9 and S100A12.<blockquote>“In patients with severe COVID-19, monocytes showed low expression of HLA-DR and high expression of alarmins S100A8/9/12”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">One group of CD1C-positive dendritic cells, called DC3, expresses CD14, S100A9 and S100A8.<blockquote>“the CD1C_B cells were distinguished by their expression of a strong unique signature that includes acute and chronic inflammatory genes such as CD14, S100A9 and S100A8”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Jakubzick C, Gautier EL, Gibbings SL, et al. Immunity 2013;39(3):599-610. <i>Minimal differentiation of classical monocytes as they survey steady-state tissues and transport antigen to lymph nodes.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/24012416/">PMID 24012416</a> · <a href="https://doi.org/10.1016/j.immuni.2013.08.007">doi:10.1016/j.immuni.2013.08.007</a></li>
+<li id="ref-2">Tamassia N, Bianchetto-Aguilera F, Gasperini S, et al. Front Immunol 2023;14:1287656. <i>The slan antigen identifies the prototypical non-classical CD16+-monocytes in human blood.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37965335/">PMID 37965335</a> · <a href="https://doi.org/10.3389/fimmu.2023.1287656">doi:10.3389/fimmu.2023.1287656</a></li>
+<li id="ref-3">Schulte-Schrepping J, Reusch N, Paclik D, et al. Cell 2020;182(6):1419-1440.e23. <i>Severe COVID-19 Is Marked by a Dysregulated Myeloid Cell Compartment.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32810438/">PMID 32810438</a> · <a href="https://doi.org/10.1016/j.cell.2020.08.001">doi:10.1016/j.cell.2020.08.001</a></li>
+<li id="ref-4">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-5">Voskamp AL, Tak T, Gerdes ML, et al. J Exp Med 2023;220(9):e20221111. <i>Inflammatory and tolerogenic myeloid cells determine outcome following human allergen challenge.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37428185/">PMID 37428185</a> · <a href="https://doi.org/10.1084/jem.20221111">doi:10.1084/jem.20221111</a></li>
+<li id="ref-6">Villani AC, Satija R, Reynolds G, et al. Science 2017;356(6335):eaah4573. <i>Single-cell RNA-seq reveals new types of human blood dendritic cells, monocytes, and progenitors.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/28428369/">PMID 28428369</a> · <a href="https://doi.org/10.1126/science.aah4573">doi:10.1126/science.aah4573</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied the review. Extended the quote of c6 and narrowed its statement, and added DC3 as a look-alike.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

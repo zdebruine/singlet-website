@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>CD14-positive, CD16-low monocyte (CL:0001055) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / CD14-positive, CD16-low monocyte</p>
+<h1>CD14-positive, CD16-low monocyte</h1>
+<div class="chips"><span class="chip id">CL:0001055</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A blood monocyte with much CD14 and some CD16. It has the highest MHC class II of the human monocytes. It sits between the classical and non-classical forms.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Is this a type or a stage between two types?</li><li>Can FCGR3A be required in deep data?</li><li>The required features are also met by MHC class II-high classical monocytes, so should a call need FCGR3A or CD16 protein, or else carry low confidence?</li></ul></div>
+<h2>What it is</h2>
+<p>This is the human intermediate monocyte. It is a small part of blood monocytes. Its name comes from surface proteins, with CD14 high and CD16 present.</p>
+<p>Most of its genes lie between the levels of the other two forms<sup><a href="#ref-1">1</a></sup>. The clearest difference is MHC class II, the molecules that show antigen to helper T cells. These are highest here<sup><a href="#ref-1">1</a></sup>. In people, labelling fits a path from classical to intermediate to non-classical. The intermediate cell circulates for about four days<sup><a href="#ref-2">2</a></sup>.</p>
+<p>It is hard to find in RNA data. One study of sorted cells found a cluster with high HLA-DR genes that held about 69 percent of them<sup><a href="#ref-3">3</a></sup>. Another found them spread over four clusters<sup><a href="#ref-4">4</a></sup>. It may be a stage on a path more than a sharp type. The label should carry less confidence than its neighbours.</p>
+<h3>Function</h3><p>Probably shows antigen to T cells, judged from its high MHC class II. It is also a step between classical and non-classical monocytes. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Surface protein</b></td><td>Named by CD14 and CD16 protein.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Highest MHC class II of the three forms.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td><b>Lineage</b></td><td>A middle step in labelling studies.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>An intermediate monocyte that is CD14-positive and with low amounts of CD16.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>mononuclear phagocyte set</b><br><span class="mono">LYZ, CST3, AIF1, LST1, HLA-DRA</span></td><td>High</td><td>Lineage gate shared with the monocyte file. It separates the cell from NK cells, T cells and other lineages. The source measured it across mononuclear phagocytes of the airway.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr><tr><td class="gene">CD14</td><td>Moderate</td><td>Part of the CD14-high cluster that covers classical and intermediate cells.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr><tr><td><b>MHC class II set</b><br><span class="mono">HLA-DRB1, HLA-DPA1, HLA-DPB1, HLA-DQB1</span></td><td>High</td><td>Higher than in the classical clusters. The level matters, since most monocytes have some.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-2">[2]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">FCGR3A</td><td>Moderate</td><td>CD16 is part of the name. The cited work measured all CD16-positive monocytes together. Drop-out is likely, so it is not required.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">CLEC10A</td><td>Low</td><td>Highest in this form among monocytes. CD1C-positive dendritic cells also express it.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>CD1C-positive dendritic cell set</b><br><span class="mono">CD1C, FCER1A</span></td><td>Low</td><td>Marks of dendritic cells, which also have high MHC class II.</td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr><tr><td><b>macrophage set</b><br><span class="mono">APOE, APOC1, CD163</span></td><td>Low</td><td>Chosen to define macrophages against monocytes. The CD14-positive monocyte file excludes the same genes.</td><td><span class="ev"><a href="#claim-12">[12]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Sorted cells scatter over several clusters, and no single gene marks them. FCGR3A is easily missed at this level. Surface protein data helps greatly. <span class="ev"><a href="#claim-9">[9]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>CD14-low, CD16-positive monocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002396">CL:0002396</a></h4><p><span class="k">Why</span><br>It has CD16 too and is the next step on the path.</p><p><span class="k">How it is separated</span><br>This cell has the higher MHC class II and keeps CD14. The other has more FCGR3A, MS4A7 and TCF7L2. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-6">[6]</a></span></p></div>
+<div class="card"><h4>MHC-II-positive classical monocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002470">CL:0002470</a></h4><p><span class="k">Why</span><br>Some classical monocytes also express MHC class II genes.</p><p><span class="k">How it is separated</span><br>Their level is lower than in the intermediate cluster, and they lack CD16. <span class="ev"><a href="#claim-4">[4]</a></span></p></div>
+<div class="card"><h4>dendritic cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000451">CL:0000451</a></h4><p><span class="k">Why</span><br>CD1C-positive dendritic cells have high MHC class II and CLEC10A. The closest is DC3, which has CD14 as well.</p><p><span class="k">How it is separated</span><br>They express CD1C and FCER1A, and DC3 does too. <span class="ev"><a href="#claim-8">[8]</a> <a href="#claim-11">[11]</a></span></p></div>
+<div class="card"><h4>macrophage <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000235">CL:0000235</a></h4><p><span class="k">Why</span><br>Both are mononuclear phagocytes and can pass the shared lineage gate.</p><p><span class="k">How it is separated</span><br>Macrophages have the higher APOE, APOC1 and CD163. <span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-12">[12]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0001055.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>blood</b> <span class=mono>UBERON:0000178</span>: The main site.</li><li><b>spleen</b> <span class=mono>UBERON:0002106</span></li><li><b>lung</b> <span class=mono>UBERON:0002048</span>: Mostly cells in vessels or newly arrived.</li></ul>
+<p><b>Stages.</b> adult</p>
+<p>Best defined in blood. In tissue, monocytes that turn into macrophages can look the same.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>intermediate monocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002393">CL:0002393</a></li><li>CD14-positive, CD16-positive monocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002397">CL:0002397</a></li></ul>
+<h3>Subtypes</h3><ul><li>Mono3 <span class="chip">proposed</span>: A small group with MXD1, CXCR1, CXCR2 and VNN2, found partly in the intermediate gate. It also has classical monocyte genes. <span class="ev"><a href="#claim-10">[10]</a></span></li><li>Mono4 <span class="chip">proposed</span>: A small group with cytotoxic genes, found partly in the intermediate gate. NK cell contamination or doublets may explain it. <span class="ev"><a href="#claim-10">[10]</a></span></li></ul>
+<h3>Synonyms</h3><p>intermediate monocyte, human</p>
+<h3>Names used by authors</h3><ul><li>INT-monocytes <span class="src">(<a href="#ref-3">Tamassia 2023</a>, exact)</span></li><li>intermediate monocytes <span class="src">(<a href="#ref-1">Wong 2011</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines this as an intermediate monocyte with CD14 and low CD16.<blockquote>“An intermediate monocyte that is CD14-positive and with low amounts of CD16.”</blockquote><span class="src">Human evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Intermediate monocytes had the highest MHC class II, GFRA2 and CLEC10A of the three subsets.<blockquote>“Intermediate monocytes expressed highest levels of major histocompatibility complex class II, GFRα2 and CLEC10A”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Labelling in people fits a sequence from classical to intermediate to non-classical.<blockquote>“Subsequent labeling of intermediate and nonclassical monocytes is consistent with a model of sequential transition.”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">One classical monocyte cluster of human blood expressed MHC class II transcripts, at lower levels than the intermediate cluster.<blockquote>“c2 was found to include cells expressing MHC class II genes (such as HLA-DRA, HLA-DRB1, HLA-DPB1, HLA-DQA1, HLA-DQB1 and HLA-DPA1), however at lower levels than those observed in c5 (the cluster representing INT-monocytes)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">In human airway samples, mononuclear phagocytes were told apart from other cells by LYZ, CST3, AIF1, LST1 and HLA-DRA transcripts.<blockquote>“MPS cells were distinguished from other populations based on expression of signature markers LYZ, CST3, AIF1, LST1, and HLA-DRA”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">In human blood the CD14-high monocyte cluster, which covers classical and intermediate cells, was high in CD14, CTSS, S100A8, S100A9, S100A12, VCAN and LYZ among others.<blockquote>“The CD14high monocyte cluster exhibited high expression of numerous transcripts previously associated with the classical and intermediate subsets (CD14, CSTA, CTSS, CXCL8, MNDA, MS4A6A, S100A8, S100A9, S100A12, VCAN, LGALS1, LGALS2, and LYZ)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Sorted CD16-positive monocytes of human blood had more FCGR3A, IFITM1, IFITM2, IFITM3 and C3AR1 messenger RNA.<blockquote>“CD16+ Mo expressed significantly higher levels of mRNA for the low affinity Fcγ receptor FCGR3A/CD16, IFN-γ-induced surface molecules IFITM1, IFITM2 and IFITM3, complement receptor C3AR1”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">CD1C-positive dendritic cells express CD1C, CLEC10A, FCER1A, FCGR2B and CD1D.<blockquote>“CD1C+ DCs (DC2 and DC3) expressed unique markers (e.g. CD1C, CLEC10A, FCER1A, FCGR2B, and CD1D)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Sorted intermediate monocytes were spread over four transcript clusters.<blockquote>“the intermediate monocytes are far more heterogeneous than previously appreciated, being distributed across two known and two new clusters”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">Two small monocyte groups were found: Mono3 with genes such as CXCR1, CXCR2 and VNN2, and Mono4 with cytotoxic genes such as PRF1 and GNLY.<blockquote>“(e.g. MXD1, CXCR1, CXCR2, VNN2), whereas Mono4 distinctively expressed a cytotoxic gene signature (e.g. PRF1, GNLY, CTSW)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">One group of CD1C-positive dendritic cells, called DC3, expresses CD14, S100A9 and S100A8.<blockquote>“the CD1C_B cells were distinguished by their expression of a strong unique signature that includes acute and chronic inflammatory genes such as CD14, S100A9 and S100A8”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-12">A pan-cancer study used APOC1, APOE, CD163, LGMN and CTSB to define macrophages, and another gene set for monocytes.<blockquote>“Whereas a gene set comprising APOC1, APOE, CD163, LGMN, and CTSB defined macrophages, CTSS, FCN1, VCAN, IFITM2, S100A8, and S100A9 were selected for monocyte identification.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-9">reference 9</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Wong KL, Tai JJ, Wong WC, et al. Blood 2011;118(5):e16-31. <i>Gene expression profiling reveals the defining features of the classical, intermediate, and nonclassical human monocyte subsets.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/21653326/">PMID 21653326</a> · <a href="https://doi.org/10.1182/blood-2010-12-326355">doi:10.1182/blood-2010-12-326355</a></li>
+<li id="ref-2">Patel AA, Zhang Y, Fullerton JN, et al. J Exp Med 2017;214(7):1913-1923. <i>The fate and lifespan of human monocyte subsets in steady state and systemic inflammation.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/28606987/">PMID 28606987</a> · <a href="https://doi.org/10.1084/jem.20170355">doi:10.1084/jem.20170355</a></li>
+<li id="ref-3">Tamassia N, Bianchetto-Aguilera F, Gasperini S, et al. Front Immunol 2023;14:1287656. <i>The slan antigen identifies the prototypical non-classical CD16+-monocytes in human blood.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37965335/">PMID 37965335</a> · <a href="https://doi.org/10.3389/fimmu.2023.1287656">doi:10.3389/fimmu.2023.1287656</a></li>
+<li id="ref-4">Villani AC, Satija R, Reynolds G, et al. Science 2017;356(6335):eaah4573. <i>Single-cell RNA-seq reveals new types of human blood dendritic cells, monocytes, and progenitors.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/28428369/">PMID 28428369</a> · <a href="https://doi.org/10.1126/science.aah4573">doi:10.1126/science.aah4573</a></li>
+<li id="ref-5">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-6">Voskamp AL, Tak T, Gerdes ML, et al. J Exp Med 2023;220(9):e20221111. <i>Inflammatory and tolerogenic myeloid cells determine outcome following human allergen challenge.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37428185/">PMID 37428185</a> · <a href="https://doi.org/10.1084/jem.20221111">doi:10.1084/jem.20221111</a></li>
+<li id="ref-7">Pant T, Lin CW, Bedrat A, et al. Sci Adv 2024;10(20):eadn2136. <i>Monocytes in type 1 diabetes families exhibit high cytolytic activity and subset abundances that correlate with clinical progression.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38758799/">PMID 38758799</a> · <a href="https://doi.org/10.1126/sciadv.adn2136">doi:10.1126/sciadv.adn2136</a></li>
+<li id="ref-8">Ancuta P, Liu KY, Misra V, et al. BMC Genomics 2009;10:403. <i>Transcriptional profiling reveals developmental relationship and distinct biological functions of CD16+ and CD16- monocyte subsets.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/19712453/">PMID 19712453</a> · <a href="https://doi.org/10.1186/1471-2164-10-403">doi:10.1186/1471-2164-10-403</a></li>
+<li id="ref-9">Nguyen TDT, Lee AJ, Park HJ, et al. Cancer Immunol Res 2026;14(2):350-366. <i>Pan-Cancer Single-Cell RNA Sequencing Analysis Refines Multi-Origin Monocyte and Macrophage Lineages.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/41231218/">PMID 41231218</a> · <a href="https://doi.org/10.1158/2326-6066.cir-24-1255">doi:10.1158/2326-6066.cir-24-1255</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied the review. Named DC3 in the dendritic cell look-alike and added macrophage as a look-alike with an excluding gene set.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>
