@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>DN IEL (CL:0000935) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / DN IEL</p>
+<h1>CD4-negative, CD8-negative, alpha-beta intraepithelial T cell</h1>
+<div class="chips"><span class="chip id">CL:0000935</span><span class="chip">Also called DN IEL</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">An alpha-beta T cell of the gut lining that carries neither CD4 nor CD8. It is rare and poorly studied in humans. Most knowledge comes from the mouse colon.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>How many alpha-beta double-negative T cells does the normal human gut epithelium hold? No source with a receptor test was found.</li><li>No human gut transcriptome of sorted cells was found, so no feature is required and the file should not drive calls from RNA alone.</li><li>Double-negative alpha-beta T cells of human blood fall into naive, regulatory, cytotoxic and helper-like subsets (<a href="#ref-5">Tian 2026</a>). Is the gut population one type or a mix of states?</li><li>CD3-negative intraepithelial lymphocytes lack surface CD3 but can hold CD3 chains inside the cell. Can CD3 transcripts exclude them, or is an alpha-beta receptor sequence needed?</li></ul></div>
+<h2>What it is</h2>
+<p>Most alpha-beta T cells keep one coreceptor, CD4 or CD8. A few in the gut epithelium show neither. In mouse they are enriched in the colon and are thought to resemble CD8 alpha-alpha cells. A review calls them poorly characterised in human<sup><a href="#ref-1">1</a></sup>.</p>
+<p>Older antibody work gives a rough upper limit. In normal human jejunum about 6% of CD3-positive intraepithelial cells had neither coreceptor. The share rose to 28% in coeliac disease<sup><a href="#ref-2">2</a></sup>. That study did not test the receptor. Another study described the double-negative cells of the jejunum as gamma-delta T cells<sup><a href="#ref-3">3</a></sup>. The true alpha-beta share may be very small.</p>
+<p>No human transcript panel for this type was found. In RNA data the label is easy to reach by mistake, because CD4 and CD8 counts are often zero by chance.</p>
+<h3>Function</h3><p>Not established in human. In mouse the cells are considered similar in nature to CD8 alpha-alpha intraepithelial lymphocytes. <span class="ev"><a href="#claim-2">[2]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Surface protein</b></td><td>Defined by an alpha-beta receptor without CD4 or CD8. CD3-positive cells without CD4 and CD8 were counted by antibody in normal and coeliac jejunum.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td><b>Location</b></td><td>Lies within the gut epithelium.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A CD4-negative, CD8-negative, alpha-beta intraepithelial T cell that is found in the columnar epithelium of the gastrointestinal tract.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><p class="src">None listed.</p>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>CD3 complex</b><br><span class="mono">CD3D, CD3E, CD3G</span></td><td>High</td><td>CD3 protein separates these T cells from CD3-negative lymphocytes of the epithelium. The transcripts were not measured.<br><span class="tag">Protein evidence only</span> <span class="src">The transcript may not follow the protein. It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-6">[6]</a></span></td></tr><tr><td class="gene">ITGAE</td><td>High</td><td>Encodes CD103, the residence marker shared by intraepithelial T cells. Not tested on this subset alone.<br><span class="tag">Protein evidence only</span> <span class="src">The transcript may not follow the protein. It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr><tr><td><b>Receptor chain TRA and TRB</b><br>A productive alpha chain and a productive beta chain in the cell.</td><td>High</td><td>The type has an alpha-beta receptor by definition. This is the only positive evidence that sets it apart from gamma-delta T cells and from lymphocytes that are not T cells.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">CD4</td><td>Absent</td><td>Absent by definition.<br><span class="tag">Protein evidence only</span> <span class="src">The transcript may not follow the protein. It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-3">[3]</a></span></td></tr><tr><td><b>CD8 coreceptor</b><br><span class="mono">CD8A, CD8B</span></td><td>Absent</td><td>Absent by definition.<br><span class="tag">Protein evidence only</span> <span class="src">The transcript may not follow the protein. It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-3">[3]</a></span></td></tr><tr><td class="gene">TRDC</td><td>Absent</td><td>Gamma-delta T cells are the main double-negative T cells described in human jejunum.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The type is defined by missing genes, and RNA counts of CD4, CD8A and CD8B are often zero in cells that carry the protein. RNA alone cannot support the call. It needs surface protein for CD4 and CD8, an alpha-beta receptor sequence, and no delta chain. The epithelium must also be separated from the lamina propria. In blood, alpha-beta double-negative T cells span several states, so no single positive marker should be expected. <span class="ev"><a href="#claim-8">[8]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>gamma-delta T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000798">CL:0000798</a></h4><p><span class="k">Why</span><br>Double-negative T cells of human jejunum were described as gamma-delta cells.</p><p><span class="k">How it is separated</span><br>By the receptor. TRDC or a delta chain excludes this type. <span class="ev"><a href="#claim-5">[5]</a></span></p></div>
+<div class="card"><h4>CD8-alpha-alpha-positive, alpha-beta intraepithelial T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000915">CL:0000915</a></h4><p><span class="k">Why</span><br>The two are considered similar in nature in mouse.</p><p><span class="k">How it is separated</span><br>CD8A is present there and absent here. Dropout of CD8A blurs the line. <span class="ev"><a href="#claim-2">[2]</a></span></p></div>
+<div class="card"><h4>mucosal-associated invariant T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000940">CL:0000940</a></h4><p><span class="k">Why</span><br>Many tissue MAIT cells carry neither coreceptor.</p><p><span class="k">How it is separated</span><br>MAIT cells carry the TRAV1-2 receptor and express SLC4A10 and KLRB1. <span class="ev"><a href="#claim-9">[9]</a> <a href="#claim-10">[10]</a></span></p></div>
+<div class="card"><h4>CD3-negative intraepithelial lymphocyte</h4><p><span class="k">Why</span><br>It lies in the same epithelium and also lacks CD4 and CD8.</p><p><span class="k">How it is separated</span><br>It lacks CD3 protein and is not a T cell. CD3 transcripts were not tested, so a productive alpha-beta receptor is the firmer test. <span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-1">[1]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000935.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>jejunum</b> <span class=mono>UBERON:0002115</span>: About 6% of CD3-positive intraepithelial cells lack CD4 and CD8. This includes gamma-delta T cells (<a href="#ref-2">Spencer 1989</a>).</li><li><b>colon</b> <span class=mono>UBERON:0001155</span>: Enriched here in mouse (<a href="#ref-1">Mayassi 2018</a>). Not shown in human.</li></ul>
+<p><b>Stages.</b> adult</p>
+<p>Double-negative CD3-positive cells rise in coeliac disease. The study did not separate alpha-beta from gamma-delta cells.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>alpha-beta intraepithelial T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000797">CL:0000797</a></li></ul>
+<h3>Synonyms</h3><p>CD4-negative, CD8-negative, alpha-beta intraepithelial T lymphocyte, CD4-negative, CD8-negative, alpha-beta intraepithelial T-cell, CD4-negative, CD8-negative, alpha-beta intraepithelial T-lymphocyte</p>
+<h3>Names used by authors</h3><ul><li>TCRαβ+CD8/CD4 double negative population <span class="src">(<a href="#ref-1">Mayassi 2018</a>, exact)</span></li><li>CD3+, 4-, 8- cells <span class="src">(<a href="#ref-2">Spencer 1989</a>, broader)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines the type as an alpha-beta intraepithelial T cell of the gut epithelium that carries neither CD4 nor CD8.<blockquote>“A CD4-negative, CD8-negative, alpha-beta intraepithelial T cell that is found in the columnar epithelium of the gastrointestinal tract.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">The alpha-beta CD4 and CD8 double-negative intraepithelial population is enriched in the mouse colon, is considered similar to CD8 alpha-alpha intraepithelial lymphocytes, and is poorly characterised in human.<blockquote>“the TCRαβ+CD8/CD4 double negative population which is enriched in the mouse colon and considered to be similar in nature to TCRαβ+CD8αα+ IEL as well as the TCRαβ+CD4+CD8α+ IEL whose inflammatory potential is modulated in the intestine via the upregulation of Runx3 and downregulation of ThPOK are both still poorly characterized in human”</blockquote><span class="src">Human and mouse evidence. Protein measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">In normal human jejunum, about 6% of CD3-positive intraepithelial T cells express neither CD4 nor CD8.<blockquote>“In normal human jejunum approximately 6% of the intraepithelial T cells expressing CD3 (an antigen associated with the T cell receptor) do not express the T cell subset antigens CD4 or CD8.”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">In coeliac disease the share of CD3-positive, CD4-negative, CD8-negative cells rises to 28%.<blockquote>“The percentage of CD3+, 4-, 8- cells increases to 28%”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">A study of human jejunal intraepithelial lymphocytes described three subpopulations. The CD4-negative, CD8-negative one carried the gamma-delta receptor.<blockquote>“All three jejunal IEL subpopulations (CD4-CD8-TCR-gamma delta+, CD4+TCR-alpha beta+, CD8+TCR-alpha beta+) expressed the same four cytokines, IL-2, IL-8, IFN-gamma, and TNF-alpha”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-3">reference 3</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Among CD7-positive intraepithelial cells, 14% lack CD3 and are not T cells.<blockquote>“14% of the CD7+ cells do not express CD3 and are therefore not T cells”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Human and mouse intraepithelial lymphocytes express the tissue-residence marker CD103.<blockquote>“both human and mouse IEL express the tissue-resident hallmark marker CD103”</blockquote><span class="src">Human and mouse evidence. Protein measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Single-cell profiling of alpha-beta double-negative T cells from human blood found naive, regulatory, cytotoxic and helper-like subsets.<blockquote>“Naïve, regulatory, cytotoxic, antibody-dependent cell-mediated cytotoxicity, and helper-like DNT cell subsets exhibit specific gene expression”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">About half of the MAIT cells in human lung lacked high CD8 or CD4 on the surface.<blockquote>“roughly half of the MAIT cells in the lung did not express high levels of the co-receptors CD8 or CD4 (CD8−CD4−) (median 57%)”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">A cross-tissue human atlas identified MAIT cells by TRAV1-2 and SLC4A10 expression.<blockquote>“MAIT cells, characterised by expression of TRAV1-2 and SLC4A10”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Mayassi T, Jabri B. Mucosal Immunol 2018;11(5):1281-1289. <i>Human intraepithelial lymphocytes.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/29674648/">PMID 29674648</a> · <a href="https://doi.org/10.1038/s41385-018-0016-5">doi:10.1038/s41385-018-0016-5</a></li>
+<li id="ref-2">Spencer J, MacDonald TT, Diss TC, et al. Gut 1989;30(3):339-346. <i>Changes in intraepithelial lymphocyte subpopulations in coeliac disease and enteropathy associated T cell lymphoma (malignant histiocytosis of the intestine).</i> <a href="https://pubmed.ncbi.nlm.nih.gov/2785074/">PMID 2785074</a> · <a href="https://doi.org/10.1136/gut.30.3.339">doi:10.1136/gut.30.3.339</a></li>
+<li id="ref-3">Lundqvist C, Melgar S, Yeung MM, et al. J Immunol 1996;157(5):1926-1934. <i>Intraepithelial lymphocytes in human gut have lytic potential and a cytokine profile that suggest T helper 1 and cytotoxic functions.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/8757311/">PMID 8757311</a> · <a href="https://doi.org/10.4049/jimmunol.157.5.1926">doi:10.4049/jimmunol.157.5.1926</a></li>
+<li id="ref-4">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-5">Tian D, Qian F, Pan L, et al. J Genet Genomics 2026;53(10):1927-1940. <i>The heterogeneity and sexual-dimorphism of human TCRαβ&lt;sup&gt;+&lt;/sup&gt;CD4&lt;sup&gt;-&lt;/sup&gt;CD8&lt;sup&gt;-&lt;/sup&gt; double negative T cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/42009279/">PMID 42009279</a> · <a href="https://doi.org/10.1016/j.jgg.2026.04.008">doi:10.1016/j.jgg.2026.04.008</a></li>
+<li id="ref-6">Meermeier EW, Zheng CL, Tran JG, et al. Commun Biol 2022;5(1):942. <i>Human lung-resident mucosal-associated invariant T cells are abundant, express antimicrobial proteins, and are cytokine responsive.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36085311/">PMID 36085311</a> · <a href="https://doi.org/10.1038/s42003-022-03823-w">doi:10.1038/s42003-022-03823-w</a></li>
+<li id="ref-7">Domínguez Conde C, Xu C, Jarvis LB, et al. Science 2022;376(6594):eabl5197. <i>Cross-tissue immune cell analysis reveals tissue-specific features in humans.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35549406/">PMID 35549406</a> · <a href="https://doi.org/10.1126/science.abl5197">doi:10.1126/science.abl5197</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied the review. A productive alpha-beta receptor was added as supporting evidence, and the rule for CD3-negative lymphocytes no longer relies on CD3 transcripts.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

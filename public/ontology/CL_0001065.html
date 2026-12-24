@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>innate lymphoid cell (CL:0001065) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / innate lymphoid cell</p>
+<h1>innate lymphoid cell</h1>
+<div class="chips"><span class="chip id">CL:0001065</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A lymphocyte that responds to infection and tissue damage without a T cell or B cell antigen receptor. The Cell Ontology includes natural killer cells in this group.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>The shared gene set rests on fetal cells. It needs a check in adult natural killer cells, which often have little IL7R.</li><li>Should cells called group 1 with rearranged T cell receptor genes be assigned to T cell?</li><li>The required set is shared with many T cells, notably MAIT and Th17 cells. Does the TYROBP, FCER1G and ID2 set separate all three groups from them in atlas data?</li></ul></div>
+<h2>What it is</h2>
+<p>Innate lymphoid cells are lymphocytes that lack the characteristic markers of T cells and B cells. They act early in an immune response, mainly by making cytokines<sup><a href="#ref-1">1</a></sup>. They are sorted into three groups by the cytokines they make and the transcription factors that control them<sup><a href="#ref-2">2</a></sup>.</p>
+<p>The groups share a lymphoid programme. In human fetal tissue, IL7R and CD7 were highly expressed in the precursors and in all three groups. Group 1 cells had less IL7R and more KLRB1<sup><a href="#ref-3">3</a></sup>. T cells can express these genes too, so the absence of a T cell receptor matters as much as their presence. In adult tissues, the natural killer and innate lymphoid clusters held no productive T cell receptor chains<sup><a href="#ref-4">4</a></sup>.</p>
+<h3>Function</h3><p>Takes part in the innate immune response by making cytokines and through other effector responses. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Function</b></td><td>Cytokines and controlling transcription factors define the three groups.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Shared lymphoid genes without a productive T cell receptor.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A lymphocyte that lacks characteristic T cell, B cell, myeloid cell, and dendritic cell markers, that functions as part of the innate immune response to produce cytokines and other effector responses.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>shared innate lymphoid set</b><br><span class="mono">CD7, IL7R, KLRB1</span></td><td>Moderate</td><td>Expressed across the three groups in human fetal tissue. Scored as a set because group 1 cells have less IL7R and more KLRB1 than the others. The set is not specific to innate lymphoid cells.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Receptor chain TRA/TRB</b><br>No productive T cell receptor chain when receptor sequencing is available.</td><td>Absent</td><td>Natural killer and innate lymphoid clusters from adult tissues held no productive chains.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td><b>adaptor and ID2 set</b><br><span class="mono">TYROBP, FCER1G, ID2</span></td><td>Moderate</td><td>Expressed by innate lymphoid cell precursors in adult blood. The set adds positive evidence beside the shared lymphoid genes. It is not proof, because some killer T cells also express TYROBP. KIT is left out because group 1 cells have less of it.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-7">[7]</a> <a href="#claim-8">[8]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>CD3 complex</b><br><span class="mono">CD3D, CD3E, CD3G</span></td><td>Low</td><td>These genes mark T cells. They are set to low and not absent, because cells labelled group 1 in blood and tonsil can carry CD3 transcripts.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-5">[5]</a></span></td></tr><tr><td class="gene">CD79A</td><td>Absent</td><td>A B cell receptor component. The Cell Ontology requires that B cell markers are missing.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>myeloid and dendritic cell markers</b><br><span class="mono">CD14, CD1C</span></td><td>Absent</td><td>Usual markers of monocytes and of a dendritic cell type. The Cell Ontology requires that myeloid and dendritic cell markers are missing.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>No single positive gene separates these cells from T cells. The call rests on missing T cell receptor and CD3 transcripts, which can also be missing from a T cell that was sequenced shallowly. Cells labelled group 1 in blood and tonsil expressed several T cell genes, so contamination by T cells is a known problem. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000084">CL:0000084</a></h4><p><span class="k">Why</span><br>Innate lymphoid cells and T cells share much of their gene expression. Some cells labelled group 1 express CD3 genes.</p><p><span class="k">How it is separated</span><br>A T cell carries a T cell receptor and the CD3 complex. Receptor sequencing is the clearest test, because innate lymphoid clusters held no productive chains. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0001065.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>blood</b> <span class=mono>UBERON:0000178</span></li><li><b>tonsil</b> <span class=mono>UBERON:0002372</span>: Sampled by <a href="#ref-5">Mazzurana 2021</a>.</li><li><b>colon</b> <span class=mono>UBERON:0001155</span>: Sampled by <a href="#ref-5">Mazzurana 2021</a>.</li><li><b>lung</b> <span class=mono>UBERON:0002048</span>: Sampled by <a href="#ref-5">Mazzurana 2021</a>.</li><li><b>lymph node</b> <span class=mono>UBERON:0000029</span>: Group 3 cells were found here in <a href="#ref-4">Domínguez Conde 2022</a>.</li><li><b>spleen</b> <span class=mono>UBERON:0002106</span>: Sampled by <a href="#ref-4">Domínguez Conde 2022</a>.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>Many papers use the name only for the cells that are not natural killer cells. The Cell Ontology places natural killer cells under group 1.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>lymphocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000542">CL:0000542</a></li></ul>
+<h3>Subtypes</h3><ul><li>group 1 innate lymphoid cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001067">CL:0001067</a>: Includes the natural killer cell in the Cell Ontology. In fetal tissue this group had less IL7R and more KLRB1 than the others. <span class="ev"><a href="#claim-3">[3]</a></span></li><li>group 2 innate lymphoid cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001069">CL:0001069</a> <span class="ev"></span></li><li>group 3 innate lymphoid cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001071">CL:0001071</a> <span class="ev"></span></li><li>immature innate lymphoid cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001082">CL:0001082</a> <span class="ev"></span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">Innate lymphoid cells lack T cell, B cell, myeloid and dendritic cell markers and make cytokines in the innate response.<blockquote>“A lymphocyte that lacks characteristic T cell, B cell, myeloid cell, and dendritic cell markers, that functions as part of the innate immune response to produce cytokines and other effector responses.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">IL7R and CD7 are highly expressed in human fetal precursors and in all three groups.<blockquote>“IL7R and CD7 were also highly expressed in ILCPs and three ILC populations (Group 1, 2, 3 ILC), consistent with the flow cytometry results.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Fetal group 1 cells have less IL7R and KIT and more KLRB1 than the other groups.<blockquote>“Group 1 ILC showed lower expression of IL7R and KIT, but higher expression of KLRB1, than other ILC groups”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Natural killer and innate lymphoid clusters from adult tissues had no productive T cell receptor chains.<blockquote>“As expected, the NK and ILC clusters held no productive TCR chains.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">A gene module found in putative group 1 cells of blood and tonsil contained CD3 and other T cell genes.<blockquote>“the module consisted of T cell-related genes including CD3D, CD3E, CD3G, CD4, CD5, CD6 and CD27”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Innate lymphoid cells are placed in three groups by cytokines and transcription factors.<blockquote>“ILCs should be categorized into three groups based on the cytokines that they can produce and the transcription factors that regulate their development and function”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Innate lymphoid cell precursors of blood express KIT, ID2, TYROBP and FCER1G.<blockquote>“ILCPs expressed known markers, such as KIT (CD117), ID2, IL1R1, TNFRSF4 (OX40) and CD722, as well as previously unreported markers such as the signaling adapters TYROBP, FCER1G and HSH2D”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">KIR-positive effector CD8 T cells have more TYROBP than KIR-negative ones.<blockquote>“KIR+ effector CD8+ T cells expressed higher levels of IKZF2 and NK cell–associated genes (e.g., TYROBP, KLRC2, KLRC3, NCR1, and NCR3) while expressing lower levels of IL7R, CD27, and KLRB1”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Spits H, Artis D, Colonna M, et al. Nat Rev Immunol 2013;13(2):145-149. <i>Innate lymphoid cells--a proposal for uniform nomenclature.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/23348417/">PMID 23348417</a> · <a href="https://doi.org/10.1038/nri3365">doi:10.1038/nri3365</a></li>
+<li id="ref-3">Liu C, Gong Y, Zhang H, et al. Cell Res 2021;31(10):1106-1122. <i>Delineating spatiotemporal and hierarchical development of human fetal innate lymphoid cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34239074/">PMID 34239074</a> · <a href="https://doi.org/10.1038/s41422-021-00529-2">doi:10.1038/s41422-021-00529-2</a></li>
+<li id="ref-4">Domínguez Conde C, Xu C, Jarvis LB, et al. Science 2022;376(6594):eabl5197. <i>Cross-tissue immune cell analysis reveals tissue-specific features in humans.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35549406/">PMID 35549406</a> · <a href="https://doi.org/10.1126/science.abl5197">doi:10.1126/science.abl5197</a></li>
+<li id="ref-5">Mazzurana L, Czarnewski P, Jonsson V, et al. Cell Res 2021;31(5):554-568. <i>Tissue-specific transcriptional imprinting and heterogeneity in human innate lymphoid cells revealed by full-length single-cell RNA-sequencing.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33420427/">PMID 33420427</a> · <a href="https://doi.org/10.1038/s41422-020-00445-x">doi:10.1038/s41422-020-00445-x</a></li>
+<li id="ref-6">Jaeger N, Antonova AU, Kreisel D, et al. Nat Immunol 2024;25(8):1460-1473. <i>Diversity of group 1 innate lymphoid cells in human tissues.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38956380/">PMID 38956380</a> · <a href="https://doi.org/10.1038/s41590-024-01885-y">doi:10.1038/s41590-024-01885-y</a></li>
+<li id="ref-7">Li J, Zaslavsky M, Su Y, et al. Science 2022;376(6590):eabi9591. <i>KIR+CD8+ T cells suppress pathogenic T cells and are active in autoimmune diseases and COVID-19.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35258337/">PMID 35258337</a> · <a href="https://doi.org/10.1126/science.abi9591">doi:10.1126/science.abi9591</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied the review by adding a supporting TYROBP, FCER1G and ID2 set and a myeloid exclusion, and by removing an uncited note on KLRB1 in precursors.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>
