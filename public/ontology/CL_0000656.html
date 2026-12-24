@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>primary spermatocyte (CL:0000656) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / primary spermatocyte</p>
+<h1>primary spermatocyte</h1>
+<div class="chips"><span class="chip id">CL:0000656</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A male germ cell in the first round of meiosis. It has copied its DNA, and it pairs its chromosomes and exchanges pieces between them before it divides. It expresses genes for chromosome pairing and DNA exchange, such as SYCP3, SYCP1 and SPO11.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>The Cell Ontology calls this cell diploid and says it can begin meiosis later. Authors use the name for cells already in meiosis, with four genome copies. This file follows the authors.</li><li>Does the prophase set hold up in diplotene cells, or do they need genes such as CCNA1 and OVOL2?</li><li>Can the set tell primary spermatocytes from fetal oocytes in meiotic prophase without tissue context?</li><li>Does the required set work without SPO11, which is now supporting only, and would SYCP2, SYCE1 or TEX101 be a useful member?</li><li>PIWIL1 and SYCP3 both last into early round spermatids, so two of the four required genes do not separate that stage. Low ACRV1 has to do so, and the youngest round spermatids may lack ACRV1.</li></ul></div>
+<h2>What it is</h2>
+<p>A primary spermatocyte forms from a spermatogonium and divides into two secondary spermatocytes<sup><a href="#ref-1">1</a></sup>. Before that division it holds four copies of the genome, which can be seen by flow cytometry<sup><a href="#ref-2">2</a></sup>.</p>
+<p>Most of its life is spent in prophase of the first division. The stages are called leptotene, zygotene, pachytene and diplotene. Human single-cell data can separate them<sup><a href="#ref-3">3</a></sup>. SYCP1 and SYCP2 peak in the first two<sup><a href="#ref-4">4</a></sup>. PIWIL1 is highest in zygotene and pachytene<sup><a href="#ref-5">5</a></sup>.</p>
+<p>No gene is high in all stages, so the definition uses a set. SYCP3 is the most widely used marker<sup><a href="#ref-6">6</a>,<a href="#ref-7">7</a></sup>. It is not strict. Its transcript starts in the last spermatogonia and lasts into the first spermatids<sup><a href="#ref-5">5</a></sup>.</p>
+<h3>Function</h3><p>The primary spermatocyte carries out the first meiotic division, which halves the number of chromosomes. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Lineage</b></td><td>Defined by its place between the spermatogonium and the secondary spermatocyte.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Human testis atlases find spermatocyte clusters by genes of meiotic prophase.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-5">[5]</a> <a href="#claim-9">[9]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A diploid cell that has derived from a spermatogonium and can subsequently begin meiosis and divide into two haploid secondary spermatocytes.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>meiotic prophase set</b><br><span class="mono">SYCP3, SYCP1, HORMAD1, PIWIL1</span></td><td>High</td><td>Genes that pair and recombine chromosomes, with PIWIL1 to cover the pachytene stage. They peak at different points, so they are scored as a set. Together they place the cell in the germ line.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-5">[5]</a> <a href="#claim-6">[6]</a> <a href="#claim-7">[7]</a> <a href="#claim-8">[8]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">SPO11</td><td>Moderate</td><td>Marks early primary spermatocytes. It was not reported as a marker of the late ones, so its absence does not count against the type.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-6">[6]</a></span></td></tr><tr><td class="gene">DMC1</td><td>Moderate</td><td>A gene of DNA exchange used to find spermatocyte clusters in human testis.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr><tr><td><b>late primary spermatocyte set</b><br><span class="mono">SPAG6, SPATA8</span></td><td>Moderate</td><td>Marks late primary spermatocytes, in which the early genes have begun to fall.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">ACRV1</td><td>Low</td><td>Absent from late primary spermatocytes and present in round spermatids.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr><tr><td><b>spermatogonial set</b><br><span class="mono">FGFR3, KIT</span></td><td>Low</td><td>These genes mark spermatogonia, the stage before meiosis.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Primary spermatocytes are found in all adult human testis atlases read. Pools of leptotene and zygotene cells expressed fewer different transcripts than pools of the spermatogonia before them. If single cells show the same drop, strict filters on gene count can remove the first stages. <span class="ev"><a href="#claim-10">[10]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>secondary spermatocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000657">CL:0000657</a></h4><p><span class="k">Why</span><br>It is the direct product of this cell and lasts a short time, so it is often merged with late primary spermatocytes.</p><p><span class="k">How it is separated</span><br>It is not clearly separated by RNA. The secondary spermatocyte has finished the first division, so it holds half as much DNA. <span class="ev"><a href="#claim-1">[1]</a></span></p></div>
+<div class="card"><h4>spermatogonium <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000020">CL:0000020</a></h4><p><span class="k">Why</span><br>The last spermatogonia already express SYCP3.</p><p><span class="k">How it is separated</span><br>Spermatogonia are marked by FGFR3 or KIT. SPO11 is a marker of early primary spermatocytes. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-4">[4]</a> <a href="#claim-7">[7]</a></span></p></div>
+<div class="card"><h4>early spermatid <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4030036">CL:4030036</a></h4><p><span class="k">Why</span><br>SYCP3 transcript lasts into the early round spermatid, and PIWIL1 transcript also lasts into spermatids.</p><p><span class="k">How it is separated</span><br>Round spermatids express ACRV1, which late primary spermatocytes lack. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-7">[7]</a> <a href="#claim-8">[8]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000656.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>testis</b> <span class=mono>UBERON:0000473</span>: In the seminiferous tubules, from puberty.</li></ul>
+<p><b>Stages.</b> adolescent; adult</p>
+<p>In some infertile men sperm formation stops at this stage, and these cells are then the most mature germ cells present.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>spermatocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000017">CL:0000017</a></li><li>eukaryotic cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000255">CL:0000255</a></li></ul>
+<h3>Subtypes</h3><ul><li>pre-leptotene spermatocyte <span class="chip">proposed</span>: The step before prophase. <span class="ev"><a href="#claim-9">[9]</a></span></li><li>leptotene spermatocyte <span class="chip">proposed</span>: First stage of meiotic prophase. <span class="ev"><a href="#claim-9">[9]</a></span></li><li>zygotene spermatocyte <span class="chip">proposed</span>: Merged with early pachytene cells in this study. <span class="ev"><a href="#claim-9">[9]</a></span></li><li>pachytene spermatocyte <span class="chip">proposed</span>: High in PIWIL1. <span class="ev"><a href="#claim-8">[8]</a> <a href="#claim-9">[9]</a></span></li><li>diplotene spermatocyte <span class="chip">proposed</span>: Last stage before the division that could be separated. <span class="ev"><a href="#claim-9">[9]</a></span></li></ul>
+<h3>Names used by authors</h3><ul><li>early primary spermatocytes <span class="src">(<a href="#ref-8">Cui 2025</a>, narrower)</span></li><li>late primary spermatocytes <span class="src">(<a href="#ref-8">Cui 2025</a>, narrower)</span></li><li>spermatocytes <span class="src">(<a href="#ref-7">Xia 2020</a>, broader)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines the primary spermatocyte by its origin from a spermatogonium and its division into two secondary spermatocytes.<blockquote>“A diploid cell that has derived from a spermatogonium and can subsequently begin meiosis and divide into two haploid secondary spermatocytes.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">In adult human testis, SPO11 and SYCP3 mark early primary spermatocytes, and SPAG6 and SPATA8 mark late ones.<blockquote>“early primary spermatocytes (SPO11, SYCP3), late primary spermatocytes (SPAG6, SPATA8)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">ZPBP is already on in late primary spermatocytes, which lack ACRV1. ACRV1 marks round spermatids and PRM3 marks elongating and elongated spermatids.<blockquote>“late primary spermatocytes (SPAG6+/ZPBP+/ACRV1−), round spermatids (ACRV1+), elongating spermatids and elongated spermatids (PRM3+)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">FGFR3 or KIT transcripts mark human spermatogonia, and SYCP3 marks spermatocytes.<blockquote>“undifferentiated and differentiating spermatogonia (FGFR3+ or KIT+), spermatocytes (SYCP3+)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">SYCP1 and SYCP2 transcripts are highest in leptotene and zygotene spermatocytes of human testis.<blockquote>“the highest expression of the meiotic genes SYCP1, SYCP2 and NFAT5 in leptotene/zygotene spermatocytes”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">DMC1, HORMAD1, MYBL1 and SPO11 were used to find spermatocyte clusters in mouse and human testis.<blockquote>“expressing spermatocyte genes (Dmc1, Hormad1, Mybl1, and Spo11;”</blockquote><span class="src">Human and mouse evidence. Transcript measured. Source: <a href="#ref-9">reference 9</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">SYCP3 transcript is raised from differentiated spermatogonia until the early round spermatid stage.<blockquote>“SYCP3 was upregulated from differentiated spermatogonia cells to the early round spermatid stage”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">PIWIL1 transcript starts in spermatocytes, lasts into spermatids, and is highest in zygotene and pachytene cells.<blockquote>“PIWIL1 expression is initiated from spermatocyte to spermatid cells with the highest expression level in zygotene and pachytene”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Re-clustering of human meiotic cells gave five stages of meiotic prophase and the step before it.<blockquote>“we assigned pre-leptotene, leptotene, zygotene/early pachytene, late pachytene, and diplotene cell types”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">Pools of human leptotene and zygotene spermatocytes expressed fewer different transcripts than pools of the A pale spermatogonia before them.<blockquote>“a significant drop in transcript number during early meiosis”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Di Persio S, Tekath T, Siebert-Kuss LM, et al. Cell Rep Med 2021;2(9):100395. <i>Single-cell RNA-seq unravels alterations of the human spermatogonial stem cell compartment in patients with impaired spermatogenesis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34622232/">PMID 34622232</a> · <a href="https://doi.org/10.1016/j.xcrm.2021.100395">doi:10.1016/j.xcrm.2021.100395</a></li>
+<li id="ref-3">Guo J, Grow EJ, Mlcochova H, et al. Cell Res 2018;28(12):1141-1157. <i>The adult human testis transcriptional cell atlas.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/30315278/">PMID 30315278</a> · <a href="https://doi.org/10.1038/s41422-018-0099-2">doi:10.1038/s41422-018-0099-2</a></li>
+<li id="ref-4">Jan SZ, Vormer TL, Jongejan A, et al. Development 2017;144(20):3659-3673. <i>Unraveling transcriptome dynamics in human spermatogenesis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/28935708/">PMID 28935708</a> · <a href="https://doi.org/10.1242/dev.152413">doi:10.1242/dev.152413</a></li>
+<li id="ref-5">Salehi N, Karimi-Jafari MH, Totonchi M, et al. Sci Rep 2021;11(1):19089. <i>Integration and gene co-expression network analysis of scRNA-seq transcriptomes reveal heterogeneity and key functional genes in human spermatogenesis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34580317/">PMID 34580317</a> · <a href="https://doi.org/10.1038/s41598-021-98267-3">doi:10.1038/s41598-021-98267-3</a></li>
+<li id="ref-6">Nie X, Munyoki SK, Sukhwani M, et al. Dev Cell 2022;57(9):1160-1176.e5. <i>Single-cell analysis of human testis aging and correlation with elevated body mass index.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35504286/">PMID 35504286</a> · <a href="https://doi.org/10.1016/j.devcel.2022.04.004">doi:10.1016/j.devcel.2022.04.004</a></li>
+<li id="ref-7">Xia B, Yan Y, Baron M, et al. Cell 2020;180(2):248-262.e21. <i>Widespread Transcriptional Scanning in the Testis Modulates Gene Evolution Rates.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31978344/">PMID 31978344</a> · <a href="https://doi.org/10.1016/j.cell.2019.12.015">doi:10.1016/j.cell.2019.12.015</a></li>
+<li id="ref-8">Cui L, Nie X, Guo Y, et al. Nat Aging 2025;5(4):658-674. <i>Single-cell transcriptomic atlas of the human testis across the reproductive lifespan.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/40033047/">PMID 40033047</a> · <a href="https://doi.org/10.1038/s43587-025-00824-2">doi:10.1038/s43587-025-00824-2</a></li>
+<li id="ref-9">Hermann BP, Cheng K, Singh A, et al. Cell Rep 2018;25(6):1650-1667.e8. <i>The Mammalian Spermatogenesis Single-Cell Transcriptome, from Spermatogonial Stem Cells to Spermatids.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/30404016/">PMID 30404016</a> · <a href="https://doi.org/10.1016/j.celrep.2018.10.026">doi:10.1016/j.celrep.2018.10.026</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied the review: moved SPO11 from required to supporting and narrowed the claim on transcript number.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

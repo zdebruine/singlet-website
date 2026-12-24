@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>PAEC (CL:1001568) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / PAEC</p>
+<h1>pulmonary artery endothelial cell</h1>
+<div class="chips"><span class="chip id">CL:1001568</span><span class="chip">Also called PAEC</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">The endothelial cell that lines the pulmonary arteries, which carry blood from the heart to the lungs. It carries the general arterial genes together with genes that keep these low-pressure vessels relaxed.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Do the three subsets found in dissected arteries appear in other datasets, or do some of their cells come from neighbouring vessels?</li><li>Do all three subsets express the arterial set strongly enough to meet the required feature?</li><li>Can transcripts separate pulmonary from bronchial arterial cells in a whole lung sample?</li><li>NOS1 is a low-abundance transcript that may be missed in droplet data, so can NPR3 and VIPR1 carry the lung arterial set without it?</li></ul></div>
+<h2>What it is</h2>
+<p>Pulmonary artery endothelial cells form the inner lining of the arteries that bring blood from the right side of the heart to the lungs. They control vessel tone and keep the vessel wall sealed and free of inflammation<sup><a href="#ref-1">1</a></sup>.</p>
+<p>These cells express general endothelial genes and an arterial programme that includes SOX17, GJA5, GJA4 and HEY1<sup><a href="#ref-2">2</a></sup>. Arteries of other organs share that programme. An atlas of 19 human organs found a separate lung arterial state with NPR3, VIPR1 and NOS1, which act in vessel relaxation<sup><a href="#ref-3">3</a></sup>. Those genes point to the lung but are not proof of it. Most lung samples also mix large arteries with small ones.</p>
+<p>A study that dissected arteries of 2 to 5 mm found three subsets. One expressed ACKR1, which usually marks veins. Another expressed CA4 and PRX, which usually mark capillaries<sup><a href="#ref-1">1</a></sup>. A cell from a pulmonary artery can therefore carry a gene that is normally read as venous or capillary.</p>
+<h3>Function</h3><p>Lines the pulmonary arteries, controls their tone and maintains a sealed surface that resists inflammation. <span class="ev"><a href="#claim-6">[6]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Location</b></td><td>Defined as endothelium of the pulmonary artery.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>An arterial programme with genes enriched in lung arteries.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>Any endothelial cell of vascular tree that is part of some pulmonary artery.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>pan-endothelial set</b><br><span class="mono">PECAM1, CDH5, CLDN5, ERG</span></td><td>High</td><td>General endothelial genes, used to identify these cells in human lung. They place the cell in its lineage.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr><tr><td><b>arterial set</b><br><span class="mono">GJA5, GJA4, SOX17, HEY1, SEMA3G, EFNB2, BMX</span></td><td>High</td><td>Transcripts that identified arterial cells among the vessel cells of human lung. Scored as a set because several are regulators that can be missed in one cell.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>lung arterial set</b><br><span class="mono">NPR3, VIPR1, NOS1</span></td><td>Moderate</td><td>Expressed by the lung arterial state in a comparison across 19 organs. The set is a hint of lung origin and not proof.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">DKK2</td><td>Moderate</td><td>Expressed in lung arterial cells and also in brain arteries. Within the pulmonary artery it is enriched in one subset.</td><td><span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-7">[7]</a></span></td></tr><tr><td><b>arterial wall set</b><br><span class="mono">FBLN5, LTBP4</span></td><td>Moderate</td><td>Matrix genes among the transcripts that identified lung arterial cells.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>aerocyte set</b><br><span class="mono">EDNRB, SOSTDC1</span></td><td>Low</td><td>Mark aerocytes, a capillary type of the lung.</td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr><tr><td class="gene">CPE</td><td>Low</td><td>The most specific gene of pulmonary-venous cells.</td><td><span class="ev"><a href="#claim-9">[9]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Lung samples contain few arterial cells beside many capillary cells. Dissected arteries give more. Cultured primary cells lose their native profile and are a poor reference. <span class="ev"><a href="#claim-10">[10]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>lung microvascular endothelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:2000016">CL:2000016</a></h4><p><span class="k">Why</span><br>It lies next to the arterial cells and one pulmonary artery subset expresses the capillary genes CA4 and PRX.</p><p><span class="k">How it is separated</span><br>The arterial set should be high in the artery. EDNRB and SOSTDC1 mark aerocytes. CA4 alone does not decide. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-7">[7]</a> <a href="#claim-8">[8]</a></span></p></div>
+<div class="card"><h4>vein endothelial cell of respiratory system <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033008">CL:4033008</a></h4><p><span class="k">Why</span><br>Both line larger lung vessels, and one pulmonary artery subset expresses the venous gene ACKR1.</p><p><span class="k">How it is separated</span><br>CPE and DKK3 mark pulmonary-venous cells, and DKK2 and the arterial set mark arterial cells. <span class="ev"><a href="#claim-7">[7]</a> <a href="#claim-9">[9]</a></span></p></div>
+<div class="card"><h4>bronchial or other systemic artery endothelial cell</h4><p><span class="k">Why</span><br>Bronchial arteries supply the large airways, so a lung sample can hold both types. Arteries elsewhere share the arterial programme.</p><p><span class="k">How it is separated</span><br>No tested transcript rule is established. NPR3, VIPR1 and NOS1 hint at lung origin but were not compared between pulmonary and bronchial arteries. The vessel that was sampled decides. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-11">[11]</a> <a href="#claim-12">[12]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_1001568.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>pulmonary artery</b> <span class=mono>UBERON:0002012</span>: The defining site.</li><li><b>lung</b> <span class=mono>UBERON:0002048</span>: Contains the branches of the artery.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>Location decides this term. An arterial profile in a lung sample can also come from a bronchial artery, which belongs to the systemic circulation.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>endothelial cell of artery <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:1000413">CL:1000413</a></li></ul>
+<h3>Subtypes</h3><ul><li>immunomodulatory PAEC <span class="chip">proposed</span>: Marked by ACKR1, ADAM23, COL15A1, TM4SF18, TESC and MEOX1. Its signature is also found in aorta and coronary artery. <span class="ev"><a href="#claim-7">[7]</a> <a href="#claim-11">[11]</a></span></li><li>vascular tone modulatory PAEC <span class="chip">proposed</span>: Marked by PTGIS, PDE3A, DKK2, SULF1, CP and SERPINE2. Its signature is also found in aorta and coronary artery. <span class="ev"><a href="#claim-7">[7]</a> <a href="#claim-11">[11]</a></span></li><li>vascular plasticity modulatory PAEC <span class="chip">proposed</span>: Marked by IL1RL1, AFF3, HPGD, CA4, PRX and F2RL3. Its signature is also found in aorta and coronary artery. <span class="ev"><a href="#claim-7">[7]</a> <a href="#claim-11">[11]</a></span></li></ul>
+<h3>Synonyms</h3><p>PAEC cell</p>
+<h3>Names used by authors</h3><ul><li>PAEC <span class="src">(<a href="#ref-1">Lins 2026</a>, exact)</span></li><li>Pul_art_ec <span class="src">(<a href="#ref-3">Barnett 2024</a>, broader)</span></li><li>arterial ECs <span class="src">(<a href="#ref-2">Schupp 2021</a>, broader)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines the type as endothelium that is part of a pulmonary artery.<blockquote>“Any endothelial cell of vascular tree that is part of some pulmonary artery.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Endothelial cells of human lung were identified by PECAM1, CDH5, CLDN5 and ERG transcripts.<blockquote>“We identified 12 563 ECs within the integrated lung dataset based on the canonical endothelial markers PECAM1 (CD31), CDH5 (VE-cadherin), CLDN5, and ERG”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Arterial endothelial cells of human lung were identified by nine arterial transcripts.<blockquote>“Arterial ECs were identified by EFNB2, SOX17, BMX, SEMA3G, HEY1, LTBP4, FBLN5, GJA5, and GJA4.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">The lung arterial state in a 19-organ human atlas expressed NPR3, VIPR1 and NOS1.<blockquote>“Pul_art_ec expressed genes encoding vasodilation mediators, including NPR3 and VIPR1, and NOS1, encoding a synthase enzyme for the vasodilator nitric oxide”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">DKK2 was expressed by lung arterial cells and by brain arterial cells.<blockquote>“DKK2, a Wnt inhibitor, was expressed by pul_art_ec and in the brain counterpart (brain_art_ec)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Pulmonary artery endothelial cells regulate vessel tone and barrier integrity.<blockquote>“form a stable, low-turnover monolayer lining the interior of pulmonary arteries (PAs), where they regulate vascular tone, barrier integrity and maintain an anti-inflammatory and anti-proliferative surface”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Cells from dissected human pulmonary arteries formed three subsets with distinct marker transcripts.<blockquote>“Immunomodulatory PAECs-defining markers were ACKR1, ADAM23, COL15A1, TM4SF18, TESC, and MEOX1 (Fig. 2A). Vascular tone modulatory PAECs were enriched in PTGIS, PDE3A, DKK2, SULF1, CP, and SERPINE2 (Fig. 2B) and vascular plasticity modulatory PAECs were defined by expression of IL1RL1, AFF3, HPGD, CA4, PRX, and F2RL3”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Aerocytes, one of the lung capillary types, are characterized by EDNRB, SOSTDC1 and TBX2.<blockquote>“recently discovered aerocytes characterized by EDNRB, SOSTDC1, and TBX2”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">CPE is the most specific gene of pulmonary-venous endothelial cells.<blockquote>“Pulmonary–venous ECs express the most specific pulmonary–venous gene CPE as well as Wnt modulator DKK3, which contrasts with the DKK2 expression in arterial ECs.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">Primary lung endothelial cells lost their native profile in culture.<blockquote>“scRNAseq of commercially available primary lung ECs demonstrated a loss of their native lung phenotype in culture”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">The signatures of the three subsets were shared with other arterial beds, including the aorta and coronary arteries.<blockquote>“Expression signatures defining each subset were shared with other arterial beds, including the aorta and coronary arteries, and murine PA.”</blockquote><span class="src">Human and mouse evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-12">In the lung, the systemic circulation mainly supplies the large airways and the pleura.<blockquote>“The systemic circulation is primarily restricted to the large airways and the pleura, to which it supplies oxygenated blood.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Lins T, Valzano F, Fließer E, et al. Commun Biol 2026;9(1):998. <i>Transcriptional landscape of pulmonary artery endothelium reveals subpopulation- and disease-specific remodeling signatures.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/42115292/">PMID 42115292</a> · <a href="https://doi.org/10.1038/s42003-026-10204-0">doi:10.1038/s42003-026-10204-0</a></li>
+<li id="ref-2">Schupp JC, Adams TS, Cosme C, et al. Circulation 2021;144(4):286-302. <i>Integrated Single-Cell Atlas of Endothelial Cells of the Human Lung.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34030460/">PMID 34030460</a> · <a href="https://doi.org/10.1161/circulationaha.120.052318">doi:10.1161/circulationaha.120.052318</a></li>
+<li id="ref-3">Barnett SN, Cujba AM, Yang L, et al. Nat Med 2024;30(12):3468-3481. <i>An organotypic atlas of human vascular cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39566559/">PMID 39566559</a> · <a href="https://doi.org/10.1038/s41591-024-03376-x">doi:10.1038/s41591-024-03376-x</a></li>
+<li id="ref-4">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Added bronchial and other systemic artery cells as a look-alike and noted that the three subsets also occur in aorta and coronary artery, after review.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

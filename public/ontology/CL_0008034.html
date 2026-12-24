@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>mural cell (CL:0008034) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / mural cell</p>
+<h1>mural cell</h1>
+<div class="chips"><span class="chip id">CL:0008034</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A cell that wraps the outside of a small blood vessel. The group joins pericytes with the smooth muscle cells of the smallest vessels.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Should datasets that use mural cell for the muscle of large vessels be mapped here or to perivascular cell (CL:4033054)?</li><li>Reviewer: kidney mesangial cells count as mural cells in the Cell Ontology. Do they meet the vascular mural set?</li></ul></div>
+<h2>What it is</h2>
+<p>Blood vessels have an inner lining of endothelial cells. Mural cells sit on the outside of that lining<sup><a href="#ref-1">1</a></sup>. Pericytes form a single layer around the smallest vessels, and smooth muscle cells form a thicker coat around arteries and veins.</p>
+<p>The Cell Ontology limits the term to the smallest vessels<sup><a href="#ref-2">2</a></sup>. Most atlases also count the muscle cells of large vessels. An atlas of 19 human organs and tissues found PDGFRB, NOTCH3 and RGS5 in this group, together with contractile genes<sup><a href="#ref-1">1</a></sup>.</p>
+<p>The contractile genes vary. Capillary pericytes lack MYH11, while smooth muscle cells have it. The core therefore rests on the genes linked to the vessel wall, and contractile genes only add support.</p>
+<h3>Function</h3><p>Smooth muscle cells of the group control blood flow by contraction. Pericytes keep small vessels stable and influence the growth of new ones. <span class="ev"><a href="#claim-2">[2]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Location</b></td><td>Defined by belonging to the wall of a small vessel.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>A shared group across 19 human organs and tissues.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>Mural cells are pericytes and the vascular smooth muscle cells (vSMCs) of the microcirculation.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>vascular mural set</b><br><span class="mono">NOTCH3, PDGFRB, RGS5</span></td><td>High</td><td>Found in pericytes and vascular smooth muscle cells across human organs. PDGFRB alone also occurs in fibroblasts, so the genes are read as a set.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>contractile set</b><br><span class="mono">ACTA2, MYH11, MYLK, LMOD1</span></td><td>Moderate</td><td>High in the smooth muscle members. Capillary pericytes lack MYH11, so the set is not required.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><p class="src">None listed.</p>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Vessel size is lost when tissue is broken up, so muscle cells of large and small vessels cannot be told apart with certainty. Mural cells also stick to endothelial cells and form doublets. <span class="ev"></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>smooth muscle cell of a large vessel</h4><p><span class="k">Why</span><br>It shares the core and is called a mural cell in most atlases.</p><p><span class="k">How it is separated</span><br>By the size of the vessel. No single gene is established as a test across organs. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-3">[3]</a></span></p></div>
+<div class="card"><h4>fibroblast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000057">CL:0000057</a></h4><p><span class="k">Why</span><br>Fibroblasts lie beside vessels, and many also express PDGFRB.</p><p><span class="k">How it is separated</span><br>Fibroblasts have DCN and PDGFRA. Mural cells have RGS5, and the smooth muscle members also have ACTA2 and MYH11. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-6">[6]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0008034.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>blood vessel</b> <span class=mono>UBERON:0001981</span>: On the outer side of the endothelium.</li><li><b>brain</b> <span class=mono>UBERON:0000955</span></li><li><b>heart</b> <span class=mono>UBERON:0000948</span></li><li><b>lung</b> <span class=mono>UBERON:0002048</span></li><li><b>kidney</b> <span class=mono>UBERON:0002113</span></li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>Expected in every tissue with blood vessels, usually as a small share of the cells.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>perivascular cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033054">CL:4033054</a></li></ul>
+<h3>Subtypes</h3><ul><li>microcirculation associated smooth muscle cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0008035">CL:0008035</a>: Has the contractile genes, including MYH11. <span class="ev"></span></li><li>pericyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000669">CL:0000669</a>: The capillary form expresses ABCC9, KCNJ8 and RGS5 and lacks MYH11. <span class="ev"><a href="#claim-4">[4]</a></span></li><li>mesangial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000650">CL:0000650</a>: Found in the kidney glomerulus. The Cell Ontology places it under the pericyte. Marked by ITGA8 and POSTN in human kidney. <span class="ev"><a href="#claim-7">[7]</a></span></li><li>smooth muscle cell and pericyte intermediate <span class="chip">proposed</span>: Named smc_pc_intermediate by the authors. It has features of both types. <span class="ev"><a href="#claim-5">[5]</a></span></li></ul>
+<h3>Names used by authors</h3><ul><li>mural cells <span class="src">(<a href="#ref-1">Barnett 2024</a>, broader)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology limits mural cells to pericytes and the smooth muscle cells of the smallest vessels.<blockquote>“Mural cells are pericytes and the vascular smooth muscle cells (vSMCs) of the microcirculation.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Vascular smooth muscle cells regulate blood pressure and flow, and pericytes control the smallest vessels and vessel growth.<blockquote>“VSMCs regulate blood pressure and flow via their contractile function, and pericytes control microvascular homeostasis and angiogenesis”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Mural cells across human organs express PDGFRB, NOTCH3, ACTA2, MYH11, RGS5, MYLK and LMOD1.<blockquote>“Mural cells expressed VSMC and pericyte markers PDGFRB, NOTCH3, ACTA2, MYH11 and RGS5, in addition to contraction regulatory markers myosin light chain kinase (MYLK) and leiomodin-1 (LMOD1)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Capillary pericytes express ABCC9, KCNJ8 and RGS5 and lack MYH11.<blockquote>“general capillary pericytes (cap_pc) were shared among organs and were characterized by expression of known markers ABCC9, KCNJ8 and RGS5, and absence of pan-VSMC marker MYH11”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">An intermediate population has features of both pericytes and vascular smooth muscle cells.<blockquote>“a population that exhibits features of both pericytes and VSMCs (PDGFRB, ACTA2 and MYH11)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">A human vascular atlas annotated mural cells by ACTA2, MYH11 and RGS5, and fibroblasts by DCN, PDGFRA and SCARA5.<blockquote>“mural cells (ACTA2, MYH11, RGS5), fibroblasts (DCN, PDGFRA, SCARA5)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">In a human kidney atlas, ITGA8 and POSTN mark mesangial cells, and MYH11, NOTCH3 and NTRK3 mark smooth muscle cells and pericytes.<blockquote>“mesangial cells (ITGA8 and POSTN), VSMC/pericytes (MYH11, NOTCH3 and NTRK3), fibroblast (KCNK2 and FAP) and myofibroblast (COL1A1 and SYNPO2”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Barnett SN, Cujba AM, Yang L, et al. Nat Med 2024;30(12):3468-3481. <i>An organotypic atlas of human vascular cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39566559/">PMID 39566559</a> · <a href="https://doi.org/10.1038/s41591-024-03376-x">doi:10.1038/s41591-024-03376-x</a></li>
+<li id="ref-2">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-3">Abedini A, Levinsohn J, Klötzer KA, et al. Nat Genet 2024;56(8):1712-1724. <i>Single-cell multi-omic and spatial profiling of human kidneys implicates the fibrotic microenvironment in kidney disease progression.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39048792/">PMID 39048792</a> · <a href="https://doi.org/10.1038/s41588-024-01802-x">doi:10.1038/s41588-024-01802-x</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Added the fibroblast as a look-alike and the mesangial cell as a subtype after review.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

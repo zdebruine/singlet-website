@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>endocrine cell (CL:0000163) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / endocrine cell</p>
+<h1>endocrine cell</h1>
+<div class="chips"><span class="chip id">CL:0000163</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A cell of a ductless gland that releases a hormone into the blood. The group is defined by what the cells do. It has no single set of genes that all members share.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>The Cell Ontology does not place steroid-making cells such as those of the adrenal cortex or the Leydig cells under this term, although they release hormones. A reviewer should decide whether the roll-up should say so on its page.</li><li>Authors who use the label endocrine for pancreas data mean islet cells only. That label matches pancreatic endocrine cell and not this term.</li></ul></div>
+<h2>What it is</h2>
+<p>Endocrine cells make hormones and release them into the circulation, where they act on distant organs<sup><a href="#ref-1">1</a></sup>. The hormones differ in their chemistry, so the cells differ in the genes they use.</p>
+<p>Many members make peptide hormones and store them in granules. Enteroendocrine cells of the gut are identified by CHGA, CHGB and NEUROD1<sup><a href="#ref-2">2</a></sup>. The endocrine cells of the pancreas are told apart by their hormone genes<sup><a href="#ref-3">3</a></sup>. The thyroid follicular cell works in another way. It is identified by TG, TSHR and TPO, the genes of thyroid hormone production<sup><a href="#ref-4">4</a></sup>. Cells of the pineal gland express TPH1, which starts the path to melatonin<sup><a href="#ref-5">5</a></sup>.</p>
+<p>We found no transcript that marks all of these cells. The term is therefore scored through its subtypes.</p>
+<p>The listed subtypes are not complete. The pituitary hormone cells, such as corticotrophs and somatotrophs, are not direct children. The Cell Ontology places them here through the neuroendocrine cell. The chief cell of the parathyroid gland makes parathyroid hormone, but the Cell Ontology does not place it under this term<sup><a href="#ref-1">1</a></sup>. It does not roll up here.</p>
+<h3>Function</h3><p>Releases hormones directly into the circulation, which influence metabolism and other body functions. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Function</b></td><td>Releases a hormone into the circulation.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Location</b></td><td>Belongs to a ductless gland.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A cell of an endocrine gland, ductless glands that secrete substances which are released directly into the circulation and which influence metabolism and other body functions.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><p class="src">None listed.</p>
+<h3>Supporting</h3><p class="src">None listed.</p>
+<h3>Should be absent or low</h3><p class="src">None listed.</p>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Hormone transcripts can be very abundant and may leak into the droplets of neighboring cells. No source was read here that measures this across glands. <span class="ev"></span></p>
+<h2>What it is confused with</h2>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000163.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>thyroid gland</b> <span class=mono>UBERON:0002046</span>: Follicular and parafollicular cells.</li><li><b>pancreas</b> <span class=mono>UBERON:0001264</span>: Islet cells.</li><li><b>intestine</b> <span class=mono>UBERON:0000160</span>: Enteroendocrine cells.</li><li><b>pineal body</b> <span class=mono>UBERON:0001905</span>: Pinealocytes.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>Expected in endocrine glands and as scattered cells in the lining of the gut.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>secretory cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000151">CL:0000151</a></li><li>eukaryotic cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000255">CL:0000255</a></li></ul>
+<h3>Subtypes</h3><ul><li>enteroendocrine cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000164">CL:0000164</a>: Shares secretory granule genes such as CHGA and CHGB. The term also covers the islet cells of the pancreas. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></li><li>neuroendocrine cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000165">CL:0000165</a> <span class="ev"></span></li><li>parafollicular cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000570">CL:0000570</a> <span class="ev"></span></li><li>pinealocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000652">CL:0000652</a>: Makes melatonin, starting with the enzyme encoded by TPH1. <span class="ev"><a href="#claim-5">[5]</a></span></li><li>thyroid follicular cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002258">CL:0002258</a>: Makes thyroid hormone from the protein encoded by TG. <span class="ev"><a href="#claim-2">[2]</a></span></li><li>chromophobe cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000641">CL:0000641</a> <span class="ev"></span></li><li>myoendocrine cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000689">CL:0000689</a> <span class="ev"></span></li><li>myocardial endocrine cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002074">CL:0002074</a> <span class="ev"></span></li><li>corticotroph <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002309">CL:0002309</a>: A pituitary cell. It is placed here through the neuroendocrine cell and is not a direct child. <span class="ev"></span></li><li>somatotroph <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002312">CL:0002312</a>: A pituitary cell. It is placed here through the neuroendocrine cell and is not a direct child. <span class="ev"></span></li></ul>
+<h3>Related terms</h3><ul><li>chief cell of parathyroid gland <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000446">CL:0000446</a>: A hormone cell that the Cell Ontology does not place under this term. It does not roll up here. <span class="ev"><a href="#claim-6">[6]</a></span></li></ul>
+<h3>Synonyms</h3><p>endocrinocyte</p>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines the group by its gland and by release of its products into the blood.<blockquote>“A cell of an endocrine gland, ductless glands that secrete substances which are released directly into the circulation and which influence metabolism and other body functions.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Human thyroid follicular cells are identified by TG, TSHR and TPO.<blockquote>“Thyroxine secretion genes like TG, TSHR, and TPO were used to identify follicular epithelial cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Human enteroendocrine cells of the gut are identified by CHGA, CHGB and NEUROD1.<blockquote>“enteroendocrine cells (CHGA, CHGB, NEUROD1)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Each endocrine cell type of the human pancreatic islet is assigned by its own hormone gene.<blockquote>“Five islet endocrine cell types have been assigned based on exclusive and robust expression of the peptide hormone genes INS (beta), GCG (alpha), SST (delta), PPY (PP/gamma), and GHRL (epsilon)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">The human pineal gland has dense TPH1 transcript.<blockquote>“In situ hybridization experiments revealed very dense hybridization signal corresponding to tryptophan hydroxylase mRNA in cells throughout the pineal gland.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">The chief cell of the parathyroid gland makes and secretes parathyroid hormone.<blockquote>“responsible for the synthesis and secretion of parathyroid hormone”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Elmentaite R, Kumasaka N, Roberts K, et al. Nature 2021;597(7875):250-255. <i>Cells of the human intestinal tract mapped across space and time.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34497389/">PMID 34497389</a> · <a href="https://doi.org/10.1038/s41586-021-03852-1">doi:10.1038/s41586-021-03852-1</a></li>
+<li id="ref-3">Lawlor N, George J, Bolisetty M, et al. Genome Res 2017;27(2):208-222. <i>Single-cell transcriptomes identify human islet cell signatures and reveal cell-type-specific expression changes in type 2 diabetes.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/27864352/">PMID 27864352</a> · <a href="https://doi.org/10.1101/gr.212720.116">doi:10.1101/gr.212720.116</a></li>
+<li id="ref-4">Hou Y, Lin B, Xu T, et al. Nat Commun 2024;15(1):5555. <i>The neurotransmitter calcitonin gene-related peptide shapes an immunosuppressive microenvironment in medullary thyroid cancer.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39030177/">PMID 39030177</a> · <a href="https://doi.org/10.1038/s41467-024-49824-7">doi:10.1038/s41467-024-49824-7</a></li>
+<li id="ref-5">Austin MC, O&#x27;Donnell SM. J Neurochem 1999;72(5):2065-2073. <i>Regional distribution and cellular expression of tryptophan hydroxylase messenger RNA in postmortem human brainstem and pineal gland.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/10217286/">PMID 10217286</a> · <a href="https://doi.org/10.1046/j.1471-4159.1999.0722065.x">doi:10.1046/j.1471-4159.1999.0722065.x</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Stated where pituitary and parathyroid hormone cells stand and listed the three missing direct children.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>embryonic fibroblast (CL:2000042) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / embryonic fibroblast</p>
+<h1>embryonic fibroblast</h1>
+<div class="chips"><span class="chip id">CL:2000042</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A fibroblast of the human embryo, roughly the first eight weeks after conception. It is the young connective tissue cell of the forming organs. The term groups cells by stage and covers different fibroblasts in each organ.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>The term groups cells by stage, so a reviewer should decide whether it should be scored at all or handled as a stage attribute on other fibroblast terms.</li><li>The COL1A1 evidence comes from prenatal skin of 7 to 17 weeks and is not limited to the embryonic period.</li><li>Datasets that use this label may hold cultured lines or fetal cells, and this should be checked.</li><li>DCN, LUM, COL1A2 and COL3A1 should be checked in embryonic data as better detected lineage genes. DCN and LUM may be low in the earliest samples.</li></ul></div>
+<h2>What it is</h2>
+<p>An embryonic fibroblast is any fibroblast that is part of an embryo<sup><a href="#ref-1">1</a></sup>. The definition rests on age and not on a gene programme. The cells already differ between organs at this stage.</p>
+<p>In lungs of 5 to 6 weeks, early fibroblasts express SFRP2 and WNT2<sup><a href="#ref-2">2</a></sup>. In gut of 6 weeks, cells with high PDGFRA gather around the epithelium<sup><a href="#ref-3">3</a></sup>. In skin, early fibroblasts with HOXC5 are the most abundant kind at 7 to 8 weeks, and they later vanish<sup><a href="#ref-4">4</a></sup>. They give rise to the fibroblasts of the dermis and the hair follicle<sup><a href="#ref-5">5</a></sup>. In limbs, separate fibroblast groups lie under the skin and among the muscles<sup><a href="#ref-6">6</a></sup>.</p>
+<p>No single gene is known to mark all of these cells, or to separate them from fetal and adult fibroblasts. The core below holds only general fibroblast genes. The stage of the sample has to supply the rest. The border with undifferentiated mesenchyme is also gradual.</p>
+<p>The name is widely used for cultured cell lines too. Such cultures should not be used to define this type.</p>
+<h3>Function</h3><p>Supports the forming organs and gives rise to the more specialised fibroblasts of the fetus. In skin, early fibroblasts lead to the fibroblasts of the dermis and the hair follicle. <span class="ev"><a href="#claim-5">[5]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Location</b></td><td>Defined as a fibroblast that is part of an embryo. The stage of the donor is the criterion.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Early fibroblast clusters in atlases of human embryonic lung, skin, gut and limb.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a> <a href="#claim-6">[6]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>Any fibroblast that is part of a embryo.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>prenatal fibroblast lineage set</b><br><span class="mono">PDGFRA, COL1A1</span></td><td>Moderate</td><td>General fibroblast genes seen in human prenatal tissue. PDGFRA was measured in gut at 6 weeks. COL1A1 was measured in prenatal skin, where it rises with age. They place the cell in the connective tissue lineage and say nothing about the stage.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>early lung fibroblast set</b><br><span class="mono">SFRP2, WNT2</span></td><td>Low</td><td>Marks the main fibroblast of the lung at 5 to 6 weeks. Not expected in every organ.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr><tr><td class="gene">HOXC5</td><td>Low</td><td>Marks the main fibroblast of embryonic skin and is lost later. HOX genes follow body position, so many embryonic fibroblasts lack it.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>skeletal progenitor set</b><br><span class="mono">SOX9, RUNX2</span></td><td>Low</td><td>Marks cartilage and bone progenitors of the embryonic limb, which come from the same mesenchyme.</td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The type cannot be called from genes alone. The PDGFRA and COL1A1 core is also expected in undifferentiated mesenchyme, in osteoprogenitors and in fibroblasts of any age, so the donor stage must be known. Human embryo samples are few and come from different organs, and authors draw the line between fibroblast and mesenchymal cell in different places. <span class="ev"></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>mesenchymal cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0008019">CL:0008019</a></h4><p><span class="k">Why</span><br>Undifferentiated mesenchyme fills the embryo and shares PDGFRA. Fibroblasts arise from it without a sharp border.</p><p><span class="k">How it is separated</span><br>Limb bud mesenchyme is marked by PRRX1 with varying PDGFRA. No gene is known to separate the two in all organs. <span class="ev"><a href="#claim-8">[8]</a> <a href="#claim-9">[9]</a></span></p></div>
+<div class="card"><h4>fetal fibroblast</h4><p><span class="k">Why</span><br>It is the same lineage a few weeks later, and studies often pool embryonic and fetal samples.</p><p><span class="k">How it is separated</span><br>The age of the sample is the criterion. In skin, HOXC5 marks the main fibroblast at 7 to 8 weeks and is lost later, and COL1A1 rises with age. No gene is known to separate the two in all organs. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-7">[7]</a></span></p></div>
+<div class="card"><h4>adult fibroblast</h4><p><span class="k">Why</span><br>It expresses the same general fibroblast genes, so it is expected to pass the core.</p><p><span class="k">How it is separated</span><br>The age of the donor is the criterion. In skin, prenatal fibroblasts had higher CD200 and MDK than adult ones, and adult ones had high IL6. The prenatal samples were 7 to 17 weeks old, so these genes do not mark the embryonic period alone. <span class="ev"><a href="#claim-10">[10]</a> <a href="#claim-11">[11]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_2000042.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>embryo</b> <span class=mono>UBERON:0000922</span>: Any organ of the embryo that has connective tissue.</li><li><b>lung</b> <span class=mono>UBERON:0002048</span>: Shown at 5 to 6 weeks (<a href="#ref-2">He 2022</a>).</li><li><b>skin of body</b> <span class=mono>UBERON:0002097</span>: Shown at 7 to 8 weeks (<a href="#ref-4">Morioka 2025</a>).</li><li><b>limb</b> <span class=mono>UBERON:0002101</span>: Shown in the embryonic limb (<a href="#ref-6">Zhang 2024</a>).</li></ul>
+<p><b>Stages.</b> embryonic</p>
+<p>The human embryonic period ends at about eight weeks after conception. Fibroblasts of later prenatal samples are fetal.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>fibroblast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000057">CL:0000057</a></li></ul>
+<h3>Subtypes</h3><ul><li>early lung fibroblast <span class="chip">proposed</span>: SFRP2 and WNT2 at 5 to 6 weeks. <span class="ev"><a href="#claim-2">[2]</a></span></li><li>HOXC5-positive early skin fibroblast <span class="chip">proposed</span>: Most abundant at 7 to 8 weeks. Gives rise to dermal and hair follicle fibroblasts. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-5">[5]</a></span></li><li>embryonic limb dermal fibroblast <span class="chip">proposed</span>: Lies next to the basal and periderm cells of the limb. <span class="ev"><a href="#claim-6">[6]</a></span></li></ul>
+<h3>Names used by authors</h3><ul><li>early fibroblasts (lung, 5 to 6 weeks) <span class="src">(<a href="#ref-2">He 2022</a>, narrower)</span></li><li>HOXC5+ early fibroblasts (skin) <span class="src">(<a href="#ref-5">Gopee 2024</a>, narrower)</span></li><li>FOXL1+ fibroblasts (gut) <span class="src">(<a href="#ref-3">Elmentaite 2020</a>, narrower)</span></li><li>DermFiB, ADH+Fibro and other fibroblast clusters (limb) <span class="src">(<a href="#ref-6">Zhang 2024</a>, narrower)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines the type as any fibroblast of an embryo.<blockquote>“Any fibroblast that is part of a embryo.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">In human lung at 5 to 6 weeks, early fibroblasts with SFRP2 and WNT2 are the main kind.<blockquote>“At 5–6 pcw, early fibroblasts (SFRP2+, WNT2+) predominated, although multiple populations were detected”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">HOXC5 marks the most abundant skin fibroblasts at 7 to 8 weeks, and the cluster is later lost.<blockquote>“HOXC5 was a marker of the most abundant fibroblasts 7-8 weeks after conception; this cluster was diminished 9-13 weeks after conception and undetectable subsequently.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Mesenchymal cells with high PDGFRA and with FOXL1 and F3 gather around the gut epithelium of 6-week human embryos.<blockquote>“we visualized PDGFRA-high and FOXL1/F3 expressing mesenchymal cell clustering around the thick, pseudostratified epithelium in 6 PCW human embryos”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">HOXC5-positive early fibroblasts are the common progenitor of dermal and hair follicle fibroblasts in human prenatal skin.<blockquote>“pre-Dcs, the Dc and Dp and dermal fibroblasts in human prenatal skin also originated from a common fibroblast progenitor (HOXC5+ early fibroblast)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">In the human embryonic limb, one group of fibroblast clusters lies next to the skin epithelium.<blockquote>“one group of three fibroblast clusters were co-located with basal and periderm cells, prompting their annotation as dermal fibroblasts (DermFiB) and their precursors”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">In prenatal skin, COL1A1 is higher in late than in early WNT2-positive fibroblasts.<blockquote>“Late gestation WNT2+ fibroblasts had upregulated genes related to extracellular matrix and collagen deposition (for example, COL1A1)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Limb bud mesenchyme expresses PRRX1, cartilage progenitors express SOX9 and bone progenitors express RUNX2.<blockquote>“linking limb bud mesenchymal progenitors (PRRX1+) to PMSC/chondroblasts/chondrocytes (SOX9+) and osteoprogenitors (RUNX2+) in embryonic long bones”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Limb bud mesenchymal subsets at 5 weeks express PRRX1 and differ in PDGFRA.<blockquote>“We found three PRRX1+ limb bud mesenchymal subsets (LBM1–3) that mainly exist in 5 WPC limb buds (clusters 1–3), which differentially expressed PDGFRA”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">Compared with adult skin fibroblasts, prenatal skin fibroblasts have higher CD200, RAMP2 and MDK.<blockquote>“prenatal skin fibroblasts had upregulated genes involved in immune suppression (CD200), regulation of inflammation (for example, RAMP2) and tissue regeneration (MDK)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">Adult skin fibroblasts express high levels of inflammatory genes such as IL6.<blockquote>“All adult fibroblast subsets expressed high levels of inflammatory cytokines and receptors (for example, IL6 and IL1RA)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">He P, Lim K, Sun D, et al. Cell 2022;185(25):4841-4860.e25. <i>A human fetal lung cell atlas uncovers proximal-distal gradients of differentiation and key regulators of epithelial fates.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36493756/">PMID 36493756</a> · <a href="https://doi.org/10.1016/j.cell.2022.11.005">doi:10.1016/j.cell.2022.11.005</a></li>
+<li id="ref-3">Elmentaite R, Ross ADB, Roberts K, et al. Dev Cell 2020;55(6):771-783.e5. <i>Single-Cell Sequencing of Developing Human Gut Reveals Transcriptional Links to Childhood Crohn&#x27;s Disease.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33290721/">PMID 33290721</a> · <a href="https://doi.org/10.1016/j.devcel.2020.11.010">doi:10.1016/j.devcel.2020.11.010</a></li>
+<li id="ref-4">Morioka N, Ganier C, Watt FM. J Invest Dermatol 2025;145(5):1081-1091.e7. <i>Fetal Fibroblast Heterogeneity Defines Dermal Architecture during Human Embryonic Skin Development.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39880186/">PMID 39880186</a> · <a href="https://doi.org/10.1016/j.jid.2024.12.027">doi:10.1016/j.jid.2024.12.027</a></li>
+<li id="ref-5">Gopee NH, Winheim E, Olabi B, et al. Nature 2024;635(8039):679-689. <i>A prenatal skin atlas reveals immune regulation of human skin morphogenesis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39415002/">PMID 39415002</a> · <a href="https://doi.org/10.1038/s41586-024-08002-x">doi:10.1038/s41586-024-08002-x</a></li>
+<li id="ref-6">Zhang B, He P, Lawrence JEG, et al. Nature 2024;635(8039):668-678. <i>A human embryonic limb cell atlas resolved in space and time.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38057666/">PMID 38057666</a> · <a href="https://doi.org/10.1038/s41586-023-06806-x">doi:10.1038/s41586-023-06806-x</a></li>
+<li id="ref-7">He J, Yan J, Wang J, et al. Cell Res 2021;31(7):742-757. <i>Dissecting human embryonic skeletal stem cell ontogeny by single-cell transcriptomic and functional analyses.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33473154/">PMID 33473154</a> · <a href="https://doi.org/10.1038/s41422-021-00467-z">doi:10.1038/s41422-021-00467-z</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: After review, fetal and adult fibroblasts were added as look-alikes, and the need for the donor stage was spelled out.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

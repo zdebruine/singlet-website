@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>ectodermal cell (CL:0000221) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / ectodermal cell</p>
+<h1>ectodermal cell</h1>
+<div class="chips"><span class="chip id">CL:0000221</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A cell of the outermost of the three layers of the early embryo. This layer splits into a part that forms the nervous system and a part that forms the skin surface. The two parts use different genes, so the term is scored through its subtypes.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Surface ectodermal cell is outside the present scope, so the roll-up misses the non-neural part. Should it be brought into scope?</li><li>Would a set of DLX5, TFAP2A and GATA3 be specific enough for the non-neural part, given that GATA3 is also enriched in trophoblast made from stem cells?</li><li>Amnion shares these genes in the human embryo. Datasets that use this label should be checked for amnion cells.</li><li>Reviewer: Should epiblast and amnion be named as look-alikes, although neither has a term in the present scope?</li></ul></div>
+<h2>What it is</h2>
+<p>Early in development the embryo sorts its cells into three layers. The outer one is the ectoderm<sup><a href="#ref-1">1</a></sup>. One part of it is destined to become nervous tissue. The other part forms the outer covering, including the epidermis, hair follicles and nails<sup><a href="#ref-1">1</a></sup>.</p>
+<p>The two parts have different genes switched on. In a human embryo of the third week, the ectoderm expressed DLX5, TFAP2A and GATA3, while genes of early nerve tissue such as SOX1 and PAX6 were nearly absent<sup><a href="#ref-2">2</a></sup>. Neural progenitors made from human stem cells express SOX2 and PAX6<sup><a href="#ref-3">3</a></sup>.</p>
+<p>The neural crest and the placodes also arise from this layer or its borders. The Cell Ontology gives each its own term outside this one<sup><a href="#ref-1">1</a></sup>, so they do not count toward its score.</p>
+<p>No gene shared by both parts, and absent from other cells, was found in the sources read. The term is scored as the roll-up of its subtypes.</p>
+<h3>Function</h3><p>Founds the nervous system and the outer covering of the body. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Location</b></td><td>Defined by position in the outer layer of the embryo.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>The neural and non-neural parts have separate transcript patterns.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A cell of the outer of the three germ layers of the embryo.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><p class="src">None listed.</p>
+<h3>Supporting</h3><p class="src">None listed.</p>
+<h3>Should be absent or low</h3><p class="src">None listed.</p>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Human tissue of this stage is very rare. The embryo profiled at the third week had not yet begun to form nerve tissue, so it shows only the non-neural part. Its ectoderm cluster also contains amnion. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-6">[6]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>pluripotent stem cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002248">CL:0002248</a></h4><p><span class="k">Why</span><br>SOX2, a gene of the neural part, is also a pluripotency gene.</p><p><span class="k">How it is separated</span><br>Undifferentiated stem cells also have high POU5F1 and NANOG, and the epiblast of the embryo expresses POU5F1 too. Neural ectoderm has high SOX2 together with PAX6. SOX2 alone does not separate them. <span class="ev"><a href="#claim-7">[7]</a> <a href="#claim-8">[8]</a> <a href="#claim-11">[11]</a></span></p></div>
+<div class="card"><h4>trophoblast cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000351">CL:0000351</a></h4><p><span class="k">Why</span><br>GATA3 is enriched in trophoblast cells made from stem cells and is also raised in non-neural ectoderm.</p><p><span class="k">How it is separated</span><br>The same trophoblast cells are also enriched for HAND1. GATA3 alone does not separate them. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000221.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>ectoderm</b> <span class=mono>UBERON:0000924</span>: The defining site.</li><li><b>embryo</b> <span class=mono>UBERON:0000922</span>: At and soon after gastrulation.</li></ul>
+<p><b>Stages.</b> embryonic</p>
+<p>Also expected in human stem cell cultures directed to neural or surface ectoderm.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>eukaryotic cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000255">CL:0000255</a></li><li>embryonic cell (metazoa) <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002321">CL:0002321</a></li></ul>
+<h3>Subtypes</h3><ul><li>neuroectodermal cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000133">CL:0000133</a>: The part that forms nervous tissue. Neural progenitors express SOX2 and PAX6. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-5">[5]</a></span></li><li>surface ectodermal cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000114">CL:0000114</a>: The non-neural part. Out of the present scope. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></li></ul>
+<h3>Related terms</h3><ul><li>neural crest cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0011012">CL:0011012</a>: Arises at the border of the neural plate. The Cell Ontology does not place it under this term. Scores under its own term. <span class="ev"><a href="#claim-9">[9]</a></span></li><li>neuroplacodal cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000032">CL:0000032</a>: Belongs to a thickened plate of ectoderm. The Cell Ontology does not place it under this term. Scores under its own term. <span class="ev"><a href="#claim-10">[10]</a></span></li></ul>
+<h3>Synonyms</h3><p>ectoderm cell</p>
+<h3>Names used by authors</h3><ul><li>Ectoderm (Amniotic/Embryonic) <span class="src">(<a href="#ref-2">Tyser 2021</a>, broader)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines the ectodermal cell by its place in the outer germ layer.<blockquote>“A cell of the outer of the three germ layers of the embryo.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Neuroectodermal cells are ectoderm that will become nervous tissue.<blockquote>“Ectoderm destined to be nervous tissue.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-3">Surface ectodermal cells give rise to the epidermis, hair follicles, nails and other structures.<blockquote>“Surface ectodermal cell gives rise to the epidermis, hair follicles, nails, sensory organs, and specialized structures”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-4">Ectoderm of a third-week human embryo upregulates DLX5, TFAP2A and GATA3, while early neural genes are very low or undetectable.<blockquote>“While we could detect robust upregulation of markers common to the Amniotic and Embryonic Ectoderm (DLX5, TFAP2A and GATA3), markers of early neural induction (SOX1, SOX3, PAX6) and differentiated neurons (TUBB3, OLIG2, NEUROD1) were undetectable or expressed at very low levels”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Neural progenitors made from human stem cells are enriched for SOX2, PAX6 and MAP2, and trophoblast cells for GATA3 and HAND1.<blockquote>“NPCs are enriched for the expression of SOX2, PAX6, and MAP2; ECs are enriched for PECAM1 and CD34; TBs are enriched for GATA3 and HAND1”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">One part of the ectoderm cluster of the human embryo was amnion.<blockquote>“one of which represented amniotic ectoderm based on the high expression of VTCN1 and GABRP”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">In human embryos, epiblast cells express POU5F1 and CDH1, and neural ectoderm cells highly express SOX2 and PAX6.<blockquote>“the epiblast and the epiblast-induced primitive streak cells express POU5F1 (also known as OCT4) and CDH1, whereas cells from the neural ectoderm highly express SOX2 and PAX6”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">SOX2 is a pluripotency gene that falls, with POU5F1 and NANOG, as human stem cells become endoderm.<blockquote>“the expression of pluripotency genes POU5F1, NANOG, and SOX2 were effectively downregulated”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">The Cell Ontology places premigratory neural crest cells at the border of the neural plate.<blockquote>“Premigratory neural crest cells are found at the neural plate boarder”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-10">The Cell Ontology describes a neuroplacodal cell as part of a thickened plate of ectoderm that forms a sense organ.<blockquote>“a thickened plate of ectoderm in the early embryo, from which a sense organ develops”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-11">Undifferentiated human embryonic stem cells express high POU5F1 and NANOG.<blockquote>“all of the single undifferentiated H1 cells uniformly expressed high levels of pluripotency markers including POU5F1, NANOG, DNMT3B, and ZFP42 (REX1)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Tyser RCV, Mahammadov E, Nakanoh S, et al. Nature 2021;600(7888):285-289. <i>Single-cell transcriptomic characterization of a gastrulating human embryo.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34789876/">PMID 34789876</a> · <a href="https://doi.org/10.1038/s41586-021-04158-y">doi:10.1038/s41586-021-04158-y</a></li>
+<li id="ref-3">Chu LF, Leng N, Zhang J, et al. Genome Biol 2016;17(1):173. <i>Single-cell RNA-seq reveals novel regulators of human embryonic stem cell differentiation to definitive endoderm.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/27534536/">PMID 27534536</a> · <a href="https://doi.org/10.1186/s13059-016-1033-x">doi:10.1186/s13059-016-1033-x</a></li>
+<li id="ref-4">Zeng B, Liu Z, Lu Y, et al. Cell Stem Cell 2023;30(6):851-866.e7. <i>The single-cell and spatial transcriptional landscape of human gastrulation and early brain development.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37192616/">PMID 37192616</a> · <a href="https://doi.org/10.1016/j.stem.2023.04.016">doi:10.1016/j.stem.2023.04.016</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Named pluripotent stem cell and trophoblast as look-alikes, and the neural crest and placodes as related terms, after review.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

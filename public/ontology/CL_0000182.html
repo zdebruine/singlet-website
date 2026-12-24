@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>hepatocyte (CL:0000182) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / hepatocyte</p>
+<h1>hepatocyte</h1>
+<div class="chips"><span class="chip id">CL:0000182</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.0</span></div>
+<p class="lead">The main working cell of the liver. It makes most blood plasma proteins, handles nutrients and breaks down drugs and toxins. It is easy to recognize by its very high albumin transcript level.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Fetal hepatocytes share AFP and DLK1 with hepatoblasts. The point at which one becomes the other needs a reviewer&#x27;s rule.</li><li>How high must ALB be to separate hepatocytes from cells with stray albumin RNA? This needs data.</li><li>CFTR is detected weakly in droplet data, so its absence says little. Would KRT7 or EPCAM be a more useful bile duct gene to count against the call?</li><li>The statement that some EPCAM-positive adult liver cells carry ALB transcript has no claim entry with a quote. One should be added.</li><li>Should yolk sac endoderm be named as a look-alike in fetal samples? It also expresses ALB, AFP and apolipoprotein genes.</li></ul></div>
+<h2>What it is</h2>
+<p>Hepatocytes fill most of the liver. They sit in plates between small blood vessels and carry out most of the work of the organ<sup><a href="#ref-1">1</a></sup>. Many have two nuclei or extra copies of the genome, and this rises with age<sup><a href="#ref-2">2</a></sup>.</p>
+<p>Albumin is the hallmark transcript<sup><a href="#ref-3">3</a></sup>. It comes with transcripts for other secreted blood proteins, such as SERPINA1, TTR, APOA1 and APOC3<sup><a href="#ref-1">1</a></sup>. All hepatocytes share this secretory program.</p>
+<p>The cells differ by their place in the liver lobule. Cells near the incoming blood express more ALB and PCK1. Cells near the central vein express more CYP2E1 and GLUL<sup><a href="#ref-4">4</a></sup>. The subtypes below follow this pattern, so zone genes are not part of the core.</p>
+<p>Albumin alone is not enough. Some EPCAM-positive cells of adult liver also carry ALB transcript<sup><a href="#ref-5">5</a></sup>. The core therefore also asks for the secreted protein set and counts bile duct genes against the call.</p>
+<h3>Function</h3><p>Carries out most functions of the liver as its main parenchymal cell. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Transcriptomic</b></td><td>Very high albumin with other secreted plasma protein transcripts.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td><b>Morphology</b></td><td>A large cell, often with two nuclei or a polyploid genome.</td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>The main structural component of the liver. They are specialized epithelial cells that are organized into interconnected plates called lobules. Majority of cell population of liver, polygonal in shape, arranged in plates or trabeculae between sinusoids; may have single nucleus or binucleated.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">ALB</td><td>High</td><td>Albumin is the hallmark transcript of hepatocytes in human liver atlases.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td><b>secreted plasma protein set</b><br><span class="mono">SERPINA1, TTR, APOA1, APOC3, HP</span></td><td>High</td><td>Transcripts for blood proteins made by hepatocytes. The set protects against calls made on stray albumin RNA.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">ASGR1</td><td>Moderate</td><td>A liver surface receptor. Detected in nearly all sorted mature hepatocytes.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">KRT19</td><td>Low</td><td>High in bile duct cells of human liver.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr><tr><td class="gene">CFTR</td><td>Low</td><td>High in bile duct cells of human liver.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Hepatocytes are easily damaged when liver tissue is broken up, so single-cell data may hold too few of them. Single-nucleus data avoid that step. <span class="ev"><a href="#claim-7">[7]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>cholangiocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:1000488">CL:1000488</a></h4><p><span class="k">Why</span><br>Both are epithelial cells of the liver. Some bile duct cells also carry ALB transcript.</p><p><span class="k">How it is separated</span><br>Cholangiocytes have high KRT19 and CFTR and low ALB. <span class="ev"><a href="#claim-5">[5]</a></span></p></div>
+<div class="card"><h4>hepatoblast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0005026">CL:0005026</a></h4><p><span class="k">Why</span><br>Hepatoblasts are the fetal precursors and already express ALB.</p><p><span class="k">How it is separated</span><br>AFP and DLK1 are hepatoblast markers. They persist in fetal hepatocytes and AFP is absent in mature ones, so they mark stage more than type. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-9">[9]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000182.yaml</span>, version 0.1.0.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>liver</b> <span class=mono>UBERON:0002107</span>: The most common cell of the organ.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>Fetal hepatocytes also express AFP and DLK1. Adult mature hepatocytes do not express AFP.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>epithelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000066">CL:0000066</a></li><li>endopolyploid cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000417">CL:0000417</a></li></ul>
+<h3>Subtypes</h3><ul><li>centrilobular region hepatocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0019029">CL:0019029</a>: Near the central vein. Higher CYP2E1 and GLUL. <span class="ev"><a href="#claim-6">[6]</a></span></li><li>midzonal region hepatocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0019028">CL:0019028</a>: Between the two ends of the lobule. <span class="ev"></span></li><li>periportal region hepatocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0019026">CL:0019026</a>: Near the incoming blood. Higher ALB and PCK1. <span class="ev"><a href="#claim-6">[6]</a></span></li></ul>
+<h3>Names used by authors</h3><ul><li>mature hepatocytes <span class="src">(<a href="#ref-5">Segal 2019</a>, narrower)</span></li><li>Hepatocytes <span class="src">(<a href="#ref-1">Andrews 2022</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">Hepatocytes are the main parenchymal cell of the liver and do most of its work.<blockquote>“Hepatocytes are the main parenchymal cell of the hepatic lobule and are responsible for most liver function.”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-2">Six hepatocyte populations of human liver were enriched for ALB.<blockquote>“showed enriched ALB (Albumin) expression, a hallmark of hepatocytes”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">One cluster of ALB-expressing hepatocytes also expressed SERPINA1, TTR, APOA1, APOC3 and HP.<blockquote>“top differentially expressed genes (DE): ALB, SERPINA1, APOA1, haptoglobin [HP], ferritin light chain [FTL], APOC3, serum amyloid A1 [SAA1], stabilin 1 [STAB1], TTR”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Nearly all sorted mature hepatocytes expressed ALB and ASGR1 and lacked AFP.<blockquote>“nearly all ASGPR1+ cells are identified as ALB+/ASGR1+/AFP− mature hepatocytes”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Cholangiocytes of human liver have high KRT19 and CFTR and low ALB.<blockquote>“consists of an ASGR1+ hepatocyte-biased population, KRT19highCFTRhighALBlow cholangiocyte populations”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Human hepatocytes show zoned expression of ALB, PCK1, CYP1A2, CYP2E1 and GLUL.<blockquote>“this approach recovered zonated expression patterns of landmark genes, e.g. ALB and PCK1 (periportal module 1), CYP1A2 and CYP2E1 (central/midzonal module 34 and 24, respectively), and GLUL (central module 33)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Hepatocytes are damaged by tissue dissociation.<blockquote>“hepatocytes were sensitive to dissociation‐induced damage”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Binucleate and polyploid hepatocytes build up in human liver, faster after the age of 50.<blockquote>“Up to the age of 50 years the accumulation rate of binucleate and polyploid cells is very slow, but subsequently hepatocyte polyploidization is intensified”</blockquote><span class="src">Human evidence. Shape measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Human fetal hepatocytes express ALB with the hepatoblast markers AFP and DLK1.<blockquote>“Within the ALB+ populations we identified a foetal hepatocyte population expressing hepatoblast markers AFP and DLK1”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Andrews TS, Atif J, Liu JC, et al. Hepatol Commun 2022;6(4):821-840. <i>Single-Cell, Single-Nucleus, and Spatial RNA Sequencing of the Human Liver Identifies Cholangiocyte and Mesenchymal Heterogeneity.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34792289/">PMID 34792289</a> · <a href="https://doi.org/10.1002/hep4.1854">doi:10.1002/hep4.1854</a></li>
+<li id="ref-2">Kudryavtsev BN, Kudryavtseva MV, Sakuta GA, et al. Virchows Arch B Cell Pathol Incl Mol Pathol 1993;64(6):387-393. <i>Human hepatocyte polyploidization kinetics in the course of life cycle.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/8148960/">PMID 8148960</a> · <a href="https://doi.org/10.1007/bf02915139">doi:10.1007/bf02915139</a></li>
+<li id="ref-3">MacParland SA, Liu JC, Ma XZ, et al. Nat Commun 2018;9(1):4383. <i>Single cell RNA sequencing of human liver reveals distinct intrahepatic macrophage populations.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/30348985/">PMID 30348985</a> · <a href="https://doi.org/10.1038/s41467-018-06318-7">doi:10.1038/s41467-018-06318-7</a></li>
+<li id="ref-4">Aizarani N, Saviano A, Sagar, et al. Nature 2019;572(7768):199-204. <i>A human liver cell atlas reveals heterogeneity and epithelial progenitors.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31292543/">PMID 31292543</a> · <a href="https://doi.org/10.1038/s41586-019-1373-2">doi:10.1038/s41586-019-1373-2</a></li>
+<li id="ref-5">Segal JM, Kent D, Wesche DJ, et al. Nat Commun 2019;10(1):3350. <i>Single cell analysis of human foetal liver captures the transcriptional profile of hepatobiliary hybrid progenitors.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31350390/">PMID 31350390</a> · <a href="https://doi.org/10.1038/s41467-019-11266-x">doi:10.1038/s41467-019-11266-x</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

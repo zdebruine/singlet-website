@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>pulmonary alveolar epithelial cell (CL:0000322) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / pulmonary alveolar epithelial cell</p>
+<h1>pulmonary alveolar epithelial cell</h1>
+<div class="chips"><span class="chip id">CL:0000322</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">An epithelial cell that lines the air sacs of the lung, where gas exchange takes place. Two main types share this lining. Flat type 1 cells form the exchange surface and type 2 cells make surfactant.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Which transcripts are shared by type 1 and type 2 cells and absent from the airways?</li><li>Is EPCAM transcript detected often enough in type 1 cells to serve as a required gate?</li><li>Should AT0 cells be scored under this term, given that they also carry airway genes?</li><li>AGER and SFTPC mark different cells, so can the engine score this set as either one and not as an average that every true cell half fails?</li><li>Should CLDN18, which is known in both type 1 and type 2 cells and is low in the airways, or NKX2-1, which airway cells also express, be sourced as a shared supporting feature?</li><li>Should SCGB1A1 join FOXJ1 and KRT5 as an excluding feature, or is it too common as background in lung samples?</li></ul></div>
+<h2>What it is</h2>
+<p>The air sacs, or alveoli, are where oxygen enters the blood. Alveolar epithelial cells line them<sup><a href="#ref-1">1</a></sup>.</p>
+<p>This term groups two main types. Type 1 cells make up the gas exchange surface<sup><a href="#ref-2">2</a></sup>. Type 2 cells make surfactant, which stops the air sacs from collapsing<sup><a href="#ref-2">2</a></sup>.</p>
+<p>The two types share few strong markers. AGER marks type 1 cells and SFTPC marks type 2 cells<sup><a href="#ref-3">3</a></sup>. HOPX is found in both in the human lung<sup><a href="#ref-2">2</a></sup>. Some cells carry features of both types, and they may be passing from type 2 to type 1<sup><a href="#ref-3">3</a></sup>. The score therefore uses a set of genes in which a cell needs only its own type&#x27;s part.</p>
+<h3>Function</h3><p>Forms the gas exchange surface and makes surfactant, which keeps the air sacs open. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-8">[8]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Location</b></td><td>Lines the gas exchange region of the lung.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>AT1 and AT2 cells form separate clusters of human lung epithelium.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>An epithelial cell that lines the peripheral gas exchange region of the lungs of air-breathing vertebrates.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>alveolar epithelial set</b><br><span class="mono">AGER, SFTPC</span></td><td>High</td><td>AGER marks type 1 cells and SFTPC marks type 2 cells. A cell needs one of the two.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr><tr><td class="gene">EPCAM</td><td>Moderate</td><td>Epithelial gate. AT1 and AT2 cells were resolved within EPCAM-positive human lung cells.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">HOPX</td><td>Moderate</td><td>Expressed in both type 1 and type 2 cells of the human lung. In mouse it is limited to type 1.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr><tr><td><b>second alveolar marker set</b><br><span class="mono">RTKN2, SFTPA1, LAMP3</span></td><td>Moderate</td><td>Backs up the required set, since SFTPC can appear as background. RTKN2 is a type 1 gene. SFTPA1 and LAMP3 are type 2 genes. A cell needs only the part of its own type.</td><td><span class="ev"><a href="#claim-11">[11]</a> <a href="#claim-12">[12]</a> <a href="#claim-13">[13]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">FOXJ1</td><td>Low</td><td>Marks ciliated cells of the airways.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">KRT5</td><td>Low</td><td>Marks basal cells of the airways.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Transcripts such as SFTPC can be so abundant in lung samples that they may leak into other cells as background. The EPCAM gate is meant to limit this. We found no source that measured how well it does. <span class="ev"></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>club cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000158">CL:0000158</a></h4><p><span class="k">Why</span><br>Cells of the smallest airways lie next to the air sacs, and some cells there share SCGB3A2, SFTPB and SFTPC.</p><p><span class="k">How it is separated</span><br>Club cells express SCGB1A1. SFTPC and AGER mark the alveolar side. The boundary is gradual. <span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-6">[6]</a> <a href="#claim-7">[7]</a> <a href="#claim-10">[10]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000322.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>alveolus of lung</b> <span class=mono>UBERON:0002299</span>: The defining site.</li><li><b>lung parenchyma</b> <span class=mono>UBERON:0008946</span>: The usual sample.</li><li><b>lung</b> <span class=mono>UBERON:0002048</span>: Whole-lung samples.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>Lung injury can change the balance of the two types and increase the cells between them.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>epithelial cell of lung <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000082">CL:0000082</a></li></ul>
+<h3>Subtypes</h3><ul><li>pulmonary alveolar type 1 cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002062">CL:0002062</a>: Flat cell of the exchange surface. AGER is its marker here. <span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-8">[8]</a></span></li><li>pulmonary alveolar type 2 cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002063">CL:0002063</a>: Makes surfactant. SFTPC is its marker here. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-5">[5]</a></span></li><li>fetal pre-type II pulmonary alveolar epithelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4040003">CL:4040003</a> <span class="ev"></span></li><li>alveolar type 0 cell (AT0) <span class="chip">proposed</span>: Expresses SFTPC, SFTPB and SCGB3A2. Lies near respiratory bronchioles and rarely in the outer air sacs. Shares genes with type 2 cells and with airway cells. <span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-10">[10]</a></span></li><li>transitional AT2 cell <span class="chip">proposed</span>: Has features of both type 2 and type 1 cells. Seen in healthy and in fibrotic lungs. It may be a state and not a type. <span class="ev"><a href="#claim-9">[9]</a></span></li></ul>
+<h3>Synonyms</h3><p>alveolar epithelial cell, alveolus of lung epithelial cell, epithelial cell of alveolus of lung, pneumocyte, pneumonocyte</p>
+<h3>Names used by authors</h3><ul><li>AT1 and AT2 cells <span class="src">(<a href="#ref-3">Habermann 2020</a>, narrower)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The cell lines the gas exchange region of the lung.<blockquote>“An epithelial cell that lines the peripheral gas exchange region of the lungs of air-breathing vertebrates.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Type 2 cells make surfactant, which prevents the collapse of the air sacs.<blockquote>“alveolar type 2 (AT2) cells (Fig. 1c), which produce surfactant that prevents alveolar collapse”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">HOPX is expressed in both type 1 and type 2 cells in human, and MYRF is selective for type 1 cells.<blockquote>“Hopx, the canonical AT1 transcription factor in mouse, is expressed in both AT1 and AT2 cells in human (Fig. 4c,e), implying existence of other AT1 transcription factors such as MYRF, which is AT1-selective in both species”</blockquote><span class="src">Human and mouse evidence. Transcript and protein measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Ciliated cells, AT1 cells and AT2 cells are among the types found within EPCAM-positive human lung cells.<blockquote>“Overlaying canonical lineage markers onto unbiased clustering of 37,325 EPCAM+ cells, we identified 12 distinct cell types/states (Fig. 2, A and B, and fig. S6). These included transcriptional programs consistent with classifically defined lung epithelial cells (basal cells, ciliated cells, and AT1 and AT2 cells)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">In human lung sections, type 2 cells were counted by SFTPC transcript and type 1 cells by AGER transcript.<blockquote>“AT2 cells (quantified by SFTPC expression) (Fig. 2J) and AT1 cells (quantified by AGER expression) (Fig. 2K) were significantly less frequently found in PF lungs”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">A human cell near the respiratory bronchioles shares alveolar markers SFTPC and AGER with airway markers SCGB3A2 and SOX2.<blockquote>“This population shares markers characteristic of both alveolar (SFTPC, AGER), and airway epithelial cells (SCGB3A2 and SOX2)”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">In human bronchial cells, KRT5, FOXJ1, SCGB1A1 and MUC5AC mark largely separate cells.<blockquote>“Expression of known marker genes for bronchial cell types was detected in largely nonoverlapping cells, including KRT5 for basal cells, FOXJ1 for ciliated cells, SCGB1A1 for club cells, MUC5AC for goblet cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Type 1 cells make up the gas exchange surface.<blockquote>“long-sought master regulators of AT1 cells (e.g. MYRF), which comprise the gas exchange surface”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Human lungs hold cells with features of both type 2 and type 1 cells.<blockquote>“In both control and PF lungs, we identified a population of cells that express some features of both AT2 and AT1 cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">A human cell population with SFTPB, SCGB3A2 and SFTPC lies near respiratory bronchioles and rarely in the outer air sacs.<blockquote>“The third population is marked by the expression of SFTPB, SCGB3A2, and SFTPC and is associated with alveolar septae contiguous with respiratory bronchioles and rarely in distal alveolar sacs”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">A lung census lists RTKN2 as a marker gene of type 1 cells.<blockquote>“Alveolar type 1 cell AGERH, RTKN2, HopxM”</blockquote><span class="src">Human and mouse evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-12">A lung census lists SFTPC and LAMP3 as marker genes of type 2 cells.<blockquote>“Alveolar type 2 cell SFTPC, LAMP3”</blockquote><span class="src">Human and mouse evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-13">SFTPA1, SFTPC and ETV5 are canonical markers of human type 2 cells, and one type 2 cluster has higher levels of them.<blockquote>“expressed higher levels of some canonical AT2 markers (SFTPA1,SFTPC,ETV5)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Travaglini KJ, Nabhan AN, Penland L, et al. Nature 2020;587(7835):619-625. <i>A molecular cell atlas of the human lung from single-cell RNA sequencing.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33208946/">PMID 33208946</a> · <a href="https://doi.org/10.1038/s41586-020-2922-4">doi:10.1038/s41586-020-2922-4</a></li>
+<li id="ref-3">Habermann AC, Gutierrez AJ, Bui LT, et al. Sci Adv 2020;6(28):eaba1972. <i>Single-cell RNA sequencing reveals profibrotic roles of distinct epithelial and mesenchymal lineages in pulmonary fibrosis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32832598/">PMID 32832598</a> · <a href="https://doi.org/10.1126/sciadv.aba1972">doi:10.1126/sciadv.aba1972</a></li>
+<li id="ref-4">Kadur Lakshminarasimha Murthy P, Sontake V, Tata A, et al. Nature 2022;604(7904):111-119. <i>Human distal lung maps and lineage hierarchies reveal a bipotent progenitor.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35355018/">PMID 35355018</a> · <a href="https://doi.org/10.1038/s41586-022-04541-3">doi:10.1038/s41586-022-04541-3</a></li>
+<li id="ref-5">Duclos GE, Teixeira VH, Autissier P, et al. Sci Adv 2019;5(12):eaaw3413. <i>Characterizing smoking-induced transcriptional heterogeneity in the human bronchial epithelium at single-cell resolution.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31844660/">PMID 31844660</a> · <a href="https://doi.org/10.1126/sciadv.aaw3413">doi:10.1126/sciadv.aaw3413</a></li>
+<li id="ref-6">Sun X, Perl AK, Li R, et al. Dev Cell 2022;57(1):112-145.e2. <i>A census of the lung: CellCards from LungMAP.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34936882/">PMID 34936882</a> · <a href="https://doi.org/10.1016/j.devcel.2021.11.007">doi:10.1016/j.devcel.2021.11.007</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Added a second set of type 1 and type 2 markers as support, FOXJ1 and KRT5 as excluding features, and a claim on SFTPB and the location of AT0 cells.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>
