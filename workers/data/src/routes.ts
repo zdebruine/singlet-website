@@ -30,6 +30,37 @@ export interface CidxDeps extends Deps {
   random?: () => number;
   /** D-218: SHA-256 (hex) of the pipeline token kept on Clipper; object GETs carrying the token skip the usage ledger */
   pipelineTokenSha256?: string | null;
+  /** Temporary relief of the daily study limit: ISO time it ends (var STUDY_LIMIT_RELAX_UNTIL) */
+  studyLimitRelaxUntil?: string | null;
+  /** ... and the relaxed numbers, JSON `{"signedOut": n, "signedIn": m}` (var STUDY_LIMIT_RELAX) */
+  studyLimitRelax?: string | null;
+}
+
+export interface StudyLimits {
+  signedOut: number;
+  signedIn: number;
+}
+
+/**
+ * Studies a person may open today. While `now` is before `relaxUntil`, the numbers in `relax` apply; after it, or when either is missing or
+ * malformed, the constants in product-limits.ts apply unchanged.
+ */
+export function studyLimits(relaxUntil: string | null | undefined, relax: string | null | undefined, now = Date.now()): StudyLimits {
+  const base = { signedOut: LIMITS.studiesPerDay.signedOut, signedIn: LIMITS.studiesPerDay.signedIn };
+  if (!relaxUntil || !relax) return base;
+  const until = Date.parse(relaxUntil);
+  if (!Number.isFinite(until) || !(now < until)) return base;
+  let v: unknown;
+  try {
+    v = JSON.parse(relax);
+  } catch {
+    return base;
+  }
+  const ok = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n > 0;
+  if (!v || typeof v !== "object") return base;
+  const { signedOut, signedIn } = v as Record<string, unknown>;
+  if (!ok(signedOut) || !ok(signedIn)) return base;
+  return { signedOut, signedIn };
 }
 
 /** The header our own pipeline (cell-index builder, packers) sends with the token whose digest is PIPELINE_TOKEN_SHA256 (D-218). */
@@ -167,11 +198,11 @@ const WORKERS_EGRESS = /^2a06:98c0:3600:/i;
 const MANIFEST = /^\/(?:s1|v2)\/m\/(GSE\d{1,9})\.json$/;
 
 /** The answer when a person has opened their studies for today. */
-export function studyCapResponse(signedIn: boolean, count: number, now = Date.now()): Response {
+export function studyCapResponse(signedIn: boolean, count: number, now = Date.now(), signedInLimit: number = LIMITS.studiesPerDay.signedIn): Response {
   const resets = new Date(nextUtcDay(now)).toISOString();
   const message = signedIn
     ? `You have opened ${count.toLocaleString("en-US")} studies today, the daily limit for an account. More open at ${resets} (midnight UTC).`
-    : `You have opened ${count.toLocaleString("en-US")} studies today, the daily limit without an account. Sign in at https://singlet.bio/account and use an API key (SINGLET_API_KEY) to open up to ${LIMITS.studiesPerDay.signedIn.toLocaleString("en-US")} a day, or wait until ${resets} (midnight UTC).`;
+    : `You have opened ${count.toLocaleString("en-US")} studies today, the daily limit without an account. Sign in at https://singlet.bio/account and use an API key (SINGLET_API_KEY) to open up to ${signedInLimit.toLocaleString("en-US")} a day, or wait until ${resets} (midnight UTC).`;
   return json(429, { error: "study_limit", message, signed_in: signedIn, studies_today: count, resets_at: resets }, { "Retry-After": String(Math.max(60, Math.ceil((nextUtcDay(now) - now) / 1000))) });
 }
 
@@ -191,9 +222,11 @@ export async function meteredGet(request: Request, deps: CidxDeps): Promise<Resp
     return handle(request, deps); // keys cannot be checked: serve, as signed out would be
   }
   const who = subject.signedIn ? subject.payers[0].id : subject.network ?? subject.id;
-  const limit = subject.signedIn ? LIMITS.studiesPerDay.signedIn : LIMITS.studiesPerDay.signedOut;
-  const r = await openStudy(deps.quota, who, m[1], limit);
-  if (!r.ok) return studyCapResponse(subject.signedIn, r.count);
+  const now = Date.now();
+  const limits = studyLimits(deps.studyLimitRelaxUntil, deps.studyLimitRelax, now);
+  const limit = subject.signedIn ? limits.signedIn : limits.signedOut;
+  const r = await openStudy(deps.quota, who, m[1], limit, now);
+  if (!r.ok) return studyCapResponse(subject.signedIn, r.count, now, limits.signedIn);
   return handle(request, deps);
 }
 

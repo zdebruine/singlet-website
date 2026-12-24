@@ -32,6 +32,10 @@ services = [{ binding = "SELF", service = "singlet-data" }]
 
 [vars]
 CACHE_ORIGIN = "https://data.singlet.bio"
+# Temporary: the daily study limit is relaxed while curation runs (owner, 2026-12-24). After this time the constants in
+# functions/_shared/product-limits.ts apply again on their own; remove both lines at the next deploy after it.
+STUDY_LIMIT_RELAX_UNTIL = "2026-12-31T00:00:00Z"
+STUDY_LIMIT_RELAX = '{"signedOut": 5000, "signedIn": 5000}'
 
 [limits]
 cpu_ms = 120000

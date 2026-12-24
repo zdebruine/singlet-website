@@ -357,6 +357,18 @@ describe("the routes", () => {
     expect(ns.calls).toEqual([]);
   });
 
+  it("a relaxed study limit applies until its end time, then the constants return", async () => {
+    const relaxed = routes({ studyLimitRelaxUntil: "2999-01-01T00:00:00Z", studyLimitRelax: '{"signedOut": 150, "signedIn": 150}' });
+    for (let i = 1; i <= 150; i++) expect((await manifest(relaxed, `GSE${i}`)).status).not.toBe(429);
+    const no = await manifest(relaxed, "GSE151");
+    expect(no.status).toBe(429);
+    expect(((await no.json()) as { studies_today: number }).studies_today).toBe(150);
+    const expired = routes({ studyLimitRelaxUntil: "2000-01-01T00:00:00Z", studyLimitRelax: '{"signedOut": 150, "signedIn": 150}' });
+    const other = { "cf-connecting-ip": "203.0.113.88" };
+    for (let i = 1; i <= 100; i++) expect((await manifest(expired, `GSE${i}`, other)).status).not.toBe(429);
+    expect((await manifest(expired, "GSE101", other)).status).toBe(429);
+  });
+
   it("paid work stops for everyone at the daily ceiling, and plain downloads go on", async () => {
     const d = routes({ limitsOverride: '{"daily":0.001}' });
     noteSpend(ns, 2 * SPEND_FLUSH_MICROS, 1000, waitUntil);

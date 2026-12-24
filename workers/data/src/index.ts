@@ -30,6 +30,9 @@ export interface Env {
   CIDX_LIMITS?: string;
   /** Reads in a gather plan before it is split across sub-invocations (default 48). */
   CIDX_FANOUT_MIN_READS?: string;
+  /** Temporary relief of the daily study limit: ISO time it ends, and JSON `{"signedOut": n, "signedIn": m}` (both needed; see studyLimits). */
+  STUDY_LIMIT_RELAX_UNTIL?: string;
+  STUDY_LIMIT_RELAX?: string;
 }
 
 function edgeCache(): CacheLike | null {
@@ -63,6 +66,8 @@ export default {
       pipelineTokenSha256: env.PIPELINE_TOKEN_SHA256 ?? null,
       limitsOverride: env.CIDX_LIMITS ?? null,
       fanoutMin: env.CIDX_FANOUT_MIN_READS ? Number(env.CIDX_FANOUT_MIN_READS) : undefined,
+      studyLimitRelaxUntil: env.STUDY_LIMIT_RELAX_UNTIL ?? null,
+      studyLimitRelax: env.STUDY_LIMIT_RELAX ?? null,
     };
     return CIDX_PATHS.has(new URL(request.url).pathname) ? handleCidx(request, deps) : meteredGet(request, deps);
   },
