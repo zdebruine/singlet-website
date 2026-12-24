@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>effector T cell (CL:0000911) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / effector T cell</p>
+<h1>effector T cell</h1>
+<div class="chips"><span class="chip id">CL:0000911</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A T cell that has been activated by antigen and now carries out an immune task. It may kill other cells or direct them through cytokines. The term covers several cell types with different gene programmes.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Many authors use effector and effector memory for the same cells. Should such labels map here or to the memory T cell terms?</li><li>The Cell Ontology places exhausted T cells under this term although their function is reduced. Should they count towards its roll-up?</li><li>No panel shared by helper and cytotoxic effector cells was found. Loss of CCR7 and SELL is a candidate, but it is shared with effector memory cells.</li><li>The pinned Cell Ontology release also places innate effector T cell (CL:0002127) under this term. It is not in the subtype list. Should it count towards the roll-up?</li><li>Helper and cytotoxic T cell panels also pick up memory cells with the same programme. Can a roll-up through them be read as effector and not as effector or memory?</li></ul></div>
+<h2>What it is</h2>
+<p>A naive T cell becomes an effector cell after it meets its antigen. It divides, and its offspring can move into inflamed tissue<sup><a href="#ref-1">1</a></sup>. CD4 effector cells mainly make cytokines that direct other cells. CD8 effector cells mainly kill infected or tumour cells<sup><a href="#ref-2">2</a></sup>.</p>
+<p>The group is defined by what the cells do. In human single-cell data, CD4 and CD8 T cells reach different activation states<sup><a href="#ref-2">2</a></sup>. No panel shared by all the subtypes was found in the sources read. The term is therefore scored through its subtypes and has no panel of its own.</p>
+<h3>Function</h3><p>Carries out the T cell response, by killing target cells or by releasing cytokines that recruit and activate other immune cells. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Function</b></td><td>Defined by the ability to enter peripheral tissues and mount a specific response.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>CD4 and CD8 cells have distinct activation states and not one shared state.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A differentiated T cell with ability to traffic to peripheral tissues and is capable of mounting a specific immune response.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><p class="src">None listed.</p>
+<h3>Supporting</h3><p class="src">None listed.</p>
+<h3>Should be absent or low</h3><p class="src">None listed.</p>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The CD3 genes show a T cell and do not show an effector cell. Killer genes find cytotoxic cells and miss most helper cells. Cytokine genes depend on recent stimulation. Blood CD4 T cells form a gradual path from naive to effector memory cells, so any border between effector and memory cells is a choice. A cell that scores for no subtype gets no call under this term and stays at the parent, mature T cell. <span class="ev"><a href="#claim-5">[5]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>memory T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000813">CL:0000813</a></h4><p><span class="k">Why</span><br>Effector memory cells can enter inflamed tissue and act at once, so they share the function that defines this term. Some effector cells also become memory cells.</p><p><span class="k">How it is separated</span><br>Not firmly by RNA. Effector cells are mostly short-lived and memory cells persist, and one sample cannot show this. <span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-6">[6]</a> <a href="#claim-7">[7]</a></span></p></div>
+<div class="card"><h4>naive T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000898">CL:0000898</a></h4><p><span class="k">Why</span><br>Both are T cells and carry the CD3 genes.</p><p><span class="k">How it is separated</span><br>CCR7 and SELL marked the T cell cluster of blood that lacked the killer programme. Naive cells express both genes, and so do central memory cells. <span class="ev"><a href="#claim-8">[8]</a></span></p></div>
+<div class="card"><h4>regulatory T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000815">CL:0000815</a></h4><p><span class="k">Why</span><br>Dividing effector T cells express FOXP3 for a short time, so one FOXP3 signal does not settle the call.</p><p><span class="k">How it is separated</span><br>Regulatory CD4 T cells of blood keep FOXP3, IL2RA, IKZF2 and CTLA4 together, and conventional CD4 T cells keep IL7R. FOXP3 in effector cells is brief and lower, as shown for protein. <span class="ev"><a href="#claim-10">[10]</a> <a href="#claim-11">[11]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000911.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>blood</b> <span class=mono>UBERON:0000178</span></li><li><b>lung</b> <span class=mono>UBERON:0002048</span>: Sampled by <a href="#ref-2">Szabo 2019</a>.</li><li><b>bone marrow</b> <span class=mono>UBERON:0002371</span>: Sampled by <a href="#ref-2">Szabo 2019</a>.</li><li><b>lymph node</b> <span class=mono>UBERON:0000029</span>: Sampled by <a href="#ref-2">Szabo 2019</a>.</li></ul>
+<p><b>Stages.</b> paediatric; adult</p>
+<p>Numbers are expected to rise in infection, inflammation and tumours.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>mature T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002419">CL:0002419</a></li></ul>
+<h3>Subtypes</h3><ul><li>cytotoxic T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000910">CL:0000910</a>: Acts mainly by killing target cells. <span class="ev"><a href="#claim-2">[2]</a></span></li><li>effector CD4-positive, alpha-beta T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001044">CL:0001044</a> <span class="ev"></span></li><li>effector CD8-positive, alpha-beta T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001050">CL:0001050</a> <span class="ev"></span></li><li>exhausted T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0011025">CL:0011025</a>: A state of reduced function reached under lasting stimulation. The Cell Ontology places it here, although its effector function is impaired. <span class="ev"><a href="#claim-9">[9]</a></span></li><li>helper T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000912">CL:0000912</a>: Acts mainly through cytokines. <span class="ev"><a href="#claim-2">[2]</a></span></li></ul>
+<h3>Synonyms</h3><p>effector T lymphocyte, effector T-cell, effector T-lymphocyte</p>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">Effector T cells are differentiated T cells that can enter peripheral tissues and mount a specific response.<blockquote>“A differentiated T cell with ability to traffic to peripheral tissues and is capable of mounting a specific immune response.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Activation drives CD4 T cells to secrete cytokines and CD8 T cells to become cytotoxic.<blockquote>“Activation of naive T cells through the antigen-specific T cell receptor (TCR) initiates transcriptional programs that drive differentiation of lineage-specific effector functions; CD4+ T cells secrete cytokines to recruit and activate other immune cells while CD8+ T cells acquire cytotoxic functions to directly kill infected or tumor cells.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Activated naive T cells divide and give rise to effector cells that can enter inflamed tissue.<blockquote>“Once activated, they proliferate vigorously, generating effector cells that can migrate to B-cell areas or to inflamed tissues.”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Activation states differ between CD8 and CD4 T cells across human tissues.<blockquote>“lineage-specific activation states across all sites including distinct effector states for CD8+ T cells and an interferon-response state for CD4+ T cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">T cells form a continuum from naive to central and effector memory cells.<blockquote>“Single-cell analyses show that T cells constitute a transcriptional continuum that progresses from naïve to central and effector memory T cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">CCR7-negative memory cells can enter inflamed tissue and act at once.<blockquote>“CCR7- memory cells express receptors for migration to inflamed tissues and display immediate effector function.”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Most effector cells are short-lived and some become long-lived memory cells.<blockquote>“Most of these effector cells are short-lived, although some develop into long-lived memory T cells”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">The non-cytotoxic T cell cluster of blood expressed CCR7 and SELL.<blockquote>“Seurat_TC1 was characterized by expression of CCR7 and SELL (encoding CD62L), which are required for lymph node migration”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">CD8 T cells under lasting stimulation can become exhausted and express inhibitory molecules.<blockquote>“CD8+ T cells responding to chronic infection, tumors, or lacking CD4+ T cell help become functionally exhausted, and express multiple inhibitory molecules”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">Where regulatory and conventional CD4 T cells of human blood cluster together, the regulatory cells keep FOXP3, IL2RA, IKZF2 and CTLA4, and the conventional cells keep IL7R.<blockquote>“Treg and Tconv cells in these areas still maintained their core transcriptional identity (FOXP3, IL2RA, HELIOS, CTLA4 for Treg, and THEMIS, ID2, IL7R for Tconv)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">Dividing human effector T cells express FOXP3 only transiently and at lower levels than regulatory T cells.<blockquote>“We found that all dividing Teff cells expressed FOXP3, but only transiently, and at levels that were significantly lower than those in suppressive nTregs.”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-7">reference 7</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Sallusto F, Lenig D, Förster R, et al. Nature 1999;401(6754):708-712. <i>Two subsets of memory T lymphocytes with distinct homing potentials and effector functions.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/10537110/">PMID 10537110</a> · <a href="https://doi.org/10.1038/44385">doi:10.1038/44385</a></li>
+<li id="ref-2">Szabo PA, Levitin HM, Miron M, et al. Nat Commun 2019;10(1):4706. <i>Single-cell transcriptomics of human T cells reveals tissue and activation signatures in health and disease.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31624246/">PMID 31624246</a> · <a href="https://doi.org/10.1038/s41467-019-12464-3">doi:10.1038/s41467-019-12464-3</a></li>
+<li id="ref-3">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-4">Cano-Gamez K, Soskic B, Roumeliotis TI, et al. Nat Commun 2020;11(1):1801. <i>Single-cell transcriptomics identifies an effectorness gradient shaping the response of CD4&lt;sup&gt;+&lt;/sup&gt; T cells to cytokines.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32286271/">PMID 32286271</a> · <a href="https://doi.org/10.1038/s41467-020-15543-y">doi:10.1038/s41467-020-15543-y</a></li>
+<li id="ref-5">Hashimoto K, Kouno T, Ikawa T, et al. Proc Natl Acad Sci U S A 2019;116(48):24242-24251. <i>Single-cell transcriptomics reveals expansion of cytotoxic CD4 T cells in supercentenarians.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31719197/">PMID 31719197</a> · <a href="https://doi.org/10.1073/pnas.1907883116">doi:10.1073/pnas.1907883116</a></li>
+<li id="ref-6">Zemmour D, Zilionis R, Kiner E, et al. Nat Immunol 2018;19(3):291-301. <i>Single-cell gene expression reveals a landscape of regulatory T cell phenotypes shaped by the TCR.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/29434354/">PMID 29434354</a> · <a href="https://doi.org/10.1038/s41590-018-0051-0">doi:10.1038/s41590-018-0051-0</a></li>
+<li id="ref-7">Allan SE, Crome SQ, Crellin NK, et al. Int Immunol 2007;19(4):345-354. <i>Activation-induced FOXP3 in human T effector cells does not suppress proliferation or cytokine production.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/17329235/">PMID 17329235</a> · <a href="https://doi.org/10.1093/intimm/dxm014">doi:10.1093/intimm/dxm014</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Added regulatory T cell as a look-alike after review.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

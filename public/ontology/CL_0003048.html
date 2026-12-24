@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>L cone cell (CL:0003048) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / L cone cell</p>
+<h1>L cone cell</h1>
+<div class="chips"><span class="chip id">CL:0003048</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.0</span></div>
+<p class="lead">The cone of the human retina that is most sensitive to long wavelength (red) light. It carries the L-opsin pigment, made from the gene OPN1LW. It works in daylight and supports colour vision and sharp vision.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Can the standard alignment used for the atlas separate OPN1LW from OPN1MW at all, or should L and M cones be scored only as a pooled group?</li><li><a href="#ref-7">Hu 2022</a> called 91.4% of its cones L cones. Does that reflect the donors, or M cones assigned to OPN1LW?</li><li>The Cell Ontology gives a peak of 564-580 nm, while direct recordings from human cones put it near 560 nm (PMID 3808045). Which range should be shown?</li><li>Many people carry hybrid OPN1LW/OPN1MW genes, and the genes vary in copy number. How should a cone with a hybrid transcript be labelled?</li><li>NR2E3 is excluded on fetal evidence. Does rod RNA leaking into adult cone profiles make this exclusion too strict?</li></ul></div>
+<h2>What it is</h2>
+<p>Cones are the light-sensing cells of the retina that work in daylight. Humans have three kinds, and each kind carries a different light-sensitive protein called an opsin. The L cone carries L-opsin, which responds best to long wavelengths<sup><a href="#ref-1">1</a></sup>. Each human cone tested on its own expressed a single pigment gene<sup><a href="#ref-2">2</a></sup>.</p>
+<p>L cones arise in two steps. A young cone first becomes either an S cone or an L/M cone, and thyroid hormone signalling drives the L/M choice<sup><a href="#ref-3">3</a></sup>. The L/M cone then settles on L-opsin or M-opsin. L cones are most dominant in the peripheral retina, and the central retina holds a mix of L and M cones<sup><a href="#ref-4">4</a></sup>.</p>
+<p>The L cone and the M cone look the same under the microscope<sup><a href="#ref-5">5</a></sup>. Their opsin transcripts are about 98% identical, so most single-cell atlases report one L/M cone group<sup><a href="#ref-6">6</a></sup>. A call of L cone therefore rests on one gene, OPN1LW, on top of the general cone genes. When reads cannot tell OPN1LW from OPN1MW, the safe label is the parent term, retinal cone cell.</p>
+<h3>Function</h3><p>Detects long wavelength light in daylight. Its signal is compared with those of the other cones to give colour vision. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Function</b></td><td>Peak sensitivity to long wavelength light.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>OPN1LW transcript in single cells and in tissue sections.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr><tr><td><b>Location</b></td><td>Retina, with a high share of L cones in the periphery.</td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A cone cell that detects long wavelength light. Exact peak of spectra detected differs between species. In humans, spectra peaks at 564-580 nm.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">OPN1LW</td><td>High</td><td>Encodes L-opsin, the pigment that defines the cell. Its transcript identifies L cones in sections of adult human retina.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-6">[6]</a></span></td></tr><tr><td><b>cone photoreceptor set</b><br><span class="mono">ARR3, GNAT2, GUCA1C</span></td><td>High</td><td>Places the cell among cones. ARR3 is cone arrestin, GNAT2 is the cone form of transducin, and GUCA1C regulates the light response. Scored as a set because single genes can be missed in shallow data.</td><td><span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-6">[6]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">THRB</td><td>Moderate</td><td>Thyroid hormone receptor beta. It separates L/M cones from S cones in fetal human retina. It does not separate L from M cones.</td><td><span class="ev"><a href="#claim-7">[7]</a> <a href="#claim-10">[10]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">OPN1SW</td><td>Low</td><td>Encodes S-opsin and marks the S cone.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">OPN1MW</td><td>Low</td><td>Encodes M-opsin and marks the M cone. Reads from OPN1LW can be assigned to OPN1MW by mistake, so a low OPN1MW signal does not argue against the type.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">NR2E3</td><td>Low</td><td>Transcription factor of rods. It was not detected in L/M cones of fetal human retina.</td><td><span class="ev"><a href="#claim-9">[9]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Cones are a small share of retinal cells, but their marker genes are strongly expressed and the class is easy to find. The split into L and M cones is the hard part. The two opsin transcripts are about 98% identical, and an atlas of 85,000 adult human cells could not separate them. One study of young human retina did assign L and M cones from opsin transcripts (<a href="#ref-7">Hu 2022</a>). Results depend on read length, on the part of the transcript that is read and on how the aligner treats reads that fit both genes. <span class="ev"><a href="#claim-4">[4]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>M cone cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0003049">CL:0003049</a></h4><p><span class="k">Why</span><br>Same shape and almost the same opsin transcript. Most atlases pool the two.</p><p><span class="k">How it is separated</span><br>Only by the opsin gene. L cones express OPN1LW and M cones express OPN1MW. This needs reads that cover the positions where the two genes differ. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a> <a href="#claim-11">[11]</a></span></p></div>
+<div class="card"><h4>S cone cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0003050">CL:0003050</a></h4><p><span class="k">Why</span><br>It is also a cone and shares ARR3 and GNAT2.</p><p><span class="k">How it is separated</span><br>S cones express OPN1SW. L cones express OPN1LW and more THRB. <span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-7">[7]</a></span></p></div>
+<div class="card"><h4>retinal rod cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000604">CL:0000604</a></h4><p><span class="k">Why</span><br>It is the other photoreceptor and far more common, so rod transcripts leak into cone profiles.</p><p><span class="k">How it is separated</span><br>Rods express NR2E3 and lack the cone set. <span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-9">[9]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0003048.yaml</span>, version 0.1.0.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>retina</b> <span class=mono>UBERON:0000966</span>: The only expected site. The cell bodies lie in the outer nuclear layer.</li><li><b>fovea centralis</b> <span class=mono>UBERON:0001786</span>: Mixed with M cones.</li></ul>
+<p><b>Stages.</b> fetal; postnatal; adult</p>
+<p>Fetal L/M cones express THRB before they express much opsin. They should be labelled at the level of cone until OPN1LW is present. The L to M ratio varies widely between people with normal colour vision (<a href="#ref-4">Hadyniak 2024</a>).</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>retinal cone cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000573">CL:0000573</a></li></ul>
+<h3>Synonyms</h3><p>L cone, L-cone, long wavelength sensitive cone, long- (L) wavelength-sensitive cone, long-wavelength cone</p>
+<h3>Names used by authors</h3><ul><li>L-cones <span class="src">(<a href="#ref-7">Hu 2022</a>, exact)</span></li><li>M and L cones <span class="src">(<a href="#ref-6">Yan 2020</a>, broader)</span></li><li>L/M cones <span class="src">(<a href="#ref-9">Shayler 2025</a>, broader)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">L cones detect long wavelength light.<blockquote>“A cone cell that detects long wavelength light. Exact peak of spectra detected differs between species. In humans, spectra peaks at 564-580 nm.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Single human cone cells tested by PCR each expressed only one photopigment gene.<blockquote>“Expression of only one photopigment gene was detected in each cone cell.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">In situ hybridisation for the L-opsin and M-opsin transcripts identifies L cones in adult human retina.<blockquote>“we conclude that this in situ hybridization method distinguishes between M- and L-opsin mRNAs and reliably identifies M cones and L cones in adult human retinas”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">A single-cell study of adult human retina found one cluster for M and L cones, because the two opsin transcripts are nearly identical.<blockquote>“The inability to distinguish M from L opsin results from their nearly identical coding sequences (98% nucleotide identity)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">ARR3 and GUCA1C transcripts characterise cones in single-cell data from young human retina.<blockquote>“cone PRs were characterized by the expression of ARR3 and GUCA1C”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Cones in human single-cell data express GNAT2 and the cone opsin transcripts, including OPN1LW.<blockquote>“Cone photoreceptors expressed the cone-specific alpha subunit of transducin (GNAT2), and the short-wavelength (OPN1SW; blue), medium-wavelength, (OPN1MW; green), and long-wavelength (OPN1LW; red) opsins.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">In fetal human retina, S cones and L/M cones form separate clusters that differ in OPN1SW and THRB transcripts.<blockquote>“Cones segregated into distinct S- and L/M-cone clusters, with differential expression of cone subtype markers (OPN1SW, THRB)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-9">reference 9</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">The peripheral human retina holds a high proportion of L cones, and the central retina holds a mix of M and L cones.<blockquote>“the early-developing central retina contained a mix of M and L cones compared to the late-developing peripheral region, which contained a high proportion of L cones”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">NR2E3 was detected in rods and not in cones of fetal human retina.<blockquote>“NR2E3 expression was not detected in either long/medium- or short-wavelength cones.”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-10">reference 10</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">Human retinal organoids without thyroid hormone receptor beta make only S cones.<blockquote>“Thrβ null mutant retinal organoids displayed a complete conversion of all cones to the S subtype”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">M cones and L cones have the same shape.<blockquote>“M cones and L cones are morphologically indistinguishable from one another.”</blockquote><span class="src">Human evidence. Shape measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Hagstrom SA, Neitz M, Neitz J. J Opt Soc Am A Opt Image Sci Vis 2000;17(3):527-537. <i>Cone pigment gene expression in individual photoreceptors and the chromatic topography of the retina.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/10708034/">PMID 10708034</a> · <a href="https://doi.org/10.1364/josaa.17.000527">doi:10.1364/josaa.17.000527</a></li>
+<li id="ref-3">Eldred KC, Hadyniak SE, Hussey KA, et al. Science 2018;362(6411):eaau6348. <i>Thyroid hormone signaling specifies cone subtypes in human retinal organoids.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/30309916/">PMID 30309916</a> · <a href="https://doi.org/10.1126/science.aau6348">doi:10.1126/science.aau6348</a></li>
+<li id="ref-4">Hadyniak SE, Hagen JFD, Eldred KC, et al. PLoS Biol 2024;22(1):e3002464. <i>Retinoic acid signaling regulates spatiotemporal specification of human green and red cones.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38206904/">PMID 38206904</a> · <a href="https://doi.org/10.1371/journal.pbio.3002464">doi:10.1371/journal.pbio.3002464</a></li>
+<li id="ref-5">Hussey KA, Hadyniak SE, Johnston RJ. Front Cell Dev Biol 2022;10:878350. <i>Patterning and Development of Photoreceptors in the Human Retina.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35493094/">PMID 35493094</a> · <a href="https://doi.org/10.3389/fcell.2022.878350">doi:10.3389/fcell.2022.878350</a></li>
+<li id="ref-6">Yan W, Peng YR, van Zyl T, et al. Sci Rep 2020;10(1):9802. <i>Cell Atlas of The Human Fovea and Peripheral Retina.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32555229/">PMID 32555229</a> · <a href="https://doi.org/10.1038/s41598-020-66092-9">doi:10.1038/s41598-020-66092-9</a></li>
+<li id="ref-7">Hu F, Ma Y, Xu Z, et al. Front Cell Dev Biol 2022;10:803466. <i>Single-Cell RNA-Seq Reveals the Cellular Diversity and Developmental Characteristics of the Retinas of an Infant and a Young Child.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35386199/">PMID 35386199</a> · <a href="https://doi.org/10.3389/fcell.2022.803466">doi:10.3389/fcell.2022.803466</a></li>
+<li id="ref-8">Menon M, Mohammadi S, Davila-Velderrain J, et al. Nat Commun 2019;10(1):4902. <i>Single-cell transcriptomic atlas of the human retina identifies cell types associated with age-related macular degeneration.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31653841/">PMID 31653841</a> · <a href="https://doi.org/10.1038/s41467-019-12780-8">doi:10.1038/s41467-019-12780-8</a></li>
+<li id="ref-9">Shayler DWH, Stachelek K, Cambier L, et al. Elife 2025;13:RP101918. <i>Identification and characterization of early human photoreceptor states and cell-state-specific retinoblastoma-related features.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/40767624/">PMID 40767624</a> · <a href="https://doi.org/10.7554/elife.101918">doi:10.7554/elife.101918</a></li>
+<li id="ref-10">Bumsted O&#x27;Brien KM, Cheng H, Jiang Y, et al. Invest Ophthalmol Vis Sci 2004;45(8):2807-2812. <i>Expression of photoreceptor-specific nuclear receptor NR2E3 in rod photoreceptors of fetal human retina.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/15277507/">PMID 15277507</a> · <a href="https://doi.org/10.1167/iovs.03-1317">doi:10.1167/iovs.03-1317</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

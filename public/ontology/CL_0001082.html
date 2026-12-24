@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Immature ILC (CL:0001082) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / Immature ILC</p>
+<h1>immature innate lymphoid cell</h1>
+<div class="chips"><span class="chip id">CL:0001082</span><span class="chip">Also called Immature ILC</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">Immature innate lymphoid cells are precursors that can still become more than one type of innate lymphoid cell. They circulate in blood and also sit in tissue.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Immature NK cells sit under this term in the Cell Ontology. The sources read do not show that they share the KIT and IL7R profile in single-cell data.</li><li>Fetal precursors are enriched for RORC while adult precursors express little of it. A single rule for RORC may not fit both stages.</li><li>The required set describes only the KIT-positive, CD127-positive precursor. Whether the CD34-positive precursor and immature NK cells pass it is untested, so the label may be better used as a grouping term.</li></ul></div>
+<h2>What it is</h2>
+<p>Mature innate lymphoid cells are mostly found in tissue. Their precursors travel in blood and settle in organs, where local signals decide what they become. Human precursors can form NK cells, ILC1s, ILC2s and ILC3s<sup><a href="#ref-1">1</a></sup>.</p>
+<p>The cells are recognised partly by what is missing. They express KIT and IL7R but not the master transcription factors of the mature groups<sup><a href="#ref-2">2</a></sup>. The Cell Ontology also places immature NK cells and an early CD34-positive precursor here. The term is therefore a stage and not one uniform cell type. RORC is a weak guide. It is enriched in fetal precursors<sup><a href="#ref-3">3</a></sup>, and one droplet study also reports RORC and IL23R in an ILC progenitor cluster<sup><a href="#ref-4">4</a></sup>.</p>
+<h3>Function</h3><p>They give rise to the mature innate lymphoid cell types. <span class="ev"><a href="#claim-2">[2]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Function</b></td><td>Precursors are recognised by the ILC types they can form.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>KIT and IL7R are expressed and the master transcription factors are missing.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr><tr><td><b>Lineage</b></td><td>Regarded as the source from which tissue ILCs arise.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>An innate lymphoid cell with an immature phenotype.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>ILC precursor receptors</b><br><span class="mono">KIT, IL7R</span></td><td>High</td><td>Expressed together in naive ILCs of blood, colon and lung. Scored as a set because either transcript can be missed.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">ID2</td><td>Moderate</td><td>Transcription factor listed as a marker of blood ILC precursors.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr><tr><td class="gene">IL1R1</td><td>Moderate</td><td>Expressed by blood ILC precursors. ILC3s express it too, so it does not separate the two types.</td><td><span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-10">[10]</a></span></td></tr><tr><td class="gene">TCF7</td><td>Moderate</td><td>Marks naive ILCs of blood.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">TBX21</td><td>Low</td><td>Master transcription factor of group 1 cells.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr><tr><td class="gene">RORC</td><td>Low</td><td>Low or missing in most adult precursor data. This should count only weakly, because fetal precursors and one progenitor cluster from droplet data express RORC.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-7">[7]</a> <a href="#claim-8">[8]</a> <a href="#claim-11">[11]</a></span></td></tr><tr><td><b>Receptor chain TRA and TRB</b><br>No productive rearranged chain in the cell</td><td>Absent</td><td>These cells carry no rearranged antigen receptor. A productive chain points to a T cell.</td><td><span class="ev"><a href="#claim-9">[9]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The cells are rare. Much of the evidence is the absence of transcription factors, and absence is hard to prove in shallow data. A mature ILC3 with few reads can look like a precursor because both express KIT and IL7R. <span class="ev"><a href="#claim-3">[3]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>group 3 innate lymphoid cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001071">CL:0001071</a></h4><p><span class="k">Why</span><br>Both express KIT and IL7R, and they look alike in flow cytometry.</p><p><span class="k">How it is separated</span><br>ILC3s express RORC and IL23R at a high level. Naive ILCs lack the master transcription factors. Low RORC or IL23R does not rule out a precursor, and IL1R1 and KIT do not separate the two. <span class="ev"><a href="#claim-10">[10]</a> <a href="#claim-3">[3]</a> <a href="#claim-5">[5]</a> <a href="#claim-11">[11]</a></span></p></div>
+<div class="card"><h4>mast cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000097">CL:0000097</a></h4><p><span class="k">Why</span><br>Both express KIT, and a missed IL7R transcript hides the difference.</p><p><span class="k">How it is separated</span><br>Mast cells express CPA3, TPSB2 and CMA1 together with KIT. These protease genes should be checked before a KIT-positive cell is called an innate lymphoid cell. <span class="ev"><a href="#claim-12">[12]</a> <a href="#claim-3">[3]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0001082.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>blood</b> <span class=mono>UBERON:0000178</span>: The best studied source of ILC precursors in adults.</li><li><b>palatine tonsil</b> <span class=mono>UBERON:0002373</span></li><li><b>lung</b> <span class=mono>UBERON:0002048</span></li><li><b>colon</b> <span class=mono>UBERON:0001155</span></li><li><b>intestine</b> <span class=mono>UBERON:0000160</span>: Fetal intestine was rich in ILC precursors (<a href="#ref-3">Liu 2021</a>).</li><li><b>liver</b> <span class=mono>UBERON:0002107</span>: Fetal liver.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>Fetal precursors express low CD34 and are enriched for RORC (<a href="#ref-3">Liu 2021</a>).</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>innate lymphoid cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001065">CL:0001065</a></li></ul>
+<h3>Subtypes</h3><ul><li>CD34-negative, CD117-positive innate lymphoid cell, human <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001072">CL:0001072</a> <span class="ev"></span></li><li>CD34-positive, CD56-positive, CD117-positive common innate lymphoid precursor, human <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001074">CL:0001074</a> <span class="ev"></span></li><li>immature natural killer cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000823">CL:0000823</a> <span class="ev"></span></li></ul>
+<h3>Synonyms</h3><p>immature ILC</p>
+<h3>Names used by authors</h3><ul><li>naïve ILCs (nILCs) <span class="src">(<a href="#ref-2">Mazzurana 2021</a>, narrower)</span></li><li>ILC precursors (ILCPs) <span class="src">(<a href="#ref-1">Lim 2017</a>, narrower)</span></li><li>ILCPs <span class="src">(<a href="#ref-6">Jaeger 2024</a>, narrower)</span></li><li>ILCP <span class="src">(<a href="#ref-3">Liu 2021</a>, narrower)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">An immature innate lymphoid cell is an innate lymphoid cell with an immature phenotype.<blockquote>“An innate lymphoid cell with an immature phenotype.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Human ILC precursors give rise to all ILC subsets in vitro and in vivo.<blockquote>“Human ILCPs robustly generate all ILC subsets in vitro and in vivo.”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Naive ILCs of blood, colon and lung express IL7R and KIT and lack the master transcription factors of mature ILCs.<blockquote>“We also observed IL7R and KIT-expressing ILCs in the blood (cluster 7) as well as in colon and lung (cluster 16), which lacked transcripts of all master TFs”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">ILC precursors of blood and tissue do not make the transcription factors and cytokines of mature ILCs, but hold those genes ready.<blockquote>“we identify circulating and tissue ILCPs in humans that fail to express the transcription factors and cytokine outputs of mature ILCs but have these signature loci in an epigenetically poised configuration”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">ILC precursors of blood express KIT, ID2, IL1R1, TNFRSF4, TYROBP and FCER1G.<blockquote>“ILCPs expressed known markers, such as KIT (CD117), ID2, IL1R1, TNFRSF4 (OX40) and CD722, as well as previously unreported markers such as the signaling adapters TYROBP, FCER1G and HSH2D”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">TCF7 marks naive ILCs of blood.<blockquote>“This list includes TFs of potential importance for the differentiation of nILCs in blood (e.g., TCF7) and lung/colon (e.g., XBP1 and BATF)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Human ILC precursors express low levels of RORC transcripts.<blockquote>“human ILCPs express low levels of retinoic acid receptor (RAR)-related orphan receptor C (RORC) transcripts”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">RORC is enriched in fetal ILC precursors.<blockquote>“RORC, encoding the essential TF (RORγt) for all ILCs and especially ILC3 development, was enriched in ILCP cluster”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">NK cell and ILC clusters of a 16-tissue atlas held no productive T cell receptor chains.<blockquote>“As expected, the NK and ILC clusters held no productive TCR chains.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">ILC3s of tonsil, lung and colon were identified by RORC, IL23R, IL1R1 and KIT.<blockquote>“ILC3s were annotated on the basis of RORC, IL23R, IL1R1 and KIT expression”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">In droplet data that pool blood ILCs with ILC2s expanded in culture, an ILC progenitor cluster expresses RORC and IL23R and low levels of GATA3 and PTGDR2.<blockquote>“Cluster 3 was ILC progenitors since it expressed both low levels of some ILC2 core signature genes (e.g., GATA3 and PTGDR2) and ILC3 characteristic genes (e.g., RORC and IL23R)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-12">Human mast cells were identified across organs by KIT, CPA3, TPSB2 and CMA1.<blockquote>“We next identified a unique cluster composed of 2,690 MCs based on the signature of the cardinal MC genes KIT, CPA3, TPSB2, and CMA1”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Lim AI, Li Y, Lopez-Lastra S, et al. Cell 2017;168(6):1086-1100.e10. <i>Systemic Human ILC Precursors Provide a Substrate for Tissue ILC Differentiation.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/28283063/">PMID 28283063</a> · <a href="https://doi.org/10.1016/j.cell.2017.02.021">doi:10.1016/j.cell.2017.02.021</a></li>
+<li id="ref-2">Mazzurana L, Czarnewski P, Jonsson V, et al. Cell Res 2021;31(5):554-568. <i>Tissue-specific transcriptional imprinting and heterogeneity in human innate lymphoid cells revealed by full-length single-cell RNA-sequencing.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33420427/">PMID 33420427</a> · <a href="https://doi.org/10.1038/s41422-020-00445-x">doi:10.1038/s41422-020-00445-x</a></li>
+<li id="ref-3">Liu C, Gong Y, Zhang H, et al. Cell Res 2021;31(10):1106-1122. <i>Delineating spatiotemporal and hierarchical development of human fetal innate lymphoid cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34239074/">PMID 34239074</a> · <a href="https://doi.org/10.1038/s41422-021-00529-2">doi:10.1038/s41422-021-00529-2</a></li>
+<li id="ref-4">Li Z, Ma R, Tang H, et al. Cell 2024;187(3):624-641.e23. <i>Therapeutic application of human type 2 innate lymphoid cells via induction of granzyme B-mediated tumor cell death.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38211590/">PMID 38211590</a> · <a href="https://doi.org/10.1016/j.cell.2023.12.015">doi:10.1016/j.cell.2023.12.015</a></li>
+<li id="ref-5">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-6">Jaeger N, Antonova AU, Kreisel D, et al. Nat Immunol 2024;25(8):1460-1473. <i>Diversity of group 1 innate lymphoid cells in human tissues.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38956380/">PMID 38956380</a> · <a href="https://doi.org/10.1038/s41590-024-01885-y">doi:10.1038/s41590-024-01885-y</a></li>
+<li id="ref-7">Domínguez Conde C, Xu C, Jarvis LB, et al. Science 2022;376(6594):eabl5197. <i>Cross-tissue immune cell analysis reveals tissue-specific features in humans.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35549406/">PMID 35549406</a> · <a href="https://doi.org/10.1126/science.abl5197">doi:10.1126/science.abl5197</a></li>
+<li id="ref-8">Tauber M, Basso L, Martin J, et al. J Exp Med 2023;220(10):e20230570. <i>Landscape of mast cell populations across organs in mice and humans.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37462672/">PMID 37462672</a> · <a href="https://doi.org/10.1084/jem.20230570">doi:10.1084/jem.20230570</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied the review. Weakened the RORC exclusion with evidence from droplet data, stated that IL1R1 does not separate precursors from ILC3s and added mast cells as a look-alike.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

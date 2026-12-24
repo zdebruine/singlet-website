@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>mesenchymal stem cell (CL:0000134) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / mesenchymal stem cell</p>
+<h1>mesenchymal stem cell</h1>
+<div class="chips"><span class="chip id">CL:0000134</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A connective tissue cell that can give rise to bone, fat and cartilage cells in culture. The term rests on culture tests and surface proteins, so it is scored through its subtypes.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Should cells labelled MSC by authors map to fibroblast when no culture or differentiation evidence is given?</li><li>Studies disagree on whether pericytes or CD34-positive adventitial cells are the native source.</li><li>The Cell Ontology child mesenchymal lymphangioblast is a lymphatic progenitor. Does it belong under this term?</li></ul></div>
+<h2>What it is</h2>
+<p>The mesenchymal stem cell, or mesenchymal stromal cell, is defined by what it does in a dish. It sticks to plastic, carries the surface proteins CD73, CD90 and CD105, and can form bone, fat and cartilage cells<sup><a href="#ref-1">1</a></sup>.</p>
+<p>These criteria do not translate into an RNA signature. In single-cell data from cultured cells of bone marrow, fat, umbilical cord and foreskin, 12 of 15 subsets had the surface marker profile of these cells, and all 15 met a loose rule for fibroblasts<sup><a href="#ref-2">2</a></sup>. That rule asks only for VIM and for the absence of a few markers of other cell types. The field&#x27;s own society advises care with the word stem<sup><a href="#ref-3">3</a></sup>.</p>
+<p>Uncultured cells differ by tissue. In bone marrow they express LEPR, CXCL12 and PDGFRA<sup><a href="#ref-4">4</a>,<a href="#ref-5">5</a></sup>. In fat, the cells that grow into cultured stromal cells start out CD34-positive<sup><a href="#ref-6">6</a></sup>. The term is therefore scored as the roll-up of its subtypes.</p>
+<h3>Function</h3><p>Gives rise to bone, fat and cartilage cells in culture. In bone marrow, the native cell also expresses CXCL12, a signal of the blood stem cell niche. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-5">[5]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Function</b></td><td>Defined by differentiation into three lineages in culture. True stemness needs separate evidence.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-3">[3]</a></span></td></tr><tr><td><b>Surface protein</b></td><td>Defined by a panel of surface proteins on cultured cells.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A connective tissue cell that normally gives rise to other cells that are organized as three-dimensional masses. In humans, this cell type is CD73-positive, CD90-positive, CD105-positive, CD45-negative, CD34-negative, and MHCII-negative. They may further differentiate into osteoblasts, adipocytes, myocytes, neurons, or chondroblasts in vitro. Originally described as residing in the bone marrow, this cell type is now known to reside in many, if not all, adult organs.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><p class="src">None listed.</p>
+<h3>Supporting</h3><p class="src">None listed.</p>
+<h3>Should be absent or low</h3><p class="src">None listed.</p>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The defining tests cannot be run on sequencing data. The transcripts of the defining surface proteins separate these cells poorly from fibroblasts. In one study of cultured cells, 12 of 15 subsets met both profiles and 3 met only the fibroblast one. The fibroblast rule used there was loose. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-8">[8]</a> <a href="#claim-9">[9]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>fibroblast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000057">CL:0000057</a></h4><p><span class="k">Why</span><br>Cultured cells of both types share shape and surface markers, and most subsets of cultured stromal cells also meet a loose fibroblast rule.</p><p><span class="k">How it is separated</span><br>No RNA rule is known to be reliable. Tissue of origin and differentiation tests are needed. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-8">[8]</a> <a href="#claim-9">[9]</a></span></p></div>
+<div class="card"><h4>pericyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000669">CL:0000669</a></h4><p><span class="k">Why</span><br>Perivascular cells carry the same surface markers, and some studies propose them as the native source.</p><p><span class="k">How it is separated</span><br>Two of the subsets in one study matched both types. In human fat, pericyte-like cells did not give rise to cultured stromal cells. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-6">[6]</a> <a href="#claim-7">[7]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000134.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>bone marrow</b> <span class=mono>UBERON:0002371</span></li><li><b>adipose tissue</b> <span class=mono>UBERON:0001013</span></li><li><b>umbilical cord</b> <span class=mono>UBERON:0002331</span></li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>Record whether the cells were cultured. Cultured and native cells differ in surface markers.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>multi fate stem cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000048">CL:0000048</a></li><li>connective tissue cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002320">CL:0002320</a></li></ul>
+<h3>Subtypes</h3><ul><li>mesenchymal lymphangioblast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0005021">CL:0005021</a> <span class="ev"></span></li><li>mesenchymal stem cell of adipose tissue <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002570">CL:0002570</a>: Cultured cells arise from CD34-positive stromal cells of the fat, although the cultured cell is defined as CD34-negative. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-6">[6]</a></span></li><li>mesenchymal stem cell of the bone marrow <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002540">CL:0002540</a>: The member with the clearest profile in uncultured human tissue, marked by LEPR, CXCL12 and PDGFRA. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></li></ul>
+<h3>Synonyms</h3><p>BMSC, bone marrow stromal cells, CFU-F, colony-forming unit-fibroblast, marrow stromal cells, mesenchymal precursor cell, mesenchymal progenitor cells, mesenchymal stem cell, mesenchymal stromal cell, mesenchymal stromal cells, MSC, stem cells, mesenchymal</p>
+<h3>Names used by authors</h3><ul><li>multipotent mesenchymal stromal cells (MSC) <span class="src">(<a href="#ref-1">Dominici 2006</a>, exact)</span></li><li>BM-MSCs <span class="src">(<a href="#ref-4">Wang 2021</a>, narrower)</span></li><li>native mesenchymal stromal cells <span class="src">(<a href="#ref-5">Fiévet 2023</a>, narrower)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">Human mesenchymal stromal cells are defined in culture by surface proteins and by differentiation into three lineages.<blockquote>“MSC must express CD105, CD73 and CD90, and lack expression of CD45, CD34, CD14 or CD11b, CD79alpha or CD19 and HLA-DR surface molecules. Third, MSC must differentiate to osteoblasts, adipocytes and chondroblasts in vitro.”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-2">In single-cell data from cultured human cells of four tissues, 12 of 15 subsets had the surface marker phenotype of mesenchymal stromal cells, and all 15 met the study&#x27;s fibroblast phenotype.<blockquote>“Surface marker annotation demonstrated the MSC phenotype in 12 of the 15 cell subsets. C10 and C14 subsets demonstrated both the MSC and pericyte phenotypes. All 15 cell subsets demonstrated the fibroblast phenotype.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">The field society advises against implying stemness without strong evidence.<blockquote>“intended as MSCs unless rigorous evidence for stemness exists that can be supported by both in vitro and in vivo data”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-3">reference 3</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">In fresh human bone marrow, LEPR was the strongest and most specific transcript of the mesenchymal stromal cells.<blockquote>“we found that LEPR had the highest expression level and was specific to the BM-MSC population”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Native human marrow stromal cells express PDGFRA, LEPR and strong CXCL12.<blockquote>“PDGFRA + /LEPR + MSC clusters consisted of cells strongly expressing the HSC niche marker CXCL12”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">In human fat, the CD34-positive adventitial stromal cells (AdSC), and not the pericyte-like cells (PC), gave rise to cultured mesenchymal stromal cells.<blockquote>“Of these subsets, only AdSC, but not PC gave rise to MSC under MSC culture conditions.”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-6">reference 6</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Perivascular cells of several human organs carry the surface markers of mesenchymal stem cells before culture.<blockquote>“Expression of MSC markers was also detected at the surface of native, noncultured perivascular cells.”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-7">reference 7</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Three of the 15 subsets had only the fibroblast phenotype.<blockquote>“C8, C12, and C13 subsets exclusively demonstrated the fibroblast phenotype.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">The study defined the fibroblast phenotype by VIM and by the absence of PECAM1, CD34, CD45, EPCAM and MYH11.<blockquote>“fibroblasts (VIM +, PECAM1 -, CD34 -, CD45 -, EPCAM -, and MYH11 -)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Dominici M, Le Blanc K, Mueller I, et al. Cytotherapy 2006;8(4):315-317. <i>Minimal criteria for defining multipotent mesenchymal stromal cells. The International Society for Cellular Therapy position statement.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/16923606/">PMID 16923606</a> · <a href="https://doi.org/10.1080/14653240600855905">doi:10.1080/14653240600855905</a></li>
+<li id="ref-2">Fan C, Liao M, Xie L, et al. Front Genet 2022;13:798331. <i>Single-Cell Transcriptome Integration Analysis Reveals the Correlation Between Mesenchymal Stromal Cells and Fibroblasts.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35360851/">PMID 35360851</a> · <a href="https://doi.org/10.3389/fgene.2022.798331">doi:10.3389/fgene.2022.798331</a></li>
+<li id="ref-3">Viswanathan S, Shi Y, Galipeau J, et al. Cytotherapy 2019;21(10):1019-1024. <i>Mesenchymal stem versus stromal cells: International Society for Cell &amp; Gene Therapy (ISCT®) Mesenchymal Stromal Cell committee position statement on nomenclature.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31526643/">PMID 31526643</a> · <a href="https://doi.org/10.1016/j.jcyt.2019.08.002">doi:10.1016/j.jcyt.2019.08.002</a></li>
+<li id="ref-4">Wang Z, Li X, Yang J, et al. Int J Biol Sci 2021;17(15):4192-4206. <i>Single-cell RNA sequencing deconvolutes the in vivo heterogeneity of human bone marrow-derived mesenchymal stem cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34803492/">PMID 34803492</a> · <a href="https://doi.org/10.7150/ijbs.61950">doi:10.7150/ijbs.61950</a></li>
+<li id="ref-5">Fiévet L, Espagnolle N, Gerovska D, et al. Stem Cell Res Ther 2023;14(1):229. <i>Single-cell RNA sequencing of human non-hematopoietic bone marrow cells reveals a unique set of inter-species conserved biomarkers for native mesenchymal stromal cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37649081/">PMID 37649081</a> · <a href="https://doi.org/10.1186/s13287-023-03437-x">doi:10.1186/s13287-023-03437-x</a></li>
+<li id="ref-6">Braun J, Kurtz A, Barutcu N, et al. Stem Cells Dev 2013;22(5):815-827. <i>Concerted regulation of CD34 and CD105 accompanies mesenchymal stromal cell derivation from human adventitial stromal cell.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/23072708/">PMID 23072708</a> · <a href="https://doi.org/10.1089/scd.2012.0263">doi:10.1089/scd.2012.0263</a></li>
+<li id="ref-7">Crisan M, Yap S, Casteilla L, et al. Cell Stem Cell 2008;3(3):301-313. <i>A perivascular origin for mesenchymal stem cells in multiple human organs.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/18786417/">PMID 18786417</a> · <a href="https://doi.org/10.1016/j.stem.2008.07.003">doi:10.1016/j.stem.2008.07.003</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: After review, the text on <a href="#ref-2">Fan 2022</a> states how loose its fibroblast rule is and that 3 of 15 subsets met only that rule.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

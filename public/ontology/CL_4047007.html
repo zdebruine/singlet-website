@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>immature pericyte (CL:4047007) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / immature pericyte</p>
+<h1>immature pericyte</h1>
+<div class="chips"><span class="chip id">CL:4047007</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A pericyte at an early stage, found on vessels that are forming or being remodelled. It can multiply and can still develop into more specialised pericytes.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>The genes that name this type are also expressed by some mature pericytes. Can any transcript separate immature from mature pericytes across tissues?</li><li>Are the early perivascular states of breast cancer the same type as immature pericytes in development?</li><li>Should a score for cell division support this type, although most cells in a dataset may be at rest?</li><li>CSPG4 is often missed in droplet data, so the immature set may rest on NDUFA4L2 alone, which is common in mature pericytes. Should more genes be added, or the type be scored only against other pericytes of the same dataset?</li></ul></div>
+<h2>What it is</h2>
+<p>Pericytes wrap the smallest blood vessels. The immature pericyte is an early form that multiplies and can still specialise<sup><a href="#ref-1">1</a></sup>. In culture, human stem cells can be turned into dividing pericytes that were named immature for this reason<sup><a href="#ref-2">2</a></sup>. Such pericytes can be directed towards a capillary or an arteriolar type<sup><a href="#ref-2">2</a></sup>.</p>
+<p>In tissue the type is named from its genes. In the human intestine, immature pericytes are high in PDGFRB and CSPG4 and marked by NDUFA4L2<sup><a href="#ref-3">3</a></sup>. In human breast cancer, the early states of perivascular cells express PDGFRB, CSPG4, RGS5 and CD36, and lose them as contractile genes rise<sup><a href="#ref-4">4</a></sup>. The place of CD36 is unsettled, because the intestine atlas uses it to mark a separate group of pericytes<sup><a href="#ref-3">3</a></sup>.</p>
+<p>These genes are not exclusive. Pericytes of the healthy adult lung also express NDUFA4L2<sup><a href="#ref-5">5</a></sup>. The core therefore describes a pericyte that is rich in these genes and poor in contractile genes. It cannot prove that a cell is young.</p>
+<h3>Function</h3><p>Multiplies and develops into more specialised pericytes as vessels mature. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-5">[5]</a> <a href="#claim-6">[6]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Function</b></td><td>Can divide and specialise. Shown for pericytes made from stem cells.</td><td><span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-6">[6]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Named groups in human intestine and breast cancer.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A pericyte that is in an early stage of development, found in newly forming or remodeling blood vessels. An immature pericyte is characterized by it&#x27;s mesenchymal stem cell-like properties and high proliferative capacity, which allows it to differentiate into various types of pericytes and contribute to the structural and functional maturation of the vasculature. Immature pericytes are stellate in new vessels and elongated with less protrusions in remodeling vessels.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>pericyte lineage genes</b><br><span class="mono">NOTCH3, RGS5, MCAM, PDGFRB</span></td><td>High</td><td>Places the cell in the pericyte lineage. The set does not separate pericyte states.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td><b>immature pericyte genes</b><br><span class="mono">CSPG4, NDUFA4L2</span></td><td>High</td><td>Used with high PDGFRB to name immature pericytes in the human intestine. Pericytes of the healthy lung express them too.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a> <a href="#claim-10">[10]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><p class="src">None listed.</p>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>contractile genes</b><br><span class="mono">MYH11, ACTA2</span></td><td>Low</td><td>Rise as pericytes move to a contractile state.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The type differs from other pericytes by the level of shared genes, so it needs a comparison within the pericytes of one dataset. Dividing cells may form a separate cluster with other dividing cells. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-8">[8]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>angiogenic pericyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4047012">CL:4047012</a></h4><p><span class="k">Why</span><br>Both occur where vessels form.</p><p><span class="k">How it is separated</span><br>In the intestine atlas the angiogenic group is instead high in PRRX1 and PROCR. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-9">[9]</a></span></p></div>
+<div class="card"><h4>lung pericyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0009089">CL:0009089</a></h4><p><span class="k">Why</span><br>Pericytes of the healthy lung also express NDUFA4L2, PDGFRB and CSPG4.</p><p><span class="k">How it is separated</span><br>Tissue of origin is the main guide. These genes alone do not show that a lung pericyte is immature. <span class="ev"><a href="#claim-10">[10]</a></span></p></div>
+<div class="card"><h4>contractile pericyte</h4><p><span class="k">Why</span><br>It shares the general pericyte genes and may arise from the immature pericyte.</p><p><span class="k">How it is separated</span><br>It is high in ACTA2 and MYH11. <span class="ev"><a href="#claim-7">[7]</a></span></p></div>
+<div class="card"><h4>CD36-marked pericyte of the intestine</h4><p><span class="k">Why</span><br>Early perivascular states in breast cancer also express CD36.</p><p><span class="k">How it is separated</span><br>CD36 does not settle it. In the intestine atlas the immature group is instead named for high PDGFRB, CSPG4 and NDUFA4L2. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a> <a href="#claim-11">[11]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_4047007.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>intestine</b> <span class=mono>UBERON:0000160</span>: Named in a human atlas.</li><li><b>breast</b> <span class=mono>UBERON:0000310</span>: Early perivascular states, described mainly in tumours.</li><li><b>brain</b> <span class=mono>UBERON:0000955</span>: Dividing mural cells are present before birth.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>Expected most in developing tissue and in tumours.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>pericyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000669">CL:0000669</a></li></ul>
+<h3>Synonyms</h3><p>immature PCs, imPCs</p>
+<h3>Names used by authors</h3><ul><li>Immature pericyte <span class="src">(<a href="#ref-3">Elmentaite 2021</a>, exact)</span></li><li>immature PVL (imPVL) <span class="src">(<a href="#ref-4">Wu 2021</a>, broader)</span></li><li>immature PCs (imPCs) <span class="src">(<a href="#ref-2">Kumar 2017</a>, narrower)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">An immature pericyte is an early pericyte of forming or remodelling vessels that can multiply and specialise.<blockquote>“characterized by it&#x27;s mesenchymal stem cell-like properties and high proliferative capacity, which allows it to differentiate into various types of pericytes and contribute to the structural and functional maturation of the vasculature”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">In the human intestine, pericytes were recognised by NOTCH3, MCAM and RGS5.<blockquote>“Pericytes were identified on the basis of expression of NOTCH3, MCAM (CD146) and RGS5”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Immature pericytes of the human intestine are high in PDGFRB, CSPG4 and NDUFA4L2.<blockquote>“Immature pericytes were annotated based on high expression of PDGFRB, CSPG4 (encoding NG2) and was marked by high NDUFA4L2 expression”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Early perivascular states in human breast cancer express genes of immature pericytes, including PDGFRB, CSPG4, RGS5 and CD36.<blockquote>“PVL s1 and s2 expressed markers related to stem-cells, immature pericytes (PDGFRB, ALDH1A1, CD44, CSPG4, RGS5 and CD36) and adhesion molecules”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Pericytes made from human pluripotent stem cells divide and were therefore named immature.<blockquote>“Because these cells were proliferative, we designated them as immature PCs (imPCs)”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Pericytes made from human stem cells can be directed to a capillary or an arteriolar type.<blockquote>“MB-derived PCs can be further specified to CD274+ capillary and DLK1+ arteriolar PCs with a proinflammatory and contractile phenotype, respectively”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">In breast cancer the early genes fall as perivascular cells gain MYH11 and ACTA2.<blockquote>“The expression of these markers decreased as cells transitioned to PVL s3, which was enriched for contractile related genes (MYH11 and ACTA2)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Dividing mural cells form their own group in the human brain before birth.<blockquote>“The mitotic mural cells expressed cell cycle-related genes”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Angiogenic pericytes in the human intestine are high in PRRX1 and PROCR.<blockquote>“Angiogenic pericytes were annotated based on high expression of PRRX1 and PROCR among pericyte populations (also expressed in stromal cells)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">Annotated pericytes of the human lung express NDUFA4L2, written NDUFAL2 in the paper, together with CSPG4 or PDGFRB.<blockquote>“The expression of HIGD1B, NDUFAL2, COX4I2, and KCNK3 was more specific and almost fully overlapped with CSPG4 or PDGFRB”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">In the human intestine, CD36 marks a further group of pericytes that the atlas names apart from the immature group.<blockquote>“We also observe a population of pericytes marked by CD36”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Kumar A, D&#x27;Souza SS, Moskvin OV, et al. Cell Rep 2017;19(9):1902-1916. <i>Specification and Diversification of Pericytes and Smooth Muscle Cells from Mesenchymoangioblasts.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/28564607/">PMID 28564607</a> · <a href="https://doi.org/10.1016/j.celrep.2017.05.019">doi:10.1016/j.celrep.2017.05.019</a></li>
+<li id="ref-3">Elmentaite R, Kumasaka N, Roberts K, et al. Nature 2021;597(7875):250-255. <i>Cells of the human intestinal tract mapped across space and time.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34497389/">PMID 34497389</a> · <a href="https://doi.org/10.1038/s41586-021-03852-1">doi:10.1038/s41586-021-03852-1</a></li>
+<li id="ref-4">Wu SZ, Al-Eryani G, Roden DL, et al. Nat Genet 2021;53(9):1334-1347. <i>A single-cell and spatially resolved atlas of human breast cancers.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34493872/">PMID 34493872</a> · <a href="https://doi.org/10.1038/s41588-021-00911-1">doi:10.1038/s41588-021-00911-1</a></li>
+<li id="ref-5">Baek SH, Maiorino E, Kim H, et al. Front Cardiovasc Med 2022;9:876591. <i>Single Cell Transcriptomic Analysis Reveals Organ Specific Pericyte Markers and Identities.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35722109/">PMID 35722109</a> · <a href="https://doi.org/10.3389/fcvm.2022.876591">doi:10.3389/fcvm.2022.876591</a></li>
+<li id="ref-6">Crouch EE, Bhaduri A, Andrews MG, et al. Cell 2022;185(20):3753-3769.e18. <i>Ensembles of endothelial and mural cells promote angiogenesis in prenatal human brain.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36179668/">PMID 36179668</a> · <a href="https://doi.org/10.1016/j.cell.2022.09.004">doi:10.1016/j.cell.2022.09.004</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Described CD36 as unsettled, with a claim from the intestine atlas, and cited the lung evidence for the shared immature genes.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

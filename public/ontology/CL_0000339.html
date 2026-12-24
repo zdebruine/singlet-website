@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>glioblast (sensu Vertebrata) (CL:0000339) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / glioblast (sensu Vertebrata)</p>
+<h1>glioblast (sensu Vertebrata)</h1>
+<div class="chips"><span class="chip id">CL:0000339</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A progenitor of the developing brain that has stopped being a general neural stem cell and makes glia. It matures toward astrocytes and oligodendrocyte precursor cells, and it expresses TNC and BCAN.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>The Cell Ontology definition does not mention glial fate. Does the atlas use of the word match the intended term?</li><li>In human data, this term and its parent glioblast (CL:0000030) seem to describe the same cells. Should they be scored as one?</li><li>Can TNC and BCAN separate second-trimester glioblasts from outer radial glia?</li><li>Does TNC with BCAN and low PDGFRA keep astrocytes out? Astrocytes also express BCAN, but no claim in this file covers it.</li><li>Which transcripts separate glioblasts from radial glia in first-trimester brain? The source of claim c5 selected the two as one group, and HES1 is not a discriminator there.</li></ul></div>
+<h2>What it is</h2>
+<p>The brain and spinal cord grow from stem cells called radial glia. These first make neurons. Later they turn into glioblasts, which are more restricted and give rise to astrocytes and oligodendrocyte precursor cells<sup><a href="#ref-1">1</a></sup>.</p>
+<p>The Cell Ontology describes this cell only as an early neural cell that arises from the lining of the neural tube<sup><a href="#ref-2">2</a></sup>. This file follows how human atlases use the name. In the first trimester, glioblasts are found in many regional forms, which mature into distinct pre-astrocytes and pre-oligodendrocyte precursor cells<sup><a href="#ref-3">3</a></sup>. They are more common in posterior brain regions, which probably switch from radial glia earlier<sup><a href="#ref-1">1</a></sup>.</p>
+<p>Markers are few. In first-trimester brain, TNC transcript was found only in glioblasts. BCAN with TNC, or HES1, selected radial glia and glioblasts as one combined group<sup><a href="#ref-1">1</a></sup>. Neither TNC nor BCAN is unique. Outer radial glia of the second-trimester cortex also express TNC<sup><a href="#ref-4">4</a></sup>, and BCAN marks oligodendrocyte precursor cells in adult white matter<sup><a href="#ref-5">5</a></sup>. The change from radial glia to glioblast to astrocyte is gradual, so the borders are a convention.</p>
+<h3>Function</h3><p>Supplies the glia of the developing central nervous system by maturing toward astrocytes and oligodendrocyte precursor cells. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Transcriptomic</b></td><td>A cell class in human first-trimester brain atlases.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td><b>Lineage</b></td><td>Placed between radial glia and glia.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>An early neural cell developing from the early ependymal cell of the neural tube.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">TNC</td><td>High</td><td>The glioblast-specific gene. It was expressed only in glioblasts among the cells of the first-trimester brain. Later it also marks outer radial glia.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">BCAN</td><td>Moderate</td><td>Lineage partner that must be expressed together with TNC. With TNC it selected the combined radial glia or glioblast group in first-trimester brain, so it does not mark glioblasts by itself. Oligodendrocyte precursor cells also express it.</td><td><span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-10">[10]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">SLC1A3</td><td>Moderate</td><td>Marks the astroglial lineage of the developing cerebellum, which includes progenitors, glioblasts and astrocytes.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr><tr><td class="gene">NFIA</td><td>Moderate</td><td>Higher in glioblasts and glutamatergic neurons than in other cells of the first-trimester brain.</td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">PDGFRA</td><td>Low</td><td>Used to assign cells to the oligodendrocyte progenitor lineage instead.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr><tr><td class="gene">NHLH1</td><td>Absent</td><td>Used to assign cells to the neuronal lineage instead.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr><tr><td class="gene">INA</td><td>Low</td><td>Used to assign cells to the neuronal lineage instead.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Radial glia and glioblasts form a continuum. In one first-trimester atlas they were first selected as one group, so a hard border should not be expected. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-5">[5]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>radial glial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000681">CL:0000681</a></h4><p><span class="k">Why</span><br>It is the direct source of the glioblast, and the two form a continuum. Outer radial glia also express TNC.</p><p><span class="k">How it is separated</span><br>No cited claim gives a sharp marker border. One first-trimester atlas selected the two as one group. TNC was found only in glioblasts there, but outer radial glia express it later. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a> <a href="#claim-7">[7]</a></span></p></div>
+<div class="card"><h4>oligodendrocyte precursor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002453">CL:0002453</a></h4><p><span class="k">Why</span><br>It is a dividing glial progenitor that comes from the glioblast, and it also expresses BCAN.</p><p><span class="k">How it is separated</span><br>The oligodendrocyte precursor has PDGFRA and OLIG1. <span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-10">[10]</a></span></p></div>
+<div class="card"><h4>astrocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000127">CL:0000127</a></h4><p><span class="k">Why</span><br>It matures from the glioblast and belongs to the same astroglial lineage.</p><p><span class="k">How it is separated</span><br>No cited claim gives a sharp marker border. The astrocyte is the mature state of the same path. <span class="ev"><a href="#claim-6">[6]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000339.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>brain</b> <span class=mono>UBERON:0000955</span>: Developing brain, with more in posterior regions during the first trimester.</li><li><b>cerebellum</b> <span class=mono>UBERON:0002037</span>: Developing cerebellum.</li><li><b>spinal cord</b> <span class=mono>UBERON:0002240</span>: Expected in the developing cord.</li></ul>
+<p><b>Stages.</b> embryonic; fetal</p>
+<p>A developmental type. A call in adult tissue is suspect.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>glioblast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000030">CL:0000030</a></li><li>neuron associated cell (sensu Vertebrata) <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000123">CL:0000123</a></li></ul>
+<h3>Subtypes</h3><ul><li>prospective white matter (PWM) glioblast <span class="chip">proposed</span>: One of two glioblast populations in the developing cerebellum. <span class="ev"><a href="#claim-9">[9]</a></span></li><li>astroblast <span class="chip">proposed</span>: The second glioblast population in the developing cerebellum. <span class="ev"><a href="#claim-9">[9]</a></span></li></ul>
+<h3>Synonyms</h3><p>spongioblast</p>
+<h3>Names used by authors</h3><ul><li>glioblasts <span class="src">(<a href="#ref-3">Braun 2023</a>, exact)</span></li><li>glioblast <span class="src">(<a href="#ref-1">Mannens 2025</a>, exact)</span></li><li>glioblasts <span class="src">(<a href="#ref-6">Sepp 2024</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology describes an early neural cell that develops from the lining of the neural tube.<blockquote>“An early neural cell developing from the early ependymal cell of the neural tube.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Radial glia first give rise to neurons and then become glioblasts, which give rise to oligodendrocyte progenitor cells and astrocytes.<blockquote>“Radial glia are the progenitor cells that give rise to neurons, before transitioning to a more restricted glioblast identity that gives rise to oligodendrocyte progenitor cells and astrocytes.”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">First-trimester human brain holds many region-specific glioblasts that mature into pre-astrocytes and pre-oligodendrocyte precursor cells.<blockquote>“found a large number of region-specific glioblasts that mature into distinct pre-astrocytes and pre-oligodendrocyte precursor cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">In first-trimester human brain, TNC transcript was found only in glioblasts.<blockquote>“TNC was expressed only in glioblasts, but accessible in most neural cell types”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Marker expression split first-trimester brain cells into lineages. Radial glia and glioblasts formed one group, selected by HES1 or by BCAN with TNC. PDGFRA and OLIG1 marked oligodendrocyte progenitors, and INA or NHLH1 marked neuronal cells.<blockquote>“oligodendrocyte progenitor cell (PDGFRA and OLIG1-expressing), radial glia or glioblast (HES1-expressing or BCAN and TNC-expressing) and neuronal (expressing any of INA, NHLH1, GAD2, SLC17A6 or SLC6A5) lineages”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">In the developing cerebellum of human, mouse and opossum, progenitors, glioblasts and astrocytes form one astroglial lineage marked by SLC1A3 and AQP4.<blockquote>“neural progenitors with temporally progressing transcriptional states, glioblasts and astrocytes (SLC1A3 and AQP4) form the most abundant glial lineage”</blockquote><span class="src">Human and mouse evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">In the second-trimester human cortex, most cells expressing TNC also expressed the radial glia marker SOX2 and lacked EOMES.<blockquote>“the vast majority of cells expressing TNC, PTPRZ1, or HOPX also expressed the radial glia marker SOX2, but not the intermediate progenitor marker EOMES or neuronal marker SATB2”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">NFIA expression is higher in glutamatergic neurons and glioblasts of the first-trimester human brain.<blockquote>“NFIA, which had higher expression levels in glutamatergic neurons and glioblasts”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Two glioblast populations were identified in the developing cerebellum of all three species studied.<blockquote>“we identified two glioblast populations in all three species, PWM glioblasts and astroblasts”</blockquote><span class="src">Human and mouse evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">In nuclei from adult human white matter, BCAN marks oligodendrocyte precursor cells, together with PDGFRA and SOX6.<blockquote>“PDGFRA, BCAN and SOX6 for OPCs”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Mannens CCA, Hu L, Lönnerberg P, et al. Nature 2025;647(8088):179-186. <i>Chromatin accessibility during human first-trimester neurodevelopment.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38693260/">PMID 38693260</a> · <a href="https://doi.org/10.1038/s41586-024-07234-1">doi:10.1038/s41586-024-07234-1</a></li>
+<li id="ref-2">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-3">Braun E, Danan-Gotthold M, Borm LE, et al. Science 2023;382(6667):eadf1226. <i>Comprehensive cell atlas of the first-trimester developing human brain.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37824650/">PMID 37824650</a> · <a href="https://doi.org/10.1126/science.adf1226">doi:10.1126/science.adf1226</a></li>
+<li id="ref-4">Pollen AA, Nowakowski TJ, Chen J, et al. Cell 2015;163(1):55-67. <i>Molecular identity of human outer radial glia during cortical development.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/26406371/">PMID 26406371</a> · <a href="https://doi.org/10.1016/j.cell.2015.09.004">doi:10.1016/j.cell.2015.09.004</a></li>
+<li id="ref-5">Jäkel S, Agirre E, Mendanha Falcão A, et al. Nature 2019;566(7745):543-547. <i>Altered human oligodendrocyte heterogeneity in multiple sclerosis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/30747918/">PMID 30747918</a> · <a href="https://doi.org/10.1038/s41586-019-0903-2">doi:10.1038/s41586-019-0903-2</a></li>
+<li id="ref-6">Sepp M, Leiss K, Murat F, et al. Nature 2024;625(7996):788-796. <i>Cellular development and evolution of the mammalian cerebellum.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38029793/">PMID 38029793</a> · <a href="https://doi.org/10.1038/s41586-023-06884-x">doi:10.1038/s41586-023-06884-x</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Narrowed claim c5 to its quote, made TNC the glioblast gene with BCAN as a required lineage partner, and corrected the radial glia look-alike, after review.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>promyelocyte (CL:0000836) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / promyelocyte</p>
+<h1>promyelocyte</h1>
+<div class="chips"><span class="chip id">CL:0000836</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">An early granulocyte precursor of the bone marrow that fills its first granules with enzymes. The definition here describes the neutrophil line, which supplies the RNA evidence.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>The granule genes peak slightly before the sorted promyelocyte. Where should the border with neutrophil-committed progenitors lie?</li><li>Eosinophil and basophil promyelocytes may lack ELANE. Should this term be scored by neutrophil genes only?</li><li>Can MS4A3 help to place the stage? No passage for it was found in the paper read.</li></ul></div>
+<h2>What it is</h2>
+<p>Granulocytes are white blood cells packed with granules. The promyelocyte is the stage that makes the first set, called primary or azurophil granules. It follows the myeloblast and comes before the myelocyte.</p>
+<p>The genes for the granule enzymes switch on together. ELANE transcript rises sharply at this stage and then disappears<sup><a href="#ref-1">1</a></sup>. MPO, AZU1, PRTN3 and CTSG follow a similar course<sup><a href="#ref-2">2</a></sup>. Genes of the next granule set, such as LTF, come later<sup><a href="#ref-1">1</a></sup>.</p>
+<p>The early and late subtypes differ in size and nuclear shape. We found no RNA study that separates them. Eosinophil and basophil promyelocytes also exist and may not fit this core.</p>
+<h3>Function</h3><p>Makes the enzymes of the first granules and matures into the myelocyte. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-3">[3]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Morphology</b></td><td>Named by nucleoli, size ratio and a few primary granules.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Granule gene transcripts in marrow cells and sorted precursors.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A precursor in the granulocytic series, being a cell intermediate in development between a myeloblast and myelocyte, that has distinct nucleoli, a nuclear-to-cytoplasmic ratio of 5:1 to 3:1, and containing a few primary cytoplasmic granules. Markers for this cell are fucosyltransferase FUT4-positive, CD33-positive, integrin alpha-M-negative, low affinity immunoglobulin gamma Fc region receptor III-negative, and CD24-negative.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>azurophil granule genes</b><br><span class="mono">MPO, ELANE, AZU1, PRTN3, CTSG</span></td><td>High</td><td>Genes for enzymes of the first granules, switched on together.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">CEBPE</td><td>Moderate</td><td>Factor of the neutrophil line, expressed here and in the stages on both sides. Transcription factors are often missed in single-cell data.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr><tr><td><b>late primary granule genes</b><br><span class="mono">DEFA1, DEFA3, DEFA4, BPI</span></td><td>Moderate</td><td>Rise just before the sorted promyelocyte and stay high into later stages. An early promyelocyte may have little of them.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">LTF</td><td>Low</td><td>Encodes lactoferrin of the second granule set, made at later stages.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The granule transcripts are abundant, so detection is good when marrow cells are kept. Promyelocytes are found in the low-density fraction of marrow, so density separation should keep them. <span class="ev"><a href="#claim-8">[8]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>myeloblast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000835">CL:0000835</a></h4><p><span class="k">Why</span><br>It is the stage before and already has some of the same transcripts.</p><p><span class="k">How it is separated</span><br>ELANE is limited in blasts and rises markedly in the promyelocyte. <span class="ev"><a href="#claim-2">[2]</a></span></p></div>
+<div class="card"><h4>myelocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002193">CL:0002193</a></h4><p><span class="k">Why</span><br>It is the stage after and may keep some primary granule transcripts.</p><p><span class="k">How it is separated</span><br>ELANE falls and genes of the second granule set such as LTF rise. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-5">[5]</a></span></p></div>
+<div class="card"><h4>granulocyte monocyte progenitor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000557">CL:0000557</a></h4><p><span class="k">Why</span><br>It comes earlier and already expresses the same granule genes.</p><p><span class="k">How it is separated</span><br>The progenitor still expresses CD34 and SPINK2. <span class="ev"><a href="#claim-9">[9]</a></span></p></div>
+<div class="card"><h4>neutrophil progenitor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000834">CL:0000834</a></h4><p><span class="k">Why</span><br>Neutrophil-committed progenitors come just before and reach the highest levels of these granule genes.</p><p><span class="k">How it is separated</span><br>The committed progenitors still express genes of immature cells such as HOXA9, MYC, SOX4 and KIT. Sorted promyelocytes do not. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-10">[10]</a></span></p></div>
+<div class="card"><h4>promonocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000559">CL:0000559</a></h4><p><span class="k">Why</span><br>It is the matching stage of the monocyte line and also expresses MPO and AZU1.</p><p><span class="k">How it is separated</span><br>CEBPE is a factor of the neutrophil line and supports the promyelocyte. MPO and AZU1 do not separate the two. <span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-11">[11]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000836.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>bone marrow</b> <span class=mono>UBERON:0002371</span>: Main site.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>Can appear in blood during severe stress or leukemia.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>myeloid cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000763">CL:0000763</a></li><li>granulocytopoietic cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002191">CL:0002191</a></li></ul>
+<h3>Subtypes</h3><ul><li>early promyelocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002154">CL:0002154</a> <span class="ev"></span></li><li>late promyelocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002151">CL:0002151</a> <span class="ev"></span></li></ul>
+<h3>Names used by authors</h3><ul><li>PMs <span class="src">(<a href="#ref-2">Signoretto 2025</a>, narrower)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The promyelocyte lies between the myeloblast and myelocyte, has a few primary granules and lacks CD11b.<blockquote>“A precursor in the granulocytic series, being a cell intermediate in development between a myeloblast and myelocyte, that has distinct nucleoli, a nuclear-to-cytoplasmic ratio of 5:1 to 3:1, and containing a few primary cytoplasmic granules. Markers for this cell are fucosyltransferase FUT4-positive, CD33-positive, integrin alpha-M-negative, low affinity immunoglobulin gamma Fc region receptor III-negative, and CD24-negative.”</blockquote><span class="src">Human and mouse evidence. Shape measured. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">ELANE transcript rises sharply at the promyelocyte stage and then disappears.<blockquote>“Neutrophil elastase mRNA transcript levels are detectable to a limited extent in blasts, increase markedly in the promyelocyte stage, and then disappear as promyelocytes further differentiate.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Transcripts of azurophil granule genes peak around the promyelocyte stage.<blockquote>“the expression of AG genes was elevated in SSCloNCPs, peaked in NCP6s, PMs, and MYs, and subsequently declined”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">AZU1, CTSG, ELANE, MPO and PRTN3 share one time course, with a maximum just before the promyelocyte.<blockquote>“the AZU1, CTSG, ELANE, MPO and PRTN3 genes, which are already expressed in both NCP1s/NCP2s, progressively increase in both NCP3s/NCP4s, reach their maximal expression in NCP5s and NCP6s and then gradually decrease”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Lactoferrin transcript appears late in the neutrophil lineage.<blockquote>“lactoferrin mRNA transcripts were detected late in the neutrophil lineage”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">CEBPE and GFI1 are neutrophil-specific factors expressed from neutrophil-committed progenitors to metamyelocytes, including promyelocytes.<blockquote>“NCP5s and NCP6s, together with NCP1s-NCP4s, PMs, MYs, and MMs, also express m4 and m5 genes, including neutrophil-specific transcription factors (i.e., CEBPE and GFI1)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Defensin and BPI transcripts appear just before the promyelocyte and are highest from promyelocyte to metamyelocyte.<blockquote>“m6, including genes encoding defensins (DEFA1, DEFA3, and DEFA4 being the most highly expressed), bactericidal proteins (such as LYZ and BPI) and discrete neutrophil markers (such as CEACAM8/CD66b and CD63), were found in NCP5s/NCP6s even though they were maximally expressed at the PM, MY, and MM stages”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Promyelocytes are measured among the low-density cells of healthy human marrow.<blockquote>“Frequencies of NCP1s, NCP2s, NCP3s, NCP4s, NCP5s, NCP6s, PMs, MYs, MMs and BCs in CD45+ bone marrow-low density cells (BM-LDCs) from HDs”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">A fetal liver neutrophil-myeloid progenitor expresses CD34 and SPINK2 together with the granule genes.<blockquote>“a neutrophil-myeloid progenitor expressing CD34, SPINK2, AZU1, PRTN3, ELANE, MPO and LYZ”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">Neutrophil-committed progenitors express genes of immature cells, unlike conventional promyelocytes.<blockquote>“similar to NCP1s-NCP4s but distinct from conventional PMs or downstream neutrophil precursors, NCP5s and NCP6s express genes belonging to m1, which is enriched in genes typically associated with immature cells, such as HOXA9, MYC, SOX4, and KIT”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">Pre-monocyte clusters of adult marrow express MPO and AZU1.<blockquote>“pre-monocytes (clusters 8 and 14, MPO and AZU1)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Fouret P, du Bois RM, Bernaudin JF, et al. J Exp Med 1989;169(3):833-845. <i>Expression of the neutrophil elastase gene during human bone marrow cell differentiation.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/2538548/">PMID 2538548</a> · <a href="https://doi.org/10.1084/jem.169.3.833">doi:10.1084/jem.169.3.833</a></li>
+<li id="ref-2">Signoretto I, Calzetti F, Finotti G, et al. Cell Mol Immunol 2025;22(3):316-329. <i>Uncovering two neutrophil-committed progenitors that immediately precede promyelocytes during human neutropoiesis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39939817/">PMID 39939817</a> · <a href="https://doi.org/10.1038/s41423-025-01259-w">doi:10.1038/s41423-025-01259-w</a></li>
+<li id="ref-3">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-4">Popescu DM, Botting RA, Stephenson E, et al. Nature 2019;574(7778):365-371. <i>Decoding human fetal liver haematopoiesis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31597962/">PMID 31597962</a> · <a href="https://doi.org/10.1038/s41586-019-1652-y">doi:10.1038/s41586-019-1652-y</a></li>
+<li id="ref-5">Cytlak U, Resteu A, Pagan S, et al. Immunity 2020;53(2):353-370.e8. <i>Differential IRF8 Transcription Factor Requirement Defines Two Pathways of Dendritic Cell Development in Humans.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32735845/">PMID 32735845</a> · <a href="https://doi.org/10.1016/j.immuni.2020.07.003">doi:10.1016/j.immuni.2020.07.003</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: CEBPE and a late granule set were added as supporting, three look-alikes were named, and the density separation note was corrected and cited.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

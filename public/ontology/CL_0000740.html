@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>retinal ganglion cell (CL:0000740) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / retinal ganglion cell</p>
+<h1>retinal ganglion cell</h1>
+<div class="chips"><span class="chip id">CL:0000740</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">The output neuron of the retina. It collects signals from bipolar and amacrine cells and sends them to the brain through the optic nerve. In human data it is marked by RBPMS together with the glutamate transporter gene SLC17A6.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>THY1 is used as CD90 to sort these cells, but no human transcript claim for it was recorded. Should it be added as a supporting gene?</li><li>POU4F1 and POU4F2 rest on developing retina. How well are they detected in adult human ganglion cells?</li><li>The share of parasol cells differs between atlases, 10% in <a href="#ref-4">Yan 2020</a> and 4.1% in <a href="#ref-6">Li 2026</a>, which the later authors link to enrichment.</li><li>ONECUT genes are expressed in developing retinal ganglion cells, and the file lists the fetal stage. Should the ONECUT1 exclusion apply to adult cells only?</li><li>Two atlases support the prediction that nine in ten cells are midget or parasol. Should it still allow for enrichment and for a lower share of midget cells in peripheral retina?</li></ul></div>
+<h2>What it is</h2>
+<p>Retinal ganglion cells are the last step of processing in the eye. They receive signals from other retinal neurons, and their axons form the optic nerve<sup><a href="#ref-1">1</a></sup>. Different types carry different parts of the image, such as colour or motion, to the brain in parallel<sup><a href="#ref-2">2</a></sup>.</p>
+<p>They are only about 1% of retinal cells<sup><a href="#ref-3">3</a></sup>. Human atlases find them by RBPMS, SLC17A6 and the neurofilament gene NEFM<sup><a href="#ref-4">4</a>,<a href="#ref-5">5</a></sup>. RBPMS and SLC17A6 are expressed by most or all of them<sup><a href="#ref-4">4</a></sup>.</p>
+<p>Two groups dominate in humans. Midget cells were 86% and parasol cells 10% of ganglion cells in one atlas<sup><a href="#ref-4">4</a></sup>, and 88% and 4% in another<sup><a href="#ref-6">6</a></sup>. The rest are many rare types, including light-sensitive cells that express OPN4<sup><a href="#ref-6">6</a></sup>.</p>
+<h3>Function</h3><p>Carries the output of the retina to the brain along the optic nerve. Each type sends a different part of the image signal. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Morphology</b></td><td>Defined by an axon that joins the optic nerve. This is not measured by RNA.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>A distinct class in every human retina atlas read.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>The set of neurons that receives neural inputs via bipolar, horizontal and amacrine cells. The axons of these cells make up the optic nerve.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">RBPMS</td><td>High</td><td>RNA-binding protein gene. The standard marker of the class in human retina nuclei.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-3">[3]</a></span></td></tr><tr><td class="gene">SLC17A6</td><td>High</td><td>Vesicular glutamate transporter expressed by most or all human retinal ganglion cells. It also separates them from non-neural cells that express RBPMS, such as smooth muscle. The last point is a curator note.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">NEFM</td><td>High</td><td>Neurofilament gene. Used to identify the class in human retina data. Shared with many projection neurons.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr><tr><td><b>POU4F set</b><br><span class="mono">POU4F1, POU4F2</span></td><td>Moderate</td><td>Transcription factors of the class in developing human retina. The set helps tell it from SLC17A6 neurons of the brain.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">ONECUT1</td><td>Low</td><td>Marks horizontal cells in adult human retina nuclei.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">TFAP2B</td><td>Low</td><td>Marks amacrine cells in adult human retina nuclei.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The class is rare, at about 1% of retinal cells, so many atlases enrich for it by sorting. Unenriched retina samples may hold few cells and miss the rare types. <span class="ev"><a href="#claim-7">[7]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>amacrine cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000561">CL:0000561</a></h4><p><span class="k">Why</span><br>Some amacrine cells lie in the ganglion cell layer beside the ganglion cells. They are neurons too and can come through the same enrichment for neurons.</p><p><span class="k">How it is separated</span><br>Amacrine cells are marked by TFAP2B. Ganglion cells are marked by RBPMS and SLC17A6. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-3">[3]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000740.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>retina</b> <span class=mono>UBERON:0000966</span>: The only site of the cell body.</li><li><b>ganglionic layer of retina</b> <span class=mono>UBERON:0001792</span>: Main position of the cell body.</li><li><b>macula lutea</b> <span class=mono>UBERON:0000053</span>: Sampled with peripheral retina in human atlases (<a href="#ref-3">Liang 2023</a>).</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>The optic nerve holds the axons and not the cell bodies, so single-cell data from optic nerve should not contain this type. The Cell Ontology has 30 further children that are not in scope.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>projection neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0020139">CL:0020139</a></li></ul>
+<h3>Subtypes</h3><ul><li>midget ganglion cell of retina <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4023188">CL:4023188</a>: By far the most common type in human retina. <span class="ev"><a href="#claim-8">[8]</a> <a href="#claim-9">[9]</a></span></li><li>parasol ganglion cell of retina <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4023189">CL:4023189</a>: The second most common group. <span class="ev"><a href="#claim-8">[8]</a> <a href="#claim-9">[9]</a></span></li></ul>
+<h3>Synonyms</h3><p>gangliocyte, ganglion cell of retina, RGC, RGCs</p>
+<h3>Names used by authors</h3><ul><li>RGC (retinal ganglion cells) <span class="src">(<a href="#ref-4">Yan 2020</a>, exact)</span></li><li>RGC (retinal ganglion cells) <span class="src">(<a href="#ref-6">Li 2026</a>, exact)</span></li><li>RGC (retinal ganglion cells) <span class="src">(<a href="#ref-3">Liang 2023</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines this term by input from bipolar, horizontal and amacrine cells and by axons that make up the optic nerve.<blockquote>“The set of neurons that receives neural inputs via bipolar, horizontal and amacrine cells. The axons of these cells make up the optic nerve.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Different types of ganglion cells encode different parts of the image signal and send them out in parallel.<blockquote>“Multiple types of ganglion cells encode distinct components of image signals and send them out in parallel”</blockquote><span class="src">Human and mouse evidence. Function measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">RBPMS and SLC17A6 are expressed by most or all retinal ganglion cells in human and macaque.<blockquote>“the canonical markers, RBPMS and SLC17A6 (VGLUT2) were expressed by most or all RGCs in both species”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">In human retina nuclei, RBPMS marks ganglion cells, ONECUT1 marks horizontal cells and TFAP2B marks amacrine cells.<blockquote>“PDE6A for rod, NETO1 for BC, ARR3 for cone, ONECUT1 for HC, RLBP1 for MG, RBPMS for RGC, TFAP2B for AC, GFAP for astrocyte, and CD74 for microglia”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Retinal ganglion cells were identified in human single-cell data by NEFM and SLC17A6.<blockquote>“Retinal ganglion cells were identified based on the expression of the neurofilament medium polypeptide (NEFM) and the solute carrier family 17 member 6 (SLC17A6)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Developing human and mouse retinal ganglion cells express POU4F1 and POU4F2 among other transcription factors.<blockquote>“Both human and mouse retinal ganglion cells express the well-characterized transcript markers POU4F1, POU4F2, POU6F2, ISL1, NHLH2, RXRG, EBF1, and EBF3”</blockquote><span class="src">Human and mouse evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Retinal ganglion cells are about 1% of the cells of the human retina.<blockquote>“the total number of RGCs only accounts for approximately 1% of the cell population in the retina”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Midget and parasol cells made up 86% and 10% of ganglion cells in a human retina atlas.<blockquote>“The midget and parasol RGCs comprised 86% (44% ON and 42% OFF) and 10% (4% ON and 6% OFF) of all RGCs in our dataset, respectively”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">In a second human atlas midget cells made up 88.1% and parasol cells 4.1% of ganglion cells.<blockquote>“the distribution of RGC types in humans is highly skewed, with midgets accounting for 88.1% of RGCs. Parasol RGCs, comprising 4.1%, are under-represented compared to previous studies”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Hassan AR, Bohl JM, Ichinose T. Handb Clin Neurol 2026;217:129-145. <i>Decoding the roles of bipolar, amacrine, and horizontal cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/42106173/">PMID 42106173</a> · <a href="https://doi.org/10.1016/b978-0-443-22193-4.00008-1">doi:10.1016/b978-0-443-22193-4.00008-1</a></li>
+<li id="ref-3">Liang Q, Cheng X, Wang J, et al. Cell Genom 2023;3(6):100298. <i>A multi-omics atlas of the human retina at single-cell resolution.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37388908/">PMID 37388908</a> · <a href="https://doi.org/10.1016/j.xgen.2023.100298">doi:10.1016/j.xgen.2023.100298</a></li>
+<li id="ref-4">Yan W, Peng YR, van Zyl T, et al. Sci Rep 2020;10(1):9802. <i>Cell Atlas of The Human Fovea and Peripheral Retina.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32555229/">PMID 32555229</a> · <a href="https://doi.org/10.1038/s41598-020-66092-9">doi:10.1038/s41598-020-66092-9</a></li>
+<li id="ref-5">Menon M, Mohammadi S, Davila-Velderrain J, et al. Nat Commun 2019;10(1):4902. <i>Single-cell transcriptomic atlas of the human retina identifies cell types associated with age-related macular degeneration.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31653841/">PMID 31653841</a> · <a href="https://doi.org/10.1038/s41467-019-12780-8">doi:10.1038/s41467-019-12780-8</a></li>
+<li id="ref-6">Li J, Wang J, Ibarra IL, et al. Nat Genet 2026;58(2):418-433. <i>Single-cell atlas of the transcriptome and chromatin accessibility in the human retina.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/41578023/">PMID 41578023</a> · <a href="https://doi.org/10.1038/s41588-025-02454-1">doi:10.1038/s41588-025-02454-1</a></li>
+<li id="ref-7">Lu Y, Shiau F, Yi W, et al. Dev Cell 2020;53(4):473-491.e9. <i>Single-Cell Analysis of Human Retina Identifies Evolutionarily Conserved and Species-Specific Mechanisms Controlling Development.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32386599/">PMID 32386599</a> · <a href="https://doi.org/10.1016/j.devcel.2020.04.009">doi:10.1016/j.devcel.2020.04.009</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied review points. Removed an uncited statement on cell size and added a second atlas for the share of midget and parasol cells.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>CD4 helper T (CL:0000492) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / CD4 helper T</p>
+<h1>CD4-positive helper T cell</h1>
+<div class="chips"><span class="chip id">CL:0000492</span><span class="chip">Also called CD4 helper T</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.0</span></div>
+<p class="lead">A CD4 T cell that directs other immune cells by contact and by secreted cytokines. It is a family of specialised cells, such as Th1, Th2, Th17, Th22 and follicular helper cells, each named for the cytokines it makes. The family has no single marker of its own.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Many datasets use the label CD4 helper T cell for any conventional CD4 T cell. Should such author labels map to the parent CD4-positive alpha-beta T cell (CL:0000624) instead of this term?</li><li>The Cell Ontology places Tr1 cells (CL:0000901) and T-helper 9 cells (CL:0002061) under this term. They are out of scope and are not in the roll-up.</li><li>The Cell Ontology does not place CD4 cytotoxic T cells under this term, yet one review (PMID 28280496) holds that they are closest to Th1 cells. The border needs a rule.</li><li>No shared transcript panel was found. CD40LG is a candidate shared feature of activated helper cells and was not checked against a human single-cell source.</li></ul></div>
+<h2>What it is</h2>
+<p>Helper T cells are the CD4 T cells that organise an immune response. They act on other lymphocytes by direct contact and by releasing cytokines<sup><a href="#ref-1">1</a></sup>. A naive CD4 T cell that meets antigen becomes one of several helper lineages, each defined by the cytokines it makes<sup><a href="#ref-2">2</a></sup>. Hallmark factors include TBX21 for Th1 and GATA3 for Th2<sup><a href="#ref-3">3</a></sup>. Human tissue atlases find follicular helper cells with CXCR5 and resident Th1 and Th17 cells in gut and lung<sup><a href="#ref-4">4</a></sup>. Some datasets use the label for all CD4 T cells<sup><a href="#ref-5">5</a></sup>. The lineages share no panel, so this term is scored as the roll-up of its subtypes.</p>
+<h3>Function</h3><p>Cooperates with other lymphocytes and myeloid cells by direct contact and by cytokine release. Each lineage steers a different kind of response. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Function</b></td><td>Defined by function. The lineages are told apart by the pattern of cytokines they make.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Hallmark transcription factors and chemokine receptors mark the lineages. None marks the family.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A CD4-positive, alpha-beta T cell that cooperates with other lymphocytes via direct contact or cytokine release to initiate a variety of immune functions.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><p class="src">None listed.</p>
+<h3>Supporting</h3><p class="src">None listed.</p>
+<h3>Should be absent or low</h3><p class="src">None listed.</p>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>There is no transcript shared by all helper lineages and absent from other CD4 T cells. The cytokines that define each lineage are made mainly after stimulation, so resting cells carry few of these transcripts. Lineage transcription factors are often missed in droplet data. Many datasets use the label CD4 helper T cell for all conventional CD4 T cells. A cell that scores for no subtype gets no call under this term and stays at the parent, CD4-positive alpha-beta T cell. <span class="ev"></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>CD4-positive, CD25-positive, alpha-beta regulatory T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000792">CL:0000792</a></h4><p><span class="k">Why</span><br>It is a CD4 T cell that arises from the same naive cells, and induced regulatory cells are listed beside the helper lineages.</p><p><span class="k">How it is separated</span><br>Regulatory T cells express FOXP3 and CTLA4. The helper lineages are named for their own cytokines and hallmark factors. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></p></div>
+<div class="card"><h4>naive thymus-derived CD4-positive, alpha-beta T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000895">CL:0000895</a></h4><p><span class="k">Why</span><br>Many datasets call every CD4 T cell a helper T cell, and the Cell Ontology gives Th0 as a synonym of the naive cell.</p><p><span class="k">How it is separated</span><br>A naive cell has not yet differentiated into a lineage and makes none of the lineage cytokines. <span class="ev"><a href="#claim-2">[2]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000492.yaml</span>, version 0.1.0.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>blood</b> <span class=mono>UBERON:0000178</span>: Circulating memory cells of each lineage.</li><li><b>lymph node</b> <span class=mono>UBERON:0000029</span>: Follicular helper cells.</li><li><b>small intestine</b> <span class=mono>UBERON:0002108</span>: Resident Th1 and Th17 cells (<a href="#ref-4">Domínguez Conde 2022</a>).</li><li><b>lung</b> <span class=mono>UBERON:0002048</span>: Resident Th1 and Th17 cells (<a href="#ref-4">Domínguez Conde 2022</a>).</li><li><b>synovial membrane of synovial joint</b> <span class=mono>UBERON:0002018</span>: Peripheral helper T cells in rheumatoid arthritis (<a href="#ref-6">Rao 2017</a>).</li></ul>
+<p><b>Stages.</b> paediatric; adult</p>
+<p>The mix of lineages depends on tissue and on disease. Peripheral helper T cells are expanded in the inflamed joint in rheumatoid arthritis (c5).</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>CD4-positive, alpha-beta T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000624">CL:0000624</a></li></ul>
+<h3>Subtypes</h3><ul><li>T follicular helper cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002038">CL:0002038</a>: Helps B cells in lymphoid follicles. Marked by CXCR5 in human tissue atlases. <span class="ev"><a href="#claim-3">[3]</a></span></li><li>T-helper 1 cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000545">CL:0000545</a>: Hallmark factor TBX21 (T-bet). Resident Th1 cells were found in gut and lung. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></li><li>T-helper 17 cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000899">CL:0000899</a>: Resident Th17 cells were found in gut and lung. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></li><li>T-helper 2 cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000546">CL:0000546</a>: Hallmark factor GATA3. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-4">[4]</a></span></li><li>T-helper 22 cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001042">CL:0001042</a>: Defined by IL-22 production. Not covered by the sources read for this aggregate. <span class="ev"></span></li><li>peripheral helper T cell (Tph) <span class="chip">proposed</span>: PD-1-high, CXCR5-negative CD4 T cells of inflamed non-lymphoid tissue. They help B cells through IL-21, CXCL13, ICOS and MAF and differ from follicular helper cells in chemokine receptors. First defined in rheumatoid arthritis synovium. <span class="ev"><a href="#claim-5">[5]</a></span></li></ul>
+<h3>Synonyms</h3><p>CD4-positive helper T lymphocyte, CD4-positive helper T-cell, CD4-positive helper T-lymphocyte, CD4-positive T-helper cell</p>
+<h3>Names used by authors</h3><ul><li>T helper (Th) cells <span class="src">(<a href="#ref-2">Zhu 2010</a>, exact)</span></li><li>helper subsets of CD4+ T cells <span class="src">(<a href="#ref-4">Domínguez Conde 2022</a>, exact)</span></li><li>CD4+ T-helper cells <span class="src">(<a href="#ref-5">Zheng 2017</a>, broader)</span></li><li>peripheral helper T (TPH) cells <span class="src">(<a href="#ref-6">Rao 2017</a>, narrower)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines the type by function: a CD4 T cell that cooperates with other lymphocytes by direct contact or cytokine release.<blockquote>“A CD4-positive, alpha-beta T cell that cooperates with other lymphocytes via direct contact or cytokine release to initiate a variety of immune functions.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Naive CD4 T cells activated in a given cytokine milieu differentiate into one of several helper lineages, including Th1, Th2, Th17 and induced regulatory cells, which are defined by their cytokine production and function.<blockquote>“During TCR activation in a particular cytokine milieu, naive CD4 T cells may differentiate into one of several lineages of T helper (Th) cells, including Th1, Th2, Th17, and iTreg, as defined by their pattern of cytokine production and function.”</blockquote><span class="src">Human and mouse evidence. Function measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">A cross-tissue human atlas found follicular helper T cells expressing CXCR5, regulatory T cells expressing FOXP3 and CTLA4, and tissue-resident memory Th1 and Th17 cells in intestine and lung.<blockquote>“Other CD4+ T cells identified included follicular helper T cells (Tfh) expressing CXCR5, regulatory T cells (Tregs) expressing FOXP3 and CTLA4, effector memory CD4+ T cells, and tissue-resident memory Th1 and Th17 cells expressing CCR9, ITGAE and ITGA1 found largely in intestinal sites (jejunum and ileum) and lungs”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">In human naive CD4 T cells polarised with cytokines, the signatures held the hallmark genes GATA3 for Th2, TBX21 for Th1 and FOXP3 for induced regulatory cells.<blockquote>“Signatures of other TN states also included known hallmark genes, such as GATA3 (Th2), TBX21 (Th1), and FOXP3 (iTreg)”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">PD-1-high, CXCR5-negative peripheral helper T cells of rheumatoid arthritis synovium express factors that enable B cell help, including IL-21, CXCL13, ICOS and MAF.<blockquote>“we define a population of PD-1hiCXCR5- &#x27;peripheral helper&#x27; T (TPH) cells that express factors enabling B-cell help, including IL-21, CXCL13, ICOS, and MAF”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-6">reference 6</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Zhu J, Yamane H, Paul WE. Annu Rev Immunol 2010;28:445-489. <i>Differentiation of effector CD4 T cell populations (*).</i> <a href="https://pubmed.ncbi.nlm.nih.gov/20192806/">PMID 20192806</a> · <a href="https://doi.org/10.1146/annurev-immunol-030409-101212">doi:10.1146/annurev-immunol-030409-101212</a></li>
+<li id="ref-3">Cano-Gamez K, Soskic B, Roumeliotis TI, et al. Nat Commun 2020;11(1):1801. <i>Single-cell transcriptomics identifies an effectorness gradient shaping the response of CD4&lt;sup&gt;+&lt;/sup&gt; T cells to cytokines.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32286271/">PMID 32286271</a> · <a href="https://doi.org/10.1038/s41467-020-15543-y">doi:10.1038/s41467-020-15543-y</a></li>
+<li id="ref-4">Domínguez Conde C, Xu C, Jarvis LB, et al. Science 2022;376(6594):eabl5197. <i>Cross-tissue immune cell analysis reveals tissue-specific features in humans.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35549406/">PMID 35549406</a> · <a href="https://doi.org/10.1126/science.abl5197">doi:10.1126/science.abl5197</a></li>
+<li id="ref-5">Zheng GX, Terry JM, Belgrader P, et al. Nat Commun 2017;8:14049. <i>Massively parallel digital transcriptional profiling of single cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/28091601/">PMID 28091601</a> · <a href="https://doi.org/10.1038/ncomms14049">doi:10.1038/ncomms14049</a></li>
+<li id="ref-6">Rao DA, Gurish MF, Marshall JL, et al. Nature 2017;542(7639):110-114. <i>Pathologically expanded peripheral T helper cell subset drives B cells in rheumatoid arthritis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/28150777/">PMID 28150777</a> · <a href="https://doi.org/10.1038/nature20810">doi:10.1038/nature20810</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

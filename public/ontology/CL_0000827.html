@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>pro-T cell (CL:0000827) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / pro-T cell</p>
+<h1>pro-T cell</h1>
+<div class="chips"><span class="chip id">CL:0000827</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">An early progenitor on the path to T cells. It has switched on some T cell genes but can still become other kinds of blood cell.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>The scope holds one child, so this term and the early T lineage precursor may score almost the same.</li><li>Progenitors of NK, innate lymphoid and T cells outside the thymus also express CD3E and TRDC in one study. Can RNA alone separate them from pro-T cells?</li><li>Early lymphoid progenitors of marrow and progenitors of natural killer and innate lymphoid cells may pass both required sets. Which transcripts separate them in atlas data?</li><li>CD7 or TRDC alone may satisfy the T-lineage set in an NK or innate lymphoid progenitor. Would TCF7 or GATA3 help to show T lineage entry?</li></ul></div>
+<h2>What it is</h2>
+<p>T cells begin as blood progenitors that settle in the thymus. A pro-T cell is one that has started on the T cell path but is not yet bound to it<sup><a href="#ref-1">1</a></sup>.</p>
+<p>The members share two traits. They keep progenitor genes such as CD34 and SPINK2<sup><a href="#ref-2">2</a></sup>. They also express the first T lineage genes. CD7 and CD3E mark most such cells inside the thymus<sup><a href="#ref-3">3</a></sup>, and TRDC marks the early thymic cluster<sup><a href="#ref-4">4</a></sup>.</p>
+<p>Commitment ends the stage. Progenitor genes fall, and RAG1, RAG2 and PTCRA rise as the cell prepares to build its receptor<sup><a href="#ref-2">2</a></sup>.</p>
+<h3>Function</h3><p>Gives rise to T cells and keeps some capacity to form other blood cells. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Lineage</b></td><td>A T lineage progenitor before full commitment.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Progenitor genes together with early T cell genes.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A lymphoid progenitor cell of the T cell lineage, with some lineage specific marker expression, but not yet fully committed to the T cell lineage.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>early T-lineage set</b><br><span class="mono">CD7, CD3E, TRDC</span></td><td>Moderate</td><td>Places the progenitor on the T cell path. The most primitive cells have little CD7, so the genes are scored as a set.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-3">[3]</a></span></td></tr><tr><td><b>progenitor set</b><br><span class="mono">CD34, SPINK2</span></td><td>High</td><td>Shows that the cell is still a progenitor. Both genes fall with commitment.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-6">[6]</a> <a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><p class="src">None listed.</p>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">BCL11B</td><td>Low</td><td>Its onset marks commitment to the T lineage, which ends this stage.</td><td><span class="ev"><a href="#claim-7">[7]</a> <a href="#claim-5">[5]</a></span></td></tr><tr><td><b>receptor recombination set</b><br><span class="mono">RAG1, RAG2</span></td><td>Low</td><td>Rises at commitment. Some fetal cells start earlier.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The cells are a very small part of the thymus. Unsorted samples may hold too few to form a cluster. <span class="ev"></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>double negative thymocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002489">CL:0002489</a></h4><p><span class="k">Why</span><br>The later double negative cells of the thymus follow directly and may still carry some CD34.</p><p><span class="k">How it is separated</span><br>They have lost progenitor genes and gained RAG1, RAG2 and PTCRA. <span class="ev"><a href="#claim-5">[5]</a></span></p></div>
+<div class="card"><h4>early lymphoid progenitor <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000936">CL:0000936</a></h4><p><span class="k">Why</span><br>The fetal marrow form expresses CD7, one gene of the early T-lineage set.</p><p><span class="k">How it is separated</span><br>It lies in the marrow, and CD7 alone does not separate it. CD3E and TRDC were measured in thymic cells and not compared with the marrow cell. <span class="ev"><a href="#claim-8">[8]</a> <a href="#claim-4">[4]</a> <a href="#claim-3">[3]</a></span></p></div>
+<div class="card"><h4>pre-natural killer cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000937">CL:0000937</a></h4><p><span class="k">Why</span><br>It is also an early lymphoid cell with CD34.</p><p><span class="k">How it is separated</span><br>ID2, a factor that promotes the natural killer fate, falls early on the T cell path. The two cells were not compared directly. <span class="ev"><a href="#claim-9">[9]</a> <a href="#claim-11">[11]</a></span></p></div>
+<div class="card"><h4>CD34-positive, CD56-positive, CD117-positive common innate lymphoid precursor, human <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001074">CL:0001074</a></h4><p><span class="k">Why</span><br>It is also an early lymphoid cell with CD34.</p><p><span class="k">How it is separated</span><br>The Cell Ontology separates it by CD56. A falling ID2 favours the T cell path. The two cells were not compared directly. <span class="ev"><a href="#claim-10">[10]</a> <a href="#claim-11">[11]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000827.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>thymus</b> <span class=mono>UBERON:0002370</span>: Main site.</li></ul>
+<p><b>Stages.</b> fetal; paediatric; adult</p>
+<p>The thymus shrinks with age, so adult samples hold fewer cells. Early T cell precursor leukaemia can resemble them.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>lymphoid lineage restricted progenitor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000838">CL:0000838</a></li></ul>
+<h3>Subtypes</h3><ul><li>early T lineage precursor <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002425">CL:0002425</a>: The earliest member inside the thymus. It keeps progenitor genes. <span class="ev"><a href="#claim-6">[6]</a></span></li></ul>
+<h3>Synonyms</h3><p>DN1 cell, DN1 thymocyte, pro-T lymphocyte, progenitor T cell, TN1 cell</p>
+<h3>Names used by authors</h3><ul><li>ETP <span class="src">(<a href="#ref-2">He 2023</a>, narrower)</span></li><li>DN_early <span class="src">(<a href="#ref-4">Li 2024</a>, broader)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines the pro-T cell as a T lineage progenitor that is not yet fully committed.<blockquote>“A lymphoid progenitor cell of the T cell lineage, with some lineage specific marker expression, but not yet fully committed to the T cell lineage.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">The thymic cluster that follows the early thymic progenitor still expresses CD34 and SPINK2 with MPO and SPI1.<blockquote>“The T_C1 cluster still retained stem/progenitor features (CD34, SPINK2) and alternative lineage potential (MPO, SPI1)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">The early double-negative cluster of the human thymus is marked by IGLL1, SMIM24 and TRDC.<blockquote>“The DN cells were further divided into the DN_early (IGLL1, SMIM24, TRDC), DN_blast (TOP2A, TYMS), and DN_re (PTCRA, RAG1, RAG2) sub-clusters”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">CD7 and CD3E transcripts are a feature of most specified progenitors inside the thymus.<blockquote>“While their CD7 and CD3E expression resembled features of most intrathymic “specified” cells, their other properties did not”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Later double-negative cells lose progenitor genes and gain RAG1, RAG2 and PTCRA.<blockquote>“The T_C3 cluster further downregulated the expression of stem/progenitor genes and upregulated the expression of TCR rearrangement genes (RAG1, RAG2, and PTCRA)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Early thymic progenitors express CD34, HOPX and HOXA9 with the alternative lineage genes IRF8 and SPI1.<blockquote>“ETP was characterized based on the expression of hematopoietic progenitor genes CD34, HOPX, and HOXA9 and alternative lineage genes (IRF8, SPI1)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">In single human thymic cells, BCL11B comes on at the transition linked to T lineage commitment.<blockquote>“the onset of Bcl11b expression in individual human cells corresponded closely to the phenotypic transition associated with T-cell lineage commitment (CD44+ to CD44− in human)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">In marrow, CD7 transcript is raised in early lymphoid progenitors.<blockquote>“CD7 (refs. ) was upregulated in ELPs, while MME (CD10) and DNTT (TdT) were exclusively expressed in CLPs”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">The Cell Ontology defines the pre-natural killer cell by CD122, CD34 and CD117.<blockquote>“has the phenotype CD122-positive, CD34-positive, and CD117-positive”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-10">The Cell Ontology defines the innate lymphoid precursor by CD34, CD56 and CD117.<blockquote>“An innate lymphoid cell precursor in the human with the phenotype CD34-positive, CD56-positive, CD117-positive.”</blockquote><span class="src">Human evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-11">ID2, which promotes natural killer cell differentiation, falls early in human T cell development.<blockquote>“the expression level of ID2, a TF that promotes NK differentiation sharply declined early in human but not murine cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">He H, Yao Y, Tang L, et al. Front Immunol 2023;14:1240859. <i>Divergent molecular events underlying initial T-cell commitment in human prenatal and postnatal thymus.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37828991/">PMID 37828991</a> · <a href="https://doi.org/10.3389/fimmu.2023.1240859">doi:10.3389/fimmu.2023.1240859</a></li>
+<li id="ref-3">Rothenberg EV. Exp Hematol 2021;95:1-12. <i>Single-cell insights into the hematopoietic generation of T-lymphocyte precursors in mouse and human.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33454362/">PMID 33454362</a> · <a href="https://doi.org/10.1016/j.exphem.2020.12.005">doi:10.1016/j.exphem.2020.12.005</a></li>
+<li id="ref-4">Li Y, Li H, Peng C, et al. Nat Commun 2024;15(1):7784. <i>Unraveling the spatial organization and development of human thymocytes through integration of spatial transcriptomics and single-cell multi-omics profiling.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39237503/">PMID 39237503</a> · <a href="https://doi.org/10.1038/s41467-024-51767-y">doi:10.1038/s41467-024-51767-y</a></li>
+<li id="ref-5">Vilarrasa-Blasi R, Kim S, Korzhenevich J, et al. Nat Genet 2026;58(12):3252-3264. <i>Multi-omics analysis of human bone marrow across fetal and adult stages informs strategies for in vitro B lymphopoiesis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/43126902/">PMID 43126902</a> · <a href="https://doi.org/10.1038/s41588-026-02836-z">doi:10.1038/s41588-026-02836-z</a></li>
+<li id="ref-6">Le J, Park JE, Ha VL, et al. Immunity 2020;52(6):1105-1118.e9. <i>Single-Cell RNA-Seq Mapping of Human Thymopoiesis Reveals Lineage Specification Trajectories and a Commitment Spectrum in T Cell Development.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32553173/">PMID 32553173</a> · <a href="https://doi.org/10.1016/j.immuni.2020.05.010">doi:10.1016/j.immuni.2020.05.010</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Added four look-alikes and BCL11B as an excluding gene, and named the stage in claim c2.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>MNP (CL:0000113) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / MNP</p>
+<h1>mononuclear phagocyte</h1>
+<div class="chips"><span class="chip id">CL:0000113</span><span class="chip">Also called MNP</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">An immune cell with a single nucleus that engulfs particles, microbes and dead cells. The group covers monocytes, macrophages and dendritic cells.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Do plasmacytoid dendritic cells and microglia pass the required set in atlas data?</li><li>Would a set with TYROBP and FCER1G be more robust than PTPRC as the leukocyte gate?</li></ul></div>
+<h2>What it is</h2>
+<p>Phagocytes are cells that engulf material. The mononuclear phagocytes are those with one nucleus<sup><a href="#ref-1">1</a></sup>. In human studies the name covers monocytes, macrophages and dendritic cells<sup><a href="#ref-2">2</a></sup>. They watch over tissues for infection and help to keep them healthy<sup><a href="#ref-3">3</a></sup>.</p>
+<p>The members differ in many genes but share a core. Across human tumours and tissues they were positive for LYZ, AIF1 and HLA-DRA<sup><a href="#ref-4">4</a></sup>. Neutrophils are phagocytes too, but they are marked by genes such as CXCR2<sup><a href="#ref-4">4</a></sup>.</p>
+<h3>Function</h3><p>Fights microbes, helps to maintain tissues and regulates immune responses. <span class="ev"><a href="#claim-2">[2]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Morphology</b></td><td>A phagocyte with a single nucleus.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Shared LYZ, AIF1 and HLA-DRA expression.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A vertebrate phagocyte with a single nucleus.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>mononuclear phagocyte set</b><br><span class="mono">LYZ, AIF1</span></td><td>High</td><td>Both genes marked mononuclear phagocytes in a large human compendium. They are scored as a set because the level of LYZ varies between members.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">PTPRC</td><td>Moderate</td><td>Encodes CD45 and marks immune cells. It keeps out epithelial cells that make lysozyme.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">HLA-DRA</td><td>High</td><td>MHC class II gene shared by the group. B cells express HLA-DR as well, so it is not required.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr><tr><td class="gene">CST3</td><td>High</td><td>Used with LYZ to label myeloid cells. Many tissue cells express it, so it supports the call only inside the immune compartment.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>neutrophil set</b><br><span class="mono">CXCR2, FCGR3B</span></td><td>Low</td><td>Neutrophil genes. Neutrophils are phagocytes too. The two are scored as a set because neutrophils yield few transcripts and one gene can be missed.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-6">[6]</a></span></td></tr><tr><td><b>T and B lineage set</b><br><span class="mono">CD3D, CD3E, CD79A</span></td><td>Absent</td><td>Marks T cells and B cells.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>LYZ is abundant and easy to detect. Its RNA also spreads into other droplets, so a few reads are weak evidence. PTPRC is less abundant and can be missed in shallow data. Plasmacytoid dendritic cells may score low on this set. <span class="ev"><a href="#claim-3">[3]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>neutrophil <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000775">CL:0000775</a></h4><p><span class="k">Why</span><br>It is also a phagocyte of the myeloid lineage, and it may express some of the same myeloid genes.</p><p><span class="k">How it is separated</span><br>Neutrophils were marked by CXCR2 and FCGR3B. Mononuclear phagocytes were positive for HLA-DRA. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-6">[6]</a></span></p></div>
+<div class="card"><h4>granulocyte monocyte progenitor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000557">CL:0000557</a></h4><p><span class="k">Why</span><br>It is a precursor of monocytes, and LYZ was expressed by a neutrophil and myeloid progenitor of fetal liver.</p><p><span class="k">How it is separated</span><br>The progenitor expresses CD34 and SPINK2 together with granule genes such as MPO and ELANE. <span class="ev"><a href="#claim-7">[7]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000113.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>blood</b> <span class=mono>UBERON:0000178</span>: Monocytes and circulating dendritic cells.</li><li><b>spleen</b> <span class=mono>UBERON:0002106</span>: Sampled by <a href="#ref-3">Domínguez Conde 2022</a>.</li><li><b>lung</b> <span class=mono>UBERON:0002048</span>: Sampled by <a href="#ref-3">Domínguez Conde 2022</a>.</li><li><b>liver</b> <span class=mono>UBERON:0002107</span>: Sampled by <a href="#ref-3">Domínguez Conde 2022</a>.</li><li><b>lymph node</b> <span class=mono>UBERON:0000029</span></li><li><b>brain</b> <span class=mono>UBERON:0000955</span>: Microglia.</li></ul>
+<p><b>Stages.</b> fetal; paediatric; adult</p>
+<p>Present in almost every tissue and enriched in inflamed tissue and tumours. A finer child term is preferred where the data allow it.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>phagocyte (sensu Vertebrata) <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000518">CL:0000518</a></li><li>mononuclear leukocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000842">CL:0000842</a></li></ul>
+<h3>Subtypes</h3><ul><li>cycling mononuclear phagocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033078">CL:4033078</a> <span class="ev"></span></li><li>dendritic cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000451">CL:0000451</a> <span class="ev"><a href="#claim-2">[2]</a></span></li><li>macrophage <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000235">CL:0000235</a> <span class="ev"><a href="#claim-2">[2]</a></span></li><li>monocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000576">CL:0000576</a> <span class="ev"><a href="#claim-2">[2]</a></span></li></ul>
+<h3>Names used by authors</h3><ul><li>mononuclear phagocytes (MNPs) <span class="src">(<a href="#ref-2">Mulder 2021</a>, exact)</span></li><li>mononuclear phagocytes <span class="src">(<a href="#ref-3">Domínguez Conde 2022</a>, exact)</span></li><li>mononuclear phagocytes <span class="src">(<a href="#ref-4">Guimarães 2024</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">A mononuclear phagocyte is a phagocyte with one nucleus.<blockquote>“A vertebrate phagocyte with a single nucleus.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">The group is made of dendritic cells, monocytes and macrophages, with antimicrobial, homeostatic and regulatory functions.<blockquote>“Mononuclear phagocytes (MNPs) encompass dendritic cells, monocytes, and macrophages (MoMac), which exhibit antimicrobial, homeostatic, and immunoregulatory functions.”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Mononuclear phagocytes in human tumours and tissues were positive for LYZ, AIF1 and HLA-DRA, and neutrophils were marked by CXCR2.<blockquote>“mononuclear phagocytes (n = 51,687), positive for LYZ, AIF1, and HLA-DRA, were the majority. Other populations, such as neutrophils, marked by CXCR2 and ICAM1”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Canonical genes separate T cells, B cells, natural killer cells and myeloid cells in human breast tissue.<blockquote>“T cells (CD3D, CD3E, CD3G, CD40, CD40LG, CD8A, and CD8B), B cells (CD79A, CD79B, MS4A1, and CD19), NK cells (GNLY, NKG7, TYROBP, and PRF1), and myeloid cells (CST3 and LYZ)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Immune cells of human liver tumours were positive for PTPRC in single-cell data.<blockquote>“immune cells were PTPRC+, as expected”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">FCGR3B, CSF3R, CXCR2 and G0S2 mark neutrophils in a human lung atlas, and these cells have few mRNA counts.<blockquote>“the neutrophil cluster (FCGR3B, CSF3R, CXCR2, and G0S2) comprised 8,468 cells with overt low mRNA counts”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">A fetal liver progenitor of the neutrophil and myeloid lineages expresses CD34, SPINK2, AZU1, PRTN3, ELANE, MPO and LYZ.<blockquote>“a neutrophil-myeloid progenitor expressing CD34, SPINK2, AZU1, PRTN3, ELANE, MPO and LYZ”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Mulder K, Patel AA, Kong WT, et al. Immunity 2021;54(8):1883-1900.e5. <i>Cross-tissue single-cell landscape of human monocytes and macrophages in health and disease.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34331874/">PMID 34331874</a> · <a href="https://doi.org/10.1016/j.immuni.2021.07.007">doi:10.1016/j.immuni.2021.07.007</a></li>
+<li id="ref-3">Domínguez Conde C, Xu C, Jarvis LB, et al. Science 2022;376(6594):eabl5197. <i>Cross-tissue immune cell analysis reveals tissue-specific features in humans.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35549406/">PMID 35549406</a> · <a href="https://doi.org/10.1126/science.abl5197">doi:10.1126/science.abl5197</a></li>
+<li id="ref-4">Guimarães GR, Maklouf GR, Teixeira CE, et al. Nat Commun 2024;15(1):5694. <i>Single-cell resolution characterization of myeloid-derived cell states with implication in cancer outcome.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38972873/">PMID 38972873</a> · <a href="https://doi.org/10.1038/s41467-024-49916-4">doi:10.1038/s41467-024-49916-4</a></li>
+<li id="ref-5">Ding S, Qiao N, Zhu Q, et al. Cancer Commun (Lond) 2023;43(6):661-684. <i>Single-cell atlas reveals a distinct immune profile fostered by T cell-B cell crosstalk in triple negative breast cancer.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37158690/">PMID 37158690</a> · <a href="https://doi.org/10.1002/cac2.12429">doi:10.1002/cac2.12429</a></li>
+<li id="ref-6">Sun Y, Wu L, Zhong Y, et al. Cell 2021;184(2):404-421.e16. <i>Single-cell landscape of the ecosystem in early-relapse hepatocellular carcinoma.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33357445/">PMID 33357445</a> · <a href="https://doi.org/10.1016/j.cell.2020.11.041">doi:10.1016/j.cell.2020.11.041</a></li>
+<li id="ref-7">Salcher S, Sturm G, Horvath L, et al. Cancer Cell 2022;40(12):1503-1520.e8. <i>High-resolution single-cell atlas reveals diversity and plasticity of tissue-resident neutrophils in non-small cell lung cancer.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36368318/">PMID 36368318</a> · <a href="https://doi.org/10.1016/j.ccell.2022.10.008">doi:10.1016/j.ccell.2022.10.008</a></li>
+<li id="ref-8">Popescu DM, Botting RA, Stephenson E, et al. Nature 2019;574(7778):365-371. <i>Decoding human fetal liver haematopoiesis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31597962/">PMID 31597962</a> · <a href="https://doi.org/10.1038/s41586-019-1652-y">doi:10.1038/s41586-019-1652-y</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied the review by adding FCGR3B to the neutrophil exclusion and the granulocyte monocyte progenitor as a look-alike.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

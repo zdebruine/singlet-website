@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>ionocyte (CL:0005006) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / ionocyte</p>
+<h1>ionocyte</h1>
+<div class="chips"><span class="chip id">CL:0005006</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A rare epithelial cell that controls the salt balance and acidity of the fluid on an epithelial surface. It is packed with mitochondria and with pumps that move ions. It occurs in airways, glands and several other organs.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Should the Cell Ontology place renal intercalated cells and epididymal clear cells under ionocyte, as one cross-organ study proposes?</li><li>The comparison selected its cells by FOXI1 expression, so FOXI1 as a shared marker is partly circular.</li><li>No source read here measured the shared set in human salivary ionocytes beyond FOXI1.</li><li>The Cell Ontology definition says ionocytes of amniotes are in the renal system, but its human child term is in the lung.</li><li>The proton pump genes are also expressed by other acid-secreting cells and some macrophages. Should FOXI1 or TFCP2L1 be needed for the set to count?</li></ul></div>
+<h2>What it is</h2>
+<p>An ionocyte is an epithelial cell specialised for moving ions, with many mitochondria and ion transporters<sup><a href="#ref-1">1</a></sup>. In people, such cells were compared across kidney, airway, epididymis, thymus and skin. They share the regulators FOXI1 and TFCP2L1 and parts of a proton pump, such as ATP6V1B1 and ATP6V0A4<sup><a href="#ref-2">2</a></sup>. In the airway, ionocytes also express ASCL3 and CFTR, the gene mutated in cystic fibrosis<sup><a href="#ref-3">3</a></sup>.</p>
+<p>Names differ between organs. The intercalated cell of the kidney has the same programme<sup><a href="#ref-2">2</a></sup>, but the Cell Ontology files it as a separate kidney type.</p>
+<h3>Function</h3><p>Moves ions across an epithelium, which helps set the volume, thickness and acidity of the fluid on its surface. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Function</b></td><td>Defined by its role in salt and fluid balance.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Morphology</b></td><td>Many mitochondria.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>A shared gene set was found in five human organs.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>Specialized epithelial cells involved in the maintenance of osmotic homeostasis. They are characterized by abundant mitochondria and ion transporters. In amniotes, they are present in the renal system. In freshwater fish, ionocytes in the skin and gills help maintain osmotic homeostasis by absorbing salt from the external environment.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>ionocyte regulator and proton pump set</b><br><span class="mono">FOXI1, TFCP2L1, ATP6V1B1, ATP6V0A4</span></td><td>High</td><td>All four were among the markers shared by ionocytes of five human organs. A set is used because FOXI1 and TFCP2L1 are transcription factors and can be missed in single cells.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">CFTR</td><td>High</td><td>Enriched in human airway ionocytes, which have the highest level. It is not exclusive to them, because secretory and basal cells also express it. Not established here for every organ.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-8">[8]</a> <a href="#claim-9">[9]</a></span></td></tr><tr><td class="gene">ASCL3</td><td>Moderate</td><td>Specific to ionocytes among human airway cells. Not shown here for other organs.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr><tr><td class="gene">BSND</td><td>High</td><td>Listed among the markers of the mature human airway ionocyte. Not shown here for other organs.</td><td><span class="ev"><a href="#claim-10">[10]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">POU2F3</td><td>Low</td><td>Marks tuft cells, another rare type of the same airway epithelium.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Ionocytes are rare. They made up under one percent of cells in combined human airway data. Small samples may contain none. <span class="ev"><a href="#claim-5">[5]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>renal intercalated cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0005010">CL:0005010</a></h4><p><span class="k">Why</span><br>It expresses FOXI1 and the same proton pump genes, and one cross-organ study calls it an ionocyte.</p><p><span class="k">How it is separated</span><br>The shared set does not separate the two. The tissue of origin does. The Cell Ontology places the intercalated cell among kidney cells. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-6">[6]</a></span></p></div>
+<div class="card"><h4>tuft cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002204">CL:0002204</a></h4><p><span class="k">Why</span><br>Both are rare cells of the airway epithelium and can fall into one small cluster.</p><p><span class="k">How it is separated</span><br>Tuft cells express POU2F3. FOXI1 alone is not enough, because some POU2F3-positive airway cells express it. Those cells lack BSND, CFTR and ATP6V1B1. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-10">[10]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0005006.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>bronchus</b> <span class=mono>UBERON:0002185</span>: Pulmonary ionocyte.</li><li><b>trachea</b> <span class=mono>UBERON:0003126</span>: Pulmonary ionocyte.</li><li><b>saliva-secreting gland</b> <span class=mono>UBERON:0001044</span>: The Cell Ontology has a separate term, ionocyte of salivary gland (CL:0020065).</li><li><b>epididymis</b> <span class=mono>UBERON:0001301</span>: Called clear cells in older work.</li><li><b>thymus</b> <span class=mono>UBERON:0002370</span>: Rare.</li><li><b>skin of body</b> <span class=mono>UBERON:0002097</span></li></ul>
+<p><b>Stages.</b> adult</p>
+<p>Kidney intercalated cells share the programme and will probably also score.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>epithelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000066">CL:0000066</a></li></ul>
+<h3>Subtypes</h3><ul><li>pulmonary ionocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0017000">CL:0017000</a>: Expresses FOXI1, ASCL3 and CFTR. <span class="ev"><a href="#claim-3">[3]</a></span></li><li>ionocyte of salivary gland <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0020065">CL:0020065</a>: Expresses CFTR and FOXI1. <span class="ev"><a href="#claim-11">[11]</a></span></li><li>thymus ionocyte <span class="chip">proposed</span>: FOXI1-positive cells of human thymus. No Cell Ontology term. <span class="ev"><a href="#claim-7">[7]</a></span></li><li>skin ionocyte <span class="chip">proposed</span>: FOXI1-positive cells of human skin. May overlap the clear cell of eccrine sweat gland (CL:0002146). <span class="ev"><a href="#claim-7">[7]</a></span></li><li>epididymis ionocyte <span class="chip">proposed</span>: Also called the clear cell of the epididymis. <span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-7">[7]</a></span></li></ul>
+<h3>Names used by authors</h3><ul><li>ionocytes <span class="src">(<a href="#ref-2">Pou Casellas 2023</a>, broader)</span></li><li>pulmonary ionocyte <span class="src">(<a href="#ref-3">Montoro 2018</a>, narrower)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines ionocytes by their role in salt balance, their mitochondria and their ion transporters.<blockquote>“Specialized epithelial cells involved in the maintenance of osmotic homeostasis. They are characterized by abundant mitochondria and ion transporters.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Ionocytes of five human organs share FOXI1, TFCP2L1 and proton pump transcripts.<blockquote>“The 30 markers commonly shared among all ionocytes included several transcriptional regulators (e.g., calmodulin binding transcription activator 1 (CAMTA1), FOXI1, peroxisome proliferator-activated receptor gamma coactivator 1 alpha (PPARGC1A), and transcription factor CP2-like 1 (TFCP2L1)); membrane ATPases such as ATP6V0A4, ATP6V0B, and ATP6V1B1”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Human airway ionocytes specifically express FOXI1, ASCL3 and CFTR.<blockquote>“Human ionocytes comprise 0.5–1.5% of epithelial cells along the conducting airways (Supplementary Table 10) and specifically express FOXI1, ASCL3 and CFTR”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">In human trachea FOXI1 marks ionocytes and POU2F3 marks tuft cells.<blockquote>“low abundance clusters containing cells expressing markers diagnostic for pulmonary neuroendocrine cells (PNECs and ASCL1), ionocytes (FOXI1), or tuft cells (POU2F3)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Ionocytes were under one percent of cells in combined human airway data.<blockquote>“yielded a total of 91,226 cells, including 472 ionocytes (0.73%) defined by the expression of FOXI1”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Similar cells carry other names in kidney, inner ear and epididymis.<blockquote>“Similar cells exist in multiple other organs and have received various names, including intercalated cell in the kidney, mitochondria-rich cell in the inner ear, clear cell in the epididymis, and ionocyte in the salivary gland.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">The human comparison covered five organs.<blockquote>“profiling a total of five human organs: kidneys, airway, epididymis, thymus, and skin”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Secretory cells hold most of the CFTR expression in normal human airway surface epithelium, followed by basal cells.<blockquote>“scRNA-seq identified secretory cells as dominating CFTR expression in normal human large and, particularly, small airway superficial epithelia, followed by basal cells.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Human airway ionocytes have the highest CFTR level but are rare.<blockquote>“Ionocytes expressed the highest CFTR levels but were rare, whereas the expression in ciliated cells was infrequent and low.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">Human POU2F3-positive tuft-like cells express FOXI1 but not the markers of mature ionocytes, which include BSND, CFTR and ATP6V1B1.<blockquote>“The POU2F3+ “tuft-like” cells express both ionocyte (FOXI1) and tuft cell (POU2F3, ASCL2) TFs (Fig. 2C), and do not express markers of mature tuft cells (TRPM5, GNG13, RGS13, TAS1R1, GNAT3, IL25), ionocytes (BSND, CFTR, ATP6V0D2, ATP6V1B1, CLCNKA, CLCNKB)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">Ionocytes of human salivary gland were identified by CFTR and FOXI1.<blockquote>“Ionocytes (CFTR and FOXI1) were found in the SG in higher proportion than reports from the lung”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Pou Casellas C, Pleguezuelos-Manzano C, Rookmaaker MB, et al. Sci Rep 2023;13(1):3516. <i>Transcriptomic profile comparison reveals conservation of ionocytes across multiple organs.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36864051/">PMID 36864051</a> · <a href="https://doi.org/10.1038/s41598-023-30603-1">doi:10.1038/s41598-023-30603-1</a></li>
+<li id="ref-3">Montoro DT, Haber AL, Biton M, et al. Nature 2018;560(7718):319-324. <i>A revised airway epithelial hierarchy includes CFTR-expressing ionocytes.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/30069044/">PMID 30069044</a> · <a href="https://doi.org/10.1038/s41586-018-0393-7">doi:10.1038/s41586-018-0393-7</a></li>
+<li id="ref-4">Goldfarbmuren KC, Jackson ND, Sajuthi SP, et al. Nat Commun 2020;11(1):2485. <i>Dissecting the cellular specificity of smoking effects and reconstructing lineages in the human airway epithelium.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32427931/">PMID 32427931</a> · <a href="https://doi.org/10.1038/s41467-020-16239-z">doi:10.1038/s41467-020-16239-z</a></li>
+<li id="ref-5">Okuda K, Dang H, Kobayashi Y, et al. Am J Respir Crit Care Med 2021;203(10):1275-1289. <i>Secretory Cells Dominate Airway CFTR Expression and Function in Human Airway Superficial Epithelia.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33321047/">PMID 33321047</a> · <a href="https://doi.org/10.1164/rccm.202008-3198oc">doi:10.1164/rccm.202008-3198oc</a></li>
+<li id="ref-6">Shah VS, Waghray A, Lin B, et al. Nat Commun 2025;16(1):5180. <i>Single cell profiling of human airway identifies tuft-ionocyte progenitor cells displaying cytokine-dependent differentiation bias in vitro.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/40467553/">PMID 40467553</a> · <a href="https://doi.org/10.1038/s41467-025-60441-w">doi:10.1038/s41467-025-60441-w</a></li>
+<li id="ref-7">Huang N, Pérez P, Kato T, et al. Nat Med 2021;27(5):892-903. <i>SARS-CoV-2 infection of the oral cavity and saliva.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33767405/">PMID 33767405</a> · <a href="https://doi.org/10.1038/s41591-021-01296-8">doi:10.1038/s41591-021-01296-8</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Reworded CFTR as enriched, added BSND and the salivary gland subtype, and sharpened the tuft cell rule after review.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

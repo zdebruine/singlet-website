@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>endothelial cell of vascular tree (CL:0002139) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / endothelial cell of vascular tree</p>
+<h1>endothelial cell of vascular tree</h1>
+<div class="chips"><span class="chip id">CL:0002139</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">The cell that lines any blood vessel or lymphatic vessel. All members share a small set of genes, led by PECAM1 and CDH5.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>The shared set was checked in lung and intestine. Does it hold in liver sinusoids, where PECAM1 may be lower?</li><li>The Cell Ontology comment lists CD34 and TAL1 as markers. Are their transcripts reliable in lymphatic cells?</li><li>Megakaryocytes and platelets are said to express PECAM1, ERG and CLDN5 but not CDH5. No passage read here shows this. How much of the core set do they meet in atlas data?</li><li>What are the detection rates of the shared genes in droplet data?</li></ul></div>
+<h2>What it is</h2>
+<p>The vascular tree is the whole network of vessels that carry blood and lymph. This term covers every endothelial cell that lines them<sup><a href="#ref-1">1</a></sup>.</p>
+<p>The members differ by vessel type and by organ, but they share a small set of genes. PECAM1 and CDH5 were found in arterial, venous and lymphatic cells of the human intestine<sup><a href="#ref-2">2</a></sup>. The lung atlas used the same two genes with CLDN5 and ERG, again for blood and lymphatic vessels<sup><a href="#ref-3">3</a></sup>.</p>
+<p>PECAM1 alone is not enough, because some immune cells also express it<sup><a href="#ref-4">4</a></sup>. Lymphatic cells add PROX1 to the shared set.</p>
+<h3>Function</h3><p>Lines the vessels that carry blood and lymph. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Location</b></td><td>Defined by lining blood or lymphatic vessels.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Blood and lymphatic endothelium share a set of transcripts.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>An endothelial cell of the vascular tree, which includes blood vessels and lymphatic vessels.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>pan-endothelial set</b><br><span class="mono">PECAM1, CDH5, CLDN5, ERG</span></td><td>High</td><td>Identifies both blood and lymphatic endothelial cells in human tissue. The genes are scored as a set because any one can be missed in a single cell.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>shared endothelial receptor and regulator set</b><br><span class="mono">TIE1, CALCRL, RAMP2, SOX18</span></td><td>Moderate</td><td>Expressed in all endothelial cells of human lung, including lymphatic cells.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><p class="src">None listed.</p>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>PECAM1, CDH5 and CLDN5 were found in every endothelial population of the human lung. PECAM1 also appears in some immune cells, so it should not be used alone. <span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-6">[6]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>megakaryocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000556">CL:0000556</a></h4><p><span class="k">Why</span><br>PECAM1 is also detected in some immune populations, so a blood-lineage cell can meet part of the core set.</p><p><span class="k">How it is separated</span><br>Megakaryocytes of human marrow have high PF4, ITGA2B, GP1BA and ITGB3. <span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-7">[7]</a></span></p></div>
+<div class="card"><h4>endocardial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002350">CL:0002350</a></h4><p><span class="k">Why</span><br>It is an endothelial cell that lines the heart chambers and not a vessel. Endothelial cells of the heart share PECAM1 and CDH5.</p><p><span class="k">How it is separated</span><br>The core genes do not separate them. NPR3 and HAPLN1 mark endocardial cells of the fetal heart. <span class="ev"><a href="#claim-8">[8]</a> <a href="#claim-9">[9]</a></span></p></div>
+<div class="card"><h4>hemogenic endothelial cell</h4><p><span class="k">Why</span><br>It is an embryonic endothelial cell that makes blood, and it expresses CDH5 and ERG.</p><p><span class="k">How it is separated</span><br>It adds RUNX1, MYB and ANGPT1. <span class="ev"><a href="#claim-10">[10]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0002139.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>blood vessel</b> <span class=mono>UBERON:0001981</span>: A main site.</li><li><b>lymphatic vessel</b> <span class=mono>UBERON:0001473</span>: A main site.</li><li><b>lung</b> <span class=mono>UBERON:0002048</span>: Both blood and lymphatic cells were described.</li><li><b>intestine</b> <span class=mono>UBERON:0000160</span>: Both blood and lymphatic cells were described.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>Expected in almost every solid tissue.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>endothelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000115">CL:0000115</a></li></ul>
+<h3>Subtypes</h3><ul><li>blood vessel endothelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000071">CL:0000071</a>: Includes arterial and venous cells, which carry different genes. <span class="ev"><a href="#claim-2">[2]</a></span></li><li>endothelial cell of lymphatic vessel <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002138">CL:0002138</a>: Adds PROX1, LYVE1 and CCL21 to the shared set. <span class="ev"><a href="#claim-2">[2]</a></span></li><li>lung endothelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:1001567">CL:1001567</a> <span class="ev"></span></li></ul>
+<h3>Synonyms</h3><p>cubodial endothelial cell of vascular tree, vascular endothelial cell</p>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology includes the endothelium of blood vessels and of lymphatic vessels.<blockquote>“An endothelial cell of the vascular tree, which includes blood vessels and lymphatic vessels.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">In human intestine, cells with PECAM1 and CDH5 were divided into arterial, venous and lymphatic endothelium.<blockquote>“(PECAM1, CDH5) were subdivided into arterial (GJA4, HEY1, HEY2, EFNB2), venous (ACKR1, VWF) and lymphatic endothelium (PROX1, LYVE1, CCL21)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Endothelial cells of human lung were identified by PECAM1, CDH5, CLDN5 and ERG.<blockquote>“based on the canonical endothelial markers PECAM1 (CD31), CDH5 (VE-cadherin), CLDN5, and ERG”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">All lung endothelial cells of human and mouse express ERG, SOX18, TIE1, CALCRL and RAMP2.<blockquote>“All ECs from both species express the transcription factor ERG/Erg and SOX18/Sox18, angiopoietin receptor TIE1/Tie1, and the adrenomedullin receptor subunits CALCRL/Calcrl and RAMP2/Ramp2.”</blockquote><span class="src">Human and mouse evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">PECAM1 is also detected in some immune cells.<blockquote>“ECs were defined by expression of CDH5, VWF and PECAM1, the latter also being detected in selected immune populations.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">PECAM1, CDH5 and CLDN5 are expressed in all endothelial populations of human and mouse lung.<blockquote>“Conserved marker genes expressed in all EC populations included canonical markers PECAM1/Pecam1, CDH5/Cdh5, and CLDN5/Cldn5”</blockquote><span class="src">Human and mouse evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">PF4, ITGA2B, GP1BA and ITGB3 transcripts are high in megakaryocytes sorted from adult human marrow.<blockquote>“PF4 (platelet factor 4), ITGA2B (CD41), GP1BA (CD42b), and ITGB3 (CD61), well‐established markers for MKs, were highly expressed in these subpopulations”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">PECAM1, CDH5 and VWF identify the endothelial cells of the adult human heart.<blockquote>“Endothelial cells, identified by pan-EC markers PECAM1, CDH5 and VWF, comprise 10 populations”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">NPR3 and HAPLN1 are selective for isolated human fetal endocardial cells.<blockquote>“endocardial markers, NPR3 and HAPLN1 were selectively expressed in human heart endocardial cells compared to coronary ECs or aortic ECs”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">Hemogenic endothelial cells of the human embryo express RUNX1, MYB, ANGPT1 and the endothelial genes CDH5, SOX7 and ERG.<blockquote>“the HEC cluster, exhibiting a feature of expressing RUNX1, MYB, ANGPT1 as well as endothelial genes CDH5, SOX7 and ERG (Fig. 2i), without apparent expression of hematopoietic surface markers SPN and PTPRC”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Elmentaite R, Kumasaka N, Roberts K, et al. Nature 2021;597(7875):250-255. <i>Cells of the human intestinal tract mapped across space and time.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34497389/">PMID 34497389</a> · <a href="https://doi.org/10.1038/s41586-021-03852-1">doi:10.1038/s41586-021-03852-1</a></li>
+<li id="ref-3">Schupp JC, Adams TS, Cosme C, et al. Circulation 2021;144(4):286-302. <i>Integrated Single-Cell Atlas of Endothelial Cells of the Human Lung.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34030460/">PMID 34030460</a> · <a href="https://doi.org/10.1161/circulationaha.120.052318">doi:10.1161/circulationaha.120.052318</a></li>
+<li id="ref-4">Barnett SN, Cujba AM, Yang L, et al. Nat Med 2024;30(12):3468-3481. <i>An organotypic atlas of human vascular cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39566559/">PMID 39566559</a> · <a href="https://doi.org/10.1038/s41591-024-03376-x">doi:10.1038/s41591-024-03376-x</a></li>
+<li id="ref-5">Liu C, Wu D, Xia M, et al. Adv Sci (Weinh) 2021;8(15):e2100921. <i>Characterization of Cellular Heterogeneity and an Immune Subpopulation of Human Megakaryocytes.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34042332/">PMID 34042332</a> · <a href="https://doi.org/10.1002/advs.202100921">doi:10.1002/advs.202100921</a></li>
+<li id="ref-6">Litviňuková M, Talavera-López C, Maatz H, et al. Nature 2020;588(7838):466-472. <i>Cells of the adult human heart.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32971526/">PMID 32971526</a> · <a href="https://doi.org/10.1038/s41586-020-2797-4">doi:10.1038/s41586-020-2797-4</a></li>
+<li id="ref-7">Miao Y, Tian L, Martin M, et al. Cell Stem Cell 2020;27(4):574-589.e8. <i>Intrinsic Endocardial Defects Contribute to Hypoplastic Left Heart Syndrome.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32810435/">PMID 32810435</a> · <a href="https://doi.org/10.1016/j.stem.2020.07.015">doi:10.1016/j.stem.2020.07.015</a></li>
+<li id="ref-8">Zeng Y, He J, Bai Z, et al. Cell Res 2019;29(11):881-894. <i>Tracing the first hematopoietic stem cell generation in human embryo by single-cell RNA sequencing.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31501518/">PMID 31501518</a> · <a href="https://doi.org/10.1038/s41422-019-0228-6">doi:10.1038/s41422-019-0228-6</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Added three look-alikes and replaced an unsupported detection statement with a cited one, after review.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

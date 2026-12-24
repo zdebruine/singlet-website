@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>osteocyte (CL:0000137) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / osteocyte</p>
+<h1>osteocyte</h1>
+<div class="chips"><span class="chip id">CL:0000137</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.0</span></div>
+<p class="lead">The osteocyte is a former osteoblast that has become buried in the bone it made. It sits in a small cavity and joins its neighbours through thin processes. It senses the state of the bone and controls the cells that build and remove it.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>No human single-cell or single-nucleus cluster of osteocytes was confirmed in the sources read. The core rests on targeted assays.</li><li>How often is SOST detected in single human osteocytes?</li><li>The cells isolated from human bone were assayed as a population, so some transcripts may come from other cells.</li><li>Cementocytes of the tooth are a child term and may share the full set.</li><li>DMP1, PHEX and MEPE transcripts can also be present in late, mineralizing osteoblasts. Can a cell pass the required set without SOST, and should SOST carry more weight?</li><li>The MEPE contrast with osteoblasts rests on protein staining. Does it hold for transcript?</li><li>Should an osteoblast-high, osteocyte-low gene be sought as an excluding feature, since the excluding list is empty?</li></ul></div>
+<h2>What it is</h2>
+<p>Osteocytes are by far the most common cells of adult bone<sup><a href="#ref-1">1</a></sup>. Each one began as an osteoblast. It was walled in by matrix, grew long thin processes and joined a network that runs through the bone<sup><a href="#ref-2">2</a></sup>.</p>
+<p>The network controls remodeling. Osteocytes signal to the cells that build bone and to the cells that remove it<sup><a href="#ref-1">1</a></sup>. One signal is sclerostin, the product of SOST. It slows bone formation. In human bone, sclerostin protein is seen in osteocytes and not in osteoblasts or lining cells<sup><a href="#ref-3">3</a></sup>.</p>
+<p>Human transcript evidence comes from cells released by serial digestion and from cleaned bone fragments. Both carry SOST and DMP1, and the released cells also carry PHEX and MEPE<sup><a href="#ref-4">4</a>,<a href="#ref-5">5</a></sup>. Single-cell evidence is thin. The cells are locked in mineral, and studies of human bone can miss them altogether<sup><a href="#ref-6">6</a></sup>.</p>
+<h3>Function</h3><p>Controls bone building and bone removal, and acts on distant organs through hormones. <span class="ev"><a href="#claim-7">[7]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Location</b></td><td>Defined by being embedded in bone matrix.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Morphology</b></td><td>Lies in a lacuna and has long processes.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Targeted transcript assays of human cells and bone fragments, not single-cell clusters.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A mature osteoblast that has become embedded in the bone matrix. They occupy a small cavity, called lacuna, in the matrix and are connected to adjacent osteocytes via protoplasmic projections called canaliculi.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>osteocyte set</b><br><span class="mono">SOST, DMP1, PHEX, MEPE</span></td><td>High</td><td>The transcripts measured in cells released from human trabecular bone. They are scored as a set because no human single-cell study read here shows how reliably each one is detected.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">SOST</td><td>High</td><td>The most specific member of the set in human bone. A newly embedded osteocyte may lack it.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">PDPN</td><td>Moderate</td><td>Reported as E11 in human osteocytes. It marks the embedding stage. Lymphatic endothelium and some fibroblasts also express it.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-11">[11]</a></span></td></tr><tr><td class="gene">FGF23</td><td>Low</td><td>Phosphate hormone. Its transcript rose after vitamin D treatment. The resting level is not given, so absence means little.</td><td><span class="ev"><a href="#claim-9">[9]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><p class="src">None listed.</p>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Osteocytes are the most common bone cells but are locked in mineralized matrix. Standard digestion of bone releases few of them, and marrow samples should hold none. Decalcified tissue or cleaned bone fragments are needed. No marker here has been tested for dropout in human single-cell data. <span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-8">[8]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>osteoblast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000062">CL:0000062</a></h4><p><span class="k">Why</span><br>It is the direct precursor, and the change between them is gradual.</p><p><span class="k">How it is separated</span><br>Osteoblasts lack sclerostin and have little MEPE protein. Osteocytes express SOST and MEPE. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-5">[5]</a></span></p></div>
+<div class="card"><h4>odontoblast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000060">CL:0000060</a></h4><p><span class="k">Why</span><br>It is a mineral-forming cell of the tooth and expresses DMP1.</p><p><span class="k">How it is separated</span><br>DMP1 does not separate the two. SOST and the tissue of origin are the best guides, but no direct human comparison was found. <span class="ev"><a href="#claim-10">[10]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000137.yaml</span>, version 0.1.0.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>bone tissue</b> <span class=mono>UBERON:0002481</span>: The defining site, in both dense and spongy bone.</li><li><b>bone element</b> <span class=mono>UBERON:0001474</span></li><li><b>femur</b> <span class=mono>UBERON:0000981</span>: Source of many surgical samples.</li></ul>
+<p><b>Stages.</b> child; adult</p>
+<p>Sclerostin protein was seen in osteocytes of children and adults (<a href="#ref-3">van Bezooijen 2004</a>).</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>bone cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001035">CL:0001035</a></li><li>connective tissue cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002320">CL:0002320</a></li></ul>
+<h3>Subtypes</h3><ul><li>osteoid osteocyte <span class="chip">proposed</span>: The early cell that is still being embedded. Podoplanin marks it. The marker evidence is mainly from rodents. <span class="ev"><a href="#claim-11">[11]</a></span></li></ul>
+<h3>Synonyms</h3><p>bone cell</p>
+<h3>Names used by authors</h3><ul><li>osteocytes <span class="src">(<a href="#ref-4">Prideaux 2016</a>, exact)</span></li><li>osteoid osteocyte <span class="src">(<a href="#ref-1">Bonewald LF. J Bone Miner Res 2011;26(2):229-238. 2011</a>, narrower)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">An osteocyte is a mature osteoblast embedded in bone matrix. It sits in a lacuna and is joined to its neighbours by processes.<blockquote>“A mature osteoblast that has become embedded in the bone matrix. They occupy a small cavity, called lacuna, in the matrix and are connected to adjacent osteocytes via protoplasmic projections called canaliculi.”</blockquote><span class="src">Human and mouse evidence. Shape measured. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Cells isolated from human trabecular bone by serial digestion express PDPN (named E11), DMP1, SOST, MEPE and PHEX.<blockquote>“the cells expressed characteristic osteocyte marker genes, such as E11, dentin matrix protein 1 (DMP1), SOST, matrix extracellular phosphoglycoprotein (MEPE) and phosphate regulating endopeptidase homologue, X-linked (PHEX)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">In human bone biopsies, sclerostin protein is found in osteocytes and not in lining cells or active osteoblasts.<blockquote>“Importantly, no sclerostin staining was observed in lining cells or active bone-forming osteoblasts.”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">SOST and DMP1 transcripts are enriched in human bone fragments after surface cells are digested away.<blockquote>“Real-time PCR further showed marked enrichment of the osteocyte-associated transcripts SOST and DMP1 in residual bone fragments compared with those in Fraction 3–5.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">In normal human bone, MEPE protein is found mainly in osteocytes and not in osteoblasts.<blockquote>“In bone specimens from normal subjects, MEPE was predominantly expressed by osteocytes and not by osteoblasts.”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-7">reference 7</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Osteocytes make up most bone cells in adult bone.<blockquote>“Osteocytes compose 90% to 95% of all bone cells in adult bone and are the longest lived bone cell”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Osteocytes steer bone remodeling by acting on both osteoclasts and osteoblasts, and they act as endocrine cells.<blockquote>“acting as an orchestrator of bone remodeling through regulation of both osteoclast and osteoblast activity and also functioning as an endocrine cell”</blockquote><span class="src">Human and mouse evidence. Function measured. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">A single-cell and spatial study of human femoral head bone did not capture osteocytes.<blockquote>“unable to capture certain cell types crucial to bone biology, such as osteocytes, adipocytes and osteoclasts”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Vitamin D raises FGF23 transcript in cells isolated from human trabecular bone.<blockquote>“1α,25-dihydroxyvitamin D3 (1,25D) by upregulating fibroblast growth factor 23 (FGF23) mRNA expression”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">DMP1 was used to define odontoblasts in human dental pulp.<blockquote>“COL1A1 and LUM were used to define fibroblasts, DMP1 to odontoblasts”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">E11 is another name for podoplanin and marks the osteocyte that is becoming embedded.<blockquote>“Osteocyte morphology may be controlled by E11/gp38/podoplanin, a marker for the embedding osteoid osteocyte”</blockquote><span class="src">Human and mouse evidence. Protein measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Bonewald LF. J Bone Miner Res 2011;26(2):229-238. <i>The amazing osteocyte.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/21254230/">PMID 21254230</a> · <a href="https://doi.org/10.1002/jbmr.320">doi:10.1002/jbmr.320</a></li>
+<li id="ref-2">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-3">van Bezooijen RL, Roelen BA, Visser A, et al. J Exp Med 2004;199(6):805-814. <i>Sclerostin is an osteocyte-expressed negative regulator of bone formation, but not a classical BMP antagonist.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/15024046/">PMID 15024046</a> · <a href="https://doi.org/10.1084/jem.20031454">doi:10.1084/jem.20031454</a></li>
+<li id="ref-4">Prideaux M, Schutz C, Wijenayaka AR, et al. Bone 2016;88:64-72. <i>Isolation of osteocytes from human trabecular bone.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/27109824/">PMID 27109824</a> · <a href="https://doi.org/10.1016/j.bone.2016.04.017">doi:10.1016/j.bone.2016.04.017</a></li>
+<li id="ref-5">Nishizawa C, Seki S, Isomura ET, et al. MethodsX 2026;17:104130. <i>A bone fragment-based protocol for RNA analysis of osteocyte-associated transcripts in surgically obtained human bone specimens.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/42733764/">PMID 42733764</a> · <a href="https://doi.org/10.1016/j.mex.2026.104130">doi:10.1016/j.mex.2026.104130</a></li>
+<li id="ref-6">Lin W, Li Y, Qiu C, et al. Nucleic Acids Res 2025;53(2):gkae1298. <i>Mapping the spatial atlas of the human bone tissue integrating spatial and single-cell transcriptomics.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39817519/">PMID 39817519</a> · <a href="https://doi.org/10.1093/nar/gkae1298">doi:10.1093/nar/gkae1298</a></li>
+<li id="ref-7">Nampei A, Hashimoto J, Hayashida K, et al. J Bone Miner Metab 2004;22(3):176-184. <i>Matrix extracellular phosphoglycoprotein (MEPE) is highly expressed in osteocytes in human bone.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/15108058/">PMID 15108058</a> · <a href="https://doi.org/10.1007/s00774-003-0468-9">doi:10.1007/s00774-003-0468-9</a></li>
+<li id="ref-8">Ren H, Wen Q, Zhao Q, et al. Front Physiol 2022;13:993478. <i>Atlas of human dental pulp cells at multiple spatial and temporal levels based on single-cell sequencing analysis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36267574/">PMID 36267574</a> · <a href="https://doi.org/10.3389/fphys.2022.993478">doi:10.3389/fphys.2022.993478</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

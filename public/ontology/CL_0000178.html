@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Leydig cell (CL:0000178) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / Leydig cell</p>
+<h1>Leydig cell</h1>
+<div class="chips"><span class="chip id">CL:0000178</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">The cell of the testis that makes testosterone. It lies in the tissue between the seminiferous tubules and also makes the hormone INSL3.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Should infant and juvenile Leydig cells, which express the steroid genes weakly, be scored with a separate core?</li><li>Fetal and adult Leydig cells may be separate lineages, and the Cell Ontology has no term for either in this scope.</li><li>Theca cells may pass the same core, so an overlap review should compare the two.</li><li>CYP11A1, a trusted steroid synthesis gene that is well detected in droplet data, is missing and could join the androgen synthesis set.</li><li>INSL3 is required although it falls with age and is weak before puberty, so aged and immature Leydig cells may fail the core.</li><li>INSL3 is abundant enough to appear as ambient RNA in other testis cells, so it should be read together with the steroid genes.</li></ul></div>
+<h2>What it is</h2>
+<p>Leydig cells sit between the seminiferous tubules of the testis. They secrete testosterone and other factors that sperm production needs<sup><a href="#ref-1">1</a></sup>.</p>
+<p>In a single-cell atlas of the human testis, the genes INSL3, CYP17A1 and HSD17B6 led one programme of adult Leydig cells. The receptor for luteinising hormone, LHCGR, belonged to it too<sup><a href="#ref-2">2</a></sup>. Other human studies marked the cell by DLK1, IGF1 and CFD [<a href="#ref-5">Guo 2018</a>, <a href="#ref-6">Xia 2024</a>].</p>
+<p>The cell changes with age. Fetal Leydig cells express steroid genes from about week 7. These genes fall after birth, and infant cells express them weakly<sup><a href="#ref-3">3</a></sup>. The adult programme was high in adult cells and not in juvenile cells<sup><a href="#ref-2">2</a></sup>. In old men there are fewer Leydig cells and less INSL3<sup><a href="#ref-4">4</a></sup>.</p>
+<p>The core below therefore describes the mature cell. An infant or juvenile Leydig cell may fail it.</p>
+<h3>Function</h3><p>Leydig cells make testosterone and other factors that sperm production needs. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Function</b></td><td>Defined by the secretion of testosterone.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Location</b></td><td>Found between the seminiferous tubules.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>A distinct somatic group in human testis atlases.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-4">[4]</a> <a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A Leydig cell is a testosterone-secreting cell in the interstitial area, between the seminiferous tubules, in the testis.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">INSL3</td><td>High</td><td>A leading gene of the adult Leydig cell programme in a human testis atlas.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr><tr><td><b>androgen synthesis programme</b><br><span class="mono">CYP17A1, STAR, HSD17B6, LHCGR</span></td><td>High</td><td>Genes for making androgens and for responding to luteinising hormone. A set is used because LHCGR alone may be poorly detected.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">DLK1</td><td>Moderate</td><td>Marks adult Leydig cells and the fetal interstitial and Leydig lineage.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">IGF1</td><td>Moderate</td><td>Used as a marker in two human testis studies.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">CFD</td><td>Moderate</td><td>Used to annotate the cell in young and old testis. Many fibroblasts express it as well.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">HSD17B3</td><td>Moderate</td><td>Makes testosterone in the last step. Sertoli cells also express it.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr><tr><td class="gene">HSD3B2</td><td>Moderate</td><td>A steroid synthesis gene that is high in fetal Leydig cells.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">SOX9</td><td>Low</td><td>Marks Sertoli cells.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">MYH11</td><td>Low</td><td>Marks peritubular myoid cells and smooth muscle cells.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Leydig cells are a small share of testis cells, because germ cells dominate a sperm-producing sample. INSL3 falls with age, so a low level in an old donor does not rule the cell out. <span class="ev"><a href="#claim-9">[9]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>theca cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000503">CL:0000503</a></h4><p><span class="k">Why</span><br>The theca cell of the ovary also expresses INSL3 and is its counterpart in the female gonad.</p><p><span class="k">How it is separated</span><br>By organ. No gene that separates the two was found in the sources read. <span class="ev"><a href="#claim-10">[10]</a></span></p></div>
+<div class="card"><h4>Sertoli cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000216">CL:0000216</a></h4><p><span class="k">Why</span><br>Both are support cells of the testis, and both express STAR and HSD17B3.</p><p><span class="k">How it is separated</span><br>Sertoli cells express SOX9 and AMH and lie inside the tubule. <span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-7">[7]</a></span></p></div>
+<div class="card"><h4>peritubular myoid cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002481">CL:0002481</a></h4><p><span class="k">Why</span><br>Leydig and myoid cells share a progenitor before puberty.</p><p><span class="k">How it is separated</span><br>Myoid cells express ACTA2 and MYH11. <span class="ev"><a href="#claim-7">[7]</a> <a href="#claim-8">[8]</a></span></p></div>
+<div class="card"><h4>cortical cell of adrenal gland <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002097">CL:0002097</a></h4><p><span class="k">Why</span><br>It also makes steroids and shares STAR.</p><p><span class="k">How it is separated</span><br>Adrenal cortical cells express CYP21A2 and MC2R. INSL3 was not detectable in adrenal-type tumors of the testis and was high in Leydig cell tumors. Leydig cell tumors can show weak CYP11B1 and MC2R protein. <span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-11">[11]</a> <a href="#claim-12">[12]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000178.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>testis</b> <span class=mono>UBERON:0000473</span>: Between the seminiferous tubules.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>The steroid programme is weak in infancy and returns at puberty.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>testosterone secreting cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000177">CL:0000177</a></li><li>interstitial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4030031">CL:4030031</a></li></ul>
+<h3>Synonyms</h3><p>interstitial cell, interstitial cell of Leydig</p>
+<h3>Names used by authors</h3><ul><li>Leydig cells <span class="src">(<a href="#ref-5">Guo 2018</a>, exact)</span></li><li>LC <span class="src">(<a href="#ref-6">Xia 2024</a>, exact)</span></li><li>Leydig cells <span class="src">(<a href="#ref-2">Mahyari 2025</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">Leydig cells lie outside the seminiferous epithelium and secrete androgens and other factors that sperm production needs.<blockquote>“Leydig cells (LCs), which reside outside of the seminiferous epithelium and secrete androgens and other factors critical for spermatogenesis”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-2">INSL3, HSD17B6 and CYP17A1 are among the top genes of an expression programme of adult human Leydig cells.<blockquote>“many other genes known to be involved in the adult Leydig cell function appear in the top positive genes: INSL3, HSD17B6, and CYP17A1 are all in the top 5”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">LHCGR loads most strongly on a programme that is high in adult and not in juvenile Leydig cells.<blockquote>“The LH receptor gene (LHCGR) has its highest gene loading on SDA118; this component has high cell loadings on adult Leydig cells but not JUV Leydig cells.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">The Leydig cell cluster of the adult human testis is marked by DLK1 and IGF1.<blockquote>“Leydig cells (Cluster 13, marked by DLK1 and IGF1) also expressed specific genes”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">STAR and HSD17B3 are expressed in both Sertoli and Leydig cells of the adult human testis.<blockquote>“key genes for testosterone biosynthesis, STAR and HSD17B3, were expressed in both Sertoli and Leydig cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Human fetal Leydig cells express high levels of steroid synthesis genes such as HSD3B2, from about week 7.<blockquote>“fetal Leydig cells placed at the end of pseudotime express high levels of genes related to steroid biosynthesis (e.g. HSD3B2, Fig 3D) and secretion”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">In young and old human testis, IGF1 and CFD mark Leydig cells, MYH11 and ACTA2 mark myoid cells, and SOX9 and AMH mark Sertoli cells.<blockquote>“SCs (SOX9+, AMH+, and WT1+), LCs (IGF1+, CFD+, and LUM+), PTMs (ACTA2+, MYH11+, NOTCH3−)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Human Leydig and myoid cells share a progenitor that exists before puberty.<blockquote>“revealed a common progenitor for Leydig and myoid cells that exists prior to puberty in humans”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Leydig cell number and INSL3 expression fall in aged men.<blockquote>“Leydig cell number significantly decreases in parallel with INSL3 expression and Sertoli cell number in aged men”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">INSL3 is expressed in Leydig cells of the testis and in theca cells of the ovary.<blockquote>“It is expressed in pre- and postnatal Leydig cells of the testis and in postnatal theca cells of the ovary.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: <a href="#ref-7">reference 7</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">STAR, CYP21A2 and MC2R are highly specific to the cortex cluster in human fetal adrenal gland.<blockquote>“Most key transcription factors (e.g., NR5A1, NR0B1), components of steroidogenesis (e.g., STAR, CYP11A1, CYP21A2) and genes involved in ACTH signaling (e.g., MC2R, MRAP) showed high specificity for expression in the fetal adrenal cortex cluster”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-12">Testicular adrenal rest tumors express the adrenal steroid markers and lack INSL3, while Leydig cell tumors express INSL3 highly and show weak CYP11B1 and MC2R protein.<blockquote>“All investigated adrenal steroidogenic markers were expressed in TART, and weak reactions for CYP11B1 and MC2R were observed at the protein level in LTCs. TART and fetal adrenals had identical expression profiles. DLK1 was highly expressed and INSL3 not detectable in TART, whereas INSL3 was highly expressed in LCTs.”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-9">reference 9</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Sohni A, Tan K, Song HW, et al. Cell Rep 2019;26(6):1501-1517.e4. <i>The Neonatal and Adult Human Testis Defined at the Single-Cell Level.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/30726734/">PMID 30726734</a> · <a href="https://doi.org/10.1016/j.celrep.2019.01.045">doi:10.1016/j.celrep.2019.01.045</a></li>
+<li id="ref-2">Mahyari E, Vigh-Conrad KA, Daube C, et al. Andrology 2025;13(5):1190-1200. <i>The human infertility single-cell testis atlas (HISTA): an interactive molecular scRNA-Seq reference of the human testis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38577799/">PMID 38577799</a> · <a href="https://doi.org/10.1111/andr.13637">doi:10.1111/andr.13637</a></li>
+<li id="ref-3">Guo J, Sosa E, Chitiashvili T, et al. Cell Stem Cell 2021;28(4):764-778.e4. <i>Single-cell analysis of the developing human testis reveals somatic niche cell specification and fetal germline stem cell establishment.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33453151/">PMID 33453151</a> · <a href="https://doi.org/10.1016/j.stem.2020.12.004">doi:10.1016/j.stem.2020.12.004</a></li>
+<li id="ref-4">Mularoni V, Esposito V, Di Persio S, et al. Hum Reprod 2020;35(12):2663-2676. <i>Age-related changes in human Leydig cell status.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33094328/">PMID 33094328</a> · <a href="https://doi.org/10.1093/humrep/deaa271">doi:10.1093/humrep/deaa271</a></li>
+<li id="ref-5">Guo J, Grow EJ, Mlcochova H, et al. Cell Res 2018;28(12):1141-1157. <i>The adult human testis transcriptional cell atlas.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/30315278/">PMID 30315278</a> · <a href="https://doi.org/10.1038/s41422-018-0099-2">doi:10.1038/s41422-018-0099-2</a></li>
+<li id="ref-6">Xia K, Luo P, Yu J, et al. Hum Reprod 2024;39(10):2189-2209. <i>Single-cell RNA sequencing reveals transcriptomic landscape and potential targets for human testicular ageing.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39241251/">PMID 39241251</a> · <a href="https://doi.org/10.1093/humrep/deae199">doi:10.1093/humrep/deae199</a></li>
+<li id="ref-7">Adham IM, Emmen JM, Engel W. Mol Cell Endocrinol 2000;160(1-2):11-16. <i>The role of the testicular factor INSL3 in establishing the gonadal position.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/10715534/">PMID 10715534</a> · <a href="https://doi.org/10.1016/s0303-7207(99)00188-4">doi:10.1016/s0303-7207(99)00188-4</a></li>
+<li id="ref-8">Del Valle I, Young MD, Kildisiute G, et al. JCI Insight 2023;8(14):e168177. <i>An integrated single-cell analysis of human adrenal cortex development.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37440461/">PMID 37440461</a> · <a href="https://doi.org/10.1172/jci.insight.168177">doi:10.1172/jci.insight.168177</a></li>
+<li id="ref-9">Lottrup G, Nielsen JE, Skakkebæk NE, et al. Eur J Endocrinol 2015;172(4):491-499. <i>Abundance of DLK1, differential expression of CYP11B1, CYP21A2 and MC2R, and lack of INSL3 distinguish testicular adrenal rest tumours from Leydig cell tumours.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/25609776/">PMID 25609776</a> · <a href="https://doi.org/10.1530/eje-14-0810">doi:10.1530/eje-14-0810</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Added the adrenal cortical cell as a look-alike after review.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

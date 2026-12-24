@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>memory T cell (CL:0000813) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / memory T cell</p>
+<h1>memory T cell</h1>
+<div class="chips"><span class="chip id">CL:0000813</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A T cell that has met its antigen, survived the response and persists. It can respond again when the antigen returns.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Should this aggregate be scored only as the roll-up of its subtypes? Its one required feature is shared by all T cells.</li><li>Long-lived, clonally expanded gamma-delta T cells have been described in humans. Should they count as memory T cells? The Cell Ontology has no term for them.</li><li>Do CCL5 and GZMA separate memory cells from effector, MAIT and gamma-delta T cells in atlas data?</li><li>Should broader memory transcripts such as S100A4 and ITGB1 be added as supporting beside IL32, since CCL5 and GZMA favour cytotoxic cells?</li></ul></div>
+<h2>What it is</h2>
+<p>Memory T cells are what remains of an immune response. They develop step by step from naive T cells and last for years. Some return to lymph nodes and others act at once in inflamed tissue<sup><a href="#ref-1">1</a></sup>. The group holds CD4 and CD8 cells.</p>
+<p>Memory is a history, and no single transcript is known to mark it. In CD4 T cells, chemokine and granzyme genes rise gradually with distance from the naive state<sup><a href="#ref-2">2</a></sup>. Resting memory T cells of blood and tissues have high CCL5<sup><a href="#ref-3">3</a></sup>. The earliest memory cells look almost naive by surface protein<sup><a href="#ref-4">4</a></sup>. A call is therefore safest at the level of the subtypes.</p>
+<h3>Function</h3><p>Persists after an immune response and gives rise to effector cells when the antigen returns. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Lineage</b></td><td>Defined by history. The cell descends from a naive T cell that met its antigen.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>A graded gain of chemokine and granzyme transcripts, best shown in CD4 T cells.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A long-lived, antigen-experienced T cell that has acquired a memory phenotype including distinct surface markers and the ability to differentiate into an effector T cell upon antigen reexposure.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>CD3 complex</b><br><span class="mono">CD3D, CD3E, CD3G</span></td><td>High</td><td>Labels T cells in single-cell data and places the cell in the T lineage. Scored as a set because one gene can be missed in a single cell.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">CCL5</td><td>Moderate</td><td>High in resting memory T cells of tissues and blood. The source calls it a marker of CD8 effector memory T cells, so it leans to CD8. The level is graded and can be low in central memory cells, so it is not required.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></td></tr><tr><td class="gene">GZMA</td><td>Moderate</td><td>Enriched at the memory end of the path from naive to memory CD4 T cells. Effector and other cytotoxic lymphocytes carry it too.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">IL32</td><td>Moderate</td><td>Enriched at the memory end of the same CD4 path. It is a cytokine gene and not a killer gene, so it leans less to cytotoxic cells than CCL5 and GZMA do.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">LRRN3</td><td>Low</td><td>High at the naive start of the same path. CCR7 and SELL are not used here, because central memory cells keep lymph node homing receptors.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The CD3 set shows only that the cell is a T cell. The memory signal is graded and weak in the memory cells closest to naive cells. The CD45RA and CD45RO forms used by antibody are splice forms and cannot be read from 3&#x27; gene counts. The roll-up of the subtypes is more reliable than this panel. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-6">[6]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>naive T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000898">CL:0000898</a></h4><p><span class="k">Why</span><br>Stem cell-like memory cells carry CCR7, CD45RA and CD62L protein as naive cells do. Central memory cells keep CCR7.</p><p><span class="k">How it is separated</span><br>By antibody, stem cell-like memory cells have high CD95 and IL-2 receptor beta. In RNA, CCL5 and GZMA rise and LRRN3 falls. Cells near the border cannot be called with confidence. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-4">[4]</a> <a href="#claim-6">[6]</a></span></p></div>
+<div class="card"><h4>effector T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000911">CL:0000911</a></h4><p><span class="k">Why</span><br>Effector memory cells act at once and carry effector genes, so CCL5 and GZMA are expected in both.</p><p><span class="k">How it is separated</span><br>Persistence after the response is the defining difference. The sources cited here give no transcript rule for it. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a></span></p></div>
+<div class="card"><h4>mucosal-associated invariant T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000940">CL:0000940</a></h4><p><span class="k">Why</span><br>It is a T cell expected to carry CCL5 and GZMA with little LRRN3, so it can meet this whole panel.</p><p><span class="k">How it is separated</span><br>SLC4A10 and the TRAV1-2 receptor chain mark MAIT cells. <span class="ev"><a href="#claim-7">[7]</a></span></p></div>
+<div class="card"><h4>gamma-delta T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000798">CL:0000798</a></h4><p><span class="k">Why</span><br>Many are expected to carry CCL5 and GZMA with little LRRN3, and they share the CD3 genes.</p><p><span class="k">How it is separated</span><br>TRDC marks gamma-delta T cells. Some CD8 T cells and natural killer cells can also carry it, so receptor sequencing is the safer test. <span class="ev"><a href="#claim-8">[8]</a> <a href="#claim-9">[9]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000813.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>blood</b> <span class=mono>UBERON:0000178</span></li><li><b>lymph node</b> <span class=mono>UBERON:0000029</span>: Profiled by <a href="#ref-3">Szabo 2019</a>.</li><li><b>bone marrow</b> <span class=mono>UBERON:0002371</span>: Profiled by <a href="#ref-3">Szabo 2019</a>.</li><li><b>lung</b> <span class=mono>UBERON:0002048</span>: Profiled by <a href="#ref-3">Szabo 2019</a>. Holds resident memory cells.</li></ul>
+<p><b>Stages.</b> paediatric; adult</p>
+<p>The share of memory cells among T cells is expected to rise with age and antigen exposure.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>mature T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002419">CL:0002419</a></li></ul>
+<h3>Subtypes</h3><ul><li>CD4-positive, alpha-beta memory T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000897">CL:0000897</a> <span class="ev"></span></li><li>CD8-positive, alpha-beta memory T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000909">CL:0000909</a> <span class="ev"></span></li></ul>
+<h3>Synonyms</h3><p>memory T lymphocyte, memory T-cell, memory T-lymphocyte</p>
+<h3>Names used by authors</h3><ul><li>memory T cells (central memory and effector memory) <span class="src">(<a href="#ref-1">Sallusto 1999</a>, exact)</span></li><li>Resting memory T cells <span class="src">(<a href="#ref-3">Szabo 2019</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines the type as a long-lived, antigen-experienced T cell that can form effector cells again.<blockquote>“A long-lived, antigen-experienced T cell that has acquired a memory phenotype including distinct surface markers and the ability to differentiate into an effector T cell upon antigen reexposure.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Human central memory (CCR7-positive) and effector memory (CCR7-negative) T cells develop step by step from naive T cells and persist for years.<blockquote>“The CCR7+ and CCR7- T cells, which we have named central memory (TCM) and effector memory (TEM), differentiate in a step-wise fashion from naive T cells, persist for years after immunization and allow a division of labour in the memory response.”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">CD3D, CD3E and CD3G label CD4 and CD8 T cells in single-cell data.<blockquote>“CD4+ and CD8+ T cells (CD3D, CD3E, CD3G, CD40, CD40LG, CD8A, and CD8B), B cells (CD79A, CD79B, MS4A1, and CD19)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Along the path from naive to memory in human blood CD4 T cells, SELL, CCR7 and LRRN3 are high at the start, and GZMA, GZMB, PRF1, IL32, CCL4 and CCL5 are enriched at the end.<blockquote>“The cells at the beginning of this trajectory expressed high levels of naïve markers (e.g. SELL, CCR7 and LRRN3), while the end of the trajectory was enriched in cells expressing cytotoxic molecules (e.g. GZMA, GZMB, and PRF1) and cytokines and chemokines (IL32, CCL4, and CCL5)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Resting memory T cells in human tissues and blood have high CCL5 transcripts. The source calls CCL5 a marker of CD8 effector memory T cells.<blockquote>“Resting memory T cells in tissues and blood express high levels of CCL5 (Supplementary Fig. 5), a marker of CD8+ TEM cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Human stem cell-like memory T cells share a surface phenotype with naive T cells but have high CD95, IL-2 receptor beta, CXCR3 and LFA-1.<blockquote>“they expressed large amounts of CD95, IL-2Rβ, CXCR3, and LFA-1, and showed numerous functional attributes distinctive of memory cells”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-4">reference 4</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">MAIT cells are marked by TRAV1-2 and SLC4A10 in tissue single-cell data.<blockquote>“MAIT cells, characterised by expression of TRAV1-2 and SLC4A10”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Gamma-delta T cell clusters were identified by CD3E and TRDC, and TRDC is described as a marker of all gamma-delta T cells.<blockquote>“Only clusters that were CD3E and TCR δ constant gene segment (TRDC), which is a pan-γδ T-cell maker, positive”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">CD8 alpha-beta T cells and natural killer cells can also express TRDC, TRGC1 or TRGC2.<blockquote>“Both TCRαβ T CD8 lymphocytes and NK cells also express either of the TRDC, TRGC1, or TRGC2 genes”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-9">reference 9</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Sallusto F, Lenig D, Förster R, et al. Nature 1999;401(6754):708-712. <i>Two subsets of memory T lymphocytes with distinct homing potentials and effector functions.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/10537110/">PMID 10537110</a> · <a href="https://doi.org/10.1038/44385">doi:10.1038/44385</a></li>
+<li id="ref-2">Cano-Gamez K, Soskic B, Roumeliotis TI, et al. Nat Commun 2020;11(1):1801. <i>Single-cell transcriptomics identifies an effectorness gradient shaping the response of CD4&lt;sup&gt;+&lt;/sup&gt; T cells to cytokines.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32286271/">PMID 32286271</a> · <a href="https://doi.org/10.1038/s41467-020-15543-y">doi:10.1038/s41467-020-15543-y</a></li>
+<li id="ref-3">Szabo PA, Levitin HM, Miron M, et al. Nat Commun 2019;10(1):4706. <i>Single-cell transcriptomics of human T cells reveals tissue and activation signatures in health and disease.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31624246/">PMID 31624246</a> · <a href="https://doi.org/10.1038/s41467-019-12464-3">doi:10.1038/s41467-019-12464-3</a></li>
+<li id="ref-4">Gattinoni L, Lugli E, Ji Y, et al. Nat Med 2011;17(10):1290-1297. <i>A human memory T cell subset with stem cell-like properties.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/21926977/">PMID 21926977</a> · <a href="https://doi.org/10.1038/nm.2446">doi:10.1038/nm.2446</a></li>
+<li id="ref-5">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-6">Ding S, Qiao N, Zhu Q, et al. Cancer Commun (Lond) 2023;43(6):661-684. <i>Single-cell atlas reveals a distinct immune profile fostered by T cell-B cell crosstalk in triple negative breast cancer.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37158690/">PMID 37158690</a> · <a href="https://doi.org/10.1002/cac2.12429">doi:10.1002/cac2.12429</a></li>
+<li id="ref-7">Domínguez Conde C, Xu C, Jarvis LB, et al. Science 2022;376(6594):eabl5197. <i>Cross-tissue immune cell analysis reveals tissue-specific features in humans.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35549406/">PMID 35549406</a> · <a href="https://doi.org/10.1126/science.abl5197">doi:10.1126/science.abl5197</a></li>
+<li id="ref-8">Boufea K, González-Huici V, Lindberg M, et al. Life Sci Alliance 2021;4(1):e202000680. <i>Single-cell RNA sequencing of human breast tumour-infiltrating immune cells reveals a γδ T-cell subtype associated with good clinical outcome.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33268347/">PMID 33268347</a> · <a href="https://doi.org/10.26508/lsa.202000680">doi:10.26508/lsa.202000680</a></li>
+<li id="ref-9">Cerapio JP, Perrier M, Balança CC, et al. Oncoimmunology 2021;10(1):1939518. <i>Phased differentiation of γδ T and T CD8 tumor-infiltrating lymphocytes revealed by single-cell transcriptomics of human cancers.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34721945/">PMID 34721945</a> · <a href="https://doi.org/10.1080/2162402x.2021.1939518">doi:10.1080/2162402x.2021.1939518</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: After review, stated the CD8 lean of CCL5, added IL32 as supporting, named MAIT and gamma-delta T cells as look-alikes and stated the limit of the CD45RO sort.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>glandular epithelial cell of endometrium (CL:0009084) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / glandular epithelial cell of endometrium</p>
+<h1>glandular epithelial cell of endometrium</h1>
+<div class="chips"><span class="chip id">CL:0009084</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.0</span></div>
+<p class="lead">The epithelial cell that forms the glands of the endometrium, the inner lining of the uterus. After ovulation it secretes a fluid that can feed an early embryo.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>The gland set joins genes of different phases. Should each phase be a separate definition?</li><li>Do luminal cells also express PAEP after ovulation? The sources quoted here do not settle this.</li><li>Any one gene of the gland set counts, so breast luminal cells with SCGB2A2 and colon epithelial cells with IHH could meet the core. Should two genes or a uterine sample be required?</li><li>FOXA2 is widely used as a marker of endometrial glands but is absent here. Is it detected well enough in single-cell data to be added as a supporting gene?</li><li>IHH and OPRK1 are likely to be sparse in droplet data. How many gland cells of the growing phase would fail the gland set?</li></ul></div>
+<h2>What it is</h2>
+<p>The endometrium holds long tubular glands that open onto its surface. Their secretions are rich in growth factors and lipids that support the growth of the placenta<sup><a href="#ref-1">1</a></sup>.</p>
+<p>Gland cells change through the menstrual cycle, so no single gene marks them at all times. In the growing phase many express SOX9 and IHH but lack LGR5<sup><a href="#ref-1">1</a></sup>. Soon after ovulation they express OPRK1 and CBR3<sup><a href="#ref-2">2</a></sup>. Mature gland cells express SCGB2A2, and some express PAEP, the gene of a major protein of the uterine fluid<sup><a href="#ref-1">1</a></sup>.</p>
+<p>Depth matters as well. The upper part of each gland is shed at menstruation. The base stays and rebuilds the lining. An atlas described a CDH2-positive population at the base that may contain the stem cells<sup><a href="#ref-2">2</a></sup>.</p>
+<p>The surface of the endometrium is covered by luminal cells, which are close relatives. The core here uses genes that differ between the two. It joins genes from several phases, because a cell in one phase will lack the genes of another.</p>
+<h3>Function</h3><p>Secretes fluid rich in growth factors and lipids into the uterus, which supports early placental growth. <span class="ev"><a href="#claim-10">[10]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Location</b></td><td>Defined by its place in the glands.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Separated from luminal cells by single-cell and spatial data.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>An epithelial cell that is part of an endometrium glandular epithelium.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>endometrial epithelial gate</b><br><span class="mono">EPCAM, KRT8, KRT18</span></td><td>High</td><td>Marks epithelial cells of the endometrium. It is shared with many other epithelia.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td><b>gland set across the cycle</b><br><span class="mono">SCGB2A2, PAEP, OPRK1, IHH</span></td><td>Moderate</td><td>Each gene marks gland cells in one phase. IHH is from the growing phase, OPRK1 from early secretory and SCGB2A2 and PAEP from later. Any one of them counts.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-5">[5]</a> <a href="#claim-8">[8]</a> <a href="#claim-9">[9]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">NOTCH2</td><td>Moderate</td><td>Rises in glands with distance from the surface. Many other cells express it.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">CBR3</td><td>Low</td><td>Specific to early secretory gland cells among endometrial epithelial cells.</td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr><tr><td class="gene">CXCL8</td><td>Low</td><td>Seen with PAEP in some secretory gland cells. Immune cells express it strongly.</td><td><span class="ev"><a href="#claim-9">[9]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>luminal set</b><br><span class="mono">LGR5, WNT7A</span></td><td>Low</td><td>Enriched in the surface epithelium.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-6">[6]</a> <a href="#claim-7">[7]</a></span></td></tr><tr><td><b>ciliated cell set</b><br><span class="mono">PIFO, TPPP3</span></td><td>Low</td><td>Marks ciliated cells. Some ciliated cells lie in glands and belong to a child term.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Single-cell and single-nucleus studies both recover gland cells, but the yield of epithelial cells varies between studies. The phase of the cycle decides which genes are seen. PAEP is abundant after ovulation and may leak into other cells of the sample. <span class="ev"><a href="#claim-8">[8]</a> <a href="#claim-9">[9]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>luminal epithelial cell of endometrium <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4052050">CL:4052050</a></h4><p><span class="k">Why</span><br>It is continuous with the glands and shares the general epithelial genes.</p><p><span class="k">How it is separated</span><br>Luminal cells express LGR5, WNT7A and PTGS1. Gland cells express SCGB2A2, IHH or OPRK1, depending on the phase. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-5">[5]</a> <a href="#claim-8">[8]</a></span></p></div>
+<div class="card"><h4>endometrial multiciliated epithelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4030040">CL:4030040</a></h4><p><span class="k">Why</span><br>Ciliated cells occur in the same epithelium.</p><p><span class="k">How it is separated</span><br>Ciliated cells express PIFO and TPPP3. <span class="ev"><a href="#claim-2">[2]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0009084.yaml</span>, version 0.1.0.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>endometrium</b> <span class=mono>UBERON:0001295</span>: The defining site.</li><li><b>uterus</b> <span class=mono>UBERON:0000995</span>: The organ.</li></ul>
+<p><b>Stages.</b> adult</p>
+<p>SCGB2A2 and PAEP are expected after ovulation. IHH is expected in the growing phase. Hormone treatment changes the profile.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>epithelial cell of uterus <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002149">CL:0002149</a></li></ul>
+<h3>Subtypes</h3><ul><li>glandular epithelial cell of endometrial basalis <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0020153">CL:0020153</a>: CDH2-positive, at the base of the glands. Not in the scored set. <span class="ev"><a href="#claim-11">[11]</a></span></li><li>preGlandular cell <span class="chip">proposed</span>: Early secretory phase. Expresses OPRK1 and CBR3. <span class="ev"><a href="#claim-8">[8]</a></span></li><li>SOX9+LGR5− endometrial epithelial cell <span class="chip">proposed</span>: Growing phase. Expresses IHH. <span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-6">[6]</a></span></li></ul>
+<h3>Synonyms</h3><p>endometrial glandular epithelial cell, epithelial cell of endometrial gland</p>
+<h3>Names used by authors</h3><ul><li>glandular <span class="src">(<a href="#ref-1">Garcia-Alonso 2021</a>, narrower)</span></li><li>SOX9+LGR5− <span class="src">(<a href="#ref-1">Garcia-Alonso 2021</a>, narrower)</span></li><li>preGlandular; Glandular <span class="src">(<a href="#ref-2">Marečková 2024</a>, narrower)</span></li><li>SOX9 basalis; SOX9 functionalis I and II <span class="src">(<a href="#ref-2">Marečková 2024</a>, narrower)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines the cell by its place in the glands.<blockquote>“An epithelial cell that is part of an endometrium glandular epithelium.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Endometrial epithelium falls into SOX9, ciliated, luminal and glandular groups.<blockquote>“(1) SOX9 populations, enriched in the proliferative phase and expressing genes characteristic of rising estrogen levels (MMP7, ESR1); (2) ciliated cells (PIFO, TPPP3); (3) lumenal cells (LGR5); and (4) glandular cells (SCGB2A2)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">PTGS1 and KRT5 are enriched in the luminal epithelium and SCGB2A2 in the glandular epithelium.<blockquote>“There is enriched expression of both COX1 (encoded by PTGS1) and KRT5 in the lumenal epithelium and SCGB2A2 in the glandular epithelium”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Endometrial epithelial cells express KRT18, KRT8 and EPCAM.<blockquote>“epithelial cells (EC, expressing KRT18, KRT8 and EPCAM; 1648 cells)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">In the growing phase, SOX9 cells with LGR5 express KRT17 and WNT7A, and those without LGR5 express IHH.<blockquote>“(1) SOX9+LGR5+ cells, expressing KRT17 and WNT7A; (2) SOX9+LGR5− cells, expressing IHH”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">SOX9 cells with LGR5 are enriched at the surface and those without it lie in the basal glands.<blockquote>“(1) noncycling SOX9+LGR5+ cells are enriched in the surface epithelium; (2) noncycling SOX9+LGR5− cells are located in the basal glands”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">NOTCH2 rises with depth in the glands and WNT7A is higher at the surface.<blockquote>“NOTCH2 expression increases in glands moving away from the lumen while WNT7A expression is higher in the lumenal epithelium compared with glands”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">OPRK1 is specific to early secretory gland cells and SULT1E1 to early secretory luminal cells.<blockquote>“OPRK1, SUFU, CBR3 and HPRT1 were specific to the preGlandular population and SULT1E1 to the preLuminal population”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Some gland cells express PAEP and CXCL8 in the secretory phase.<blockquote>“A fraction of the glandular epithelial cells express molecules characteristic of uterine milk in the secretory stage (PAEP, CXCL8)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">Glands secrete growth factors and lipids that support the placenta.<blockquote>“Long tubular glands open into the lumenal epithelium and produce secretions that are rich in growth factors and lipids necessary for placental growth”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">A CDH2-positive epithelial population lies in the basal glands.<blockquote>“a population of CDH2+ (that is, N-cadherin) epithelial cells. This population’s marker gene expression, localization within the basalis glands”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Garcia-Alonso L, Handfield LF, Roberts K, et al. Nat Genet 2021;53(12):1698-1711. <i>Mapping the temporal and spatial dynamics of the human endometrium in vivo and in vitro.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34857954/">PMID 34857954</a> · <a href="https://doi.org/10.1038/s41588-021-00972-2">doi:10.1038/s41588-021-00972-2</a></li>
+<li id="ref-2">Marečková M, Garcia-Alonso L, Moullet M, et al. Nat Genet 2024;56(9):1925-1937. <i>An integrated single-cell reference atlas of the human endometrium.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39198675/">PMID 39198675</a> · <a href="https://doi.org/10.1038/s41588-024-01873-w">doi:10.1038/s41588-024-01873-w</a></li>
+<li id="ref-3">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-4">Lai ZZ, Wang Y, Zhou WJ, et al. Theranostics 2022;12(15):6527-6547. <i>Single-cell transcriptome profiling of the human endometrium of patients with recurrent implantation failure.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36185612/">PMID 36185612</a> · <a href="https://doi.org/10.7150/thno.74053">doi:10.7150/thno.74053</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

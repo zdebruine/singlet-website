@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>monocyte (CL:0000576) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / monocyte</p>
+<h1>monocyte</h1>
+<div class="chips"><span class="chip id">CL:0000576</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A circulating white blood cell of the myeloid lineage. It can leave the blood and become a macrophage in tissue. Classical and non-classical forms differ in many genes.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Do non-classical monocytes pass the required monocyte set in droplet data?</li><li>Is the mononuclear phagocyte set enough to keep neutrophils out? No source read here tested it.</li><li>Does CD163 in the excluding set penalise classical monocytes too much?</li></ul></div>
+<h2>What it is</h2>
+<p>Monocytes are made in bone marrow and travel in blood. They can leave the blood and become macrophages, osteoclasts or some dendritic cells<sup><a href="#ref-1">1</a></sup>. A classical monocyte leaves the marrow after its last division and circulates for about a day<sup><a href="#ref-2">2</a></sup>.</p>
+<p>Classical monocytes express FCN1, S100A8 and S100A9. Non-classical monocytes are marked by FCGR3A, LST1 and CDKN1C<sup><a href="#ref-3">3</a></sup>. The shared core therefore has two parts. One set shows a mononuclear phagocyte. The other shows a monocyte.</p>
+<p>Tissue holds newly arrived monocytes too. In the gut they have the highest S100A8, S100A9, FCN1 and VCAN and do not yet express the macrophage gene C1QC<sup><a href="#ref-4">4</a></sup>.</p>
+<h3>Function</h3><p>Circulates in blood and can enter tissue to become a macrophage or related cell. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-5">[5]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Lineage</b></td><td>Recirculating precursor of tissue phagocytes.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Defined in atlases by FCN1, CTSS and S100A8/9.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>Myeloid mononuclear recirculating leukocyte that can act as a precursor of tissue macrophages, osteoclasts and some populations of tissue dendritic cells.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>monocyte set</b><br><span class="mono">FCN1, CTSS, S100A8, S100A9</span></td><td>High</td><td>Chosen in a pan-cancer study to identify monocytes. S100A8 and S100A9 mark the classical form most.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td><b>mononuclear phagocyte set</b><br><span class="mono">LYZ, CST3, AIF1, LST1, HLA-DRA</span></td><td>High</td><td>Lineage gate. It is meant to separate monocytes from neutrophils, which can share S100A8 and S100A9 but are expected to have little MHC class II.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">CD14</td><td>Moderate</td><td>The standard marker of the classical form. DC3 cells share it and non-classical monocytes have less, so it does not decide alone.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr><tr><td class="gene">VCAN</td><td>High</td><td>High in classical and newly recruited monocytes. Its absence does not count against a non-classical monocyte.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-7">[7]</a></span></td></tr><tr><td><b>non-classical monocyte set</b><br><span class="mono">FCGR3A, CDKN1C</span></td><td>Moderate</td><td>Marks the non-classical form. NK cells also express FCGR3A.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>mature macrophage set</b><br><span class="mono">C1QC, CD163, APOE</span></td><td>Low</td><td>Genes of the macrophage. C1QC was not expressed in newly recruited gut monocytes. Classical monocytes can carry some CD163.</td><td><span class="ev"><a href="#claim-7">[7]</a> <a href="#claim-2">[2]</a></span></td></tr><tr><td><b>type 2 dendritic cell set</b><br><span class="mono">CD1C, FCER1A, CLEC10A</span></td><td>Low</td><td>Marks the CD1C-positive dendritic cells, including the DC3 group, which shares CD14 and S100A8 with classical monocytes. Weigh the set as a whole and not one gene.</td><td><span class="ev"><a href="#claim-8">[8]</a> <a href="#claim-6">[6]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Monocytes are abundant in blood and well detected. The non-classical form has less S100A8 and S100A9 and may score low on the monocyte set. Free S100A8 and S100A9 RNA from broken cells can give false signal in other cells. <span class="ev"><a href="#claim-4">[4]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>macrophage <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000235">CL:0000235</a></h4><p><span class="k">Why</span><br>Recruited monocytes mature into macrophages in tissue.</p><p><span class="k">How it is separated</span><br>Newly recruited monocytes have high S100A8, S100A9, FCN1 and VCAN and no C1QC. <span class="ev"><a href="#claim-7">[7]</a></span></p></div>
+<div class="card"><h4>dendritic cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000451">CL:0000451</a></h4><p><span class="k">Why</span><br>The DC3 group of dendritic cells shares CD14 and S100A8 with classical monocytes.</p><p><span class="k">How it is separated</span><br>The whole profile separates them. DC3 belongs to the CD1C-positive dendritic cells, which express CD1C, CLEC10A and FCER1A. <span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-8">[8]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000576.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>blood</b> <span class=mono>UBERON:0000178</span>: The main site.</li><li><b>bone marrow</b> <span class=mono>UBERON:0002371</span>: Site of production.</li><li><b>spleen</b> <span class=mono>UBERON:0002106</span></li><li><b>lung</b> <span class=mono>UBERON:0002048</span></li><li><b>colon</b> <span class=mono>UBERON:0001155</span>: Newly recruited cells.</li><li><b>ileum</b> <span class=mono>UBERON:0002116</span>: Newly recruited cells.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>Recruited in number to inflamed tissue and tumours.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>mononuclear phagocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000113">CL:0000113</a></li><li>myeloid leukocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000766">CL:0000766</a></li><li>progenitor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0011026">CL:0011026</a></li></ul>
+<h3>Subtypes</h3><ul><li>BAG3-positive monocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4047060">CL:4047060</a> <span class="ev"></span></li><li>CD14-positive monocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001054">CL:0001054</a> <span class="ev"></span></li><li>classical monocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000860">CL:0000860</a>: FCN1, CFP and S100A8/9. <span class="ev"><a href="#claim-4">[4]</a></span></li><li>intermediate monocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002393">CL:0002393</a> <span class="ev"></span></li><li>non-classical monocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000875">CL:0000875</a>: FCGR3A, LST1 and CDKN1C. <span class="ev"><a href="#claim-4">[4]</a></span></li></ul>
+<h3>Names used by authors</h3><ul><li>monocytes <span class="src">(<a href="#ref-7">Villani 2017</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">Monocytes are recirculating myeloid cells that can give rise to macrophages, osteoclasts and some dendritic cells.<blockquote>“Myeloid mononuclear recirculating leukocyte that can act as a precursor of tissue macrophages, osteoclasts and some populations of tissue dendritic cells.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">A pan-cancer study defined macrophages by APOC1, APOE, CD163, LGMN and CTSB, and monocytes by CTSS, FCN1, VCAN, IFITM2, S100A8 and S100A9.<blockquote>“Whereas a gene set comprising APOC1, APOE, CD163, LGMN, and CTSB defined macrophages, CTSS, FCN1, VCAN, IFITM2, S100A8, and S100A9 were selected for monocyte identification.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">In human airway samples, mononuclear phagocytes were told apart from other cells by LYZ, CST3, AIF1, LST1 and HLA-DRA transcripts.<blockquote>“MPS cells were distinguished from other populations based on expression of signature markers LYZ, CST3, AIF1, LST1, and HLA-DRA”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">In human tumours, non-classical monocytes were marked by FCGR3A, LST1 and CDKN1C, and classical monocytes by FCN1, CFP and S100A8/9.<blockquote>“non-classical monocytes (NonClass-Mono: FCGR3A, LST1, CDKN1C), classical monocytes (Class-Mono: FCN1, CFP, S100A8/9)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">In humans, classical monocytes leave the marrow after their last division and circulate for about a day.<blockquote>“classical monocytes emerge first from marrow, after a postmitotic interval of 1.6 d, and circulate for a day”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Classical monocytes and the DC3 group of human blood share CD14 and S100A8 and still form separate clusters.<blockquote>“despite co-expressing genes such as CD14 and S100A8, Mono1 and CD1C_B/DC3 cells were part of distinct clusters”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Recently recruited monocytes of human gut had the highest S100A8, S100A9, FCN1 and VCAN and lacked the mature macrophage genes CD209 and C1QC.<blockquote>“expressed the highest levels of the monocyte-associated genes, S100A8, S100A9, FCN1 and VCAN, the lowest level of HLA genes, and did not express the mature macrophage genes CD209 and C1QC”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">In human blood, both groups of CD1C-positive dendritic cells, DC2 and DC3, express CD1C, CLEC10A and FCER1A as markers.<blockquote>“CD1C+ DCs (DC2 and DC3) expressed unique markers (e.g. CD1C, CLEC10A, FCER1A, FCGR2B, and CD1D)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Patel AA, Zhang Y, Fullerton JN, et al. J Exp Med 2017;214(7):1913-1923. <i>The fate and lifespan of human monocyte subsets in steady state and systemic inflammation.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/28606987/">PMID 28606987</a> · <a href="https://doi.org/10.1084/jem.20170355">doi:10.1084/jem.20170355</a></li>
+<li id="ref-3">Caro AA, Kancheva D, Hadadi E, et al. Nat Commun 2026;17(1):7018. <i>Pan-cancer single-cell atlases of mouse and human tumor-associated dendritic cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/42218150/">PMID 42218150</a> · <a href="https://doi.org/10.1038/s41467-026-73721-w">doi:10.1038/s41467-026-73721-w</a></li>
+<li id="ref-4">Fenton TM, Wulff L, Väänänen V, et al. Sci Immunol 2025;10(114):eadz8650. <i>Heterogeneity of the intestinal mononuclear phagocyte compartment in health and inflammatory bowel disease.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/41385609/">PMID 41385609</a> · <a href="https://doi.org/10.1126/sciimmunol.adz8650">doi:10.1126/sciimmunol.adz8650</a></li>
+<li id="ref-5">Nguyen TDT, Lee AJ, Park HJ, et al. Cancer Immunol Res 2026;14(2):350-366. <i>Pan-Cancer Single-Cell RNA Sequencing Analysis Refines Multi-Origin Monocyte and Macrophage Lineages.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/41231218/">PMID 41231218</a> · <a href="https://doi.org/10.1158/2326-6066.cir-24-1255">doi:10.1158/2326-6066.cir-24-1255</a></li>
+<li id="ref-6">Voskamp AL, Tak T, Gerdes ML, et al. J Exp Med 2023;220(9):e20221111. <i>Inflammatory and tolerogenic myeloid cells determine outcome following human allergen challenge.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37428185/">PMID 37428185</a> · <a href="https://doi.org/10.1084/jem.20221111">doi:10.1084/jem.20221111</a></li>
+<li id="ref-7">Villani AC, Satija R, Reynolds G, et al. Science 2017;356(6335):eaah4573. <i>Single-cell RNA-seq reveals new types of human blood dendritic cells, monocytes, and progenitors.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/28428369/">PMID 28428369</a> · <a href="https://doi.org/10.1126/science.aah4573">doi:10.1126/science.aah4573</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Added CD14 as a supporting gene and an excluding set of type 2 dendritic cell genes to keep DC3 cells out.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

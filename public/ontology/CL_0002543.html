@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>vein endothelial cell (CL:0002543) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / vein endothelial cell</p>
+<h1>vein endothelial cell</h1>
+<div class="chips"><span class="chip id">CL:0002543</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">The endothelial cell that lines veins, the vessels that return blood to the heart. In human single-cell data it is recognised by ACKR1 together with genes for the capture of white blood cells. Cells of small venules carry the same genes and are usually placed in the same group.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Do umbilical and portal vein cells express ACKR1, or does the core miss them?</li><li>Should this term and the endothelial cell of venule be scored as one type?</li><li>Reviewer: ACKR1 is best known from venules and small veins. Is it also high in the lining of large veins, and does the core favour venules over the cells this term names?</li><li>Reviewer: VCAM1 and SELP depend on activation and SELP is often sparse in droplet data. Can ACKR1 alone meet the venous set in resting tissue?</li></ul></div>
+<h2>What it is</h2>
+<p>Veins and venules carry blood back to the heart under low pressure. Their lining expresses genes that help white blood cells leave the blood, such as VCAM1, SELP and SELE<sup><a href="#ref-1">1</a></sup>.</p>
+<p>ACKR1 is the most consistent marker in the human studies used here. It labels venous cells in the lung<sup><a href="#ref-1">1</a></sup>, in a state shared by most organs<sup><a href="#ref-2">2</a></sup> and in human arm veins<sup><a href="#ref-3">3</a></sup>. POSTN also marks the shared state.</p>
+<p>Two well-known vein genes are less useful in human data. NR2F2 and VWF show little preference for veins across human organs, although they do in mice<sup><a href="#ref-2">2</a></sup>. NR2F2 is kept here as support only.</p>
+<h3>Function</h3><p>Lines the vessels that return blood to the heart and helps white blood cells leave the blood. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-6">[6]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Location</b></td><td>Defined as endothelium of a vein.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>ACKR1 marks venous cells in the lung, in most other organs studied and in arm veins.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>An endothelial cell that is part of the vein.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>pan-endothelial set</b><br><span class="mono">PECAM1, CDH5, CLDN5, ERG</span></td><td>High</td><td>Lineage gate, shared with the parent term. POSTN and VCAM1 are also used by other lineages.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr><tr><td><b>venous set</b><br><span class="mono">ACKR1, SELP, VCAM1, POSTN</span></td><td>High</td><td>ACKR1 is the anchor. The other genes vary with the organ and with inflammation, so they are scored as a set.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">NR2F2</td><td>Moderate</td><td>The classic venous transcription factor. It shows little preference for veins across human organs and is also found in lymphatic cells.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>arterial set</b><br><span class="mono">GJA5, SEMA3G</span></td><td>Low</td><td>Mark arterial endothelial cells in human lung.</td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr><tr><td class="gene">PROX1</td><td>Absent</td><td>Marks lymphatic endothelium. Splenic littoral cells also express it together with ACKR1.</td><td><span class="ev"><a href="#claim-12">[12]</a> <a href="#claim-13">[13]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Vessel size is lost when tissue is dissociated, so cells of veins and venules usually fall into one cluster. Most cells called venous in solid tissue probably come from small vessels. <span class="ev"></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>endothelial cell of venule <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:1000414">CL:1000414</a></h4><p><span class="k">Why</span><br>Both express ACKR1, and size is lost in dissociated tissue.</p><p><span class="k">How it is separated</span><br>No reliable transcript difference across organs was found in the sources used here. Location decides. <span class="ev"><a href="#claim-3">[3]</a></span></p></div>
+<div class="card"><h4>endothelial cell of artery <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:1000413">CL:1000413</a></h4><p><span class="k">Why</span><br>Both are endothelial cells of larger vessels.</p><p><span class="k">How it is separated</span><br>Arterial cells express GJA5, SEMA3G and FBLN5. Venous cells express ACKR1. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-8">[8]</a></span></p></div>
+<div class="card"><h4>endothelial cell of lymphatic vessel <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002138">CL:0002138</a></h4><p><span class="k">Why</span><br>Lymphatic cells also pass the pan-endothelial set.</p><p><span class="k">How it is separated</span><br>Lymphatic cells express PROX1, LYVE1, FLT4 and PDPN. Venous cells express ACKR1 and lack PROX1. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-12">[12]</a></span></p></div>
+<div class="card"><h4>littoral endothelial cell of the spleen</h4><p><span class="k">Why</span><br>It lines the venous sinuses of the spleen and expresses ACKR1.</p><p><span class="k">How it is separated</span><br>Littoral cells also express the lymphatic genes PROX1 and LYVE1. The tissue of origin helps too. <span class="ev"><a href="#claim-12">[12]</a> <a href="#claim-13">[13]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0002543.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>vein</b> <span class=mono>UBERON:0001638</span>: The defining site.</li><li><b>lung</b> <span class=mono>UBERON:0002048</span>: Two venous populations were described.</li><li><b>skeletal muscle tissue</b> <span class=mono>UBERON:0001134</span>: Holds a second venous state with SELE and ICAM4.</li><li><b>adipose tissue</b> <span class=mono>UBERON:0001013</span>: Holds the same second state.</li><li><b>brain</b> <span class=mono>UBERON:0000955</span>: Holds its own venous state.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>Expected in almost every tissue that has blood vessels.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>blood vessel endothelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000071">CL:0000071</a></li></ul>
+<h3>Subtypes</h3><ul><li>endothelial cell of hepatic portal vein <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0009094">CL:0009094</a> <span class="ev"></span></li><li>endothelial cell of umbilical vein <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002618">CL:0002618</a> <span class="ev"></span></li><li>vein endothelial cell of respiratory system <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033008">CL:4033008</a>: Lung venous cells split into a COL15A1-positive systemic group and a COL15A1-negative pulmonary group. <span class="ev"><a href="#claim-9">[9]</a></span></li><li>ICAM4+ SELE+ venous endothelial cell <span class="chip">proposed</span>: ven_ec_2 of the authors. Enriched in skeletal muscle, adipose tissue and lymph node. <span class="ev"><a href="#claim-10">[10]</a></span></li><li>brain venous endothelial cell <span class="chip">proposed</span>: brain_ven_ec of the authors. Marked by ADGRL3 and SH3RF3. <span class="ev"><a href="#claim-11">[11]</a></span></li></ul>
+<h3>Synonyms</h3><p>endothelial cell of vein, venous endothelial cell</p>
+<h3>Names used by authors</h3><ul><li>venous ECs <span class="src">(<a href="#ref-1">Schupp 2021</a>, exact)</span></li><li>ven_ec_1 <span class="src">(<a href="#ref-2">Barnett 2024</a>, narrower)</span></li><li>EC_1 <span class="src">(<a href="#ref-3">Martinez 2026</a>, broader)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines the type by being part of a vein.<blockquote>“An endothelial cell that is part of the vein.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Venous endothelial cells of human lung were identified by NR2F2, VCAM1, ACKR1 and SELP.<blockquote>“Venous ECs were identified through the canonical transcription factor NR2F2 (COUP-TFII [COUP transcription factor 2]), as well as VCAM1, ACKR1 (Figure 2), and SELP expression”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">One human venous population is present across most organs and expresses ACKR1, POSTN and PLVAP.<blockquote>“one of which (ven_ec_1) was present across most organs and expressed ACKR1, POSTN and PLVAP”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Mostly venous endothelial cells of human arm veins and fistulas express COL15A1, ZNF385D and ACKR1.<blockquote>“EC_1 cells include mostly venous (COL15A1, ZNF385D, ACKR1) and small subsets of arteriolar and capillary ECs”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Endothelial cells of human lung were identified by PECAM1, CDH5, CLDN5 and ERG transcripts.<blockquote>“We identified 12 563 ECs within the integrated lung dataset based on the canonical endothelial markers PECAM1 (CD31), CDH5 (VE-cadherin), CLDN5, and ERG”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Venous endothelial cells of human lung express genes that help white blood cells leave the blood.<blockquote>“venous ECs express genes encoding for proteins associated with diapedesis of leukocytes like VCAM1, SELP, and SELE”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">NR2F2 and VWF, which mark venous cells in mice, show little vessel type specificity in human.<blockquote>“typical markers differentiating mouse arterial (Efnb2) and venous (Ephb4, Vwf and Nr2f2) ECs show little angiotypic specificity in human”</blockquote><span class="src">Human and mouse evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Arterial endothelial cells of human lung express SEMA3G, FBLN5 and GJA5.<blockquote>“Arterial ECs were identified by EFNB2, SOX17, BMX, SEMA3G, HEY1, LTBP4, FBLN5, GJA5, and GJA4.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Lung venous cells split into COL15A1-positive systemic and COL15A1-negative pulmonary cells.<blockquote>“Venous ECs divide into COL15A1pos and COL15A1neg subpopulations.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">A second human venous population is enriched in muscle, fat and lymph node and expresses ICAM4 and SELE.<blockquote>“A second venous EC subtype (ven_ec_2) was enriched in skeletal muscle, adipose tissue and lymph node, and expressed ICAM4 and SELE”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">Brain-enriched venous endothelial cells are characterised by ADGRL3 and SH3RF3.<blockquote>“brain-enriched venous ECs (brain_ven_ec), which were also characterized by the G-protein-coupled receptor ADGRL3, and SH3RF3”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-12">Lymphatic endothelial cells of human lung were identified by PROX1, LYVE1, FLT4 and PDPN.<blockquote>“Lymphatic ECs were identified on the basis of the expression of canonical lymphatic markers PROX1, LYVE1, FLT4, and PDPN”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-13">Littoral endothelial cells of human spleen express ACKR1 together with PROX1 and LYVE1.<blockquote>“Co-expression of venous EC marker ACKR1, as well as lymphatic EC markers PROX1 and LYVE1, suggests a hybrid venous-lymphatic phenotype.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Schupp JC, Adams TS, Cosme C, et al. Circulation 2021;144(4):286-302. <i>Integrated Single-Cell Atlas of Endothelial Cells of the Human Lung.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34030460/">PMID 34030460</a> · <a href="https://doi.org/10.1161/circulationaha.120.052318">doi:10.1161/circulationaha.120.052318</a></li>
+<li id="ref-2">Barnett SN, Cujba AM, Yang L, et al. Nat Med 2024;30(12):3468-3481. <i>An organotypic atlas of human vascular cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39566559/">PMID 39566559</a> · <a href="https://doi.org/10.1038/s41591-024-03376-x">doi:10.1038/s41591-024-03376-x</a></li>
+<li id="ref-3">Martinez L, Stoyell-Conti FF, Tabbara M, et al. Kidney Int 2026;109(1):160-177. <i>The single-cell landscape of the human vein after arteriovenous fistula creation and implications for maturation failure.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/40992573/">PMID 40992573</a> · <a href="https://doi.org/10.1016/j.kint.2025.08.024">doi:10.1016/j.kint.2025.08.024</a></li>
+<li id="ref-4">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied the review. PROX1 is excluded, and lymphatic endothelial cells and splenic littoral cells are named look-alikes.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

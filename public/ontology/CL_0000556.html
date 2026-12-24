@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>megakaryocyte (CL:0000556) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / megakaryocyte</p>
+<h1>megakaryocyte</h1>
+<div class="chips"><span class="chip id">CL:0000556</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A very large blood-forming cell that makes platelets. It copies its DNA many times without dividing and has a lobed nucleus. It strongly expresses the genes of the platelet surface and granules.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>How many cells labelled megakaryocyte in blood datasets are platelets or platelet clumps?</li><li>No excluding feature was set. A rule based on RNA content is needed to separate platelets.</li><li>The Cell Ontology comment on CD181 and CD182 was not checked against transcripts.</li><li>PPBP is widely used for this lineage and is well detected in droplet data. Should it be added with a source, given that platelets carry it too?</li><li>Monocytes or other cells with attached platelets can pass the required set, so a check for genes of a second lineage is needed.</li></ul></div>
+<h2>What it is</h2>
+<p>Megakaryocytes are the parents of platelets. They grow to 50 to 100 micrometres, copy their DNA several times without dividing, and then release platelets<sup><a href="#ref-1">1</a></sup>.</p>
+<p>Cells sorted from adult human marrow all express PF4, ITGA2B, GP1BA and ITGB3<sup><a href="#ref-2">2</a></sup>. Platelet genes are already high in cells with few DNA copies. As the copies increase, the cell turns toward making protein<sup><a href="#ref-3">3</a></sup>. Platelets carry the same transcripts, but they have no nucleus and have lost most of the RNA<sup><a href="#ref-4">4</a></sup>. Blood studies may group both under one label<sup><a href="#ref-5">5</a></sup>. In the embryo, megakaryocytes occur in yolk sac and fetal liver<sup><a href="#ref-6">6</a></sup>. They also occur in adult lung<sup><a href="#ref-7">7</a></sup>.</p>
+<h3>Function</h3><p>Megakaryocytes make and release platelets. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Morphology</b></td><td>Very large size and a lobed nucleus.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Platelet genes are high in single cells sorted from human marrow.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr><tr><td><b>Function</b></td><td>Forms and releases platelets.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A large hematopoietic cell (50 to 100 micron) with a lobated nucleus. Once mature, this cell undergoes multiple rounds of endomitosis and cytoplasmic restructuring to allow platelet formation and release.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>megakaryocyte and platelet glycoprotein set</b><br><span class="mono">PF4, ITGA2B, GP1BA, ITGB3</span></td><td>High</td><td>High in every subgroup of megakaryocytes sorted from adult human marrow. Platelets share these transcripts.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">GP9</td><td>High</td><td>Specific to the megakaryocyte cluster in cultures of human marrow progenitors.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr><tr><td class="gene">PLEK</td><td>Moderate</td><td>Observed in the megakaryocyte cluster in culture. Other blood cells can also express it.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><p class="src">None listed.</p>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Large cells may be lost in droplet methods. Platelets, and platelets stuck to other cells, carry the same marker transcripts. A small profile with few genes is more likely a platelet than a megakaryocyte. In blood datasets the label megakaryocyte often needs this check. <span class="ev"><a href="#claim-4">[4]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>platelet <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000233">CL:0000233</a></h4><p><span class="k">Why</span><br>Platelets come from megakaryocytes and carry the same marker transcripts.</p><p><span class="k">How it is separated</span><br>A megakaryocyte has a nucleus and a rich transcriptome. A platelet has lost most of its RNA. Total genes detected and unspliced RNA should help. <span class="ev"><a href="#claim-4">[4]</a></span></p></div>
+<div class="card"><h4>megakaryocyte progenitor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000553">CL:0000553</a></h4><p><span class="k">Why</span><br>It is the stage before and already expresses ITGA2B and PF4.</p><p><span class="k">How it is separated</span><br>The progenitor also expresses GATA2 and still has CD34, which the megakaryocyte loses as it matures. The border is gradual. <span class="ev"><a href="#claim-7">[7]</a> <a href="#claim-8">[8]</a></span></p></div>
+<div class="card"><h4>megakaryocyte-erythroid progenitor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000050">CL:0000050</a></h4><p><span class="k">Why</span><br>It is an earlier cell on the same path and can begin to express megakaryocyte genes.</p><p><span class="k">How it is separated</span><br>CD34 supports the progenitor and falls as it matures. The full glycoprotein set at a high level supports the megakaryocyte. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-8">[8]</a> <a href="#claim-9">[9]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000556.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>bone marrow</b> <span class=mono>UBERON:0002371</span>: The main site.</li><li><b>lung</b> <span class=mono>UBERON:0002048</span>: Found in human lung tissue sections (<a href="#ref-7">Gelon 2022</a>).</li><li><b>liver</b> <span class=mono>UBERON:0002107</span>: A fetal site (<a href="#ref-6">Wang 2021</a>).</li><li><b>yolk sac</b> <span class=mono>UBERON:0001040</span>: An embryonic site (<a href="#ref-6">Wang 2021</a>).</li></ul>
+<p><b>Stages.</b> embryonic; fetal; paediatric; adult</p>
+<p>Rare in blood, where most cells with these transcripts are expected to be platelets.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>myeloid cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000763">CL:0000763</a></li></ul>
+<h3>Subtypes</h3><ul><li>lung megakaryocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033018">CL:4033018</a>: Defined by its location in the lung. <span class="ev"></span></li><li>CD148+CD48+ immune megakaryocyte <span class="chip">proposed</span>: A mature subgroup of adult human marrow with high immune gene expression. <span class="ev"><a href="#claim-6">[6]</a></span></li></ul>
+<h3>Synonyms</h3><p>megacaryocyte, megalocaryocyte, megalokaryocyte</p>
+<h3>Names used by authors</h3><ul><li>MK <span class="src">(<a href="#ref-5">Zhang 2022</a>, broader)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The megakaryocyte is a large blood-forming cell with a lobed nucleus that multiplies its DNA and releases platelets.<blockquote>“A large hematopoietic cell (50 to 100 micron) with a lobated nucleus. Once mature, this cell undergoes multiple rounds of endomitosis and cytoplasmic restructuring to allow platelet formation and release.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">PF4, ITGA2B, GP1BA and ITGB3 transcripts are high in all subgroups of megakaryocytes sorted from adult human marrow.<blockquote>“PF4 (platelet factor 4), ITGA2B (CD41), GP1BA (CD42b), and ITGB3 (CD61), well‐established markers for MKs, were highly expressed in these subpopulations”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">In single human marrow megakaryocytes, platelet genes are already high at low ploidy. Expression shifts toward translation genes as ploidy rises.<blockquote>“Although high levels of platelet-specific gene expression occur in the lower ploidy classes, as polyploidization increases, gene expression is redirected toward translation and posttranslational processing transcriptional programs, in preparation for thrombopoiesis.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Circulating platelets have lost most of the mRNA they received from megakaryocytes.<blockquote>“these results suggest that circulating platelets have lost &gt;90% of their progenitor mRNAs and that translation in platelets occurs against the backdrop of a highly degraded transcriptome”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">GP1BA, PLEK and GP9 mark the megakaryocyte cluster in cultures of human marrow progenitors.<blockquote>“Specific expressions of GP1BA (CD42b), PLEK (Pleckstrin), and GP9 (glycoprotein 9) in MK cluster were observed”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Adult human marrow holds a megakaryocyte subgroup with many immune genes, marked by CD148 and CD48.<blockquote>“two surface markers, CD148 and CD48, are identified for mature MKs with immune characteristics”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Megakaryocyte progenitors express GATA2 together with ITGA2B, PPBP, PF4 and GP9.<blockquote>“megakaryocyte progenitors (MKP) (GATA2, FCER1A, ITGA2B, PLEK, GP1BB, PPBP, PF4, GP9)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Megakaryocytes lose CD34 as they mature.<blockquote>“mature megakaryocytes normally lose expression of CD34 during differentiation”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-9">reference 9</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">CD34 falls and GATA1 rises along both paths out of the early megakaryocyte-erythroid progenitor.<blockquote>“downregulation of CD44 and CD34 together with upregulation of GATA1 and CD71 along both trajectories”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-10">reference 10</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Liu C, Wu D, Xia M, et al. Adv Sci (Weinh) 2021;8(15):e2100921. <i>Characterization of Cellular Heterogeneity and an Immune Subpopulation of Human Megakaryocytes.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34042332/">PMID 34042332</a> · <a href="https://doi.org/10.1002/advs.202100921">doi:10.1002/advs.202100921</a></li>
+<li id="ref-3">Choudry FA, Bagger FO, Macaulay IC, et al. J Thromb Haemost 2021;19(5):1236-1249. <i>Transcriptional characterization of human megakaryocyte polyploidization and lineage commitment.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33587817/">PMID 33587817</a> · <a href="https://doi.org/10.1111/jth.15271">doi:10.1111/jth.15271</a></li>
+<li id="ref-4">Alhasan AA, Izuogu OG, Al-Balool HH, et al. Blood 2016;127(9):e1-e11. <i>Circular RNA enrichment in platelets is a signature of transcriptome degradation.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/26660425/">PMID 26660425</a> · <a href="https://doi.org/10.1182/blood-2015-06-649434">doi:10.1182/blood-2015-06-649434</a></li>
+<li id="ref-5">Zhang W, Yan C, Liu X, et al. Cancer Gene Ther 2022;29(11):1636-1647. <i>Global characterization of megakaryocytes in bone marrow, peripheral blood, and cord blood by single-cell RNA sequencing.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35650393/">PMID 35650393</a> · <a href="https://doi.org/10.1038/s41417-022-00476-z">doi:10.1038/s41417-022-00476-z</a></li>
+<li id="ref-6">Wang H, He J, Xu C, et al. Cell Stem Cell 2021;28(3):535-549.e8. <i>Decoding Human Megakaryocyte Development.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33340451/">PMID 33340451</a> · <a href="https://doi.org/10.1016/j.stem.2020.11.006">doi:10.1016/j.stem.2020.11.006</a></li>
+<li id="ref-7">Gelon L, Fromont L, Lefrançais E. Front Immunol 2022;13:1029223. <i>Occurrence and role of lung megakaryocytes in infection and inflammation.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36524131/">PMID 36524131</a> · <a href="https://doi.org/10.3389/fimmu.2022.1029223">doi:10.3389/fimmu.2022.1029223</a></li>
+<li id="ref-8">Sklavenitis-Pistofidis R, Aranha MP, Redd RA, et al. Cancer Cell 2022;40(11):1358-1373.e8. <i>Immune biomarkers of response to immunotherapy in patients with high-risk smoldering myeloma.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36379208/">PMID 36379208</a> · <a href="https://doi.org/10.1016/j.ccell.2022.10.017">doi:10.1016/j.ccell.2022.10.017</a></li>
+<li id="ref-9">Psaila B, Wang G, Rodriguez-Meira A, et al. Mol Cell 2020;78(3):477-492.e8. <i>Single-Cell Analyses Reveal Megakaryocyte-Biased Hematopoiesis in Myelofibrosis and Identify Mutant Clone-Specific Targets.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32386542/">PMID 32386542</a> · <a href="https://doi.org/10.1016/j.molcel.2020.04.008">doi:10.1016/j.molcel.2020.04.008</a></li>
+<li id="ref-10">Psaila B, Barkas N, Iskander D, et al. Genome Biol 2016;17:83. <i>Single-cell profiling of human megakaryocyte-erythroid progenitors identifies distinct megakaryocyte and erythroid differentiation pathways.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/27142433/">PMID 27142433</a> · <a href="https://doi.org/10.1186/s13059-016-0939-7">doi:10.1186/s13059-016-0939-7</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied the review by naming the megakaryocyte progenitor and the megakaryocyte-erythroid progenitor as look-alikes.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

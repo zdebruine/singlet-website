@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>cerebral cortex endothelial cell (CL:1001602) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / cerebral cortex endothelial cell</p>
+<h1>cerebral cortex endothelial cell</h1>
+<div class="chips"><span class="chip id">CL:1001602</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">The endothelial cell that lines the capillaries of the cerebral cortex. It forms part of the blood-brain barrier and carries transporters that bring nutrients from the blood into the brain.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Should this term cover arterial and venous endothelial cells of the cortex, as many dataset labels may intend, or only capillary cells as defined?</li><li>The Cell Ontology does not place this term under brain microvascular endothelial cell (CL:2000044). Should it?</li><li>Is there any RNA difference between capillary cells of the cortex and other brain regions that holds across donors?</li><li>SLC7A5 and SLC16A1 are also expressed in many other cell types, including activated or dividing cells. Should MFSD2A and SLC38A5 carry most of the weight in the transporter set?</li></ul></div>
+<h2>What it is</h2>
+<p>The cerebral cortex is fed by a dense network of vessels. The Cell Ontology uses this term for the cell that forms the capillary walls<sup><a href="#ref-1">1</a></sup>.</p>
+<p>One large human atlas was built from normal cortex. It identified endothelial cells by CLDN5 and PECAM1. MFSD2A marked those of capillaries, VEGFC marked arteries and ACKR1 marked veins. The capillary cells also expressed the nutrient transporter genes SLC16A1 and SLC38A5<sup><a href="#ref-2">2</a></sup>. A second atlas marked the same capillary group by MFSD2A and SLC7A5<sup><a href="#ref-3">3</a></sup>.</p>
+<p>The cell is very close to capillary cells elsewhere in the brain. Hippocampal cells show more inflammatory signalling than cortical ones<sup><a href="#ref-4">4</a></sup>, but no gene was found here that marks the cortex alone. The tissue of origin is needed to use this name.</p>
+<p>Many datasets may apply the label to every endothelial cell of a cortex sample. The core below describes the capillary part, as the definition does. Arterial and venous cells may score lower.</p>
+<h3>Function</h3><p>Lines the capillaries of the cortex and expresses transporters that carry nutrients across the blood-brain barrier. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-5">[5]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Location</b></td><td>Defined by its place in the capillaries of the cerebral cortex, which one large atlas sampled directly.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Capillary cells form their own segment in a human cortex atlas, confirmed in tissue sections.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A distinct endothelial cell forming the walls of the capillaries within the cerebral cortex.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>pan-endothelial set</b><br><span class="mono">PECAM1, CDH5, CLDN5, ERG</span></td><td>High</td><td>Places the cell in the endothelial lineage. CLDN5 and PECAM1 identified endothelial cells in human cortex. The full set did so in human lung. It is scored as a set because any one gene can be missed.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-9">[9]</a></span></td></tr><tr><td><b>blood-brain barrier transporter set</b><br><span class="mono">MFSD2A, SLC7A5, SLC38A5, SLC16A1</span></td><td>High</td><td>Transporter genes of capillary endothelial cells in human cortex and other brain regions.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a> <a href="#claim-8">[8]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">SLC2A1</td><td>High</td><td>A glucose transporter gene measured in human brain endothelial cells. Other cell types express it too.</td><td><span class="ev"><a href="#claim-11">[11]</a></span></td></tr><tr><td class="gene">ABCB1</td><td>Moderate</td><td>An efflux pump gene measured in human brain endothelial cells. It is not limited to the brain.</td><td><span class="ev"><a href="#claim-11">[11]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">PLVAP</td><td>Low</td><td>Marks fenestrated endothelium, which is not expected in healthy adult cortex. The rule applies to adult samples only, because PLVAP is normal in developing vessels.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr><tr><td class="gene">ACKR1</td><td>Low</td><td>Marks veins of human cortex rather than capillaries.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">VEGFC</td><td>Low</td><td>Marks arteries of human cortex rather than capillaries.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Vascular cells are rare in standard single-nucleus data of human brain. Enriching vessels first gives many more. A low count in a cortex atlas does not mean the type is absent. <span class="ev"><a href="#claim-10">[10]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>brain microvascular endothelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:2000044">CL:2000044</a></h4><p><span class="k">Why</span><br>It is the same kind of cell across the whole brain, and it shares the same core.</p><p><span class="k">How it is separated</span><br>By the region sampled. Hippocampal cells show more interferon signalling, but no single gene separates the two. <span class="ev"><a href="#claim-7">[7]</a></span></p></div>
+<div class="card"><h4>brain pericyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:2000043">CL:2000043</a></h4><p><span class="k">Why</span><br>Pericytes sit on the outside of the same capillaries and are recovered together with them.</p><p><span class="k">How it is separated</span><br>Human brain pericytes are marked by GRM8 and PDGFRB, and they should lack the endothelial set. <span class="ev"><a href="#claim-8">[8]</a></span></p></div>
+<div class="card"><h4>endothelial cell of artery <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:1000413">CL:1000413</a></h4><p><span class="k">Why</span><br>Arterial endothelial cells of the cortex come from the same samples and share the endothelial set.</p><p><span class="k">How it is separated</span><br>In human cortex VEGFC marks arterial cells and MFSD2A marks capillary cells. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></p></div>
+<div class="card"><h4>vein endothelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002543">CL:0002543</a></h4><p><span class="k">Why</span><br>Venous endothelial cells of the cortex come from the same samples and share the endothelial set.</p><p><span class="k">How it is separated</span><br>In human cortex ACKR1 marks venous cells and MFSD2A marks capillary cells. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_1001602.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>cerebral cortex</b> <span class=mono>UBERON:0000956</span>: The defining site.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>Vessel malformations change the capillary programme, so diseased tissue may score lower.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>endothelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000115">CL:0000115</a></li><li>neural cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002319">CL:0002319</a></li></ul>
+<h3>Synonyms</h3><p>cerebral cortex endothelial cells, endothelial cells of cerebral cortex</p>
+<h3>Names used by authors</h3><ul><li>capillary endothelial cells <span class="src">(<a href="#ref-2">Winkler 2022</a>, exact)</span></li><li>endothelial cells <span class="src">(<a href="#ref-2">Winkler 2022</a>, broader)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines the type as an endothelial cell of the capillaries of the cerebral cortex.<blockquote>“A distinct endothelial cell forming the walls of the capillaries within the cerebral cortex.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">The normal human vessel atlas was built from cerebral cortex.<blockquote>“we obtained normal cerebral cortex tissue from patients undergoing tailored lobectomies for epilepsy”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Endothelial cells of human cortex were identified by CLDN5 and PECAM1 and formed six clusters.<blockquote>“Identified by expression of CLDN5 and PECAM1, endothelial cells comprised six clusters”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">In human cortex, VEGFC marks arterial, MFSD2A marks capillary and ACKR1 marks venous endothelium.<blockquote>“we confirmed VEGFC+, MFSD2A+, and ACKR1+ endothelium in arteries, capillaries, and veins, respectively”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Capillary endothelial cells of human cortex express MFSD2A, SLC16A1 and SLC38A5.<blockquote>“Control capillary endothelial cells robustly expressed blood-brain barrier nutrient transporters – including MFSD2A, SLC16A1, and SLC38A5”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">PLVAP marks fenestrated endothelium, which in the brain is normally limited to development, the circumventricular organs and the choroid plexus.<blockquote>“PLVAP, a marker of fenestrated endothelium normally confined to developmental angiogenesis, the brain’s circumventricular organs and choroid plexus”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Hippocampal endothelial cells show more inflammatory signalling than cortical ones in human brain.<blockquote>“hippocampal endothelial cells demonstrated greater baseline inflammation, such as IFN-γ signaling, than those in cortex”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">In human brain, MFSD2A and SLC7A5 mark capillary endothelial cells, while GRM8 and PDGFRB mark pericytes.<blockquote>“separating endothelial cells into arteriole (VEGFC, ARL15), capillary (MFSD2A, SLC7A5), venule (TSHZ2, ADGRG6), separating mural cells into aSMC (ACTA2, MYH11), vSMC (MRC1, CD74), pericytes (GRM8, PDGFRB)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Endothelial cells of human lung were identified by PECAM1, CDH5, CLDN5 and ERG transcripts.<blockquote>“We identified 12 563 ECs within the integrated lung dataset based on the canonical endothelial markers PECAM1 (CD31), CDH5 (VE-cadherin), CLDN5, and ERG”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">Vessel enrichment raised vascular cells from about 0.4% to 8% of nuclei in human brain.<blockquote>“6,847 vascular cells, a 20-fold enrichment from previous studies (8% vs. ~0.4%)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">SLC2A1 and ABCB1 transcripts are measured in human brain endothelial cells, where they fall in neurodegenerative disease.<blockquote>“ABCB1, ABCG2, SLC2A1 downregulation in endothelial cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Winkler EA, Kim CN, Ross JM, et al. Science 2022;375(6584):eabi7377. <i>A single-cell atlas of the normal and malformed human brain vasculature.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35084939/">PMID 35084939</a> · <a href="https://doi.org/10.1126/science.abi7377">doi:10.1126/science.abi7377</a></li>
+<li id="ref-3">Garcia FJ, Sun N, Lee H, et al. Nature 2022;603(7903):893-899. <i>Single-cell dissection of the human brain vasculature.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35158371/">PMID 35158371</a> · <a href="https://doi.org/10.1038/s41586-022-04521-7">doi:10.1038/s41586-022-04521-7</a></li>
+<li id="ref-4">Yang AC, Vest RT, Kern F, et al. Nature 2022;603(7903):885-892. <i>A human brain vascular atlas reveals diverse mediators of Alzheimer&#x27;s risk.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35165441/">PMID 35165441</a> · <a href="https://doi.org/10.1038/s41586-021-04369-3">doi:10.1038/s41586-021-04369-3</a></li>
+<li id="ref-5">Schupp JC, Adams TS, Cosme C, et al. Circulation 2021;144(4):286-302. <i>Integrated Single-Cell Atlas of Endothelial Cells of the Human Lung.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34030460/">PMID 34030460</a> · <a href="https://doi.org/10.1161/circulationaha.120.052318">doi:10.1161/circulationaha.120.052318</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied review. Added SLC2A1 and ABCB1 as supporting, limited the PLVAP rule to adult samples and added arterial and venous look-alikes.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>neural progenitor cell (CL:0011020) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / neural progenitor cell</p>
+<h1>neural progenitor cell</h1>
+<div class="chips"><span class="chip id">CL:0011020</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A dividing precursor cell of the nervous system that is one step past the neural stem cell. It renews itself only for a limited time and produces the cells that become neurons and glia.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Can this term be told apart from radial glia and neural stem cells in count data, or should it act as a broad label for all three?</li><li>Intermediate progenitors may lose SOX2. Do they still pass the required features?</li><li>Which feature best keeps adult astrocytes from passing the core?</li><li>Adult astrocytes, Bergmann glia and Muller glia can meet both required features. Is AQP4 enough to exclude them, or is a second gene such as GJA1 needed?</li><li>PAX6 and GLI3 are weak or absent in ventral and some hindbrain progenitors. Does the gene set still work outside the dorsal forebrain?</li></ul></div>
+<h2>What it is</h2>
+<p>A neural progenitor sits between the neural stem cell and the cells that are committed to one fate. By definition it renews itself only to a limited extent and can still lead to neurons, astrocytes and oligodendrocytes.</p>
+<p>In human fetal brain, progenitors share a clear set of transcripts. SOX2 and VIM are high in all progenitor groups of the first trimester<sup><a href="#ref-1">1</a></sup>. In the fetal cortex, SOX2, PAX6, VIM, SLC1A3 and FABP7 are found in nearly every sorted radial progenitor<sup><a href="#ref-2">2</a></sup>. As cells move towards the neuron fate, EOMES rises and neuron genes such as STMN2 follow<sup><a href="#ref-3">3</a></sup>.</p>
+<p>The boundary with the stem cell is not a transcript boundary. Radial glia are often called stem cells, and the same genes mark them. What separates the two is how long they renew themselves, which a count table cannot show. Many atlases use neural progenitor cell as a broad label for all of these cells.</p>
+<h3>Function</h3><p>It divides for a limited time and produces the restricted precursors of neurons, astrocytes and oligodendrocytes. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-6">[6]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Function</b></td><td>Defined by limited self-renewal and the ability to make several neural lineages.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-6">[6]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Human fetal brain progenitors share SOX2 and VIM.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>An undifferentiated cell derived from a neural stem cell, with a limited capacity to self-renew (Dibajnia and Morshead, 2013) and the ability to generate multiple types of lineage-restricted progenitors, contributing to the formation of neurons, astrocytes, and oligodendrocytes.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">SOX2</td><td>High</td><td>Shared by progenitors across the early human brain.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr><tr><td><b>radial progenitor genes</b><br><span class="mono">VIM, PAX6, FABP7, SLC1A3</span></td><td>High</td><td>Detected together with SOX2 in nearly all radial progenitors.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">GLI3</td><td>Moderate</td><td>Marks the start of the path to a cortical neuron.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">EOMES</td><td>Low</td><td>High only in intermediate progenitors of the excitatory line.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></td></tr><tr><td class="gene">TOP2A</td><td>Low</td><td>Marks the dividing cells of the early human brain. Its absence does not count against the type, because a progenitor is not always in division.</td><td><span class="ev"><a href="#claim-10">[10]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">STMN2</td><td>Low</td><td>Rises at the end of the path, in neurons.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">DCX</td><td>Low</td><td>Marks cells already committed to the neuron fate.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">AQP4</td><td>Low</td><td>Marks astrocytes. The transcript is specific to astrocytes among cells isolated from human brain, and the protein appears in fetal cells committed to the astrocyte fate.</td><td><span class="ev"><a href="#claim-9">[9]</a> <a href="#claim-13">[13]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>SOX2 and VIM are readily found in fetal brain cells. Astrocytes keep several of the same genes, so in adult tissue the core alone cannot prove a progenitor. <span class="ev"></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>neural stem cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000047">CL:0000047</a></h4><p><span class="k">Why</span><br>The same transcripts mark both.</p><p><span class="k">How it is separated</span><br>The stem cell renews itself for longer. This needs a functional test. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-6">[6]</a></span></p></div>
+<div class="card"><h4>radial glial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000681">CL:0000681</a></h4><p><span class="k">Why</span><br>Radial glia are the main progenitors of the fetal brain and define the core used here.</p><p><span class="k">How it is separated</span><br>Radial glia are defined also by shape and position. In count data they overlap this term. <span class="ev"><a href="#claim-2">[2]</a></span></p></div>
+<div class="card"><h4>neuroblast (sensu Vertebrata) <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000031">CL:0000031</a></h4><p><span class="k">Why</span><br>It is the next step of the neuron line.</p><p><span class="k">How it is separated</span><br>The neuroblast expresses DCX and SOX11 and is committed to the neuron fate. <span class="ev"><a href="#claim-7">[7]</a></span></p></div>
+<div class="card"><h4>astrocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000127">CL:0000127</a></h4><p><span class="k">Why</span><br>Astrocytes also express SLC1A3, FABP7 and VIM.</p><p><span class="k">How it is separated</span><br>The astrocyte is a mature cell. AQP4 and developmental stage help to separate it. <span class="ev"><a href="#claim-9">[9]</a> <a href="#claim-13">[13]</a></span></p></div>
+<div class="card"><h4>oligodendrocyte precursor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002453">CL:0002453</a></h4><p><span class="k">Why</span><br>It is also a precursor cell of the fetal brain, and its early stage divides actively.</p><p><span class="k">How it is separated</span><br>The oligodendrocyte line expresses OLIG1, OLIG2 and SOX10 together. The neural progenitor is not committed to that line. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-11">[11]</a> <a href="#claim-12">[12]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0011020.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>brain</b> <span class=mono>UBERON:0000955</span>: Mainly embryonic and fetal.</li><li><b>cerebral cortex</b> <span class=mono>UBERON:0000956</span>: Germinal zones of the fetal cortex.</li></ul>
+<p><b>Stages.</b> embryonic; fetal</p>
+<p>Also common in brain organoids and in neural cultures from stem cells.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>eukaryotic cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000255">CL:0000255</a></li><li>progenitor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0011026">CL:0011026</a></li></ul>
+<h3>Subtypes</h3><ul><li>intermediate progenitor cell <span class="chip">proposed</span>: A dividing cell of the excitatory neuron line, marked by EOMES. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></li><li>glial progenitor cell (GPC) <span class="chip">proposed</span>: A fetal progenitor that makes astrocytes and oligodendrocytes but not neurons. <span class="ev"><a href="#claim-8">[8]</a></span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">A neural progenitor comes from a neural stem cell, renews itself only to a limited extent and gives rise to neurons and glia.<blockquote>“An undifferentiated cell derived from a neural stem cell, with a limited capacity to self-renew (Dibajnia and Morshead, 2013) and the ability to generate multiple types of lineage-restricted progenitors, contributing to the formation of neurons, astrocytes, and oligodendrocytes.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Nearly all sorted radial progenitors of the human fetal cortex contain PAX6, SOX2, SLC1A3, FABP7 and VIM transcripts. GLAST is SLC1A3 and BLBP is FABP7.<blockquote>“PAX6, SOX2, GLAST, BLBP, and VIM were detected in virtually all cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">SOX2 and VIM are high in all progenitor groups of the first-trimester human brain.<blockquote>“feature plots show high expression of VIM and SOX2 marking all progenitor populations”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Along the path to a cortical neuron, GLI3 is followed by EOMES and then STMN2.<blockquote>“These transformations recovered known gene expression trajectories conserved throughout neurogenesis (for example, GLI3 to EOMES to STMN2 in cortex)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">EOMES marks intermediate progenitors and comes before neuron genes.<blockquote>“intermediate progenitor genes (EOMES) preceding early (NEUROD2) and late (SATB2) neuron markers”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Single sorted human fetal cells rich in radial glia can form all three neural lineages.<blockquote>“Clonal neurospheres derived from the CD24−THY1−/lo population enriched in radial glia gave rise to all three neural lineages”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Committed neuron precursors express DCX, SOX4 and SOX11.<blockquote>“neuron precursors, broadly expressing DCX, SOX4, and SOX11 transcripts, were highly enriched within the CD24+THY1−/lo gate”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">A separate fetal progenitor makes astrocytes and oligodendrocytes but not neurons.<blockquote>“a transcriptomically-distinct THY1hiEGFRhiPDGFRA− bipotent glial progenitor cell (GPC), which is lineage-restricted to astrocytes and oligodendrocytes, but not neurons”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Fetal cells committed to the astrocyte fate form cells that stain for GFAP and AQP4.<blockquote>“bulk-sorted EGFR+CXCR4+ cells gave rise almost exclusively to GFAP+ cells which also stained positive for AQP4, suggesting they are largely committed to an astrocytic fate”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">In the earliest human brain samples, some cell clusters are marked by SOX2 as progenitors and some by TOP2A as dividing cells.<blockquote>“we identified 29 populations that were characterized by SOX2 (progenitor), TOP2A (dividing)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">Cells of the oligodendrocyte line in human fetal brain express OLIG1, OLIG2 and SOX10.<blockquote>“the putative oligodendrocyte (OL) lineages, broadly expressing OLIG1, OLIG2, and SOX10 transcripts, was enriched by the THY1hi gate”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-12">The sorted fetal cells that hold early oligodendrocyte precursors (THY1 high, EGFR and PDGFRA positive) are enriched for cycling cells.<blockquote>“the ThiE+P+ gate was enriched for actively-cycling cells”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-13">Among cells isolated from human brain, AQP4 transcript is specific to astrocytes.<blockquote>“expression of well-known cell-specific genes for astrocytes (e.g. GFAP, ALDH1L1, SOX9, AQP4)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Eze UC, Bhaduri A, Haeussler M, et al. Nat Neurosci 2021;24(4):584-594. <i>Single-cell atlas of early human brain development highlights heterogeneity of human neuroepithelial cells and early radial glia.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33723434/">PMID 33723434</a> · <a href="https://doi.org/10.1038/s41593-020-00794-1">doi:10.1038/s41593-020-00794-1</a></li>
+<li id="ref-2">Johnson MB, Wang PP, Atabay KD, et al. Nat Neurosci 2015;18(5):637-646. <i>Single-cell analysis reveals transcriptional heterogeneity of neural progenitors in human cortex.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/25734491/">PMID 25734491</a> · <a href="https://doi.org/10.1038/nn.3980">doi:10.1038/nn.3980</a></li>
+<li id="ref-3">Nowakowski TJ, Bhaduri A, Pollen AA, et al. Science 2017;358(6368):1318-1323. <i>Spatiotemporal gene expression trajectories reveal developmental hierarchies of the human cortex.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/29217575/">PMID 29217575</a> · <a href="https://doi.org/10.1126/science.aap8809">doi:10.1126/science.aap8809</a></li>
+<li id="ref-4">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-5">Liu DD, He JQ, Sinha R, et al. Cell 2023;186(6):1179-1194.e15. <i>Purification and characterization of human neural stem and progenitor cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36931245/">PMID 36931245</a> · <a href="https://doi.org/10.1016/j.cell.2023.02.017">doi:10.1016/j.cell.2023.02.017</a></li>
+<li id="ref-6">Zhang Y, Sloan SA, Clarke LE, et al. Neuron 2016;89(1):37-53. <i>Purification and Characterization of Progenitor and Mature Human Astrocytes Reveals Transcriptional and Functional Differences with Mouse.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/26687838/">PMID 26687838</a> · <a href="https://doi.org/10.1016/j.neuron.2015.11.013">doi:10.1016/j.neuron.2015.11.013</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Added TOP2A as a supporting feature and the oligodendrocyte precursor cell as a look-alike, and backed AQP4 with transcript evidence.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

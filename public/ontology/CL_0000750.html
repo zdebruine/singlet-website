@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>OFF-bipolar cell (CL:0000750) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / OFF-bipolar cell</p>
+<h1>OFF-bipolar cell</h1>
+<div class="chips"><span class="chip id">CL:0000750</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A nerve cell of the retina that signals when light gets dimmer. It passes signals from cones to the outer half of the inner plexiform layer. Its transcripts combine the general bipolar genes with GRIK1, and lack GRM6.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>In macaque, the GRIK1 protein GluK1 was found in DB2 and DB3b but not in flat midget, DB1 or DB3a cells. Do human cells of the last three types carry enough GRIK1 transcript to pass the core?</li><li>Should OFF-bipolar cell be placed under cone retinal bipolar cell?</li><li>Reviewer: FEZF2 and LHX3 are reported as OFF bipolar transcription factors broadly conserved across species (Hahn 2023, PMID 38092908). Should they be added as supporting features after a check in human data, since no supporting feature is listed?</li><li>Reviewer: GRIK1 and NETO1 can occur in other retinal neurons such as amacrine and horizontal cells. Should the class set need VSX2 or at least two genes?</li></ul></div>
+<h2>What it is</h2>
+<p>Bipolar cells carry signals from the light-sensing cells to the inner retina. The OFF group becomes active when light falls. Its axons end in the outer half of the inner plexiform layer<sup><a href="#ref-1">1</a></sup>.</p>
+<p>Photoreceptors signal with glutamate. Work in macaque retina shows that all OFF types receive this signal mainly through kainate receptors<sup><a href="#ref-2">2</a></sup>.</p>
+<p>In human sequencing data the group is recognised by GRIK1, a kainate receptor gene, on top of the general bipolar genes<sup><a href="#ref-3">3</a>,<a href="#ref-4">4</a></sup>. The ON genes GRM6 and TRPM1 are missing<sup><a href="#ref-5">5</a></sup>. One human atlas split the group into six types<sup><a href="#ref-5">5</a></sup>.</p>
+<h3>Function</h3><p>Relays cone signals to the inner retina and responds to a decrease in light. Its input arrives mainly through kainate-type glutamate receptors. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-5">[5]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Function</b></td><td>Responds to the change from light to dark.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Location</b></td><td>Axons end in the outer half of the inner plexiform layer.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>GRIK1-positive bipolar clusters in human atlases.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A bipolar neuron found in the retina and having connections with photoreceptors cells and neurons in the outer half of the inner plexiform layer. These cells depolarize in response to light to dark transition.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>bipolar class set</b><br><span class="mono">VSX2, OTX2, NETO1</span></td><td>Moderate</td><td>Used together as pan-bipolar markers in a human retina atlas of about 3.9 million cells. They place the cell in the bipolar class. They are scored as a set because no single gene is both specific and always detected.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr><tr><td class="gene">GRIK1</td><td>High</td><td>Kainate receptor gene used as the OFF marker in human retina atlases. In macaque its protein was not found in three of the OFF types, so the transcript level may differ between types.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><p class="src">None listed.</p>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">GRM6</td><td>Absent</td><td>The glutamate receptor gene of ON bipolar cells.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">TRPM1</td><td>Low</td><td>The ion channel gene of ON bipolar cells. Macaque DB1 cells outside the fovea express it, so a signal lowers the score but does not rule the type out.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-6">[6]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>GRIK1 is also expressed by many neurons outside the retina, so it needs the bipolar class set beside it. GRM6 and TRPM1 from abundant rod bipolar cells can appear as background. <span class="ev"></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>ON-bipolar cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000749">CL:0000749</a></h4><p><span class="k">Why</span><br>Both are bipolar cells and share the bipolar class genes.</p><p><span class="k">How it is separated</span><br>ON cells express GRM6 and TRPM1. OFF cells express GRIK1 and lack GRM6. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></p></div>
+<div class="card"><h4>amacrine cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000561">CL:0000561</a></h4><p><span class="k">Why</span><br>Both are interneurons of the retina and occur in the same samples.</p><p><span class="k">How it is separated</span><br>Amacrine cells express TFAP2 genes such as TFAP2A. Bipolar cells express VSX2 and OTX2. <span class="ev"><a href="#claim-9">[9]</a></span></p></div>
+<div class="card"><h4>retina horizontal cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000745">CL:0000745</a></h4><p><span class="k">Why</span><br>Both are interneurons of the retina and occur in the same samples.</p><p><span class="k">How it is separated</span><br>Horizontal cells express ONECUT1 and ONECUT2. Bipolar cells express VSX2 and OTX2. <span class="ev"><a href="#claim-9">[9]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000750.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>retina</b> <span class=mono>UBERON:0000966</span>: The only normal site.</li><li><b>inner nuclear layer of retina</b> <span class=mono>UBERON:0001791</span>: Holds the cell bodies.</li></ul>
+<p>Retinal organoids can also contain bipolar cells.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>retinal bipolar neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000748">CL:0000748</a></li></ul>
+<h3>Subtypes</h3><ul><li>diffuse bipolar 1 cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033027">CL:4033027</a> <span class="ev"></span></li><li>diffuse bipolar 2 cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033028">CL:4033028</a> <span class="ev"></span></li><li>diffuse bipolar 3a cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033029">CL:4033029</a> <span class="ev"></span></li><li>diffuse bipolar 3b cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033030">CL:4033030</a> <span class="ev"></span></li><li>flat midget bipolar cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033033">CL:4033033</a> <span class="ev"></span></li><li>OFFx cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033036">CL:4033036</a>: Named provisionally in macaque and later found as a separate human cluster. <span class="ev"><a href="#claim-8">[8]</a></span></li></ul>
+<h3>Related terms</h3><ul><li>cone retinal bipolar cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000752">CL:0000752</a>: overlaps The Cell Ontology lists the two as siblings, but human atlases treat every OFF type as a cone bipolar cell. <span class="ev"><a href="#claim-3">[3]</a></span></li></ul>
+<h3>Names used by authors</h3><ul><li>OFF cone bipolar <span class="src">(<a href="#ref-5">Yan 2020</a>, exact)</span></li><li>OFF-cone bipolar cells <span class="src">(<a href="#ref-4">Wang 2022</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">OFF bipolar cells contact the outer half of the inner plexiform layer and depolarize when light dims.<blockquote>“A bipolar neuron found in the retina and having connections with photoreceptors cells and neurons in the outer half of the inner plexiform layer. These cells depolarize in response to light to dark transition.”</blockquote><span class="src">Human and mouse evidence. Function measured. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">In the human retina cell atlas, NETO1, OTX2 and VSX2 mark all bipolar cells, GRIK1 marks OFF types and GRM6 marks ON types.<blockquote>“NETO1, OTX2, and VSX2 were used as BC pan-markers. GRIK1 and GRM6 were used as OFF and ON markers, respectively.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">In a human retina multiome, GRIK1 is specific to OFF cone bipolar cells, GRM6 to ON cone and rod bipolar cells, and PRKCA to rod bipolar cells.<blockquote>“GRIK1 in OFF-cone bipolar cells, RLBP1 in Müller glia, GRM6 in ON-cone and rod bipolar cells, PRKCA in rod bipolar cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Human ON bipolar cells express GRM6 and TRPM1 transcripts and OFF bipolar cells do not.<blockquote>“Heat map showing expression of GRM6 and TRPM1, two previously reported congenital stationary night blindness genes, in ON bipolar cells (blue bar, top), but not in OFF bipolar cells (red bar, top).”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">In macaque, all OFF bipolar types receive their input mainly through kainate receptors.<blockquote>“We found that all OFF-bipolar types receive input primarily through KARs”</blockquote><span class="src">Human and mouse evidence. Function measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">In macaque, DB1 cells outside the fovea express TRPM1.<blockquote>“TRPM1 is expressed in peripheral but not foveal DB1.”</blockquote><span class="src">Human and mouse evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">In macaque, flat midget, DB1 and DB3a cells lacked GluK1, the protein made from GRIK1.<blockquote>“flat midget bipolar, DB1, and DB3a cells lacked GluK1 and showed relatively sustained responses”</blockquote><span class="src">Human and mouse evidence. Protein measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">The OFFx type is a separate cluster in human retina.<blockquote>“the provisionally named “OFFx” type, first identified and named in our analysis of macaque retina, was also present in human retina as a distinct cluster”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Across 17 vertebrate species that include human, VSX2 is a conserved gene of bipolar cells and Müller glia, OTX2 of photoreceptors and bipolar cells, TFAP2 genes of amacrine cells and ONECUT genes of horizontal cells.<blockquote>“VSX2 (bipolar cells and Müller glia), OTX2 (photoreceptors and bipolar cells), TFAP2A–C (amacrine cells), ONECUT1/2 (horizontal cells)”</blockquote><span class="src">Human and mouse evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Puthussery T, Percival KA, Venkataramani S, et al. J Neurosci 2014;34(22):7611-7621. <i>Kainate receptors mediate synaptic input to transient and sustained OFF visual pathways in primate retina.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/24872565/">PMID 24872565</a> · <a href="https://doi.org/10.1523/jneurosci.4855-13.2014">doi:10.1523/jneurosci.4855-13.2014</a></li>
+<li id="ref-3">Li J, Wang J, Ibarra IL, et al. Nat Genet 2026;58(2):418-433. <i>Single-cell atlas of the transcriptome and chromatin accessibility in the human retina.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/41578023/">PMID 41578023</a> · <a href="https://doi.org/10.1038/s41588-025-02454-1">doi:10.1038/s41588-025-02454-1</a></li>
+<li id="ref-4">Wang SK, Nair S, Li R, et al. Cell Genom 2022;2(8):100164. <i>Single-cell multiome of the human retina and deep learning nominate causal variants in complex eye diseases.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36277849/">PMID 36277849</a> · <a href="https://doi.org/10.1016/j.xgen.2022.100164">doi:10.1016/j.xgen.2022.100164</a></li>
+<li id="ref-5">Yan W, Peng YR, van Zyl T, et al. Sci Rep 2020;10(1):9802. <i>Cell Atlas of The Human Fovea and Peripheral Retina.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32555229/">PMID 32555229</a> · <a href="https://doi.org/10.1038/s41598-020-66092-9">doi:10.1038/s41598-020-66092-9</a></li>
+<li id="ref-6">Peng YR, Shekhar K, Yan W, et al. Cell 2019;176(5):1222-1237.e22. <i>Molecular Classification and Comparative Taxonomics of Foveal and Peripheral Cells in Primate Retina.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/30712875/">PMID 30712875</a> · <a href="https://doi.org/10.1016/j.cell.2019.01.004">doi:10.1016/j.cell.2019.01.004</a></li>
+<li id="ref-7">Hahn J, Monavarfeshani A, Qiao M, et al. Nature 2023;624(7991):415-424. <i>Evolution of neuronal cell classes and types in the vertebrate retina.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38092908/">PMID 38092908</a> · <a href="https://doi.org/10.1038/s41586-023-06638-9">doi:10.1038/s41586-023-06638-9</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Named amacrine and horizontal cells as look-alikes after review.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

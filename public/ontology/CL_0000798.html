@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>gamma-delta T cell (CL:0000798) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / gamma-delta T cell</p>
+<h1>gamma-delta T cell</h1>
+<div class="chips"><span class="chip id">CL:0000798</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A T cell whose receptor is built from a gamma chain and a delta chain. It recognises targets without the MHC molecules that conventional T cells need.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Should TRAC and TRBC transcripts count against this type? No source that measured them in gamma-delta T cells is cited yet.</li><li>What TRDC level separates these cells from natural killer cells with CD3 transcripts?</li><li>TRDC with CD3 transcripts can also occur in natural killer cells. Should the call require a further receptor gene, such as a gamma or delta variable gene, when receptor sequencing is missing?</li></ul></div>
+<h2>What it is</h2>
+<p>This group carries the gamma-delta form of the T cell receptor<sup><a href="#ref-1">1</a></sup>. The receptor recognises antigen without MHC presentation<sup><a href="#ref-2">2</a></sup>.</p>
+<p>In single-cell data the cells express the CD3 genes together with TRDC, the constant part of the delta chain<sup><a href="#ref-3">3</a></sup>. TRDC alone is not proof. Some CD8 T cells and natural killer cells express TRDC or the gamma constant genes too<sup><a href="#ref-4">4</a></sup>. Gamma-delta T cells also lie between these two cell types on maps of blood and tumours<sup><a href="#ref-5">5</a></sup>. The best known human subset uses the genes TRDV2 and TRGV9<sup><a href="#ref-6">6</a></sup>.</p>
+<h3>Function</h3><p>Recognises antigen without MHC presentation. <span class="ev"><a href="#claim-5">[5]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Surface protein</b></td><td>The gamma-delta T cell receptor.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>CD3 genes with TRDC.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A T cell that expresses a gamma-delta T cell receptor complex.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>CD3 complex</b><br><span class="mono">CD3D, CD3E, CD3G</span></td><td>High</td><td>CD3 transcripts mark T cells and were required together with TRDC to select gamma-delta T cells. The study used CD3E. The other two genes are added because any one can be missed.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr><tr><td class="gene">TRDC</td><td>High</td><td>Constant part of the delta chain, shared by all subsets whatever variable segment they use. It needs the CD3 set beside it.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>gamma chain constant genes</b><br><span class="mono">TRGC1, TRGC2</span></td><td>Moderate</td><td>Both genes are used by the two main human subsets. CD8 T cells and natural killer cells can express them too, so they only add support.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-3">[3]</a></span></td></tr><tr><td><b>V-delta-2 V-gamma-9 receptor</b><br><span class="mono">TRDV2, TRGV9</span></td><td>Moderate</td><td>Marks one main subset. Its absence is neutral.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">TRDV1</td><td>Moderate</td><td>Marks the V-delta-1 subset. Its absence is neutral.</td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><p class="src">None listed.</p>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>TRDC and the gamma constant genes leak into other cytotoxic cells, so labels that rest on one gene are unsafe. The cells are few and sit between CD8 T cells and natural killer cells. Gamma-delta receptor sequencing is the firmest test. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-6">[6]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>natural killer cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000623">CL:0000623</a></h4><p><span class="k">Why</span><br>Natural killer cells can express TRDC or gamma constant genes, and the two lie side by side on single-cell maps.</p><p><span class="k">How it is separated</span><br>A productive gamma-delta receptor in receptor sequencing is the clearest test. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-6">[6]</a></span></p></div>
+<div class="card"><h4>CD8-positive, alpha-beta T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000625">CL:0000625</a></h4><p><span class="k">Why</span><br>The two lie side by side on single-cell maps, and CD8 T cells can express TRDC or gamma constant genes.</p><p><span class="k">How it is separated</span><br>Use the whole receptor signature or receptor sequencing. A single constant gene is not enough. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-6">[6]</a></span></p></div>
+<div class="card"><h4>double negative thymocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002489">CL:0002489</a></h4><p><span class="k">Why</span><br>The earliest double-negative thymocytes are marked by TRDC.</p><p><span class="k">How it is separated</span><br>The earliest thymocytes also carry IGLL1 and SMIM24. In thymus samples, TRDC together with these genes points to an early thymocyte. <span class="ev"><a href="#claim-9">[9]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000798.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>blood</b> <span class=mono>UBERON:0000178</span></li><li><b>thymus</b> <span class=mono>UBERON:0002370</span>: Site of development.</li><li><b>jejunum</b> <span class=mono>UBERON:0002115</span>: Gut lining.</li><li><b>colon</b> <span class=mono>UBERON:0001155</span></li><li><b>spleen</b> <span class=mono>UBERON:0002106</span></li><li><b>skin of body</b> <span class=mono>UBERON:0002097</span></li></ul>
+<p><b>Stages.</b> fetal; paediatric; adult</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000084">CL:0000084</a></li></ul>
+<h3>Subtypes</h3><ul><li>mature gamma-delta T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000800">CL:0000800</a> <span class="ev"></span></li><li>Vδ2Vγ9 cell <span class="chip">proposed</span>: The authors name it by its receptor genes TRDV2 and TRGV9. It has no Cell Ontology term. <span class="ev"><a href="#claim-7">[7]</a></span></li></ul>
+<h3>Synonyms</h3><p>gamma-delta T lymphocyte, gamma-delta T-cell, gamma-delta T-lymphocyte, gammadelta T cell, gd T cell</p>
+<h3>Names used by authors</h3><ul><li>Tgd <span class="src">(chu2023, exact)</span></li><li>gdT <span class="src">(elmentaite2021, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">Cell Ontology definition of the type.<blockquote>“A T cell that expresses a gamma-delta T cell receptor complex.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Gamma-delta T cells sorted from human blood were kept for analysis when their clusters were positive for CD3E and TRDC.<blockquote>“Only clusters that were CD3E and TCR δ constant gene segment (TRDC), which is a pan-γδ T-cell maker, positive”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">CD8 alpha-beta T cells and natural killer cells also express TRDC, TRGC1 or TRGC2 transcripts.<blockquote>“Both TCRαβ T CD8 lymphocytes and NK cells also express either of the TRDC, TRGC1, or TRGC2 genes, imposing the use of a multigene signature rather than single genes to reliably identify γδ T lymphocytes only”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Human V-delta-1 and V-delta-2 cells both use TRGC1 and TRGC2.<blockquote>“both types of γδ T cells, Vδ1 and Vδ2, use TRGC1 and TRGC2”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Gamma-delta T cells recognise antigen without MHC presentation.<blockquote>“recognize antigen independent of MHC presentation”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">In single-cell maps of blood and tumours, gamma-delta T cells lie between CD8 T cells and natural killer cells.<blockquote>“the few γδ T lymphocytes appear collectively embedded between cytotoxic CD8 T and NK cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Human V-delta-2 V-gamma-9 cells form a cluster of their own, marked by TRDV2 and TRGV9.<blockquote>“we found one separate cluster, i.e. the Vδ2Vγ9 cell population (TRDV2+TRGV9+)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">V-delta subsets of human gamma-delta T cells were classified in single-cell data by TRDV1, TRDV2 and TRDV3 transcripts.<blockquote>“We designed a hierarchy based on the expression of TRDV1, TRDV2, and TRDV3 and applied it to classify Vδ subsets in scRNA-seq data of children and adults separately”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">The earliest double-negative thymocytes are marked by IGLL1, SMIM24 and TRDC.<blockquote>“The DN cells were further divided into the DN_early (IGLL1, SMIM24, TRDC), DN_blast (TOP2A, TYMS), and DN_re (PTCRA, RAG1, RAG2) sub-clusters”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-9">reference 9</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Chopp L, Redmond C, O&#x27;Shea JJ, et al. J Allergy Clin Immunol 2023;151(1):81-97. <i>From thymus to tissues and tumors: A review of T-cell biology.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36272581/">PMID 36272581</a> · <a href="https://doi.org/10.1016/j.jaci.2022.10.011">doi:10.1016/j.jaci.2022.10.011</a></li>
+<li id="ref-3">Boufea K, González-Huici V, Lindberg M, et al. Life Sci Alliance 2021;4(1):e202000680. <i>Single-cell RNA sequencing of human breast tumour-infiltrating immune cells reveals a γδ T-cell subtype associated with good clinical outcome.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33268347/">PMID 33268347</a> · <a href="https://doi.org/10.26508/lsa.202000680">doi:10.26508/lsa.202000680</a></li>
+<li id="ref-4">Cerapio JP, Perrier M, Balança CC, et al. Oncoimmunology 2021;10(1):1939518. <i>Phased differentiation of γδ T and T CD8 tumor-infiltrating lymphocytes revealed by single-cell transcriptomics of human cancers.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34721945/">PMID 34721945</a> · <a href="https://doi.org/10.1080/2162402x.2021.1939518">doi:10.1080/2162402x.2021.1939518</a></li>
+<li id="ref-5">Pizzolato G, Kaminski H, Tosolini M, et al. Proc Natl Acad Sci U S A 2019;116(24):11906-11915. <i>Single-cell RNA sequencing unveils the shared and the distinct cytotoxic hallmarks of human TCRVδ1 and TCRVδ2 γδ T lymphocytes.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31118283/">PMID 31118283</a> · <a href="https://doi.org/10.1073/pnas.1818488116">doi:10.1073/pnas.1818488116</a></li>
+<li id="ref-6">Wang Z, Sun T, Zhang Y, et al. Genome Med 2026;18(1):26. <i>Fitness Training for γδ T cells in mouse and human atherosclerosis takes place in plaques and artery tertiary lymphoid organs.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/41736145/">PMID 41736145</a> · <a href="https://doi.org/10.1186/s13073-026-01613-1">doi:10.1186/s13073-026-01613-1</a></li>
+<li id="ref-7">Viswanathan M, Castro CD, Broughton AE, et al. Sci Immunol 2026;11(116):eadr7167. <i>TCRγ constant usage tunes human γδ T cell antigen sensitivity, thymic programming, and peripheral function.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/41686911/">PMID 41686911</a> · <a href="https://doi.org/10.1126/sciimmunol.adr7167">doi:10.1126/sciimmunol.adr7167</a></li>
+<li id="ref-8">Gray JI, Caron DP, Wells SB, et al. Sci Immunol 2024;9(96):eadn3954. <i>Human γδ T cells in diverse tissues exhibit site-specific maturation dynamics across the life span.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38848342/">PMID 38848342</a> · <a href="https://doi.org/10.1126/sciimmunol.adn3954">doi:10.1126/sciimmunol.adn3954</a></li>
+<li id="ref-9">Li Y, Li H, Peng C, et al. Nat Commun 2024;15(1):7784. <i>Unraveling the spatial organization and development of human thymocytes through integration of spatial transcriptomics and single-cell multi-omics profiling.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39237503/">PMID 39237503</a> · <a href="https://doi.org/10.1038/s41467-024-51767-y">doi:10.1038/s41467-024-51767-y</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied the review by adding TRDV1 as a supporting gene and the double negative thymocyte as a look-alike.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

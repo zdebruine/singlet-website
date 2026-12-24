@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>erythroblast (CL:0000765) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / erythroblast</p>
+<h1>erythroblast</h1>
+<div class="chips"><span class="chip id">CL:0000765</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A nucleated precursor of the red blood cell. It fills with hemoglobin, shrinks and finally loses its nucleus.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>The Cell Ontology places the proerythroblast beside this term, while most studies count it as the first erythroblast stage.</li><li>Many atlases use erythroblast for every nucleated red cell precursor, including late CFU-E cells.</li><li>GATA1, KLF1 and TFRC RNA probably fall in orthochromatic cells. Does the nucleated precursor program still pass there? The cited source reports a rise only across its marrow clusters.</li><li>The core has no AHSP, HEMGN or SLC4A1. These should be considered as supporting features once a passage measures them in erythroblasts.</li></ul></div>
+<h2>What it is</h2>
+<p>Erythroblasts are the last nucleated cells on the way to a red cell. They pass through named stages that a pathologist can tell apart by nucleus and cytoplasm<sup><a href="#ref-1">1</a></sup>. The final stage expels its nucleus and becomes a reticulocyte<sup><a href="#ref-2">2</a></sup>.</p>
+<p>All stages share a program for making hemoglobin. Transcripts for GATA1, KLF1, the transferrin receptor TFRC, glycophorin A and the globins rise through the stages<sup><a href="#ref-3">3</a></sup>. ALAS2 and SLC25A37, which serve heme production, mark nucleated red cell precursors in marrow<sup><a href="#ref-4">4</a></sup>.</p>
+<h3>Function</h3><p>Makes hemoglobin and divides a few times before it becomes a reticulocyte. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Morphology</b></td><td>The stages were first named by their look under the microscope.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Shared heme and red cell genes.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A nucleated precursor of an erythrocyte that lacks hematopoietic lineage markers.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Heme production</b><br><span class="mono">ALAS2, SLC25A37</span></td><td>High</td><td>Heme production genes used to identify nucleated red cell precursors.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td><b>Nucleated precursor program</b><br><span class="mono">GATA1, KLF1, TFRC</span></td><td>Moderate</td><td>Regulators and iron receptor that rise through the erythroblast stages in marrow.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Globins</b><br><span class="mono">HBA1, HBB, HBG2</span></td><td>High</td><td>Hemoglobin transcripts rise through the stages. HBG2 covers fetal cells. Background globin RNA is common, so the set only supports a call.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-9">[9]</a> <a href="#claim-10">[10]</a></span></td></tr><tr><td class="gene">GYPA</td><td>Moderate</td><td>Red cell surface protein that rises through the stages.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr><tr><td class="gene">SNCA</td><td>Moderate</td><td>Used with ALAS2 to identify these cells in marrow.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><p class="src">None listed.</p>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The number of expressed genes falls as the cell matures, so late stages can be lost to gene-count filters. Globin RNA from broken red cells can spread to other cells, so globin alone should not make the call. <span class="ev"></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>reticulocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000558">CL:0000558</a></h4><p><span class="k">Why</span><br>Both are rich in globin transcripts.</p><p><span class="k">How it is separated</span><br>The reticulocyte has lost its nucleus and should have less GATA1 and KLF1 RNA. This needs atlas data. <span class="ev"><a href="#claim-2">[2]</a></span></p></div>
+<div class="card"><h4>erythroid progenitor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000038">CL:0000038</a></h4><p><span class="k">Why</span><br>ALAS2 is already detected in BFU-E cells, and the cited marrow study calls ALAS2, SNCA and SLC25A37 universal to its erythroid clusters, which include BFU-E and CFU-E.</p><p><span class="k">How it is separated</span><br>Glycophorin A appears from the proerythroblast stage on, and globin transcripts rise from there. RNA may not give a clean cut. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-7">[7]</a> <a href="#claim-8">[8]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000765.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>bone marrow</b> <span class=mono>UBERON:0002371</span>: Main site after birth.</li><li><b>fetal liver</b> <span class=mono>UBERON:0002107</span>: Main site before birth. The ID is for liver.</li><li><b>umbilical cord blood</b> <span class=mono>UBERON:0012168</span>: Nucleated red cells circulate at birth.</li></ul>
+<p><b>Stages.</b> embryonic; fetal; neonatal; adult</p>
+<p>Rare in healthy adult blood. Before birth HBG1 and HBG2 take the place of most HBB.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>erythroid lineage cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000764">CL:0000764</a></li><li>progenitor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0011026">CL:0011026</a></li></ul>
+<h3>Subtypes</h3><ul><li>basophilic erythroblast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000549">CL:0000549</a> <span class="ev"></span></li><li>orthochromatic erythroblast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000552">CL:0000552</a>: Last stage before the nucleus is lost. <span class="ev"><a href="#claim-2">[2]</a></span></li><li>polychromatophilic erythroblast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000550">CL:0000550</a> <span class="ev"></span></li><li>ARG1+ orthochromatophilic erythroblast <span class="chip">proposed</span>: A cluster within the orthochromatic stage, named by one study. <span class="ev"><a href="#claim-5">[5]</a></span></li><li>immune-erythroid cell <span class="chip">proposed</span>: Precursors with both red cell and immune gene programs. The name comes from one group. <span class="ev"><a href="#claim-6">[6]</a></span></li></ul>
+<h3>Synonyms</h3><p>normoblast</p>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">Maturing precursors divide a limited number of times, fill with hemoglobin and shrink.<blockquote>“erythroblast expansion through a limited set of symmetric cell divisions, (2) accumulation of hemoglobin, (3) decrease in cell size”</blockquote><span class="src">Human and mouse evidence. Shape measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-2">The last erythroblasts lose their nuclei and become reticulocytes.<blockquote>“OrthoEs expel their nuclei to become reticulocytes, which mature into red blood cells in the bloodstream”</blockquote><span class="src">Human evidence. Shape measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Erythroblast stages in human marrow raise GATA1, KLF1, EPOR, TFRC, GYPA and hemoglobin transcripts step by step, from the proerythroblast on.<blockquote>“were characterized by progressively increased expression of the TFs GATA1 and KLF1, the erythropoietin and transferrin receptors (EPOR and TFRC, i.e., CD71), the membrane protein glycophorin A (GYPA, i.e., CD235a), and hemoglobin subunits”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Nucleated red cell precursors in human marrow were identified by ALAS2, SNCA and SLC25A37 transcripts.<blockquote>“Nucleated Erythroid cells: ALAS2+ SNCA+ SLC25A37+”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">One marrow study found an ARG1-expressing orthochromatic erythroblast cluster.<blockquote>“newly-found ARG1 gene expressing orthochromatophilic erythroblasts”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Some red cell precursors carry immune gene programs from the yolk sac to adult marrow.<blockquote>“Immune-erythroid cells were present from the yolk sac to the adult BM throughout human ontogenesis”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Glycophorins are seen from the proerythroblast stage on, while ALAS2 is already detected in BFU-E cells.<blockquote>“GYPA, GYPB, GYPC and their respective proteins CD235a, CD235b, and CD235c that can be observed from the Proerythroblast stage and onward; as well as ALAS2 gene, expression of which can be detected even at the BFU-E stage and onward”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">A marrow study describes ALAS2, SNCA, SLC25A37, TFRC and GYPA as universally expressed in its erythroid cells.<blockquote>“universally expressed erythroid cell ALAS2, SNCA, GAPDH, SLC25A37, HLA-A, TFRC (CD71), and GYPA (CD235a) genes”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">HBA1 and HBB transcripts were read in orthochromatic erythroblasts.<blockquote>“Wiggle plots showing RNA-seq reads from the orthoE stage mapped to genes with no IR (top panel, HBA1 and HBB)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">Erythroblasts shift to HBA1 and HBG2 transcripts between yolk sac and fetal liver.<blockquote>“fetal haemoglobin subunit expression (HBA1 and HBG2) between yolk sac and liver”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Palis J. Front Physiol 2014;5:3. <i>Primitive and definitive erythropoiesis in mammals.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/24478716/">PMID 24478716</a> · <a href="https://doi.org/10.3389/fphys.2014.00003">doi:10.3389/fphys.2014.00003</a></li>
+<li id="ref-2">Han Y, Wang S, Wang Y, et al. Genomics Proteomics Bioinformatics 2023;21(6):1117-1132. <i>Comprehensive Characterization and Global Transcriptome Analysis of Human Fetal Liver Terminal Erythropoiesis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37657739/">PMID 37657739</a> · <a href="https://doi.org/10.1016/j.gpb.2023.07.001">doi:10.1016/j.gpb.2023.07.001</a></li>
+<li id="ref-3">Adema V, Ma F, Kanagal-Shamanna R, et al. Blood Cancer Discov 2022;3(6):554-567. <i>Targeting the EIF2AK1 Signaling Pathway Rescues Red Blood Cell Production in SF3B1-Mutant Myelodysplastic Syndromes With Ringed Sideroblasts.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35926182/">PMID 35926182</a> · <a href="https://doi.org/10.1158/2643-3230.bcd-21-0220">doi:10.1158/2643-3230.bcd-21-0220</a></li>
+<li id="ref-4">Perik-Zavodskii R, Perik-Zavodskaia O, Alrhmoun S, et al. Front Immunol 2024;15:1431303. <i>Single-cell multi-omics reveal stage of differentiation and trajectory-dependent immunity-related gene expression patterns in human erythroid cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39267736/">PMID 39267736</a> · <a href="https://doi.org/10.3389/fimmu.2024.1431303">doi:10.3389/fimmu.2024.1431303</a></li>
+<li id="ref-5">Xu C, He J, Wang H, et al. Nat Immunol 2022;23(7):1109-1120. <i>Single-cell transcriptomic analysis identifies an immune-prone population in erythroid precursors during human ontogenesis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35761081/">PMID 35761081</a> · <a href="https://doi.org/10.1038/s41590-022-01245-8">doi:10.1038/s41590-022-01245-8</a></li>
+<li id="ref-6">Pimentel H, Parra M, Gee SL, et al. Nucleic Acids Res 2016;44(2):838-851. <i>A dynamic intron retention program enriched in RNA processing genes regulates gene expression during terminal erythropoiesis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/26531823/">PMID 26531823</a> · <a href="https://doi.org/10.1093/nar/gkv1168">doi:10.1093/nar/gkv1168</a></li>
+<li id="ref-7">Popescu DM, Botting RA, Stephenson E, et al. Nature 2019;574(7778):365-371. <i>Decoding human fetal liver haematopoiesis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31597962/">PMID 31597962</a> · <a href="https://doi.org/10.1038/s41586-019-1652-y">doi:10.1038/s41586-019-1652-y</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied review: added globins as supporting and the erythroid progenitor as a look-alike, and removed an unsourced claim about red cells without a nucleus.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

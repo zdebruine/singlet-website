@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>neural cell (CL:0002319) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / neural cell</p>
+<h1>neural cell</h1>
+<div class="chips"><span class="chip id">CL:0002319</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">Any cell that is part of the nervous system. The term is defined by place and groups neurons, glia, vessel cells and immune cells. They share no marker gene, so the term is scored through its subtypes.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Should the label neural cell in atlas data be mapped to neuron, or to neurons and glia, when the authors used neuronal markers?</li><li>Would a separate grouping for neurons and glia be more useful for scoring than one based on place?</li><li>The Cell Ontology places some hormone cells of the gut, such as the type D enteroendocrine cell, beneath neural cell through neuroendocrine cell. Should the roll-up leave them out?</li></ul></div>
+<h2>What it is</h2>
+<p>A neural cell is any cell that is part of the nervous system<sup><a href="#ref-1">1</a></sup>. The definition rests on place. It covers neurons and glia, but also blood vessel cells, macrophages and fibroblasts that live in the brain.</p>
+<p>These cells do not share an origin. Microglia, the immune cells of the brain, come from the mesoderm<sup><a href="#ref-1">1</a></sup>. Brain vessels bring endothelial cells, pericytes, smooth muscle cells and fibroblasts<sup><a href="#ref-2">2</a></sup>. A survey of the adult human brain found 461 clusters of cells<sup><a href="#ref-3">3</a></sup>. No single gene set can stand for all of them, so the term is scored as the roll-up of its subtypes.</p>
+<p>Authors often use the label more narrowly. One study of fetal organs called cells neural when they expressed SNAP25, DCX, SYT1 and STMN2, which are genes of neurons<sup><a href="#ref-4">4</a></sup>.</p>
+<h3>Function</h3><p>The group has no single function. Its members build, support, supply and protect the nervous system. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Location</b></td><td>Defined only by being part of the nervous system.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A cell that is part of the nervous system.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><p class="src">None listed.</p>
+<h3>Supporting</h3><p class="src">None listed.</p>
+<h3>Should be absent or low</h3><p class="src">None listed.</p>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Adult brain is mostly studied from nuclei. A vessel or immune cell cannot be shown to be neural from RNA alone, so the tissue of origin is needed. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-4">[4]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000540">CL:0000540</a></h4><p><span class="k">Why</span><br>Authors often use neural cell to mean neuron.</p><p><span class="k">How it is separated</span><br>Neurons are one subtype. They express SNAP25 and SYT1. The wider term also covers glia, vessel cells and immune cells. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-5">[5]</a></span></p></div>
+<div class="card"><h4>enteroendocrine cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000164">CL:0000164</a></h4><p><span class="k">Why</span><br>It expresses SNAP25, one of the genes authors use for the neural label.</p><p><span class="k">How it is separated</span><br>It sits in the epithelium of the gut or in the pancreas, so the tissue of origin separates it. SNAP25 alone does not. <span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-7">[7]</a> <a href="#claim-8">[8]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0002319.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>brain</b> <span class=mono>UBERON:0000955</span></li><li><b>spinal cord</b> <span class=mono>UBERON:0002240</span></li><li><b>peripheral nervous system</b> <span class=mono>UBERON:0000010</span></li><li><b>retina</b> <span class=mono>UBERON:0000966</span></li><li><b>pituitary gland</b> <span class=mono>UBERON:0000007</span>: Included through the child term pituitary gland cell.</li></ul>
+<p><b>Stages.</b> embryonic; fetal; adult</p>
+<p>Neurons and glia also occur in organs such as the gut, where they belong to the peripheral nervous system.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>eukaryotic cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000255">CL:0000255</a></li></ul>
+<h3>Subtypes</h3><ul><li>brain microvascular endothelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:2000044">CL:2000044</a> <span class="ev"></span></li><li>brain vascular cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4023072">CL:4023072</a>: Neural by place only. <span class="ev"><a href="#claim-4">[4]</a></span></li><li>central nervous system macrophage <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000878">CL:0000878</a>: Neural by place. Microglia come from the mesoderm. <span class="ev"><a href="#claim-3">[3]</a></span></li><li>central nervous system pericyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002575">CL:0002575</a>: Neural by place only. It is a vessel cell. <span class="ev"><a href="#claim-4">[4]</a></span></li><li>cerebellar granule cell precursor <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002362">CL:0002362</a> <span class="ev"></span></li><li>cerebral cortex endothelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:1001602">CL:1001602</a>: Neural by place only. It is a vessel cell. <span class="ev"><a href="#claim-4">[4]</a></span></li><li>fibroblast of choroid plexus <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002549">CL:0002549</a> <span class="ev"></span></li><li>forebrain neuroblast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:1000042">CL:1000042</a> <span class="ev"></span></li><li>hypothalamus cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:2000030">CL:2000030</a> <span class="ev"></span></li><li>leptomeningeal cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000708">CL:0000708</a> <span class="ev"></span></li><li>mesothelial cell of dura mater <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:1000298">CL:1000298</a> <span class="ev"></span></li><li>neural stem cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000047">CL:0000047</a> <span class="ev"></span></li><li>neuron <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000540">CL:0000540</a>: What many authors mean by neural cell. <span class="ev"><a href="#claim-5">[5]</a></span></li><li>neuron associated cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000095">CL:0000095</a>: Holds the glial cell term, so most glia reach neural cell only through this grouping. <span class="ev"><a href="#claim-6">[6]</a></span></li><li>olfactory epithelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002167">CL:0002167</a> <span class="ev"></span></li><li>pinealocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000652">CL:0000652</a> <span class="ev"></span></li><li>pituitary gland cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:2000004">CL:2000004</a> <span class="ev"></span></li><li>retinal cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0009004">CL:0009004</a> <span class="ev"></span></li><li>smooth muscle cell of the brain vasculature <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002590">CL:0002590</a>: Neural by place only. It is a vessel cell. <span class="ev"><a href="#claim-4">[4]</a></span></li></ul>
+<h3>Names used by authors</h3><ul><li>neural cells <span class="src">(<a href="#ref-4">Zhang 2025</a>, narrower)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">A neural cell is any cell that is part of the nervous system.<blockquote>“A cell that is part of the nervous system.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">The adult human brain holds 461 clusters of nuclei, grouped largely by developmental origin.<blockquote>“Our analysis identified 461 clusters and 3313 subclusters organized largely according to developmental origins”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Glial cells do not all share one origin. Microglia come from the mesoderm.<blockquote>“Not all glial cells develop from glioblasts, with microglia developing from the mesoderm instead.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-4">The vessels of the human brain hold endothelial cells, pericytes, smooth muscle cells, fibroblasts and ependymal cells.<blockquote>“We annotate 22,514 cerebrovascular cells, including 11 subtypes of endothelial, pericyte, smooth muscle, perivascular fibroblast and ependymal cells.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Some studies use neural cell for neurons, identified by SNAP25, DCX, SYT1 and STMN2.<blockquote>“neural cells (SNAP25, DCX, SYT1, STMN2)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Glial cells are the non-neuronal cells of the nervous system.<blockquote>“A non-neuronal cell of the nervous system.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-7">Hormone-secreting cells grown from human gut organoids express SNAP25.<blockquote>“All EEC populations expressed the core SNARE complex proteins (SNAP25, STX1A and VAMP2)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Enteroendocrine cells sit in the epithelium of the digestive tract or in the pancreas.<blockquote>“An endocrine cell that is located in the epithelium of the gastrointestinal tract or in the pancreas.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Sun N, Akay LA, Murdock MH, et al. Nat Neurosci 2023;26(6):970-982. <i>Single-nucleus multiregion transcriptomic analysis of brain vasculature in Alzheimer&#x27;s disease.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37264161/">PMID 37264161</a> · <a href="https://doi.org/10.1038/s41593-023-01334-3">doi:10.1038/s41593-023-01334-3</a></li>
+<li id="ref-3">Siletti K, Hodge R, Mossi Albiach A, et al. Science 2023;382(6667):eadd7046. <i>Transcriptomic diversity of cell types across the adult human brain.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37824663/">PMID 37824663</a> · <a href="https://doi.org/10.1126/science.add7046">doi:10.1126/science.add7046</a></li>
+<li id="ref-4">Zhang W, Yu H, Zhang Z, et al. BMC Mol Cell Biol 2025;27(1):3. <i>Molecular architecture of mesoderm cells across early to middle stage of human embryo development at single-cell resolution.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/41449385/">PMID 41449385</a> · <a href="https://doi.org/10.1186/s12860-025-00561-9">doi:10.1186/s12860-025-00561-9</a></li>
+<li id="ref-5">Smith CA, Lu VB, Bany Bakar R, et al. J Physiol 2025;603(24):7751-7763. <i>Single-cell transcriptomics of human organoid-derived enteroendocrine cell populations from the small intestine.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39639676/">PMID 39639676</a> · <a href="https://doi.org/10.1113/jp287463">doi:10.1113/jp287463</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied the review by adding the central nervous system pericyte as a subtype, noting how glia reach the term and adding the enteroendocrine cell as a look-alike.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

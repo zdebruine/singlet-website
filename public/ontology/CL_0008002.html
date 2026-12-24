@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>skeletal muscle fiber (CL:0008002) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / skeletal muscle fiber</p>
+<h1>skeletal muscle fiber</h1>
+<div class="chips"><span class="chip id">CL:0008002</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.0</span></div>
+<p class="lead">The large contracting cell of skeletal muscle. Each fibre is one long striated cell with many nuclei, formed by the fusion of precursor cells.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Slow and fast muscle cells sit under this term through extrafusal muscle fiber, which is out of scope. They are not listed among the children here.</li><li>Are the adult myosin genes enough to recognise fetal fibres, or is a developmental myosin set needed?</li><li>Specialised nuclei at the nerve and tendon junctions may express fewer of the required genes.</li><li>Claim c5 rests on a hedged sentence about cells that are perhaps terminally differentiated. Is there a stronger human single-nucleus source for ACTA1?</li><li>Long genes such as TTN, NEB and RYR1, and the gene CKM, are widely used to recognise fibre nuclei. Should they be added as supporting features?</li><li>Fibre transcripts are a common ambient contaminant in muscle samples. What level is needed so that satellite or stromal nuclei do not pass?</li></ul></div>
+<h2>What it is</h2>
+<p>A skeletal muscle fibre is a single very long cell with many nuclei. It forms when precursor cells stop dividing and fuse<sup><a href="#ref-1">1</a></sup>. Fibres make up most of the muscle and produce its force<sup><a href="#ref-2">2</a></sup>.</p>
+<p>Fibres come in slow and fast kinds, and each kind uses its own version of the contractile genes. Slow fibre nuclei express MYH7 and TNNT1. Fast fibre nuclei express TNNT3 with MYH2 or MYH1<sup><a href="#ref-2">2</a></sup>. No single one of these genes marks every fibre, so the definition scores them as sets. Some nuclei express two myosin genes and are called hybrid<sup><a href="#ref-2">2</a></sup>.</p>
+<p>Most data on fibres come from isolated nuclei, because the whole cell is too large for common single-cell methods<sup><a href="#ref-3">3</a></sup>.</p>
+<h3>Function</h3><p>Contracts to produce force for movement and posture. <span class="ev"><a href="#claim-2">[2]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Morphology</b></td><td>A large striated cell with many nuclei.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Skeletal myosin and troponin genes.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A transversely striated, syncytial cell of skeletal muscle. It is formed when proliferating myoblasts exit the cell cycle, differentiate and fuse.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>skeletal troponin T set</b><br><span class="mono">TNNT1, TNNT3</span></td><td>High</td><td>Slow and fast skeletal troponin T. Each fibre nucleus is expected to carry at least one. They place the cell in skeletal and not heart muscle.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td><b>adult skeletal myosin set</b><br><span class="mono">MYH7, MYH2, MYH1</span></td><td>High</td><td>The three myosin heavy chain genes of adult human fibres. One is enough, and hybrid nuclei carry two.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">ACTA1</td><td>High</td><td>Skeletal actin gene. Its transcript was reported in the more mature myogenic cells of human muscle.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>cardiac muscle set</b><br><span class="mono">MYBPC3, RYR2</span></td><td>Low</td><td>Marks heart muscle cells. The cited source measured these genes in heart and not in skeletal fibres.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Whole fibres are poorly captured by droplet single-cell methods. Single-nucleus data are the main source. Whole-cell data may hold fibre fragments. <span class="ev"><a href="#claim-7">[7]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>cardiac muscle cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000746">CL:0000746</a></h4><p><span class="k">Why</span><br>Both are striated muscle, and MYH7 is found in both.</p><p><span class="k">How it is separated</span><br>Skeletal fibres carry TNNT1 or TNNT3. Heart muscle cells are marked by MYBPC3, TNNT2 and RYR2 together. <span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-3">[3]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0008002.yaml</span>, version 0.1.0.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>skeletal muscle tissue</b> <span class=mono>UBERON:0001134</span></li><li><b>tongue</b> <span class=mono>UBERON:0001723</span>: Covered by the child term.</li></ul>
+<p><b>Stages.</b> fetal; paediatric; adult</p>
+<p>Fetal fibres also use developmental myosins, so the adult myosin set may score lower in them.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>cell of skeletal muscle <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000188">CL:0000188</a></li><li>myotube <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002372">CL:0002372</a></li></ul>
+<h3>Subtypes</h3><ul><li>tongue muscle cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002673">CL:0002673</a>: Identified by its location in the tongue. It uses the same adult myosin genes. <span class="ev"><a href="#claim-8">[8]</a></span></li><li>hybrid myonuclei <span class="chip">proposed</span>: Nuclei that express two myosin genes at once, such as MYH2 with MYH1. It is not settled whether they are a stable type. <span class="ev"><a href="#claim-3">[3]</a></span></li></ul>
+<h3>Names used by authors</h3><ul><li>myofibres <span class="src">(<a href="#ref-2">Lai 2024</a>, exact)</span></li><li>myonuclei <span class="src">(<a href="#ref-2">Lai 2024</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">A skeletal muscle fibre is a striated syncytium formed when myoblasts leave the cell cycle, differentiate and fuse.<blockquote>“It is formed when proliferating myoblasts exit the cell cycle, differentiate and fuse.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Skeletal muscle consists of large multinucleated fibres with distinct contractile activities.<blockquote>“Skeletal muscle comprises large multinucleated myofibres with distinct contractile and metabolic activities”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Human type I fibre nuclei express MYH7 and TNNT1. Type II fibre nuclei express TNNT3 with MYH2 or MYH1.<blockquote>“In addition to MYH7+ myonuclei (type I, TNNT1+), we identified the two known type II myonuclei (TNNT3+) subtypes expressing either MYH2 (type IIA) or MYH1 (type IIX), as well as hybrid myonuclei simultaneously expressing two MYH genes”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">TNNT1 marks type I fibres and their precursors, and TNNT3 marks the whole type II path, in human muscle nuclei.<blockquote>“TNNT1 marked all type I MF and their precursors, while TNNT3 labelled the entire type II MF trajectory”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">The more mature myogenic cells of human muscle express ACTA1 transcripts.<blockquote>“perhaps terminally differentiated muscle fibers including ACTA1 and MYH6”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Human cardiomyocytes express the sarcomere genes TTN, MYBPC3 and TNNT2 and the calcium genes RYR2, PLN and SLC8A1.<blockquote>“Cardiomyocytes show high-level expression of genes that encode contractile force-generating sarcomere proteins (TTN, MYBPC3 and TNNT2) and calcium-mediated processes (RYR2, PLN and SLC8A1).”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">The muscle fibre is a large multinucleated syncytium that whole-cell sequencing captures poorly.<blockquote>“is a large multinucleated syncytium that is poorly captured by scRNA-seq alone”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">MYH2, MYH1 and MYH7 (MHC-2a, MHC-2x and MHC-beta) make up 94% of the myosin heavy chain mRNA of the human tongue body.<blockquote>“MHC-2a, MHC-2x and MHC-beta account for 94% of total MHC mRNA in humans”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Lai Y, Ramírez-Pardo I, Isern J, et al. Nature 2024;629(8010):154-164. <i>Multimodal cell atlas of the ageing human skeletal muscle.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38649488/">PMID 38649488</a> · <a href="https://doi.org/10.1038/s41586-024-07348-6">doi:10.1038/s41586-024-07348-6</a></li>
+<li id="ref-3">Nelke C, Babilon F, Schroeter CB, et al. EBioMedicine 2026;131:106465. <i>An integrated reference atlas of human skeletal muscle.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/42673766/">PMID 42673766</a> · <a href="https://doi.org/10.1016/j.ebiom.2026.106465">doi:10.1016/j.ebiom.2026.106465</a></li>
+<li id="ref-4">Lovrić A, Rassolie A, Alam S, et al. Commun Biol 2022;5(1):1121. <i>Single-cell sequencing deconvolutes cellular responses to exercise in human skeletal muscle.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36273106/">PMID 36273106</a> · <a href="https://doi.org/10.1038/s42003-022-04088-z">doi:10.1038/s42003-022-04088-z</a></li>
+<li id="ref-5">Litviňuková M, Talavera-López C, Maatz H, et al. Nature 2020;588(7838):466-472. <i>Cells of the adult human heart.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32971526/">PMID 32971526</a> · <a href="https://doi.org/10.1038/s41586-020-2797-4">doi:10.1038/s41586-020-2797-4</a></li>
+<li id="ref-6">Rahnert JA, Sokoloff AJ, Burkholder TJ. Cells Tissues Organs 2010;191(5):431-442. <i>Sarcomeric myosin expression in the tongue body of humans, macaques and rats.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/19907142/">PMID 19907142</a> · <a href="https://doi.org/10.1159/000258678">doi:10.1159/000258678</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

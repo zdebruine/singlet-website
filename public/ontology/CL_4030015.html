@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>CD-IC-A (CL:4030015) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / CD-IC-A</p>
+<h1>kidney collecting duct alpha-intercalated cell</h1>
+<div class="chips"><span class="chip id">CL:4030015</span><span class="chip">Also called CD-IC-A</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A collecting duct alpha-intercalated cell is a kidney epithelial cell that secretes acid into the urine. In human RNA data it combines the acid exchanger gene SLC4A1 with genes of the vacuolar proton pump, such as ATP6V1G3.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Can RNA data separate this cell from the alpha-intercalated cell of the connecting tubule (CL:4030020)? No separating gene was found.</li><li>Are the HSPA1A and EGR1 subtypes real, or an effect of dissociation? They come from one kidney.</li><li>Are hybrid principal-intercalated cells a stable type, a transition or doublets?</li><li>AQP6 is often sparse in droplet RNA data. Is it worth keeping in the supporting set?</li></ul></div>
+<h2>What it is</h2>
+<p>The collecting duct carries urine through the last part of the kidney tubule. Two kinds of cell line it. Principal cells handle salt and water. Intercalated cells handle acid and base.</p>
+<p>The alpha, or type A, form removes acid. A proton pump on the urine side pushes protons out. An exchanger called AE1 on the blood side returns bicarbonate to the body<sup><a href="#ref-1">1</a></sup>. The gene for AE1 is SLC4A1. Red blood cell precursors also use this gene, so the definition asks for proton pump genes as well.</p>
+<p>Human single-cell studies identify the cell by SLC4A1 together with ATP6V1G3, ATP6V0D2 and FOXI1<sup><a href="#ref-1">1</a>,<a href="#ref-2">2</a></sup>. The beta form, which secretes base, carries SLC26A4 instead. SLC4A9 is a beta-cell marker in mouse but is also found in some human alpha cells<sup><a href="#ref-1">1</a></sup>. It should not be used to rule the type out.</p>
+<p>The same cell type also occurs in the connecting tubule, just upstream. No gene cited here separates the two locations.</p>
+<h3>Function</h3><p>It secretes protons into the urine and returns bicarbonate to the blood, which helps keep the body from becoming too acidic. <span class="ev"><a href="#claim-2">[2]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Transcriptomic</b></td><td>Human single-cell clusters are named by SLC4A1.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td><b>Function</b></td><td>The type is defined by acid secretion.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr><tr><td><b>Location</b></td><td>The term adds the collecting duct to the general alpha-intercalated cell.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A renal alpha-intercalated cell that is part of the collecting duct of the renal tubule.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">SLC4A1</td><td>Moderate</td><td>Encodes the AE1 exchanger and identifies the alpha form.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td><b>intercalated cell genes</b><br><span class="mono">ATP6V1G3, ATP6V0D2, FOXI1</span></td><td>High</td><td>Proton pump genes and the regulator FOXI1 place the cell in the intercalated lineage and away from red cell precursors.</td><td><span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>alpha-intercalated cell genes</b><br><span class="mono">SLC26A7, ADGRF5, AQP6</span></td><td>Moderate</td><td>Established alpha-cell markers that are also expressed in the human cells. ADGRF5 is also known from endothelium, so it counts only with the other genes.</td><td><span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">DMRT2</td><td>Low</td><td>A transcription factor used to label human intercalated cells. It may be poorly detected.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">SLC26A4</td><td>Absent</td><td>Encodes pendrin and marks the beta form.</td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr><tr><td class="gene">AQP2</td><td>Low</td><td>Marks principal cells. Hybrid cells carry AQP2 and SLC4A1 together, so this lowers the score and does not rule the cell out.</td><td><span class="ev"><a href="#claim-9">[9]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>SLC4A1 is the key gene, so a shallow cell that misses it can only be called an intercalated cell. RNA leaking from nearby principal cells can add false AQP2. <span class="ev"></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>renal beta-intercalated cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002201">CL:0002201</a></h4><p><span class="k">Why</span><br>Both express the proton pump genes and FOXI1.</p><p><span class="k">How it is separated</span><br>The beta form expresses SLC26A4 and lacks SLC4A1. SLC4A9 does not separate them reliably in human cells. <span class="ev"><a href="#claim-8">[8]</a> <a href="#claim-10">[10]</a></span></p></div>
+<div class="card"><h4>kidney connecting tubule alpha-intercalated cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4030020">CL:4030020</a></h4><p><span class="k">Why</span><br>It is the same functional type in the segment just upstream. A human cortex dataset split the two into separate groups.</p><p><span class="k">How it is separated</span><br>The core cannot tell them apart. Location decides, because no separating gene was found. <span class="ev"><a href="#claim-13">[13]</a></span></p></div>
+<div class="card"><h4>hybrid principal-intercalated cell</h4><p><span class="k">Why</span><br>It also expresses SLC4A1.</p><p><span class="k">How it is separated</span><br>It expresses AQP2 as well. <span class="ev"><a href="#claim-9">[9]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_4030015.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>collecting duct of renal tubule</b> <span class=mono>UBERON:0001232</span></li><li><b>kidney</b> <span class=mono>UBERON:0002113</span></li></ul>
+<p>Expected in both cortex and medulla samples.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>renal alpha-intercalated cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0005011">CL:0005011</a></li><li>kidney collecting duct intercalated cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:1001432">CL:1001432</a></li></ul>
+<h3>Subtypes</h3><ul><li>A-IC subtype A <span class="chip">proposed</span>: Expresses HSPA1A and not EGR1. HSPA1A and EGR1 are stress-response genes, so tissue handling may explain the split. <span class="ev"><a href="#claim-11">[11]</a></span></li><li>A-IC subtype B <span class="chip">proposed</span>: Expresses both HSPA1A and EGR1. <span class="ev"><a href="#claim-11">[11]</a></span></li><li>A-IC subtype C <span class="chip">proposed</span>: Expresses neither HSPA1A nor EGR1. <span class="ev"><a href="#claim-11">[11]</a></span></li><li>IC-A2 <span class="chip">proposed</span>: The medullary cluster, marked by KIT and CALCA. It overlaps the outer medulla term CL:1000717. <span class="ev"><a href="#claim-12">[12]</a></span></li></ul>
+<h3>Synonyms</h3><p>kidney collecting duct intercalated cell type A</p>
+<h3>Names used by authors</h3><ul><li>A-IC <span class="src">(<a href="#ref-1">Saxena 2021</a>, broader)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">A kidney collecting duct alpha-intercalated cell is a renal alpha-intercalated cell of the collecting duct.<blockquote>“A renal alpha-intercalated cell that is part of the collecting duct of the renal tubule.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Alpha-intercalated cells secrete protons through an apical proton pump and return bicarbonate through AE1, the product of SLC4A1.<blockquote>“A-ICs secrete protons via apical vacuolar H-ATPase (V-ATPase) and regenerate bicarbonate via the basilar chloride/bicarbonate (Cl−/HCO3) transporter, anion exchange 1 (AE1/band 3/SLC4A1).”</blockquote><span class="src">Human and mouse evidence. Function measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Human alpha-intercalated cells were identified by SLC4A1.<blockquote>“A-ICs were identified by SLC4A1 expression”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">In human kidney single-cell data, intercalated cells were labelled by SLC4A1, ATP6V0D2, FOXI1 and DMRT2.<blockquote>“Intercalated cells IC SLC4A1, ATP6V0D2, FOXI1, DMRT2”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Human intercalated cells were identified by ATP6V1G3, a subunit of the vacuolar proton pump.<blockquote>“ICs were identified by ATP6V1G3 (a subunit of V-ATPase) expression”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Established alpha-intercalated cell markers include AQP6, SLC4A1, ADGRF5 and SLC26A7.<blockquote>“A-IC markers include aquaporin 6 (AQP6), SLC4A1, adhesion G protein-coupled receptor F5 (ADGRF5), and solute carrier family 26 member 7 (SLC26A7).”</blockquote><span class="src">Human and mouse evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">The mouse markers of intercalated and alpha-intercalated cells are also expressed in the matching human cells.<blockquote>“Murine markers for ICs and A-ICs are expressed in all human ICs of the same subtypes.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">SLC26A4 identified the human beta-intercalated cells and was limited to that cluster.<blockquote>“B-ICs were identified by SLC26A4 expression that was limited to cluster 11”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">A human hybrid principal-intercalated cell cluster expressed both AQP2 and SLC4A1.<blockquote>“cluster 7 were hybrid PCs–ICs that expressed both AQP2 and SLC4A1”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">SLC4A9, a mouse beta-cell marker, is expressed in some human alpha-intercalated cells as well as in beta cells.<blockquote>“The murine B-IC marker SLC4A9 is expressed in human A-IC subtypes A and B along with human B-ICs.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">Three human alpha-intercalated subtypes differ in HSPA1A and EGR1.<blockquote>“There were three subtypes of A-ICs that were characterized by HSPA1A and EGR1 expression”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-12">The human medullary intercalated cluster IC-A2 uniquely expressed KIT and CALCA.<blockquote>“the IC-A2 cluster did show unique expression of two biologically relevant genes, KIT and CALCA”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-13">A human renal cortex dataset split alpha-intercalated cells into a collecting duct group and a connecting tubule group.<blockquote>“IC (L1) was divided into CCD-IC-A, IC-B, and CNT-IC-A (L2).”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Saxena V, Gao H, Arregui S, et al. Nat Commun 2021;12(1):2405. <i>Kidney intercalated cells are phagocytic and acidify internalized uropathogenic Escherichia coli.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33893305/">PMID 33893305</a> · <a href="https://doi.org/10.1038/s41467-021-22672-5">doi:10.1038/s41467-021-22672-5</a></li>
+<li id="ref-2">Xu J, Shen C, Lin W, et al. Front Immunol 2021;12:683330. <i>Single-Cell Profiling Reveals Transcriptional Signatures and Cell-Cell Crosstalk in Anti-PLA2R Positive Idiopathic Membranous Nephropathy Patients.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34135910/">PMID 34135910</a> · <a href="https://doi.org/10.3389/fimmu.2021.683330">doi:10.3389/fimmu.2021.683330</a></li>
+<li id="ref-3">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-4">Lake BB, Chen S, Hoshi M, et al. Nat Commun 2019;10(1):2832. <i>A single-nucleus RNA-sequencing pipeline to decipher the molecular anatomy and pathophysiology of human kidneys.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31249312/">PMID 31249312</a> · <a href="https://doi.org/10.1038/s41467-019-10861-2">doi:10.1038/s41467-019-10861-2</a></li>
+<li id="ref-5">Acera-Mateos M, Adiconis X, Li JK, et al. Genome Biol 2026;27(1):64. <i>Systematic evaluation of single-cell multimodal data integration enhances cell type resolution and discovery of clinically relevant states in complex tissues.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/41821037/">PMID 41821037</a> · <a href="https://doi.org/10.1186/s13059-026-04002-4">doi:10.1186/s13059-026-04002-4</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied review. Added the connecting tubule alpha-intercalated cell as a look-alike.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

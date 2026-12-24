@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>endocardial cell (CL:0002350) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / endocardial cell</p>
+<h1>endocardial cell</h1>
+<div class="chips"><span class="chip id">CL:0002350</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">The endothelial cell that lines the inside of the heart chambers. It separates the blood from the heart muscle and is marked by NPR3.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Which of the fetal genes CDH11 and HAPLN1 stay on in adult endocardium?</li><li>Do some arterial endothelial cells express enough NPR3 to be called endocardial in adult data?</li><li>Should valve endothelial cells score as endocardial cells, although the Cell Ontology keeps them apart?</li><li>CDH11 and HAPLN1 are also expressed by mesenchymal or muscle cells of the heart. Should they be supporting genes, so that ambient RNA or doublets do not raise the required set?</li><li>The statement that fetal endocardial cells become coronary vessel cells has no claim with a quote. Should one be added?</li></ul></div>
+<h2>What it is</h2>
+<p>The endocardial cell forms the inner lining of the heart chambers. It is an endothelial cell, and it stands between the circulating blood and the heart muscle. It releases signals such as prostacyclin and endothelin<sup><a href="#ref-1">1</a></sup>.</p>
+<p>It has the general endothelial genes PECAM1, CDH5 and VWF<sup><a href="#ref-2">2</a></sup>. It also has a set of its own. In the human fetal heart NPR3, CDH11, HAPLN1 and ADGRG6 are enriched in endocardium. NPR3 and HAPLN1 stayed selective when endocardial cells were isolated and compared with coronary and aortic cells<sup><a href="#ref-3">3</a></sup>.</p>
+<p>Adult evidence is thinner. One atlas found a mainly atrial cluster with NPR3 and SMOC1<sup><a href="#ref-2">2</a></sup>. Another found NPR3 in a cluster that also held arterial cells<sup><a href="#ref-4">4</a></sup>. Both used mouse data to support the endocardial label.</p>
+<p>The lining is not uniform. Atrial, ventricular and valve endocardial cells were told apart in the fetal heart<sup><a href="#ref-5">5</a></sup>. RNA velocity also suggests that some fetal endocardial cells become coronary vessel cells<sup><a href="#ref-6">6</a></sup>.</p>
+<h3>Function</h3><p>Lines the heart chambers and separates blood from heart muscle. Releases substances that act on vessels. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Location</b></td><td>Lines the inner surface of the heart.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-7">[7]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>A distinct NPR3-positive endothelial group in human heart.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>An endothelial cell that lines the intracavitary lumen of the heart, separating the circulating blood from the underlying myocardium. This cell type releases a number of vasoactive substances including prostacyclin, nitrous oxide and endothelin.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>endothelial identity set</b><br><span class="mono">PECAM1, CDH5, VWF</span></td><td>High</td><td>Lineage gate. These genes identify endothelial cells in the human heart.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr><tr><td><b>endocardial set</b><br><span class="mono">NPR3, SMOC1, CDH11, HAPLN1</span></td><td>High</td><td>Endocardial genes. NPR3, CDH11 and HAPLN1 come from fetal heart, and NPR3 and SMOC1 from an adult, mainly atrial cluster. They are scored as a set because the evidence differs by age and chamber.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">NPR3</td><td>High</td><td>The most consistent endocardial gene across fetal and adult human studies.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></td></tr><tr><td class="gene">ADGRG6</td><td>Moderate</td><td>Enriched in human fetal endocardium.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">LEPR</td><td>Moderate</td><td>Marks atrial, ventricular and valve endocardial cells in fetal heart.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">GATA4</td><td>Moderate</td><td>Transcription factor raised in fetal endocardium relative to other heart endothelium. Transcription factors can be missed in single-cell data.</td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">CD36</td><td>Low</td><td>Absent from fetal endocardial cells and typical of small vessels.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr><tr><td><b>capillary set</b><br><span class="mono">RGCC, CA4</span></td><td>Low</td><td>Genes that identify capillary endothelial cells of the heart.</td><td><span class="ev"><a href="#claim-9">[9]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Endocardial cells form one thin layer, so many samples of the heart wall contain few of them. In adult nuclei they were not always separated from arterial cells. <span class="ev"><a href="#claim-10">[10]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>cardiac blood vessel endothelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0010006">CL:0010006</a></h4><p><span class="k">Why</span><br>Both are endothelial cells of the heart and share PECAM1, CDH5 and VWF.</p><p><span class="k">How it is separated</span><br>Vessel cells lack the endocardial set. Capillary cells express RGCC and CA4, and CD36 is typical of small vessels. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-5">[5]</a> <a href="#claim-6">[6]</a> <a href="#claim-9">[9]</a></span></p></div>
+<div class="card"><h4>valve endothelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4030033">CL:4030033</a></h4><p><span class="k">Why</span><br>It continues the endocardial lining over the valves and also expresses LEPR in the fetal heart.</p><p><span class="k">How it is separated</span><br>In fetal heart, NSG1 with COL26A1 marks valve cells. Ventricular endocardial cells have NSG1 without COL26A1, and atrial ones have SHISA3. <span class="ev"><a href="#claim-7">[7]</a></span></p></div>
+<div class="card"><h4>endothelial cell of lymphatic vessel <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002138">CL:0002138</a></h4><p><span class="k">Why</span><br>Lymphatic cells of the heart are endothelial too and share CDH5.</p><p><span class="k">How it is separated</span><br>In the fetal heart, NPR3 marks endocardium and LYVE1 marks lymphatic cells. <span class="ev"><a href="#claim-11">[11]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0002350.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>endocardium</b> <span class=mono>UBERON:0002165</span>: The defining site.</li><li><b>cardiac atrium</b> <span class=mono>UBERON:0002081</span>: The adult NPR3-positive cluster was mainly atrial.</li><li><b>cardiac ventricle</b> <span class=mono>UBERON:0002082</span>: Seen on the inner surface in fetal heart.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>cardiac endothelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0010008">CL:0010008</a></li></ul>
+<h3>Subtypes</h3><ul><li>atrial endocardial cell <span class="chip">proposed</span>: aEndocardial of the authors. Marked by SHISA3 in the fetal heart. <span class="ev"><a href="#claim-7">[7]</a></span></li><li>ventricular endocardial cell <span class="chip">proposed</span>: vEndocardial of the authors. Marked by NSG1 without COL26A1 in the fetal heart. <span class="ev"><a href="#claim-7">[7]</a></span></li></ul>
+<h3>Synonyms</h3><p>endocardial endothelial cell, endothelial cell of endocardium</p>
+<h3>Names used by authors</h3><ul><li>EC7_atrial <span class="src">(<a href="#ref-2">Litviňuková 2020</a>, narrower)</span></li><li>endocardium (NPR3+) <span class="src">(<a href="#ref-3">Miao 2020</a>, exact)</span></li><li>aEndocardial <span class="src">(<a href="#ref-5">Farah 2024</a>, narrower)</span></li><li>vEndocardial <span class="src">(<a href="#ref-5">Farah 2024</a>, narrower)</span></li><li>Endoc_EC_1–4 <span class="src">(lzr2025, narrower)</span></li><li>EC-S2 <span class="src">(<a href="#ref-4">Tucker 2020</a>, broader)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">Endocardial cells line the heart lumen, separate blood from muscle and release vasoactive substances.<blockquote>“An endothelial cell that lines the intracavitary lumen of the heart, separating the circulating blood from the underlying myocardium. This cell type releases a number of vasoactive substances including prostacyclin, nitrous oxide and endothelin.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">PECAM1, CDH5 and VWF identify the endothelial cells of the adult human heart.<blockquote>“Endothelial cells, identified by pan-EC markers PECAM1, CDH5 and VWF, comprise 10 populations”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">A mainly atrial endothelial cluster of adult human heart expresses SMOC1 and NPR3.<blockquote>“Mainly atrial EC7_atria ECs express the angiogenesis regulator SMOC1 and NPR3, detected in mouse endocardium, suggestive of endocardial cells.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">NPR3, CDH11, HAPLN1 and ADGRG6 are enriched in human fetal endocardium.<blockquote>“such as NPR3, CDH11, HAPLN1, and ADGRG6 were also enriched in the human heart endocardium”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">NPR3 and HAPLN1 are selective for isolated human fetal endocardial cells.<blockquote>“endocardial markers, NPR3 and HAPLN1 were selectively expressed in human heart endocardial cells compared to coronary ECs or aortic ECs”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">CD36 is absent from human fetal endocardial cells.<blockquote>“Expression of fatty acid translocase encoding CD36 was absent from macrovascular and endocardial populations”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Atrial, ventricular and valve endocardial cells of the fetal heart express LEPR and differ in SHISA3, NSG1 and COL26A1.<blockquote>“we discovered three distinct LEPR+ endocardial cells that particularly lined the luminal surfaces of the atria (aEndocardial), ventricle (vEndocardial) or cardiac valves (valve endocardial cells (VECs)) and could be molecularly distinguished by their expression of SHISA3+, NSG1+COL26A1– and NSG1+COL26A1+ genes, respectively”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">GATA6, MEIS2, FOXC1 and GATA4 are raised in fetal endocardial cells.<blockquote>“A set of differentially expressed endocardial TFs (Cluster 4) was evident, including GATA6, MEIS2, and FOXC1, as well as GATA4”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Capillary endothelial cells of the adult heart express RGCC and CA4.<blockquote>“Three capillary ECs (EC1-3_cap), which express RGCC and CA4, represent 57.4% of all ECs.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">In adult nuclei, NPR3 pointed to a possible endocardial subcluster, with support from mouse.<blockquote>“In mice, NPR3 is selectively expressed in adult endocardium, suggesting the EC-S2 population may represent endocardial cells”</blockquote><span class="src">Human and mouse evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">NPR3 marks endocardial cells and LYVE1 marks lymphatic cells among CDH5-positive cells of the human fetal heart.<blockquote>“CDH5+ populations clustered into three subgroups: endocardium (NPR3+), endothelium (APLN+) (unless specified, endothelium refers to the vascular endothelium), and lymphatic endothelium (LYVE1+)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Litviňuková M, Talavera-López C, Maatz H, et al. Nature 2020;588(7838):466-472. <i>Cells of the adult human heart.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32971526/">PMID 32971526</a> · <a href="https://doi.org/10.1038/s41586-020-2797-4">doi:10.1038/s41586-020-2797-4</a></li>
+<li id="ref-3">Miao Y, Tian L, Martin M, et al. Cell Stem Cell 2020;27(4):574-589.e8. <i>Intrinsic Endocardial Defects Contribute to Hypoplastic Left Heart Syndrome.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32810435/">PMID 32810435</a> · <a href="https://doi.org/10.1016/j.stem.2020.07.015">doi:10.1016/j.stem.2020.07.015</a></li>
+<li id="ref-4">Tucker NR, Chaffin M, Fleming SJ, et al. Circulation 2020;142(5):466-482. <i>Transcriptional and Cellular Diversity of the Human Heart.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32403949/">PMID 32403949</a> · <a href="https://doi.org/10.1161/circulationaha.119.045401">doi:10.1161/circulationaha.119.045401</a></li>
+<li id="ref-5">Farah EN, Hu RK, Kern C, et al. Nature 2024;627(8005):854-864. <i>Spatially organized cellular communities form the developing human heart.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38480880/">PMID 38480880</a> · <a href="https://doi.org/10.1038/s41586-024-07171-z">doi:10.1038/s41586-024-07171-z</a></li>
+<li id="ref-6">McCracken IR, Dobie R, Bennett M, et al. Cardiovasc Res 2022;118(14):2960-2972. <i>Mapping the developing human cardiac endothelium at single-cell resolution identifies MECOM as a regulator of arteriovenous gene expression.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35212715/">PMID 35212715</a> · <a href="https://doi.org/10.1093/cvr/cvac023">doi:10.1093/cvr/cvac023</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied the review. The two subtype entries now cite claim c7, and the lymphatic endothelial cell was added as a look-alike.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

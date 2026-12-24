@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>CD4 T (CL:0000624) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / CD4 T</p>
+<h1>CD4-positive, alpha-beta T cell</h1>
+<div class="chips"><span class="chip id">CL:0000624</span><span class="chip">Also called CD4 T</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A mature T cell that carries an alpha-beta T cell receptor and the CD4 coreceptor. It is the parent of the helper, regulatory, naive, memory and cytotoxic CD4 T cells. Most of these cells steer other immune cells through cytokines.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Many author labels for CD4 helper T cell mean every conventional CD4 T cell. Should they map to this term?</li><li>CD4-positive MAIT and NKT cells exist but sit in other branches of the Cell Ontology. Should a CD4 count on such a cell raise the score here?</li><li>The labeller leads IL7R, LTB, MAL and LDHB mark resting T cells of both lineages. They were left out.</li></ul></div>
+<h2>What it is</h2>
+<p>T cells split into two large lineages, named for the coreceptor they keep. This term covers the CD4 lineage. Its cells carry an alpha-beta receptor and CD4<sup><a href="#ref-1">1</a></sup>. Their usual task is to release cytokines that recruit and activate other immune cells<sup><a href="#ref-2">2</a></sup>. A minority can kill<sup><a href="#ref-3">3</a></sup>.</p>
+<p>The shared transcripts are the CD3 genes, which mark all T cells<sup><a href="#ref-4">4</a></sup>, together with CD4. CD8A and CD8B should be absent. CD4 alone does not prove a T cell, because monocytes and mast cells also express it<sup><a href="#ref-4">4</a></sup>. RNA separates CD4 from CD8 T cells poorly, and surface protein does it well<sup><a href="#ref-5">5</a></sup>.</p>
+<h3>Function</h3><p>Secretes cytokines that recruit and activate other immune cells. Its subtypes help, regulate or kill. <span class="ev"><a href="#claim-5">[5]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Surface protein</b></td><td>Defined by CD4 on a cell with an alpha-beta T cell receptor.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-7">[7]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>CD3 genes with CD4 and without CD8A and CD8B.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A mature alpha-beta T cell that expresses an alpha-beta T cell receptor and the CD4 coreceptor.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>CD3 complex</b><br><span class="mono">CD3D, CD3E, CD3G</span></td><td>High</td><td>Partners of the T cell receptor, found only in T cells among the cell types compared. Natural killer cells were not compared, and some of them hold CD3 transcripts. Scored as a set because single genes drop out.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-9">[9]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">CD4</td><td>Moderate</td><td>The defining coreceptor. Its transcript is often missed in single cells, so a zero count is not evidence against the type. Monocytes and mast cells also express it.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-3">[3]</a></span></td></tr><tr><td class="gene">CD40LG</td><td>Moderate</td><td>A CD4 lineage gene, seen as thymocytes enter the CD4 lineage. The level in mature resting cells was not checked.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr><tr><td class="gene">TRAC</td><td>High</td><td>Constant part of the receptor alpha chain. With CD3 it marked the T cell clusters of blood and not the natural killer cluster. Shared by all alpha-beta T cells.</td><td><span class="ev"><a href="#claim-10">[10]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>CD8 coreceptor</b><br><span class="mono">CD8A, CD8B</span></td><td>Absent</td><td>Found in sorted CD8 T cells and not in sorted CD4 T cells.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-8">[8]</a></span></td></tr><tr><td class="gene">TRDC</td><td>Absent</td><td>Marks gamma-delta T cells, which carry the CD3 genes and often lack CD8. In cytotoxic T cells of blood, TRDC and CD4 marked different subsets.</td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>CD4 and CD8 T cells partly blend when clustered by RNA alone. Pool the CD4, CD8A and CD8B signal over neighbouring cells, or use surface protein. Cells with no coreceptor count should stay at the parent, mature alpha-beta T cell. <span class="ev"><a href="#claim-7">[7]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>CD8-positive, alpha-beta T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000625">CL:0000625</a></h4><p><span class="k">Why</span><br>Naive, memory and cytotoxic states run in parallel in both lineages, and the two blend in RNA space.</p><p><span class="k">How it is separated</span><br>By the coreceptor. CD8A and CD8B mark the CD8 cells. Surface protein is the safest test. <span class="ev"><a href="#claim-7">[7]</a> <a href="#claim-4">[4]</a> <a href="#claim-8">[8]</a></span></p></div>
+<div class="card"><h4>gamma-delta T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000798">CL:0000798</a></h4><p><span class="k">Why</span><br>It carries the CD3 genes, and many of these cells lack CD8, so it can pass a panel that rests on CD3.</p><p><span class="k">How it is separated</span><br>By the receptor. TRDC marks the gamma-delta cells, and CD4 marks this type when it is detected. <span class="ev"><a href="#claim-8">[8]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000624.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>blood</b> <span class=mono>UBERON:0000178</span></li><li><b>lymph node</b> <span class=mono>UBERON:0000029</span></li><li><b>bone marrow</b> <span class=mono>UBERON:0002371</span></li><li><b>lung</b> <span class=mono>UBERON:0002048</span></li></ul>
+<p><b>Stages.</b> fetal; paediatric; adult</p>
+<p>Expected in nearly every tissue that holds T cells. The four tissues listed are those sampled by <a href="#ref-2">Szabo 2019</a>.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>mature alpha-beta T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000791">CL:0000791</a></li></ul>
+<h3>Subtypes</h3><ul><li>activated CD4-positive, alpha-beta T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000896">CL:0000896</a> <span class="ev"></span></li><li>CD4-positive helper T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000492">CL:0000492</a> <span class="ev"></span></li><li>CD4-positive, alpha-beta cytotoxic T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000934">CL:0000934</a>: A CD4 T cell with the killing programme of CD8 T cells. It keeps CD4 and lacks CD8A and CD8B. <span class="ev"><a href="#claim-8">[8]</a></span></li><li>CD4-positive, alpha-beta memory T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000897">CL:0000897</a> <span class="ev"></span></li><li>CD4-positive, CD25-positive, alpha-beta regulatory T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000792">CL:0000792</a> <span class="ev"></span></li><li>effector CD4-positive, alpha-beta T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001044">CL:0001044</a> <span class="ev"></span></li><li>naive thymus-derived CD4-positive, alpha-beta T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000895">CL:0000895</a> <span class="ev"></span></li></ul>
+<h3>Synonyms</h3><p>CD4-positive, alpha-beta T lymphocyte, CD4-positive, alpha-beta T-cell, CD4-positive, alpha-beta T-lymphocyte</p>
+<h3>Names used by authors</h3><ul><li>CD4+ T cells <span class="src">(<a href="#ref-2">Szabo 2019</a>, exact)</span></li><li>CD4+ T cells <span class="src">(<a href="#ref-5">Hao 2021</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines the type as a mature alpha-beta T cell that expresses an alpha-beta T cell receptor and the CD4 coreceptor.<blockquote>“A mature alpha-beta T cell that expresses an alpha-beta T cell receptor and the CD4 coreceptor.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">In transcriptomes of sorted human blood cells and skin mast cells, the CD3 genes CD3D, CD3E, CD3G and CD247 were found only in T cells.<blockquote>“All four CD3 components, CD3D, CD3E, CD3G, and CD247 (CD3Z), which are key components of the T-cell receptor complex, were found only in T cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">CD4 transcripts were high in sorted CD4 T cells and also high in monocytes and mast cells.<blockquote>“CD4 was highly expressed by CD4+ T cells, with 501 and 526 reads, but it was also high in both monocytes and MCs”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Among the sorted human cell types compared, CD8A and CD8B transcripts were found only in CD8 T cells.<blockquote>“CD8A and CD8B were also as expected; they were only expressed by CD8+ T cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">CD4 T cells secrete cytokines that recruit and activate other immune cells. CD8 T cells acquire cytotoxic functions and kill infected or tumour cells.<blockquote>“CD4+ T cells secrete cytokines to recruit and activate other immune cells while CD8+ T cells acquire cytotoxic functions to directly kill infected or tumor cells.”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">In human prenatal thymus, single cells entering the CD4 lineage express the CD4 lineage genes ZBTB7B, CD40LG and ICOS.<blockquote>“CD4 lineage genes, including ZBTB7B, CD40LG, and ICOS, were expressed by Sel. int.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">In a CITE-seq atlas of human blood, CD8 and CD4 T cells were partly blended by transcriptome and clearly separated by surface protein.<blockquote>“CD8+ and CD4+ T cells were partially blended together when analyzing the transcriptome but separated clearly in the protein data”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Among cytotoxic T cells of human blood, CD8A and CD8B were expressed in one subset, and CD4 and TRDC in the others, which gave three subsets: CD8 cytotoxic, CD4 cytotoxic and gamma-delta T cells.<blockquote>“CD8A and CD8B, which encode the 2 components of CD8, were expressed only in a subset of cytotoxic T cells, whereas CD4 and TRDC (T cell receptor delta constant) were expressed in the other subsets, suggesting the presence of 3 subsets of cytotoxic T cells: CD8 cytotoxic T lymphocytes (CTLs), CD4 CTLs, and γδ T cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">The NK3 subset of blood natural killer cells expresses CD3D, CD3E and CD3G transcripts.<blockquote>“CD3 chain transcripts (CD3D, CD3E, CD3G), secreted cytokines and chemokines (IL32, CCL5) and granzyme H (GZMH)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">In single-cell data from human blood, T cell clusters were characterised by CD3 and TRAC and the NK cell cluster by KLRF1.<blockquote>“T cells (TC1 and TC2 clusters) characterized by CD3 and T cell receptor (TRAC) expression; B cells (BC cluster) characterized by MS4A1 (CD20) and CD19 expression; natural killer cells (NK cluster) characterized by KLRF1 expression”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Szabo PA, Levitin HM, Miron M, et al. Nat Commun 2019;10(1):4706. <i>Single-cell transcriptomics of human T cells reveals tissue and activation signatures in health and disease.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31624246/">PMID 31624246</a> · <a href="https://doi.org/10.1038/s41467-019-12464-3">doi:10.1038/s41467-019-12464-3</a></li>
+<li id="ref-3">Hashimoto K, Kouno T, Ikawa T, et al. Proc Natl Acad Sci U S A 2019;116(48):24242-24251. <i>Single-cell transcriptomics reveals expansion of cytotoxic CD4 T cells in supercentenarians.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31719197/">PMID 31719197</a> · <a href="https://doi.org/10.1073/pnas.1907883116">doi:10.1073/pnas.1907883116</a></li>
+<li id="ref-4">Akula S, Alvarado-Vazquez A, Haide Mendez Enriquez E, et al. Int J Mol Sci 2024;25(23):13050. <i>Characterization of Freshly Isolated Human Peripheral Blood B Cells, Monocytes, CD4+ and CD8+ T Cells, and Skin Mast Cells by Quantitative Transcriptomics.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39684762/">PMID 39684762</a> · <a href="https://doi.org/10.3390/ijms252313050">doi:10.3390/ijms252313050</a></li>
+<li id="ref-5">Hao Y, Hao S, Andersen-Nissen E, et al. Cell 2021;184(13):3573-3587.e29. <i>Integrated analysis of multimodal single-cell data.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34062119/">PMID 34062119</a> · <a href="https://doi.org/10.1016/j.cell.2021.04.048">doi:10.1016/j.cell.2021.04.048</a></li>
+<li id="ref-6">Yang Y, Yao Y, Jibu S, et al. Front Immunol 2026;17:1823728. <i>Single-cell transcriptome delineating asymmetric dynamics of CD4&lt;sup&gt;+&lt;/sup&gt; T and CD8&lt;sup&gt;+&lt;/sup&gt; T cell lineage commitment in human prenatal thymus.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/42238583/">PMID 42238583</a> · <a href="https://doi.org/10.3389/fimmu.2026.1823728">doi:10.3389/fimmu.2026.1823728</a></li>
+<li id="ref-7">Rebuffet L, Melsen JE, Escalière B, et al. Nat Immunol 2024;25(8):1474-1488. <i>High-dimensional single-cell analysis of human natural killer cell heterogeneity.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38956378/">PMID 38956378</a> · <a href="https://doi.org/10.1038/s41590-024-01883-0">doi:10.1038/s41590-024-01883-0</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied the review. TRDC now excludes, TRAC supports, gamma-delta T cell is a look-alike, and the CD3 note says that natural killer cells were not compared.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

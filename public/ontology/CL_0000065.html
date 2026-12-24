@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>ependymal cell (CL:0000065) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / ependymal cell</p>
+<h1>ependymal cell</h1>
+<div class="chips"><span class="chip id">CL:0000065</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">The lining cell of the fluid-filled spaces of the brain and spinal cord. It is a glial cell arranged as an epithelium, with cilia on the surface that faces the fluid.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Do choroid plexus epithelial cells and human tanycytes express enough of the cilia set to meet the core, or should this term be a roll-up of its subtypes?</li><li>Most human ependymal data describe the multiciliated ependymal cell (CL:4052001), which is outside the present scope. Should it be added as a file of its own?</li><li>Is SOX9 with ID4 enough to separate ependymal cells from ciliated cells of the airway in atlas data?</li><li>SOX2 is also expressed in airway ciliated cells. Should the neural lineage set depend mainly on SOX9 and ID4?</li></ul></div>
+<h2>What it is</h2>
+<p>Ependymal cells line the ventricles of the brain and the central canal of the spinal cord. They carry cilia on the surface that faces the fluid<sup><a href="#ref-1">1</a></sup>.</p>
+<p>In human brain data, ependymal clusters are recognised by genes for building cilia, such as FOXJ1, PIFO and DCDC1<sup><a href="#ref-2">2</a>,<a href="#ref-3">3</a></sup>. They also express SOX2, SOX9 and ID4, genes of the neural stem cell and glial lineage<sup><a href="#ref-3">3</a></sup>.</p>
+<p>The Cell Ontology also places tanycytes and choroid plexus epithelial cells here. These are specialised forms, and the ciliary genes describe them less well. FOXJ1 marks the ciliated ependymal cells of the human hypothalamus, which are named apart from tanycytes<sup><a href="#ref-4">4</a></sup>. The core here describes the multiciliated form. A low score is not evidence against a tanycyte or a choroid plexus epithelial cell, and their own files should be used for them.</p>
+<h3>Function</h3><p>Forms the lining of the ventricles and the central canal. Contributes to the balance of the cerebrospinal fluid. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Location</b></td><td>Lines the ventricles and the central canal.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Morphology</b></td><td>Bears cilia on the apical surface.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Recognised by ciliary genes in human brain cells and nuclei.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A neuroepithelial glial cell, derived from a radial glial cell originating from the neuroectoderm, lines the ventricles of the brain and the central canal of the spinal cord. This cell is characterized by the presence of cilia on its apical surface, which can be motile or non-motile.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>ependymal cilia genes</b><br><span class="mono">FOXJ1, PIFO, DCDC1</span></td><td>High</td><td>Transcripts used to identify the ependymal cluster in human brain. They may be low in tanycytes and in some choroid plexus cells, so a low value does not count against those subtypes.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a> <a href="#claim-9">[9]</a></span></td></tr><tr><td><b>neural lineage genes</b><br><span class="mono">SOX2, SOX9, ID4</span></td><td>Moderate</td><td>High in the human ependymal cluster. This set helps to place the cell in the neural lineage, because ciliated cells of other organs share the ciliary genes.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">STOML3</td><td>Moderate</td><td>Lines the walls of the third ventricle in human spatial data. It does not mark tanycytes. Ciliated cells of the airway also express it.</td><td><span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><p class="src">None listed.</p>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Ependymal cells are found in tissue blocks that include a ventricle wall. One study kept only 33 ependymal cells from adult human brain datasets after quality control. They are rare or missing in samples of cortex. <span class="ev"><a href="#claim-10">[10]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>multiciliated epithelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0005012">CL:0005012</a></h4><p><span class="k">Why</span><br>Ciliated cells of the airway share the cilia programme, including FOXJ1 and STOML3.</p><p><span class="k">How it is separated</span><br>Ependymal cells also express SOX9 and ID4 with SOX2. The tissue of origin should agree. SOX2 alone is not enough, because airway basal cells express it. <span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-7">[7]</a></span></p></div>
+<div class="card"><h4>astrocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000127">CL:0000127</a></h4><p><span class="k">Why</span><br>Astrocytes and neural stem cells of the human ventricle wall share ID4 and SOX2 with ependymal cells.</p><p><span class="k">How it is separated</span><br>Ependymal cells express the cilia genes FOXJ1, PIFO and DCDC1. The astrocyte and stem cell clusters are enriched for SLC1A3 and AQP4. The neural lineage set alone does not separate them. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a> <a href="#claim-8">[8]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000065.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>ventricular system of central nervous system</b> <span class=mono>UBERON:0005281</span></li><li><b>central canal of spinal cord</b> <span class=mono>UBERON:0002291</span></li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>ciliated epithelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000067">CL:0000067</a></li><li>glial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000125">CL:0000125</a></li><li>neurecto-epithelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000710">CL:0000710</a></li></ul>
+<h3>Subtypes</h3><ul><li>choroid plexus epithelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000706">CL:0000706</a> <span class="ev"></span></li><li>tanycyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002085">CL:0002085</a>: Marked by DIO2 and FZD5 below the third ventricle in human hypothalamus, where STOML3 marks the other ependymal cells. <span class="ev"><a href="#claim-6">[6]</a></span></li></ul>
+<h3>Synonyms</h3><p>ependymocyte</p>
+<h3>Names used by authors</h3><ul><li>ependymal <span class="src">(<a href="#ref-3">Puvogel 2024</a>, exact)</span></li><li>ependymal cells <span class="src">(<a href="#ref-2">MacDonald 2021</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">Ependymal cells are glial cells that line the ventricles and the central canal and bear apical cilia.<blockquote>“lines the ventricles of the brain and the central canal of the spinal cord. This cell is characterized by the presence of cilia on its apical surface, which can be motile or non-motile.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Ependymal cells take part in the homeostasis of the cerebrospinal fluid.<blockquote>“They play a critical role in cerebrospinal fluid (CSF) homeostasis, brain metabolism, and the clearance of waste from the brain.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">An ependymal cluster in adult human brain is identified by FOXJ1 and PIFO.<blockquote>“UMAP plot of single-cell transcriptional profiles from the adult human brain. One cluster was identified as ependymal cells (box) as per the expression of ependymal cell marker genes such as Foxj1, Pifo, and Dynlrb2”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Ependymal nuclei of the human subependymal zone express DCDC1 and FOXJ1 highly.<blockquote>“The nuclei in cluster 8 were annotated as ependymal, because of their high expression of doublecortin domain–containing protein 1 (DCDC1) and FOXJ1, both marker genes of ependymal cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">The human ependymal cluster also expresses ID4, SOX2 and SOX9 highly.<blockquote>“the ependymal cluster also highly expressed the stem cell marker genes ID4, SOX2, and SOX9”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">In human hypothalamus DIO2 and FZD5 mark the tanycyte region, and STOML3 and LPAR3 mark the ependymal lining of the third ventricle.<blockquote>“we found concentrated expression of DIO2 and FZD5 below the third ventricle and in the median eminence region; however, STOML3 and LPAR3 show distinct expression in spots lining the entirety of the walls of the third ventricle, indicating that these represent ependymal cell markers”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Ciliated cells of the human nasal airway are annotated by FOXJ1, CFAP126 and STOML3, and respiratory basal cells by KRT5, TP63 and SOX2.<blockquote>“Respiratory Ciliated Cells (FOXJ1, CFAP126, STOMl3), Respiratory Horizontal Basal Cells (KRT5, TP63, SOX2)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">Astrocyte and neural stem cell clusters of the human subependymal zone are enriched for ID4, SOX2, SLC1A3 and AQP4.<blockquote>“were enriched for genes expressed by neuronal progenitor or NSCs, such as ID4, SOX2, and SOX5, as well as astrocyte marker genes, such as SLC1A3 and AQP4”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">CCDC153 and FOXJ1 mark ependymocytes of the human hypothalamus, which are related to tanycytes but named apart from them.<blockquote>“CCDC153/FOXJ1+ ependymocytes, which are functionally and spatially related to tanycytes, emerge from GW15”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">One analysis kept 33 ependymal cells from adult human brain datasets after quality control.<blockquote>“18,312 unique features across 33 ependymal cells in the adult human brain datasets”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">MacDonald A, Lu B, Caron M, et al. Front Cell Neurosci 2021;15:703951. <i>Single Cell Transcriptomics of Ependymal Cells Across Age, Region and Species Reveals Cilia-Related and Metal Ion Regulatory Roles as Major Conserved Ependymal Cell Functions.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34335193/">PMID 34335193</a> · <a href="https://doi.org/10.3389/fncel.2021.703951">doi:10.3389/fncel.2021.703951</a></li>
+<li id="ref-3">Puvogel S, Alsema A, North HF, et al. eNeuro 2024;11(3):ENEURO.0246-23.2024. <i>Single-Nucleus RNA-Seq Characterizes the Cell Types Along the Neuronal Lineage in the Adult Human Subependymal Zone and Reveals Reduced Oligodendrocyte Progenitor Abundance with Age.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38351133/">PMID 38351133</a> · <a href="https://doi.org/10.1523/eneuro.0246-23.2024">doi:10.1523/eneuro.0246-23.2024</a></li>
+<li id="ref-4">Herb BR, Glover HJ, Bhaduri A, et al. Sci Adv 2023;9(45):eadf6251. <i>Single-cell genomics reveals region-specific developmental trajectories underlying neuronal diversity in the human hypothalamus.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37939194/">PMID 37939194</a> · <a href="https://doi.org/10.1126/sciadv.adf6251">doi:10.1126/sciadv.adf6251</a></li>
+<li id="ref-5">Tadross JA, Steuernagel L, Dowsett GKC, et al. Nature 2025;639(8055):708-716. <i>A comprehensive spatio-cellular map of the human hypothalamus.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39910307/">PMID 39910307</a> · <a href="https://doi.org/10.1038/s41586-024-08504-8">doi:10.1038/s41586-024-08504-8</a></li>
+<li id="ref-6">Durante MA, Kurtenbach S, Sargi ZB, et al. Nat Neurosci 2020;23(3):323-326. <i>Single-cell analysis of olfactory neurogenesis and differentiation in adult humans.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32066986/">PMID 32066986</a> · <a href="https://doi.org/10.1038/s41593-020-0587-9">doi:10.1038/s41593-020-0587-9</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Named astrocytes as a look-alike, cited the count of 33 cells, and stated that a low score does not count against tanycytes or choroid plexus epithelial cells.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

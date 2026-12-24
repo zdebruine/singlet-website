@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>bone cell (CL:0001035) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / bone cell</p>
+<h1>bone cell</h1>
+<div class="chips"><span class="chip id">CL:0001035</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.0</span></div>
+<p class="lead">Any cell found in bone. The group joins cells of different origin, such as osteocytes that sit in the bone matrix and osteoclasts that remove it. It is defined by location and is scored through its subtypes.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Should osteoblast (CL:0000062) count toward this term, although the pinned release does not place it below bone cell?</li><li>Should blood-forming marrow cells count as bone cells? The Cell Ontology comment on bone marrow cell raises the same question.</li><li>The definition says connective tissue cell, but the osteoclast comes from the myeloid lineage. Is the definition too narrow for its children?</li><li>The statement that osteocytes are under-represented in dissociated samples needs its own source.</li><li>Bone marrow cell brings blood-forming and immune cells into the roll-up. Is a bone or marrow tissue label required, so that similar cells in blood, spleen or liver do not count as bone cells?</li><li>The Cell Ontology does place some osteoblast classes directly below bone cell, such as non-terminally differentiated osteoblast (CL:0001040) and femoral osteoblast (CL:2000057). Should mature osteoblasts be handled in the same way?</li></ul></div>
+<h2>What it is</h2>
+<p>Bone is a living tissue that is broken down and rebuilt throughout life. Osteoclasts remove old bone, osteoblasts lay down new bone, and osteocytes inside the matrix sense load and direct the work<sup><a href="#ref-1">1</a></sup>.</p>
+<p>These cells do not share one lineage. Osteocytes are mature osteoblasts that have become buried in the matrix, while osteoclasts typically arise from monocytes<sup><a href="#ref-2">2</a></sup>. The Cell Ontology also places bone marrow cells here, and these include blood-forming cells<sup><a href="#ref-2">2</a></sup>. A single-cell study of human femoral head found mostly blood and immune cell types beside osteoblastic and endothelial cells<sup><a href="#ref-3">3</a></sup>. No gene set can describe such a mixture, so the term takes its score from its subtypes.</p>
+<h3>Function</h3><p>The group has no single function. Together its members break down bone, build it and control its renewal. <span class="ev"><a href="#claim-2">[2]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Location</b></td><td>Defined by being found in bone.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A connective tissue cell found in bone.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><p class="src">None listed.</p>
+<h3>Supporting</h3><p class="src">None listed.</p>
+<h3>Should be absent or low</h3><p class="src">None listed.</p>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Samples of human bone are rich in marrow and blood cells. Cells embedded in the mineral, such as osteocytes, are likely to be under-represented because they are hard to release. <span class="ev"><a href="#claim-3">[3]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>osteoblast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000062">CL:0000062</a></h4><p><span class="k">Why</span><br>Reviews count the osteoblast as one of the main bone cells.</p><p><span class="k">How it is separated</span><br>The two are not rivals. The pinned Cell Ontology does not list osteoblast as a child of bone cell, so an osteoblast score does not roll up here by itself. <span class="ev"><a href="#claim-2">[2]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0001035.yaml</span>, version 0.1.0.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>bone tissue</b> <span class=mono>UBERON:0002481</span></li><li><b>bone marrow</b> <span class=mono>UBERON:0002371</span>: Included because the Cell Ontology places bone marrow cells here.</li></ul>
+<p><b>Stages.</b> fetal; paediatric; adult</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>eukaryotic cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000255">CL:0000255</a></li></ul>
+<h3>Subtypes</h3><ul><li>bone marrow cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002092">CL:0002092</a>: A broad group that includes blood-forming cells. <span class="ev"><a href="#claim-4">[4]</a></span></li><li>endosteal cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002157">CL:0002157</a> <span class="ev"></span></li><li>hypertrophic chondrocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000743">CL:0000743</a> <span class="ev"></span></li><li>osteoclast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000092">CL:0000092</a>: Typically differentiates from monocytes. <span class="ev"><a href="#claim-5">[5]</a></span></li><li>osteocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000137">CL:0000137</a>: A mature osteoblast embedded in the matrix. <span class="ev"><a href="#claim-6">[6]</a></span></li><li>preosteoblast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0007010">CL:0007010</a> <span class="ev"></span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">A bone cell is defined by being found in bone.<blockquote>“A connective tissue cell found in bone.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Osteoclasts resorb bone, osteoblasts form it, and osteocytes sense load and direct remodelling.<blockquote>“bone resorption by osteoclasts and bone formation by osteoblasts, whereas osteocytes act as mechanosensors and orchestrators of the bone remodeling process”</blockquote><span class="src">Human and mouse evidence. Function measured. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Single-cell RNA sequencing of human femoral head found mainly blood and immune types beside osteoblastic and endothelial cells.<blockquote>“including granulocytes, T cells, monocytes, B cells, red blood cells, osteoblastic lineage cells, endothelial cells, endothelial progenitor cells (EPCs) and plasmacytoid dendritic cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Bone marrow cells include stromal, bone-forming, bone-resorbing and blood-forming cells.<blockquote>“This can include fibroblasts, macrophages, adipocytes, osteoblasts, osteoclasts, endothelial cells and hematopoietic cells.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-5">Osteoclasts remove mineralized bone matrix and typically differentiate from monocytes.<blockquote>“associated with the absorption and removal of the mineralized matrix of bone tissue, which typically differentiates from monocytes”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-6">An osteocyte is a mature osteoblast embedded in the bone matrix.<blockquote>“A mature osteoblast that has become embedded in the bone matrix.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Florencio-Silva R, Sasso GR, Sasso-Cerri E, et al. Biomed Res Int 2015;2015:421746. <i>Biology of Bone Tissue: Structure, Function, and Factors That Influence Bone Cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/26247020/">PMID 26247020</a> · <a href="https://doi.org/10.1155/2015/421746">doi:10.1155/2015/421746</a></li>
+<li id="ref-2">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-3">Qiu X, Liu Y, Shen H, et al. Aging (Albany NY) 2021;13(11):15595-15619. <i>Single-cell RNA sequencing of human femoral head in vivo.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34111027/">PMID 34111027</a> · <a href="https://doi.org/10.18632/aging.203124">doi:10.18632/aging.203124</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

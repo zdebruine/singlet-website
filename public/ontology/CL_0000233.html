@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>platelet (CL:0000233) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / platelet</p>
+<h1>platelet</h1>
+<div class="chips"><span class="chip id">CL:0000233</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.0</span></div>
+<p class="lead">A small blood cell without a nucleus, shed from megakaryocytes, that helps blood to clot. Its RNA is inherited from the megakaryocyte and is dominated by a few genes such as PPBP and PF4.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>What gene count threshold separates a platelet from an empty droplet that holds loose platelet RNA?</li><li>PTPRC transcript was tested in purified platelets by PCR only. Its use as an exclusion needs a check in atlas data.</li><li>The required genes alone also fit a megakaryocyte. Can low RNA content or absent nuclear transcripts be scored to separate the two?</li><li>GP9, ITGA2B, GNG11, CAVIN2 and CLEC1B are widely used platelet genes in droplet data. Should some of them join the supporting list?</li></ul></div>
+<h2>What it is</h2>
+<p>Platelets are fragments of a much larger marrow cell, the megakaryocyte. They have no nucleus. They circulate in blood and act in clotting.</p>
+<p>With no nucleus, a platelet cannot make new messenger RNA from its genes. It carries transcripts that it received from the megakaryocyte<sup><a href="#ref-1">1</a></sup>. These decay in the circulation. One study estimated that more than 90 percent of the original messenger RNA is gone<sup><a href="#ref-2">2</a></sup>. What remains is still distinctive. Purified platelets are rich in PPBP and PF4, which encode signalling proteins, and in TUBB1, which encodes a tubulin<sup><a href="#ref-1">1</a></sup>.</p>
+<p>In droplet data a platelet looks like a nearly empty droplet. Cell-calling software can discard it<sup><a href="#ref-3">3</a></sup>. Platelets also stick to white blood cells. The joint droplet then shows platelet genes and white cell genes together<sup><a href="#ref-4">4</a></sup>. A true platelet should show the platelet genes without white cell genes.</p>
+<h3>Function</h3><p>Takes part in blood clotting. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Morphology</b></td><td>Small disk without a nucleus.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Arrays of purified platelets and clusters in single-cell data.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a> <a href="#claim-7">[7]</a></span></td></tr><tr><td><b>Lineage</b></td><td>Formed from megakaryocyte cytoplasm.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A non-nucleated disk-shaped cell formed by extrusion from megakaryocytes, found in the blood of all mammals, and mainly involved in blood coagulation.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">PPBP</td><td>High</td><td>Encodes platelet basic protein and is among the most abundant platelet transcripts.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a> <a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">PF4</td><td>High</td><td>Encodes platelet factor 4, a chemokine abundant in platelets.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a> <a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">TUBB1</td><td>High</td><td>Encodes a tubulin of the platelet skeleton.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">NRGN</td><td>Moderate</td><td>Signalling gene abundant in purified platelets.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">RGS18</td><td>Moderate</td><td>Signalling gene abundant in purified platelets.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">SPARC</td><td>Moderate</td><td>Among the highly expressed genes of purified platelets.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr><tr><td class="gene">F13A1</td><td>Moderate</td><td>Encodes a chain of clotting factor XIII. Some monocytes and macrophages also use this gene.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">PTPRC</td><td>Absent</td><td>Its transcript marks white blood cells, including those with platelets attached.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>RNA content is very low, so gene count filters and cell calling can remove platelets. They have no nucleus, so single-nucleus data should not contain them. Platelet RNA can also appear in other cells through attached platelets. <span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-7">[7]</a> <a href="#claim-8">[8]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>megakaryocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000556">CL:0000556</a></h4><p><span class="k">Why</span><br>It is the parent cell and expresses the same platelet genes.</p><p><span class="k">How it is separated</span><br>The megakaryocyte has a nucleus and a far larger and more varied RNA content. A platelet has lost most of that RNA. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-6">[6]</a></span></p></div>
+<div class="card"><h4>megakaryocyte progenitor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000553">CL:0000553</a></h4><p><span class="k">Why</span><br>It already expresses PPBP, PF4 and GP9.</p><p><span class="k">How it is separated</span><br>The progenitor also expresses GATA2 and other progenitor genes. <span class="ev"><a href="#claim-9">[9]</a></span></p></div>
+<div class="card"><h4>leukocyte with attached platelets</h4><p><span class="k">Why</span><br>The joint droplet carries the platelet signature.</p><p><span class="k">How it is separated</span><br>White blood cell genes are present in the same droplet. <span class="ev"><a href="#claim-8">[8]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000233.yaml</span>, version 0.1.0.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>blood</b> <span class=mono>UBERON:0000178</span>: Main site. Most are removed when mononuclear cells are prepared.</li><li><b>bone marrow</b> <span class=mono>UBERON:0002371</span>: Site of release from megakaryocytes, and present in marrow blood.</li></ul>
+<p><b>Stages.</b> neonatal; adult</p>
+<p>Platelets in a solid tissue sample usually come from blood in the sample.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>blood cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000081">CL:0000081</a></li><li>anucleate cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000225">CL:0000225</a></li><li>serotonin secreting cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000458">CL:0000458</a></li><li>myeloid cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000763">CL:0000763</a></li></ul>
+<h3>Synonyms</h3><p>anucleate thrombocyte, blood platelet, enucleate thrombocyte</p>
+<h3>Names used by authors</h3><ul><li>platelets <span class="src">(<a href="#ref-3">Yan 2021</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">Platelets are disk-shaped cells without a nucleus that come from megakaryocytes and act in clotting.<blockquote>“A non-nucleated disk-shaped cell formed by extrusion from megakaryocytes, found in the blood of all mammals, and mainly involved in blood coagulation.”</blockquote><span class="src">Human and mouse evidence. Shape measured. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Platelets are fragments of megakaryocyte cytoplasm that keep megakaryocyte transcripts.<blockquote>“Generated from fragmentation of megakaryocyte (MK) cytoplasm, platelets are anucleate blood cells that retain thousands of MK-derived transcripts”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">PPBP, PF4, SPARC, SRGN and F13A1 are among the highly expressed genes of purified platelets.<blockquote>“highly expressed genes in platelets included GNAS, ACTG1, ACTB, VCL, SPARC, SRGN, PPBP, F13A1, TMSB4X, and PF4”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Adult and neonatal platelets are rich in TUBB1, PF4, PPBP, NRGN and RGS18 transcripts.<blockquote>“structural proteins (TUBB1, ACTB, VCL), cytoskeleton regulators (SH3KBP1, TMSB4X), platelets chemoattractant proteins (PF4, PPBP), and signaling proteins (NRGN, RGS18, RGS10, GNAS)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Purified platelets show almost no PTPRC transcript.<blockquote>“negligible CD45 contamination was observed in filtered and immunodepleted PRP (ultrapure platelets)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Circulating platelets have lost most of the RNA they inherited.<blockquote>“circulating platelets have lost &gt;90% of their progenitor mRNAs and that translation in platelets occurs against the backdrop of a highly degraded transcriptome”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Standard cell calling can discard platelets, which carry PPBP and PF4 in single-cell data.<blockquote>“EmptyNN uniquely retained CD4 T cells, CD14 monocytes, and platelets (Figure 5A), characterized by canonical marker genes, such as LTB, CD3D, LYZ, PPBP, and PF4”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">NK cells bound to activated platelets carry a platelet gene signature.<blockquote>“the emergence of an NK cell subset with a platelet gene signature that we identified by flow and imaging cytometry as aggregates of NK cells and activated platelets”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Megakaryocyte progenitors express GATA2 together with PPBP, PF4 and GP9.<blockquote>“megakaryocyte progenitors (MKP) (GATA2, FCER1A, ITGA2B, PLEK, GP1BB, PPBP, PF4, GP9)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Caparrós-Pérez E, Teruel-Montoya R, López-Andreo MJ, et al. PLoS One 2017;12(8):e0183042. <i>Comprehensive comparison of neonate and adult human platelet transcriptomes.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/28813466/">PMID 28813466</a> · <a href="https://doi.org/10.1371/journal.pone.0183042">doi:10.1371/journal.pone.0183042</a></li>
+<li id="ref-2">Alhasan AA, Izuogu OG, Al-Balool HH, et al. Blood 2016;127(9):e1-e11. <i>Circular RNA enrichment in platelets is a signature of transcriptome degradation.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/26660425/">PMID 26660425</a> · <a href="https://doi.org/10.1182/blood-2015-06-649434">doi:10.1182/blood-2015-06-649434</a></li>
+<li id="ref-3">Yan F, Zhao Z, Simon LM. Patterns (N Y) 2021;2(8):100311. <i>EmptyNN: A neural network based on positive and unlabeled learning to remove cell-free droplets and recover lost cells in scRNA-seq data.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34430929/">PMID 34430929</a> · <a href="https://doi.org/10.1016/j.patter.2021.100311">doi:10.1016/j.patter.2021.100311</a></li>
+<li id="ref-4">Malengier-Devlies B, Filtjens J, Ahmadzadeh K, et al. Front Immunol 2022;13:861251. <i>Severe COVID-19 patients display hyper-activated NK cells and NK cell-platelet aggregates.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36275702/">PMID 36275702</a> · <a href="https://doi.org/10.3389/fimmu.2022.861251">doi:10.3389/fimmu.2022.861251</a></li>
+<li id="ref-5">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-6">Sklavenitis-Pistofidis R, Aranha MP, Redd RA, et al. Cancer Cell 2022;40(11):1358-1373.e8. <i>Immune biomarkers of response to immunotherapy in patients with high-risk smoldering myeloma.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36379208/">PMID 36379208</a> · <a href="https://doi.org/10.1016/j.ccell.2022.10.017">doi:10.1016/j.ccell.2022.10.017</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

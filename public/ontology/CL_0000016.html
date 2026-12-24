@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>SSC (CL:0000016) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / SSC</p>
+<h1>male germ line stem cell</h1>
+<div class="chips"><span class="chip id">CL:0000016</span><span class="chip">Also called SSC</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">The stem cell that keeps sperm production going. It renews itself and also gives rise to cells that will become sperm. It is defined by what it can do, so RNA data can find likely stem cells but cannot prove them.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Does stem cell activity sit in the earliest state, in the next one or in both?</li><li>Should the Cell Ontology place this term beneath the spermatogonium, and should it add spermatogonial stem cell as an exact synonym?</li><li>Do stem cells that are dividing at the time of sampling fail this definition because of MKI67?</li><li>Do fetal prespermatogonia, which are expected to share PIWIL4 and the germ cell set, pass this definition? They should be considered as a look-alike.</li></ul></div>
+<h2>What it is</h2>
+<p>This cell is usually called the spermatogonial stem cell. It can renew itself and give rise to differentiating germ cells<sup><a href="#ref-1">1</a></sup>. It lies at the edge of the sperm-forming tubules of the testis.</p>
+<p>In adult human testis, two early states express the known stem cell genes UTF1, ID4 and FGFR3. They have little KIT, a gene of differentiation, and little MKI67, a gene of division. The earliest state also expresses PIWIL4, EGR4 and TSPAN33. It resembles the stem cells of the infant testis<sup><a href="#ref-2">2</a></sup>.</p>
+<p>The best test is to transplant human cells into a mouse testis and count the colonies. Cells sorted for TSPAN33 formed more colonies than other cells, but much of the activity lay outside this group<sup><a href="#ref-3">3</a></sup>. RNA therefore marks a pool that contains the stem cells. This definition describes that pool.</p>
+<h3>Function</h3><p>Renews itself and supplies differentiating germ cells, which sustains sperm production through adult life. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Function</b></td><td>Defined by self-renewal and by the ability to form differentiating germ cells.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Two early transcriptional states hold the likely stem cells.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a> <a href="#claim-6">[6]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A stem cell that is the precursor of male gametes.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>undifferentiated spermatogonial set</b><br><span class="mono">UTF1, ID4, FGFR3, PIWIL4, TSPAN33, EGR4</span></td><td>High</td><td>The first three genes cover both early states. The last three mark the earliest state. ID4 and FGFR3 occur in many other tissues, so the set needs the germ cell set beside it.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a> <a href="#claim-6">[6]</a></span></td></tr><tr><td><b>pan-germ cell set</b><br><span class="mono">DAZL, DDX4</span></td><td>High</td><td>Places the cell in the germ line. DDX4 was found in all four spermatogonial clusters, and DAZL in germ cell clusters only.</td><td><span class="ev"><a href="#claim-7">[7]</a> <a href="#claim-8">[8]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">MAGEA4</td><td>High</td><td>Found in all clusters of adult human spermatogonia, including the stem cell clusters. It does not separate stem cells from later spermatogonia.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">TCF3</td><td>Moderate</td><td>Expressed in both early states. It is active in many other cell types.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">GFRA1</td><td>Moderate</td><td>Marks the second of the two undifferentiated states. It is often missed in the earliest state, so its absence does not count against a stem cell.</td><td><span class="ev"><a href="#claim-12">[12]</a> <a href="#claim-13">[13]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">KIT</td><td>Low</td><td>Appears when spermatogonia start to differentiate.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">MKI67</td><td>Low</td><td>Marks dividing cells. The early states are mostly quiet, though a true stem cell does divide at times.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Single-cell RNA data is not a test of stem cell function. The share of true stem cells within the matching clusters is not known. <span class="ev"><a href="#claim-9">[9]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>spermatogonium <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000020">CL:0000020</a></h4><p><span class="k">Why</span><br>The stem cell is the earliest part of the spermatogonial pool, although the Cell Ontology lists the two side by side.</p><p><span class="k">How it is separated</span><br>Differentiating spermatogonia express KIT and MKI67 and have lost the stem cell genes. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-10">[10]</a></span></p></div>
+<div class="card"><h4>primordial germ cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000670">CL:0000670</a></h4><p><span class="k">Why</span><br>It is the embryonic ancestor of the stem cell and shares germ cell genes with it.</p><p><span class="k">How it is separated</span><br>The primordial germ cell expresses the pluripotency genes POU5F1 and NANOG, which are low or undetectable in human spermatogonial stem cells. <span class="ev"><a href="#claim-11">[11]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000016.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>testis</b> <span class=mono>UBERON:0000473</span>: At the edge of the seminiferous tubules.</li></ul>
+<p><b>Stages.</b> infant; paediatric; adult</p>
+<p>Similar cells are present in the infant testis. In men with very low sperm counts, the share of PIWIL4-positive spermatogonia is raised.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>germ line stem cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000014">CL:0000014</a></li><li>male germ cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000015">CL:0000015</a></li></ul>
+<h3>Subtypes</h3><ul><li>State 0 spermatogonial stem cell <span class="chip">proposed</span>: The earliest state, marked by PIWIL4, EGR4 and TSPAN33. Also called SSC-1 or SPG1 by other groups. <span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-10">[10]</a></span></li><li>State 1 spermatogonial stem cell <span class="chip">proposed</span>: The next state. It keeps UTF1, ID4 and FGFR3 and loses the genes of the earliest state. <span class="ev"><a href="#claim-4">[4]</a></span></li></ul>
+<h3>Related terms</h3><ul><li>spermatogonium <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000020">CL:0000020</a>: overlaps In practice the stem cell is a kind of spermatogonium, but the Cell Ontology does not place it there. <span class="ev"><a href="#claim-4">[4]</a></span></li></ul>
+<h3>Names used by authors</h3><ul><li>spermatogonial stem cells (SSCs) <span class="src">(<a href="#ref-1">Di Persio 2021</a>, exact)</span></li><li>State 0 and State 1 <span class="src">(<a href="#ref-2">Guo 2018</a>, broader)</span></li><li>SSC-1 and SSC-2 <span class="src">(<a href="#ref-5">Sohni 2019</a>, broader)</span></li><li>SPG1 <span class="src">(<a href="#ref-3">Shami 2020</a>, broader)</span></li><li>undifferentiated spermatogonia <span class="src">(<a href="#ref-6">Cui 2025</a>, broader)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">Spermatogonial stem cells are defined by self-renewal and by giving rise to differentiating germ cells.<blockquote>“SSCs are defined on the basis of their functional properties, their ability to self-renew, and their ability to give rise to differentiating germ cells”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-2">The Cell Ontology defines the male germ line stem cell as the precursor of male gametes.<blockquote>“A stem cell that is the precursor of male gametes.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-3">Human cells sorted for TSPAN33 were enriched for the ability to colonize a mouse testis, but did not include all such cells.<blockquote>“the TSPAN33+ population (SPG1) is enriched for transplantable human spermatogonia, even though it does not capture the entire population”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">The two earliest human spermatogonial states express ID4, FGFR3, TCF3 and UTF1, while KIT and MKI67 appear from the next state on.<blockquote>“Known early SSC markers (ID4, FGFR3, TCF3 and UTF1) were expressed in States 0 and 1, whereas known markers of differentiation (KIT) or proliferation (MKI67) were specifically expressed during or after State 2”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">The earliest human spermatogonial state has its highest or only expression of PIWIL4, EGR4 and TSPAN33.<blockquote>“either most highly expressed, or specifically expressed, in State 0 (e.g., PIWIL4, EGR4, TSPAN33, PHGDH, PPP1R36, ICA1L”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">A second group found EGR4, FGFR3, PIWIL4 and TSPAN33 among the genes most enriched in its earliest spermatogonial cluster.<blockquote>“most enriched for the SSC-1 subset are CELF4, EGR4, FGFR3, FSD1, LPPR3, PIWIL4, and TSPAN33”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">In adult human testis, DDX4 and MAGEA4 labelled all four clusters of spermatogonia, two of which hold the likely stem cells.<blockquote>“The pan-germcell markers DDX4 and MAGEA4 labeled cells in all 4 clusters”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">In adult human testis, DAZL and MAGEA4 were expressed only in germ cell clusters.<blockquote>“Germline-specific markers were expressed solely in Clusters 1–8 (e.g., DAZL and MAGEA4”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Single-cell RNA data does not show what share of cells in the stem cell clusters has stem cell activity.<blockquote>“scRNA-seq is not a functional assay and thus we do not know the percentage of cells in these clusters with SSC activity”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">In a human testis atlas, PIWIL4 and TSPAN33 marked undifferentiated spermatogonia, and KIT and MKI67 marked differentiating ones.<blockquote>“undifferentiated spermatogonia (PIWIL4, TSPAN33), differentiating spermatogonia (KIT, MKI67)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">The core pluripotency genes POU5F1 (OCT4), NANOG and SOX2 are low or undetectable in human spermatogonial stem cells and spermatogonia.<blockquote>“the expression of core pluripotency genes (OCT4, NANOG, SOX2) was found to be low or undetectable in hSSCs and spermatogonia”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-12">In states shared by human, macaque and mouse, GFRA1 marked the second of two undifferentiated spermatogonial states.<blockquote>“two molecularly distinct undifferentiated spermatogonial cell states (SPG1: TSPAN33, PIWIL4, CDK17, MORC1, ID4, ZBTB16, and SPG2: L1TD1, ID4, GFRA1, and ZBTB16)”</blockquote><span class="src">Human and mouse evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-13">GFRA1 transcripts are seldom detected in the earliest undifferentiated human spermatogonia.<blockquote>“GFRA1 is infrequently expressed at levels detected by scRNA-seq in primitive undifferentiated SPG”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Di Persio S, Tekath T, Siebert-Kuss LM, et al. Cell Rep Med 2021;2(9):100395. <i>Single-cell RNA-seq unravels alterations of the human spermatogonial stem cell compartment in patients with impaired spermatogenesis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34622232/">PMID 34622232</a> · <a href="https://doi.org/10.1016/j.xcrm.2021.100395">doi:10.1016/j.xcrm.2021.100395</a></li>
+<li id="ref-2">Guo J, Grow EJ, Mlcochova H, et al. Cell Res 2018;28(12):1141-1157. <i>The adult human testis transcriptional cell atlas.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/30315278/">PMID 30315278</a> · <a href="https://doi.org/10.1038/s41422-018-0099-2">doi:10.1038/s41422-018-0099-2</a></li>
+<li id="ref-3">Shami AN, Zheng X, Munyoki SK, et al. Dev Cell 2020;54(4):529-547.e12. <i>Single-Cell RNA Sequencing of Human, Macaque, and Mouse Testes Uncovers Conserved and Divergent Features of Mammalian Spermatogenesis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32504559/">PMID 32504559</a> · <a href="https://doi.org/10.1016/j.devcel.2020.05.010">doi:10.1016/j.devcel.2020.05.010</a></li>
+<li id="ref-4">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-5">Sohni A, Tan K, Song HW, et al. Cell Rep 2019;26(6):1501-1517.e4. <i>The Neonatal and Adult Human Testis Defined at the Single-Cell Level.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/30726734/">PMID 30726734</a> · <a href="https://doi.org/10.1016/j.celrep.2019.01.045">doi:10.1016/j.celrep.2019.01.045</a></li>
+<li id="ref-6">Cui L, Nie X, Guo Y, et al. Nat Aging 2025;5(4):658-674. <i>Single-cell transcriptomic atlas of the human testis across the reproductive lifespan.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/40033047/">PMID 40033047</a> · <a href="https://doi.org/10.1038/s43587-025-00824-2">doi:10.1038/s43587-025-00824-2</a></li>
+<li id="ref-7">Guo J, Grow EJ, Yi C, et al. Cell Stem Cell 2017;21(4):533-546.e6. <i>Chromatin and Single-Cell RNA-Seq Profiling Reveal Dynamic Signaling and Metabolic Transitions during Human Spermatogonial Stem Cell Development.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/28985528/">PMID 28985528</a> · <a href="https://doi.org/10.1016/j.stem.2017.09.003">doi:10.1016/j.stem.2017.09.003</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Added GFRA1 as a supporting gene, with the limits of its detection, after review.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

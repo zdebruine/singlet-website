@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>thymocyte (CL:0000893) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / thymocyte</p>
+<h1>thymocyte</h1>
+<div class="chips"><span class="chip id">CL:0000893</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A developing T cell in the thymus. The group runs from early cells without CD4 or CD8 to nearly mature cells with one of them.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>The earliest double-negative cells may lack CD3 transcripts and the developing thymocyte set. Should the term be scored as a roll-up of its children?</li><li>CD8aa(I) and late single-positive thymocytes are expected to score weakly here. No source read for this file measured the full set in them.</li><li>The labeller leads SMPD3, ARPP21, CD99, TCF7 and AQP3 were left out. AQP3 marks one stage, and TCF7 is also expressed outside the thymus.</li><li>Reviewer: Does the panel detect gamma-delta thymocytes?</li><li>Reviewer: Leukaemic T lymphoblasts can match the whole panel. Should they be named as a look-alike, although no term in scope and no separating rule from RNA is at hand?</li></ul></div>
+<h2>What it is</h2>
+<p>Thymocytes are the immature T cells of the thymus<sup><a href="#ref-1">1</a></sup>. They start without CD4 or CD8, gain both, and then keep one<sup><a href="#ref-2">2</a></sup>.</p>
+<p>No gene marks every stage. Most stages share the CD3 genes and part of a developmental programme. RAG1, RAG2 and PTCRA serve receptor assembly. They rise in later double-negative cells as progenitor genes fall<sup><a href="#ref-3">3</a></sup>. CD1A rises as cells become double-positive<sup><a href="#ref-4">4</a></sup>. DNTT and CCR9 also mark immature cells, while CCR7 and SELL mark mature ones<sup><a href="#ref-5">5</a></sup>. The earliest cells and the last ones therefore carry little of the programme. Gamma-delta T cells branch off where double-negative cells become double-positive<sup><a href="#ref-2">2</a></sup>. Their immature cells in the thymus fit the definition as well. Location matters too, because mature T cells also occur in thymus samples.</p>
+<h3>Function</h3><p>Develops into a T cell. It rearranges its receptor genes and gains CD4 and CD8 before it settles on one of them. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Location</b></td><td>An immature T cell that lies in the thymus.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Receptor recombination genes with early thymic genes.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>An immature T cell located in the thymus.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>CD3 complex</b><br><span class="mono">CD3D, CD3E, CD3G</span></td><td>Moderate</td><td>Shows the T lineage. CD3D and CD3E marked T lineage cells in a thymus atlas. CD3G rests on sorted mature blood cells.</td><td><span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-6">[6]</a></span></td></tr><tr><td><b>Developing thymocyte programme</b><br><span class="mono">RAG1, RAG2, PTCRA, DNTT, CCR9</span></td><td>High</td><td>Shows that the T cell is still developing. Scored as a set because each stage expresses only part of it.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">CD1A</td><td>Moderate</td><td>Rises as cells become double-positive. It is weak in the earliest and the most mature stages.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><p class="src">None listed.</p>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The panel fits best from the late double-negative to the double-positive stage. The earliest cells have not yet gained PTCRA and the RAG genes, and late single-positive cells are expected to have lost most of the panel. Both should be called through the child terms. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>precursor B cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000817">CL:0000817</a></h4><p><span class="k">Why</span><br>B cell precursors also rearrange receptor genes. Pro-B cells express RAG1, RAG2 and DNTT.</p><p><span class="k">How it is separated</span><br>By the CD3 set, which marks the T lineage. Pro-B cells express CD79B and VPREB1. <span class="ev"><a href="#claim-9">[9]</a> <a href="#claim-8">[8]</a> <a href="#claim-6">[6]</a></span></p></div>
+<div class="card"><h4>mature T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002419">CL:0002419</a></h4><p><span class="k">Why</span><br>It has the same CD3 genes, and mature naive T cells are found among sorted thymocytes.</p><p><span class="k">How it is separated</span><br>DNTT and CCR9 mark immature cells, while CCR7 and SELL mark mature naive ones. Late single-positive thymocytes may not be separable this way. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-6">[6]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000893.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>thymus</b> <span class=mono>UBERON:0002370</span>: The type is defined by this location.</li></ul>
+<p><b>Stages.</b> fetal; paediatric; adult</p>
+<p>A mature T cell found in the thymus is not a thymocyte in this sense.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>immature T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002420">CL:0002420</a></li></ul>
+<h3>Subtypes</h3><ul><li>CD4-positive, alpha-beta thymocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000810">CL:0000810</a> <span class="ev"></span></li><li>CD8-positive, alpha-beta thymocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000811">CL:0000811</a> <span class="ev"></span></li><li>CD8aa(I) thymocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0009068">CL:0009068</a> <span class="ev"></span></li><li>double negative thymocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002489">CL:0002489</a>: Its earliest cells still express progenitor genes and may miss the panel. <span class="ev"><a href="#claim-3">[3]</a></span></li><li>double-positive, alpha-beta thymocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000809">CL:0000809</a> <span class="ev"></span></li><li>Immature gamma-delta thymocyte <span class="chip">proposed</span>: Branches off where double-negative cells become double-positive. How well the panel detects it is not known. <span class="ev"><a href="#claim-10">[10]</a></span></li></ul>
+<h3>Synonyms</h3><p>immature T cell, immature T lymphocyte, immature T-cell, immature T-lymphocyte, thymic lymphocyte</p>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines a thymocyte as an immature T cell located in the thymus.<blockquote>“An immature T cell located in the thymus.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Developing human T cells run from double-negative to double-positive cells, pass a stage high in CCR9, and then split into CD4 or CD8 single-positive cells.<blockquote>“The trajectory started from CD4−CD8− DN cells, which gradually express CD4 and CD8 to become CD4+CD8+ DP cells, and then transitioned through a CCR9high Tαβ(entry) stage to diverge into mature CD4+ or CD8+ SP cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">A later double-negative cluster gains RAG1, RAG2 and PTCRA as it loses progenitor genes.<blockquote>“The T_C3 cluster further downregulated the expression of stem/progenitor genes and upregulated the expression of TCR rearrangement genes (RAG1, RAG2, and PTCRA)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">In sorted human thymocytes specific for the peptide MelanA, DNTT, EGR2 and CCR9 marked immature cells, and CCR7 and SELL marked mature naive cells.<blockquote>“Cells expressing the immature thymocyte markers DNTT, EGR2, or CCR9 were labeled as immature, while cells expressing CCR7, SELL, or HLA-A were considered mature naïve T cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">In a single-cell atlas of the human thymus, CD3D and CD3E marked the T lineage cells.<blockquote>“stromal cells (ACTA2 and DCN), and T cells (CD3D and CD3E)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">In sorted human blood cells and skin mast cells, the CD3 genes, CD3G among them, were found only in T cells.<blockquote>“All four CD3 components, CD3D, CD3E, CD3G, and CD247 (CD3Z), which are key components of the T-cell receptor complex, were found only in T cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">CD4, CD8A, CD8B, CD38 and CD1A rise as double-negative cells become double-positive.<blockquote>“The transition from DNs to DPs was marked by upregulation of CD4, CD8A, CD8B, CD38, and CD1A expression”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">RAG1 and RAG2 are expressed together only in immature lymphocytes.<blockquote>“The V(D)J recombinase activating genes, RAG-1 and RAG-2, are coexpressed only in immature lymphocytes”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Pro-B cells of the human fetal gut, an early B cell precursor, express DNTT, RAG1, RAG2, CD79B and VPREB1.<blockquote>“Pro-B cells had specific expression of DNTT (TdT), recombination-activating genes (RAG) 1 and 2, high expression of B lymphocyte antigen receptor CD79B, V-set pre-B cell surrogate light chains (VPREB1, VPREB3)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-9">reference 9</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">In the human thymus, gamma-delta T cells branch off where double-negative cells become double-positive.<blockquote>“We also noted a separate lineage of cells diverging from the DN-DP junction corresponding to γδ T cell differentiation”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Park JE, Botting RA, Domínguez Conde C, et al. Science 2020;367(6480):eaay3224. <i>A cell atlas of human thymic development defines T cell repertoire formation.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32079746/">PMID 32079746</a> · <a href="https://doi.org/10.1126/science.aay3224">doi:10.1126/science.aay3224</a></li>
+<li id="ref-3">He H, Yao Y, Tang L, et al. Front Immunol 2023;14:1240859. <i>Divergent molecular events underlying initial T-cell commitment in human prenatal and postnatal thymus.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37828991/">PMID 37828991</a> · <a href="https://doi.org/10.3389/fimmu.2023.1240859">doi:10.3389/fimmu.2023.1240859</a></li>
+<li id="ref-4">Li Y, Zeng W, Li T, et al. Front Genet 2021;12:679616. <i>Integrative Single-Cell Transcriptomic Analysis of Human Fetal Thymocyte Development.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34276782/">PMID 34276782</a> · <a href="https://doi.org/10.3389/fgene.2021.679616">doi:10.3389/fgene.2021.679616</a></li>
+<li id="ref-5">Bugaut H, El Morr Y, Mestdagh M, et al. J Exp Med 2024;221(2):e20231487. <i>A conserved transcriptional program for MAIT cells across mammalian evolution.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38117256/">PMID 38117256</a> · <a href="https://doi.org/10.1084/jem.20231487">doi:10.1084/jem.20231487</a></li>
+<li id="ref-6">Li Y, Li H, Peng C, et al. Nat Commun 2024;15(1):7784. <i>Unraveling the spatial organization and development of human thymocytes through integration of spatial transcriptomics and single-cell multi-omics profiling.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39237503/">PMID 39237503</a> · <a href="https://doi.org/10.1038/s41467-024-51767-y">doi:10.1038/s41467-024-51767-y</a></li>
+<li id="ref-7">Akula S, Alvarado-Vazquez A, Haide Mendez Enriquez E, et al. Int J Mol Sci 2024;25(23):13050. <i>Characterization of Freshly Isolated Human Peripheral Blood B Cells, Monocytes, CD4+ and CD8+ T Cells, and Skin Mast Cells by Quantitative Transcriptomics.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39684762/">PMID 39684762</a> · <a href="https://doi.org/10.3390/ijms252313050">doi:10.3390/ijms252313050</a></li>
+<li id="ref-8">Neale GA, Fitzgerald TJ, Goorha RM. Mol Immunol 1992;29(12):1457-1466. <i>Expression of the V(D)J recombinase gene RAG-1 is tightly regulated and involves both transcriptional and post-transcriptional controls.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/1454064/">PMID 1454064</a> · <a href="https://doi.org/10.1016/0161-5890(92)90219-n">doi:10.1016/0161-5890(92)90219-n</a></li>
+<li id="ref-9">Elmentaite R, Kumasaka N, Roberts K, et al. Nature 2021;597(7875):250-255. <i>Cells of the human intestinal tract mapped across space and time.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34497389/">PMID 34497389</a> · <a href="https://doi.org/10.1038/s41586-021-03852-1">doi:10.1038/s41586-021-03852-1</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied the review by naming gamma-delta thymocytes and mature T cells, sourcing the B cell precursor look-alike and narrowing claim c8.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

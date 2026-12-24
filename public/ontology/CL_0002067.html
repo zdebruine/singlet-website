@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>type A enteroendocrine cell (CL:0002067) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / type A enteroendocrine cell</p>
+<h1>type A enteroendocrine cell</h1>
+<div class="chips"><span class="chip id">CL:0002067</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A hormone cell that makes glucagon, the hormone that raises blood glucose. The alpha cell of the pancreatic islet is the main example.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Does the healthy adult human stomach hold glucagon cells that are distinct from L cells?</li><li>L cells can meet the three required features. Should PYY or an alpha cell set decide between the two?</li><li>EPCAM was measured in the fetal pancreatic epithelium as a whole. Is it reliable in adult alpha cells?</li><li>PYY transcript may occur in some human islet cells. Is it low enough in alpha cells to serve as an exclusion?</li><li>TTR is widely used as an abundant alpha cell gene in droplet data, though other islet cells also express it. Should it be a supporting feature?</li></ul></div>
+<h2>What it is</h2>
+<p>Glucagon raises blood glucose. Human alpha cells release it when glucose is low<sup><a href="#ref-1">1</a></sup>. The Cell Ontology also lists a glucagon cell of the stomach, but we found no human single-cell study that defines it.</p>
+<p>GCG makes up about a fifth of all transcripts in human alpha cells<sup><a href="#ref-2">2</a></sup>. The alpha cells also express ARX and carry LOXL4 and GC<sup><a href="#ref-2">2</a></sup>. Among pancreatic cells, IRX2 is restricted to them<sup><a href="#ref-2">2</a></sup>.</p>
+<p>GCG alone is not enough to name the type. L cells of the intestine use the same gene, and they also express PYY<sup><a href="#ref-3">3</a></sup>.</p>
+<h3>Function</h3><p>Releases glucagon when blood glucose is low. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Function</b></td><td>Secretion of glucagon.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>GCG-dominated cells in human islet data.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>An enteroendocrine cell that produces glucagon.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">GCG</td><td>High</td><td>Encodes glucagon, the hormone that defines the type.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr><tr><td><b>endocrine granule set</b><br><span class="mono">CHGA, CPE</span></td><td>High</td><td>Genes used to identify the endocrine cells of human islets. They guard against free hormone transcript in other pancreatic cells.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">EPCAM</td><td>Moderate</td><td>Lineage gate. It places the cell in the epithelium and separates it from neurons that share granule genes. Measured in the pancreatic epithelium as a whole.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>alpha cell set</b><br><span class="mono">IRX2, ARX, LOXL4, GC</span></td><td>Moderate</td><td>Genes found in human pancreatic alpha cells. Not tested in stomach cells. PP cells also express ARX, while IRX2 is restricted to alpha cells in the islet.</td><td><span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-3">[3]</a> <a href="#claim-9">[9]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">PYY</td><td>Low</td><td>Marks L cells, which also express GCG.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">INS</td><td>Low</td><td>Main hormone gene of beta cells.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr><tr><td class="gene">PPY</td><td>Low</td><td>Main hormone gene of PP cells.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>GCG is so abundant that free transcript reaches neighbouring islet cells. RNA cannot show whether the GCG product is cut into glucagon or into GLP-1. <span class="ev"></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>type L enteroendocrine cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002279">CL:0002279</a></h4><p><span class="k">Why</span><br>It expresses the same gene, GCG.</p><p><span class="k">How it is separated</span><br>It lies in the intestine and also expresses PYY. <span class="ev"><a href="#claim-7">[7]</a></span></p></div>
+<div class="card"><h4>pancreatic PP cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002275">CL:0002275</a></h4><p><span class="k">Why</span><br>It lies in the same islets and also expresses ARX.</p><p><span class="k">How it is separated</span><br>It has PPY as its main hormone gene. <span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-8">[8]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0002067.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>islet of Langerhans</b> <span class=mono>UBERON:0000006</span>: Main site.</li><li><b>pancreas</b> <span class=mono>UBERON:0001264</span>: Rare in whole tissue.</li><li><b>stomach</b> <span class=mono>UBERON:0000945</span>: Listed by the Cell Ontology. Human evidence not found.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>enteroendocrine cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000164">CL:0000164</a></li><li>glucagon secreting cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000170">CL:0000170</a></li></ul>
+<h3>Subtypes</h3><ul><li>pancreatic A cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000171">CL:0000171</a>: The alpha cell of the islet. <span class="ev"><a href="#claim-2">[2]</a></span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">Human alpha cells release glucagon when blood glucose is low.<blockquote>“secrete glucagon at low plasma glucose levels in response to increased electrical activity”</blockquote><span class="src">Human evidence. Function measured. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-2">GCG is about 20 percent of the transcripts of human alpha cells, and GHRL about the same in epsilon cells.<blockquote>“In α and ε cells, the expression of GCG and GHRL, respectively, accounted for ∼20% of their transcriptomes”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">GCG, LOXL4, DPP4, GC and FAP are enriched in human alpha cells.<blockquote>“in α cells we detected known markers such as GCG, LOXL4, DPP4, GC, and FAP”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Alpha, beta, delta and PP cells of human islets are identified by CHGA and CPE.<blockquote>“Endocrine cells, which include α-, β-, δ-, and PP-cells, are identified by CHGA and CPE expression”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">EPCAM transcript marks the epithelial cells of the developing human pancreas, from which the endocrine cells arise.<blockquote>“we used EPCAM and PDX1 as pancreatic epithelial markers”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">ARX is expressed in human alpha and PP cells.<blockquote>“including ARX expression in α and γ cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">L cells of the human intestine are named by high GCG and PYY.<blockquote>“L cells (GCGhigh and PYYhigh)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">The five endocrine cell types of the human islet are assigned by INS, GCG, SST, PPY and GHRL.<blockquote>“Five islet endocrine cell types have been assigned based on exclusive and robust expression of the peptide hormone genes INS (beta), GCG (alpha), SST (delta), PPY (PP/gamma), and GHRL (epsilon)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Among human pancreatic islet cells, IRX2 expression is restricted to alpha cells.<blockquote>“restricted expression of MAFA in β cells and IRX2 in α cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Gao R, Spiliotis I, Dou H, et al. EBioMedicine 2026;128:106298. <i>Partial restoration of counterregulatory circulating glucagon by dapagliflozin and low-dose glibenclamide in men with type 1 diabetes: in vitro studies and randomised clinical crossover trial.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/42155411/">PMID 42155411</a> · <a href="https://doi.org/10.1016/j.ebiom.2026.106298">doi:10.1016/j.ebiom.2026.106298</a></li>
+<li id="ref-2">Segerstolpe Å, Palasantza A, Eliasson P, et al. Cell Metab 2016;24(4):593-607. <i>Single-Cell Transcriptome Profiling of Human Pancreatic Islets in Health and Type 2 Diabetes.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/27667667/">PMID 27667667</a> · <a href="https://doi.org/10.1016/j.cmet.2016.08.020">doi:10.1016/j.cmet.2016.08.020</a></li>
+<li id="ref-3">Hickey JW, Becker WR, Nevins SA, et al. Nature 2023;619(7970):572-584. <i>Organization of the human intestine at single-cell resolution.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37468586/">PMID 37468586</a> · <a href="https://doi.org/10.1038/s41586-023-05915-x">doi:10.1038/s41586-023-05915-x</a></li>
+<li id="ref-4">Maestas MM, Ishahak M, Augsornworawat P, et al. Nat Commun 2024;15(1):5567. <i>Identification of unique cell type responses in pancreatic islets to stress.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38956087/">PMID 38956087</a> · <a href="https://doi.org/10.1038/s41467-024-49724-w">doi:10.1038/s41467-024-49724-w</a></li>
+<li id="ref-5">Ma Z, Zhang X, Zhong W, et al. Nat Commun 2023;14(1):5354. <i>Deciphering early human pancreas development at the single-cell level.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37660175/">PMID 37660175</a> · <a href="https://doi.org/10.1038/s41467-023-40893-8">doi:10.1038/s41467-023-40893-8</a></li>
+<li id="ref-6">Lawlor N, George J, Bolisetty M, et al. Genome Res 2017;27(2):208-222. <i>Single-cell transcriptomes identify human islet cell signatures and reveal cell-type-specific expression changes in type 2 diabetes.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/27864352/">PMID 27864352</a> · <a href="https://doi.org/10.1101/gr.212720.116">doi:10.1101/gr.212720.116</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Added IRX2 to the alpha cell set, with a claim that it is restricted to alpha cells in human islets.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

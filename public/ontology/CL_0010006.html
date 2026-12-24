@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>cardiac blood vessel endothelial cell (CL:0010006) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / cardiac blood vessel endothelial cell</p>
+<h1>cardiac blood vessel endothelial cell</h1>
+<div class="chips"><span class="chip id">CL:0010006</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">The endothelial cell that lines the blood vessels of the heart wall. The group covers coronary arteries, capillaries and veins. It leaves out the lining of the chambers and the lymphatics.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Should this term be scored only by roll-up of its vessel segments, because location is what sets it apart?</li><li>Is there a gene that separates all heart vessel cells from endocardial cells in the adult?</li><li>The required features are also met by vessels of other organs, such as brain and lung capillaries, so should this term be called only when the sample is known to be heart?</li><li>Is APLN useful outside the fetal heart, given that in adult tissue it is mostly linked to a small angiogenic group of cells?</li></ul></div>
+<h2>What it is</h2>
+<p>These cells line the vessels that feed the heart muscle. Capillary cells are the largest group. They made up more than half of all endothelial cells in one atlas of the adult human heart<sup><a href="#ref-1">1</a></sup>.</p>
+<p>The group is defined by place, so it holds several kinds of cell. Capillary cells express RGCC and CA4. Arterial cells express SEMA3G. Venous cells express ACKR1<sup><a href="#ref-1">1</a></sup>. A cell needs the genes of only one segment.</p>
+<p>Heart muscle uses a lot of energy. Its capillary cells express genes for fatty acid uptake, such as FABP4, MEOX2 and TCF15. Skeletal muscle capillaries share them<sup><a href="#ref-2">2</a></sup>. No single gene marks the whole group, and the tissue of origin is part of the definition.</p>
+<h3>Function</h3><p>Lines the vessels that supply the heart wall. Its capillary cells express genes for the uptake of fatty acids. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-5">[5]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Location</b></td><td>Defined as blood vessel endothelium that is part of the heart.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Capillary, arterial and venous clusters recur in the human heart.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>Any blood vessel endothelial cell that is part of some heart.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>endothelial identity set</b><br><span class="mono">PECAM1, CDH5, VWF</span></td><td>High</td><td>Lineage gate. These genes identify endothelial cells in the human heart.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr><tr><td><b>heart vessel segment set</b><br><span class="mono">RGCC, CA4, SEMA3G, ACKR1</span></td><td>Moderate</td><td>Each cell needs the genes of only one segment. RGCC and CA4 mark capillaries, SEMA3G arteries and ACKR1 veins.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>muscle capillary fatty acid set</b><br><span class="mono">FABP4, FABP5, MEOX2, TCF15</span></td><td>Moderate</td><td>Marks capillaries of heart and skeletal muscle. Not expected in larger vessels.</td><td><span class="ev"><a href="#claim-5">[5]</a> <a href="#claim-6">[6]</a></span></td></tr><tr><td class="gene">APLN</td><td>Moderate</td><td>Marks the vascular group in the fetal heart. Its level across adult vessels is not established here.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>endocardial set</b><br><span class="mono">NPR3, SMOC1, INHBA</span></td><td>Low</td><td>Marks endocardial cells. NPR3 and SMOC1 come from a mainly atrial cluster that is probably endocardial. POSTN is left out because venous cells also express it.</td><td><span class="ev"><a href="#claim-8">[8]</a> <a href="#claim-11">[11]</a></span></td></tr><tr><td><b>lymphatic set</b><br><span class="mono">PROX1, PDPN</span></td><td>Low</td><td>Marks lymphatic cells of the heart.</td><td><span class="ev"><a href="#claim-9">[9]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Capillary cells dominate. Arterial and venous cells need large samples. Heart samples are rich in cardiomyocyte transcripts, which can leak into endothelial profiles. <span class="ev"><a href="#claim-3">[3]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>endocardial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002350">CL:0002350</a></h4><p><span class="k">Why</span><br>Both are endothelial cells of the heart and share PECAM1, CDH5 and VWF.</p><p><span class="k">How it is separated</span><br>Endocardial cells have NPR3, SMOC1 and INHBA. In the fetal heart APLN marks the vascular group and NPR3 the endocardial group. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-7">[7]</a> <a href="#claim-8">[8]</a> <a href="#claim-11">[11]</a></span></p></div>
+<div class="card"><h4>endothelial cell of lymphatic vessel <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0002138">CL:0002138</a></h4><p><span class="k">Why</span><br>Lymphatic cells occur in the same tissue and are endothelial.</p><p><span class="k">How it is separated</span><br>Lymphatic cells have PROX1, TBX1 and PDPN. <span class="ev"><a href="#claim-9">[9]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0010006.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>heart</b> <span class=mono>UBERON:0000948</span>: The defining site.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>A score for this term depends on knowing that the sample is heart.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>blood vessel endothelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000071">CL:0000071</a></li><li>cardiac endothelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0010008">CL:0010008</a></li></ul>
+<h3>Subtypes</h3><ul><li>endothelial cell of coronary artery <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:2000018">CL:2000018</a>: Lines the coronary arteries. <span class="ev"></span></li><li>cardiac capillary endothelial cell <span class="chip">proposed</span>: EC1_cap, EC2_cap and EC3_cap of the authors. Marked by RGCC and CA4. <span class="ev"><a href="#claim-3">[3]</a></span></li><li>cardiac venous endothelial cell <span class="chip">proposed</span>: EC6_ven of the authors. Marked by NR2F2 and ACKR1. <span class="ev"><a href="#claim-4">[4]</a></span></li><li>immune-related cardiac endothelial cell <span class="chip">proposed</span>: EC4_immune of the authors. It may be a state and not a stable type. <span class="ev"><a href="#claim-10">[10]</a></span></li></ul>
+<h3>Names used by authors</h3><ul><li>EC1/2/3_cap <span class="src">(<a href="#ref-1">Litviňuková 2020</a>, narrower)</span></li><li>EC5_art <span class="src">(<a href="#ref-1">Litviňuková 2020</a>, narrower)</span></li><li>EC6_ven <span class="src">(<a href="#ref-1">Litviňuková 2020</a>, narrower)</span></li><li>endothelium (APLN+) <span class="src">(<a href="#ref-4">Miao 2020</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">A cardiac blood vessel endothelial cell is an endothelial cell of a blood vessel in the heart.<blockquote>“Any blood vessel endothelial cell that is part of some heart.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">PECAM1, CDH5 and VWF identify the endothelial cells of the adult human heart.<blockquote>“Endothelial cells, identified by pan-EC markers PECAM1, CDH5 and VWF, comprise 10 populations”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Capillary cells with RGCC and CA4 make up more than half of the endothelial cells of the adult heart.<blockquote>“Three capillary ECs (EC1-3_cap), which express RGCC and CA4, represent 57.4% of all ECs.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Arterial cells of the heart express SEMA3G, EFNB2 and DLL4, and venous cells express NR2F2 and ACKR1.<blockquote>“Arterial EC5_art ECs are enriched for SEMA3G, EFNB2 and DLL4, whereas EC6_ven ECs express venous markers NR2F2 and ACKR1”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Capillary cells of heart and skeletal muscle express genes for fatty acid uptake.<blockquote>“A population restricted to heart and skeletal muscle (myo_cap_ec) expressed genes crucial for fatty acid uptake”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Those capillary cells express FABP4, FABP5, MEOX2 and TCF15.<blockquote>“Markers included FABP4 and FABP5 (encoding fatty acid binding proteins) and transcription factor genes MEOX2 and TCF15”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Endocardial, vascular and lymphatic cells of the human fetal heart form three groups, and APLN marks the vascular group.<blockquote>“CDH5+ populations clustered into three subgroups: endocardium (NPR3+), endothelium (APLN+) (unless specified, endothelium refers to the vascular endothelium), and lymphatic endothelium (LYVE1+)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">A mainly atrial cluster with SMOC1 and NPR3 is probably endocardial.<blockquote>“Mainly atrial EC7_atria ECs express the angiogenesis regulator SMOC1 and NPR3, detected in mouse endocardium, suggestive of endocardial cells.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">Lymphatic cells of the heart are enriched for PROX1, TBX1 and PDPN.<blockquote>“Lymphatic EC8_ln ECs, enriched for PROX1, TBX1 and PDPN, represent approximately 1% of the captured ECs.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">A capillary-like group in the heart expresses immune genes.<blockquote>“Capillary-like EC4_immune ECs express transcripts related to antigen presentation and immune regulation (CX3CL1, CCL2, IL6 and ICAM1).”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">Endocardial cells of the human heart express SMOC1 and INHBA, and also PLVAP and POSTN, which are typical of venous cells.<blockquote>“Here we confirm expression of markers SMOC1 and INHBA, as well as genes typically expressed in venous ECs, PLVAP and POSTN”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Litviňuková M, Talavera-López C, Maatz H, et al. Nature 2020;588(7838):466-472. <i>Cells of the adult human heart.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32971526/">PMID 32971526</a> · <a href="https://doi.org/10.1038/s41586-020-2797-4">doi:10.1038/s41586-020-2797-4</a></li>
+<li id="ref-2">Barnett SN, Cujba AM, Yang L, et al. Nat Med 2024;30(12):3468-3481. <i>An organotypic atlas of human vascular cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39566559/">PMID 39566559</a> · <a href="https://doi.org/10.1038/s41591-024-03376-x">doi:10.1038/s41591-024-03376-x</a></li>
+<li id="ref-3">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-4">Miao Y, Tian L, Martin M, et al. Cell Stem Cell 2020;27(4):574-589.e8. <i>Intrinsic Endocardial Defects Contribute to Hypoplastic Left Heart Syndrome.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32810435/">PMID 32810435</a> · <a href="https://doi.org/10.1016/j.stem.2020.07.015">doi:10.1016/j.stem.2020.07.015</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Added INHBA to the endocardial set, with a claim from a human multi-organ atlas.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

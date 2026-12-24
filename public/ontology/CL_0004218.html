@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>H2 horizontal cell (CL:0004218) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / H2 horizontal cell</p>
+<h1>H2 horizontal cell</h1>
+<div class="chips"><span class="chip id">CL:0004218</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">The less common of the two kinds of horizontal cell in the human retina. Horizontal cells are interneurons that link neighbouring light-sensing cells sideways. H2 cells connect to cones only and are the horizontal cells with strong input from blue-sensitive cones.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>The Cell Ontology lists B Horizontal Cell as an exact synonym. A review table pairs the axon-less H2 type with the A-type and the axon-bearing H1 type with the B-type (PMID 27486389). The two synonyms may be swapped between H1 and H2.</li><li>One study found that 60% of peripheral human horizontal cells were H2 (<a href="#ref-5">Yi 2021</a>). Another found more H1 than H2 there (<a href="#ref-4">Yan 2020</a>). Which holds?</li><li>The loss of H2 cells with age comes from one study and was not seen in macaque. Does it hold in larger data?</li><li>The recordings of cone input are from macaque. The claim format has no value for macaque, so claim c6 is marked as both.</li><li>TFAP2A and TFAP2B are required on evidence from developing human retina. Are they detected well enough in adult human H2 cells?</li><li>CALB1 alone can satisfy the H2 identity set. Should ISL1 and CALB1 both be needed at cluster level?</li></ul></div>
+<h2>What it is</h2>
+<p>Horizontal cells lie just below the photoreceptors and adjust their signals. Primates have two types, H1 and H2.</p>
+<p>In human retina, H2 cells have richly branched, overlapping dendrites and a short curled axon. Both the dendrites and the axon go to cones<sup><a href="#ref-1">1</a></sup>. The cell body is rounder and smaller than that of H1 cells<sup><a href="#ref-2">2</a></sup>. In macaque, H2 cells receive strong input from short-wave (blue) cones and weaker input from the other cones<sup><a href="#ref-3">3</a></sup>.</p>
+<p>The clearest molecular mark is the transcription factor ISL1, where H1 cells express LHX1<sup><a href="#ref-4">4</a></sup>. Adult human H2 cells also express CALB1, the gene for the protein calbindin<sup><a href="#ref-5">5</a></sup>. Calbindin staining was long used to pick out these cells<sup><a href="#ref-2">2</a></sup>.</p>
+<p>H2 cells are scarce in the fovea. The ratio of H1 to H2 was 7.3 to 1 there and 1.9 to 1 in the periphery<sup><a href="#ref-4">4</a></sup>. One study reports that their share falls with age<sup><a href="#ref-5">5</a></sup>.</p>
+<h3>Function</h3><p>Links cones sideways, with strong input from short-wave cones. The recordings are from macaque. <span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-7">[7]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Morphology</b></td><td>Richly branched dendrites and a short curled axon, all to cones, seen in human retina. The cell body is small.</td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-7">[7]</a> <a href="#claim-10">[10]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>One of two horizontal cell clusters in adult human retina, marked by ISL1 and CALB1.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr><tr><td><b>Function</b></td><td>Strong input from short-wave cones, recorded in macaque.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A horizontal cell with a small cell body, thin dendrites, and small dendritic arbor.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>H2 identity set</b><br><span class="mono">ISL1, CALB1</span></td><td>High</td><td>The pair that marks H2 cells in adult human retina. ISL1 is a transcription factor and may drop out, so the two are scored together. Each alone is found in other retinal neurons.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td><b>horizontal cell class set</b><br><span class="mono">ONECUT1, ONECUT2</span></td><td>High</td><td>Transcription factors expressed by both horizontal cell types. They help tell the cell from amacrine cells with ISL1. They are not meant to separate it from ganglion cells, which may express ONECUT genes too. The TFAP2 set is meant to do that. The points on amacrine and ganglion cells are curator notes.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr><tr><td><b>horizontal and amacrine class set</b><br><span class="mono">TFAP2A, TFAP2B</span></td><td>Moderate</td><td>Transcription factors shared by horizontal and amacrine cells. The set is meant to keep out ganglion cells with ISL1. The source describes developing human horizontal cells, so the adult level is not established.</td><td><span class="ev"><a href="#claim-11">[11]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>human H2-enriched set</b><br><span class="mono">SYNPR, MGARP, AKR1B1</span></td><td>Moderate</td><td>Enriched in H2 against H1 cells in adult human retina. In macaque the same genes are high in H1 cells, so macaque labels should not be transferred with them.</td><td><span class="ev"><a href="#claim-8">[8]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">LHX1</td><td>Absent</td><td>Marks H1 cells. LHX1 and ISL1 cells are separate populations.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">PCP4</td><td>Low</td><td>Marks H1 cells with LHX1 in adult human retina.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr><tr><td><b>ganglion cell POU4F set</b><br><span class="mono">POU4F1, POU4F2</span></td><td>Absent</td><td>Mark retinal ganglion cells, which also express ISL1. The transcripts were measured in developing human retina.</td><td><span class="ev"><a href="#claim-12">[12]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>H2 cells are few, most of all in foveal samples. A small foveal data set may hold almost none. ISL1 is a transcription factor and may be missed in shallow data, so clusters are safer than single cells. The last point is a curator note. <span class="ev"><a href="#claim-9">[9]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>H1 horizontal cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0004217">CL:0004217</a></h4><p><span class="k">Why</span><br>The other horizontal cell type. Both express the ONECUT genes and lie in the same layer.</p><p><span class="k">How it is separated</span><br>H1 cells express LHX1 and PCP4 and not ISL1. Their axon goes to rods, and they avoid blue cones. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-6">[6]</a></span></p></div>
+<div class="card"><h4>retinal ganglion cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000740">CL:0000740</a></h4><p><span class="k">Why</span><br>It expresses ISL1, the main marker of H2 cells.</p><p><span class="k">How it is separated</span><br>Ganglion cells express POU4F1, POU4F2 and RBPMS. Horizontal cells express TFAP2A and TFAP2B in developing human retina. <span class="ev"><a href="#claim-11">[11]</a> <a href="#claim-12">[12]</a> <a href="#claim-13">[13]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0004218.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>retina</b> <span class=mono>UBERON:0000966</span>: The defining site, in the outer part of the inner nuclear layer.</li><li><b>peripheral region of retina</b> <span class=mono>UBERON:0013682</span>: More common here than in the fovea.</li><li><b>fovea centralis</b> <span class=mono>UBERON:0001786</span>: Scarce. H1 cells outnumber them about 7 to 1.</li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>The two types can already be told apart in the developing human retina.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>retina horizontal cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000745">CL:0000745</a></li></ul>
+<h3>Synonyms</h3><p>B Horizontal Cell, H2</p>
+<h3>Names used by authors</h3><ul><li>H2 (ISL1+ CALB1+) <span class="src">(<a href="#ref-5">Yi 2021</a>, exact)</span></li><li>ISL1+ horizontal cells <span class="src">(<a href="#ref-7">Lu 2020</a>, exact)</span></li><li>HII <span class="src">(<a href="#ref-1">Kolb 1994</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines the type by its small cell body, thin dendrites and small dendritic arbor.<blockquote>“A horizontal cell with a small cell body, thin dendrites, and small dendritic arbor.”</blockquote><span class="src">Human and mouse evidence. Shape measured. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Adult human H1 and H2 cells are told apart by LHX1 in H1 and ISL1 in H2, as in macaque.<blockquote>“human H1 and H2 were distinguished from each other by selectively expressing transcription factors LHX1 and ISL1, respectively”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Adult human horizontal cells cluster into H1 with LHX1 and PCP4 and H2 with ISL1 and CALB1.<blockquote>“the human HCs clustered into classical H1 (LHX1+ PCP4+) and H2 (ISL1+ CALB1+) subtypes”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">In situ hybridization in developing human retina shows that LHX1 and ISL1 horizontal cells are separate populations.<blockquote>“Using smfISH, we confirm that LHX1+ and ISL1+ horizontal cells are distinct populations”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Both human horizontal cell populations express ONECUT1, ONECUT2 and ONECUT3.<blockquote>“Both horizontal cell populations express ONECUT1–3”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">In macaque, H1 cells receive input only from long-wave and middle-wave cones, and H2 cells receive strong input from short-wave cones and weaker input from the others.<blockquote>“H1 horizontal cells received input only from L- and M-cones, whereas H2 horizontal cells received a strong input from S-cones and a weaker input from L- and M-cones.”</blockquote><span class="src">Human and mouse evidence. Function measured. Source: <a href="#ref-3">reference 3</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">Human HII cells have profusely branched, overlapping dendrites and a short curled axon, both of which end at cones.<blockquote>“HII cells have profusely branched, overlapping dendrites, with poorly defined terminals going to cones and a short curled axon bearing small terminals also going to cones.”</blockquote><span class="src">Human evidence. Shape measured. Source: <a href="#ref-1">reference 1</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">SYNPR, MGARP and AKR1B1 are enriched in human H2 cells but are high in macaque H1 cells.<blockquote>“some human H2-enriched genes, e.g. SYNPR, MGARP and AKR1B1, were highly expressed in macaque H1 cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">The ratio of H1 to H2 cells is 7.3 to 1 in human fovea and 1.9 to 1 in peripheral retina.<blockquote>“The H1:H2 ratio was nearly ~4-fold higher in the fovea (7.3:1) than in peripheral retina, 1.9:1”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">Presumed human H2 cells, stained for calbindin, have a rounder and smaller cell body than H1 cells.<blockquote>“Presumed H2 cells had a more rounded and smaller cell body than H1 cells.”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">Developing human horizontal cells express TFAP2A, TFAP2B, ONECUT1, ONECUT2, LHX1 and ESRRB.<blockquote>“Human horizontal cells express TFAP2A/B, ONECUT1/2, LHX1, and ESRRB”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-12">Human and mouse retinal ganglion cells express POU4F1, POU4F2 and ISL1 among other transcription factors. The data are from developing retina.<blockquote>“Both human and mouse retinal ganglion cells express the well-characterized transcript markers POU4F1, POU4F2, POU6F2, ISL1, NHLH2, RXRG, EBF1, and EBF3”</blockquote><span class="src">Human and mouse evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-13">In a study of adult human retina, the marker set used for ganglion cells included POU4F2 and RBPMS.<blockquote>“ganglion cells: POU4F2, NEFL, NEFM, RBPMS, SLC17A6, SNCG, THY1”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Kolb H, Fernandez E, Schouten J, et al. J Comp Neurol 1994;343(3):370-386. <i>Are there three types of horizontal cell in the human retina?.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/8027448/">PMID 8027448</a> · <a href="https://doi.org/10.1002/cne.903430304">doi:10.1002/cne.903430304</a></li>
+<li id="ref-2">Masri RA, Weltzien F, Purushothuman S, et al. Invest Ophthalmol Vis Sci 2021;62(9):22. <i>Composition of the Inner Nuclear Layer in Human Retina.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34259817/">PMID 34259817</a> · <a href="https://doi.org/10.1167/iovs.62.9.22">doi:10.1167/iovs.62.9.22</a></li>
+<li id="ref-3">Dacey DM, Lee BB, Stafford DK, et al. Science 1996;271(5249):656-659. <i>Horizontal cells of the primate retina: cone specificity without spectral opponency.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/8571130/">PMID 8571130</a> · <a href="https://doi.org/10.1126/science.271.5249.656">doi:10.1126/science.271.5249.656</a></li>
+<li id="ref-4">Yan W, Peng YR, van Zyl T, et al. Sci Rep 2020;10(1):9802. <i>Cell Atlas of The Human Fovea and Peripheral Retina.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32555229/">PMID 32555229</a> · <a href="https://doi.org/10.1038/s41598-020-66092-9">doi:10.1038/s41598-020-66092-9</a></li>
+<li id="ref-5">Yi W, Lu Y, Zhong S, et al. Natl Sci Rev 2021;8(4):nwaa179. <i>A single-cell transcriptome atlas of the aging human and macaque retina.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34691611/">PMID 34691611</a> · <a href="https://doi.org/10.1093/nsr/nwaa179">doi:10.1093/nsr/nwaa179</a></li>
+<li id="ref-6">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-7">Lu Y, Shiau F, Yi W, et al. Dev Cell 2020;53(4):473-491.e9. <i>Single-Cell Analysis of Human Retina Identifies Evolutionarily Conserved and Species-Specific Mechanisms Controlling Development.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32386599/">PMID 32386599</a> · <a href="https://doi.org/10.1016/j.devcel.2020.04.009">doi:10.1016/j.devcel.2020.04.009</a></li>
+<li id="ref-8">Cowan CS, Renner M, De Gennaro M, et al. Cell 2020;182(6):1623-1640.e34. <i>Cell Types of the Human Retina and Its Organoids at Single-Cell Resolution.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32946783/">PMID 32946783</a> · <a href="https://doi.org/10.1016/j.cell.2020.08.013">doi:10.1016/j.cell.2020.08.013</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Review applied. Added a required TFAP2A and TFAP2B set, an excluding POU4F1 and POU4F2 set and the retinal ganglion cell as a look-alike.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

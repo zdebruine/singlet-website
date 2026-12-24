@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>muscle precursor cell (CL:0000680) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / muscle precursor cell</p>
+<h1>muscle precursor cell</h1>
+<div class="chips"><span class="chip id">CL:0000680</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A cell that is not fully mature and can develop into a muscle cell. In human data this means the skeletal muscle line, from embryonic progenitors to myoblasts and adult satellite cells.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Should precursors of heart and smooth muscle score with this term? The core here covers skeletal muscle only.</li><li>How well does the four-gene set perform in shallow data, where transcription factors are often missed?</li><li>PAX3 is also expressed by melanocyte lineage cells and by neural crest, and PAX7 by some neural progenitors. Should PAX3 or PAX7 alone be enough to pass?</li><li>Would DES or CHRNA1 help as further supporting features in shallow data?</li><li>Tumor cells of rhabdomyosarcoma express MYOD1 and MYOG. Should they be named as a look-alike?</li></ul></div>
+<h2>What it is</h2>
+<p>This is a group of cells and not one cell type. Its members can still become muscle, and none is yet a contracting muscle cell.</p>
+<p>The members in scope belong to skeletal muscle. They share a small family of muscle regulators, but each stage uses different ones. Early embryonic progenitors express PAX3. After birth the resting stem cells, called satellite cells, express PAX7<sup><a href="#ref-1">1</a></sup> and MYF5<sup><a href="#ref-2">2</a></sup>. Cells that commit to become muscle express MYOD1 and then MYOG<sup><a href="#ref-1">1</a></sup>. The score therefore asks for the family and not for one gene.</p>
+<p>The term could also cover precursors of heart and smooth muscle. This definition does not describe them.</p>
+<h3>Function</h3><p>It builds muscle during development and renews it after injury by giving rise to muscle cells. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Lineage</b></td><td>Defined by its ability to become a muscle cell.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Human single-cell data show stage-specific use of the myogenic regulators.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A non-terminally differentiated cell that is capable of developing into a muscle cell.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>myogenic regulators</b><br><span class="mono">PAX7, PAX3, MYF5, MYOD1</span></td><td>Moderate</td><td>Each stage of the skeletal muscle precursor line expresses at least one of these.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">MYOG</td><td>Low</td><td>Appears only in the members that are committing to become muscle.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">CDH15</td><td>Moderate</td><td>Surface protein gene enriched in the muscle line of human embryonic and fetal limbs. It was not enriched at weeks 5 to 6, so its absence does not count against the earliest progenitors.</td><td><span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><p class="src">None listed.</p>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The regulators are transcription factors with low counts, so single cells often miss them. PAX3 and PAX7 are also used by the neural crest and parts of the nervous system, so tissue context matters. <span class="ev"><a href="#claim-8">[8]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>muscle cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000187">CL:0000187</a></h4><p><span class="k">Why</span><br>The mature cell comes from this one and early muscle cells still carry MYOG.</p><p><span class="k">How it is separated</span><br>The precursor is not terminally differentiated. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-4">[4]</a></span></p></div>
+<div class="card"><h4>melanoblast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000541">CL:0000541</a></h4><p><span class="k">Why</span><br>The pigment cell precursor also expresses PAX3, which is one of the four core genes.</p><p><span class="k">How it is separated</span><br>The melanoblast expresses SOX10 and MITF. The muscle precursor adds MYF5 or MYOD1 at most stages. The earliest muscle progenitors may show only PAX3, so SOX10 is the safer guide. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a> <a href="#claim-9">[9]</a> <a href="#claim-10">[10]</a></span></p></div>
+<div class="card"><h4>neural crest cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0011012">CL:0011012</a></h4><p><span class="k">Why</span><br>Neural crest cells of the human embryo have PAX3 and, once they migrate, PAX7.</p><p><span class="k">How it is separated</span><br>The neural crest cell also has SOX10. The muscle precursor adds MYF5 or MYOD1 at most stages. The evidence in neural crest is protein. <span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a> <a href="#claim-8">[8]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000680.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>skeletal muscle tissue</b> <span class=mono>UBERON:0001134</span></li><li><b>limb</b> <span class=mono>UBERON:0002101</span>: Embryonic and fetal.</li></ul>
+<p><b>Stages.</b> embryonic; fetal; postnatal; adult</p>
+<p>The mix changes with age, from PAX3-positive progenitors to PAX7-positive satellite cells.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>eukaryotic cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000255">CL:0000255</a></li><li>progenitor cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0011026">CL:0011026</a></li></ul>
+<h3>Subtypes</h3><ul><li>myoblast <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000056">CL:0000056</a>: The committed stage, with MYOD1 and MYOG. <span class="ev"><a href="#claim-4">[4]</a></span></li><li>skeletal muscle satellite cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000594">CL:0000594</a>: The resting stem cell of postnatal muscle, with PAX7 and MYF5. <span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-5">[5]</a></span></li><li>PAX3+ myogenic progenitor <span class="chip">proposed</span>: The main muscle lineage cell of the human hindlimb at weeks 5 to 6. Later progenitors lower PAX3 and raise PAX7. <span class="ev"><a href="#claim-2">[2]</a></span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">A muscle precursor cell is not terminally differentiated and can become a muscle cell.<blockquote>“A non-terminally differentiated cell that is capable of developing into a muscle cell.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">The muscle cells of the human embryonic hindlimb at weeks 5 to 6 are mainly PAX3-positive progenitors.<blockquote>“mainly consisted of PAX3+ myogenic progenitors (MPs)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">After birth the mononuclear muscle lineage consists mainly of PAX7-positive satellite cells.<blockquote>“At postnatal stage, SkM cells were mainly comprised of PAX7+ SCs with little to no differentiating cells detected”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Differentiating human myoblasts and myocytes express MYOD1 and MYOG.<blockquote>“a small subset of differentiating myoblasts-myocytes (MB-MC) were observed that expressed commitment and terminal differentiation markers including MYOD1, MYOG and MYH3”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Adult human satellite cells express PAX7 and MYF5.<blockquote>“consist of satellite cells by virtue of the expression of PAX7 and MYF5”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">CDH15 is enriched in the muscle line of human embryonic and fetal limbs.<blockquote>“we examined cell surface markers enriched in the SkM lineage over other cell types and identified CDH15 as a potential surface marker to isolate the total SkM population from human embryonic and fetal limbs”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">CDH15 transcript is not enriched in the muscle cells of human limbs at weeks 5 to 6.<blockquote>“this marker was not shown in our scRNA-seq dataset to be enriched in the myogenic population in embryonic week 5–6 limb tissues”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">In human embryos, neural crest cells have SOX10 and PAX3 before migration, and PAX7 appears in migrating cells.<blockquote>“Our work demonstrates the expression of Sox9, Sox10 and Pax3 transcription factors in premigratory NCCs, while actively migrating NCCs display the additional transcription factors Pax7 and AP-2alpha”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-4">reference 4</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">MITF and PAX3 levels stay about the same as a melanoblast becomes a melanocyte.<blockquote>“the expression levels of the previously described MITF and PAX3 transcription factors remain relatively constant during the melanoblast-melanocyte transition”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-5">reference 5</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">SOX10 is high in unpigmented human melanocyte precursors.<blockquote>“the POU domain factor BRN2 and the SOX family member SOX10 are both highly expressed in unpigmented melanocyte precursors but are down-regulated upon differentiation”</blockquote><span class="src">Human evidence. Measurement not stated. Source: <a href="#ref-5">reference 5</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Xi H, Langerman J, Sabri S, et al. Cell Stem Cell 2020;27(1):158-176.e10. <i>A Human Skeletal Muscle Atlas Identifies the Trajectories of Stem and Progenitor Cells across Development and from Human Pluripotent Stem Cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32396864/">PMID 32396864</a> · <a href="https://doi.org/10.1016/j.stem.2020.04.017">doi:10.1016/j.stem.2020.04.017</a></li>
+<li id="ref-2">Barruet E, Garcia SM, Striedinger K, et al. Elife 2020;9:e51576. <i>Functionally heterogeneous human satellite cells identified by single cell RNA sequencing.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32234209/">PMID 32234209</a> · <a href="https://doi.org/10.7554/elife.51576">doi:10.7554/elife.51576</a></li>
+<li id="ref-3">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-4">Betters E, Liu Y, Kjaeldgaard A, et al. Dev Biol 2010;344(2):578-592. <i>Analysis of early human neural crest development.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/20478300/">PMID 20478300</a> · <a href="https://doi.org/10.1016/j.ydbio.2010.05.012">doi:10.1016/j.ydbio.2010.05.012</a></li>
+<li id="ref-5">Cook AL, Smith AG, Smit DJ, et al. Exp Cell Res 2005;308(1):222-235. <i>Co-expression of SOX9 and SOX10 during melanocytic differentiation in vitro.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/15896776/">PMID 15896776</a> · <a href="https://doi.org/10.1016/j.yexcr.2005.04.019">doi:10.1016/j.yexcr.2005.04.019</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Added the melanoblast and the neural crest cell as look-alikes and CDH15 as a supporting feature.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

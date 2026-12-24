@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>CNT-PC (CL:4030018) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / CNT-PC</p>
+<h1>kidney connecting tubule principal cell</h1>
+<div class="chips"><span class="chip id">CL:4030018</span><span class="chip">Also called CNT-PC</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">This cell lines the connecting tubule, the short segment that joins the distal tubule to the collecting duct. In human RNA data it combines connecting tubule genes such as SLC8A1 and CALB1 with principal cell genes such as SCNN1G and AQP2.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Many studies use one label, CNT, for all non-intercalated cells of this segment. Is CNT-PC a separate cell from the connecting tubule cell, or its late part?</li><li>How often do human cells of this segment express SLC8A1 and AQP2 together?</li><li>Does the late distal convoluted tubule, which can express SLC8A1 and sodium channel genes, need an SLC12A3 penalty?</li><li>CALB1 is cited here both as a connecting tubule marker and as a principal cell marker. Can CALB1 with AQP2 separate this cell from a cortical collecting duct principal cell?</li></ul></div>
+<h2>What it is</h2>
+<p>The connecting tubule links the distal convoluted tubule to the collecting duct. It has two kinds of cell, intercalated cells and connecting tubule cells<sup><a href="#ref-1">1</a></sup>. The second kind takes up sodium in the same way as principal cells.</p>
+<p>A large human atlas gives the name CNT-PC to principal cells of this segment<sup><a href="#ref-2">2</a></sup>. Other studies label the whole segment as connecting tubule and mark it by SLC8A1, SCN2A, HSD11B2 and CALB1<sup><a href="#ref-3">3</a></sup>. CALB1 is a common single marker<sup><a href="#ref-4">4</a></sup>.</p>
+<p>Expression changes gradually along this part of the kidney, so borders are soft. In rodents, SLC8A1 and AQP2 overlap strongly in this segment. In human nuclei they overlapped little<sup><a href="#ref-5">5</a></sup>. A rule that needs both genes in every cell could therefore miss true cells. The core asks for one gene of the segment and one gene of the principal cell programme, and either AQP2 or SCNN1G can serve for the second.</p>
+<h3>Function</h3><p>It takes up sodium from the urine in the connecting tubule, together with the principal cells further along. <span class="ev"><a href="#claim-2">[2]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Location</b></td><td>The term is defined by the connecting tubule.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Human atlases resolve the group.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A renal principal cell located in the connecting tubule.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>connecting tubule genes</b><br><span class="mono">SLC8A1, CALB1, SCN2A</span></td><td>Moderate</td><td>Mark the connecting tubule in human kidney. Each also occurs in cells of other organs, so they count only with the second set.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></td></tr><tr><td><b>principal cell genes</b><br><span class="mono">SCNN1G, AQP2</span></td><td>Moderate</td><td>Encode a sodium channel subunit and a water channel. They place the cell in the principal cell lineage of the kidney.</td><td><span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-7">[7]</a> <a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">HSD11B2</td><td>Moderate</td><td>Protects the aldosterone receptor from cortisol. Its protein is strong in human connecting tubules.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-8">[8]</a></span></td></tr><tr><td class="gene">GATA3</td><td>Low</td><td>A principal cell gene in human kidney.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>intercalated cell genes</b><br><span class="mono">ATP6V0D2, FOXI1</span></td><td>Low</td><td>Mark intercalated cells, the other cell type of the segment.</td><td><span class="ev"><a href="#claim-9">[9]</a> <a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>SCNN1G and SCN2A may be sparse in shallow data. SLC8A1 and AQP2 overlapped little in one human study, so few cells may show both. <span class="ev"><a href="#claim-10">[10]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>kidney cortex collecting duct principal cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:1000714">CL:1000714</a></h4><p><span class="k">Why</span><br>It lies just downstream and shares the principal cell genes.</p><p><span class="k">How it is separated</span><br>Its AQP2 is the leading gene, and the connecting tubule genes are low. One human cortical cluster contained both kinds. CALB1 is also listed as a principal cell marker, so CALB1 with AQP2 is weak evidence. <span class="ev"><a href="#claim-10">[10]</a> <a href="#claim-4">[4]</a> <a href="#claim-6">[6]</a></span></p></div>
+<div class="card"><h4>epithelial cell of late distal convoluted tubule <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4030017">CL:4030017</a></h4><p><span class="k">Why</span><br>It lies just upstream. Some human cells with SLC12A3 also express SLC8A1 and HSD11B2, and the protein of the sodium channel ENaC appears at the end of that segment.</p><p><span class="k">How it is separated</span><br>It expresses SLC12A3. The border is soft, because connecting tubule cells show graded expression of markers from both sides. <span class="ev"><a href="#claim-13">[13]</a> <a href="#claim-14">[14]</a> <a href="#claim-15">[15]</a></span></p></div>
+<div class="card"><h4>hybrid principal-intercalated cell</h4><p><span class="k">Why</span><br>It expresses SLC8A1 and CALB1 and may come from the same segment.</p><p><span class="k">How it is separated</span><br>It also expresses SLC4A1. <span class="ev"><a href="#claim-11">[11]</a> <a href="#claim-12">[12]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_4030018.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>renal connecting tubule</b> <span class=mono>UBERON:0005097</span></li><li><b>cortex of kidney</b> <span class=mono>UBERON:0001225</span></li></ul>
+<p>Expected in samples of kidney cortex.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>renal principal cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0005009">CL:0005009</a></li><li>kidney connecting tubule epithelial cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:1000768">CL:1000768</a></li></ul>
+<h3>Names used by authors</h3><ul><li>CNT-PC <span class="src">(<a href="#ref-2">Lake 2023</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">A kidney connecting tubule principal cell is a renal principal cell of the connecting tubule.<blockquote>“A renal principal cell located in the connecting tubule.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">Connecting tubule cells and principal cells carry out sodium uptake in the connecting tubule and cortical collecting duct.<blockquote>“Na+ reabsorption in the CNT and CCD is transcellular and is mediated by the connecting tubule cells and the principal cells.”</blockquote><span class="src">Human and mouse evidence. Function measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">A human kidney atlas resolved intercalated and principal cells of the connecting tubule and separate cortical, outer medullary and inner medullary collecting duct populations.<blockquote>“intercalated and principal cells of the connecting tubules (CNT-IC and CNT-PC); cortical, outer medullary and inner medullary collecting duct subpopulations (CCD, OMCD, IMCD)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">In a human kidney study, connecting tubules were annotated by SLC8A1, SCN2A, HSD11B2 and CALB1, and principal cells by GATA3, AQP2 and AQP3.<blockquote>“Connecting tubules (CNT): SLC8A1, SCN2A, HSD11B2, CALB1, Principal cells (PC): GATA3, AQP2, AQP3”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">In human nuclei, CALB1 served as the marker of connecting tubule, AQP2 of principal cells and FOXI1 of intercalated cells.<blockquote>“CALB1 (CNT), AQP2 (CD-PC), FOXI1 (CD-IC)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Established principal cell markers include AQP2, CALB1, FXYD4 and SCNN1G. The source prints the last symbol as SCCN1G.<blockquote>“PC markers include AQP2, calbindin 1 (CALB1), FXYD domain containing ion transport regulator 4 (FXYD4), and SCCN1G.”</blockquote><span class="src">Human and mouse evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">In human kidney cells, mouse principal cell markers other than FXYD4 are mostly limited to principal cells and hybrid cells.<blockquote>“Murine PC marker genes are primarily limited to PCs and hybrid PC–ICs in humans, except for FXYD4”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">In human kidney, the HSD11B2 protein is strong in connecting tubules and in cortical and medullary collecting tubules.<blockquote>“showed intense, specific staining of connecting tubules and cortical and medullary collecting tubules”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-8">reference 8</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">In human kidney single-cell data, intercalated cells were labelled by SLC4A1, ATP6V0D2, FOXI1 and DMRT2.<blockquote>“Intercalated cells IC SLC4A1, ATP6V0D2, FOXI1, DMRT2”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-9">reference 9</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">The human cortical principal cell cluster PC-1 contained a subset of cells with the connecting tubule marker SLC8A1, and these overlapped little with AQP2.<blockquote>“the PC-1 cluster also exhibited expression of the CNT marker SLC8A1 in a subset of cells with little overlap with AQP2, unlike observations in rodent CNT where these marker genes strongly overlap”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">SLC8A1 marked human hybrid principal-intercalated cells that also express CALB1, which may come from the connecting segment.<blockquote>“SLC8A1 was highly selective to hybrid PC–ICs that also expressed CALB1, indicating that these cells might originate in the connecting segment.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-12">A human hybrid principal-intercalated cell cluster expressed both AQP2 and SLC4A1.<blockquote>“cluster 7 were hybrid PCs–ICs that expressed both AQP2 and SLC4A1”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-13">Some human nuclei of the distal convoluted tubule cluster express SLC12A3 with SLC8A1 and HSD11B2, and others express SLC12A3 alone of the three.<blockquote>“These might underlie SLC12A3+/SLC8A1−/HSD11B2− or SLC12A3+/SLC8A1+/HSD11B2+ cells found transitioning between these populations in DCT cluster 14”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-14">In human kidney, NCC protein, the product of SLC12A3, overlaps with the sodium channel ENaC at the end of the distal convoluted tubule.<blockquote>“NCC overlaps with ENaC in a short portion at the end of the distal convoluted tubule”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-10">reference 10</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-15">Human connecting tubule cells show graded expression of markers of the distal convoluted tubule and the collecting duct.<blockquote>“The DCT connects to the collecting duct (CD) through a transitory population of connecting tubule cells (CNT) that showed graded expression of markers for the DCT and CD”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Staruschenko A. Compr Physiol 2012;2(2):1541-1584. <i>Regulation of transport in the connecting tubule and cortical collecting duct.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/23227301/">PMID 23227301</a> · <a href="https://doi.org/10.1002/cphy.c110052">doi:10.1002/cphy.c110052</a></li>
+<li id="ref-2">Lake BB, Menon R, Winfree S, et al. Nature 2023;619(7970):585-594. <i>An atlas of healthy and injured cell states and niches in the human kidney.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37468583/">PMID 37468583</a> · <a href="https://doi.org/10.1038/s41586-023-05769-3">doi:10.1038/s41586-023-05769-3</a></li>
+<li id="ref-3">Engesser J, Khatri R, Schaub DP, et al. Nat Commun 2024;15(1):8220. <i>Immune profiling-based targeting of pathogenic T cells with ustekinumab in ANCA-associated glomerulonephritis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/39300109/">PMID 39300109</a> · <a href="https://doi.org/10.1038/s41467-024-52525-w">doi:10.1038/s41467-024-52525-w</a></li>
+<li id="ref-4">Hinze C, Kocks C, Leiz J, et al. Genome Med 2022;14(1):103. <i>Single-cell transcriptomics reveals common epithelial response patterns in human acute kidney injury.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36085050/">PMID 36085050</a> · <a href="https://doi.org/10.1186/s13073-022-01108-9">doi:10.1186/s13073-022-01108-9</a></li>
+<li id="ref-5">Lake BB, Chen S, Hoshi M, et al. Nat Commun 2019;10(1):2832. <i>A single-nucleus RNA-sequencing pipeline to decipher the molecular anatomy and pathophysiology of human kidneys.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31249312/">PMID 31249312</a> · <a href="https://doi.org/10.1038/s41467-019-10861-2">doi:10.1038/s41467-019-10861-2</a></li>
+<li id="ref-6">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-7">Saxena V, Gao H, Arregui S, et al. Nat Commun 2021;12(1):2405. <i>Kidney intercalated cells are phagocytic and acidify internalized uropathogenic Escherichia coli.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33893305/">PMID 33893305</a> · <a href="https://doi.org/10.1038/s41467-021-22672-5">doi:10.1038/s41467-021-22672-5</a></li>
+<li id="ref-8">Kyossev Z, Walker PD, Reeves WB. Kidney Int 1996;49(1):271-281. <i>Immunolocalization of NAD-dependent 11 beta-hydroxysteroid dehydrogenase in human kidney and colon.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/8770980/">PMID 8770980</a> · <a href="https://doi.org/10.1038/ki.1996.39">doi:10.1038/ki.1996.39</a></li>
+<li id="ref-9">Xu J, Shen C, Lin W, et al. Front Immunol 2021;12:683330. <i>Single-Cell Profiling Reveals Transcriptional Signatures and Cell-Cell Crosstalk in Anti-PLA2R Positive Idiopathic Membranous Nephropathy Patients.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34135910/">PMID 34135910</a> · <a href="https://doi.org/10.3389/fimmu.2021.683330">doi:10.3389/fimmu.2021.683330</a></li>
+<li id="ref-10">Biner HL, Arpin-Bott MP, Loffing J, et al. J Am Soc Nephrol 2002;13(4):836-847. <i>Human cortical distal nephron: distribution of electrolyte and water transport pathways.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/11912242/">PMID 11912242</a> · <a href="https://doi.org/10.1681/asn.v134836">doi:10.1681/asn.v134836</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied review. Added the late distal convoluted tubule cell as a look-alike and noted that CALB1 is also a principal cell marker.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>lymphocyte (CL:0000542) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / lymphocyte</p>
+<h1>lymphocyte</h1>
+<div class="chips"><span class="chip id">CL:0000542</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.0</span></div>
+<p class="lead">A white blood cell of the T cell, B cell or innate lymphoid lineage. Most lymphocytes are small round cells with a large nucleus, and together they carry out much of the specific immune response.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Should the score take the best family instead of the whole set, since no cell expresses all of it?</li><li>IL7R rests on fetal innate lymphoid cells here. Does it detect adult group 2 and group 3 cells?</li><li>Does CD79A alone detect long-lived plasma cells, or should MZB1 be added?</li><li>IL7R is also expressed by some activated dendritic cells and monocytes. Should it count only when myeloid genes are low?</li><li>NKG7 is also high in cytotoxic T cells. Would adding GNLY or KLRD1 make the natural killer part more robust?</li></ul></div>
+<h2>What it is</h2>
+<p>Lymphocytes were first named for their look under the microscope. They have a large nucleus with dense chromatin<sup><a href="#ref-1">1</a></sup>. The group holds three families. T cells carry a T cell receptor, B lineage cells make immunoglobulin, and innate lymphoid cells, which include natural killer cells, have neither<sup><a href="#ref-1">1</a></sup>.</p>
+<p>No single gene marks all three families. Single-cell studies label each with its own genes, such as CD3D for T cells, CD79A for B cells and NKG7 for natural killer cells<sup><a href="#ref-2">2</a></sup>. The definition joins these genes into one set, and a cell needs only the part that belongs to its family.</p>
+<h3>Function</h3><p>Takes part in immune responses. T cells act through a T cell receptor and B lineage cells through immunoglobulin. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Morphology</b></td><td>Large nucleus and prominent dense chromatin.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Lineage genes of the T, B and natural killer families.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A lymphocyte is a leukocyte commonly found in the blood and lymph that has the characteristics of a large nucleus, a neutral staining cytoplasm, and prominent heterochromatin.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>lymphocyte lineage set</b><br><span class="mono">CD3D, CD3E, CD79A, NKG7, IL7R</span></td><td>High</td><td>One or more genes from each family. CD3D and CD3E mark T cells, CD79A marks B cells and NKG7 marks natural killer cells. IL7R covers the other innate lymphoid cells. No cell is expected to express the whole set, so strong expression of one part is enough.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><p class="src">None listed.</p>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>myeloid set</b><br><span class="mono">LYZ, CST3</span></td><td>Low</td><td>Genes used to label myeloid cells. They are set to low because free RNA from myeloid cells can add a few reads.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The T cell, B cell and natural killer genes are detected well in single-cell data. The set must be scored so that one family is enough, because an average over all its genes would penalise every lymphocyte. Plasma cells and innate lymphoid cells other than natural killer cells are the most likely to be missed. <span class="ev"><a href="#claim-4">[4]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>mononuclear phagocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000113">CL:0000113</a></h4><p><span class="k">Why</span><br>Both are mononuclear leukocytes and are isolated together from blood.</p><p><span class="k">How it is separated</span><br>Mononuclear phagocytes express LYZ and CST3 and lack the lymphocyte lineage genes. <span class="ev"><a href="#claim-4">[4]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000542.yaml</span>, version 0.1.0.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>blood</b> <span class=mono>UBERON:0000178</span></li><li><b>lymph node</b> <span class=mono>UBERON:0000029</span></li><li><b>spleen</b> <span class=mono>UBERON:0002106</span></li><li><b>thymus</b> <span class=mono>UBERON:0002370</span></li><li><b>bone marrow</b> <span class=mono>UBERON:0002371</span></li><li><b>tonsil</b> <span class=mono>UBERON:0002372</span></li></ul>
+<p><b>Stages.</b> fetal; paediatric; adult</p>
+<p>Lymphocytes also live in the gut, lung and skin and enter inflamed tissue and tumours. A finer child term is preferred where the data allow it.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>mononuclear leukocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000842">CL:0000842</a></li></ul>
+<h3>Subtypes</h3><ul><li>innate lymphoid cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001065">CL:0001065</a>: Includes natural killer cells in the Cell Ontology. <span class="ev"></span></li><li>lymphocyte of B lineage <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000945">CL:0000945</a>: B cells and antibody-secreting cells. <span class="ev"><a href="#claim-3">[3]</a></span></li><li>T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000084">CL:0000084</a>: Marked by the CD3 genes. <span class="ev"><a href="#claim-4">[4]</a></span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">A lymphocyte has a large nucleus and prominent heterochromatin and is common in blood and lymph.<blockquote>“A lymphocyte is a leukocyte commonly found in the blood and lymph that has the characteristics of a large nucleus, a neutral staining cytoplasm, and prominent heterochromatin.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">T cells are lymphocytes with a T cell receptor complex.<blockquote>“A type of lymphocyte whose defining characteristic is the expression of a T cell receptor complex.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-3">B lineage lymphocytes are committed to express immunoglobulin.<blockquote>“A lymphocyte of B lineage with the commitment to express an immunoglobulin complex.”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-4">Canonical genes separate T cells, B cells, natural killer cells and myeloid cells in human breast tissue.<blockquote>“T cells (CD3D, CD3E, CD3G, CD40, CD40LG, CD8A, and CD8B), B cells (CD79A, CD79B, MS4A1, and CD19), NK cells (GNLY, NKG7, TYROBP, and PRF1), and myeloid cells (CST3 and LYZ)”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">IL7R is highly expressed in human fetal innate lymphoid precursors and in all three groups.<blockquote>“IL7R and CD7 were also highly expressed in ILCPs and three ILC populations (Group 1, 2, 3 ILC), consistent with the flow cytometry results.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Ding S, Qiao N, Zhu Q, et al. Cancer Commun (Lond) 2023;43(6):661-684. <i>Single-cell atlas reveals a distinct immune profile fostered by T cell-B cell crosstalk in triple negative breast cancer.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37158690/">PMID 37158690</a> · <a href="https://doi.org/10.1002/cac2.12429">doi:10.1002/cac2.12429</a></li>
+<li id="ref-3">Liu C, Gong Y, Zhang H, et al. Cell Res 2021;31(10):1106-1122. <i>Delineating spatiotemporal and hierarchical development of human fetal innate lymphoid cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34239074/">PMID 34239074</a> · <a href="https://doi.org/10.1038/s41422-021-00529-2">doi:10.1038/s41422-021-00529-2</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

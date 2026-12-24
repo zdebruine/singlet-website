@@ -32,5 +32,6 @@ Disallow: /
 
 User-agent: *
 Allow: /
+Disallow: /ontology
 
 Sitemap: https://singlet.bio/sitemap.xml

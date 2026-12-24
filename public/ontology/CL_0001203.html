@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>CD45RO+ memory CD8 T (CL:0001203) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / CD45RO+ memory CD8 T</p>
+<h1>CD8-positive, alpha-beta memory T cell, CD45RO-positive</h1>
+<div class="chips"><span class="chip id">CL:0001203</span><span class="chip">Also called CD45RO+ memory CD8 T</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A memory CD8 T cell that carries CD45RO, the short form of the surface protein CD45. The group holds central memory and effector memory cells and leaves out the memory cells that have gone back to CD45RA.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Should this term be scored only as the roll-up of its two subtypes, since the CD45RO form cannot be read from gene counts?</li><li>The Cell Ontology requires CD127, but GZMK-high effector memory cells generally lack CD127 protein. Do they belong here?</li><li>Resident memory CD8 T cells are mostly CD45RO-positive or CD45RA-negative, but the Cell Ontology does not place them under this term.</li><li>Should the core exclude CCR7-positive naive cells by a naive gene set, given that central memory cells share CCR7, SELL, LEF1 and TCF7?</li><li>The required set does not separate these cells from naive or TEMRA CD8 T cells, so should direct calls be blocked and only the roll-up used?</li><li>IL2RB is supported only by a comparison with memory CD4 T cells and is also high in NK cells and TEMRA cells, so does it help here?</li></ul></div>
+<h2>What it is</h2>
+<p>CD45 is made by the gene PTPRC in several splice forms. Naive T cells carry the long form CD45RA. Central and effector memory CD8 T cells carry the short form CD45RO<sup><a href="#ref-1">1</a></sup>. This term gathers those two kinds of memory cell. The Cell Ontology adds the interleukin-7 receptor CD127 and the lack of CD25<sup><a href="#ref-2">2</a></sup>.</p>
+<p>The two kinds differ in most respects. Central memory cells circulate through lymph nodes and renew themselves. Effector memory cells are ready to kill<sup><a href="#ref-3">3</a></sup>. They do share a set of genes for T cell signalling and costimulation that is low in naive cells and in TEMRA cells<sup><a href="#ref-4">4</a></sup>.</p>
+<h3>Function</h3><p>Gives lasting protection after a first infection. Central memory cells renew the pool, and effector memory cells act at once. <span class="ev"><a href="#claim-3">[3]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Surface protein</b></td><td>Defined by antibody staining for CD45RO and CD127, without CD25.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>One gene module is shared by the two subsets and is low in naive and TEMRA cells.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A CD8-positive, alpha-beta T cell with memory phenotype indicated by being CD45RO and CD127-positive. This cell type is also described as being CD25-negative.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>CD8 coreceptor set</b><br><span class="mono">CD8A, CD8B</span></td><td>Moderate</td><td>Shows the lineage. In blood single-cell data, CD8A and CD8B separate CD8 T cells from other cytotoxic T cells. No single gene was found that marks all CD45RO-positive memory cells.</td><td><span class="ev"><a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><span class="mono"><b>PTPRC</b></span> isoform<br>Transcripts skip exons 4, 5 and 6 (the CD45RO form).</td><td>High</td><td>The defining marker is this splice form. The cited evidence is the definition.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>costimulatory receptor set</b><br><span class="mono">CD27, CD28, ICOS</span></td><td>Moderate</td><td>Higher in sorted central and effector memory cells, pooled, than in TEMRA cells. The set fits only part of the group, because GZMK-high effector memory cells generally lack CD27 and CD28 protein. Naive cells also express CD27 and CD28.</td><td><span class="ev"><a href="#claim-4">[4]</a> <a href="#claim-7">[7]</a></span></td></tr><tr><td class="gene">IL2RB</td><td>Moderate</td><td>Much higher in memory CD8 T cells than in memory CD4 T cells.</td><td><span class="ev"><a href="#claim-6">[6]</a></span></td></tr><tr><td class="gene">IL7R</td><td>Moderate</td><td>CD127 is part of the definition. Effector memory cells with high GZMK have little CD127 protein, so absence means little.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">IL2RA</td><td>Low</td><td>Encodes CD25, which the definition says is absent. No source read here measured it in these cells.<br><span class="tag">Transcript not measured in the cited sources</span> <span class="src">It is not scored until it is confirmed in atlas data.</span></td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The splice form that defines this group is not a gene count. Most single-cell methods read one end of the transcript and cannot tell CD45RO from CD45RA. The group is best scored as the sum of its two subtypes. Antibody tags for CD45RO and CD45RA settle the call. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>effector memory CD8-positive, alpha-beta T cell, terminally differentiated <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0001062">CL:0001062</a></h4><p><span class="k">Why</span><br>Shares most transcripts with the effector memory cells of this group.</p><p><span class="k">How it is separated</span><br>TEMRA cells carry CD45RA and have less CD27, CD28 and ICOS. <span class="ev"><a href="#claim-4">[4]</a></span></p></div>
+<div class="card"><h4>naive thymus-derived CD8-positive, alpha-beta T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000900">CL:0000900</a></h4><p><span class="k">Why</span><br>Naive cells also express CD8A and CD8B, so they meet the required set.</p><p><span class="k">How it is separated</span><br>Memory cells carry CD45RO. A gene module for T cell activation and costimulation is expressed in central and effector memory cells and is low in naive cells. <span class="ev"><a href="#claim-1">[1]</a> <a href="#claim-2">[2]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0001203.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>blood</b> <span class=mono>UBERON:0000178</span>: The source of the sorted cells in the cited studies.</li><li><b>lymph node</b> <span class=mono>UBERON:0000029</span>: CCR7-positive memory cells are frequent here (<a href="#ref-6">Galletti 2020</a>).</li><li><b>bone marrow</b> <span class=mono>UBERON:0002371</span>: CCR7-positive memory cells are frequent here (<a href="#ref-6">Galletti 2020</a>).</li></ul>
+<p><b>Stages.</b> adult</p>
+<p>Cells build up with exposure to antigen, so newborns have few.</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>CD8-positive, alpha-beta memory T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000909">CL:0000909</a></li></ul>
+<h3>Subtypes</h3><ul><li>central memory CD8-positive, alpha-beta T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000907">CL:0000907</a>: Expresses CCR7 and SELL. Its transcriptome lies between naive and effector memory cells. <span class="ev"><a href="#claim-3">[3]</a></span></li><li>effector memory CD8-positive, alpha-beta T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000913">CL:0000913</a>: Lacks CCR7 and strongly expresses effector genes. <span class="ev"><a href="#claim-3">[3]</a></span></li></ul>
+<h3>Synonyms</h3><p>CD8-positive, alpha-beta memory T lymphocyte, CD45RO-positive, CD8-positive, alpha-beta memory T-cell, CD45RO-positive, CD8-positive, alpha-beta memory T-lymphocyte, CD45RO-positive</p>
+<h3>Names used by authors</h3><ul><li>Tcm/em (CD45RAlo) <span class="src">(<a href="#ref-1">Türk 2024</a>, exact)</span></li><li>CD8+ TCM and TEM <span class="src">(<a href="#ref-4">Rose 2023</a>, exact)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines the cell as a memory CD8 T cell that is CD45RO-positive, CD127-positive and CD25-negative.<blockquote>“A CD8-positive, alpha-beta T cell with memory phenotype indicated by being CD45RO and CD127-positive. This cell type is also described as being CD25-negative.”</blockquote><span class="src">Human evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">One gene module is expressed in central and effector memory CD8 T cells and is low in naive and TEMRA cells.<blockquote>“included those expressed in both CD8+ TCM and TEM memory subsets with low expression in both naïve and TEMRA cells. This module was highly enriched for pathways related to T-cell receptor activation, co-stimulation, and IL-2 production”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Effector memory and TEMRA cells strongly express effector genes, and central memory cells show STAT5 signalling that reflects self-renewal.<blockquote>“We show that T(EM) and T(EMRA) cells strongly express genes with known importance in CD8 T cell effector function. In contrast, T(CM) are characterized by high basal and cytokine-induced STAT5 phosphorylation, reflecting their capacity for self-renewal”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-3">reference 3</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">CD28, CD27 and ICOS are among the genes whose transcripts are lower in TEMRA cells than in pooled central and effector memory cells.<blockquote>“The majority of the genes were downregulated in Temra cells, in agreement with decreased chromatin accessibility of regions associated with these genes ( Table 2 , Figures 5A, B , Supplementary Figure S7 ). These included well-known markers of memory T cell subset such as costimulatory molecules CD28, CD27, ICOS”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">In blood single-cell data, CD8A and CD8B were expressed only in one group of cytotoxic T cells. CD4 and TRDC marked the other groups.<blockquote>“CD8A and CD8B, which encode the 2 components of CD8, were expressed only in a subset of cytotoxic T cells, whereas CD4 and TRDC (T cell receptor delta constant) were expressed in the other subsets”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Memory CD8 T cells express much more IL2RB than memory CD4 T cells.<blockquote>“while CD8+ MTC expressed considerably higher levels of IL2RB”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">CCR7-negative, GZMK-high memory CD8 T cells generally lack CD27, CD28 and CD127 protein.<blockquote>“CCR7− GZMKhi cells expressed cytolytic molecules and generally lacked the memory markers LEF1, CD27, CD28, and CD127”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Türk L, Filippov I, Arnold C, et al. Front Immunol 2024;15:1285798. <i>Cytotoxic CD8+ Temra cells show loss of chromatin accessibility at genes associated with T cell activation.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/38370415/">PMID 38370415</a> · <a href="https://doi.org/10.3389/fimmu.2024.1285798">doi:10.3389/fimmu.2024.1285798</a></li>
+<li id="ref-2">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-3">Willinger T, Freeman T, Hasegawa H, et al. J Immunol 2005;175(9):5895-5903. <i>Molecular signatures distinguish human central memory from effector memory CD8 T cell subsets.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/16237082/">PMID 16237082</a> · <a href="https://doi.org/10.4049/jimmunol.175.9.5895">doi:10.4049/jimmunol.175.9.5895</a></li>
+<li id="ref-4">Rose JR, Akdogan-Ozdilek B, Rahmberg AR, et al. Commun Biol 2023;6(1):363. <i>Distinct transcriptomic and epigenomic modalities underpin human memory T cell subsets and their activation potential.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/37012418/">PMID 37012418</a> · <a href="https://doi.org/10.1038/s42003-023-04747-9">doi:10.1038/s42003-023-04747-9</a></li>
+<li id="ref-5">Hashimoto K, Kouno T, Ikawa T, et al. Proc Natl Acad Sci U S A 2019;116(48):24242-24251. <i>Single-cell transcriptomics reveals expansion of cytotoxic CD4 T cells in supercentenarians.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31719197/">PMID 31719197</a> · <a href="https://doi.org/10.1073/pnas.1907883116">doi:10.1073/pnas.1907883116</a></li>
+<li id="ref-6">Galletti G, De Simone G, Mazza EMC, et al. Nat Immunol 2020;21(12):1552-1562. <i>Two subsets of stem-like CD8&lt;sup&gt;+&lt;/sup&gt; memory T cell progenitors with distinct fate commitments in humans.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/33046887/">PMID 33046887</a> · <a href="https://doi.org/10.1038/s41590-020-0791-5">doi:10.1038/s41590-020-0791-5</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied the review. Added the naive CD8 T cell look-alike and limited the costimulatory receptor set to part of the group.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

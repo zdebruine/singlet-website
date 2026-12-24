@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>lung CD8 TRM (CL:4033039) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / lung CD8 TRM</p>
+<h1>lung resident memory CD8-positive, alpha-beta T cell</h1>
+<div class="chips"><span class="chip id">CL:4033039</span><span class="chip">Also called lung CD8 TRM</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A memory CD8 T cell that stays in the lung and does not return to the blood. It waits near the airways and responds fast when a respiratory infection comes back.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Should the call require a lung sample, since the transcripts do not show which organ the cell lives in?</li><li>The Cell Ontology definition says only that the cell resides in the lung. It does not require a memory phenotype or CD69.</li><li>Is CD69-positive, CD103-negative a truly resident state in the human lung, or does it include recently activated cells?</li><li>ITGA1 transcript can be sparse in droplet data, so should CXCR6 alone be enough for the residency set?</li><li>KLF2 changes with tissue dissociation and activation, so should S1PR1 and S1PR5 carry more weight in the excluding set?</li></ul></div>
+<h2>What it is</h2>
+<p>Some memory T cells settle in an organ after an infection and stop circulating. In the lung, most memory T cells carry the retention marker CD69<sup><a href="#ref-1">1</a></sup>. Many of the CD8 cells also carry CD103, an adhesion protein that holds them in the epithelium<sup><a href="#ref-1">1</a>,<a href="#ref-2">2</a></sup>.</p>
+<p>Residency shows in the transcripts. Compared with CD69-negative memory cells, the resident cells have more ITGA1, ITGAE and CXCR6. They have much less S1PR1 and KLF2, which would lead them out of the tissue<sup><a href="#ref-1">1</a></sup>. In transplanted lungs, donor T cells with this profile were still present 15 months later<sup><a href="#ref-3">3</a></sup>. Lung CD8 T cells sorted by CD103 also show a residency signature<sup><a href="#ref-4">4</a></sup>.</p>
+<p>The cells keep ready-made mRNA for effector proteins but also express many inhibitory regulators<sup><a href="#ref-2">2</a></sup>. This allows a fast response under tight control.</p>
+<h3>Function</h3><p>Protects against respiratory infection from within the lung. The cells hold effector mRNA ready for a rapid response. <span class="ev"><a href="#claim-5">[5]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Location</b></td><td>Defined in the Cell Ontology by residence in the lung.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>A residency signature shared by CD69-positive memory T cells of lung and spleen.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td><b>Surface protein</b></td><td>Sorted as CD69-positive memory cells, with or without CD103.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-6">[6]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>An alpha-beta CD8 T cell that resides in the lung.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>residency set</b><br><span class="mono">CXCR6, ITGA1</span></td><td>Moderate</td><td>Both are raised in sorted resident cells of lung and spleen, and both mark the mature resident cluster in single-cell data from transplanted lungs.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-4">[4]</a></span></td></tr><tr><td><b>CD8 coreceptor set</b><br><span class="mono">CD8A, CD8B</span></td><td>Moderate</td><td>CD4 resident memory cells share the residency set. In blood single-cell data, CD8A and CD8B separate CD8 T cells from CD4 and gamma-delta T cells.</td><td><span class="ev"><a href="#claim-7">[7]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td class="gene">ITGAE</td><td>Moderate</td><td>Encodes CD103. Raised in resident CD8 cells but absent in the CD103-negative part of the type.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr><tr><td class="gene">ZNF683</td><td>Moderate</td><td>Encodes Hobit. Marks the mature resident cluster in the lung.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>tissue exit set</b><br><span class="mono">S1PR1, KLF2</span></td><td>Low</td><td>Strongly reduced in resident cells of lung and spleen in every donor tested.</td><td><span class="ev"><a href="#claim-2">[2]</a></span></td></tr><tr><td class="gene">SLC4A10</td><td>Absent</td><td>Marks MAIT cells, which fall within the CD8 T cell clusters of a cross-tissue atlas.</td><td><span class="ev"><a href="#claim-10">[10]</a> <a href="#claim-11">[11]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>The residency transcripts are shared with resident cells of other organs, so the lung part of the name comes from the sample and not from the cell. CD69 is a poor RNA marker of residency because activated T cells also express it. A lung sample holds blood, and circulating effector memory and TEMRA cells come with it. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>effector memory CD8-positive, alpha-beta T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000913">CL:0000913</a></h4><p><span class="k">Why</span><br>Circulating effector memory cells are present in lung samples and share most effector genes.</p><p><span class="k">How it is separated</span><br>They express S1PR1 and KLF2 and have less CXCR6, ITGA1 and ITGAE. They also have more CX3CR1. The source paper lists CX3CR1 as raised in resident cells in one passage, but its discussion reports it as decreased. <span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a> <a href="#claim-12">[12]</a></span></p></div>
+<div class="card"><h4>granzyme K-associated CD8 T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4052021">CL:4052021</a></h4><p><span class="k">Why</span><br>Both are memory CD8 T cells of tissue, and the type can occur in the lung.</p><p><span class="k">How it is separated</span><br>By high GZMK. In synovium, ZNF683 and ITGAE are expressed mainly by GZMB-positive cells and not by the cells that express GZMK. This was not tested in the lung in the sources read. <span class="ev"><a href="#claim-8">[8]</a></span></p></div>
+<div class="card"><h4>mucosal-associated invariant T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000940">CL:0000940</a></h4><p><span class="k">Why</span><br>MAIT cells lie within the CD8 T cell clusters of a cross-tissue atlas.</p><p><span class="k">How it is separated</span><br>TRAV1-2 and SLC4A10 mark MAIT cells. This was not tested in the lung in the sources read. <span class="ev"><a href="#claim-10">[10]</a> <a href="#claim-11">[11]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_4033039.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>lung</b> <span class=mono>UBERON:0002048</span>: Required by the definition.</li><li><b>bronchoalveolar lavage fluid</b>: Cells of the airway lumen. CXCR6 protein can be lower here, as shown in mice (<a href="#ref-8">Wein 2019</a>).</li></ul>
+<p><b>Stages.</b> adult</p>
+<p>CXCR6 protein is higher on resident than on other memory CD8 T cells of the human lung. In mice lacking Cxcr6, fewer of these cells reach the airways (<a href="#ref-8">Wein 2019</a>).</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>CD8-positive, alpha-beta memory T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000909">CL:0000909</a></li></ul>
+<h3>Subtypes</h3><ul><li>lung resident memory CD8-positive, CD103-positive, alpha-beta T cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033040">CL:4033040</a>: Lives in the epithelium of the airways. It has its own profile of chemokine receptors and adhesion molecules. <span class="ev"><a href="#claim-6">[6]</a></span></li><li>CD69-positive, CD103-negative lung resident memory CD8 T cell <span class="chip">proposed</span>: The rest of the resident pool. In the human lung it also carries more CXCR6 protein than CD69-negative memory cells. <span class="ev"><a href="#claim-9">[9]</a></span></li></ul>
+<h3>Synonyms</h3><p>lung CD8-positive TRM</p>
+<h3>Names used by authors</h3><ul><li>CD8+ lung-resident memory T cells <span class="src">(<a href="#ref-2">Hombrink 2016</a>, exact)</span></li><li>mature TRM <span class="src">(<a href="#ref-3">Snyder 2019</a>, broader)</span></li><li>TRM cells (CD103+ CTLs) <span class="src">(<a href="#ref-4">Clarke 2019</a>, narrower)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">The Cell Ontology defines the cell by residence in the lung.<blockquote>“An alpha-beta CD8 T cell that resides in the lung.”</blockquote><span class="src">Human evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">CD69-positive memory T cells of human lung and spleen have much less S1PR1 and KLF2 transcript than CD69-negative cells.<blockquote>“we found striking downregulation of S1PR1 (8-16-fold) and KLF2 (2-16-fold) transcripts for all CD69+ compared with CD69− subsets in every donor for both CD4+ and CD8+T cells in lung and spleen”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">The human residency signature includes higher ITGAE, ITGA1 and CXCR6.<blockquote>“This core signature included upregulation of the adhesion markers ITGAE (CD103) and ITGA1 (CD49a), the chemokine-receptors CXCR6 and CX3CR1”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">In single cells from transplanted human lungs, the mature resident cluster expresses ITGA1, CXCR6, ZNF683 and RUNX3.<blockquote>“TRM differentiation including TRM markers (ITGA1, CXCR6), and the transcription factors ZNF683 (Hobit) and RUNX3”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">Lung resident memory T cells hold mRNA for effector molecules ready and express many inhibitory regulators.<blockquote>“Lung TRM cells were poised for rapid responsiveness by constitutive expression of deployment-ready mRNA encoding effector molecules, but they also expressed many inhibitory regulators, suggestive of programmed restraint”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">CD103-positive resident memory T cells live in the epithelial barrier of human lungs.<blockquote>“We characterized TRM cells expressing integrin αE (CD103) that reside within the epithelial barrier of human lungs”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-2">reference 2</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">In blood single-cell data, CD8A and CD8B were expressed only in one group of cytotoxic T cells. CD4 and TRDC marked the other groups.<blockquote>“CD8A and CD8B, which encode the 2 components of CD8, were expressed only in a subset of cytotoxic T cells, whereas CD4 and TRDC (T cell receptor delta constant) were expressed in the other subsets”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">In synovium, ZNF683 and ITGAE are expressed mainly by GZMB-positive CD8 T cells.<blockquote>“ZNF683 (Hobit) and ITGAE (CD103) are mainly expressed by the GzmB+ subset”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">In human lung, CXCR6 protein is higher on both CD69-positive groups of memory CD8 T cells than on CD69-negative, CD103-negative cells.<blockquote>“CXCR6 expression was significantly higher on CD69+CD103+ TRM cells and CD69+ TRM cells compared with CD69−CD103− memory CD8 T cells”</blockquote><span class="src">Human evidence. Protein measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">In a cross-tissue human atlas, the CD8 T cell clusters contained MAIT cells.<blockquote>“the CD8+ T cell clusters contained unconventional T cell subpopulations such as MAIT cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-9">reference 9</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-11">MAIT cells are marked by TRAV1-2 and SLC4A10 in tissue single-cell data.<blockquote>“MAIT cells, characterised by expression of TRAV1-2 and SLC4A10”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-9">reference 9</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-12">Human resident memory T cells have increased CXCR6 and decreased CX3CR1.<blockquote>“modulation of specific chemokine receptors (increased CXCR6, decreased CX3CR1)”</blockquote><span class="src">Human evidence. Transcript and protein measured. Source: <a href="#ref-1">reference 1</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Kumar BV, Ma W, Miron M, et al. Cell Rep 2017;20(12):2921-2934. <i>Human Tissue-Resident Memory T Cells Are Defined by Core Transcriptional and Functional Signatures in Lymphoid and Mucosal Sites.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/28930685/">PMID 28930685</a> · <a href="https://doi.org/10.1016/j.celrep.2017.08.078">doi:10.1016/j.celrep.2017.08.078</a></li>
+<li id="ref-2">Hombrink P, Helbig C, Backer RA, et al. Nat Immunol 2016;17(12):1467-1478. <i>Programs for the persistence, vigilance and control of human CD8+ lung-resident memory T cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/27776108/">PMID 27776108</a> · <a href="https://doi.org/10.1038/ni.3589">doi:10.1038/ni.3589</a></li>
+<li id="ref-3">Snyder ME, Finlayson MO, Connors TJ, et al. Sci Immunol 2019;4(33):eaav5581. <i>Generation and persistence of human tissue-resident memory T cells in lung transplantation.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/30850393/">PMID 30850393</a> · <a href="https://doi.org/10.1126/sciimmunol.aav5581">doi:10.1126/sciimmunol.aav5581</a></li>
+<li id="ref-4">Clarke J, Panwar B, Madrigal A, et al. J Exp Med 2019;216(9):2128-2149. <i>Single-cell transcriptomic analysis of tissue-resident memory T cells in human lung cancer.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31227543/">PMID 31227543</a> · <a href="https://doi.org/10.1084/jem.20190249">doi:10.1084/jem.20190249</a></li>
+<li id="ref-5">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-6">Hashimoto K, Kouno T, Ikawa T, et al. Proc Natl Acad Sci U S A 2019;116(48):24242-24251. <i>Single-cell transcriptomics reveals expansion of cytotoxic CD4 T cells in supercentenarians.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31719197/">PMID 31719197</a> · <a href="https://doi.org/10.1073/pnas.1907883116">doi:10.1073/pnas.1907883116</a></li>
+<li id="ref-7">Jonsson AH, Zhang F, Zhang F, et al. Sci Transl Med 2022;14(649):eabo0686. <i>Granzyme K+ CD8 T cells form a core population in inflamed human tissue.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35704599/">PMID 35704599</a> · <a href="https://doi.org/10.1126/scitranslmed.abo0686">doi:10.1126/scitranslmed.abo0686</a></li>
+<li id="ref-8">Wein AN, McMaster SR, Takamura S, et al. J Exp Med 2019;216(12):2748-2762. <i>CXCR6 regulates localization of tissue-resident memory CD8 T cells to the airways.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/31558615/">PMID 31558615</a> · <a href="https://doi.org/10.1084/jem.20181308">doi:10.1084/jem.20181308</a></li>
+<li id="ref-9">Domínguez Conde C, Xu C, Jarvis LB, et al. Science 2022;376(6594):eabl5197. <i>Cross-tissue immune cell analysis reveals tissue-specific features in humans.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/35549406/">PMID 35549406</a> · <a href="https://doi.org/10.1126/science.abl5197">doi:10.1126/science.abl5197</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Applied the review. Added the MAIT cell look-alike, excluded SLC4A10 and recorded the lower CX3CR1 of resident cells.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>

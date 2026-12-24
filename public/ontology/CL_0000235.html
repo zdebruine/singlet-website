@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>macrophage (CL:0000235) · Singlet Cell Ontology</title><style>
+:root{color-scheme:light dark;--paper:#fff;--card:#fff;--ink:#0F1F1D;--ink2:#2B3F3C;--muted:#5B6B68;--line:#D8E1DE;
+--teal:#0B7A6E;--teal-bg:#EAF6F3;--warn:#8A5A00;--warn-bg:#FFF6E0;--pend:#F6F8F7}
+@media (prefers-color-scheme:dark){:root{--paper:#0E1615;--card:#15201E;--ink:#E6EEEC;--ink2:#C5D2CF;--muted:#93A5A1;
+--line:#2A3936;--teal:#74C6BA;--teal-bg:#12302C;--warn:#F0C674;--warn-bg:#3A2F12;--pend:#131C1B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+a{color:var(--teal);text-underline-offset:2px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:20px;margin:40px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 6px;color:var(--ink2)}
+p{margin:0 0 12px}
+main,blockquote,li,p{overflow-wrap:break-word}
+.crumb{font-size:13px;color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.id{background:var(--teal-bg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.chip.draft{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.lead{font-size:18px;color:var(--ink2);margin:6px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 14px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.gene{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+sup a,.ev a{text-decoration:none;font-size:12px}
+.ev{white-space:nowrap}
+.pend{border:1.5px dashed var(--line);background:var(--pend);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:14px}
+.pend b{color:var(--ink2)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 6px;font-size:14px}
+.card.open{background:var(--warn-bg);border-color:transparent}.card.open ul{margin:4px 0 0;font-size:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+ol.claims{padding-left:22px;font-size:14px}
+ol.claims li{margin:0 0 14px}
+blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--ink2)}
+.src{color:var(--muted);font-size:13px}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+ol.refs{padding-left:22px;font-size:14px}ol.refs li{margin-bottom:8px}
+ul{padding-left:20px;margin:4px 0 12px}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+</style></head><body><main>
+<p class="crumb"><a href="index.html">Singlet Cell Ontology</a> / macrophage</p>
+<h1>macrophage</h1>
+<div class="chips"><span class="chip id">CL:0000235</span><span class="chip">Identity</span><span class="chip">Cell Ontology term</span><span class="chip draft">Draft, untested</span><span class="chip">Version 0.1.1</span></div>
+<p class="lead">A large immune cell that lives in tissue and engulfs dead cells, debris and microbes. Most human macrophages express complement C1q and scavenger receptor genes. Its other genes vary with the tissue.</p>
+<div class="card open"><h4>Open questions for review</h4><ul><li>Is the required set high enough in SPP1 macrophages and in alveolar macrophages to call them?</li><li>How should cells between monocyte and macrophage be scored?</li><li>Which macrophage genes are most reliable in single-nucleus data?</li><li>Do microglia, which have low CD163, pass the required set on C1q and APOE alone?</li></ul></div>
+<h2>What it is</h2>
+<p>Macrophages are the resident eaters of the body. They engulf dead cells, immune complexes and microbes<sup><a href="#ref-1">1</a></sup>. Some come from blood monocytes.</p>
+<p>In single-cell data they are recognised by the complement genes C1QA, C1QB and C1QC with CD163 and APOE<sup><a href="#ref-2">2</a>,<a href="#ref-3">3</a></sup>. Mature macrophages of the gut also have high SELENOP, MERTK and MAF<sup><a href="#ref-4">4</a></sup>.</p>
+<p>The border with monocytes is not sharp. Macrophages that express SPP1 in tumours still carry monocyte genes<sup><a href="#ref-3">3</a></sup>. The border with dendritic cells is not sharp either, since some dendritic cells carry C1Q genes<sup><a href="#ref-5">5</a></sup>. Use the whole set and not one gene.</p>
+<h3>Function</h3><p>Engulfs dead cells, immune complexes and microorganisms in tissue. <span class="ev"><a href="#claim-1">[1]</a></span></p>
+<h3>What the definition rests on</h3><div class="scroll"><table><thead><tr><th>Kind of evidence</th><th>Note</th><th>Evidence</th></tr></thead><tbody><tr><td><b>Function</b></td><td>Defined by phagocytosis.</td><td><span class="ev"><a href="#claim-1">[1]</a></span></td></tr><tr><td><b>Transcriptomic</b></td><td>Atlases annotate by C1q, CD163 and APOE.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-3">[3]</a></span></td></tr></tbody></table></div>
+<h3>Cell Ontology definition</h3><blockquote>A mononuclear phagocyte present in variety of tissues, typically differentiated from monocytes, capable of phagocytosing a variety of extracellular particulate material, including immune complexes, microorganisms, and dead cells.</blockquote><p class="src">Cell Ontology release 2026-12-22, CC BY 4.0. Name, ID and parents are used unchanged.</p>
+<h2>How to recognise it</h2>
+<p>These features come from the literature. Each links to the quoted passage that supports it.</p>
+<h3>Required</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>macrophage C1q and scavenger set</b><br><span class="mono">C1QA, C1QB, C1QC, CD163, APOE</span></td><td>High</td><td>Used in several human studies to define macrophages. APOE alone is not specific, since other cell types also express it. The set is scored together.</td><td><span class="ev"><a href="#claim-3">[3]</a> <a href="#claim-2">[2]</a></span></td></tr></tbody></table></div>
+<h3>Supporting</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>mature tissue macrophage set</b><br><span class="mono">SELENOP, MERTK, MAF</span></td><td>Moderate</td><td>High in differentiated macrophages of the gut and lower in cells still maturing from monocytes. The source uses the older symbol SEPP1 for SELENOP.</td><td><span class="ev"><a href="#claim-4">[4]</a></span></td></tr><tr><td class="gene">CD68</td><td>High</td><td>Expressed in macrophages of breast tumours. Other myeloid cells share it.</td><td><span class="ev"><a href="#claim-3">[3]</a></span></td></tr><tr><td><b>scavenger and mannose receptor set</b><br><span class="mono">MRC1, MSR1, MARCO</span></td><td>Moderate</td><td>Widely used macrophage genes. MRC1 and MSR1 were listed for C1QC-positive tumour macrophages, and MARCO is high in alveolar macrophages. The level of each gene varies with the tissue.</td><td><span class="ev"><a href="#claim-9">[9]</a> <a href="#claim-10">[10]</a></span></td></tr></tbody></table></div>
+<h3>Should be absent or low</h3><div class="scroll"><table><thead><tr><th>Feature</th><th>Expected</th><th>Why</th><th>Evidence</th></tr></thead><tbody><tr><td><b>monocyte set</b><br><span class="mono">S100A8, S100A9, FCN1, VCAN</span></td><td>Low</td><td>Genes chosen to identify monocytes in a pan-cancer study. SPP1 macrophages keep some of them, so weigh this lightly.</td><td><span class="ev"><a href="#claim-2">[2]</a> <a href="#claim-5">[5]</a></span></td></tr></tbody></table></div>
+<p class="src">The atlas measures transcripts. Protein and transcript levels often disagree, so a feature known only from protein work is marked and waits for confirmation in transcript data.</p>
+<h3>Limits of detection</h3><p>Macrophages are recovered from most dissociated tissues. In human heart, C1QA was lower in nuclei than in whole cells, so nuclear data need more genes than C1q. RNA from engulfed cells may add false signals. <span class="ev"><a href="#claim-7">[7]</a></span></p>
+<h2>What it is confused with</h2>
+<div class="card"><h4>monocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000576">CL:0000576</a></h4><p><span class="k">Why</span><br>Monocytes give rise to macrophages, and cells between the two are common in tissue.</p><p><span class="k">How it is separated</span><br>Monocytes have high S100A8, S100A9, FCN1 and VCAN. Macrophages have high CD163 and APOE. <span class="ev"><a href="#claim-2">[2]</a></span></p></div>
+<div class="card"><h4>dendritic cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000451">CL:0000451</a></h4><p><span class="k">Why</span><br>Some type 2 dendritic cells express C1QA and C1QC.</p><p><span class="k">How it is separated</span><br>Mature macrophages add SELENOP, MERTK and MAF. The dendritic cell carries the genes of its own subset, such as CD1C. <span class="ev"><a href="#claim-6">[6]</a> <a href="#claim-4">[4]</a></span></p></div>
+<div class="pend"><b>Discriminating rules: not yet written.</b> They are added after scores are compared across the atlas, and each will be listed here with its evidence.</div>
+<h2>How we classify it</h2>
+<div class="pend"><b>Not yet scored.</b> A script will score every cell in the atlas against the features above. No language model labels a cell. The method and its version will be stated here.</div>
+<p class="src">Definition file <span class="mono">terms/CL_0000235.yaml</span>, version 0.1.1.</p>
+<h2>How well it works</h2>
+<div class="pend"><b>Not yet measured.</b> This section will show the cohorts tested, the false-positive rate where the type is known to be absent, and recall where it is known to be present, by study.</div>
+<h2>Where it occurs</h2>
+<ul><li><b>lung</b> <span class=mono>UBERON:0002048</span>: Alveolar and interstitial macrophages.</li><li><b>liver</b> <span class=mono>UBERON:0002107</span>: Kupffer cells.</li><li><b>spleen</b> <span class=mono>UBERON:0002106</span></li><li><b>heart</b> <span class=mono>UBERON:0000948</span></li><li><b>colon</b> <span class=mono>UBERON:0001155</span></li><li><b>ileum</b> <span class=mono>UBERON:0002116</span></li><li><b>skin of body</b> <span class=mono>UBERON:0002097</span></li><li><b>breast</b> <span class=mono>UBERON:0000310</span></li></ul>
+<p><b>Stages.</b> fetal; adult</p>
+<p>Common in tumours, where SPP1 and IL4I1 macrophages are described (c5, c8).</p>
+<div class="pend"><b>Atlas counts: not yet measured.</b> Counts by tissue and study will appear once the atlas is scored.</div>
+<h2>Relations</h2>
+<h3>Parents</h3><ul><li>mononuclear phagocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000113">CL:0000113</a></li><li>professional antigen presenting cell <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000145">CL:0000145</a></li><li>myeloid leukocyte <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000766">CL:0000766</a></li></ul>
+<h3>Subtypes</h3><ul><li>colon macrophage <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0009038">CL:0009038</a> <span class="ev"></span></li><li>cycling macrophage <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4033076">CL:4033076</a> <span class="ev"></span></li><li>elicited macrophage <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000861">CL:0000861</a> <span class="ev"></span></li><li>lung macrophage <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:1001603">CL:1001603</a> <span class="ev"></span></li><li>tissue-resident macrophage <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:0000864">CL:0000864</a> <span class="ev"></span></li><li>TREM2-positive macrophage <a class="mono" href="https://www.ebi.ac.uk/ols4/ontologies/cl/classes?obo_id=CL:4047053">CL:4047053</a> <span class="ev"></span></li><li>SPP1+ TAM <span class="chip">proposed</span>: Tumour macrophage that keeps monocyte genes. <span class="ev"><a href="#claim-5">[5]</a></span></li><li>IL4I1+ macrophage (IL4I1_Mac) <span class="chip">proposed</span>: Tumour macrophage with CD274 and IDO1. <span class="ev"><a href="#claim-8">[8]</a></span></li></ul>
+<h3>Synonyms</h3><p>histiocyte</p>
+<h3>Names used by authors</h3><ul><li>tumor associated macrophages (TAMs) <span class="src">(<a href="#ref-2">Onkar 2023</a>, narrower)</span></li><li>differentiated macrophages <span class="src">(<a href="#ref-4">Fenton 2025</a>, narrower)</span></li></ul>
+<h2>Evidence</h2>
+<p>Each statement is backed by an exact quote from its source.</p><ol class="claims">
+<li id="claim-1">Macrophages are tissue phagocytes that take up immune complexes, microorganisms and dead cells.<blockquote>“capable of phagocytosing a variety of extracellular particulate material, including immune complexes, microorganisms, and dead cells”</blockquote><span class="src">Human and mouse evidence. Measurement not stated. Source: Cell Ontology. <span class="ok">Checked against the pinned Cell Ontology entry.</span></span></li>
+<li id="claim-2">A pan-cancer study defined macrophages by APOC1, APOE, CD163, LGMN and CTSB, and monocytes by CTSS, FCN1, VCAN, IFITM2, S100A8 and S100A9.<blockquote>“Whereas a gene set comprising APOC1, APOE, CD163, LGMN, and CTSB defined macrophages, CTSS, FCN1, VCAN, IFITM2, S100A8, and S100A9 were selected for monocyte identification.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-3">Macrophages of human breast tumours express CD68, C1QA, C1QB, C1QC and APOE.<blockquote>“tumor associated macrophages (TAMs) expressing markers like CD68, CX3CR1, C1QA, C1QB, C1QC and APOE”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-2">reference 2</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-4">Mature macrophages of human gut express high SEPP1 (current symbol SELENOP), MERTK and MAF.<blockquote>“expressed high levels of genes associated with mature macrophages, such as SEPP1, MERTK and MAF”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-4">reference 4</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-5">SPP1 and ISG15 tumour macrophages keep monocyte transcripts such as S100A8, S100A9, FCN1 and VCAN.<blockquote>“SPP1+ TAMs and ISG15+ TAMs expressed monocyte markers, particularly S100A8/9/12, CSF3R, FCN1, and VCAN”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-6">Some human tumour cDC2 express FCN1 and VCAN, and others express C1QC and C1QA.<blockquote>“The cDC2_FCN1 subset highly expressed FCN1 and VCAN, and the cDC2_C1QC subset exhibited high expression levels of C1QC and C1QA.”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-5">reference 5</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-7">C1QA and other immune genes are lower in nuclei than in whole cells of human heart.<blockquote>“the expression of certain genes, especially immune genes NKG7 and C1QA, was lower in nuclei than in cells”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-6">reference 6</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-8">IL4I1, CD274 and IDO1 mark a macrophage group found in human tumours.<blockquote>“we focused on IL4I1+CD274(PD-L1)+IDO1+ macrophages, which accumulated in the tumor periphery in a T cell-dependent manner”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-7">reference 7</a>, abstract. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-9">A pan-cancer study listed MRC1, MSR1, FOLR2 and VSIG4 among the marker genes of C1QC-positive tumour macrophages.<blockquote>“C1QA/B/C, FOLR2, VSIG4, HLA-DPA1/B1, HLA-DRB1, PLTP, MRC1, SLC40A1, MSR1, and TREM2”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-3">reference 3</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+<li id="claim-10">Alveolar macrophages in a study of patients with COVID-19 had high FABP1, FABP4 and MARCO.<blockquote>“We also identified three types of alveolar macrophages (AMφ1, AMφ2, and proliferating AMφ), characterized by high expression of FABP1, FABP4, and MARCO”</blockquote><span class="src">Human evidence. Transcript measured. Source: <a href="#ref-8">reference 8</a>, full text. <span class="ok">Quote found in the source on 2026-12-24.</span></span></li>
+</ol>
+<h2>References</h2><ol class="refs">
+<li id="ref-1">Cell Ontology, release 2026-12-22. <a href="https://obofoundry.org/ontology/cl.html">obofoundry.org/ontology/cl</a></li>
+<li id="ref-2">Onkar S, Cui J, Zou J, et al. Nat Cancer 2023;4(4):516-534. <i>Immune landscape in invasive ductal and lobular breast cancer reveals a divergent macrophage-driven microenvironment.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/36927792/">PMID 36927792</a> · <a href="https://doi.org/10.1038/s43018-023-00527-w">doi:10.1038/s43018-023-00527-w</a></li>
+<li id="ref-3">Nguyen TDT, Lee AJ, Park HJ, et al. Cancer Immunol Res 2026;14(2):350-366. <i>Pan-Cancer Single-Cell RNA Sequencing Analysis Refines Multi-Origin Monocyte and Macrophage Lineages.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/41231218/">PMID 41231218</a> · <a href="https://doi.org/10.1158/2326-6066.cir-24-1255">doi:10.1158/2326-6066.cir-24-1255</a></li>
+<li id="ref-4">Fenton TM, Wulff L, Väänänen V, et al. Sci Immunol 2025;10(114):eadz8650. <i>Heterogeneity of the intestinal mononuclear phagocyte compartment in health and inflammatory bowel disease.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/41385609/">PMID 41385609</a> · <a href="https://doi.org/10.1126/sciimmunol.adz8650">doi:10.1126/sciimmunol.adz8650</a></li>
+<li id="ref-5">Ma T, Chu X, Wang J, et al. Cancer Res 2025;85(19):3596-3613. <i>Pan-Cancer Analyses Refine the Single-Cell Portrait of Tumor-Infiltrating Dendritic Cells.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/40742316/">PMID 40742316</a> · <a href="https://doi.org/10.1158/0008-5472.can-24-3595">doi:10.1158/0008-5472.can-24-3595</a></li>
+<li id="ref-6">Litviňuková M, Talavera-López C, Maatz H, et al. Nature 2020;588(7838):466-472. <i>Cells of the adult human heart.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/32971526/">PMID 32971526</a> · <a href="https://doi.org/10.1038/s41586-020-2797-4">doi:10.1038/s41586-020-2797-4</a></li>
+<li id="ref-7">Mulder K, Patel AA, Kong WT, et al. Immunity 2021;54(8):1883-1900.e5. <i>Cross-tissue single-cell landscape of human monocytes and macrophages in health and disease.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34331874/">PMID 34331874</a> · <a href="https://doi.org/10.1016/j.immuni.2021.07.007">doi:10.1016/j.immuni.2021.07.007</a></li>
+<li id="ref-8">Wendisch D, Dietrich O, Mari T, et al. Cell 2021;184(26):6243-6261.e27. <i>SARS-CoV-2 infection triggers profibrotic macrophage responses and lung fibrosis.</i> <a href="https://pubmed.ncbi.nlm.nih.gov/34914922/">PMID 34914922</a> · <a href="https://doi.org/10.1016/j.cell.2021.11.033">doi:10.1016/j.cell.2021.11.033</a></li>
+</ol>
+<h2>History</h2><ul><li><span class="mono">0.1.0</span>, 2026-12-24: First draft from the literature. Not scored.</li><li><span class="mono">0.1.1</span>, 2026-12-24: Added MRC1, MSR1 and MARCO as a supporting set with two claims.</li></ul>
+<footer>Generated from the definition file. Cell Ontology content is CC BY 4.0. This page is an example of the format and has not been reviewed by a biologist.</footer>
+</main></body></html>
