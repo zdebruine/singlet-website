@@ -68,7 +68,7 @@ function AnvilSection({ a, x }: { a: Anvil; x?: Ops["anvil"] }) {
     </section>
   );
 }
-interface Catalog { samples: number; cells: number; tiers: { ok: number; low_qc: number; removed: number } }
+interface Catalog { samples: number; cells: number; tiers: { ok: number; low_qc: number; removed: number }; published?: { samples: number; cells: number; studies: number } | null }
 type N = number | null | undefined;
 interface Beta {
   samples: Record<string, number>;
@@ -347,8 +347,15 @@ function Dashboard({ snap, points, now, range, catalog, progress }: { snap: Snap
   const pairs1h = h.pairs_per_s != null ? h.pairs_per_s / 1e6 : null;
   const ofBest = best && pairs1h != null ? (100 * pairs1h) / best.low : null;
   const tp = snap.totals ?? {};
-  const cells = catalog?.cells ?? progress?.published?.cells ?? null;
-  const nSamples = catalog?.samples ?? progress?.published?.samples ?? null;
+  // The headline is what singlet.bio serves (the /api/stats basis), so it matches the home and search pages; the notes add what the
+  // catalog holds beyond that (duplicates, withheld studies, samples not yet in a file).
+  const pub = catalog?.published ?? null;
+  const cells = pub?.cells ?? catalog?.cells ?? progress?.published?.cells ?? null;
+  const nSamples = pub?.samples ?? catalog?.samples ?? progress?.published?.samples ?? null;
+  const cellsNote = pub && catalog ? `on singlet.bio; ${fmt(catalog.cells)} called in all ${fmt(catalog.samples)} catalog samples` : "called cells in the catalog";
+  const samplesNote = catalog
+    ? `${pub ? `in ${fmt(pub.studies)} downloadable studies; ` : ""}catalog: ${fmt(catalog.tiers.ok)} ok, ${fmt(catalog.tiers.low_qc)} low QC, ${fmt(catalog.tiers.removed)} removed`
+    : undefined;
 
   return (
     <div className="space-y-6">
@@ -360,8 +367,8 @@ function Dashboard({ snap, points, now, range, catalog, progress }: { snap: Snap
       </div>
 
       <section aria-label="Totals" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Tile label="Cells processed" value={cells != null ? fmt(cells) : "—"} note="called cells in the catalog" />
-        <Tile label="Samples" value={nSamples != null ? fmt(nSamples) : "—"} note={catalog ? `${fmt(catalog.tiers.ok)} ok, ${fmt(catalog.tiers.low_qc)} low QC, ${fmt(catalog.tiers.removed)} removed` : undefined} />
+        <Tile label={pub ? "Cells published" : "Cells processed"} value={cells != null ? fmt(cells) : "—"} note={cellsNote} />
+        <Tile label={pub ? "Samples published" : "Samples"} value={nSamples != null ? fmt(nSamples) : "—"} note={samplesNote} />
         <Tile label="Read pairs" value={tp.pairs != null ? `${fmt(tp.pairs / 1e12, 2)} T` : "—"} note={tp.pairs_24h != null ? `${fmt(tp.pairs_24h / 1e9, 0)} G in the last 24 h` : undefined} />
         <Tile label="Of the best possible" value={ofBest != null ? `${fmt(ofBest, 0)}%` : "—"} note={best && pairs1h != null ? `${fmt(pairs1h, 2)} of ${fmt(best.low, 1)} M pairs/s, last hour` : "needs the ceiling table"}
           tone={ofBest != null && ofBest < 50 ? "warn" : undefined} />

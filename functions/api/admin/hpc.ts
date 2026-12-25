@@ -6,11 +6,14 @@ import type { AppEnv } from "../../_shared/env";
 import { requireUser } from "../../_shared/identity";
 import { inRange, OPS_LATEST, OPS_SERIES, type Point, type Range } from "../../_shared/hpc-ops";
 import { isAnalyticsAdmin } from "./analytics";
+import { computeStats } from "../../_shared/stats-core";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
-/** Samples, cells called and QC tier counts of what the catalog serves, from sample_qc (the campaign's tier when it wrote one). Memoised for 10 minutes per isolate. */
+/** Samples, cells called and QC tier counts of every sample in sample_qc (the campaign's tier when it wrote one), and `published`: the
+ * samples, cells and studies singlet.bio serves, on the /api/stats basis (computeStats), so the dashboard's headline matches the site's.
+ * Memoised for 10 minutes per isolate. */
 let catalogMemo: { at: number; value: unknown } | null = null;
 async function catalogCounts(db: D1Database): Promise<unknown> {
   if (catalogMemo && Date.now() - catalogMemo.at < 600_000) return catalogMemo.value;
@@ -27,7 +30,9 @@ async function catalogCounts(db: D1Database): Promise<unknown> {
       else if (r.tier === 1) tiers.low_qc += r.samples;
       else tiers.ok += r.samples;
     }
-    const value = { samples, cells, tiers };
+    const st = await computeStats(db).catch(() => null);
+    const published = st ? { samples: st.samples_in_files, cells: st.cells_in_files, studies: st.studies_with_files } : null;
+    const value = { samples, cells, tiers, published };
     catalogMemo = { at: Date.now(), value };
     return value;
   } catch {
